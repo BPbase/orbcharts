@@ -9,6 +9,7 @@ on:
       - 'packages/@orbcharts/**'
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
+      - '.nvmrc'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
@@ -33,7 +34,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: '.nvmrc'
           cache: pnpm
 
       - name: Install dependencies
