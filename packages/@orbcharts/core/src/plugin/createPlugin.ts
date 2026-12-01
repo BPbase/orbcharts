@@ -11,7 +11,7 @@ import {
   Observable,
   Subject,
 } from 'rxjs'
-import type { PluginSetupProps, LayerEnableProps } from '../types'
+import type { PluginSetupProps, LayerEnableProps, PluginStateInfo } from '../types'
 // import { handleElementLifecycle } from '../utils/dom-lifecycle'
 // import { createSVG, createCanvasElement, createSVGGroup, createCanvas } from '../utils/dom'
 // import { createPluginClassName, createLayerClassName } from '../utils/orbchartsUtils'
@@ -330,10 +330,32 @@ export const createPlugin = <
     })
   })
 
+  const getParams = () => {
+    // plugin 本身的 params 在前、各 layer params 在後
+    const result: Record<string, any> = Object.assign({}, currentPluginParams)
+    layers.forEach((layer) => {
+      result[layer._name] = layer._getParams()
+    })
+    return result as PluginParams | AllLayerParams
+  }
+
+  // 參數變更通知（updateParams/forceReplaceParams 後觸發），供 _info$ 重新發出最新狀態
+  const paramsChange$ = new BehaviorSubject<void>(undefined)
+
+  // 此 plugin 目前的狀態（顯示中的 layer 與參數），由 chart 彙整成 context.plugins$，
+  // 讓同一張圖中的其他 plugin 能取得彼此的資訊
+  const info$: Observable<PluginStateInfo> = combineLatest([ShownLayerNameSet$, paramsChange$]).pipe(
+    map(([ShownLayerNameSet]) => ({
+      shownLayers: Array.from(ShownLayerNameSet) as string[],
+      params: getParams() as Record<string, any>
+    }))
+  )
+
   return {
     // name: `${config.name}-${Math.random().toString(36).substr(2, 9)}`,
     _name: config.name,
     _elementType: elementType,
+    _info$: info$,
     // info: {
     //   name: config.name,
     //   layers: [config.name]
@@ -428,7 +450,8 @@ export const createPlugin = <
           layer._updateParams((patch as Record<string, any>)[key])
         }
       })
-      
+      paramsChange$.next()
+
       // InitLayerNameSet$.next(getParamsKeySet(patch))
     },
     forceReplaceParams: (full: PluginParams | AllLayerParams) => {
@@ -442,16 +465,10 @@ export const createPlugin = <
           layer._forceReplaceParams((full as Record<string, any>)[key])
         }
       })
+      paramsChange$.next()
       // InitLayerNameSet$.next(getParamsKeySet(full))
     },
-    getParams: () => {
-      // plugin 本身的 params 在前、各 layer params 在後
-      const result: Record<string, any> = Object.assign({}, currentPluginParams)
-      layers.forEach((layer) => {
-        result[layer._name] = layer._getParams()
-      })
-      return result as PluginParams | AllLayerParams
-    },
+    getParams,
     // layer: <LayerName extends keyof PluginParams>(name: LayerName) => ({
     //   // set: (partial: DeepPartial<PluginParams[LayerName]>) => {
     //   //   if (params[name]) {

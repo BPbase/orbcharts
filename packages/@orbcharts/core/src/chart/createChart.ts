@@ -693,15 +693,26 @@ export const createChart: CreateChart = (element, options) => {
       })
       // 更新 plugin 實例的 id（確保唯一性）
       plugins.forEach((plugin, index) => plugin._setId(pluginIds[index]))
-
-      const pluginInfos = plugins.map(plugin => {
-        return {
-          id: plugin._getId(),
-          name: plugin._name,
-          elementType: plugin._elementType,
-          shownLayers: plugin.getShownLayerNames()
+    })
+    // 彙整各 plugin 的狀態——plugin 的 show/hide/updateParams 等操作也會即時反映。
+    // （_info$ 以 BehaviorSubject 為來源，訂閱時同步發出，因此 plugins$ 會在
+    //   下方注入 context 之前就有值，plugin/layer setup 時即可取得完整資訊）
+    pluginsInstance$.pipe(
+      switchMap(plugins => {
+        if (plugins.length === 0) {
+          return of([] as PluginInfo[])
         }
-      })
+        return combineLatest(plugins.map(plugin => plugin._info$.pipe(
+          map(info => ({
+            id: plugin._getId(),
+            name: plugin._name,
+            elementType: plugin._elementType,
+            ...info
+          }) as PluginInfo)
+        )))
+      }),
+      takeUntil(destroy$)
+    ).subscribe(pluginInfos => {
       plugins$.next(pluginInfos)
     })
     // const theme$ = new Observable<Theme>(subscriber => {

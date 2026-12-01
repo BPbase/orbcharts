@@ -110,6 +110,18 @@ The type of `chart.context`, which gathers the chart's RxJS streams and root nod
 | Event streams | `event$`, `eventTrigger$` |
 | Root nodes | `root`, `svg`, `canvas` |
 
+`plugins$` emits information about every Plugin in the same chart (`PluginInfo[]`) and updates whenever a Plugin's `show`/`hide`/`updateParams` etc. is called, which is useful when a Plugin needs to refer to other Plugins:
+
+```ts
+interface PluginInfo {
+  id: string
+  name: string
+  elementType: 'svg' | 'canvas'
+  shownLayers: string[]          // names of the shown Layers
+  params: Record<string, any>    // current params (same as plugin.getParams())
+}
+```
+
 The streams are RxJS `Observable`s or `Subject`s. For event usage, see [Events](/docs/api/events).
 
 ## Related

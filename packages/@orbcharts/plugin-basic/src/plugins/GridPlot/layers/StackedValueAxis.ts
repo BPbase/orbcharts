@@ -16,7 +16,7 @@ import { defineSVGLayer } from '@orbcharts/core'
 import { GridPlotExtendContext } from '../types'
 import { validateObject } from '@orbcharts/core'
 import { createBaseValueAxis } from '../../../baseLayers/BaseValueAxis'
-import { getValueAxisPositionFromDirection, gridAxesReverseTransformObservable, gridAxesTransformObservable } from '../contextObservables'
+import { getValueAxisPositionFromDirection, gridAxesReverseTransformObservable, gridAxesTransformObservable, valueAxisOppositeObservable } from '../contextObservables'
 
 const pluginName = 'GridPlot'
 const layerName = 'StackedValueAxis'
@@ -75,6 +75,10 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
       },
       tickTextColorType: {
         toBeOption: 'ColorType',
+      },
+      opposite: {
+        toBe: 'boolean | "auto"',
+        test: (value: any) => typeof value === 'boolean' || value === 'auto'
       }
     })
     return result
@@ -98,9 +102,15 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
       shareReplay(1)
     )
 
-    const opposite$ = layerParams$.pipe(
-      map(params => params.opposite),
-      distinctUntilChanged(),
+    const opposite$ = valueAxisOppositeObservable({
+      pluginName,
+      opposite$: layerParams$.pipe(
+        map(params => params.opposite),
+        distinctUntilChanged()
+      ),
+      pluginParams$,
+      plugins$: context.plugins$
+    }).pipe(
       shareReplay(1)
     )
 

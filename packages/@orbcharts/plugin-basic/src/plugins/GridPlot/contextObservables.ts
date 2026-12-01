@@ -10,9 +10,11 @@ import {
   switchMap,
   Subject,
   Observable,
-  iif
+  iif,
+  of
 } from 'rxjs'
 import type {
+  PluginInfo,
   ModelDatumGrid,
   ModelDataGrid,
   // DataFormatterTypeMap,
@@ -53,6 +55,55 @@ export function getValueAxisPositionFromDirection (direction: AxisDirection, opp
   } else {
     return opposite ? 'right' : 'left'
   }
+}
+
+const VALUE_AXIS_LAYER_NAMES = ['ValueAxis', 'StackedValueAxis']
+
+// 解析數值軸 opposite 參數（'auto' 時依同一張圖中其他 GridPlot 決定）
+// 'auto' 規則：同一張圖中「有顯示數值軸的 GridPlot」裡，自己的 datasetIndex 為最大、
+// 且大於其中最小者時置於對側；否則置於原側。
+// （只有一個 GridPlot、或多個 GridPlot 使用相同 datasetIndex 時皆不會置於對側）
+export const valueAxisOppositeObservable = ({ pluginName, opposite$, pluginParams$, plugins$ }: {
+  pluginName: string
+  opposite$: Observable<boolean | 'auto'>
+  pluginParams$: Observable<GridPlotPluginParams>
+  plugins$: Observable<readonly PluginInfo[]>
+}): Observable<boolean> => {
+  const datasetIndex$ = pluginParams$.pipe(
+    map(params => params.datasetIndex),
+    distinctUntilChanged()
+  )
+  // 其他（含自己）有顯示數值軸的 GridPlot 的 datasetIndex
+  const valueAxisDatasetIndexes$ = plugins$.pipe(
+    map(plugins => plugins
+      .filter(plugin => plugin.name === pluginName
+        && plugin.shownLayers.some(layerName => VALUE_AXIS_LAYER_NAMES.includes(layerName)))
+      .map(plugin => (plugin.params.datasetIndex ?? 0) as number)
+    )
+  )
+
+  return opposite$.pipe(
+    switchMap(opposite => {
+      if (opposite !== 'auto') {
+        return of(opposite)
+      }
+      return combineLatest({
+        datasetIndex: datasetIndex$,
+        datasetIndexes: valueAxisDatasetIndexes$
+      }).pipe(
+        debounceTime(0),
+        map(({ datasetIndex, datasetIndexes }) => {
+          if (datasetIndexes.length === 0) {
+            return false
+          }
+          const max = Math.max(...datasetIndexes)
+          const min = Math.min(...datasetIndexes)
+          return datasetIndex === max && datasetIndex > min
+        })
+      )
+    }),
+    distinctUntilChanged()
+  )
 }
 
 export const gridComputedDataObservable = ({ selectedGridData$, pluginParams$ }: {

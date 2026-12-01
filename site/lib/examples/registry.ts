@@ -96,7 +96,8 @@ export const exampleRegistry: ExampleSpec[] = [
           type: 'GridPlot',
           params: { Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {}, datasetIndex: 0 },
         },
-        { type: 'GridPlot', params: { Line: {}, Point: {}, datasetIndex: 1 } },
+        // ValueAxis 的 opposite 預設 'auto'：datasetIndex 較大者的數值軸自動置於對側
+        { type: 'GridPlot', params: { Line: {}, Point: {}, ValueAxis: {}, datasetIndex: 1 } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],

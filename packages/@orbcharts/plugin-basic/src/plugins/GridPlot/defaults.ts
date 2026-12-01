@@ -126,7 +126,7 @@ export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   tickColorType: 'secondary',
   tickTextRotate: 0,
   tickTextColorType: 'primary',
-  opposite: false
+  opposite: 'auto'
 }
 DEFAULT_VALUE_AXIS_PARAMS.tickFormat.toString = () => `num => {
   if (num === null || Number.isNaN(num) == true) {

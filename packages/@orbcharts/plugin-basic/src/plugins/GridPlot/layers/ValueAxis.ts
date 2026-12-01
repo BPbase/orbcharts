@@ -19,7 +19,8 @@ import { createBaseValueAxis } from '../../../baseLayers/BaseValueAxis'
 import {
   getValueAxisPositionFromDirection,
   gridAxesTransformObservable,
-  gridAxesReverseTransformObservable
+  gridAxesReverseTransformObservable,
+  valueAxisOppositeObservable
 } from '../contextObservables'
 
 const pluginName = 'GridPlot'
@@ -81,7 +82,8 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
         toBeOption: 'ColorType',
       },
       opposite: {
-        toBeTypes: ['boolean']
+        toBe: 'boolean | "auto"',
+        test: (value: any) => typeof value === 'boolean' || value === 'auto'
       }
     })
     return result
@@ -105,9 +107,15 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
       shareReplay(1)
     )
 
-    const opposite$ = layerParams$.pipe(
-      map(params => params.opposite),
-      distinctUntilChanged(),
+    const opposite$ = valueAxisOppositeObservable({
+      pluginName,
+      opposite$: layerParams$.pipe(
+        map(params => params.opposite),
+        distinctUntilChanged()
+      ),
+      pluginParams$,
+      plugins$: context.plugins$
+    }).pipe(
       shareReplay(1)
     )
 

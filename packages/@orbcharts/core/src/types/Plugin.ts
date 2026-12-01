@@ -8,11 +8,19 @@ import type {
 import { ValidatorResult } from '../types/Validator'
 
 
-export interface PluginInfo {
+// plugin 會隨操作（show/hide/updateParams 等）變動的狀態
+export interface PluginStateInfo {
+  // 目前顯示中的 layer 名稱
+  shownLayers: string[]
+  // 目前的參數（同 plugin.getParams()：plugin 參數與各 layer 參數）
+  params: Record<string, any>
+}
+
+// context.plugins$ 中每個 plugin 的資訊——讓 plugin 能取得同一張圖中其他 plugin 的資訊
+export interface PluginInfo extends PluginStateInfo {
   id: string
   name: string
   elementType: 'svg' | 'canvas'
-  shownLayers: string[]
 }
 
 // export interface PluginSetupProps<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>> {
@@ -65,6 +73,8 @@ export interface DefinePluginConfig<ExtendContext extends ExtendableContext, Plu
 export interface PluginEntity<ElementType extends 'svg' | 'canvas', PluginParams extends Record<string, any>, AllLayerParams extends Record<string, any>> {
   readonly _name: string
   readonly _elementType: ElementType
+  // 狀態變更串流（shownLayers、params），由 chart 彙整成 context.plugins$
+  readonly _info$: Observable<PluginStateInfo>
   _getId: () => string
   _setId: (id: string) => void
   _injectContext(context: ChartContext<{}>): void

@@ -242,7 +242,9 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
 | `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
-| `opposite` | `boolean` | `false` | Whether to place the axis on the opposite side |
+| `opposite` | `boolean \| 'auto'` | `'auto'` | Whether to place the axis on the opposite side; see `'auto'` below |
+
+> **Dual value axes**: when a chart contains multiple GridPlots (each using a different dataset via `datasetIndex`), `opposite: 'auto'` places the value axis of the GridPlot with the largest `datasetIndex` (among GridPlots that show a value axis) on the opposite side, and the others on the default side. With a single GridPlot, or when all GridPlots share the same `datasetIndex`, every value axis stays on the default side. With more than two GridPlots only the largest `datasetIndex` moves to the opposite side and the rest still overlap; set `true` / `false` explicitly when needed.
 
 ### StackedValueAxis
 

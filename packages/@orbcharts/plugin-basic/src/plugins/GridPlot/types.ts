@@ -193,7 +193,8 @@ export interface GridPlotValueAxisParams {
   // axisLabelColor: string
   tickTextRotate: number
   tickTextColorType: ColorType
-  opposite: boolean
+  // 數值軸是否置於對側；'auto' 時同一張圖中 datasetIndex 最大的 GridPlot 會自動置於對側
+  opposite: boolean | 'auto'
 }
 
 export interface GridPlotStackedValueAxisParams extends GridPlotValueAxisParams {}
