@@ -42,4 +42,6 @@
 ## 協作
 - 需求不明確、或可能涉及 core 變更與 breaking change 時，先提出方案與取捨再實作。
 - Commit 訊息使用 `feat:` / `fix:` / `docs:` / `chore:` 前綴，描述可用繁體中文。
+- 影響使用者的變更（新增/修改/棄用/移除 API、改變預設行為、修正 bug）須同步更新 `CHANGELOG.md` 的 `[Unreleased]` 區塊，依 Added / Changed / Deprecated / Removed / Fixed 分類；改變預設行為時須寫明對既有使用者的影響。內部重構、文件、範例調整不需記錄。
+- 發版時將 `[Unreleased]` 改為版本號與日期並推送 `v*` tag，GitHub Release 會由 `.github/workflows/release.yml` 依 CHANGELOG 自動建立，不要手動撰寫 Release 說明。
 - 文件以繁體中文（zh）為主，en 同步更新。

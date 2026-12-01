@@ -1,0 +1,185 @@
+# Changelog
+
+本檔案記錄 OrbCharts 各版本對使用者有影響的變更。
+
+格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版號遵循 [Semantic Versioning](https://semver.org/lang/zh-TW/)。
+日期為台灣時間（UTC+8）。推送 `v*` tag 時，GitHub Action 會以該版本段落建立 GitHub Release。
+
+分類：`Added` 新增、`Changed` 變更、`Deprecated` 不建議使用、`Removed` 移除、`Fixed` 修正、`Security` 安全性。
+
+## [Unreleased]
+
+### Added
+- `context.plugins$` 的 `PluginInfo` 新增 `params`（同 `plugin.getParams()`），讓 Plugin 可取得同一張圖中其他 Plugin 的參數。
+
+### Changed
+- GridPlot `ValueAxis` / `StackedValueAxis` 的 `opposite` 型別改為 `boolean | 'auto'`，**預設值由 `false` 改為 `'auto'`**：同一張圖有多個 GridPlot 時，有顯示數值軸者之中 `datasetIndex` 最大的數值軸會自動置於對側。只有一個 GridPlot 時行為不變；原本兩個 GridPlot 皆未設定 `opposite` 的圖表，第二條數值軸會改為顯示在對側。
+- `context.plugins$` 會在 Plugin 呼叫 `show` / `hide` / `updateParams` / `forceReplaceParams` 後即時更新（原本只在 `setPlugins` 時更新）。
+- 建構 Plugin 時傳入的 Layer 參數現在會經過該 Layer 的 validator 檢查，型別錯誤時 console 會出現錯誤或警告訊息。
+
+### Deprecated
+- `LayerEnableProps.initLayerParams`：已不再使用，改為選填。
+
+### Fixed
+- 建構 Plugin 時傳入的 Layer 參數會覆蓋之後 `updateParams()` 的修改。
+- 呼叫 `updateParams()` 後再 `show` / `hide`，建構時傳入的 Layer 參數會遺失。
+- `getParams()` 未包含建構時傳入的 Layer 參數。
+- `context.plugins$` 中的 `shownLayers` 在 `show` / `hide` 後不會更新。
+
+## [4.0.3] - 2026-09-07
+
+### Fixed
+- `destroy()` 預防性修正：避免 memory leak；避免 complete RxJS 資料流（實例被重複使用時資料流會失效）。
+
+## [4.0.2] - 2026-09-07
+
+### Fixed
+- `destroy()` 可能無法完全清理乾淨。已知影響：建立多個 OrbCharts 實例時，以及 Next.js 設定 `reactStrictMode: true`（開發模式）時。
+
+## [4.0.0] - 2026-08-28
+
+v4 正式版。詳細說明見 [GitHub Release](https://github.com/BPbase/orbcharts/releases/tag/v4.0.0)。
+
+## [4.0.0-beta.1] - 2026-08-28
+
+### Fixed
+- 修正 bugs。
+
+## [4.0.0-beta.0] - 2026-06-16
+
+正式版的候選版本。
+
+### Fixed
+- 修正 4.0.0-alpha.0 部分 bugs。
+
+## [4.0.0-alpha.0] - 2026-04-09
+
+全新架構的重大改版，**與 v3 完全不相容**。延續核心精神「將資料和繪圖解耦」。v3 的所有圖表及功能皆已在此版本實作，並新增一種圖表。
+
+### Added
+- `encoding` 功能：可自訂欄位映射與聚合（aggregate）規則。
+- Plugin 支援以 Layer 為單位的模組化開發。
+- 同時提供 SVG 與 Canvas 兩種渲染格式（預留 Canvas 實作）。
+
+### Changed
+- 統一資料結構：不再區分六種獨立資料結構，改用容易放進表格介面的資料結構。
+- 整體 API 重新設計，命名更直觀、操作更簡單、行為更可預期。更新參數時改為以前一次的參數為基礎修改（舊版永遠以預設值為基礎）。
+- 核心（core）不再依賴 D3.js，繪圖方式由 Plugin 決定。
+
+### Removed
+- `dataFormatter`：Plugin 不再需要實作對應功能。
+
+## [3.0.12] - 2025-09-04
+
+### Added
+- `Indicator` Plugin 新增參數 `indicatorType`（`'line' | 'needle' | 'pin' | 'triangle'`）。
+- 新增 Presets：`PRESET_PIE_INDICATOR_LINE`、`PRESET_PIE_INDICATOR_NEEDLE`、`PRESET_PIE_INDICATOR_PIN`、`PRESET_PIE_INDICATOR_TRIANGLE`。
+
+### Removed
+- Preset `PRESET_PIE_GAUGE`。
+
+### Fixed
+- highlight 的 bug。
+
+## [3.0.11] - 2025-08-29
+
+### Fixed
+- `Indicator` Plugin 顏色顯示。
+
+## [3.0.10] - 2025-08-29
+
+### Added
+- `Indicator` Plugin 與 Preset `PRESET_PIE_GAUGE`。
+
+## [3.0.9] - 2025-06-04
+
+### Fixed
+- 堆疊長條相關 bugs（`StackedBars`、`StackedValueAxis`、`MultiStackedBars`、`MultiStackedValueAxis`）。
+
+## [3.0.8] - 2025-03-25
+
+### Fixed
+- 特定情況下 Tooltip 在沒有事件時仍被渲染。
+- `Bubbles` 使用空陣列資料時渲染錯誤。
+
+## [3.0.7] - 2025-03-15
+
+### Fixed
+- 修正 3.0.6 的重大 bug。
+
+## [3.0.6] - 2025-03-15
+
+**注意：此版本有重大 bug，請改用 3.0.7 以上版本。**
+
+### Changed
+- 調整部分 Presets 參數。
+
+## [3.0.5] - 2025-03-15
+
+### Fixed
+- `Bubbles` Plugin 的 bug。
+
+## [3.0.4] - 2025-03-15
+
+### Added
+- `Series` 資料格式的 `dataFormatter$` 新增 `separateLabel` 欄位。
+- `Bubbles` Plugin 的 `params$` 新增 `bubbleLabel.labelFn` 欄位。
+- 新增 Presets：`PRESET_BUBBLES_SEPARATE_LABEL`、`PRESET_BUBBLES_SEPARATE_ALL`、`PRESET_PIE_SEPARATE_LABEL`、`PRESET_ROSE_SEPARATE_LABEL`、`PRESET_ROSE_SEPARATE_ALL`。
+
+### Removed
+- Preset `PRESET_ROSE_SEPARATE_SERIES_AND_SUM_SERIES`。
+
+### Fixed
+- 修正 bugs。
+
+## [3.0.3] - 2025-03-14
+
+### Fixed
+- 錯誤處理（error handler）。
+
+## [3.0.2] - 2025-03-13
+
+### Added
+- Plugins：`OrdinalAux`、`OrdinalAxis`、`OrdinalBubbles`、`OrdinalZoom`。
+- Presets：`PRESET_ORDINAL_BUBBLES_ALL_ITEMS`、`PRESET_ORDINAL_BUBBLES_BASIC`、`PRESET_ORDINAL_BUBBLES_LINEAR_OPACITY`、`PRESET_ORDINAL_BUBBLES_SCALING_BY_RADIUS`、`PRESET_ORDINAL_BUBBLES_SEPARATE_CATEGORY`、`PRESET_ORDINAL_BUBBLES_SIMPLE`。
+- `dataFormatter.container` 新增 `columnGap` 與 `rowGap`（適用 Series、Grid、MultiGrid、MultiValue 資料格式）。
+
+### Changed
+- 調整 `MultiValueTooltip` 顯示文字。
+- 調整系統預設標籤文字。
+
+### Removed
+- `dataFormatter.container.gap`（改用 `columnGap`、`rowGap`）。
+
+### Fixed
+- 修正部分 bugs。
+
+## [3.0.1] - 2025-02-28
+
+### Added
+- 支援 UMD 格式匯入。
+
+## [3.0.0] - 2025-02-25
+
+第一個正式版本：6 種資料格式、23 種圖表組合、50 個 Plugins、100 個 Preset 組合。
+
+[Unreleased]: https://github.com/BPbase/orbcharts/compare/v4.0.3...HEAD
+[4.0.3]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.3
+[4.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.2
+[4.0.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0
+[4.0.0-beta.1]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0-beta.1
+[4.0.0-beta.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0-beta.0
+[4.0.0-alpha.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0-alpha.0
+[3.0.12]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.12
+[3.0.11]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.11
+[3.0.10]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.10
+[3.0.9]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.9
+[3.0.8]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.8
+[3.0.7]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.7
+[3.0.6]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.6
+[3.0.5]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.5
+[3.0.4]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.4
+[3.0.3]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.3
+[3.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.2
+[3.0.1]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.1
+[3.0.0]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.0
