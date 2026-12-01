@@ -56,6 +56,20 @@ export const createPlugin = <
       return acc
     }, {} as Record<keyof AllLayerParams, typeof layers[number]>)
   }
+  // 建構參數中的 layer 參數直接寫入各 layer（與 updateParams 走同一路徑，含 layer validator）。
+  // 先前是在每次 layer setup 時把建構參數覆蓋在最新參數之上，導致：
+  // 1. 之後 updateParams() 修改同一欄位會被建構參數蓋回去
+  // 2. updateParams() 後再 show()/hide()，layer 重新 enable 時拿到的是「最近一次 patch」而非建構參數，建構參數遺失
+  // 3. getParams() 不包含建構時傳入的 layer 參數
+  if (initPluginParams) {
+    Object.keys(initPluginParams).forEach((key) => {
+      const layer = allLayerInstances[key as keyof AllLayerParams]
+      const layerParams = (initPluginParams as Record<string, any>)[key]
+      if (layer && layerParams && typeof layerParams === 'object') {
+        layer._updateParams(layerParams)
+      }
+    })
+  }
   const getAllLayerNamesSet = () => new Set(layers.map(l => l._name as keyof AllLayerParams))
   // const getParamsKeySet = (params: DeepPartial<PluginParams | AllLayerParams>): Set<keyof AllLayerParams> => {
   //   // 取得有設定 params 的 layer name
@@ -310,8 +324,7 @@ export const createPlugin = <
               // canvas: context.root.querySelector(`.${createLayerClassName(config.name, layer.name)}`),
               // context: Object.assign({}, context) as ChartContext<ExtendContext>,
               context: pluginSetupProps.context,
-              pluginParams$,
-              initLayerParams: patchPluginParams$.getValue()?.[layer._name as keyof AllLayerParams] as unknown || {}
+              pluginParams$
             }
           : {
               // svgG: context.root.querySelector(`.${createLayerClassName(config.name, layer.name)}`),
@@ -319,8 +332,7 @@ export const createPlugin = <
               canvas: layerElements[layer._name as keyof AllLayerParams] as HTMLCanvasElement,
               // context: Object.assign({}, context) as ChartContext<ExtendContext>,
               context: pluginSetupProps.context,
-              pluginParams$,
-              initLayerParams: patchPluginParams$.getValue()?.[layer._name as keyof AllLayerParams] as unknown || {}
+              pluginParams$
             }
             
         layer._enable(layerEnableProps)

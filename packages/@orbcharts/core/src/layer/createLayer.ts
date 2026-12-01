@@ -54,11 +54,7 @@ export const createLayer = <
         // context: Object.assign({}, enabledProps.context),
         context: enabledProps.context,
         pluginParams$: enabledProps.pluginParams$,
-        layerParams$: layerParams$.pipe(
-          map(params => {
-            return deepOverwrite(params, enabledProps.initLayerParams ?? {})
-          }),
-        )
+        layerParams$: layerParams$.asObservable()
       })
       : config.setup({
         // svgG: enabledProps.svgG,
@@ -66,11 +62,7 @@ export const createLayer = <
         // context: Object.assign({}, enabledProps.context),
         context: enabledProps.context,
         pluginParams$: enabledProps.pluginParams$,
-        layerParams$: layerParams$.pipe(
-          map(params => {
-            return deepOverwrite(params, enabledProps.initLayerParams ?? {})
-          }),
-        )
+        layerParams$: layerParams$.asObservable()
       })
   })
   

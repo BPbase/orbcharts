@@ -31,7 +31,8 @@ export interface SVGLayerEnableProps<ExtendContext extends ExtendableContext, Pl
   svgG: SVGGElement
   // canvas: HTMLCanvasElement
   pluginParams$: Observable<PluginParams>
-  initLayerParams: DeepPartial<LayerParams>
+  /** @deprecated 建構參數已於 plugin 建立時寫入 layer 參數，此欄位不再使用 */
+  initLayerParams?: DeepPartial<LayerParams>
 }
 
 export interface CanvasLayerEnableProps<ExtendContext extends ExtendableContext, PluginParams, LayerParams> {
@@ -39,7 +40,8 @@ export interface CanvasLayerEnableProps<ExtendContext extends ExtendableContext,
   // svgG: SVGGElement
   canvas: HTMLCanvasElement
   pluginParams$: Observable<PluginParams>
-  initLayerParams: DeepPartial<LayerParams>
+  /** @deprecated 建構參數已於 plugin 建立時寫入 layer 參數，此欄位不再使用 */
+  initLayerParams?: DeepPartial<LayerParams>
 }
 
 export type LayerEnableProps<ElementType extends 'svg' | 'canvas', ExtendContext extends ExtendableContext, PluginParams, LayerParams> =
