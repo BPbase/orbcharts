@@ -1,0 +1,45 @@
+# OrbCharts — Agent & Contributor Guidelines
+
+本文件規範所有 AI agent 與開發者在本 repo 的工作方式。子目錄若有自己的 AGENTS.md，以較近者為準並補充本文件。
+
+## 專案概述
+- pnpm monorepo：`packages/@orbcharts/core`（核心、型別、Plugin/Layer 基礎設施）、`packages/@orbcharts/plugin-basic`（內建 Plugin）、`packages/orbcharts`（整合 re-export）、`demo/`（開發用範例）、`site/`（官網）、`docs/`（zh/en 文件）。
+- 架構說明見 `docs/zh/advanced/architecture.mdx`，自訂 Plugin/Layer 見 `docs/zh/advanced/`。
+
+## 核心精神（不可變更）
+所有設計都必須符合以下三點，違反者不予採納：
+1. **一種資料格式，畫所有的圖**——圖表不得要求專屬資料格式。
+2. **資料與繪圖解耦，換圖不動資料**——換 Plugin/Layer 不需改資料或 Encoding。
+3. **為儀表板而生的彈性**——Plugin/Layer 可組合、可在執行期動態開關與更新參數。
+
+## 變更原則
+- **core 變更門檻高**：修改 `@orbcharts/core` 須有充分理由，且必須是**通用能力**，不得為單一 Plugin 的例外情況而存在。
+  例：Plugin 預設彼此隔離，但「取得同圖表中其他 Plugin 的資訊」是多個 Plugin 都可能需要的通用需求，可以加入 core。
+- **分層依賴**：core 只依賴 RxJS，不得引入 D3 或其他繪圖函式庫；新增 runtime dependency 須說明理由。
+- **避免 breaking change**：既有 API 不刪除、不改語意。設計不佳的 API 以「新增 API」取代，舊 API 加上 JSDoc `@deprecated`（說明替代方案）並在文件標註「不建議使用」，待下一個 major 版本再盤點移除。
+- 改變預設行為時，視同 breaking change 評估，並在 PR 說明影響範圍。
+
+## Plugin / Layer 命名
+- 圖表 Plugin **優先**以「資料結構或版面概念 + `Plot`」命名（如 `GridPlot`、`PartitionPlot`、`HierarchyPlot`），避免以單一圖表類型命名——一個 Plugin 應能透過 Layer 組合畫出多種圖。此為優先原則而非硬性規定，確有更清楚的命名時可例外（如 `RacingPlot`、`RankedPlot` 以呈現方式命名），但須在 PR 說明理由。
+- 非繪圖功能的 Plugin 以功能名詞命名（如 `Legend`、`Tooltip`）。
+- Layer 以視覺元素命名（PascalCase，如 `Bar`、`ValueAxis`）。
+- 新增命名前，檢查是否與現有命名邏輯一致，並考量未來可能新增的圖表類型不會因此難以命名或產生歧義。
+
+## 參數設計一致性
+- 同一概念在所有 Plugin/Layer 使用相同名稱、型別與預設值（如顏色用 `xxxColorType: ColorType`、顯示開關用 `xxxVisible: boolean`、由函式庫自動決定用 `'auto'`）。
+- 新增或修改參數時，**必須同步更新**：型別（`types.ts`）、預設值（`defaults.ts`）、validator、`docs/zh` 與 `docs/en` 文件、受影響的 `demo/` 與 `site/` 範例。
+- 新增或修改後，搜尋其他 Plugin/Layer 是否有相同概念的參數需要一併調整，並在 PR 中說明。
+
+## 程式慣例
+- TypeScript，維持既有檔案結構（`<PluginName>.ts` / `types.ts` / `defaults.ts` / `contextObservables.ts` / `layers/`）。
+- RxJS：所有訂閱須在 setup 回傳的 cleanup 中解除（`takeUntil(destroy$)`）；不得 complete 共用的 context 資料流。
+- 不要為了讓程式通過而刪除或放寬 validator。
+
+## 驗證
+- 目前無自動化測試。修改後至少執行受影響套件的 `pnpm build`（在該套件目錄），並在 `demo/` 實際確認畫面。
+- 不得自行發佈 npm 或修改版本號。
+
+## 協作
+- 需求不明確、或可能涉及 core 變更與 breaking change 時，先提出方案與取捨再實作。
+- Commit 訊息使用 `feat:` / `fix:` / `docs:` / `chore:` 前綴，描述可用繁體中文。
+- 文件以繁體中文（zh）為主，en 同步更新。
