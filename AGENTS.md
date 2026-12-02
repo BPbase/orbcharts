@@ -4,6 +4,7 @@
 
 ## 專案概述
 - pnpm monorepo：`packages/@orbcharts/core`（核心、型別、Plugin/Layer 基礎設施）、`packages/@orbcharts/plugin-basic`（內建 Plugin）、`packages/orbcharts`（整合 re-export）、`demo/`（開發用範例）、`site/`（官網）、`docs/`（zh/en 文件）。
+- 開發環境：Node.js 版本以 `.nvmrc` 為準（目前 26），套件管理使用 pnpm 12；CI（`.github/workflows/`）須與本機版本一致，升版時一併更新。
 - 架構說明見 `docs/zh/advanced/architecture.mdx`，自訂 Plugin/Layer 見 `docs/zh/advanced/`。
 
 ## 核心精神（不可變更）
