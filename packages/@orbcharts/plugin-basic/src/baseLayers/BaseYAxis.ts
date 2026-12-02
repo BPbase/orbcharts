@@ -21,7 +21,7 @@ import { ContainerSize, Placement } from '../types'
 import { multivariateContainerSelectionsObservable } from '../utils/multivariateObservables'
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { fontSizePxObservable } from '../utils/observables'
-import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
 
 interface BaseYAxisContext {
   selection: d3.Selection<any, unknown, any, unknown>
@@ -408,7 +408,16 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${yLabelClassName} text`).nodes()
     })
 
-    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$]).pipe(
+    // 刻度文字往軸兩端的溢出（例如旋轉的標籤、端點的長標籤）：等 transition 結束後以實際繪製結果量測
+    const tickOverflowPadding$ = labelOverflowPaddingObservable({
+      rendered$: labelRendered$,
+      layout$,
+      getSvgG: () => selection.node(),
+      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${yAxisClassName} .tick text`).nodes(),
+      settleTime: TICK_SETTLE_TIME
+    })
+
+    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(
       takeUntil(destroy$)
     ).subscribe(padding => onRequiredPaddingChange(padding))
   }

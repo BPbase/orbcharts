@@ -140,7 +140,7 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 
 > **自動留白**：GridPlot 的 `styles.padding` 是**最小值**，不足時會自動加大該側留白；`getParams()` 仍回傳原本設定的值。納入計算的項目：
 >
-> - **刻度文字**：`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 依刻度文字的寬度計算（含 `tickFormat`、多行與 `tickTextRotate` 旋轉）。數值軸依目前顯示的刻度計算；類別軸依所有類別標籤計算，縮放時不會變動。
+> - **刻度文字**：`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 依刻度文字的寬度計算（含 `tickFormat`、多行與 `tickTextRotate` 旋轉），也包含旋轉或端點的長標籤往軸兩端超出的部分。數值軸依目前顯示的刻度計算；類別軸依所有類別標籤計算，縮放時不會變動。
 > - **軸標題**（`label`）：依實際繪製的位置計算超出繪圖區的距離（含 `labelOffset`）。
 > - **Legend**：同一張圖的 [Legend](/docs/plugins/legend) 會公開它佔用的邊，GridPlot 的軸會排在 Legend 內側（兩者的空間相加）。
 >

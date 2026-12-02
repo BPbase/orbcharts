@@ -140,7 +140,7 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 
 > **Automatic padding**: GridPlot's `styles.padding` is a **minimum**; a side is enlarged automatically when it is not enough, and `getParams()` still returns the value you set. What is accounted for:
 >
-> - **Tick text**: `ValueAxis`, `StackedValueAxis`, and `CategoryAxis` measure their tick text (including `tickFormat`, multi-line labels, and `tickTextRotate` rotation). The value axis is measured from the ticks currently shown; the category axis is measured from all category labels, so zooming does not change it.
+> - **Tick text**: `ValueAxis`, `StackedValueAxis`, and `CategoryAxis` measure their tick text (including `tickFormat`, multi-line labels, and `tickTextRotate` rotation), including rotated or long end labels that extend past the ends of the axis. The value axis is measured from the ticks currently shown; the category axis is measured from all category labels, so zooming does not change it.
 > - **Axis titles** (`label`): measured from where they are actually drawn, i.e. how far they extend beyond the plot area (including `labelOffset`).
 > - **Legend**: a [Legend](/docs/plugins/legend) in the same chart exposes the edge it occupies, and GridPlot places its axes inside the Legend (the two spaces add up).
 >

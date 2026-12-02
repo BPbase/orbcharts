@@ -119,6 +119,8 @@ Every chart Plugin treats `padding` as a **minimum**; a side is enlarged automat
 
 Numeric ticks are measured from the ticks currently shown; category and series labels are measured from all labels, so zooming or rank changes do not make them jump.
 
+Tick text that extends past the ends of an axis (for example rotated labels, or long labels at the end positions) is measured from the actual rendering after the tick animation ends, so the layout may adjust once more after the first render; when dragging with CategoryZoom, the labels at the ends can change and the side padding may adjust accordingly.
+
 ### `container` (Container)
 
 Controls multi-chart layout (arranging several charts of the same type in a grid within one chart).

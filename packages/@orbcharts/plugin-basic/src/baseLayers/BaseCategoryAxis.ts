@@ -28,7 +28,7 @@ import type { BaseLayerFn } from '../types/BaseLayer'
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
-import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
 
 export interface BaseCategoryAxisParams {
     label: string;
@@ -606,14 +606,19 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       let dominantBaseline: 'auto' | 'middle' | 'hanging' = 'hanging'
 
       if (data.categoryAxisPosition === 'bottom') {
-        textAnchor = data.baseCategoryAxisParams.tickTextRotate
+        // 旋轉時以文字末端（逆時針）或開頭（順時針）對齊刻度，讓文字往軸外側延伸
+        textAnchor = data.baseCategoryAxisParams.tickTextRotate < 0
           ? 'end'
-          : 'middle'
+          : data.baseCategoryAxisParams.tickTextRotate > 0
+            ? 'start'
+            : 'middle'
         dominantBaseline = 'hanging'
       } else if (data.categoryAxisPosition === 'top') {
-        textAnchor = data.baseCategoryAxisParams.tickTextRotate
+        textAnchor = data.baseCategoryAxisParams.tickTextRotate < 0
           ? 'start'
-          : 'middle'
+          : data.baseCategoryAxisParams.tickTextRotate > 0
+            ? 'end'
+            : 'middle'
         dominantBaseline = 'auto'
       } else if (data.categoryAxisPosition === 'left') {
         textAnchor = 'end'
@@ -708,7 +713,16 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${categoryLabelClassName} text`).nodes()
     })
 
-    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$]).pipe(
+    // 刻度文字往軸兩端的溢出（例如旋轉的標籤、端點的長標籤）：等 transition 結束後以實際繪製結果量測
+    const tickOverflowPadding$ = labelOverflowPaddingObservable({
+      rendered$: labelRendered$,
+      layout$,
+      getSvgG: () => selection.node(),
+      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${xAxisClassName} .tick text`).nodes(),
+      settleTime: TICK_SETTLE_TIME
+    })
+
+    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(
       takeUntil(destroy$)
     ).subscribe(padding => onRequiredPaddingChange(padding))
   }

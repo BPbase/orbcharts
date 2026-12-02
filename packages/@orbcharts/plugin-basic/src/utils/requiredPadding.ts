@@ -133,16 +133,21 @@ export function nextAnimationFrame<T> (value: T) {
 }
 
 /**
- * 量測軸標題（或其他固定在繪圖區邊角的文字）超出繪圖區的距離
- * 每次 rendered$ 發出（繪製完成）後，於下一個 animation frame 量測。
- * 這類文字與繪圖區的相對位置不隨繪圖區大小改變，量測結果不會因 layout 調整而改變，因此不會互相觸發。
+ * 量測文字（軸標題、刻度文字）超出繪圖區的距離
+ * 每次 rendered$ 發出（繪製完成）並經過 settleTime 後，於下一個 animation frame 量測。
+ * - 軸標題固定在軸線末端，與繪圖區的相對位置不隨繪圖區大小改變，量測結果不受 layout 影響。
+ * - 刻度文字往軸兩端的溢出會隨繪圖區縮小而略增（端點刻度位置與軸長成正比，比例 < 1），
+ *   因此會經過數次量測收斂到穩定值（單調遞增或遞減，不會來回震盪）。
  */
-export function labelOverflowPaddingObservable ({ rendered$, layout$, label$, getSvgG, getLabelNodes }: {
+export function labelOverflowPaddingObservable ({ rendered$, layout$, label$ = of('enabled'), getSvgG, getLabelNodes, settleTime = 0 }: {
   rendered$: Observable<unknown>
   layout$?: Observable<Layout>
-  label$: Observable<string>
+  // 為空字串時不量測（例如沒有設定軸標題）
+  label$?: Observable<string>
   getSvgG: () => SVGGElement | null
   getLabelNodes: () => Element[]
+  // 最後一次繪製後等待的時間（ms），用於等待 transition 結束、元素到達最終位置後再量測
+  settleTime?: number
 }): Observable<Padding> {
   if (!layout$) {
     return of(ZERO_PADDING)
@@ -152,7 +157,7 @@ export function labelOverflowPaddingObservable ({ rendered$, layout$, label$, ge
     layout: layout$,
     label: label$
   }).pipe(
-    debounceTime(0),
+    debounceTime(settleTime),
     switchMap(data => nextAnimationFrame(data)),
     map(data => {
       const svgG = getSvgG()
@@ -172,3 +177,6 @@ export function combineRequiredPaddingObservable (paddings: Observable<Padding>[
     distinctUntilChanged(isSamePadding)
   )
 }
+
+// 刻度文字 transition 結束後再量測的等待時間（axis 的 transition 為 100ms）
+export const TICK_SETTLE_TIME = 200

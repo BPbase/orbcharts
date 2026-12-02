@@ -29,7 +29,7 @@ import { parseTickFormatValue } from '../utils/d3Utils'
 import { getColor, getMinMaxValue, createClassName } from '../utils/orbchartsUtils'
 import { gridContainerSelectionsObservable } from '../utils/gridObservables'
 import { fontSizePxObservable } from '../utils/observables'
-import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
 
 export interface BaseValueAxisParams {
     label: string;
@@ -569,7 +569,16 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${textClassName} text`).nodes()
     })
 
-    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$]).pipe(
+    // 刻度文字往軸兩端的溢出（例如旋轉的標籤、端點的長標籤）：等 transition 結束後以實際繪製結果量測
+    const tickOverflowPadding$ = labelOverflowPaddingObservable({
+      rendered$: labelRendered$,
+      layout$,
+      getSvgG: () => selection.node(),
+      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${yAxisClassName} .tick text`).nodes(),
+      settleTime: TICK_SETTLE_TIME
+    })
+
+    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(
       takeUntil(destroy$)
     ).subscribe(padding => onRequiredPaddingChange(padding))
   }
@@ -591,14 +600,19 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
         textAnchor = 'start'
         dominantBaseline = 'middle'
       } else if (data.valueAxisPosition === 'bottom') {
-        textAnchor = data.baseValueAxisParams.tickTextRotate
+        // 旋轉時以文字末端（逆時針）或開頭（順時針）對齊刻度，讓文字往軸外側延伸
+        textAnchor = data.baseValueAxisParams.tickTextRotate < 0
           ? 'end'
-          : 'middle'
+          : data.baseValueAxisParams.tickTextRotate > 0
+            ? 'start'
+            : 'middle'
         dominantBaseline = 'hanging'
       } else if (data.valueAxisPosition === 'top') {
-        textAnchor = data.baseValueAxisParams.tickTextRotate
+        textAnchor = data.baseValueAxisParams.tickTextRotate < 0
           ? 'start'
-          : 'middle'
+          : data.baseValueAxisParams.tickTextRotate > 0
+            ? 'end'
+            : 'middle'
         dominantBaseline = 'auto'
       }
       return {
