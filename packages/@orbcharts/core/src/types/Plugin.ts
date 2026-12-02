@@ -16,12 +16,15 @@ export interface PluginStateInfo {
   params: Record<string, any>
   // plugin 執行期主動公開的狀態（由 setup 中的 updateShared() 寫入），供同一張圖的其他 plugin 讀取
   shared: Record<string, unknown>
+  // 各 layer 的繪圖元素類型（layer 名稱 → 'svg' | 'canvas'）
+  layerElementTypes: Record<string, 'svg' | 'canvas'>
 }
 
 // context.plugins$ 中每個 plugin 的資訊——讓 plugin 能取得同一張圖中其他 plugin 的資訊
 export interface PluginInfo extends PluginStateInfo {
   id: string
   name: string
+  // plugin 的預設繪圖元素類型（layer 未另外宣告時使用）；各 layer 實際的類型見 layerElementTypes
   elementType: 'svg' | 'canvas'
 }
 
@@ -71,6 +74,12 @@ export interface DefinePluginConfig<ExtendContext extends ExtendableContext, Plu
   layers?: (new () => LayerEntity<ExtendContext, PluginParams, AllLayerParams[keyof AllLayerParams]>)[]
   // extendContext?: (context: Readonly<ChartContext>) => ExtendContext
   setup?: (props: PluginSetupProps<ExtendContext, PluginParams>) => () => void
+  /**
+   * 決定「同時支援 svg 與 canvas 的 layer」（以 defineLayer 定義）要使用哪一種繪圖類型。
+   * 由 plugin 自行決定依據哪個參數（例如 GridPlot 的 graphicRenderer），core 不保留參數名稱。
+   * 參數改變時，只有繪圖類型改變的 layer 會重建；回傳 undefined 時使用 plugin 的預設類型。
+   */
+  layerRenderer?: (pluginParams: PluginParams) => 'svg' | 'canvas' | undefined
 }
 
 // export interface CreatePlugin<PluginParams> {

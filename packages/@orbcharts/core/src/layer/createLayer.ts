@@ -12,9 +12,13 @@ import {
 } from "rxjs"
 import type {
   DefineLayerConfig,
+  DefineMultiRendererLayerConfig,
+  LayerSetups,
   LayerEntity,
   ExtendableContext,
-  LayerEnableProps
+  LayerEnableProps,
+  CanvasLayerEnableProps,
+  SVGLayerEnableProps
 } from "../types"
 import { deepOverwrite } from "../utils/commonUtils"
 import { createOrbChartsErrorMessage, createValidatorErrorMessage, createValidatorWarningMessage } from "../utils"
@@ -24,6 +28,21 @@ export const createLayer = <
   PluginParams extends Record<string, any>,
   LayerParams extends Record<string, any>
 >(elementType: 'canvas' | 'svg', config: DefineLayerConfig<'svg' | 'canvas', ExtendContext, PluginParams, LayerParams>): LayerEntity<ExtendContext, PluginParams, LayerParams> => {
+  return createMultiRendererLayer<ExtendContext, PluginParams, LayerParams>({
+    ...config,
+    setup: { [elementType]: config.setup } as LayerSetups<ExtendContext, PluginParams, LayerParams>
+  })
+}
+
+/**
+ * 建立 layer：setup 依繪圖類型分別提供，enable 時依 plugin 提供的元素（svgG 或 canvas）選擇對應的 setup
+ */
+export const createMultiRendererLayer = <
+  ExtendContext extends ExtendableContext,
+  PluginParams extends Record<string, any>,
+  LayerParams extends Record<string, any>
+>(config: DefineMultiRendererLayerConfig<ExtendContext, PluginParams, LayerParams>): LayerEntity<ExtendContext, PluginParams, LayerParams> => {
+  const elementTypes = (['svg', 'canvas'] as const).filter(type => !!config.setup[type])
   
   // let svgElement: SVGSVGElement | null = null
   // let canvasElement: HTMLCanvasElement | null = null
@@ -47,23 +66,25 @@ export const createLayer = <
     debounceTime(0)
   ).subscribe(({ layerParams, enabledProps }) => {
     destroySetup()
-    destroySetup = elementType === 'svg' ?
-      config.setup({
-        svgG: (enabledProps as LayerEnableProps<'svg', ExtendContext, PluginParams, LayerParams>).svgG,
-        // canvas: enabledProps.canvas,
-        // context: Object.assign({}, enabledProps.context),
+    // 依 plugin 提供的元素決定使用哪一種 setup
+    const canvas = (enabledProps as CanvasLayerEnableProps<ExtendContext, PluginParams, LayerParams>).canvas
+    if (canvas && config.setup.canvas) {
+      destroySetup = config.setup.canvas({
+        canvas,
         context: enabledProps.context,
         pluginParams$: enabledProps.pluginParams$,
         layerParams$: layerParams$.asObservable()
       })
-      : config.setup({
-        // svgG: enabledProps.svgG,
-        canvas: (enabledProps as LayerEnableProps<'canvas', ExtendContext, PluginParams, LayerParams>).canvas,
-        // context: Object.assign({}, enabledProps.context),
+    } else if (!canvas && config.setup.svg) {
+      destroySetup = config.setup.svg({
+        svgG: (enabledProps as SVGLayerEnableProps<ExtendContext, PluginParams, LayerParams>).svgG,
         context: enabledProps.context,
         pluginParams$: enabledProps.pluginParams$,
         layerParams$: layerParams$.asObservable()
       })
+    } else {
+      destroySetup = () => {}
+    }
   })
   
   // hide
@@ -73,6 +94,8 @@ export const createLayer = <
 
   return {
     _name: config.name,
+    _elementType: elementTypes[0] ?? 'svg',
+    _elementTypes: elementTypes,
     _defaultParams: config.defaultParams,
     _layerIndex: config.layerIndex,
     _initShow: config.initShow,

@@ -10,6 +10,7 @@ import {
   debounceTime,
   Observable,
   Subject,
+  distinctUntilChanged,
 } from 'rxjs'
 import type { PluginSetupProps, LayerEnableProps, PluginStateInfo } from '../types'
 // import { handleElementLifecycle } from '../utils/dom-lifecycle'
@@ -165,6 +166,24 @@ export const createPlugin = <
     (initPluginParams ?? {}) as DeepPartial<PluginParams>
   )
 
+  // 由 plugin 的 layerRenderer 決定支援多種繪圖類型的 layer 使用 svg 或 canvas（core 不保留參數名稱）
+  const normalizeRenderer = (value: unknown): 'svg' | 'canvas' | undefined =>
+    value === 'svg' || value === 'canvas' ? value : undefined
+  const getLayerRenderer = (): 'svg' | 'canvas' | undefined =>
+    config.layerRenderer ? normalizeRenderer(config.layerRenderer(currentPluginParams)) : undefined
+
+  // layer 實際使用的繪圖類型：layer 支援 renderer 指定的類型時使用之，否則使用 plugin 的預設類型或 layer 唯一支援的類型
+  const resolveLayerElementType = (layer: { _elementType: 'svg' | 'canvas', _elementTypes?: ('svg' | 'canvas')[] }, renderer: 'svg' | 'canvas' | undefined): 'svg' | 'canvas' => {
+    const types = layer._elementTypes?.length ? layer._elementTypes : [layer._elementType ?? elementType]
+    if (renderer && types.includes(renderer)) {
+      return renderer
+    }
+    if (types.includes(elementType)) {
+      return elementType
+    }
+    return types[0]
+  }
+
   // update plugin params
   const patchPluginParams$ = new BehaviorSubject<DeepPartial<AllLayerParams | PluginParams> | undefined>(
     initPluginParams ?? {}
@@ -275,6 +294,72 @@ export const createPlugin = <
     // 存在，但沒有畫出任何圖形」（保留 pluginSetupProps$ 為 hot、可重複觸發）。
   )
 
+  // 各 layer 上一次使用的繪圖類型（用於判斷 renderer 切換）
+  const previousLayerElementTypes = new Map<string, 'svg' | 'canvas'>()
+  // 目前的 renderer（由 plugin 的 layerRenderer 決定）
+  let currentRenderer = getLayerRenderer()
+  // 最近一次 setup 的狀態（renderer 切換時沿用，不重新執行 plugin setup）
+  let lastSetupState: {
+    pluginSetupProps: PluginSetupProps<ExtendContext, PluginParams>
+    ShownLayerNameSet: Set<keyof AllLayerParams>
+    shownLayerNamesSeq: string[]
+  } | null = null
+
+  // 依 renderer 更新 layer 元素；繪圖類型改變的 layer 先同步停用（執行其 cleanup），
+  // 避免舊類型的繪製流程在元素重建後仍寫入群組。回傳元素與類型有變的 layer 名稱
+  const updateLayerElements = (
+    pluginSetupProps: PluginSetupProps<ExtendContext, PluginParams>,
+    shownLayerNamesSeq: string[],
+    renderer: 'svg' | 'canvas' | undefined
+  ) => {
+    const changedLayerNames = new Set<string>()
+    layers.forEach(layer => {
+      const nextType = resolveLayerElementType(layer, renderer)
+      const prevType = previousLayerElementTypes.get(layer._name)
+      if (prevType && prevType !== nextType) {
+        layer._disable()
+        changedLayerNames.add(layer._name)
+      }
+      previousLayerElementTypes.set(layer._name, nextType)
+    })
+    const layerElements = pluginSetupProps.context._updateLayerElements(
+      elementType,
+      _id,
+      shownLayerNamesSeq.map(layer => ({
+        pluginId: _id,
+        pluginName: config.name,
+        layerName: layer,
+        layerIndex: allLayerInstances[layer as keyof AllLayerParams]._layerIndex,
+        // 依 layer 支援的類型與 renderer 建立元素（同一個 plugin 可混用 svg 與 canvas layer）
+        elementType: resolveLayerElementType(allLayerInstances[layer as keyof AllLayerParams], renderer)
+      }))
+    )
+    return { layerElements, changedLayerNames }
+  }
+
+  // 啟用 layer：依 layer 實際的類型提供 svg 群組或 canvas 元素
+  const enableLayer = (
+    layer: typeof layers[number],
+    layerElements: Record<string, SVGGElement | HTMLCanvasElement>,
+    pluginSetupProps: PluginSetupProps<ExtendContext, PluginParams>,
+    renderer: 'svg' | 'canvas' | undefined
+  ) => {
+    const layerElementType = resolveLayerElementType(layer, renderer)
+    const layerEnableProps: LayerEnableProps<'svg' | 'canvas', ExtendContext, PluginParams, unknown> =
+      layerElementType === 'svg'
+        ? {
+            svgG: layerElements[layer._name] as SVGGElement,
+            context: pluginSetupProps.context,
+            pluginParams$
+          }
+        : {
+            canvas: layerElements[layer._name] as HTMLCanvasElement,
+            context: pluginSetupProps.context,
+            pluginParams$
+          }
+    layer._enable(layerEnableProps)
+  }
+
   combineLatest({
     pluginSetupProps: pluginSetupProps$,
     ShownLayerNameSet: ShownLayerNameSet$,
@@ -287,71 +372,23 @@ export const createPlugin = <
     destroySetup()
 
     // 更新 layer elements
-    const layerElements = pluginSetupProps.context._updateLayerElements(
-      elementType,
-      _id,
-      shownLayerNamesSeq.map(layer => ({
-        pluginId: _id,
-        pluginName: config.name,
-        layerName: layer,
-        layerIndex: allLayerInstances[layer as keyof AllLayerParams]._layerIndex
-      }))
-    )
+    const { layerElements } = updateLayerElements(pluginSetupProps, shownLayerNamesSeq, currentRenderer)
 
     // init plugin
     if (config.setup) {
       destroySetup = config.setup(pluginSetupProps)
     }
 
-    // // layer element - 處理 SVG 元素的 enter/update/exit
-    // if (elementType === 'svg') {
-    //   handleElementLifecycle(
-    //     // (pluginSetupProps as PluginSetupProps<ExtendContext, PluginParams>).svgG,
-    //     pluginSetupProps.context.svg, 
-    //     shownLayerNamesSeq, // 依照 shownLayerNamesSeq
-    //     layerSVGElementsRef,
-    //     (layerName) => createSVGGroup(createLayerClassName(config.name, layerName))
-    //   )
-    // }
-    
-    // // layer element - 處理 Canvas 元素的 enter/update/exit
-    // if (elementType === 'canvas') {
-    //   handleElementLifecycle(
-    //     // (pluginSetupProps as PluginSetupProps<ExtendContext, PluginParams>).canvas, 
-    //     pluginSetupProps.context.canvas,
-    //     shownLayerNamesSeq, // 依照 shownLayerNamesSeq
-    //     layerCanvasElementsRef,
-    //     (layerName) => createCanvas(createLayerClassName(config.name, layerName))
-    //   )
-    // }
-
     // init layers
     layers.forEach((layer) => {
       if (ShownLayerNameSet.has(layer._name as keyof AllLayerParams)) {
-        const layerEnableProps: LayerEnableProps<'svg' | 'canvas', ExtendContext, PluginParams, unknown> = 
-          elementType === 'svg' ? 
-            {
-              // svgG: (pluginSetupProps as PluginSetupProps<'svg', ExtendContext, PluginParams>).svgG.querySelector(`.${createLayerClassName(config.name, layer.name)}`),
-              svgG: layerElements[layer._name as keyof AllLayerParams] as SVGGElement,
-              // canvas: context.root.querySelector(`.${createLayerClassName(config.name, layer.name)}`),
-              // context: Object.assign({}, context) as ChartContext<ExtendContext>,
-              context: pluginSetupProps.context,
-              pluginParams$
-            }
-          : {
-              // svgG: context.root.querySelector(`.${createLayerClassName(config.name, layer.name)}`),
-              // canvas: (pluginSetupProps as PluginSetupProps<'canvas', ExtendContext, PluginParams>).canvas.querySelector(`.${createLayerClassName(config.name, layer.name)}`),
-              canvas: layerElements[layer._name as keyof AllLayerParams] as HTMLCanvasElement,
-              // context: Object.assign({}, context) as ChartContext<ExtendContext>,
-              context: pluginSetupProps.context,
-              pluginParams$
-            }
-            
-        layer._enable(layerEnableProps)
+        enableLayer(layer, layerElements, pluginSetupProps, currentRenderer)
       } else {
         layer._disable()
       }
     })
+
+    lastSetupState = { pluginSetupProps, ShownLayerNameSet, shownLayerNamesSeq }
   })
 
   const getParams = () => {
@@ -363,8 +400,40 @@ export const createPlugin = <
     return result as PluginParams | AllLayerParams
   }
 
+  // 各 layer 目前實際的繪圖元素類型（layer 名稱 → 'svg' | 'canvas'），會隨 renderer 參數改變
+  const getLayerElementTypes = (): Record<string, 'svg' | 'canvas'> => {
+    const renderer = getLayerRenderer()
+    return layers.reduce((acc, layer) => {
+      acc[layer._name] = resolveLayerElementType(layer, renderer)
+      return acc
+    }, {} as Record<string, 'svg' | 'canvas'>)
+  }
+
   // 參數變更通知（updateParams/forceReplaceParams 後觸發），供 _info$ 重新發出最新狀態
   const paramsChange$ = new BehaviorSubject<void>(undefined)
+
+  // renderer 切換：只重建繪圖類型改變的 layer（沿用目前的 plugin context，不重新執行 plugin setup，
+  // 其他 layer 不受影響）。以 paramsChange$ 觸發，避免額外訂閱 pluginParams$ 造成 validator 重複執行
+  paramsChange$.pipe(
+    map(() => getLayerRenderer()),
+    distinctUntilChanged(),
+    debounceTime(0)
+  ).subscribe(renderer => {
+    if (renderer === currentRenderer) {
+      return
+    }
+    currentRenderer = renderer
+    if (!lastSetupState) {
+      return
+    }
+    const { pluginSetupProps, ShownLayerNameSet, shownLayerNamesSeq } = lastSetupState
+    const { layerElements, changedLayerNames } = updateLayerElements(pluginSetupProps, shownLayerNamesSeq, renderer)
+    layers.forEach(layer => {
+      if (changedLayerNames.has(layer._name) && ShownLayerNameSet.has(layer._name as keyof AllLayerParams)) {
+        enableLayer(layer, layerElements, pluginSetupProps, renderer)
+      }
+    })
+  })
 
   // 此 plugin 目前的狀態（顯示中的 layer 與參數），由 chart 彙整成 context.plugins$，
   // 讓同一張圖中的其他 plugin 能取得彼此的資訊
@@ -372,7 +441,8 @@ export const createPlugin = <
     map(([ShownLayerNameSet, _, shared]) => ({
       shownLayers: Array.from(ShownLayerNameSet) as string[],
       params: getParams() as Record<string, any>,
-      shared
+      shared,
+      layerElementTypes: getLayerElementTypes()
     }))
   )
 

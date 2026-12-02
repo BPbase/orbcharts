@@ -47,8 +47,7 @@ import {
   resizeObservable,
   createUnexpectedErrorMessage,
   createSVG,
-  createSVGGroup,
-  createCanvas
+  createSVGGroup
 } from '../utils'
 import { DEFAULT_DATA_ENCODING, DEFAULT_THEME, DEFAULT_SIZE_CONFIG } from './defaults'
 import { createSeriesData } from './createSeriesData'
@@ -379,86 +378,146 @@ function chartOptionsValidator (chartOptionsPartial: PartialChartOptions): Valid
   return result
 }
 
-function createLayerElementsUpdater ({ svgElement$, canvasElement$, pluginsInstance$ }:{
+const SVG_NS = 'http://www.w3.org/2000/svg'
+
+/**
+ * canvas layer 的元素：在根 svg 的 layer 群組（<g>）中以 <foreignObject> 放入 <canvas>。
+ * 如此 canvas layer 與 svg layer 共用同一個根 svg、依 layerIndex 交錯排列，
+ * canvas 上的滑鼠事件也會冒泡到根 svg（既有掛在 context.svg 上的事件不受影響）。
+ * canvas 的 CSS 尺寸由 core 依圖表尺寸維護；像素緩衝區（width/height × devicePixelRatio）
+ * 由 layer 繪製前呼叫 prepareCanvasContext() 設定，避免 core 調整尺寸時清空 layer 已繪製的內容。
+ */
+function createCanvasLayerElement (layerGroup: SVGGElement, size: Size | null): HTMLCanvasElement {
+  const foreignObject = document.createElementNS(SVG_NS, 'foreignObject')
+  foreignObject.setAttribute('x', '0')
+  foreignObject.setAttribute('y', '0')
+  const canvas = document.createElement('canvas')
+  canvas.style.display = 'block'
+  foreignObject.appendChild(canvas)
+  layerGroup.appendChild(foreignObject)
+  if (size) {
+    resizeCanvasLayerElement(canvas, size)
+  }
+  return canvas
+}
+
+// 切換繪圖類型時重設 layer 群組：移除所有子元素，以及 class 以外的屬性與樣式
+// （例如 svg layer 在群組上設定的 transform，若保留會讓之後的 canvas 位置偏移）
+function resetLayerGroup (layerGroup: SVGGElement) {
+  removeElementChildren(layerGroup)
+  Array.from(layerGroup.attributes)
+    .filter(attribute => attribute.name !== 'class')
+    .forEach(attribute => layerGroup.removeAttribute(attribute.name))
+}
+
+function resizeCanvasLayerElement (canvas: HTMLCanvasElement, size: Size) {
+  const foreignObject = canvas.parentElement
+  if (foreignObject) {
+    foreignObject.setAttribute('width', String(size.width))
+    foreignObject.setAttribute('height', String(size.height))
+  }
+  canvas.style.width = `${size.width}px`
+  canvas.style.height = `${size.height}px`
+}
+
+function createLayerElementsUpdater ({ svgElement$, size$, pluginsInstance$, destroy$ }:{
   svgElement$: BehaviorSubject<SVGElement | null>
-  canvasElement$: BehaviorSubject<HTMLCanvasElement | null>
+  size$: Observable<Size>
   pluginsInstance$: BehaviorSubject<PluginEntity<any, unknown, unknown>[]>
+  destroy$: Subject<unknown>
 }) {
-  // 紀錄 layer 陣列的資訊
-  let svgLayerInfo: LayerMakerInfo[] = []
-  let canvasLayerInfo: LayerMakerInfo[] = []
+  // 紀錄 layer 陣列的資訊（svg 與 canvas layer 共用同一個根 svg，依 layerIndex、pluginSeq 排序）
+  let layerInfo: LayerMakerInfo[] = []
   // 產生新的 layer 資訊
-  const createLayerInfo = (elementType: 'svg' | 'canvas', fromPluginId: string, fetchLayerInfo: LayerInfo[]) => {
+  const createLayerInfo = (fromPluginId: string, fetchLayerInfo: LayerMakerInfo[]) => {
     const pluginSeq = pluginsInstance$.getValue().reduce((acc, plugin, index) => {
       acc[plugin._getId()] = index
       return acc
     }, {} as Record<string, number>)
-    const addedLayerInfo: LayerMakerInfo[] = fetchLayerInfo.map(layerInfo => ({
-      ...layerInfo,
-      pluginSeq: pluginSeq[layerInfo.pluginId]
+    const addedLayerInfo: LayerMakerInfo[] = fetchLayerInfo.map(info => ({
+      ...info,
+      pluginSeq: pluginSeq[info.pluginId]
     }))
-    const newLayerInfo = (elementType === 'svg' ? svgLayerInfo : canvasLayerInfo)
-      .filter((layerInfo) => layerInfo.pluginId !== fromPluginId)
-      .map(layerInfo => {
-        return {
-          ...layerInfo,
-          pluginSeq: pluginSeq[layerInfo.pluginId]
-        }
-      })
+    return layerInfo
+      .filter((info) => info.pluginId !== fromPluginId)
+      .map(info => ({
+        ...info,
+        pluginSeq: pluginSeq[info.pluginId]
+      }))
       .concat(addedLayerInfo)
       .sort((a, b) => {
         // 優先排layerIndex再排pluginSeq
         return a.layerIndex - b.layerIndex || a.pluginSeq - b.pluginSeq
       })
-    return newLayerInfo
   }
-  // layer elements
+  // layer 群組（<g>）與 canvas layer 的 canvas 元素
   const layerSVGElementsRef: Record<string, SVGGElement> = {}
   const layerCanvasElementsRef: Record<string, HTMLCanvasElement> = {}
-  
+
+  // 目前的圖表尺寸（建立 canvas 時使用），尺寸變動時同步更新所有 canvas layer
+  let currentSize: Size | null = null
+  size$.pipe(takeUntil(destroy$)).subscribe(size => {
+    currentSize = size
+    Object.values(layerCanvasElementsRef).forEach(canvas => resizeCanvasLayerElement(canvas, size))
+  })
+
   return <ElementType extends 'svg' | 'canvas'>(elementType: ElementType, fromPluginId: string, fetchLayerInfo: LayerInfo[])
-    : Record<string, ElementType extends 'svg' ? SVGGElement : HTMLCanvasElement> => {
+    : Record<string, SVGGElement | HTMLCanvasElement> => {
     
-    const element = elementType === 'svg' ? svgElement$.getValue() : canvasElement$.getValue()
+    const element = svgElement$.getValue()
     
     if (!element) {
       return {}
     }
     
-    const layerElementsRef = elementType === 'svg' ? layerSVGElementsRef : layerCanvasElementsRef
-    const newLayerInfo = createLayerInfo(elementType, fromPluginId, fetchLayerInfo)
+    // 未指定 elementType 的 layer 沿用傳入的類型（plugin 的預設類型）
+    const fetchLayerMakerInfo = fetchLayerInfo.map(info => ({
+      ...info,
+      elementType: info.elementType ?? elementType
+    })) as LayerMakerInfo[]
+    const newLayerInfo = createLayerInfo(fromPluginId, fetchLayerMakerInfo)
     const sortedLayerClassNames = newLayerInfo.map(info => createLayerClassName(info.pluginId, info.layerName))
+    const elementTypeMap = new Map(newLayerInfo.map(info => [createLayerClassName(info.pluginId, info.layerName), info.elementType ?? 'svg']))
 
-    // 根據新的 layerInfo 來更新 DOM 結構
-    if (elementType === 'svg') {
-      handleElementLifecycle(
-        element,
-        sortedLayerClassNames,
-        layerElementsRef as Record<string, SVGGElement>,
-        (elementClassName) => createSVGGroup(elementClassName)
-      )
-      svgLayerInfo = newLayerInfo
-    } else {
-      handleElementLifecycle(
-        element,
-        sortedLayerClassNames,
-        layerElementsRef as Record<string, HTMLCanvasElement>,
-        (elementClassName) => createCanvas(elementClassName)
-      )
-      canvasLayerInfo = newLayerInfo
-    }
-    
-    // 回傳目前pluginId的elements (Record<layerName, element>)
-    const currentLayerElementsRef = Object.entries(layerElementsRef as Record<string, ElementType extends 'svg' ? SVGGElement : HTMLCanvasElement>)
-      .reduce((prev, [key, layerElement]) => {
+    // 根據新的 layerInfo 來更新 DOM 結構（所有 layer 皆為根 svg 底下的 <g>）
+    handleElementLifecycle(
+      element,
+      sortedLayerClassNames,
+      layerSVGElementsRef,
+      (elementClassName) => createSVGGroup(elementClassName),
+      {
+        onExit: (_element, elementClassName) => {
+          delete layerCanvasElementsRef[elementClassName]
+        }
+      }
+    )
+    layerInfo = newLayerInfo
+
+    // canvas layer：群組內放入 <foreignObject><canvas>；類型改變時（svg ↔ canvas）重建群組內容
+    sortedLayerClassNames.forEach(elementClassName => {
+      const layerGroup = layerSVGElementsRef[elementClassName]
+      const isCanvas = elementTypeMap.get(elementClassName) === 'canvas'
+      const canvas = layerCanvasElementsRef[elementClassName]
+      if (isCanvas && (!canvas || canvas.parentElement?.parentNode !== layerGroup)) {
+        // svg → canvas：清除 svg layer 留下的內容與群組屬性（如 transform），再放入 canvas
+        resetLayerGroup(layerGroup)
+        layerCanvasElementsRef[elementClassName] = createCanvasLayerElement(layerGroup, currentSize)
+      } else if (!isCanvas && canvas) {
+        // canvas → svg：移除 canvas，svg layer 重新在群組內繪製
+        resetLayerGroup(layerGroup)
+        delete layerCanvasElementsRef[elementClassName]
+      }
+    })
+
+    // 回傳目前pluginId的elements (Record<layerName, element>)：canvas layer 回傳 canvas，svg layer 回傳 <g>
+    return Object.entries(layerSVGElementsRef)
+      .reduce((prev, [key, layerGroup]) => {
         const [orbchartsPrefix, pluginId, layerName] = key.split('-')
         if (pluginId === fromPluginId) {
-          prev[layerName] = layerElement
+          prev[layerName] = layerCanvasElementsRef[key] ?? layerGroup
         }
         return prev
-      }, {} as Record<string, ElementType extends 'svg' ? SVGGElement : HTMLCanvasElement>)
-
-    return currentLayerElementsRef
+      }, {} as Record<string, SVGGElement | HTMLCanvasElement>)
   }
 }
 
@@ -522,7 +581,6 @@ export const createChart: CreateChart = (element, options) => {
   const sizeConfig$ = new BehaviorSubject<SizeConfig>(defaultSizeConfig)
   // elements
   const svgElement$ = new BehaviorSubject<SVGElement | null>(null)
-  const canvasElement$ = new BehaviorSubject<HTMLCanvasElement | null>(null)
 
 
   // chart context
@@ -754,8 +812,9 @@ export const createChart: CreateChart = (element, options) => {
       eventTrigger$,
       _updateLayerElements: createLayerElementsUpdater({
         svgElement$,
-        canvasElement$,
-        pluginsInstance$
+        size$,
+        pluginsInstance$,
+        destroy$
       })
     }
     return _context
@@ -796,33 +855,18 @@ export const createChart: CreateChart = (element, options) => {
     })
     previousPlugins = plugins
 
-    // -- 建立頂層 svg 和 canvas --
-    let hasSVGPlugin = false
-    let hasCanvasPlugin = false
-    plugins.forEach(plugin => {
-      if (plugin._elementType === 'svg') {
-        hasSVGPlugin = true
-      } else if (plugin._elementType === 'canvas') {
-        hasCanvasPlugin = true
-      }
-    })
-    if (hasSVGPlugin && !context.svg) {
+    // -- 建立頂層 svg --
+    // svg 與 canvas layer 皆掛在根 svg 底下（canvas layer 以 <foreignObject> 放入），
+    // 依 layerIndex 交錯排列，因此只要有 plugin 就建立根 svg
+    const hasPlugin = plugins.length > 0
+    if (hasPlugin && !context.svg) {
       context.svg = createSVG('orbcharts-root-svg')
       getOrbContainer().appendChild(context.svg)
       svgElement$.next(context.svg)
-    } else if (!hasSVGPlugin && context.svg) {
+    } else if (!hasPlugin && context.svg) {
       context.svg.remove()
       context.svg = null
       svgElement$.next(null)
-    }
-    if (hasCanvasPlugin && !context.canvas) {
-      context.canvas = createCanvas('orbcharts-root-canvas')
-      getOrbContainer().appendChild(context.canvas)
-      canvasElement$.next(context.canvas)
-    } else if (!hasCanvasPlugin && context.canvas) {
-      context.canvas.remove()
-      context.canvas = null
-      canvasElement$.next(null)
     }
 
     // inject context
@@ -842,20 +886,6 @@ export const createChart: CreateChart = (element, options) => {
     if (svg) {
       svg.setAttribute('width', size.width.toString())
       svg.setAttribute('height', size.height.toString())
-    }
-  })
-
-  combineLatest({
-    size: context.size$,
-    canvas: canvasElement$
-  }).pipe(
-    debounceTime(0),
-    filter(({ canvas }) => !!canvas),
-    takeUntil(destroy$)
-  ).subscribe(({ size, canvas }) => {
-    if (canvas) {
-      canvas.width = size.width
-      canvas.height = size.height
     }
   })
 

@@ -8,6 +8,8 @@ export const defineSVGLayer = <
 >(config: DefineLayerConfig<'svg', ExtendContext, PluginParams, LayerParams>) => {
   return class Layer implements LayerEntity<ExtendContext, PluginParams, LayerParams> {
     _name: string
+    _elementType: 'svg' | 'canvas'
+    _elementTypes: ('svg' | 'canvas')[]
     _defaultParams: LayerParams
     _layerIndex: number
     _initShow: boolean
