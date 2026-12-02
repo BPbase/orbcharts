@@ -20,12 +20,15 @@ import type {
   TransformData,
   ComputedData,
   GraphicStyles,
-  AxisPosition
+  AxisPosition,
+  Padding
 } from '../types'
 import { createValueToAxisScale } from '../utils/d3Scale'
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { getColor, getMinMaxValue, createClassName } from '../utils/orbchartsUtils'
 import { gridContainerSelectionsObservable } from '../utils/gridObservables'
+import { fontSizePxObservable } from '../utils/observables'
+import { axisRequiredPadding, isSamePadding } from '../utils/requiredPadding'
 
 export interface BaseValueAxisParams {
     label: string;
@@ -67,6 +70,8 @@ interface BaseValueAxisContext {
   // Optional: when provided, overrides reading position from axis objects
   categoryAxisPosition$?: Observable<AxisPosition>
   valueAxisPosition$?: Observable<AxisPosition>
+  // Optional: 回報此軸（刻度）需要的留白，供 plugin 自動調整 layout
+  onRequiredPaddingChange?: (padding: Padding) => void
 }
 
 interface TextAlign {
@@ -273,6 +278,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
   isSeriesSeprate$,
   categoryAxisPosition$: _categoryAxisPosition$,
   valueAxisPosition$: _valueAxisPosition$,
+  onRequiredPaddingChange,
 }) => {
   
   const destroy$ = new Subject()
@@ -507,6 +513,46 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       subscriber.next(valueScale)
     })
   })
+
+  // 計算刻度需要的留白：刻度值只取決於 domain 與 ticks，與軸長無關，
+  // 因此不依賴 layout，不會與自動留白互相觸發
+  if (onRequiredPaddingChange) {
+    combineLatest({
+      valueAxis: valueAxis$,
+      filteredMinMaxValue: filteredMinMaxValue$,
+      baseValueAxisParams: baseValueAxisParams$,
+      valueAxisPosition: effectiveValueAxisPosition$,
+      fontSizePx: fontSizePxObservable(theme$)
+    }).pipe(
+      takeUntil(destroy$),
+      debounceTime(0),
+      map(data => {
+        let maxValue = data.filteredMinMaxValue[1]
+        let minValue = data.filteredMinMaxValue[0]
+        if (maxValue === minValue && maxValue === 0) {
+          maxValue = 1
+        }
+        const scale = createValueToAxisScale({
+          maxValue,
+          minValue,
+          axisWidth: 1,
+          scaleDomain: data.valueAxis.scaleDomain,
+          scaleRange: data.valueAxis.scaleRange
+        })
+        const texts = scale
+          .ticks(data.baseValueAxisParams.ticks)
+          .map(d => String(parseTickFormatValue(d, data.baseValueAxisParams.tickFormat)))
+        return axisRequiredPadding({
+          position: data.valueAxisPosition,
+          texts,
+          fontSizePx: data.fontSizePx,
+          rotate: data.baseValueAxisParams.tickTextRotate,
+          tickPadding: data.baseValueAxisParams.tickPadding
+        })
+      }),
+      distinctUntilChanged(isSamePadding)
+    ).subscribe(padding => onRequiredPaddingChange(padding))
+  }
 
   const tickTextAlign$: Observable<TextAlign> = combineLatest({
     valueAxisPosition: effectiveValueAxisPosition$,

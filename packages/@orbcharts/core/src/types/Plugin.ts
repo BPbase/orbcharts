@@ -14,6 +14,8 @@ export interface PluginStateInfo {
   shownLayers: string[]
   // 目前的參數（同 plugin.getParams()：plugin 參數與各 layer 參數）
   params: Record<string, any>
+  // plugin 執行期主動公開的狀態（由 setup 中的 updateShared() 寫入），供同一張圖的其他 plugin 讀取
+  shared: Record<string, unknown>
 }
 
 // context.plugins$ 中每個 plugin 的資訊——讓 plugin 能取得同一張圖中其他 plugin 的資訊
@@ -50,6 +52,12 @@ export interface PluginInfo extends PluginStateInfo {
 export interface PluginSetupProps<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>> {
   context: ChartContext<ExtendContext>
   pluginParams$: Observable<PluginParams>
+  /**
+   * 公開此 plugin 執行期的狀態（淺層合併），會出現在 context.plugins$ 中該 plugin 的 `shared` 欄位，
+   * 讓同一張圖的其他 plugin 能讀取（例如 GridPlot 公開軸所需的留白，讓多個 GridPlot 對齊）。
+   * 公開的值應為可序列化的純資料，且不應依賴讀取其他 plugin 的 shared 後算出的結果，以免互相觸發。
+   */
+  updateShared: (patch: Record<string, unknown>) => void
 }
 
 export interface DefinePluginConfig<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>, AllLayerParams extends Record<string, any>>{

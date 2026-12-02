@@ -110,7 +110,7 @@ interface ModelDatumBase {
 | 事件串流 | `event$`、`eventTrigger$` |
 | 根節點 | `root`、`svg`、`canvas` |
 
-`plugins$` 會發出同一張圖中所有 Plugin 的資訊（`PluginInfo[]`），並在 Plugin 的 `show`/`hide`/`updateParams` 等操作後即時更新，可用於需要參考其他 Plugin 的情境：
+`plugins$` 會發出同一張圖中所有 Plugin 的資訊（`PluginInfo[]`），並在 Plugin 的 `show`/`hide`/`updateParams` 等操作或公開狀態（`shared`）變動後即時更新，可用於需要參考其他 Plugin 的情境：
 
 ```ts
 interface PluginInfo {
@@ -119,6 +119,7 @@ interface PluginInfo {
   elementType: 'svg' | 'canvas'
   shownLayers: string[]          // 顯示中的 Layer 名稱
   params: Record<string, any>    // 目前參數（同 plugin.getParams()）
+  shared: Record<string, unknown> // Plugin 執行期公開的狀態（見自訂 Plugin 的 updateShared）
 }
 ```
 

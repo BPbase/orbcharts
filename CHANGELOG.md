@@ -11,9 +11,12 @@
 
 ### Added
 - `context.plugins$` 的 `PluginInfo` 新增 `params`（同 `plugin.getParams()`），讓 Plugin 可取得同一張圖中其他 Plugin 的參數。
+- Plugin `setup` 新增 `updateShared()`，`PluginInfo` 新增 `shared`：Plugin 可公開執行期的狀態，讓同一張圖的其他 Plugin 透過 `context.plugins$` 讀取。
+- 新增型別 `GridPlotShared`（GridPlot 透過 `shared` 公開的 `requiredPadding`）。
 
 ### Changed
 - GridPlot `ValueAxis` / `StackedValueAxis` 的 `opposite` 型別改為 `boolean | 'auto'`，**預設值由 `false` 改為 `'auto'`**：同一張圖有多個 GridPlot 時，有顯示數值軸者之中 `datasetIndex` 最大的數值軸會自動置於對側。只有一個 GridPlot 時行為不變；原本兩個 GridPlot 皆未設定 `opposite` 的圖表，第二條數值軸會改為顯示在對側。
+- **GridPlot 自動加大留白（預設開啟）**：`styles.padding` 改為最小值，`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 會依刻度文字所需寬度（含 `tickFormat`、多行、`tickTextRotate`）自動加大該側留白；多個 GridPlot 取各側最大值以對齊繪圖區。對既有使用者的影響：原本刻度文字超出圖表的情況，現在繪圖區會縮小以容納文字；刻度文字原本就放得下的圖表不受影響。`getParams()` 仍回傳原本設定的 padding。
 - `context.plugins$` 會在 Plugin 呼叫 `show` / `hide` / `updateParams` / `forceReplaceParams` 後即時更新（原本只在 `setPlugins` 時更新）。
 - 建構 Plugin 時傳入的 Layer 參數現在會經過該 Layer 的 validator 檢查，型別錯誤時 console 會出現錯誤或警告訊息。
 

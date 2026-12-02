@@ -8,9 +8,11 @@ import {
   distinctUntilChanged,
   Subject,
   switchMap,
+  takeUntil,
   BehaviorSubject} from 'rxjs'
 
-import type { GridPlotExtendContext, GridPlotPluginParams, GridPlotAllLayerParams } from './types'
+import type { GridPlotExtendContext, GridPlotPluginParams, GridPlotAllLayerParams, GridPlotShared } from './types'
+import type { Padding } from '../../types/PluginParams'
 import { defineSVGPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_SERIES_PLOT_PARAMS } from './defaults'
@@ -22,6 +24,7 @@ import {
   highlightObservable,
   seriesDataMapObservable
 } from '../../utils/observables'
+import { maxPadding, isSamePadding } from '../../utils/requiredPadding'
 import {
   gridComputedDataObservable,
   gridComputedAxesDataObservable,
@@ -129,11 +132,67 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    const destroy$ = new Subject<void>()
+
+    // -- 自動留白 --
+    // 各軸 layer 回報自己需要的留白（依 layerName 保存，layer 關閉時撤回）
+    const axisRequiredPaddingMap$ = new BehaviorSubject<Record<string, Padding>>({})
+    const updateAxisRequiredPadding = (layerName: string, padding: Padding | null) => {
+      const current = axisRequiredPaddingMap$.getValue()
+      if (padding) {
+        if (current[layerName] && isSamePadding(current[layerName], padding)) {
+          return
+        }
+        axisRequiredPaddingMap$.next({ ...current, [layerName]: padding })
+      } else if (current[layerName]) {
+        const { [layerName]: _, ...rest } = current
+        axisRequiredPaddingMap$.next(rest)
+      }
+    }
+
+    // 此 GridPlot 自己的軸需要的留白
+    const ownRequiredPadding$ = axisRequiredPaddingMap$.pipe(
+      debounceTime(0),
+      map(paddingMap => maxPadding(Object.values(paddingMap))),
+      distinctUntilChanged(isSamePadding),
+      shareReplay(1)
+    )
+
+    // 公開給同一張圖的其他 GridPlot（只公開「需求」而非最終 layout，避免互相觸發）
+    ownRequiredPadding$.pipe(
+      takeUntil(destroy$)
+    ).subscribe(requiredPadding => {
+      const shared: GridPlotShared = { requiredPadding }
+      props.updateShared({ ...shared })
+    })
+
+    // 同一張圖所有 GridPlot 公開的需求（含自己），取各邊最大值讓繪圖區對齊
+    const allGridPlotRequiredPadding$ = props.context.plugins$.pipe(
+      map(plugins => maxPadding(
+        plugins
+          .filter(plugin => plugin.name === 'GridPlot')
+          .map(plugin => (plugin.shared as Partial<GridPlotShared>)?.requiredPadding)
+          .filter((padding): padding is Padding => !!padding)
+      )),
+      distinctUntilChanged(isSamePadding)
+    )
+
+    // 實際使用的留白：使用者設定的 padding 為最小值，不足時以軸需要的寬度為準
+    const padding$ = combineLatest({
+      padding: props.pluginParams$.pipe(
+        map(pluginParams => pluginParams.styles.padding)
+      ),
+      ownRequiredPadding: ownRequiredPadding$,
+      allGridPlotRequiredPadding: allGridPlotRequiredPadding$
+    }).pipe(
+      debounceTime(0),
+      map(data => maxPadding([data.padding, data.ownRequiredPadding, data.allGridPlotRequiredPadding])),
+      distinctUntilChanged(isSamePadding)
+    )
+
     const layout$ = layoutObservable({
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(
-        map(pluginParams => pluginParams.styles.padding)
-      )
+      padding$
     }).pipe(
       shareReplay(1)
     )
@@ -346,6 +405,7 @@ export const GridPlot = defineSVGPlugin<
       gridGraphicReverseScale$,
       zoomedCategoryAxis$,
       categoryAxisPosition$,
+      updateAxisRequiredPadding,
       // valueAxisPosition$
       // updateScaleDomain$
     }
@@ -357,6 +417,7 @@ export const GridPlot = defineSVGPlugin<
     
     return () => {
       // layoutSubscription.unsubscribe()
+      destroy$.next()
     }
   },
   validator: (params: GridPlotPluginParams) => {

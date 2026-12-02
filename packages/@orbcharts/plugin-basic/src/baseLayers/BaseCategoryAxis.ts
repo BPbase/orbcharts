@@ -21,11 +21,13 @@ import type {
   ReversibleCategoryAxis,
   GraphicStyles,
   AxisPosition,
+  Padding,
 } from '../types'
 import type { BaseLayerFn } from '../types/BaseLayer'
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
+import { axisRequiredPadding, isSamePadding } from '../utils/requiredPadding'
 
 export interface BaseCategoryAxisParams {
     label: string;
@@ -66,6 +68,8 @@ interface BaseCategoryAxisContext {
   // Optional: when provided, overrides reading position from axis objects
   categoryAxisPosition$?: Observable<AxisPosition>
   valueAxisPosition$?: Observable<AxisPosition>
+  // Optional: 回報此軸（刻度）需要的留白，供 plugin 自動調整 layout
+  onRequiredPaddingChange?: (padding: Padding) => void
 }
 
 interface TextAlign {
@@ -321,6 +325,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
   fontSizePx$,
   categoryAxisPosition$: _categoryAxisPosition$,
   valueAxisPosition$: _valueAxisPosition$,
+  onRequiredPaddingChange,
 }) => {
   
   const destroy$ = new Subject()
@@ -665,6 +670,28 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       return createGroupLabelData(data.categoryLabels, data.baseCategoryAxisParams.tickFormat)
     })
   )
+
+  // 計算刻度需要的留白：以「所有」類別標籤計算（不受 zoom 影響，避免縮放時繪圖區抖動），
+  // 與軸長無關，因此不依賴 layout
+  if (onRequiredPaddingChange) {
+    combineLatest({
+      categoryLabelData: categoryLabelData$,
+      baseCategoryAxisParams: baseCategoryAxisParams$,
+      categoryAxisPosition: effectiveCategoryAxisPosition$,
+      fontSizePx: fontSizePx$
+    }).pipe(
+      takeUntil(destroy$),
+      debounceTime(0),
+      map(data => axisRequiredPadding({
+        position: data.categoryAxisPosition,
+        texts: data.categoryLabelData.map(d => d.textArr.join('\n')),
+        fontSizePx: data.fontSizePx,
+        rotate: data.baseCategoryAxisParams.tickTextRotate,
+        tickPadding: data.baseCategoryAxisParams.tickPadding
+      })),
+      distinctUntilChanged(isSamePadding)
+    ).subscribe(padding => onRequiredPaddingChange(padding))
+  }
 
   combineLatest({
     axisSelection: axisSelection$,

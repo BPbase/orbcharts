@@ -62,6 +62,7 @@ const MyPlugin = defineSVGPlugin<ExtendContext, PluginParams, AllLayerParams>(co
 |---|---|---|
 | `props.context` | `ChartContext<ExtendContext>` | The shared chart context (with Observables such as `gridData$`, `theme$`, `size$`, `event$`) |
 | `props.pluginParams$` | `Observable<PluginParams>` | The Plugin params stream, merged with defaults |
+| `props.updateShared` | `(patch: Record<string, unknown>) => void` | Exposes the Plugin's runtime state to other Plugins in the same chart (see "Sharing state with other Plugins" below) |
 
 **ExtendContext** is the Plugin's most important extension mechanism: in `setup` you derive data from the base Observables on `context` (such as coordinate transforms or highlight state), then merge those Observables back into `props.context`. As a result, all of the Plugin's Layers can read the **same computed result** from `context`, avoiding redundant recomputation in each Layer.
 
@@ -87,6 +88,32 @@ setup: (props) => {
   }
 }
 ```
+
+### Sharing state with other Plugins
+
+Plugins are isolated from each other by default. To let other Plugins in the same chart know about information your Plugin **computes at runtime** (for example, how much layout space it occupies), call `props.updateShared()` in `setup`. The content is shallow-merged and appears in the Plugin's `shared` field in `context.plugins$`:
+
+```ts
+setup: (props) => {
+  // Expose: the padding this Plugin's axes need
+  props.updateShared({ requiredPadding: { top: 0, right: 0, bottom: 0, left: 72 } })
+
+  // Read: state exposed by other Plugins in the same chart
+  props.context.plugins$.subscribe(plugins => {
+    plugins.forEach(plugin => console.log(plugin.name, plugin.shared))
+  })
+
+  return () => {}
+}
+```
+
+Notes:
+
+- Exposed values should be plain, serializable data. Unchanged values do not trigger `plugins$`.
+- **Only expose your own requirements or state**, never a result computed from other Plugins' `shared`; otherwise multiple Plugins trigger each other and never settle.
+- `shared` is cleared when the Plugin is `destroy()`ed.
+
+The built-in GridPlot uses this mechanism to expose `requiredPadding` (type `GridPlotShared`), so that multiple GridPlots in the same chart align their plot areas automatically.
 
 ## Minimal example
 

@@ -1,10 +1,16 @@
 
 import { Observable, Subject } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
-import type { ContainerPosition, ContainerPositionScaled, Container, GraphicStyles, Layout, VisibleFilter, ValueAxis, ReversibleCategoryAxis, AxisPosition } from '../../types/PluginParams'
+import type { ContainerPosition, ContainerPositionScaled, Container, GraphicStyles, Layout, Padding, VisibleFilter, ValueAxis, ReversibleCategoryAxis, AxisPosition } from '../../types/PluginParams'
 import { ComputedDatumGrid,  } from '../../types/ComputedData'
 import type { ContainerSize, TransformData } from '../../types/Common'
 import { BaseTooltipStyle, BaseTooltipUtils } from '../../baseLayers/types'
+
+// GridPlot 透過 updateShared() 公開、出現在 context.plugins$ 的 shared 內容
+export interface GridPlotShared {
+  // 此 GridPlot 的軸（刻度）在各邊需要的留白；多個 GridPlot 取各邊最大值以對齊繪圖區
+  requiredPadding: Padding
+}
 
 // context
 export interface ComputedLayoutDatumGrid extends ComputedDatumGrid {
@@ -41,6 +47,8 @@ export interface GridPlotExtendContext {
   gridGraphicReverseScale$: Observable<[number, number][]>
   zoomedCategoryAxis$: Observable<ReversibleCategoryAxis>
   categoryAxisPosition$: Observable<AxisPosition>
+  // 軸 layer 回報自己需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
+  updateAxisRequiredPadding: (layerName: string, padding: Padding | null) => void
   // valueAxisPosition$: Observable<AxisPosition>
   // updateScaleDomain$: Subject<[number, number | "max"]> // zoom後要更新categoryAxis的scaleDomain
 }

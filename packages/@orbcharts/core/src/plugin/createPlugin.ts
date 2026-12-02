@@ -237,6 +237,17 @@ export const createPlugin = <
   //   shareReplay(1)
   // )
 
+  // plugin 執行期主動公開的狀態（updateShared 寫入），隨 _info$ 進入 context.plugins$
+  const shared$ = new BehaviorSubject<Record<string, unknown>>({})
+  const updateShared = (patch: Record<string, unknown>) => {
+    const current = shared$.getValue()
+    // 值沒有變化就不發出，避免 context.plugins$ 無意義地觸發其他 plugin 重新計算
+    const isChanged = Object.keys(patch).some(key => JSON.stringify(current[key]) !== JSON.stringify(patch[key]))
+    if (isChanged) {
+      shared$.next({ ...current, ...patch })
+    }
+  }
+
   const pluginSetupProps$: Observable<PluginSetupProps<ExtendContext, PluginParams>> = injectedContext$.pipe(
     map((context) => {
       // const pluginSetupProps: PluginSetupProps<ExtendContext, PluginParams> = 
@@ -251,7 +262,8 @@ export const createPlugin = <
       //   }
       return {
         context, // 初始化時 context 有可能被 in place 擴展
-        pluginParams$
+        pluginParams$,
+        updateShared
       }
     })
     // 不能用 first()：同一個 plugin 物件可能被重新 _injectContext() 綁定到
@@ -356,10 +368,11 @@ export const createPlugin = <
 
   // 此 plugin 目前的狀態（顯示中的 layer 與參數），由 chart 彙整成 context.plugins$，
   // 讓同一張圖中的其他 plugin 能取得彼此的資訊
-  const info$: Observable<PluginStateInfo> = combineLatest([ShownLayerNameSet$, paramsChange$]).pipe(
-    map(([ShownLayerNameSet]) => ({
+  const info$: Observable<PluginStateInfo> = combineLatest([ShownLayerNameSet$, paramsChange$, shared$]).pipe(
+    map(([ShownLayerNameSet, _, shared]) => ({
       shownLayers: Array.from(ShownLayerNameSet) as string[],
-      params: getParams() as Record<string, any>
+      params: getParams() as Record<string, any>,
+      shared
     }))
   )
 
@@ -507,6 +520,8 @@ export const createPlugin = <
     // }),
     destroy: () => {
       destroySetup()
+      // 清除公開的狀態（不 complete，理由同下）
+      shared$.next({})
       // 不能 complete() context$/ShownLayerNameSet$：這個 plugin 物件本身可能被
       // 銷毀後的 chart 沿用、重新 _injectContext() 到「另一個」全新的 chart
       // instance（React StrictMode 的掛載→清除→再掛載就是這種情境，見

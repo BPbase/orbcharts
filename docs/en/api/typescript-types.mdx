@@ -110,7 +110,7 @@ The type of `chart.context`, which gathers the chart's RxJS streams and root nod
 | Event streams | `event$`, `eventTrigger$` |
 | Root nodes | `root`, `svg`, `canvas` |
 
-`plugins$` emits information about every Plugin in the same chart (`PluginInfo[]`) and updates whenever a Plugin's `show`/`hide`/`updateParams` etc. is called, which is useful when a Plugin needs to refer to other Plugins:
+`plugins$` emits information about every Plugin in the same chart (`PluginInfo[]`) and updates whenever a Plugin's `show`/`hide`/`updateParams` etc. is called or its exposed state (`shared`) changes, which is useful when a Plugin needs to refer to other Plugins:
 
 ```ts
 interface PluginInfo {
@@ -119,6 +119,7 @@ interface PluginInfo {
   elementType: 'svg' | 'canvas'
   shownLayers: string[]          // names of the shown Layers
   params: Record<string, any>    // current params (same as plugin.getParams())
+  shared: Record<string, unknown> // runtime state exposed by the Plugin (see updateShared in Custom Plugin)
 }
 ```
 

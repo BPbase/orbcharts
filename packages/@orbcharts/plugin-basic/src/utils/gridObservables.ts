@@ -367,8 +367,8 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
       const isHorizontalCategory = data.pluginParams.direction === 'bottom-up' || data.pluginParams.direction === 'top-down'
       const axisValuePredicate = (event: any) => {
         return isHorizontalCategory
-          ? event.offsetX - data.pluginParams.styles.padding.left
-          : event.offsetY - data.pluginParams.styles.padding.top
+          ? event.offsetX - data.layout.left
+          : event.offsetY - data.layout.top
       }
 
       // 比例尺座標取得categoryData的function

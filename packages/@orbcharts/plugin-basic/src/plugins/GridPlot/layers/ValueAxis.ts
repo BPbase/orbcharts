@@ -156,11 +156,15 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
       isSeriesSeprate$: context.isSeriesSeprate$,
       categoryAxisPosition$: context.categoryAxisPosition$,
       valueAxisPosition$: valueAxisPosition$,
+      // 回報刻度需要的留白，GridPlot 會據以自動加大 layout 的 padding
+      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
     })
 
     return () => {
       destroy$.next(undefined)
       unsubscribeBaseValueAxis()
+      // layer 關閉時撤回留白需求
+      context.updateAxisRequiredPadding(layerName, null)
     }
   }
 })

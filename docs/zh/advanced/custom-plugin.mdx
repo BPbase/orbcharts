@@ -62,6 +62,7 @@ const MyPlugin = defineSVGPlugin<ExtendContext, PluginParams, AllLayerParams>(co
 |---|---|---|
 | `props.context` | `ChartContext<ExtendContext>` | 共享的圖表 context（內含 `gridData$`、`theme$`、`size$`、`event$` 等 Observable） |
 | `props.pluginParams$` | `Observable<PluginParams>` | 合併預設值後的 Plugin 參數串流 |
+| `props.updateShared` | `(patch: Record<string, unknown>) => void` | 公開 Plugin 執行期的狀態給同一張圖的其他 Plugin（見下方「與其他 Plugin 共享狀態」） |
 
 **ExtendContext** 是 Plugin 最重要的擴充機制：你在 `setup` 中以 `context` 的基礎 Observable 計算出衍生資料（例如座標轉換、highlight 狀態），再把這些 Observable 合併回 `props.context`。如此一來，旗下所有 Layer 都能從 `context` 取得**同一份運算結果**，避免每個 Layer 重複計算。
 
@@ -87,6 +88,32 @@ setup: (props) => {
   }
 }
 ```
+
+### 與其他 Plugin 共享狀態
+
+Plugin 預設彼此隔離。若需要讓同一張圖的其他 Plugin 知道自己**執行期算出的資訊**（例如佔用了多少版面空間），可在 `setup` 中呼叫 `props.updateShared()`。內容會以淺層合併的方式，出現在 `context.plugins$` 中該 Plugin 的 `shared` 欄位：
+
+```ts
+setup: (props) => {
+  // 公開：此 Plugin 的軸需要的留白
+  props.updateShared({ requiredPadding: { top: 0, right: 0, bottom: 0, left: 72 } })
+
+  // 讀取：同一張圖其他 Plugin 公開的狀態
+  props.context.plugins$.subscribe(plugins => {
+    plugins.forEach(plugin => console.log(plugin.name, plugin.shared))
+  })
+
+  return () => {}
+}
+```
+
+注意事項：
+
+- 公開的值應為可序列化的純資料。值沒有變化時不會觸發 `plugins$`。
+- **只公開「自己的需求或狀態」**，不要公開「讀取其他 Plugin 的 `shared` 之後算出的結果」，否則多個 Plugin 會互相觸發、無法收斂。
+- Plugin `destroy()` 時，`shared` 會被清空。
+
+內建的 GridPlot 以此機制公開 `requiredPadding`（型別 `GridPlotShared`），讓同一張圖的多個 GridPlot 自動對齊繪圖區。
 
 ## 最小範例
 

@@ -138,6 +138,8 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 
 > **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only GridPlot's default difference is noted here (`styles.padding` defaults to `{ top: 20, right: 60, bottom: 80, left: 60 }`).
 
+> **Automatic padding**: GridPlot's `styles.padding` is a **minimum**. `ValueAxis`, `StackedValueAxis`, and `CategoryAxis` compute the space their tick text needs (including `tickFormat`, multi-line labels, and `tickTextRotate` rotation) and enlarge that side's padding when it is not enough, so tick text no longer overflows the chart; `getParams()` still returns the value you set. When a chart has multiple GridPlots, each side uses the largest requirement so the plot areas stay aligned. The value axis is measured from the ticks currently shown; the category axis is measured from all category labels, so zooming does not change it. Axis titles (`label`) and the space taken by Legend are not accounted for yet.
+
 ### `valueScale` (ValueAxis)
 
 | Property | Type | Default | Description |
