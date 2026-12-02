@@ -1,4 +1,5 @@
-import type { DeepPartial, DefinePluginConfig, PluginEntity, ChartContext, ExtendableContext } from './types'
+import type { Observable } from 'rxjs'
+import type { DeepPartial, DefinePluginConfig, PluginEntity, PluginStateInfo, ChartContext, ExtendableContext } from './types'
 import { createPlugin } from './plugin/createPlugin'
 
 export const defineSVGPlugin = <
@@ -12,6 +13,7 @@ export const defineSVGPlugin = <
     _getId: () => string
     _setId: (id: string) => void
     _injectContext: (context: ChartContext<{}>) => void
+    _info$: Observable<PluginStateInfo>
     show: (names: (keyof AllLayerParams) | (keyof AllLayerParams)[]) => void
     showOnly: (names: (keyof AllLayerParams) | (keyof AllLayerParams)[]) => void
     showAll: () => void

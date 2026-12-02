@@ -208,7 +208,7 @@ export default function NetworkPlotPage() {
     // console.log(domRef.current)
 
     const networkPlot = new NetworkPlot({
-      ForceDirectedBubbles: {}
+      ForceDirectedBubble: {}
       // styles: {
       //   padding: {
       //     top: 60,
