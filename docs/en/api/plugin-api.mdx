@@ -129,7 +129,7 @@ Axis tick params use `'auto'` to let the library decide based on available space
   - `ticks: 'all'` (default) shows every category and never hides labels, even if they still do not fit at -90°.
   - `ticks: 'auto'`: shows every few categories when space is short; the number is reduced instead of rotating (if `tickTextRotate` is a number, that angle is used for the calculation).
 
-> `null` is deprecated: older versions used `ticks: null` and `barWidth: null` to mean automatic. They are still treated as `'auto'` with a console warning and will be removed in the next major version.
+> `null` and `0` are deprecated: older versions used `ticks: null`, `barWidth: null` (RacingPlot), and `barWidth: 0` (GridPlot) to mean automatic. They are still treated as `'auto'` with a console warning and will be removed in the next major version.
 
 Tick text that extends past the ends of an axis (for example rotated labels, or long labels at the end positions) is measured from the actual rendering after the tick animation ends, so the layout may adjust once more after the first render; when dragging with CategoryZoom, the labels at the ends can change and the side padding may adjust accordingly.
 

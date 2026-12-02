@@ -30,6 +30,26 @@ export function resolveDeprecatedNull<T> (value: T | null | undefined, from: str
   return value as T
 }
 
+const warnedZeroKeys = new Set<string>()
+
+/**
+ * 參數值為 0 時視同 'auto'，並提示改用 'auto'（每個欄位只提示一次）
+ * 0 為舊版表示「自動」的寫法（如 GridPlot 的 barWidth），保留相容至下一個 major 版本
+ */
+export function resolveDeprecatedZero (value: number | 'auto', from: string, columnName: string): number | 'auto' {
+  if (value === 0) {
+    const key = `${from}.${columnName}`
+    if (!warnedZeroKeys.has(key)) {
+      warnedZeroKeys.add(key)
+      console.warn(`[OrbCharts warning] '${columnName}': 0 as "auto" is deprecated, please use 'auto' instead (0 will be treated as a width of 0 in the next major version).
+
+----> find in '${from}'`)
+    }
+    return 'auto'
+  }
+  return value
+}
+
 // -- 刻度文字沿軸方向的佔用長度 --
 
 /**

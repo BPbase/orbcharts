@@ -25,7 +25,8 @@ export const StackedBar = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPa
   validator: (params) => {
     const result = validateObject(params, {
       barWidth: {
-        toBeTypes: ['number']
+        toBe: 'number | "auto"',
+        test: (value: any) => typeof value === 'number' || value === 'auto'
       },
       barGroupPadding: {
         toBeTypes: ['number']

@@ -59,7 +59,7 @@ DEFAULT_CATEGORY_AUX_PARAMS.labelTextFormat.toString = () => `text => text`
 
 export const DEFAULT_BARS_PARAMS: GridPlotBarParams = {
   // barType: 'rect',
-  barWidth: 0,
+  barWidth: 'auto',
   barPadding: 1,
   barGroupPadding: 40,
   barRadius: false,
@@ -70,13 +70,13 @@ export const DEFAULT_BARS_DIVERGING_PARAMS: GridPlotBarParams = {
 }
 
 export const DEFAULT_STACKED_BARS_PARAMS: GridPlotStackedBarParams = {
-  barWidth: 0,
+  barWidth: 'auto',
   barGroupPadding: 10,
   barRadius: false,
 }
 
 export const DEFAULT_BARS_TRIANGLE_PARAMS: GridPlotTriangleBarParams = {
-  barWidth: 0,
+  barWidth: 'auto',
   barPadding: 1,
   barGroupPadding: 20,
   linearGradientOpacity: [1, 0]

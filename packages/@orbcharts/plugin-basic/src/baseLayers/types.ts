@@ -5,18 +5,18 @@ import type { ComputedDatum } from '../types';
 
 // -- base layer params --
 export interface BaseBarsParams {
-    barWidth: number;
+    barWidth: number | 'auto';
     barPadding: number;
     barGroupPadding: number;
     barRadius: number | boolean;
 }
 export interface BaseStackedBarsParams {
-    barWidth: number;
+    barWidth: number | 'auto';
     barGroupPadding: number;
     barRadius: number | boolean;
 }
 export interface BaseBarsTriangleParams {
-    barWidth: number;
+    barWidth: number | 'auto';
     barPadding: number;
     barGroupPadding: number;
     linearGradientOpacity: [number, number];

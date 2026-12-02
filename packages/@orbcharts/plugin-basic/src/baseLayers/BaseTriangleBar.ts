@@ -23,9 +23,10 @@ import type { ComputedAxesDataGrid } from '../plugins/GridPlot/types'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { gridSelectionsObservable } from '../utils/gridObservables'
+import { resolveDeprecatedZero } from '../utils/autoTicks'
 
 export interface BaseTriangleBarParams {
-    barWidth: number;
+    barWidth: number | 'auto';
     barPadding: number;
     barGroupPadding: number;
     linearGradientOpacity: [number, number];
@@ -365,8 +366,9 @@ export const createBaseTriangleBar: BaseLayerFn<BaseTriangleBarContext> = ({
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
-      if (data.params.barWidth) {
-        return data.params.barWidth
+      const barWidth = resolveDeprecatedZero(data.params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
+      if (typeof barWidth === 'number') {
+        return barWidth
       } else if (data.isSeriesSeprate) {
         return calcBarWidth({
           axisWidth: data.gridAxesSize.width,

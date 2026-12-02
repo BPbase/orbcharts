@@ -129,7 +129,7 @@ plugin.destroy()  // 釋放資源、移除事件監聽
   - `ticks: 'all'`（預設）顯示全部類別，即使旋轉到 -90° 仍放不下也不會隱藏。
   - `ticks: 'auto'`：空間不足時每隔幾個類別顯示一個，此時以減少數量處理、不旋轉（`tickTextRotate` 為數字時則以該角度計算）。
 
-> `null` 已不建議使用：舊版以 `ticks: null`、`barWidth: null` 表示自動，目前仍視同 `'auto'` 並在 console 提示，將於下一個 major 版本移除。
+> `null` 與 `0` 已不建議使用：舊版以 `ticks: null`、`barWidth: null`（RacingPlot）、`barWidth: 0`（GridPlot）表示自動，目前仍視同 `'auto'` 並在 console 提示，將於下一個 major 版本移除。
 
 刻度文字往軸兩端的溢出（例如旋轉的標籤、位於端點的長標籤）會在刻度動畫結束後依實際繪製結果量測，因此初次繪製後版面可能會再微調一次；使用 CategoryZoom 拖曳時，端點的標籤改變也可能讓兩側留白跟著調整。
 

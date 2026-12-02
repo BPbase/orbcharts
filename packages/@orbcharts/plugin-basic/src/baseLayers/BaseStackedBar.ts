@@ -24,9 +24,10 @@ import { getD3TransitionEase } from '../utils/d3Utils'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { gridSelectionsObservable } from '../utils/gridObservables'
 import { shareReplay } from 'rxjs/operators'
+import { resolveDeprecatedZero } from '../utils/autoTicks'
 
 export interface BaseStackedBarParams {
-    barWidth: number;
+    barWidth: number | 'auto';
     barGroupPadding: number;
     barRadius: number | boolean;
 }
@@ -362,8 +363,9 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
     takeUntil(destroy$),
     switchMap(async d => d),
     map(data => {
-      const barWidth = data.params.barWidth
-        ? data.params.barWidth
+      const paramBarWidth = resolveDeprecatedZero(data.params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
+      const barWidth = typeof paramBarWidth === 'number'
+        ? paramBarWidth
         : calcBarWidth({
           axisWidth: data.axisSize.width,
           groupAmount: data.computedData[0] ? data.computedData[0].length : 0,

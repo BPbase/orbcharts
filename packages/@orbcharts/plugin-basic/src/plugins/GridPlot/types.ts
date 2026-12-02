@@ -142,7 +142,8 @@ export interface GridPlotCategoryGuideParams {
 
 export interface GridPlotBarParams {
   // barType: BarType
-  barWidth: number
+  /** 長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'） */
+  barWidth: number | 'auto'
   barPadding: number
   barGroupPadding: number // 群組和群組間的間隔
   barRadius: number | boolean
@@ -151,13 +152,15 @@ export interface GridPlotBarParams {
 export interface GridPlotBarPNParams extends GridPlotBarParams {}
 
 export interface GridPlotStackedBarParams {
-  barWidth: number
+  /** 長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'） */
+  barWidth: number | 'auto'
   barGroupPadding: number
   barRadius: number | boolean
 }
 
 export interface GridPlotTriangleBarParams {
-  barWidth: number
+  /** 長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'） */
+  barWidth: number | 'auto'
   barPadding: number
   barGroupPadding: number // 群組和群組間的間隔
   linearGradientOpacity: [number, number]

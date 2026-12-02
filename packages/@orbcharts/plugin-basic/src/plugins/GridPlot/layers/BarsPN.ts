@@ -27,7 +27,8 @@ export const Bars = defineSVGLayer<GridPlotExtendContext, GridPlotPluginParams, 
   validator: (params) => {
     const result = validateObject(params, {
       barWidth: {
-        toBeTypes: ['number']
+        toBe: 'number | "auto"',
+        test: (value: any) => typeof value === 'number' || value === 'auto'
       },
       barPadding: {
         toBeTypes: ['number']
