@@ -25,7 +25,7 @@ import type {
   Layout,
 } from '../types'
 import type { BaseLayerFn } from '../types/BaseLayer'
-import { parseTickFormatValue } from '../utils/d3Utils'
+import { parseTickFormatValue, getTickTextTransform } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
 import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
@@ -205,7 +205,7 @@ function renderAxisLabel ({ selection, categoryLabelClassName, baseCategoryAxisP
 
 }
 
-function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTextAlign, gridAxesSize, categoryAxisPosition, categoryScale, categoryScaleDomain, categoryLabelData, textReverseTransformWithRotate, theme, fontSizePx }: {
+function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTextAlign, gridAxesSize, categoryAxisPosition, categoryScale, categoryScaleDomain, categoryLabelData, textReverseTransform, theme, fontSizePx }: {
   selection: d3.Selection<SVGGElement, any, any, any>,
   xAxisClassName: string
   baseCategoryAxisParams: ResolvedCategoryAxisParams
@@ -215,7 +215,7 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
   categoryScale: d3.ScaleLinear<number, number>
   categoryScaleDomain: number[]
   categoryLabelData: GroupLabelData[]
-  textReverseTransformWithRotate: string
+  textReverseTransform: string
   theme: Theme
   fontSizePx: number
 }) {
@@ -252,13 +252,15 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
     textX = - 0
   }
 
+  const tickSize = baseCategoryAxisParams.tickFullLine == true
+    ? - gridAxesSize.height
+    : defaultTickSize
+
   // 設定X軸刻度
   const xAxis = d3.axisTop(categoryScale)
     .scale(categoryScale)
     .tickValues(baseCategoryAxisParams.tickValues) // 已依 ticks 參數（含 'auto'）解析出要顯示的類別索引
-    .tickSize(baseCategoryAxisParams.tickFullLine == true
-      ? - gridAxesSize.height
-      : defaultTickSize)
+    .tickSize(tickSize)
     .tickSizeOuter(0)
     .tickFormat((categoryIndex: number) => {
       // 用index對應到categoryLabel
@@ -313,7 +315,13 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
     .attr('text-anchor', tickTextAlign.textAnchor)
     .attr('dominant-baseline', tickTextAlign.dominantBaseline)
     .attr('x', textX)
-    .style('transform', textReverseTransformWithRotate)
+    // 以文字錨點為中心旋轉：d3.axisTop 的文字位於 y = -(max(tickSize, 0) + tickPadding)
+    .style('transform', getTickTextTransform(
+      textReverseTransform,
+      baseCategoryAxisParams.tickTextRotate,
+      textX,
+      -(Math.max(tickSize, 0) + tickPadding)
+    ))
   
   // 抵消掉預設的偏移
   // if (fullDataFormatter.categoryAxis.position === 'left' || fullDataFormatter.categoryAxis.position === 'right') {
@@ -536,18 +544,6 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       return `${axesRotateXYReverseValue} ${axesRotateReverseValue} ${containerScaleReverseValue}`
     }),
     distinctUntilChanged()
-  )
-
-  const textReverseTransformWithRotate$ = combineLatest({
-    textReverseTransform: textReverseTransform$,
-    baseCategoryAxisParams: baseCategoryAxisParams$,
-  }).pipe(
-    takeUntil(destroy$),
-    switchMap(async (d) => d),
-    map(data => {
-      // 必須按照順序（先抵消外層rotate，再抵消最外層scale，最後再做本身的rotate）
-      return `${data.textReverseTransform} rotate(${data.baseCategoryAxisParams.tickTextRotate}deg)`
-    })
   )
 
   // 使用pointScale計算非連續性比例尺
@@ -777,7 +773,6 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
     categoryScaleDomain: categoryScaleDomain$,
     categoryLabelData: categoryLabelData$,
     textReverseTransform: textReverseTransform$,
-    textReverseTransformWithRotate: textReverseTransformWithRotate$,
     fontSizePx: fontSizePx$
   }).pipe(
     takeUntil(destroy$),
@@ -795,7 +790,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       categoryScale: data.categoryScale,
       categoryScaleDomain: data.categoryScaleDomain,
       categoryLabelData: data.categoryLabelData,
-      textReverseTransformWithRotate: data.textReverseTransformWithRotate,
+      textReverseTransform: data.textReverseTransform,
       fontSizePx: data.fontSizePx
     })
 

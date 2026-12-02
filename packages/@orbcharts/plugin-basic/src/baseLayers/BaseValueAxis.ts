@@ -26,7 +26,7 @@ import type {
   Layout
 } from '../types'
 import { createValueToAxisScale } from '../utils/d3Scale'
-import { parseTickFormatValue } from '../utils/d3Utils'
+import { parseTickFormatValue, getTickTextTransform } from '../utils/d3Utils'
 import { getColor, getMinMaxValue, createClassName } from '../utils/orbchartsUtils'
 import { gridContainerSelectionsObservable } from '../utils/gridObservables'
 import { fontSizePxObservable } from '../utils/observables'
@@ -175,7 +175,7 @@ function renderAxisLabel ({ selection, textClassName, baseValueAxisParams, axisL
 
 }
 
-function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextAlign, gridAxesSize, valueAxisPosition, valueScale, tickValues, textReverseTransformWithRotate, theme }: {
+function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextAlign, gridAxesSize, valueAxisPosition, valueScale, tickValues, textReverseTransform, theme }: {
   tickValues: number[]
   selection: d3.Selection<SVGGElement, any, any, any>,
   yAxisClassName: string
@@ -184,7 +184,7 @@ function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextA
   gridAxesSize: ContainerSize
   valueAxisPosition: AxisPosition
   valueScale: d3.ScaleLinear<number, number>
-  textReverseTransformWithRotate: string,
+  textReverseTransform: string,
   theme: Theme
 }) {
 
@@ -215,14 +215,16 @@ function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextA
     textY = - baseValueAxisParams.tickPadding
   }
 
+  const tickSize = baseValueAxisParams.tickFullLine == true
+    ? -gridAxesSize.width
+    : defaultTickSize
+
   // 設定Y軸刻度
   const yAxis = d3.axisLeft(valueScale)
     .scale(valueScale)
     .tickValues(tickValues) // 刻度（'auto' 時已依空間減少數量）
     .tickFormat(d => parseTickFormatValue(d, baseValueAxisParams.tickFormat))
-    .tickSize(baseValueAxisParams.tickFullLine == true
-      ? -gridAxesSize.width
-      : defaultTickSize)
+    .tickSize(tickSize)
     .tickPadding(tickPadding)
   
   const yAxisEl = yAxisSelection
@@ -254,7 +256,13 @@ function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextA
     // .attr('dy', 0)
     .attr('y', textY)
     .attr('dy', 0)
-  yText.style('transform', textReverseTransformWithRotate)
+  // 以文字錨點為中心旋轉：d3.axisLeft 的文字位於 x = -(max(tickSize, 0) + tickPadding)
+  yText.style('transform', getTickTextTransform(
+    textReverseTransform,
+    baseValueAxisParams.tickTextRotate,
+    -(Math.max(tickSize, 0) + tickPadding),
+    textY
+  ))
   
   // 抵消掉預設的偏移
   if (valueAxisPosition === 'bottom' || valueAxisPosition === 'top') {
@@ -447,18 +455,6 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       return `${axesRotateXYReverseValue} ${axesRotateReverseValue} ${containerScaleReverseValue}`
     }),
     distinctUntilChanged()
-  )
-
-  const textReverseTransformWithRotate$ = combineLatest({
-    textReverseTransform: textReverseTransform$,
-    baseValueAxisParams: baseValueAxisParams$,
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0),
-    map(data => {
-      // 必須按照順序（先抵消外層rotate，再抵消最外層scale，最後再做本身的rotate）
-      return `${data.textReverseTransform} rotate(${data.baseValueAxisParams.tickTextRotate}deg)`
-    })
   )
 
   // const minMax$: Observable<[number, number]> = new Observable(subscriber => {
@@ -685,7 +681,6 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     valueScale: valueScale$,
     tickValues: tickValues$,
     textReverseTransform: textReverseTransform$,
-    textReverseTransformWithRotate: textReverseTransformWithRotate$,
     theme: theme$
   }).pipe(
     takeUntil(destroy$),
@@ -701,7 +696,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       valueAxisPosition: data.valueAxisPosition,
       valueScale: data.valueScale,
       tickValues: data.tickValues,
-      textReverseTransformWithRotate: data.textReverseTransformWithRotate,
+      textReverseTransform: data.textReverseTransform,
       theme: data.theme
     })
 

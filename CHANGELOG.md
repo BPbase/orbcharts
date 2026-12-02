@@ -33,6 +33,7 @@
 - 以 `null` 表示「自動」的參數值：各軸的 `ticks: null`、RacingPlot `barWidth: null`。目前仍視同 `'auto'` 並在 console 提示，將於下一個 major 版本移除，請改用 `'auto'`。
 
 ### Fixed
+- `CategoryAxis`、`ValueAxis` 設定 `tickTextRotate` 時，刻度文字會偏離刻度位置（旋轉以刻度在軸線上的點為中心，連同 `tickPadding` 的距離一起旋轉）；現在以文字本身的錨點為中心旋轉。
 - `CategoryAxis`、`ValueAxis` 位於上方或下方時，`tickTextRotate` 為正值的刻度文字會往繪圖區內延伸；現在依旋轉方向對齊，文字一律往軸外側延伸。
 - RankedPlot `RankAxis` 與 RacingPlot `SeriesLabel` 的 series 標籤、軸標題未套用 `theme.fontSize`（原本沿用頁面預設字級）。
 - 建構 Plugin 時傳入的 Layer 參數會覆蓋之後 `updateParams()` 的修改。
