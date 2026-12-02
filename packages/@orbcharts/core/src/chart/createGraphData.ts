@@ -1,4 +1,5 @@
 import type { RawData, RawDataColumn, Encoding, ModelDataGraph, ModelDatumGraphNode, ModelDatumGraphEdge, Theme } from '../types'
+import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getColorByFrom } from '../utils/colorUtils'
 import { resolveGroupKey } from '../utils/encodingUtils'
@@ -60,16 +61,17 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
   // 建立排序後的 dataset 名稱陣列
   let sortedDatasetNames: string[] = Array.from(datasetMap.keys())
   if (Array.isArray(encoding.dataset.sort)) {
-    sortedDatasetNames = encoding.dataset.sort.filter(name => datasetMap.has(name))
-      .concat(sortedDatasetNames.filter(name => !encoding.dataset.sort.includes(name)))
+    sortedDatasetNames = sortNamesBySpecifiedOrder(encoding.dataset.sort as string[], sortedDatasetNames)
   } else if (encoding.dataset.sort === 'original') {
     const datasetOrder: string[] = []
+    const datasetOrderSeen = new Set<string>()
     if (is2DArray) {
       (rawData as RawDataColumn[][]).forEach((datasetArray, datasetIndex) => {
         datasetArray.forEach((d) => {
           if (!d.source || !d.target) {
             const datasetKey = resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`)
-            if (!datasetOrder.includes(datasetKey)) {
+            if (!datasetOrderSeen.has(datasetKey)) {
+              datasetOrderSeen.add(datasetKey)
               datasetOrder.push(datasetKey)
             }
           }
@@ -78,7 +80,8 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
     } else {
       nodeData.forEach((d) => {
         const datasetKey = resolveGroupKey(d, encoding.dataset, '')
-        if (!datasetOrder.includes(datasetKey)) {
+        if (!datasetOrderSeen.has(datasetKey)) {
+          datasetOrderSeen.add(datasetKey)
           datasetOrder.push(datasetKey)
         }
       })
@@ -109,13 +112,14 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
     // 建立排序後的系列名稱陣列
     let sortedSeriesNames: string[] = Array.from(seriesMap.keys())
     if (Array.isArray(encoding.series.sort)) {
-      sortedSeriesNames = encoding.series.sort.filter(name => seriesMap.has(name))
-        .concat(sortedSeriesNames.filter(name => !encoding.series.sort.includes(name)))
+      sortedSeriesNames = sortNamesBySpecifiedOrder(encoding.series.sort as string[], sortedSeriesNames)
     } else if (encoding.series.sort === 'original') {
       const seriesOrder: string[] = []
+      const seriesOrderSeen = new Set<string>()
       data.forEach((d) => {
         const seriesKey = resolveGroupKey(d, encoding.series, '')
-        if (!seriesOrder.includes(seriesKey)) {
+        if (!seriesOrderSeen.has(seriesKey)) {
+          seriesOrderSeen.add(seriesKey)
           seriesOrder.push(seriesKey)
         }
       })
@@ -141,13 +145,14 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
       // 建立排序後的類別名稱陣列
       let sortedCategoryNames: string[] = Array.from(categoryMap.keys())
       if (Array.isArray(encoding.category.sort)) {
-        sortedCategoryNames = encoding.category.sort.filter(name => categoryMap.has(name))
-          .concat(sortedCategoryNames.filter(name => !encoding.category.sort.includes(name)))
+        sortedCategoryNames = sortNamesBySpecifiedOrder(encoding.category.sort as string[], sortedCategoryNames)
       } else if (encoding.category.sort === 'original') {
         const categoryOrder: string[] = []
+        const categoryOrderSeen = new Set<string>()
         seriesItems.forEach((d) => {
           const categoryKey = resolveGroupKey(d, encoding.category, '')
-          if (!categoryOrder.includes(categoryKey)) {
+          if (!categoryOrderSeen.has(categoryKey)) {
+            categoryOrderSeen.add(categoryKey)
             categoryOrder.push(categoryKey)
           }
         })
@@ -242,9 +247,19 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
     // 建立 edges
     const edges: ModelDatumGraphEdge[] = []
     const nodeNameToIndexMap = new Map<string, number>()
+    // 依 id、name 建立「第一筆符合的原始資料索引」對照表，避免在迴圈中以 find 逐筆搜尋（O(n²)）
+    const nodeDataIndexById = new Map<unknown, number>()
+    const nodeDataIndexByName = new Map<unknown, number>()
+    nodeData.forEach((d, i) => {
+      if (!nodeDataIndexById.has(d.id)) nodeDataIndexById.set(d.id, i)
+      if (!nodeDataIndexByName.has(d.name)) nodeDataIndexByName.set(d.name, i)
+    })
     nodes.forEach((node) => {
-      // 使用原始資料的 id 或 name 作為識別鍵
-      const originalData = nodeData.find(d => d.id === node.id || d.name === node.name)
+      // 使用原始資料的 id 或 name 作為識別鍵（與原本 find 相同：取 id 或 name 符合的第一筆）
+      const idIndex = nodeDataIndexById.get(node.id) ?? Infinity
+      const nameIndex = nodeDataIndexByName.get(node.name) ?? Infinity
+      const firstIndex = Math.min(idIndex, nameIndex)
+      const originalData = firstIndex === Infinity ? undefined : nodeData[firstIndex]
       if (originalData?.id) {
         nodeNameToIndexMap.set(originalData.id, node.index)
       }

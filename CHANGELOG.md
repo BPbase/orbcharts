@@ -37,6 +37,7 @@
 - GridPlot `barWidth: 0` 表示「自動」的寫法：目前仍視同 `'auto'` 並在 console 提示，請改用 `'auto'`。
 
 ### Fixed
+- 資料量大時建立資料模型過慢：建立 grid、series、multivariate、tree、graph 資料時以陣列逐筆搜尋判斷名稱是否已存在（O(n²)），改為 Set／Map 查找。例如 6 萬筆、2 萬個類別的 grid 資料，建立時間由約 1.7 秒降至約 45 毫秒；輸出結果不變。另修正類別數量極大時，`createSeriesData` 展開參數可能超過呼叫堆疊上限的問題。
 - `CategoryAxis`、`ValueAxis` 設定 `tickTextRotate` 時，刻度文字會偏離刻度位置（旋轉以刻度在軸線上的點為中心，連同 `tickPadding` 的距離一起旋轉）；現在以文字本身的錨點為中心旋轉。
 - `CategoryAxis`、`ValueAxis` 位於上方或下方時，`tickTextRotate` 為正值的刻度文字會往繪圖區內延伸；現在依旋轉方向對齊，文字一律往軸外側延伸。
 - RankedPlot `RankAxis` 與 RacingPlot `SeriesLabel` 的 series 標籤、軸標題未套用 `theme.fontSize`（原本沿用頁面預設字級）。

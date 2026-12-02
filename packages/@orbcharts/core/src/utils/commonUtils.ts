@@ -54,3 +54,15 @@ export function formatCommaNumber (num = 0): string {
     console.error(e)
   }
 }
+
+/**
+ * 依指定順序排列名稱：specified 中存在於 names 的名稱優先（依 specified 的順序），其餘依 names 原本的順序接在後面
+ * 以 Set 判斷，避免資料量大時 Array.includes 造成 O(n²)
+ */
+export function sortNamesBySpecifiedOrder (specified: string[], names: string[]): string[] {
+  const nameSet = new Set(names)
+  const specifiedSet = new Set(specified)
+  return specified
+    .filter(name => nameSet.has(name))
+    .concat(names.filter(name => !specifiedSet.has(name)))
+}
