@@ -10,6 +10,11 @@
 ## [Unreleased]
 
 ### Added
+- GridPlot 新增 `graphicRenderer: 'svg' | 'canvas'`（預設 `'canvas'`）：資料圖形（長條、線、點等）的繪製方式，座標軸、標籤、Legend、Tooltip 等仍以 svg 繪製。資料量大時以 canvas 繪製，縮放與更新明顯更流暢（例如 6 萬根長條時，每次縮放由約 2 秒降至約 0.1 秒）；外觀、動畫、highlight 與 Tooltip 事件與 svg 版一致，可在執行期切換。目前支援 canvas 的 Layer：`Bar`。
+- 新增 `defineLayer`：同一個 Layer 可同時提供 svg 與 canvas 的 `setup`，實際使用哪一種由 Plugin config 新增的 `layerRenderer` 決定（Plugin 自行指定依據的參數，如 GridPlot 的 `graphicRenderer`），執行期切換時只重建繪圖類型改變的 Layer。
+- **Canvas Layer**：同一個 Plugin 可混用 SVG 與 Canvas Layer（Layer 的類型由 `defineSVGLayer` / `defineCanvasLayer` 決定，Plugin 的類型為預設值）。Canvas Layer 以 `<foreignObject>` 放在根 svg 中，依 `layerIndex` 與 SVG Layer 交錯排列，canvas 上的滑鼠事件會冒泡到根 svg。
+- 新增 `prepareCanvasContext(canvas, size)`：Canvas Layer 繪製前設定像素緩衝區（依 `devicePixelRatio`）並清空畫面。
+- `PluginInfo` 新增 `layerElementTypes`（各 Layer 實際的繪圖類型）。
 - 數值軸（GridPlot `ValueAxis` / `StackedValueAxis`、CategoricalPlot `ValueAxis`、ScatterPlot `XYAxes`、RacingPlot `ValueAxis`）`ticks` 新增 `'auto'`：依空間自動減少刻度數量，避免刻度文字重疊。
 - 類別軸（GridPlot、CategoricalPlot、RankedPlot 的 `CategoryAxis`）`ticks` 新增 `'auto'`（空間不足時每隔幾個類別顯示一個），`tickTextRotate` 新增 `'auto'`（空間不足時依序旋轉 0° → -45° → -90°）。
 - RacingPlot `RacingBar.barWidth` 新增 `'auto'`（自動計算寬度）。
@@ -19,6 +24,7 @@
 - 新增型別 `GridPlotShared`（GridPlot 透過 `shared` 公開的 `requiredPadding`）與 `LegendShared`（Legend 透過 `shared` 公開的 `occupiedPadding`）。
 
 ### Changed
+- **GridPlot 的 `Bar` 預設改以 canvas 繪製**（`graphicRenderer` 預設為 `'canvas'`）。外觀、動畫、highlight 與 Tooltip 事件與 svg 版一致。對既有使用者的影響：長條不再是 `<rect>` 元素，以 CSS／DOM 選取或操作個別長條、列印或匯出 SVG 時長條為點陣圖；需要時請設定 `graphicRenderer: 'svg'`。
 - GridPlot `ValueAxis` / `StackedValueAxis` 的 `opposite` 型別改為 `boolean | 'auto'`，**預設值由 `false` 改為 `'auto'`**：同一張圖有多個 GridPlot 時，有顯示數值軸者之中 `datasetIndex` 最大的數值軸會自動置於對側。只有一個 GridPlot 時行為不變；原本兩個 GridPlot 皆未設定 `opposite` 的圖表，第二條數值軸會改為顯示在對側。
 - **GridPlot 自動加大留白（預設開啟）**：`styles.padding` 改為最小值，依下列空間自動加大該側留白：`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 的刻度文字（含 `tickFormat`、多行、`tickTextRotate`）與軸標題（`label`），以及同一張圖中 Legend 佔用的邊（軸排在 Legend 內側）。多個 GridPlot 取各側最大值以對齊繪圖區。對既有使用者的影響：原本刻度文字、軸標題超出圖表或與 Legend 重疊的情況，現在繪圖區會縮小以容納；搭配 Legend 的圖表即使原本沒有重疊，留白也可能略微加大（例如預設參數、字級 14px、Legend 在下方時，下方留白由 80 變為 84）。`getParams()` 仍回傳原本設定的 padding。
 - 自動留白也涵蓋刻度文字往軸兩端的溢出（旋轉的標籤、端點的長標籤），於刻度動畫結束後依實際繪製結果量測；初次繪製後版面可能再微調一次。
@@ -32,11 +38,13 @@
 - 建構 Plugin 時傳入的 Layer 參數現在會經過該 Layer 的 validator 檢查，型別錯誤時 console 會出現錯誤或警告訊息。
 
 ### Deprecated
+- `ChartContext.canvas`：不再建立根 canvas，固定為 `null`；Canvas Layer 請使用 setup 傳入的 `canvas`。
 - `LayerEnableProps.initLayerParams`：已不再使用，改為選填。
 - 以 `null` 表示「自動」的參數值：各軸的 `ticks: null`、RacingPlot `barWidth: null`。目前仍視同 `'auto'` 並在 console 提示，將於下一個 major 版本移除，請改用 `'auto'`。
 - GridPlot `barWidth: 0` 表示「自動」的寫法：目前仍視同 `'auto'` 並在 console 提示，請改用 `'auto'`。
 
 ### Fixed
+- `defineCanvasPlugin` 建立的 Plugin 無法繪製：各 Layer 的 canvas 被放進根 canvas 之中（canvas 內的子元素不會顯示），且未處理 `devicePixelRatio`。
 - 資料量大時建立資料模型過慢：建立 grid、series、multivariate、tree、graph 資料時以陣列逐筆搜尋判斷名稱是否已存在（O(n²)），改為 Set／Map 查找。例如 6 萬筆、2 萬個類別的 grid 資料，建立時間由約 1.7 秒降至約 45 毫秒；輸出結果不變。另修正類別數量極大時，`createSeriesData` 展開參數可能超過呼叫堆疊上限的問題。
 - `CategoryAxis`、`ValueAxis` 設定 `tickTextRotate` 時，刻度文字會偏離刻度位置（旋轉以刻度在軸線上的點為中心，連同 `tickPadding` 的距離一起旋轉）；現在以文字本身的錨點為中心旋轉。
 - `CategoryAxis`、`ValueAxis` 位於上方或下方時，`tickTextRotate` 為正值的刻度文字會往繪圖區內延伸；現在依旋轉方向對齊，文字一律往軸外側延伸。

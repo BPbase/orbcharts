@@ -108,7 +108,7 @@ The type of `chart.context`, which gathers the chart's RxJS streams and root nod
 | Data streams | `encoding$`, `seriesData$`, `gridData$`, `multivariateData$`, `graphData$`, `treeData$` |
 | Config streams | `plugins$`, `theme$`, `size$` |
 | Event streams | `event$`, `eventTrigger$` |
-| Root nodes | `root`, `svg`, `canvas` |
+| Root nodes | `root`, `svg` (`canvas` is deprecated and always `null`; Canvas Layers live inside the root svg) |
 
 `plugins$` emits information about every Plugin in the same chart (`PluginInfo[]`) and updates whenever a Plugin's `show`/`hide`/`updateParams` etc. is called or its exposed state (`shared`) changes, which is useful when a Plugin needs to refer to other Plugins:
 
@@ -120,6 +120,7 @@ interface PluginInfo {
   shownLayers: string[]          // names of the shown Layers
   params: Record<string, any>    // current params (same as plugin.getParams())
   shared: Record<string, unknown> // runtime state exposed by the Plugin (see updateShared in Custom Plugin)
+  layerElementTypes: Record<string, 'svg' | 'canvas'> // actual rendering type of each Layer (elementType is the default)
 }
 ```
 

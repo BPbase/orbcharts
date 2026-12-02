@@ -51,6 +51,7 @@ const MyPlugin = defineSVGPlugin<ExtendContext, PluginParams, AllLayerParams>(co
 | `layers` | `LayerEntity[]` | No | Array of Layer instances this Plugin contains |
 | `validator` | `(params) => ValidatorResult` | No | Validates the params passed by the user |
 | `setup` | `(props) => () => void` | No | Setup function that **returns a cleanup function** |
+| `layerRenderer` | `(params) => 'svg' \| 'canvas' \| undefined` | No | Decides from the Plugin params which rendering type Layers that support both svg and canvas (`defineLayer`) use, e.g. GridPlot uses `params => params.graphicRenderer` |
 
 > **Tip**: `config.layers` holds **Layer instances** (`new MyLayer()`), not the classes themselves. Which Layers show by default is determined by each Layer's `initShow`; users can override this by listing Layer names in the constructor params.
 
@@ -198,7 +199,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## Canvas variant
 
-To render with Canvas, use `defineCanvasPlugin` instead. Its config fields are identical to `defineSVGPlugin`; the difference is that its Layers must be built with `defineCanvasLayer` (a Layer receives a `canvas` element instead of `svgG`).
+`defineCanvasPlugin` takes exactly the same config fields as `defineSVGPlugin`. A Plugin's type is only the **default type** of its Layers: whether each Layer actually uses SVG or Canvas is decided by building it with `defineSVGLayer` or `defineCanvasLayer`, so one Plugin can mix both kinds of Layers (see the Canvas variant in [Custom Layer](/docs/advanced/custom-layer)).
 
 ```ts
 import { defineCanvasPlugin } from '@orbcharts/core'
@@ -206,7 +207,7 @@ import { defineCanvasPlugin } from '@orbcharts/core'
 const MyCanvasPlugin = defineCanvasPlugin<ExtendContext, PluginParams, AllLayerParams>(config)
 ```
 
-> **Note**: The Canvas rendering API is defined in core, but the built-in `@orbcharts/plugin-basic` is currently all SVG-based.
+> **Note**: The built-in `@orbcharts/plugin-basic` is currently all SVG-based.
 
 ## Related
 

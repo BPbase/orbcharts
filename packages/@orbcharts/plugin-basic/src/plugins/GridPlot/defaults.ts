@@ -21,7 +21,8 @@ export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
   valueScale: { ...DEFAULT_VALUE_AXIS },
   categoryScale: { ...DEFAULT_CATEGORY_AXIS},
   separateSeries: false,
-  datasetIndex: 0
+  datasetIndex: 0,
+  graphicRenderer: 'canvas'
 }
 DEFAULT_SERIES_PLOT_PARAMS.visibleFilter.toString = () => '(datum) => true'
 

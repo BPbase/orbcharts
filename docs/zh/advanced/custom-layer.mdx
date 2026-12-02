@@ -141,12 +141,43 @@ const MyRect = defineSVGLayer<MyExtendContext, MyPluginParams, MyLayerParams>({
 若要以 Canvas 繪製，改用 `defineCanvasLayer`，config 欄位與 `defineSVGLayer` 相同；差別在於 `setup` 收到的是 `canvas`（`HTMLCanvasElement`）而非 `svgG`，需以 Canvas 2D context 繪製。
 
 ```ts
-import { defineCanvasLayer } from '@orbcharts/core'
+import { defineCanvasLayer, prepareCanvasContext } from '@orbcharts/core'
 
-const MyCanvasLayer = defineCanvasLayer<ExtendContext, PluginParams, LayerParams>(config)
+const MyCanvasLayer = defineCanvasLayer<ExtendContext, PluginParams, LayerParams>({
+  // ...其他 config 與 defineSVGLayer 相同
+  setup: ({ canvas, context, layerParams$ }) => {
+    const subscription = context.size$.subscribe(size => {
+      // 依圖表尺寸與 devicePixelRatio 設定畫布、清空畫面，回傳以 CSS 像素座標繪製的 context
+      const ctx = prepareCanvasContext(canvas, size)
+      if (!ctx) return
+      ctx.fillRect(0, 0, 100, 100)
+    })
+    return () => subscription.unsubscribe()
+  }
+})
 ```
 
-> **注意**：Canvas Layer 需放進以 `defineCanvasPlugin` 建立的 Plugin 中。
+- **可與 SVG Layer 混用**：Layer 的類型由 `defineSVGLayer` / `defineCanvasLayer` 決定，同一個 Plugin 可以同時包含 SVG 與 Canvas Layer。所有 Layer 依 `layerIndex` 交錯排列：Canvas Layer 以 `<foreignObject>` 放在根 svg 中，因此可以夾在 SVG Layer 之間（例如畫在圖軸之上、輔助線之下）。
+- **尺寸**：canvas 的 CSS 尺寸由系統依圖表尺寸維護；每次繪製前請呼叫 `prepareCanvasContext(canvas, size)`，它會設定像素緩衝區（CSS 尺寸 × `devicePixelRatio`）並清空畫面。
+- **事件**：canvas 上的滑鼠事件會冒泡到根 svg，因此掛在 `context.svg` 上的互動（如縮放）不受影響。Canvas 沒有個別圖形元素，若需要 hover／click 等互動，需自行依座標判斷命中的資料。
+
+### 同時支援 SVG 與 Canvas：`defineLayer`
+
+若希望同一個 Layer 能依使用者需求切換 SVG 或 Canvas，改用 `defineLayer`，在 `setup` 中分別提供兩種版本：
+
+```ts
+import { defineLayer } from '@orbcharts/core'
+
+const MyLayer = defineLayer<ExtendContext, PluginParams, LayerParams>({
+  // ...其他 config 與 defineSVGLayer 相同
+  setup: {
+    svg: ({ svgG, context, layerParams$ }) => { /* 以 svg 繪製 */ return () => {} },
+    canvas: ({ canvas, context, layerParams$ }) => { /* 以 canvas 繪製 */ return () => {} }
+  }
+})
+```
+
+實際使用哪一種由所屬 Plugin 的 **`layerRenderer`** 決定（見 [自訂 Plugin](/docs/advanced/custom-plugin) 的 config 欄位）：Plugin 自行決定依據哪個參數，例如 GridPlot 以 `graphicRenderer` 參數決定資料圖形的繪製方式。參數在執行期改變時，系統只會重建繪圖類型改變的 Layer：清除舊的繪製內容、重新建立元素並執行對應的 `setup`，其他 Layer 不受影響。Layer 不支援指定的類型時，沿用 Plugin 的預設類型或 Layer 唯一支援的類型。
 
 ## 相關連結
 
