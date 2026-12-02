@@ -10,7 +10,8 @@ import {
   Observable,
   Subject } from 'rxjs'
 import type { BaseLayerFn } from '../types/BaseLayer'
-import type { Layout, GraphicStyles } from '../types/PluginParams'
+import type { Layout, GraphicStyles, Padding } from '../types/PluginParams'
+import { isSamePadding, ZERO_PADDING } from '../utils/requiredPadding'
 import { createClassName, getColor } from '../utils/orbchartsUtils'
 import { measureTextWidth } from '../utils/commonUtils'
 import { ColorType, Theme } from '@orbcharts/core'
@@ -39,6 +40,8 @@ interface BaseLegendContext {
   layout$: Observable<Layout>
   theme$: Observable<Theme>
   fontSizePx$: Observable<number>
+  // Optional: 回報 Legend 佔用圖表邊緣的空間（依 placement 決定佔用哪一邊），供其他圖表 Plugin 避開
+  onOccupiedPaddingChange?: (padding: Padding) => void
 }
 
 // 第1層 - 定位的容器
@@ -104,7 +107,8 @@ export const createBaseLegend: BaseLayerFn<BaseLegendContext> = ({
   baseLegendParams$,
   layout$,
   theme$,
-  fontSizePx$
+  fontSizePx$,
+  onOccupiedPaddingChange
 }) => {
 
   const rootPositionClassName = createClassName(pluginName, layerName, 'root-position')
@@ -659,6 +663,29 @@ export const createBaseLegend: BaseLayerFn<BaseLegendContext> = ({
   )
 
   itemSelection$.subscribe()
+
+  // Legend 卡片以圖表邊緣定位、大小只取決於圖表尺寸與項目，不依賴其他 Plugin 的留白，
+  // 因此可公開佔用的空間讓圖表 Plugin 避開，不會互相觸發。
+  // 佔用空間 = 卡片離邊緣的距離（padding）+ 卡片尺寸 + 與繪圖內容的間距（同 padding）
+  if (onOccupiedPaddingChange) {
+    combineLatest({
+      legendCard: legendCard$,
+      position: position$,
+      baseLegendParams: baseLegendParams$
+    }).pipe(
+      takeUntil(destroy$),
+      debounceTime(0),
+      map(data => {
+        const isHorizontalEdge = data.position === 'top' || data.position === 'bottom'
+        const size = isHorizontalEdge ? data.legendCard.height : data.legendCard.width
+        return {
+          ...ZERO_PADDING,
+          [data.position]: Math.ceil(size + data.baseLegendParams.padding * 2)
+        } as Padding
+      }),
+      distinctUntilChanged(isSamePadding)
+    ).subscribe(padding => onOccupiedPaddingChange(padding))
+  }
 
   return () => {
     destroy$.next(undefined)

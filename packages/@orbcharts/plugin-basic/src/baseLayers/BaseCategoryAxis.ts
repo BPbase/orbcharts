@@ -10,7 +10,8 @@ import {
   takeUntil,
   shareReplay,
   Observable,
-  Subject } from 'rxjs'
+  Subject,
+  startWith } from 'rxjs'
 import type { ColorType, Theme } from '@orbcharts/core'
 import type {
   ComputedData,
@@ -22,12 +23,13 @@ import type {
   GraphicStyles,
   AxisPosition,
   Padding,
+  Layout,
 } from '../types'
 import type { BaseLayerFn } from '../types/BaseLayer'
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
-import { axisRequiredPadding, isSamePadding } from '../utils/requiredPadding'
+import { axisRequiredPadding, isSamePadding, maxPadding, measureOverflowPadding, nextAnimationFrame, ZERO_PADDING } from '../utils/requiredPadding'
 
 export interface BaseCategoryAxisParams {
     label: string;
@@ -68,8 +70,10 @@ interface BaseCategoryAxisContext {
   // Optional: when provided, overrides reading position from axis objects
   categoryAxisPosition$?: Observable<AxisPosition>
   valueAxisPosition$?: Observable<AxisPosition>
-  // Optional: 回報此軸（刻度）需要的留白，供 plugin 自動調整 layout
+  // Optional: 回報此軸（刻度與軸標題）需要的留白，供 plugin 自動調整 layout
   onRequiredPaddingChange?: (padding: Padding) => void
+  // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
+  layout$?: Observable<Layout>
 }
 
 interface TextAlign {
@@ -326,6 +330,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
   categoryAxisPosition$: _categoryAxisPosition$,
   valueAxisPosition$: _valueAxisPosition$,
   onRequiredPaddingChange,
+  layout$,
 }) => {
   
   const destroy$ = new Subject()
@@ -673,8 +678,11 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
 
   // 計算刻度需要的留白：以「所有」類別標籤計算（不受 zoom 影響，避免縮放時繪圖區抖動），
   // 與軸長無關，因此不依賴 layout
+  // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
+  const labelRendered$ = new Subject<void>()
+
   if (onRequiredPaddingChange) {
-    combineLatest({
+    const tickRequiredPadding$ = combineLatest({
       categoryLabelData: categoryLabelData$,
       baseCategoryAxisParams: baseCategoryAxisParams$,
       categoryAxisPosition: effectiveCategoryAxisPosition$,
@@ -688,7 +696,37 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
         fontSizePx: data.fontSizePx,
         rotate: data.baseCategoryAxisParams.tickTextRotate,
         tickPadding: data.baseCategoryAxisParams.tickPadding
-      })),
+      }))
+    )
+
+    // 軸標題位於軸線末端，與繪圖區的相對位置不隨繪圖區大小改變，
+    // 因此以實際繪製結果量測超出繪圖區的距離，不會與自動留白互相觸發
+    const labelRequiredPadding$: Observable<Padding> = layout$
+      ? combineLatest({
+          rendered: labelRendered$,
+          layout: layout$,
+          baseCategoryAxisParams: baseCategoryAxisParams$
+        }).pipe(
+          takeUntil(destroy$),
+          debounceTime(0),
+          switchMap(data => nextAnimationFrame(data)),
+          map(data => {
+            if (!data.baseCategoryAxisParams.label) {
+              return ZERO_PADDING
+            }
+            const labelNodes = selection.selectAll<SVGTextElement, unknown>(`g.${categoryLabelClassName} text`).nodes()
+            return measureOverflowPadding(selection.node(), labelNodes, data.layout.width, data.layout.height)
+          }),
+          startWith(ZERO_PADDING)
+        )
+      : of(ZERO_PADDING)
+
+    combineLatest({
+      tick: tickRequiredPadding$,
+      label: labelRequiredPadding$
+    }).pipe(
+      takeUntil(destroy$),
+      map(data => maxPadding([data.tick, data.label])),
       distinctUntilChanged(isSamePadding)
     ).subscribe(padding => onRequiredPaddingChange(padding))
   }
@@ -743,6 +781,8 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       styles: data.styles,
       textReverseTransform: data.textReverseTransform,
     })
+
+    labelRendered$.next()
   })
 
   return () => {

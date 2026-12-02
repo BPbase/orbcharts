@@ -24,7 +24,7 @@ import {
   highlightObservable,
   seriesDataMapObservable
 } from '../../utils/observables'
-import { maxPadding, isSamePadding } from '../../utils/requiredPadding'
+import { maxPadding, addPadding, isSamePadding } from '../../utils/requiredPadding'
 import {
   gridComputedDataObservable,
   gridComputedAxesDataObservable,
@@ -177,16 +177,31 @@ export const GridPlot = defineSVGPlugin<
       distinctUntilChanged(isSamePadding)
     )
 
-    // 實際使用的留白：使用者設定的 padding 為最小值，不足時以軸需要的寬度為準
+    // 其他 Plugin（如 Legend）佔用圖表邊緣的空間，各邊取最大值
+    const occupiedPadding$ = props.context.plugins$.pipe(
+      map(plugins => maxPadding(
+        plugins
+          .map(plugin => (plugin.shared as { occupiedPadding?: Padding })?.occupiedPadding)
+          .filter((padding): padding is Padding => !!padding)
+      )),
+      distinctUntilChanged(isSamePadding)
+    )
+
+    // 實際使用的留白：使用者設定的 padding 為最小值；
+    // 不足時以「邊緣被佔用的空間 + 軸需要的空間」為準（軸位於 Legend 內側，兩者相加）
     const padding$ = combineLatest({
       padding: props.pluginParams$.pipe(
         map(pluginParams => pluginParams.styles.padding)
       ),
       ownRequiredPadding: ownRequiredPadding$,
-      allGridPlotRequiredPadding: allGridPlotRequiredPadding$
+      allGridPlotRequiredPadding: allGridPlotRequiredPadding$,
+      occupiedPadding: occupiedPadding$
     }).pipe(
       debounceTime(0),
-      map(data => maxPadding([data.padding, data.ownRequiredPadding, data.allGridPlotRequiredPadding])),
+      map(data => {
+        const axisPadding = maxPadding([data.ownRequiredPadding, data.allGridPlotRequiredPadding])
+        return maxPadding([data.padding, addPadding(data.occupiedPadding, axisPadding)])
+      }),
       distinctUntilChanged(isSamePadding)
     )
 

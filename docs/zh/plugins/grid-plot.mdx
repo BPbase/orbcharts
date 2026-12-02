@@ -138,7 +138,13 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 
 > **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 GridPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 60, bottom: 80, left: 60 }`）。
 
-> **自動留白**：GridPlot 的 `styles.padding` 是**最小值**。`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 會依刻度文字的寬度（含 `tickFormat`、多行與 `tickTextRotate` 旋轉）計算所需空間，不足時自動加大該側留白，避免刻度文字超出圖表；`getParams()` 仍回傳原本設定的值。同一張圖有多個 GridPlot 時，會取各側需求的最大值，讓繪圖區保持對齊。數值軸依目前顯示的刻度計算；類別軸依所有類別標籤計算，縮放時不會變動。目前尚未計算軸標題（`label`）與 Legend 佔用的空間。
+> **自動留白**：GridPlot 的 `styles.padding` 是**最小值**，不足時會自動加大該側留白；`getParams()` 仍回傳原本設定的值。納入計算的項目：
+>
+> - **刻度文字**：`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 依刻度文字的寬度計算（含 `tickFormat`、多行與 `tickTextRotate` 旋轉）。數值軸依目前顯示的刻度計算；類別軸依所有類別標籤計算，縮放時不會變動。
+> - **軸標題**（`label`）：依實際繪製的位置計算超出繪圖區的距離（含 `labelOffset`）。
+> - **Legend**：同一張圖的 [Legend](/docs/plugins/legend) 會公開它佔用的邊，GridPlot 的軸會排在 Legend 內側（兩者的空間相加）。
+>
+> 同一張圖有多個 GridPlot 時，會取各側需求的最大值，讓繪圖區保持對齊。
 
 ### `valueScale`（ValueAxis）
 

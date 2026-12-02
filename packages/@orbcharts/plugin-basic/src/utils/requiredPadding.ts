@@ -20,6 +20,16 @@ export function maxPadding (paddings: Padding[]): Padding {
   }), ZERO_PADDING)
 }
 
+// 各邊相加
+export function addPadding (a: Padding, b: Padding): Padding {
+  return {
+    top: a.top + b.top,
+    right: a.right + b.right,
+    bottom: a.bottom + b.bottom,
+    left: a.left + b.left,
+  }
+}
+
 /**
  * 計算刻度文字在「垂直於軸線方向」所佔的厚度（px）
  * 文字以 \n 分行；旋轉後以外接矩形計算：
@@ -66,4 +76,43 @@ export function axisRequiredPadding ({ position, texts, fontSizePx, rotate, tick
     ...ZERO_PADDING,
     [position]: thickness
   }
+}
+
+/**
+ * 量測元素（例如軸標題）超出繪圖區的距離，作為各邊需要的留白
+ * - svgG：繪圖區所在的群組，其座標原點即繪圖區左上角
+ * - width / height：繪圖區尺寸（svgG 座標）
+ * 以 getBoundingClientRect 取得實際呈現的位置（含 CSS transform），再換回 svgG 座標
+ */
+export function measureOverflowPadding (svgG: SVGGElement, elements: Element[], width: number, height: number): Padding {
+  const screenCTM = svgG.getScreenCTM()
+  if (!screenCTM) {
+    return ZERO_PADDING
+  }
+  const inverse = screenCTM.inverse()
+  return elements.reduce((padding, element) => {
+    const rect = element.getBoundingClientRect()
+    if (!rect.width && !rect.height) {
+      return padding
+    }
+    const corners = [
+      new DOMPoint(rect.left, rect.top),
+      new DOMPoint(rect.right, rect.bottom)
+    ].map(point => point.matrixTransform(inverse))
+    const minX = Math.min(corners[0].x, corners[1].x)
+    const maxX = Math.max(corners[0].x, corners[1].x)
+    const minY = Math.min(corners[0].y, corners[1].y)
+    const maxY = Math.max(corners[0].y, corners[1].y)
+    return maxPadding([padding, {
+      top: Math.max(0, Math.ceil(-minY)),
+      right: Math.max(0, Math.ceil(maxX - width)),
+      bottom: Math.max(0, Math.ceil(maxY - height)),
+      left: Math.max(0, Math.ceil(-minX)),
+    }])
+  }, ZERO_PADDING)
+}
+
+// 在下一個 animation frame 執行（等待同一輪的其他 transform 套用後再量測）
+export function nextAnimationFrame<T> (value: T) {
+  return new Promise<T>(resolve => requestAnimationFrame(() => resolve(value)))
 }

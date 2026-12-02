@@ -8,7 +8,9 @@ import {
   map,
   takeUntil,
   Observable,
-  Subject } from 'rxjs'
+  Subject,
+  of,
+  startWith } from 'rxjs'
 import type { ColorType, Theme } from '@orbcharts/core'
 import type { BaseLayerFn } from '../types/BaseLayer'
 import type {
@@ -21,14 +23,15 @@ import type {
   ComputedData,
   GraphicStyles,
   AxisPosition,
-  Padding
+  Padding,
+  Layout
 } from '../types'
 import { createValueToAxisScale } from '../utils/d3Scale'
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { getColor, getMinMaxValue, createClassName } from '../utils/orbchartsUtils'
 import { gridContainerSelectionsObservable } from '../utils/gridObservables'
 import { fontSizePxObservable } from '../utils/observables'
-import { axisRequiredPadding, isSamePadding } from '../utils/requiredPadding'
+import { axisRequiredPadding, isSamePadding, maxPadding, measureOverflowPadding, nextAnimationFrame, ZERO_PADDING } from '../utils/requiredPadding'
 
 export interface BaseValueAxisParams {
     label: string;
@@ -70,8 +73,10 @@ interface BaseValueAxisContext {
   // Optional: when provided, overrides reading position from axis objects
   categoryAxisPosition$?: Observable<AxisPosition>
   valueAxisPosition$?: Observable<AxisPosition>
-  // Optional: 回報此軸（刻度）需要的留白，供 plugin 自動調整 layout
+  // Optional: 回報此軸（刻度與軸標題）需要的留白，供 plugin 自動調整 layout
   onRequiredPaddingChange?: (padding: Padding) => void
+  // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
+  layout$?: Observable<Layout>
 }
 
 interface TextAlign {
@@ -279,6 +284,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
   categoryAxisPosition$: _categoryAxisPosition$,
   valueAxisPosition$: _valueAxisPosition$,
   onRequiredPaddingChange,
+  layout$,
 }) => {
   
   const destroy$ = new Subject()
@@ -514,10 +520,13 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     })
   })
 
+  // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
+  const labelRendered$ = new Subject<void>()
+
   // 計算刻度需要的留白：刻度值只取決於 domain 與 ticks，與軸長無關，
   // 因此不依賴 layout，不會與自動留白互相觸發
   if (onRequiredPaddingChange) {
-    combineLatest({
+    const tickRequiredPadding$ = combineLatest({
       valueAxis: valueAxis$,
       filteredMinMaxValue: filteredMinMaxValue$,
       baseValueAxisParams: baseValueAxisParams$,
@@ -549,7 +558,37 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
           rotate: data.baseValueAxisParams.tickTextRotate,
           tickPadding: data.baseValueAxisParams.tickPadding
         })
-      }),
+      })
+    )
+
+    // 軸標題位於軸線末端，與繪圖區的相對位置不隨繪圖區大小改變，
+    // 因此以實際繪製結果量測超出繪圖區的距離，不會與自動留白互相觸發
+    const labelRequiredPadding$: Observable<Padding> = layout$
+      ? combineLatest({
+          rendered: labelRendered$,
+          layout: layout$,
+          baseValueAxisParams: baseValueAxisParams$
+        }).pipe(
+          takeUntil(destroy$),
+          debounceTime(0),
+          switchMap(data => nextAnimationFrame(data)),
+          map(data => {
+            if (!data.baseValueAxisParams.label) {
+              return ZERO_PADDING
+            }
+            const labelNodes = selection.selectAll<SVGTextElement, unknown>(`g.${textClassName} text`).nodes()
+            return measureOverflowPadding(selection.node(), labelNodes, data.layout.width, data.layout.height)
+          }),
+          startWith(ZERO_PADDING)
+        )
+      : of(ZERO_PADDING)
+
+    combineLatest({
+      tick: tickRequiredPadding$,
+      label: labelRequiredPadding$
+    }).pipe(
+      takeUntil(destroy$),
+      map(data => maxPadding([data.tick, data.label])),
       distinctUntilChanged(isSamePadding)
     ).subscribe(padding => onRequiredPaddingChange(padding))
   }
@@ -667,6 +706,8 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       theme: data.theme,
       textReverseTransform: data.textReverseTransform,
     })
+
+    labelRendered$.next()
   })
 
   return () => {

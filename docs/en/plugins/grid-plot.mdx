@@ -138,7 +138,13 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 
 > **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only GridPlot's default difference is noted here (`styles.padding` defaults to `{ top: 20, right: 60, bottom: 80, left: 60 }`).
 
-> **Automatic padding**: GridPlot's `styles.padding` is a **minimum**. `ValueAxis`, `StackedValueAxis`, and `CategoryAxis` compute the space their tick text needs (including `tickFormat`, multi-line labels, and `tickTextRotate` rotation) and enlarge that side's padding when it is not enough, so tick text no longer overflows the chart; `getParams()` still returns the value you set. When a chart has multiple GridPlots, each side uses the largest requirement so the plot areas stay aligned. The value axis is measured from the ticks currently shown; the category axis is measured from all category labels, so zooming does not change it. Axis titles (`label`) and the space taken by Legend are not accounted for yet.
+> **Automatic padding**: GridPlot's `styles.padding` is a **minimum**; a side is enlarged automatically when it is not enough, and `getParams()` still returns the value you set. What is accounted for:
+>
+> - **Tick text**: `ValueAxis`, `StackedValueAxis`, and `CategoryAxis` measure their tick text (including `tickFormat`, multi-line labels, and `tickTextRotate` rotation). The value axis is measured from the ticks currently shown; the category axis is measured from all category labels, so zooming does not change it.
+> - **Axis titles** (`label`): measured from where they are actually drawn, i.e. how far they extend beyond the plot area (including `labelOffset`).
+> - **Legend**: a [Legend](/docs/plugins/legend) in the same chart exposes the edge it occupies, and GridPlot places its axes inside the Legend (the two spaces add up).
+>
+> When a chart has multiple GridPlots, each side uses the largest requirement so the plot areas stay aligned.
 
 ### `valueScale` (ValueAxis)
 
