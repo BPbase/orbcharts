@@ -18,7 +18,7 @@ pnpm --filter demo dev
 
 開啟 <http://localhost:3000>。
 
-> demo 的 `tsconfig.json` 啟用 `strict`，會用比套件本身更嚴格的規則檢查 `packages/` 原始碼，因此目前 `next build` 會因既有的型別錯誤而失敗。demo 只用於開發時確認畫面，請使用 `dev`。
+> demo 的 `tsconfig.json` 刻意不啟用 `strict`，只開 `noImplicitAny`，與套件本身的 tsconfig 一致。因為 `paths` 讓 demo 直接編譯 `packages/` 原始碼，若啟用 `strict` 會用比套件更嚴格的規則檢查套件，導致 `next build` 失敗。需要確認能否 build 時可執行 `pnpm --filter demo build`。
 
 ## 目錄結構
 
