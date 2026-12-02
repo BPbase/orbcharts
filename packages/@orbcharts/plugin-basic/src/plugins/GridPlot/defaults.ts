@@ -96,7 +96,7 @@ export const DEFAULT_CATEGORY_AXIS_PARAMS: GridPlotCategoryAxisParams = {
   tickFullLine: false,
   tickFullLineDasharray: 'none',
   tickColorType: 'secondary',
-  tickTextRotate: 0,
+  tickTextRotate: 'auto',
   tickTextColorType: 'primary',
 }
 DEFAULT_CATEGORY_AXIS_PARAMS.tickFormat.toString = () => `text => text`
@@ -108,7 +108,7 @@ export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   labelColorType: 'primary',
   axisLineVisible: false,
   axisLineColorType: 'primary',
-  ticks: null,
+  ticks: 'auto',
   // tickFormat: ',.0f',
   // tickFormat: v => v,
   tickFormat: num => {

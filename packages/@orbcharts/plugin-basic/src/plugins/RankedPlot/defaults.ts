@@ -74,7 +74,7 @@ export const DEFAULT_RANKED_PLOT_CATEGORY_AXIS_PARAMS: RankedPlotCategoryAxisPar
   tickFullLine: false,
   tickFullLineDasharray: 'none',
   tickColorType: 'secondary',
-  tickTextRotate: 0,
+  tickTextRotate: 'auto',
   tickTextColorType: 'primary',
   placement: 'top'
 }

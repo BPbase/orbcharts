@@ -151,7 +151,7 @@ Contains an `xAxis` and a `yAxis` config with the same structure:
 | `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
 | `labelColorType` | `ColorType` | `'primary'` | Axis label color |
 | `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
-| `ticks` | `number \| null` | `null` | Number of ticks (`null` for auto) |
+| `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `string \| ((num) => string)` | thousands-separator formatter | Tick text formatter |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |

@@ -29,6 +29,7 @@ import { parseTickFormatValue } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
 import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
+import { resolveCategoryTicks, resolveDeprecatedNull } from '../utils/autoTicks'
 
 export interface BaseCategoryAxisParams {
     label: string;
@@ -36,15 +37,34 @@ export interface BaseCategoryAxisParams {
     labelColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
-    ticks: number | null | 'all';
+    /** 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'） */
+    ticks: number | 'auto' | 'all' | null;
     tickFormat: string | ((text: any) => string | d3.NumberValue);
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
     tickFullLineDasharray: string;
     tickColorType: ColorType;
-    tickTextRotate: number;
+    /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0） */
+    tickTextRotate: number | 'auto';
     tickTextColorType: ColorType;
+}
+
+// 解析 'auto' 後實際使用的參數
+interface ResolvedCategoryAxisParams extends Omit<BaseCategoryAxisParams, 'tickTextRotate'> {
+  tickTextRotate: number
+  // 實際顯示的刻度（類別索引）
+  tickValues: number[]
+}
+
+// 類別軸比例尺的範圍（類別索引，含 scalePadding）
+function getCategoryScaleDomain (categoryAxis: ReversibleCategoryAxis, computedData: ComputedData<'grid'>): [number, number] {
+  const categoryMax = computedData[0] ? computedData[0].length - 1 : 0
+  const categoryScaleDomainMin = categoryAxis.scaleDomain[0] - categoryAxis.scalePadding
+  const categoryScaleDomainMax = categoryAxis.scaleDomain[1] === 'max'
+    ? categoryMax + categoryAxis.scalePadding
+    : categoryAxis.scaleDomain[1] as number + categoryAxis.scalePadding
+  return [categoryScaleDomainMin, categoryScaleDomainMax]
 }
 
 interface BaseCategoryAxisContext {
@@ -107,7 +127,7 @@ function createGroupLabelData (categoryLabels: string[], tickFormat: string | ((
 function renderAxisLabel ({ selection, categoryLabelClassName, baseCategoryAxisParams, axisLabelAlign, gridAxesSize, categoryAxisPosition, valueAxisPosition, categoryAxisLabel, styles, theme, textReverseTransform }: {
   selection: d3.Selection<SVGGElement, any, any, any>,
   categoryLabelClassName: string
-  baseCategoryAxisParams: BaseCategoryAxisParams
+  baseCategoryAxisParams: ResolvedCategoryAxisParams
   axisLabelAlign: TextAlign
   gridAxesSize: { width: number, height: number }
   categoryAxisPosition: AxisPosition
@@ -153,13 +173,13 @@ function renderAxisLabel ({ selection, categoryLabelClassName, baseCategoryAxisP
   }
 
   const axisLabelSelection = selection
-    .selectAll<SVGGElement, BaseCategoryAxisParams>(`g.${categoryLabelClassName}`)
+    .selectAll<SVGGElement, ResolvedCategoryAxisParams>(`g.${categoryLabelClassName}`)
     .data([baseCategoryAxisParams])
     .join('g')
     .classed(categoryLabelClassName, true)
     .each((d, i, g) => {
       const text = d3.select(g[i])
-        .selectAll<SVGTextElement, BaseCategoryAxisParams>('text')
+        .selectAll<SVGTextElement, ResolvedCategoryAxisParams>('text')
         .data([d])
         .join(
           enter => {
@@ -188,7 +208,7 @@ function renderAxisLabel ({ selection, categoryLabelClassName, baseCategoryAxisP
 function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTextAlign, gridAxesSize, categoryAxisPosition, categoryScale, categoryScaleDomain, categoryLabelData, textReverseTransformWithRotate, theme, fontSizePx }: {
   selection: d3.Selection<SVGGElement, any, any, any>,
   xAxisClassName: string
-  baseCategoryAxisParams: BaseCategoryAxisParams
+  baseCategoryAxisParams: ResolvedCategoryAxisParams
   tickTextAlign: TextAlign
   gridAxesSize: { width: number, height: number }
   categoryAxisPosition: AxisPosition
@@ -201,13 +221,11 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
 }) {
 
   const xAxisSelection = selection
-    .selectAll<SVGGElement, BaseCategoryAxisParams>(`g.${xAxisClassName}`)
+    .selectAll<SVGGElement, ResolvedCategoryAxisParams>(`g.${xAxisClassName}`)
     .data([baseCategoryAxisParams])
     .join('g')
     .classed(xAxisClassName, true)
 
-  // 計算所有範圍內categoryLabels數量（顯示所有刻度）
-  const allTicksAmount = Math.floor(categoryScaleDomain[1]) - Math.ceil(categoryScaleDomain[0]) + 1
 
   // 刻度文字偏移
   let tickPadding = 0
@@ -237,11 +255,7 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
   // 設定X軸刻度
   const xAxis = d3.axisTop(categoryScale)
     .scale(categoryScale)
-    .ticks(baseCategoryAxisParams.ticks === 'all'
-      ? allTicksAmount
-      : baseCategoryAxisParams.ticks > allTicksAmount
-        ? allTicksAmount // 不顯示超過categoryLabels數量的刻度
-        : baseCategoryAxisParams.ticks)
+    .tickValues(baseCategoryAxisParams.tickValues) // 已依 ticks 參數（含 'auto'）解析出要顯示的類別索引
     .tickSize(baseCategoryAxisParams.tickFullLine == true
       ? - gridAxesSize.height
       : defaultTickSize)
@@ -291,7 +305,7 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
     .style('stroke', baseCategoryAxisParams.axisLineVisible == true ? getColor(baseCategoryAxisParams.axisLineColorType, theme) : 'none')
     .style('shape-rendering', 'crispEdges')
 
-  const xText = xAxisSelection.selectAll<SVGTextElement, BaseCategoryAxisParams>('text')
+  const xText = xAxisSelection.selectAll<SVGTextElement, ResolvedCategoryAxisParams>('text')
     // .style('font-family', 'sans-serif')
     .attr('font-size', theme.fontSize)
     // .style('font-weight', 'bold')
@@ -315,7 +329,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
   pluginName,
   layerName,
   computedData$,
-  baseCategoryAxisParams$,
+  baseCategoryAxisParams$: rawBaseCategoryAxisParams$,
   categoryAxis$,
   valueAxis$,
   theme$,
@@ -341,6 +355,39 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
 
   const effectiveValueAxisPosition$: Observable<AxisPosition> = _valueAxisPosition$
     ?? valueAxis$.pipe(map(va => ((va as any).position ?? 'left') as AxisPosition))
+
+  // 實際使用的參數：解析 ticks / tickTextRotate 的 'auto'，依軸長決定要顯示的刻度與旋轉角度
+  // （刻度數量與角度取決於軸長，旋轉影響的是軸的厚度，屬於另一個方向，不會與自動留白互相觸發）
+  const baseCategoryAxisParams$: Observable<ResolvedCategoryAxisParams> = combineLatest({
+    params: rawBaseCategoryAxisParams$,
+    computedData: computedData$,
+    categoryAxis: categoryAxis$,
+    gridAxesSize: gridAxesSize$,
+    fontSizePx: fontSizePx$,
+    categoryAxisPosition: effectiveCategoryAxisPosition$
+  }).pipe(
+    takeUntil(destroy$),
+    debounceTime(0),
+    map(data => {
+      const categoryLabels = (data.computedData[0] ?? []).map(d => d.category)
+      const labelTexts = createGroupLabelData(categoryLabels, data.params.tickFormat).map(d => d.textArr.join('\n'))
+      const { tickValues, rotate } = resolveCategoryTicks({
+        ticks: resolveDeprecatedNull(data.params.ticks, `${pluginName}.${layerName}`, 'ticks'),
+        rotate: data.params.tickTextRotate,
+        scaleDomain: getCategoryScaleDomain(data.categoryAxis, data.computedData),
+        labelTexts,
+        axisLength: data.gridAxesSize.width,
+        fontSizePx: data.fontSizePx,
+        isVerticalAxis: data.categoryAxisPosition === 'left' || data.categoryAxisPosition === 'right'
+      })
+      return {
+        ...data.params,
+        tickTextRotate: rotate,
+        tickValues
+      }
+    }),
+    shareReplay(1)
+  )
 
   const containerClassName = createClassName(pluginName, layerName, 'container')
   const xAxisGClassName = createClassName(pluginName, layerName, 'xAxisG')
@@ -559,19 +606,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
   }).pipe(
     takeUntil(destroy$),
     switchMap(async (d) => d),
-    map(data => {
-      const categoryMin = 0
-      const categoryMax = data.computedData[0] ? data.computedData[0].length - 1 : 0
-      // const categoryScaleDomainMin = data.fullDataFormatter.categoryAxis.scaleDomain[0] === 'auto'
-      //   ? categoryMin - data.fullDataFormatter.categoryAxis.scalePadding
-      //   : data.fullDataFormatter.categoryAxis.scaleDomain[0] as number - data.fullDataFormatter.categoryAxis.scalePadding
-      const categoryScaleDomainMin = data.categoryAxis.scaleDomain[0] - data.categoryAxis.scalePadding
-      const categoryScaleDomainMax = data.categoryAxis.scaleDomain[1] === 'max'
-        ? categoryMax + data.categoryAxis.scalePadding
-        : data.categoryAxis.scaleDomain[1] as number + data.categoryAxis.scalePadding
-
-      return [categoryScaleDomainMin, categoryScaleDomainMax]
-    }),
+    map(data => getCategoryScaleDomain(data.categoryAxis, data.computedData)),
     shareReplay(1)
   )
 

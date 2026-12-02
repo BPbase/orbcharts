@@ -119,6 +119,18 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 
 數值刻度依目前顯示的刻度計算；類別、series 標籤依所有標籤計算，縮放或排名變動時不會跳動。
 
+#### 刻度自動避免重疊
+
+軸的刻度參數以 `'auto'` 表示由函式庫依空間決定：
+
+- **數值軸**（ValueAxis、StackedValueAxis、ScatterPlot 的 X/Y 軸、RacingPlot 的 ValueAxis）`ticks: 'auto'`（預設）：從約 10 個刻度開始逐步減少，直到相鄰刻度文字不重疊；刻度值一律為整齊的數值（如 0、50、100）。指定數字時依指定數量，不自動調整。
+- **類別軸**（CategoryAxis）：
+  - `tickTextRotate: 'auto'`（預設）：空間不足時依序嘗試 0° → -45° → -90°。直立的軸（左右）不旋轉。
+  - `ticks: 'all'`（預設）顯示全部類別，即使旋轉到 -90° 仍放不下也不會隱藏。
+  - `ticks: 'auto'`：空間不足時每隔幾個類別顯示一個，此時以減少數量處理、不旋轉（`tickTextRotate` 為數字時則以該角度計算）。
+
+> `null` 已不建議使用：舊版以 `ticks: null`、`barWidth: null` 表示自動，目前仍視同 `'auto'` 並在 console 提示，將於下一個 major 版本移除。
+
 刻度文字往軸兩端的溢出（例如旋轉的標籤、位於端點的長標籤）會在刻度動畫結束後依實際繪製結果量測，因此初次繪製後版面可能會再微調一次；使用 CategoryZoom 拖曳時，端點的標籤改變也可能讓兩側留白跟著調整。
 
 ### `container`（Container）

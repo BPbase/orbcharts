@@ -98,7 +98,7 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `barWidth` | `number \| null` | `null` | 長條寬度（像素）；`null` 為自動計算 |
+| `barWidth` | `number \| 'auto'` | `'auto'` | 長條寬度（像素）；`'auto'` 為自動計算 |
 | `barPadding` | `number` | `4` | 長條之間的間距 |
 | `barRadius` | `number \| boolean` | `4` | 圓角；`false` 為無圓角，或給數字指定半徑 |
 
@@ -141,7 +141,7 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 | `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
-| `ticks` | `number \| null` | `null` | 刻度數量（`null` 為自動） |
+| `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `string \| ((text) => string)` | `text => text` | 刻度文字格式化 |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |

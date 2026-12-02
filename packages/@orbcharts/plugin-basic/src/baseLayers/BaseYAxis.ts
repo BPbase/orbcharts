@@ -21,6 +21,7 @@ import { ContainerSize, Placement } from '../types'
 import { multivariateContainerSelectionsObservable } from '../utils/multivariateObservables'
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { fontSizePxObservable } from '../utils/observables'
+import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
 import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
 
 interface BaseYAxisContext {
@@ -108,7 +109,8 @@ function renderYAxisLabel ({ selection, yLabelClassName, layerParams, yAxis, the
     // .attr('transform', d => `translate(0, ${layout.height})`)
 }
 
-function renderYAxis ({ selection, yAxisClassName, layerParams, containerSize, theme, yScale }: {
+function renderYAxis ({ selection, yAxisClassName, layerParams, containerSize, theme, yScale, tickValues }: {
+  tickValues: number[]
   selection: d3.Selection<SVGGElement, any, any, any>,
   yAxisClassName: string
   layerParams: BaseYAxisParams
@@ -141,7 +143,7 @@ function renderYAxis ({ selection, yAxisClassName, layerParams, containerSize, t
   // 設定Y軸刻度
   const yAxis = d3.axisLeft(yScale)
     .scale(yScale)
-    .ticks(layerParams.ticks) // 刻度分段數量
+    .tickValues(tickValues) // 刻度（'auto' 時已依空間減少數量）
     .tickFormat(d => parseTickFormatValue(d, layerParams.tickFormat))
     .tickSize(layerParams.tickFullLine == true
       ? -containerSize.width
@@ -207,6 +209,27 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
 }) => {
 
   const destroy$ = new Subject()
+
+  // 實際顯示的刻度值：ticks 為 'auto' 時依軸長減少數量，避免刻度文字重疊
+  const tickValues$: Observable<number[]> = combineLatest({
+    scale: yScale$,
+    layerParams: layerParams$,
+    containerSize: containerSize$,
+    fontSizePx: fontSizePxObservable(theme$)
+  }).pipe(
+    takeUntil(destroy$),
+    debounceTime(0),
+    map(data => resolveValueTickValues({
+      domain: data.scale.domain(),
+      ticks: resolveDeprecatedNull(data.layerParams.ticks, `${pluginName}.${layerName}`, 'ticks'),
+      axisLength: data.containerSize.height,
+      format: d => String(parseTickFormatValue(d, data.layerParams.tickFormat)),
+      fontSizePx: data.fontSizePx,
+      rotate: 0,
+      isVerticalAxis: true
+    })),
+    shareReplay(1)
+  )
 
   // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
   const labelRendered$ = new Subject<void>()
@@ -345,6 +368,7 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
     containerSize: containerSize$,
     yAxis: yAxis$,
     yScale: yScale$,
+    tickValues: tickValues$,
     theme: theme$
     // textReverseTransform: textReverseTransform$,
     // xyMinMax: xyMinMax$
@@ -361,6 +385,7 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
       containerSize: data.containerSize,
       theme: data.theme,
       yScale: data.yScale,
+      tickValues: data.tickValues,
       // textReverseTransform: data.textReverseTransform,
       // xyMinMax: data.xyMinMax
     })
@@ -379,11 +404,11 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
 
   })
 
-  // 計算此軸需要的留白：刻度值只取決於 domain 與 ticks、與軸長無關；
+  // 計算此軸需要的留白：刻度數量取決於軸長，但軸的厚度是另一個方向，不會互相觸發；
   // 軸標題以實際繪製結果量測。兩者皆不隨 layout 改變，不會與自動留白互相觸發
   if (onRequiredPaddingChange) {
     const tickRequiredPadding$ = combineLatest({
-      scale: yScale$,
+      tickValues: tickValues$,
       layerParams: layerParams$,
       position: of('left' as const),
       fontSizePx: fontSizePxObservable(theme$)
@@ -391,8 +416,7 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
       debounceTime(0),
       map(data => axisRequiredPadding({
         position: 'left',
-        texts: data.scale
-          .ticks(data.layerParams.ticks)
+        texts: data.tickValues
           .map(d => String(parseTickFormatValue(d, data.layerParams.tickFormat))),
         fontSizePx: data.fontSizePx,
         rotate: 0,

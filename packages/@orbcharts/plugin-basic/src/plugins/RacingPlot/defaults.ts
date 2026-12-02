@@ -36,7 +36,7 @@ export const DEFAULT_RACING_PLOT_PLUGIN_PARAMS: RacingPlotPluginParams = {
 DEFAULT_RACING_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
 export const DEFAULT_RACING_PLOT_RACING_BAR_PARAMS: RacingPlotRacingBarParams = {
-  barWidth: null,
+  barWidth: 'auto',
   barPadding: 4,
   barRadius: 4
 }
@@ -72,7 +72,7 @@ export const DEFAULT_RACING_PLOT_VALUE_AXIS_PARAMS: RacingPlotValueAxisParams = 
   labelColorType: 'primary',
   axisLineVisible: true,
   axisLineColorType: 'primary',
-  ticks: null,
+  ticks: 'auto',
   tickFormat: text => text,
   tickLineVisible: true,
   tickPadding: 20,

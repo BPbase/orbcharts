@@ -10,6 +10,9 @@
 ## [Unreleased]
 
 ### Added
+- 數值軸（GridPlot `ValueAxis` / `StackedValueAxis`、CategoricalPlot `ValueAxis`、ScatterPlot `XYAxes`、RacingPlot `ValueAxis`）`ticks` 新增 `'auto'`：依空間自動減少刻度數量，避免刻度文字重疊。
+- 類別軸（GridPlot、CategoricalPlot、RankedPlot 的 `CategoryAxis`）`ticks` 新增 `'auto'`（空間不足時每隔幾個類別顯示一個），`tickTextRotate` 新增 `'auto'`（空間不足時依序旋轉 0° → -45° → -90°）。
+- RacingPlot `RacingBar.barWidth` 新增 `'auto'`（自動計算寬度）。
 - `context.plugins$` 的 `PluginInfo` 新增 `params`（同 `plugin.getParams()`），讓 Plugin 可取得同一張圖中其他 Plugin 的參數。
 - Plugin `setup` 新增 `updateShared()`，`PluginInfo` 新增 `shared`：Plugin 可公開執行期的狀態，讓同一張圖的其他 Plugin 透過 `context.plugins$` 讀取。
 - 新增型別 `GridPlotShared`（GridPlot 透過 `shared` 公開的 `requiredPadding`）與 `LegendShared`（Legend 透過 `shared` 公開的 `occupiedPadding`）。
@@ -19,11 +22,15 @@
 - **GridPlot 自動加大留白（預設開啟）**：`styles.padding` 改為最小值，依下列空間自動加大該側留白：`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 的刻度文字（含 `tickFormat`、多行、`tickTextRotate`）與軸標題（`label`），以及同一張圖中 Legend 佔用的邊（軸排在 Legend 內側）。多個 GridPlot 取各側最大值以對齊繪圖區。對既有使用者的影響：原本刻度文字、軸標題超出圖表或與 Legend 重疊的情況，現在繪圖區會縮小以容納；搭配 Legend 的圖表即使原本沒有重疊，留白也可能略微加大（例如預設參數、字級 14px、Legend 在下方時，下方留白由 80 變為 84）。`getParams()` 仍回傳原本設定的 padding。
 - 自動留白也涵蓋刻度文字往軸兩端的溢出（旋轉的標籤、端點的長標籤），於刻度動畫結束後依實際繪製結果量測；初次繪製後版面可能再微調一次。
 - 自動留白擴及其他圖表 Plugin：所有圖表 Plugin 都會避開 Legend 佔用的邊；CategoricalPlot（`ValueAxis`、`CategoryAxis`）、ScatterPlot（`XYAxes`）、RankedPlot（`RankAxis`、`CategoryAxis`）、RacingPlot（`ValueAxis`、`seriesLabelPosition: 'outside'` 時的 `SeriesLabel`）會依刻度、標籤與軸標題自動加大留白；同類 Plugin 會互相對齊。對既有使用者的影響：搭配 Legend 時，若原本的 `padding` 小於 Legend 佔用的空間，繪圖區會縮小以避開 Legend（例如 PartitionPlot 的圓餅圖變小）。
+- **數值軸 `ticks` 預設值由 `null` 改為 `'auto'`**：刻度過密時會自動減少數量。對既有使用者的影響：原本刻度文字重疊的圖表，刻度會變少；有指定數字的 `ticks` 不受影響。
+- **類別軸 `tickTextRotate` 預設值由 `0` 改為 `'auto'`**：類別標籤放不下時會自動旋轉。對既有使用者的影響：原本類別標籤重疊的圖表，標籤會改為斜向或直向顯示（下方留白隨之加大）；有指定角度的不受影響。`ticks` 預設仍為 `'all'`，不會隱藏任何類別。
+- RacingPlot `RacingBar.barWidth` 預設值由 `null` 改為 `'auto'`（行為相同）。
 - `context.plugins$` 會在 Plugin 呼叫 `show` / `hide` / `updateParams` / `forceReplaceParams` 後即時更新（原本只在 `setPlugins` 時更新）。
 - 建構 Plugin 時傳入的 Layer 參數現在會經過該 Layer 的 validator 檢查，型別錯誤時 console 會出現錯誤或警告訊息。
 
 ### Deprecated
 - `LayerEnableProps.initLayerParams`：已不再使用，改為選填。
+- 以 `null` 表示「自動」的參數值：各軸的 `ticks: null`、RacingPlot `barWidth: null`。目前仍視同 `'auto'` 並在 console 提示，將於下一個 major 版本移除，請改用 `'auto'`。
 
 ### Fixed
 - `CategoryAxis`、`ValueAxis` 位於上方或下方時，`tickTextRotate` 為正值的刻度文字會往繪圖區內延伸；現在依旋轉方向對齊，文字一律往軸外側延伸。

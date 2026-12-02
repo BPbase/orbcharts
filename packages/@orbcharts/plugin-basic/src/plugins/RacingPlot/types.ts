@@ -67,7 +67,8 @@ export interface RacingPlotAllLayerParams {
 // ---- layer params ----
 
 export interface RacingPlotRacingBarParams {
-  barWidth: number | null
+  /** 長條寬度；'auto' 為依排名列高自動計算。null 已不建議使用（視同 'auto'） */
+  barWidth: number | 'auto' | null
   barPadding: number
   barRadius: number | boolean
 }
@@ -104,7 +105,8 @@ export interface RacingPlotValueAxisParams {
   labelColorType: ColorType
   axisLineVisible: boolean
   axisLineColorType: ColorType
-  ticks: number | null
+  /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
+  ticks: number | 'auto' | null
   tickFormat: string | ((n: number | d3.NumberValue) => string | d3.NumberValue)
   tickLineVisible: boolean
   tickPadding: number

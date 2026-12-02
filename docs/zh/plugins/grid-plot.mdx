@@ -226,13 +226,13 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
-| `ticks` | `number \| null \| 'all'` | `'all'` | 刻度數量 |
+| `ticks` | `number \| 'auto' \| 'all'` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)） |
 | `tickFormat` | `string \| ((text) => string)` | `text => text` | 刻度文字格式化 |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
 | `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
-| `tickTextRotate` | `number` | `0` | 刻度文字旋轉角度 |
+| `tickTextRotate` | `number \| 'auto'` | `'auto'` | 刻度文字旋轉角度；`'auto'` 為空間不足時自動旋轉（`ticks` 為 `'auto'` 時改以減少數量處理，不旋轉） |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 
 ### ValueAxis（數值軸）
@@ -243,7 +243,7 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
 | `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
 | `axisLineVisible` | `boolean` | `false` | 是否顯示軸線 |
-| `ticks` | `number \| null` | `null` | 刻度數量（`null` 為自動） |
+| `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `string \| ((num) => string)` | 千分位格式化函式 | 刻度文字格式化 |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |

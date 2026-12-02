@@ -88,14 +88,16 @@ export interface CategoricalPlotCategoryAxisParams {
   labelColorType: ColorType
   axisLineVisible: boolean
   axisLineColorType: ColorType
-  ticks: number | null | 'all'
+  /** 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'） */
+  ticks: number | 'auto' | 'all' | null
   tickFormat: string | ((text: any) => string | d3.NumberValue)
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
   tickFullLineDasharray: string
   tickColorType: ColorType
-  tickTextRotate: number
+  /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0） */
+  tickTextRotate: number | 'auto'
   tickTextColorType: ColorType
 }
 
@@ -105,7 +107,8 @@ export interface CategoricalPlotValueAxisParams {
   labelColorType: ColorType
   axisLineVisible: boolean
   axisLineColorType: ColorType
-  ticks: number | null
+  /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
+  ticks: number | 'auto' | null
   tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue)
   tickLineVisible: boolean
   tickPadding: number

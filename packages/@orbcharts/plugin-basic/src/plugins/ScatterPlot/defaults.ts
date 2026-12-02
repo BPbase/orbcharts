@@ -149,7 +149,7 @@ export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
     labelColorType: 'primary',
     axisLineVisible: false,
     axisLineColorType: 'primary',
-    ticks: null,
+    ticks: 'auto',
     // tickFormat: ',.0f',
     // tickFormat: v => v,
     tickFormat: num => {
@@ -173,7 +173,7 @@ export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
     labelColorType: 'primary',
     axisLineVisible: false,
     axisLineColorType: 'primary',
-    ticks: null,
+    ticks: 'auto',
     // tickFormat: ',.0f',
     // tickFormat: v => v,
     tickFormat: num => {

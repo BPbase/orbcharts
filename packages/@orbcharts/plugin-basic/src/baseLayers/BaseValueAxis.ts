@@ -7,6 +7,7 @@ import {
   first,
   map,
   takeUntil,
+  shareReplay,
   Observable,
   Subject } from 'rxjs'
 import type { ColorType, Theme } from '@orbcharts/core'
@@ -29,6 +30,7 @@ import { parseTickFormatValue } from '../utils/d3Utils'
 import { getColor, getMinMaxValue, createClassName } from '../utils/orbchartsUtils'
 import { gridContainerSelectionsObservable } from '../utils/gridObservables'
 import { fontSizePxObservable } from '../utils/observables'
+import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
 import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
 
 export interface BaseValueAxisParams {
@@ -37,7 +39,8 @@ export interface BaseValueAxisParams {
     labelColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
-    ticks: number;
+    /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
+    ticks: number | 'auto' | null;
     tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue);
     tickLineVisible: boolean;
     tickPadding: number;
@@ -172,7 +175,8 @@ function renderAxisLabel ({ selection, textClassName, baseValueAxisParams, axisL
 
 }
 
-function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextAlign, gridAxesSize, valueAxisPosition, valueScale, textReverseTransformWithRotate, theme }: {
+function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextAlign, gridAxesSize, valueAxisPosition, valueScale, tickValues, textReverseTransformWithRotate, theme }: {
+  tickValues: number[]
   selection: d3.Selection<SVGGElement, any, any, any>,
   yAxisClassName: string
   baseValueAxisParams: BaseValueAxisParams
@@ -214,7 +218,7 @@ function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextA
   // 設定Y軸刻度
   const yAxis = d3.axisLeft(valueScale)
     .scale(valueScale)
-    .ticks(baseValueAxisParams.ticks) // 刻度分段數量
+    .tickValues(tickValues) // 刻度（'auto' 時已依空間減少數量）
     .tickFormat(d => parseTickFormatValue(d, baseValueAxisParams.tickFormat))
     .tickSize(baseValueAxisParams.tickFullLine == true
       ? -gridAxesSize.width
@@ -518,36 +522,46 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     })
   })
 
+  const fontSizePx$ = fontSizePxObservable(theme$)
+
+  // 實際顯示的刻度值：ticks 為 'auto' 時依軸長減少數量，避免刻度文字重疊
+  const tickValues$: Observable<number[]> = combineLatest({
+    valueScale: valueScale$,
+    baseValueAxisParams: baseValueAxisParams$,
+    valueAxisPosition: effectiveValueAxisPosition$,
+    gridAxesSize: gridAxesSize$,
+    fontSizePx: fontSizePx$
+  }).pipe(
+    takeUntil(destroy$),
+    debounceTime(0),
+    map(data => resolveValueTickValues({
+      domain: data.valueScale.domain(),
+      ticks: resolveDeprecatedNull(data.baseValueAxisParams.ticks, `${pluginName}.${layerName}`, 'ticks'),
+      axisLength: data.gridAxesSize.height,
+      format: d => String(parseTickFormatValue(d, data.baseValueAxisParams.tickFormat)),
+      fontSizePx: data.fontSizePx,
+      rotate: data.baseValueAxisParams.tickTextRotate,
+      isVerticalAxis: data.valueAxisPosition === 'left' || data.valueAxisPosition === 'right'
+    })),
+    shareReplay(1)
+  )
+
   // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
   const labelRendered$ = new Subject<void>()
 
-  // 計算刻度需要的留白：刻度值只取決於 domain 與 ticks，與軸長無關，
-  // 因此不依賴 layout，不會與自動留白互相觸發
+  // 計算刻度需要的留白（軸的厚度）：刻度值的數量取決於軸長，但厚度是另一個方向
+  // （例如直立的軸：數量看高度、厚度是寬度），因此不會與自動留白互相觸發
   if (onRequiredPaddingChange) {
     const tickRequiredPadding$ = combineLatest({
-      valueAxis: valueAxis$,
-      filteredMinMaxValue: filteredMinMaxValue$,
+      tickValues: tickValues$,
       baseValueAxisParams: baseValueAxisParams$,
       valueAxisPosition: effectiveValueAxisPosition$,
-      fontSizePx: fontSizePxObservable(theme$)
+      fontSizePx: fontSizePx$
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
       map(data => {
-        let maxValue = data.filteredMinMaxValue[1]
-        let minValue = data.filteredMinMaxValue[0]
-        if (maxValue === minValue && maxValue === 0) {
-          maxValue = 1
-        }
-        const scale = createValueToAxisScale({
-          maxValue,
-          minValue,
-          axisWidth: 1,
-          scaleDomain: data.valueAxis.scaleDomain,
-          scaleRange: data.valueAxis.scaleRange
-        })
-        const texts = scale
-          .ticks(data.baseValueAxisParams.ticks)
+        const texts = data.tickValues
           .map(d => String(parseTickFormatValue(d, data.baseValueAxisParams.tickFormat)))
         return axisRequiredPadding({
           position: data.valueAxisPosition,
@@ -669,6 +683,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     categoryAxisPosition: effectiveCategoryAxisPosition$,
     valueAxisPosition: effectiveValueAxisPosition$,
     valueScale: valueScale$,
+    tickValues: tickValues$,
     textReverseTransform: textReverseTransform$,
     textReverseTransformWithRotate: textReverseTransformWithRotate$,
     theme: theme$
@@ -685,6 +700,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       gridAxesSize: data.gridAxesSize,
       valueAxisPosition: data.valueAxisPosition,
       valueScale: data.valueScale,
+      tickValues: data.tickValues,
       textReverseTransformWithRotate: data.textReverseTransformWithRotate,
       theme: data.theme
     })

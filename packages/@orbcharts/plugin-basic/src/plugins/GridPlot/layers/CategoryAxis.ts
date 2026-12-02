@@ -47,10 +47,13 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
         toBeOption: 'ColorType',
       },
       ticks: {
-        toBe: 'number | null | "all"',
-        test: (value: any) => {
-          return value === null || value === 'all' || typeof value === 'number'
-        }
+        toBe: 'number | "auto" | "all"',
+        // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
+        test: (value: any) => typeof value === 'number' || value === 'auto' || value === 'all' || value === null
+      },
+      tickTextRotate: {
+        toBe: 'number | "auto"',
+        test: (value: any) => typeof value === 'number' || value === 'auto'
       },
     })
     return result

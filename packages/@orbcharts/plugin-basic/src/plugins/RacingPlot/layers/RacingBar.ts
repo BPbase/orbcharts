@@ -23,7 +23,9 @@ export const RacingBar = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlugi
   validator: (params) => {
     const result = validateObject(params, {
       barWidth: {
-        toBeTypes: ['number', 'null']
+        toBe: 'number | "auto"',
+        // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
+        test: (value: any) => typeof value === 'number' || value === 'auto' || value === null
       },
       barPadding: {
         toBeTypes: ['number']

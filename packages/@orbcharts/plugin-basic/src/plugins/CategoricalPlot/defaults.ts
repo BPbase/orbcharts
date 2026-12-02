@@ -53,7 +53,7 @@ export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_AXIS_PARAMS: CategoricalPlotCateg
   tickFullLine: false,
   tickFullLineDasharray: 'none',
   tickColorType: 'secondary',
-  tickTextRotate: 0,
+  tickTextRotate: 'auto',
   tickTextColorType: 'primary'
 }
 DEFAULT_CATEGORICAL_PLOT_CATEGORY_AXIS_PARAMS.tickFormat.toString = () => `text => text`
@@ -64,7 +64,7 @@ export const DEFAULT_CATEGORICAL_PLOT_VALUE_AXIS_PARAMS: CategoricalPlotValueAxi
   labelColorType: 'primary',
   axisLineVisible: false,
   axisLineColorType: 'primary',
-  ticks: null,
+  ticks: 'auto',
   tickFormat: num => {
     if (num === null || Number.isNaN(num) == true) {
       return (num as any) || 0

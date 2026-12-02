@@ -16,6 +16,7 @@ import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout } fr
 import type { RacingPlotRacingBarParams } from '../plugins/RacingPlot/types'
 import { createClassName, createUniID, getColor } from '../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../utils/d3Utils'
+import { resolveDeprecatedNull } from '../utils/autoTicks'
 
 // ---- Types ----
 
@@ -136,8 +137,9 @@ export function createBaseRacingBar ({
   }).pipe(
     takeUntil(destroy$),
     map(data => {
-      if (data.fullParams.barWidth != null) {
-        return data.fullParams.barWidth
+      const barWidth = resolveDeprecatedNull(data.fullParams.barWidth, `${pluginName}.${layerName}`, 'barWidth')
+      if (typeof barWidth === 'number') {
+        return barWidth
       }
       return Math.max(1, data.rankedItemHeight - data.fullParams.barPadding)
     }),

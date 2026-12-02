@@ -226,13 +226,13 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `labelColorType` | `ColorType` | `'primary'` | Axis label color |
 | `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
 | `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
-| `ticks` | `number \| null \| 'all'` | `'all'` | Number of ticks |
+| `ticks` | `number \| 'auto' \| 'all'` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)) |
 | `tickFormat` | `string \| ((text) => string)` | `text => text` | Tick text formatter |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
 | `tickFullLine` | `boolean` | `false` | Whether to draw full gridlines |
 | `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
-| `tickTextRotate` | `number` | `0` | Tick text rotation angle |
+| `tickTextRotate` | `number \| 'auto'` | `'auto'` | Tick text rotation angle; `'auto'` rotates when space is short (when `ticks` is `'auto'`, the number is reduced instead of rotating) |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 
 ### ValueAxis
@@ -243,7 +243,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
 | `labelColorType` | `ColorType` | `'primary'` | Axis label color |
 | `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
-| `ticks` | `number \| null` | `null` | Number of ticks (`null` for auto) |
+| `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `string \| ((num) => string)` | thousands-separator formatter | Tick text formatter |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |

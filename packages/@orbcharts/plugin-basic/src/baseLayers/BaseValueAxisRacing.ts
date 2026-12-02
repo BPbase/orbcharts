@@ -13,6 +13,7 @@ import type { Theme } from '@orbcharts/core'
 import type { ContainerPositionScaled, ContainerSize, Layout, Padding } from '../types'
 import { fontSizePxObservable } from '../utils/observables'
 import { axisRequiredPadding, isSamePadding } from '../utils/requiredPadding'
+import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
 import type { RacingPlotValueAxisParams } from '../plugins/RacingPlot/types'
 import { createClassName, createUniID, getColor } from '../utils/orbchartsUtils'
 import { parseTickFormatValue } from '../utils/d3Utils'
@@ -85,6 +86,24 @@ export function createBaseValueAxisRacing ({
     .join('g')
     .classed(labelClassName, true)
 
+  const fontSizePx$ = fontSizePxObservable(theme$)
+
+  // 實際顯示的刻度值：ticks 為 'auto' 時依軸長減少數量，避免刻度文字重疊
+  const getTickValues = (fullParams: RacingPlotValueAxisParams, xScale: (n: number) => number, axisLength: number, fontSizePx: number) => {
+    const domain = (xScale as d3.ScaleLinear<number, number>).domain
+      ? (xScale as d3.ScaleLinear<number, number>).domain()
+      : [0, 1]
+    return resolveValueTickValues({
+      domain,
+      ticks: resolveDeprecatedNull(fullParams.ticks, `${pluginName}.${layerName}`, 'ticks'),
+      axisLength,
+      format: d => String(parseTickFormatValue(d, fullParams.tickFormat as any)),
+      fontSizePx,
+      rotate: 0,
+      isVerticalAxis: false
+    })
+  }
+
   // ---- render ----
   combineLatest({
     fullParams: fullParams$,
@@ -92,7 +111,8 @@ export function createBaseValueAxisRacing ({
     xScale: xScale$,
     containerSize: containerSize$,
     theme: theme$,
-    transitionDuration: transitionDuration$
+    transitionDuration: transitionDuration$,
+    fontSizePx: fontSizePx$
   }).pipe(
     takeUntil(destroy$),
     switchMap(async d => d)
@@ -107,9 +127,7 @@ export function createBaseValueAxisRacing ({
       .range([0, containerSize.width])
 
     const d3Axis = position === 'bottom' ? d3.axisBottom(scale) : d3.axisTop(scale)
-    if (fullParams.ticks != null) {
-      d3Axis.ticks(fullParams.ticks)
-    }
+    d3Axis.tickValues(getTickValues(fullParams, xScale, containerSize.width, data.fontSizePx))
     d3Axis
       .tickFormat(d => parseTickFormatValue(d, fullParams.tickFormat as any))
       .tickSize(fullParams.tickFullLine
@@ -172,16 +190,13 @@ export function createBaseValueAxisRacing ({
       fullParams: fullParams$,
       position: position$,
       xScale: xScale$,
-      fontSizePx: fontSizePxObservable(theme$)
+      containerSize: containerSize$,
+      fontSizePx: fontSizePx$
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
       map(data => {
-        const domain = (data.xScale as d3.ScaleLinear<number, number>).domain
-          ? (data.xScale as d3.ScaleLinear<number, number>).domain()
-          : [0, 1]
-        const scale = d3.scaleLinear().domain(domain)
-        const ticks = data.fullParams.ticks != null ? scale.ticks(data.fullParams.ticks) : scale.ticks()
+        const ticks = getTickValues(data.fullParams, data.xScale, data.containerSize.width, data.fontSizePx)
         return axisRequiredPadding({
           position: data.position,
           texts: ticks.map(d => String(parseTickFormatValue(d, data.fullParams.tickFormat as any))),
