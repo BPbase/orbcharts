@@ -1,3 +1,4 @@
+import type { Padding } from '../../types/PluginParams'
 import * as d3 from 'd3'
 import { Observable, Subject } from 'rxjs'
 import type { ColorType, EventData } from '@orbcharts/core'
@@ -40,6 +41,8 @@ export interface CategoricalPlotExtendContext {
   // value (X axis for horizontal chart)
   filteredMinMaxValue$: Observable<[number, number]>
   valueScale$: Observable<d3.ScaleLinear<number, number>>
+  // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
+  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
 }
 
 // ---- category axis (no position field — position comes from CategoricalPlotPluginParams) ----

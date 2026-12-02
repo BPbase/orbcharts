@@ -1,7 +1,11 @@
 // 取得文字寬度
+// 共用同一個 canvas context，避免每次量測都建立新的 canvas
+let measureTextContext: CanvasRenderingContext2D | null = null
 export function measureTextWidth (text: string, size: number = 10) {
-  const context = document.createElement("canvas").getContext("2d")
-  let width = context?.measureText(text)?.width ?? 0
+  if (!measureTextContext) {
+    measureTextContext = document.createElement("canvas").getContext("2d")
+  }
+  let width = measureTextContext?.measureText(text)?.width ?? 0
   return width * size / 10 // 以10為基準
 }
 

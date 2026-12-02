@@ -38,6 +38,7 @@ import { SeriesLabel } from './layers/SeriesLabel'
 import { CounterText } from './layers/CounterText'
 import { ValueAxis } from './layers/ValueAxis'
 import { ValueLabel } from './layers/ValueLabel'
+import { createAutoPadding } from '../../utils/autoPadding'
 
 export const RacingPlot = defineSVGPlugin<
   RacingPlotExtendContext,
@@ -65,9 +66,18 @@ export const RacingPlot = defineSVGPlugin<
     )
 
     // ---- layout & sizes ----
+    // -- 自動留白 --
+    // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
+    const autoPadding = createAutoPadding({
+      pluginName: 'RacingPlot',
+      padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
+      plugins$: props.context.plugins$,
+      updateShared: props.updateShared
+    })
+
     const layout$ = layoutObservable({
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(map(p => p.styles.padding))
+      padding$: autoPadding.padding$
     }).pipe(shareReplay(1))
 
     const computedData$ = gridComputedDataObservable({
@@ -185,6 +195,7 @@ export const RacingPlot = defineSVGPlugin<
 
     // ---- extend context ----
     const extendsContext: RacingPlotExtendContext = {
+      updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
       fontSizePx$,
@@ -211,6 +222,7 @@ export const RacingPlot = defineSVGPlugin<
     }
 
     return () => {
+      autoPadding.destroy()
       stopAutorun()
       destroy$.next()
       destroy$.complete()

@@ -42,6 +42,7 @@ import { CategoryGuide } from './layers/CategoryGuide'
 import { CategoryZoom } from './layers/CategoryZoom'
 import { RankedBubble } from './layers/RankedBubble'
 import { RankAxis } from './layers/RankAxis'
+import { createAutoPadding } from '../../utils/autoPadding'
 
 export const RankedPlot = defineSVGPlugin<
   RankedPlotExtendContext,
@@ -84,9 +85,18 @@ export const RankedPlot = defineSVGPlugin<
     )
 
     // ---- layout & sizes ----
+    // -- 自動留白 --
+    // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
+    const autoPadding = createAutoPadding({
+      pluginName: 'RankedPlot',
+      padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
+      plugins$: props.context.plugins$,
+      updateShared: props.updateShared
+    })
+
     const layout$ = layoutObservable({
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(map(p => p.styles.padding))
+      padding$: autoPadding.padding$
     }).pipe(shareReplay(1))
 
     const computedData$ = gridComputedDataObservable({
@@ -167,6 +177,7 @@ export const RankedPlot = defineSVGPlugin<
     }).pipe(shareReplay(1))
 
     const extendsContext: RankedPlotExtendContext = {
+      updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
       fontSizePx$,
@@ -194,7 +205,9 @@ export const RankedPlot = defineSVGPlugin<
       ...extendsContext
     }
 
-    return () => {}
+    return () => {
+      autoPadding.destroy()
+    }
   },
   validator: (params: RankedPlotPluginParams) => {
     const result = validateObject(params, {

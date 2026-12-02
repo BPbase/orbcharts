@@ -88,12 +88,17 @@ export const ValueAxis = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlugi
       containerPosition$: context.gridContainerPosition$,
       containerSize$: context.containerSize$,
       theme$: context.theme$,
-      transitionDuration$: pluginParams$.pipe(map(p => p.styles.transitionDuration))
+      transitionDuration$: pluginParams$.pipe(map(p => p.styles.transitionDuration)),
+      // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
+      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
+      layout$: context.layout$,
     })
 
     return () => {
       destroy$.next()
       unsubscribe()
+      // layer 關閉時撤回留白需求
+      context.updateAxisRequiredPadding(layerName, null)
     }
   }
 })

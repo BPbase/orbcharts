@@ -1,3 +1,4 @@
+import type { Padding } from '../../types/PluginParams'
 import * as d3 from 'd3'
 import { Observable, Subject } from 'rxjs'
 import type { ColorType, Theme } from '@orbcharts/core'
@@ -39,6 +40,8 @@ export interface RankedPlotExtendContext {
   computedRankedAmount$: Observable<number>
   rankedItemHeight$: Observable<number>
   rankedScaleList$: Observable<d3.ScalePoint<string>[]> // array of one scale
+  // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
+  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
 }
 
 // ---- plugin params ----

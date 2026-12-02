@@ -40,6 +40,7 @@ import { RaisedBubble } from './layers/RaisedBubble'
 import { CategoryAxis } from './layers/CategoryAxis'
 import { CategoryZoom } from './layers/CategoryZoom'
 import { ValueAxis } from './layers/ValueAxis'
+import { createAutoPadding } from '../../utils/autoPadding'
 
 export const CategoricalPlot = defineSVGPlugin<
   CategoricalPlotExtendContext,
@@ -90,9 +91,18 @@ export const CategoricalPlot = defineSVGPlugin<
     )
 
     // ---- layout & sizes ----
+    // -- 自動留白 --
+    // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
+    const autoPadding = createAutoPadding({
+      pluginName: 'CategoricalPlot',
+      padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
+      plugins$: props.context.plugins$,
+      updateShared: props.updateShared
+    })
+
     const layout$ = layoutObservable({
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(map(p => p.styles.padding))
+      padding$: autoPadding.padding$
     }).pipe(shareReplay(1))
 
     const computedData$ = seriesComputedDataObservable({
@@ -170,6 +180,7 @@ export const CategoricalPlot = defineSVGPlugin<
     }).pipe(shareReplay(1))
 
     const extendsContext: CategoricalPlotExtendContext = {
+      updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
       fontSizePx$,
@@ -196,7 +207,9 @@ export const CategoricalPlot = defineSVGPlugin<
       ...extendsContext
     }
 
-    return () => {}
+    return () => {
+      autoPadding.destroy()
+    }
   },
   validator: (params: CategoricalPlotPluginParams) => {
     const result = validateObject(params, {

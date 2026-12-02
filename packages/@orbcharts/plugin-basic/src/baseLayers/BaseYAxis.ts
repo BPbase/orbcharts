@@ -8,9 +8,10 @@ import {
   shareReplay,
   distinctUntilChanged,
   Observable,
-  Subject } from 'rxjs'
+  Subject,
+  of } from 'rxjs'
 import type { BaseLayerFn } from '../types/BaseLayer'
-import type { Layout, GraphicStyles, ContainerPositionScaled, XYAxis } from '../types/PluginParams'
+import type { Layout, GraphicStyles, ContainerPositionScaled, XYAxis, Padding } from '../types/PluginParams'
 import type { ComputedData, ComputedDatumMultivariate } from '../types/ComputedData'
 import type { BaseYAxisParams } from './types'
 import { createClassName, getColor, getColorScheme } from '../utils/orbchartsUtils'
@@ -19,6 +20,8 @@ import { ColorType, Theme } from '@orbcharts/core'
 import { ContainerSize, Placement } from '../types'
 import { multivariateContainerSelectionsObservable } from '../utils/multivariateObservables'
 import { parseTickFormatValue } from '../utils/d3Utils'
+import { fontSizePxObservable } from '../utils/observables'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
 
 interface BaseYAxisContext {
   selection: d3.Selection<any, unknown, any, unknown>
@@ -47,6 +50,10 @@ interface BaseYAxisContext {
   //   minY: number;
   //   maxY: number;
   // }>
+  // Optional: 回報此軸（刻度與軸標題）需要的留白，供 plugin 自動調整 layout
+  onRequiredPaddingChange?: (padding: Padding) => void
+  // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
+  layout$?: Observable<Layout>
 }
 
 const defaultTickSize = 6
@@ -194,10 +201,15 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
   // layout$,
   // filteredXYMinMaxData$,
   yScale$,
+  onRequiredPaddingChange,
+  layout$,
   // xyMinMax$
 }) => {
 
   const destroy$ = new Subject()
+
+  // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
+  const labelRendered$ = new Subject<void>()
 
   // const containerClassName = createClassName(pluginName, 'container')
   const yAxisGClassName = createClassName(pluginName, layerName, 'yAxisG')
@@ -363,7 +375,43 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
       // textReverseTransform: data.textReverseTransform,
     })
 
+    labelRendered$.next()
+
   })
+
+  // 計算此軸需要的留白：刻度值只取決於 domain 與 ticks、與軸長無關；
+  // 軸標題以實際繪製結果量測。兩者皆不隨 layout 改變，不會與自動留白互相觸發
+  if (onRequiredPaddingChange) {
+    const tickRequiredPadding$ = combineLatest({
+      scale: yScale$,
+      layerParams: layerParams$,
+      position: of('left' as const),
+      fontSizePx: fontSizePxObservable(theme$)
+    }).pipe(
+      debounceTime(0),
+      map(data => axisRequiredPadding({
+        position: 'left',
+        texts: data.scale
+          .ticks(data.layerParams.ticks)
+          .map(d => String(parseTickFormatValue(d, data.layerParams.tickFormat))),
+        fontSizePx: data.fontSizePx,
+        rotate: 0,
+        tickPadding: data.layerParams.tickPadding
+      }))
+    )
+
+    const labelRequiredPadding$ = labelOverflowPaddingObservable({
+      rendered$: labelRendered$,
+      layout$,
+      label$: layerParams$.pipe(map(params => params.label)),
+      getSvgG: () => selection.node(),
+      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${yLabelClassName} text`).nodes()
+    })
+
+    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$]).pipe(
+      takeUntil(destroy$)
+    ).subscribe(padding => onRequiredPaddingChange(padding))
+  }
 
   return () => {
     destroy$.next(undefined)

@@ -10,8 +10,7 @@ import {
   takeUntil,
   shareReplay,
   Observable,
-  Subject,
-  startWith } from 'rxjs'
+  Subject } from 'rxjs'
 import type { ColorType, Theme } from '@orbcharts/core'
 import type {
   ComputedData,
@@ -29,7 +28,7 @@ import type { BaseLayerFn } from '../types/BaseLayer'
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
-import { axisRequiredPadding, isSamePadding, maxPadding, measureOverflowPadding, nextAnimationFrame, ZERO_PADDING } from '../utils/requiredPadding'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
 
 export interface BaseCategoryAxisParams {
     label: string;
@@ -701,33 +700,16 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
 
     // 軸標題位於軸線末端，與繪圖區的相對位置不隨繪圖區大小改變，
     // 因此以實際繪製結果量測超出繪圖區的距離，不會與自動留白互相觸發
-    const labelRequiredPadding$: Observable<Padding> = layout$
-      ? combineLatest({
-          rendered: labelRendered$,
-          layout: layout$,
-          baseCategoryAxisParams: baseCategoryAxisParams$
-        }).pipe(
-          takeUntil(destroy$),
-          debounceTime(0),
-          switchMap(data => nextAnimationFrame(data)),
-          map(data => {
-            if (!data.baseCategoryAxisParams.label) {
-              return ZERO_PADDING
-            }
-            const labelNodes = selection.selectAll<SVGTextElement, unknown>(`g.${categoryLabelClassName} text`).nodes()
-            return measureOverflowPadding(selection.node(), labelNodes, data.layout.width, data.layout.height)
-          }),
-          startWith(ZERO_PADDING)
-        )
-      : of(ZERO_PADDING)
+    const labelRequiredPadding$ = labelOverflowPaddingObservable({
+      rendered$: labelRendered$,
+      layout$,
+      label$: baseCategoryAxisParams$.pipe(map(params => params.label)),
+      getSvgG: () => selection.node(),
+      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${categoryLabelClassName} text`).nodes()
+    })
 
-    combineLatest({
-      tick: tickRequiredPadding$,
-      label: labelRequiredPadding$
-    }).pipe(
-      takeUntil(destroy$),
-      map(data => maxPadding([data.tick, data.label])),
-      distinctUntilChanged(isSamePadding)
+    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$]).pipe(
+      takeUntil(destroy$)
     ).subscribe(padding => onRequiredPaddingChange(padding))
   }
 

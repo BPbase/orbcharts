@@ -1,3 +1,4 @@
+import type { Padding } from '../../types/PluginParams'
 
 import { Observable, Subject } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
@@ -50,6 +51,8 @@ export interface ScatterPlotExtendContext {
   zoomedXAxis$: Observable<XYAxis>
   yAxis$: Observable<XYAxis>
   
+  // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
+  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
 }
 
 // plugin params

@@ -35,6 +35,7 @@ import { PieEventText } from './layers/PieEventText'
 import { PieLabel } from './layers/PieLabel'
 import { Rose } from './layers/Rose'
 import { RoseLabel } from './layers/RoseLabel'
+import { createAutoPadding } from '../../utils/autoPadding'
 
 export const PartitionPlot = defineSVGPlugin<
   PartitionPlotExtendContext,
@@ -61,11 +62,18 @@ export const PartitionPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    // -- 自動留白 --
+    // 避開 Legend 等佔用的邊
+    const autoPadding = createAutoPadding({
+      pluginName: 'PartitionPlot',
+      padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
+      plugins$: props.context.plugins$,
+      updateShared: props.updateShared
+    })
+
     const layout$ = layoutObservable({
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(
-        map(pluginParams => pluginParams.styles.padding)
-      )
+      padding$: autoPadding.padding$
     }).pipe(
       shareReplay(1)
     )
@@ -203,6 +211,7 @@ export const PartitionPlot = defineSVGPlugin<
     }
     
     return () => {
+      autoPadding.destroy()
       // layoutSubscription.unsubscribe()
     }
   },

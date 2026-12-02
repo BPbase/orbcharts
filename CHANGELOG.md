@@ -17,6 +17,7 @@
 ### Changed
 - GridPlot `ValueAxis` / `StackedValueAxis` 的 `opposite` 型別改為 `boolean | 'auto'`，**預設值由 `false` 改為 `'auto'`**：同一張圖有多個 GridPlot 時，有顯示數值軸者之中 `datasetIndex` 最大的數值軸會自動置於對側。只有一個 GridPlot 時行為不變；原本兩個 GridPlot 皆未設定 `opposite` 的圖表，第二條數值軸會改為顯示在對側。
 - **GridPlot 自動加大留白（預設開啟）**：`styles.padding` 改為最小值，依下列空間自動加大該側留白：`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 的刻度文字（含 `tickFormat`、多行、`tickTextRotate`）與軸標題（`label`），以及同一張圖中 Legend 佔用的邊（軸排在 Legend 內側）。多個 GridPlot 取各側最大值以對齊繪圖區。對既有使用者的影響：原本刻度文字、軸標題超出圖表或與 Legend 重疊的情況，現在繪圖區會縮小以容納；搭配 Legend 的圖表即使原本沒有重疊，留白也可能略微加大（例如預設參數、字級 14px、Legend 在下方時，下方留白由 80 變為 84）。`getParams()` 仍回傳原本設定的 padding。
+- 自動留白擴及其他圖表 Plugin：所有圖表 Plugin 都會避開 Legend 佔用的邊；CategoricalPlot（`ValueAxis`、`CategoryAxis`）、ScatterPlot（`XYAxes`）、RankedPlot（`RankAxis`、`CategoryAxis`）、RacingPlot（`ValueAxis`、`seriesLabelPosition: 'outside'` 時的 `SeriesLabel`）會依刻度、標籤與軸標題自動加大留白；同類 Plugin 會互相對齊。對既有使用者的影響：搭配 Legend 時，若原本的 `padding` 小於 Legend 佔用的空間，繪圖區會縮小以避開 Legend（例如 PartitionPlot 的圓餅圖變小）。
 - `context.plugins$` 會在 Plugin 呼叫 `show` / `hide` / `updateParams` / `forceReplaceParams` 後即時更新（原本只在 `setPlugins` 時更新）。
 - 建構 Plugin 時傳入的 Layer 參數現在會經過該 Layer 的 validator 檢查，型別錯誤時 console 會出現錯誤或警告訊息。
 
@@ -24,6 +25,7 @@
 - `LayerEnableProps.initLayerParams`：已不再使用，改為選填。
 
 ### Fixed
+- RankedPlot `RankAxis` 與 RacingPlot `SeriesLabel` 的 series 標籤、軸標題未套用 `theme.fontSize`（原本沿用頁面預設字級）。
 - 建構 Plugin 時傳入的 Layer 參數會覆蓋之後 `updateParams()` 的修改。
 - 呼叫 `updateParams()` 後再 `show` / `hide`，建構時傳入的 Layer 參數會遺失。
 - `getParams()` 未包含建構時傳入的 Layer 參數。

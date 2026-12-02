@@ -6,11 +6,15 @@ import {
   takeUntil,
   distinctUntilChanged,
   Subject,
-  Observable
+  Observable,
+  debounceTime
 } from 'rxjs'
 import type { Theme } from '@orbcharts/core'
 import type { ComputedDatumGrid } from '../types/ComputedData'
-import type { ContainerPositionScaled, ContainerSize, GraphicStyles } from '../types'
+import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout, Padding } from '../types'
+import { fontSizePxObservable } from '../utils/observables'
+import { measureTextWidth } from '../utils/commonUtils'
+import { ZERO_PADDING, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
 import type { RankedPlotRankAxisParams } from '../plugins/RankedPlot/types'
 import { getColor, createClassName, createUniID } from '../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../utils/d3Utils'
@@ -36,6 +40,10 @@ export interface BaseRankAxisContext {
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>
   theme$: Observable<Theme>
+  // Optional: 回報此軸需要的留白，供 plugin 自動調整 layout
+  onRequiredPaddingChange?: (padding: Padding) => void
+  // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
+  layout$?: Observable<Layout>
 }
 
 // ---- Render helpers ----
@@ -95,6 +103,7 @@ function renderAxisLabel ({
     .attr('dominant-baseline', 'auto')
     .attr('x', -offsetX)
     .attr('y', -offsetY)
+    .attr('font-size', theme.fontSize)
     .style('fill', getColor(fullParams.labelColorType, theme))
     .text(d => d)
 }
@@ -141,6 +150,7 @@ function renderSeriesLabels ({
     .attr('text-anchor', 'end')
     .attr('dominant-baseline', 'middle')
     .attr('x', -padding)
+    .attr('font-size', theme.fontSize)
     .style('fill', () => getColor(fullParams.seriesLabelColorType, theme))
     .text(d => d.series)
 }
@@ -158,7 +168,10 @@ export function createBaseRankAxis ({
   rankingScaleList$,
   containerPosition$,
   containerSize$,
-  theme$
+  theme$,
+  computedData$,
+  onRequiredPaddingChange,
+  layout$
 }: BaseRankAxisContext) {
   const destroy$ = new Subject<void>()
 
@@ -166,6 +179,9 @@ export function createBaseRankAxis ({
   const containerClassName = createClassName(pluginName, layerName, 'container')
   const seriesLabelClassName = createClassName(pluginName, layerName, 'series-label')
   const axisLabelClassName = createClassName(pluginName, layerName, 'axis-label-g')
+
+  // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
+  const labelRendered$ = new Subject<void>()
 
   // ---- container selection (single container) ----
   const containerG = selection
@@ -252,7 +268,42 @@ export function createBaseRankAxis ({
       containerSize: data.containerSize,
       theme: data.theme
     })
+
+    labelRendered$.next()
   })
+
+  // 計算需要的留白：
+  // - series 標籤位於繪圖區左側（靠右對齊），以「所有」series 名稱的最大寬度計算，排名變動時不會跳動
+  // - 軸標題以實際繪製結果量測超出繪圖區的距離
+  if (onRequiredPaddingChange) {
+    const seriesLabelRequiredPadding$ = combineLatest({
+      computedData: computedData$,
+      fullParams: fullParams$,
+      fontSizePx: fontSizePxObservable(theme$)
+    }).pipe(
+      debounceTime(0),
+      map(data => {
+        const seriesLabels = Array.from(new Set(data.computedData.flat().map(d => d.series)))
+        const maxWidth = seriesLabels.reduce((max, label) => Math.max(max, measureTextWidth(String(label), data.fontSizePx)), 0)
+        return {
+          ...ZERO_PADDING,
+          left: seriesLabels.length ? Math.ceil(data.fullParams.seriesLabelPadding + maxWidth) : 0
+        } as Padding
+      })
+    )
+
+    const labelRequiredPadding$ = labelOverflowPaddingObservable({
+      rendered$: labelRendered$,
+      layout$,
+      label$: rankingAxisLabel$,
+      getSvgG: () => selection.node(),
+      getLabelNodes: () => axisLabelG.selectAll<SVGTextElement, unknown>('text').nodes()
+    })
+
+    combineRequiredPaddingObservable([seriesLabelRequiredPadding$, labelRequiredPadding$]).pipe(
+      takeUntil(destroy$)
+    ).subscribe(padding => onRequiredPaddingChange(padding))
+  }
 
   return () => {
     destroy$.next()

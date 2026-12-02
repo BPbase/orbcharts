@@ -58,6 +58,7 @@ import { Bubble } from './layers/Bubble'
 import { XYGuide } from './layers/XYGuide'
 import { XYAxes } from './layers/XYAxes'
 import { XZoom } from './layers/XZoom'
+import { createAutoPadding } from '../../utils/autoPadding'
 export const ScatterPlot = defineSVGPlugin<
   ScatterPlotExtendContext,
   ScatterPlotPluginParams,
@@ -124,11 +125,18 @@ export const ScatterPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    // -- 自動留白 --
+    // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
+    const autoPadding = createAutoPadding({
+      pluginName: 'ScatterPlot',
+      padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
+      plugins$: props.context.plugins$,
+      updateShared: props.updateShared
+    })
+
     const layout$ = layoutObservable({
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(
-        map(pluginParams => pluginParams.styles.padding)
-      )
+      padding$: autoPadding.padding$
     }).pipe(
       shareReplay(1)
     )
@@ -398,6 +406,7 @@ export const ScatterPlot = defineSVGPlugin<
     // )
 
     const extendsContext: ScatterPlotExtendContext = {
+      updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
       fontSizePx$,
@@ -428,6 +437,7 @@ export const ScatterPlot = defineSVGPlugin<
     }
     
     return () => {
+      autoPadding.destroy()
       // layoutSubscription.unsubscribe()
     }
   },

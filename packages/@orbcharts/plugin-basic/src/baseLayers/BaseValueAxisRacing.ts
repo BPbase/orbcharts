@@ -6,10 +6,13 @@ import {
   takeUntil,
   distinctUntilChanged,
   Subject,
-  Observable
+  Observable,
+  debounceTime
 } from 'rxjs'
 import type { Theme } from '@orbcharts/core'
-import type { ContainerPositionScaled, ContainerSize } from '../types'
+import type { ContainerPositionScaled, ContainerSize, Layout, Padding } from '../types'
+import { fontSizePxObservable } from '../utils/observables'
+import { axisRequiredPadding, isSamePadding } from '../utils/requiredPadding'
 import type { RacingPlotValueAxisParams } from '../plugins/RacingPlot/types'
 import { createClassName, createUniID, getColor } from '../utils/orbchartsUtils'
 import { parseTickFormatValue } from '../utils/d3Utils'
@@ -27,6 +30,10 @@ export interface BaseValueAxisRacingContext {
   containerSize$: Observable<ContainerSize>
   theme$: Observable<Theme>
   transitionDuration$: Observable<number>
+  // Optional: 回報此軸需要的留白，供 plugin 自動調整 layout
+  onRequiredPaddingChange?: (padding: Padding) => void
+  // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
+  layout$?: Observable<Layout>
 }
 
 const defaultTickSize = 6
@@ -43,7 +50,8 @@ export function createBaseValueAxisRacing ({
   containerPosition$,
   containerSize$,
   theme$,
-  transitionDuration$
+  transitionDuration$,
+  onRequiredPaddingChange
 }: BaseValueAxisRacingContext) {
   const destroy$ = new Subject<void>()
 
@@ -156,6 +164,35 @@ export function createBaseValueAxisRacing ({
       .attr('font-size', theme.fontSize)
       .style('fill', getColor(fullParams.labelColorType, theme))
   })
+
+  // 計算刻度需要的留白（水平軸，只取決於刻度文字高度與 tickPadding；
+  // 目前軸標題未顯示，不納入計算）
+  if (onRequiredPaddingChange) {
+    combineLatest({
+      fullParams: fullParams$,
+      position: position$,
+      xScale: xScale$,
+      fontSizePx: fontSizePxObservable(theme$)
+    }).pipe(
+      takeUntil(destroy$),
+      debounceTime(0),
+      map(data => {
+        const domain = (data.xScale as d3.ScaleLinear<number, number>).domain
+          ? (data.xScale as d3.ScaleLinear<number, number>).domain()
+          : [0, 1]
+        const scale = d3.scaleLinear().domain(domain)
+        const ticks = data.fullParams.ticks != null ? scale.ticks(data.fullParams.ticks) : scale.ticks()
+        return axisRequiredPadding({
+          position: data.position,
+          texts: ticks.map(d => String(parseTickFormatValue(d, data.fullParams.tickFormat as any))),
+          fontSizePx: data.fontSizePx,
+          rotate: 0,
+          tickPadding: data.fullParams.tickPadding
+        })
+      }),
+      distinctUntilChanged(isSamePadding)
+    ).subscribe(padding => onRequiredPaddingChange(padding))
+  }
 
   return () => {
     destroy$.next()

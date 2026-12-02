@@ -184,6 +184,9 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
       xScale$: context.xScale$,
       // filteredXYMinMaxData$: context.filteredXYMinMaxData$,
       // xyMinMax$: context.xyMinMax$,
+      // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
+      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(`${layerName}-x`, padding),
+      layout$: context.layout$,
     })
 
     const unsubscribeBaseYAxis = createBaseYAxis({
@@ -200,12 +203,18 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
       yScale$: context.yScale$,
       // filteredXYMinMaxData$: context.filteredXYMinMaxData$,
       // xyMinMax$: context.xyMinMax$,
+      // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
+      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(`${layerName}-y`, padding),
+      layout$: context.layout$,
     })
 
     return () => {
       destroy$.next(undefined)
       unsubscribeBaseXAxis()
       unsubscribeBaseYAxis()
+      // layer 關閉時撤回留白需求
+      context.updateAxisRequiredPadding(`${layerName}-x`, null)
+      context.updateAxisRequiredPadding(`${layerName}-y`, null)
     }
   }
 })

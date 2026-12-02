@@ -33,6 +33,7 @@ import {
 } from './contextObservables'
 import { ForceDirected } from './layers/ForceDirected'
 import { ForceDirectedBubble } from './layers/ForceDirectedBubble'
+import { createAutoPadding } from '../../utils/autoPadding'
 export const NetworkPlot = defineSVGPlugin<
   NetworkPlotExtendContext,
   NetworkPlotPluginParams,
@@ -56,11 +57,18 @@ export const NetworkPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    // -- 自動留白 --
+    // 避開 Legend 等佔用的邊
+    const autoPadding = createAutoPadding({
+      pluginName: 'NetworkPlot',
+      padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
+      plugins$: props.context.plugins$,
+      updateShared: props.updateShared
+    })
+
     const layout$ = layoutObservable({
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(
-        map(pluginParams => pluginParams.styles.padding)
-      )
+      padding$: autoPadding.padding$
     }).pipe(
       shareReplay(1)
     )
@@ -159,6 +167,7 @@ export const NetworkPlot = defineSVGPlugin<
     }
     
     return () => {
+      autoPadding.destroy()
       // layoutSubscription.unsubscribe()
     }
   },

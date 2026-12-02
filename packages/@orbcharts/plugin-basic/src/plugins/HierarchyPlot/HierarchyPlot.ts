@@ -31,6 +31,7 @@ import {
   treeVisibleComputedDataObservable
 } from './contextObservables'
 import { TreeMap } from './layers/TreeMap'
+import { createAutoPadding } from '../../utils/autoPadding'
 export const HierarchyPlot = defineSVGPlugin<
   HierarchyPlotExtendContext,
   HierarchyPlotPluginParams,
@@ -54,11 +55,18 @@ export const HierarchyPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    // -- 自動留白 --
+    // 避開 Legend 等佔用的邊
+    const autoPadding = createAutoPadding({
+      pluginName: 'HierarchyPlot',
+      padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
+      plugins$: props.context.plugins$,
+      updateShared: props.updateShared
+    })
+
     const layout$ = layoutObservable({
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(
-        map(pluginParams => pluginParams.styles.padding)
-      )
+      padding$: autoPadding.padding$
     }).pipe(
       shareReplay(1)
     )
@@ -122,6 +130,7 @@ export const HierarchyPlot = defineSVGPlugin<
     }
     
     return () => {
+      autoPadding.destroy()
       // layoutSubscription.unsubscribe()
     }
   },

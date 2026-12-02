@@ -1,4 +1,14 @@
-import type { AxisPosition, Padding } from '../types/PluginParams'
+import {
+  Observable,
+  combineLatest,
+  of,
+  map,
+  debounceTime,
+  switchMap,
+  startWith,
+  distinctUntilChanged
+} from 'rxjs'
+import type { AxisPosition, Layout, Padding } from '../types/PluginParams'
 import { measureTextWidth } from './commonUtils'
 
 // 軸刻度線的預設長度（與 BaseValueAxis / BaseCategoryAxis 的 defaultTickSize 一致）
@@ -43,13 +53,18 @@ export function axisTickTextThickness ({ texts, fontSizePx, rotate, position }: 
   position: AxisPosition
 }): number {
   const radian = (rotate ?? 0) * Math.PI / 180
-  const sin = Math.abs(Math.sin(radian))
-  const cos = Math.abs(Math.cos(radian))
+  // 去除浮點誤差（例如 sin(180°) 不會剛好為 0）
+  const sin = Number(Math.abs(Math.sin(radian)).toFixed(6))
+  const cos = Number(Math.abs(Math.cos(radian)).toFixed(6))
   const isVerticalAxis = position === 'left' || position === 'right'
 
   return texts.reduce((max, text) => {
     const lines = String(text ?? '').split('\n')
-    const width = lines.reduce((w, line) => Math.max(w, measureTextWidth(line, fontSizePx)), 0)
+    // 未旋轉的水平軸只需要高度，不必量測文字寬度（例如 RacingPlot 每個動畫影格都會重新計算）
+    const needWidth = isVerticalAxis ? cos > 0 : sin > 0
+    const width = needWidth
+      ? lines.reduce((w, line) => Math.max(w, measureTextWidth(line, fontSizePx)), 0)
+      : 0
     const height = lines.length * fontSizePx
     const thickness = isVerticalAxis
       ? width * cos + height * sin
@@ -115,4 +130,45 @@ export function measureOverflowPadding (svgG: SVGGElement, elements: Element[], 
 // 在下一個 animation frame 執行（等待同一輪的其他 transform 套用後再量測）
 export function nextAnimationFrame<T> (value: T) {
   return new Promise<T>(resolve => requestAnimationFrame(() => resolve(value)))
+}
+
+/**
+ * 量測軸標題（或其他固定在繪圖區邊角的文字）超出繪圖區的距離
+ * 每次 rendered$ 發出（繪製完成）後，於下一個 animation frame 量測。
+ * 這類文字與繪圖區的相對位置不隨繪圖區大小改變，量測結果不會因 layout 調整而改變，因此不會互相觸發。
+ */
+export function labelOverflowPaddingObservable ({ rendered$, layout$, label$, getSvgG, getLabelNodes }: {
+  rendered$: Observable<unknown>
+  layout$?: Observable<Layout>
+  label$: Observable<string>
+  getSvgG: () => SVGGElement | null
+  getLabelNodes: () => Element[]
+}): Observable<Padding> {
+  if (!layout$) {
+    return of(ZERO_PADDING)
+  }
+  return combineLatest({
+    rendered: rendered$,
+    layout: layout$,
+    label: label$
+  }).pipe(
+    debounceTime(0),
+    switchMap(data => nextAnimationFrame(data)),
+    map(data => {
+      const svgG = getSvgG()
+      if (!data.label || !svgG) {
+        return ZERO_PADDING
+      }
+      return measureOverflowPadding(svgG, getLabelNodes(), data.layout.width, data.layout.height)
+    }),
+    startWith(ZERO_PADDING)
+  )
+}
+
+// 合併多個留白需求（各邊取最大值）
+export function combineRequiredPaddingObservable (paddings: Observable<Padding>[]): Observable<Padding> {
+  return combineLatest(paddings).pipe(
+    map(list => maxPadding(list)),
+    distinctUntilChanged(isSamePadding)
+  )
 }
