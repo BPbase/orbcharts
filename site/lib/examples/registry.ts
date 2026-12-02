@@ -237,8 +237,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'rankedBubble',
     dataKey: 'rankedData',
     chart: {
-      // 明確指定 Layer，確保圖軸顯示（與其他範例一致）；
-      // 預設 padding.left 為 200（為長 series 標籤保留），本範例標籤短、收窄至 100
+      // 明確指定 Layer，確保圖軸顯示（與其他範例一致）
       plugins: [
         {
           type: 'RankedPlot',
@@ -247,7 +246,6 @@ export const exampleRegistry: ExampleSpec[] = [
             RankAxis: {},
             CategoryAxis: {},
             CategoryZoom: {},
-            styles: { padding: { left: 100 } },
           },
         },
         { type: 'Tooltip' },

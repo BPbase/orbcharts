@@ -100,11 +100,11 @@ These parameters affect the whole ScatterPlot's behavior, listed alongside Layer
 | `yScale` | `XYAxis` | see below | Y axis settings |
 | `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `styles` | `GraphicStyles` | `padding` is `{ 20, 60, 80, 60 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
-> **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only ScatterPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 60, bottom: 80, left: 60 }`, and `transitionDuration` is shorter, defaulting to `100`).
+> **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only ScatterPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`, and `transitionDuration` is shorter, defaulting to `100`).
 
 ### `xScale` / `yScale` (XYAxis)
 

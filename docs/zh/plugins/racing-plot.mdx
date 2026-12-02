@@ -83,10 +83,10 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 | `loop` | `boolean` | `false` | 播放至最後一幀後是否循環 |
 | `frameInterval` | `number` | `1000` | 每一幀停留的毫秒數 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `styles` | `GraphicStyles` | `padding` 為 `{ 60, 60, 60, 60 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 60, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
-> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 RacingPlot 的預設值差異（`styles.padding` 預設為 `{ top: 60, right: 60, bottom: 60, left: 60 }`，`transitionDuration` 預設為 `500`、`transitionEase` 預設為 `'easeLinear'`，以呈現平順的逐幀動畫）。
+> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 RacingPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 60, bottom: 20, left: 20 }`，`transitionDuration` 預設為 `500`、`transitionEase` 預設為 `'easeLinear'`，以呈現平順的逐幀動畫）。
 
 ## Layer 參數
 

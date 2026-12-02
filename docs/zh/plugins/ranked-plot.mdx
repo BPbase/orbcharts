@@ -74,10 +74,10 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 | `rankedScale` | `{ limit: number \| 'auto' }` | `{ limit: 10 }` | 排名軸設定；`limit` 為顯示的排名數量上限 |
 | `categoryScale` | `CategoryAxis` | 見 [CategoryAxis](#categoryaxis類別軸) | 類別軸設定 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `styles` | `GraphicStyles` | `padding` 為 `{ 60, 60, 60, 200 }`，`transitionDuration` 為 `100` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }`，`transitionDuration` 為 `100` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
-> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 RankedPlot 的預設值差異（`styles.padding` 預設為 `{ top: 60, right: 60, bottom: 60, left: 200 }`，`transitionDuration` 預設為 `100`）。
+> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 RankedPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`，`transitionDuration` 預設為 `100`）。
 
 ### `rankedScale`
 

@@ -11,10 +11,10 @@ import { DEFAULT_CATEGORY_AXIS } from '../../const/sharedPluginParams'
 export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
   styles: {
     padding: {
-      top: 60,
-      right: 60,
-      bottom: 60,
-      left: 200
+      top: 20,
+      right: 20,
+      bottom: 20,
+      left: 20
     },
     highlightTarget: 'datum',
     highlightDefault: null,

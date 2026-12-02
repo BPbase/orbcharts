@@ -7,7 +7,7 @@ export const DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS: PartitionPlotPluginParams = {
     padding: {
       top: 20,
       right: 20,
-      bottom: 60,
+      bottom: 20,
       left: 20
     },
     highlightTarget: 'datum',

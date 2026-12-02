@@ -78,10 +78,10 @@ These parameters affect the whole HierarchyPlot's behavior, listed alongside Lay
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 60, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
-> **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only HierarchyPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 60, left: 20 }`, and `transitionDuration` defaults to `800`).
+> **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only HierarchyPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`, and `transitionDuration` defaults to `800`).
 
 ## Layer parameters
 

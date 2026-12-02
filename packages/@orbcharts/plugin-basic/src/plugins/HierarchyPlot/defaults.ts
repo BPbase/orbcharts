@@ -8,7 +8,7 @@ export const DEFAULT_HIERARCHY_PLOT_PLUGIN_PARAMS: HierarchyPlotPluginParams = {
     padding: {
       top: 20,
       right: 20,
-      bottom: 60,
+      bottom: 20,
       left: 20
     },
     highlightTarget: 'datum',

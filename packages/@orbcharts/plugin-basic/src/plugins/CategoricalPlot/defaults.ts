@@ -12,9 +12,9 @@ export const DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS: CategoricalPlotPluginParams
   styles: {
     padding: {
       top: 20,
-      right: 60,
-      bottom: 80,
-      left: 60
+      right: 20,
+      bottom: 20,
+      left: 20
     },
     highlightTarget: 'datum',
     highlightDefault: null,

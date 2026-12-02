@@ -56,20 +56,8 @@ export function createExampleChart(
 
   const plugins = pluginSpecs.map((p) => {
     const Ctor = pluginConstructors[p.type]
-    let params = p.params
-    if (options.preview) {
-      // 預覽卡片不顯示 Legend，各 Plugin 預設為圖例保留的底部 padding 會留白過多。
-      // 集中在共用工廠覆寫（僅 preview 模式），不影響遊樂場與設定檔本身。
-      const styles = (params?.styles ?? {}) as { padding?: Record<string, number> }
-      params = {
-        ...params,
-        styles: {
-          ...styles,
-          padding: { ...styles.padding, bottom: 50 },
-        },
-      }
-    }
-    return new Ctor(params as never)
+    // 留白由各 Plugin 依軸、標籤與 Legend 自動計算，預覽卡片不需另外覆寫 padding
+    return new Ctor(p.params as never)
   })
 
   const chart = new OrbCharts(el, {

@@ -10,10 +10,10 @@ import type {
 export const DEFAULT_RACING_PLOT_PLUGIN_PARAMS: RacingPlotPluginParams = {
   styles: {
     padding: {
-      top: 60,
+      top: 20,
       right: 60,
-      bottom: 60,
-      left: 60
+      bottom: 20,
+      left: 20
     },
     highlightTarget: 'datum',
     highlightDefault: null,

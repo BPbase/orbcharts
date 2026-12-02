@@ -83,10 +83,10 @@ These parameters affect the whole RacingPlot's behavior, listed alongside Layer 
 | `loop` | `boolean` | `false` | Whether to loop after reaching the last frame |
 | `frameInterval` | `number` | `1000` | Number of milliseconds each frame stays |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `styles` | `GraphicStyles` | `padding` is `{ 60, 60, 60, 60 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `styles` | `GraphicStyles` | `padding` is `{ 20, 60, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
-> **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only RacingPlot's default differences are noted here (`styles.padding` defaults to `{ top: 60, right: 60, bottom: 60, left: 60 }`, `transitionDuration` defaults to `500`, and `transitionEase` defaults to `'easeLinear'` for smooth frame-by-frame animation).
+> **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only RacingPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 60, bottom: 20, left: 20 }`, `transitionDuration` defaults to `500`, and `transitionEase` defaults to `'easeLinear'` for smooth frame-by-frame animation).
 
 ## Layer parameters
 

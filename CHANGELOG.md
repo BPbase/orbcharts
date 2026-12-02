@@ -22,6 +22,7 @@
 - **GridPlot 自動加大留白（預設開啟）**：`styles.padding` 改為最小值，依下列空間自動加大該側留白：`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 的刻度文字（含 `tickFormat`、多行、`tickTextRotate`）與軸標題（`label`），以及同一張圖中 Legend 佔用的邊（軸排在 Legend 內側）。多個 GridPlot 取各側最大值以對齊繪圖區。對既有使用者的影響：原本刻度文字、軸標題超出圖表或與 Legend 重疊的情況，現在繪圖區會縮小以容納；搭配 Legend 的圖表即使原本沒有重疊，留白也可能略微加大（例如預設參數、字級 14px、Legend 在下方時，下方留白由 80 變為 84）。`getParams()` 仍回傳原本設定的 padding。
 - 自動留白也涵蓋刻度文字往軸兩端的溢出（旋轉的標籤、端點的長標籤），於刻度動畫結束後依實際繪製結果量測；初次繪製後版面可能再微調一次。
 - 自動留白擴及其他圖表 Plugin：所有圖表 Plugin 都會避開 Legend 佔用的邊；CategoricalPlot（`ValueAxis`、`CategoryAxis`）、ScatterPlot（`XYAxes`）、RankedPlot（`RankAxis`、`CategoryAxis`）、RacingPlot（`ValueAxis`、`seriesLabelPosition: 'outside'` 時的 `SeriesLabel`）會依刻度、標籤與軸標題自動加大留白；同類 Plugin 會互相對齊。對既有使用者的影響：搭配 Legend 時，若原本的 `padding` 小於 Legend 佔用的空間，繪圖區會縮小以避開 Legend（例如 PartitionPlot 的圓餅圖變小）。
+- **圖表 Plugin 的 `styles.padding` 預設值縮小**：自動留白已涵蓋軸、標籤與 Legend，不再預先保留空間。GridPlot、CategoricalPlot、ScatterPlot 由 `{ 20, 60, 80, 60 }`、PartitionPlot、HierarchyPlot 由 `{ 20, 20, 60, 20 }`、RankedPlot 由 `{ 60, 60, 60, 200 }` 改為 `{ 20, 20, 20, 20 }`；RacingPlot 由 `{ 60, 60, 60, 60 }` 改為 `{ 20, 60, 20, 20 }`（右側保留給隨數值增長的刻度與數值標籤）。對既有使用者的影響：未設定 `padding` 的圖表繪圖區會變大、周圍留白變少；資料位於邊界的大型圖形（如 `Bubble`）不在自動留白計算範圍內，必要時請自行加大 `padding`。
 - **數值軸 `ticks` 預設值由 `null` 改為 `'auto'`**：刻度過密時會自動減少數量。對既有使用者的影響：原本刻度文字重疊的圖表，刻度會變少；有指定數字的 `ticks` 不受影響。
 - **類別軸 `tickTextRotate` 預設值由 `0` 改為 `'auto'`**：類別標籤放不下時會自動旋轉。對既有使用者的影響：原本類別標籤重疊的圖表，標籤會改為斜向或直向顯示（下方留白隨之加大）；有指定角度的不受影響。`ticks` 預設仍為 `'all'`，不會隱藏任何類別。
 - RacingPlot `RacingBar.barWidth` 預設值由 `null` 改為 `'auto'`（行為相同）。

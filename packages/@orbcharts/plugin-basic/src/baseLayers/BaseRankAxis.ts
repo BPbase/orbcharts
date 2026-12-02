@@ -273,7 +273,8 @@ export function createBaseRankAxis ({
   })
 
   // 計算需要的留白：
-  // - series 標籤位於繪圖區左側（靠右對齊），以「所有」series 名稱的最大寬度計算，排名變動時不會跳動
+  // - series 標籤位於繪圖區左側（靠右對齊），以「所有」series 名稱的最大寬度計算，排名變動時不會跳動；
+  //   上下各保留半個字高（首末列的標籤以列的中線置中）
   // - 軸標題以實際繪製結果量測超出繪圖區的距離
   if (onRequiredPaddingChange) {
     const seriesLabelRequiredPadding$ = combineLatest({
@@ -285,9 +286,16 @@ export function createBaseRankAxis ({
       map(data => {
         const seriesLabels = Array.from(new Set(data.computedData.flat().map(d => d.series)))
         const maxWidth = seriesLabels.reduce((max, label) => Math.max(max, measureTextWidth(String(label), data.fontSizePx)), 0)
+        if (!seriesLabels.length) {
+          return ZERO_PADDING
+        }
+        // 標籤以每列的中線上下置中，第一列與最後一列會往繪圖區外凸出半個字高
+        const halfLineHeight = Math.ceil(data.fontSizePx / 2)
         return {
           ...ZERO_PADDING,
-          left: seriesLabels.length ? Math.ceil(data.fullParams.seriesLabelPadding + maxWidth) : 0
+          top: halfLineHeight,
+          bottom: halfLineHeight,
+          left: Math.ceil(data.fullParams.seriesLabelPadding + maxWidth)
         } as Padding
       })
     )
