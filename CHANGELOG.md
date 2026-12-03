@@ -9,6 +9,8 @@
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-03
+
 ### Added
 - GridPlot 新增 `graphicRenderer: 'svg' | 'canvas'`（預設 `'canvas'`）：資料圖形（長條、線、點等）的繪製方式，座標軸、標籤、Legend、Tooltip 等仍以 svg 繪製。資料量大時以 canvas 繪製，縮放與更新明顯更流暢（例如 6 萬根長條時，每次縮放由約 2 秒降至約 0.1 秒）；外觀、動畫、highlight 與 Tooltip 事件與 svg 版一致，可在執行期切換。支援 canvas 的 Layer：`Bar`、`StackedBar`、`TriangleBar`、`Line`、`LineArea`、`Point`。
 - ScatterPlot（`Point`、`Bubble`）、CategoricalPlot（`RaisedBubble`）、RankedPlot（`RankedBubble`）、RacingPlot（`RacingBar`）、HierarchyPlot（`TreeMap`，含格內文字）、NetworkPlot（`ForceDirected`、`ForceDirectedBubble`，含節點文字與箭頭；拖曳、縮放行為不變）新增 `graphicRenderer: 'svg' | 'canvas'`（預設 `'canvas'`），用法同 GridPlot。例如 ScatterPlot 2 萬點時 8 次縮放的主執行緒卡頓由約 10 秒降至約 0.5 秒，NetworkPlot 1000 節點的模擬由約 40 fps 提升至約 60 fps。
@@ -200,7 +202,8 @@ v4 正式版。詳細說明見 [GitHub Release](https://github.com/BPbase/orbcha
 
 第一個正式版本：6 種資料格式、23 種圖表組合、50 個 Plugins、100 個 Preset 組合。
 
-[Unreleased]: https://github.com/BPbase/orbcharts/compare/v4.0.3...HEAD
+[Unreleased]: https://github.com/BPbase/orbcharts/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.1.0
 [4.0.3]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.3
 [4.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.2
 [4.0.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0
