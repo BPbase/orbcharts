@@ -141,12 +141,63 @@ Put `new MyRect()` in a Plugin's `config.layers`, and users can show it through 
 To render with Canvas, use `defineCanvasLayer` instead. Its config fields are the same as `defineSVGLayer`; the difference is that `setup` receives a `canvas` (`HTMLCanvasElement`) instead of `svgG`, and you draw with the Canvas 2D context.
 
 ```ts
-import { defineCanvasLayer } from '@orbcharts/core'
+import { defineCanvasLayer, prepareCanvasContext } from '@orbcharts/core'
 
-const MyCanvasLayer = defineCanvasLayer<ExtendContext, PluginParams, LayerParams>(config)
+const MyCanvasLayer = defineCanvasLayer<ExtendContext, PluginParams, LayerParams>({
+  // ...other config fields are the same as defineSVGLayer
+  setup: ({ canvas, context, layerParams$ }) => {
+    const subscription = context.size$.subscribe(size => {
+      // Sizes the canvas for the chart size and devicePixelRatio, clears it, and returns a context that draws in CSS pixels
+      const ctx = prepareCanvasContext(canvas, size)
+      if (!ctx) return
+      ctx.fillRect(0, 0, 100, 100)
+    })
+    return () => subscription.unsubscribe()
+  }
+})
 ```
 
-> **Note**: A Canvas Layer must be placed in a Plugin built with `defineCanvasPlugin`.
+- **Mixing with SVG Layers**: a Layer's type is decided by `defineSVGLayer` / `defineCanvasLayer`, and one Plugin can contain both SVG and Canvas Layers. All Layers are interleaved by `layerIndex`: a Canvas Layer is placed in the root svg through `<foreignObject>`, so it can sit between SVG Layers (e.g. above the axes and below the guides).
+- **Size**: the canvas CSS size is maintained by the system from the chart size; call `prepareCanvasContext(canvas, size)` before every draw. It sets the pixel buffer (CSS size × `devicePixelRatio`) and clears the canvas.
+- **Events**: the canvas is as large as the chart, so to avoid covering the Layers below it, the canvas itself does not receive mouse events (`pointer-events: none`); mouse events go straight to the root svg, so interactions bound to `context.svg` (such as zoom) keep working. For hover/click interactions, register a hit test with `registerCanvasPointerTarget(canvas, target)` and the root svg dispatches events: among multiple canvas Layers in the same chart, only the topmost one that is hit receives the hit result, the others receive `hit: null` (use it to emit mouseout); if an svg element in a Layer above is under the pointer, it also counts as a miss. It returns an unregister function; call it in the cleanup returned by `setup`.
+
+```ts
+import { registerCanvasPointerTarget } from '@orbcharts/core'
+
+const unregister = registerCanvasPointerTarget(canvas, {
+  // x, y are CSS pixels relative to the canvas (chart) top-left; return the hit datum, or null for a miss
+  hitTest: (x, y) => findDatumAt(x, y),
+  // type: 'mousemove' | 'mousedown' | 'click' | 'mouseleave'
+  onPointerEvent: ({ type, hit, event }) => {
+    if (type === 'click' && hit) {
+      context.eventTrigger$.next({ eventName: 'click', pluginName, layerName, target: hit, event })
+    }
+  },
+  stopPropagation: false, // stop the event from propagating on hit (like an SVG shape calling stopPropagation)
+  nativeEventsOnHit: false // let the canvas receive native mouse events while a shape is hit (e.g. d3.drag on the canvas)
+})
+// in cleanup: unregister()
+```
+
+  While a shape is hit, the root svg cursor is set to `pointer` automatically.
+
+### Supporting both SVG and Canvas: `defineLayer`
+
+To let one Layer switch between SVG and Canvas as the user chooses, use `defineLayer` and provide both versions in `setup`:
+
+```ts
+import { defineLayer } from '@orbcharts/core'
+
+const MyLayer = defineLayer<ExtendContext, PluginParams, LayerParams>({
+  // ...other config fields are the same as defineSVGLayer
+  setup: {
+    svg: ({ svgG, context, layerParams$ }) => { /* draw with svg */ return () => {} },
+    canvas: ({ canvas, context, layerParams$ }) => { /* draw with canvas */ return () => {} }
+  }
+})
+```
+
+Which one is used is decided by the owning Plugin's **`layerRenderer`** (see the config fields in [Custom Plugin](/docs/advanced/custom-plugin)): the Plugin decides which param to base it on, e.g. GridPlot uses its `graphicRenderer` param to choose how data graphics are rendered. When that param changes at runtime, only the Layers whose rendering type changes are rebuilt: the previous drawing is cleared, the element is recreated, and the matching `setup` runs; other Layers are unaffected. If a Layer does not support the requested type, it falls back to the Plugin's default type or the only type the Layer supports.
 
 ## Related
 

@@ -31,7 +31,11 @@ export const ValueAxis = defineSVGLayer<CategoricalPlotExtendContext, Categorica
       labelColorType: { toBeOption: 'ColorType' },
       axisLineVisible: { toBeTypes: ['boolean'] },
       axisLineColorType: { toBeOption: 'ColorType' },
-      ticks: { toBeTypes: ['number', 'null'] },
+      ticks: {
+        toBe: 'number | "auto"',
+        // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
+        test: (value: any) => typeof value === 'number' || value === 'auto' || value === null
+      },
       tickFormat: { toBeTypes: ['string', 'Function'] },
       tickLineVisible: { toBeTypes: ['boolean'] },
       tickPadding: { toBeTypes: ['number'] },
@@ -65,12 +69,17 @@ export const ValueAxis = defineSVGLayer<CategoricalPlotExtendContext, Categorica
       gridAxesReverseTransform$: context.gridAxesReverseTransform$,
       gridAxesSize$: context.gridAxesSize$,
       gridContainerPosition$: context.gridContainerPosition$,
-      isSeriesSeprate$: of(false)
+      isSeriesSeprate$: of(false),
+      // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
+      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
+      layout$: context.layout$,
     })
 
     return () => {
       destroy$.next(undefined)
       unsubscribe()
+      // layer 關閉時撤回留白需求
+      context.updateAxisRequiredPadding(layerName, null)
     }
   }
 })

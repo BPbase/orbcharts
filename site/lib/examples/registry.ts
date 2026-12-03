@@ -29,7 +29,7 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [
         {
           type: 'GridPlot',
-          params: { Line: {}, Point: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} },
+          params: { Line: {}, Point: {}, CategoryAxis: {}, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} },
         },
         { type: 'Tooltip' },
         { type: 'Legend' },
@@ -96,7 +96,74 @@ export const exampleRegistry: ExampleSpec[] = [
           type: 'GridPlot',
           params: { Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {}, datasetIndex: 0 },
         },
-        { type: 'GridPlot', params: { Line: {}, Point: {}, datasetIndex: 1 } },
+        // ValueAxis 的 opposite 預設 'auto'：datasetIndex 較大者的數值軸自動置於對側
+        { type: 'GridPlot', params: { Line: {}, Point: {}, ValueAxis: {}, datasetIndex: 1 } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+
+  {
+    // 橫向長條圖：direction 'left-right' 讓類別軸改為縱向、數值軸改為橫向
+    id: 'grid-plot-horizontal-bar',
+    plugin: 'GridPlot',
+    titleKey: 'gridHorizontalBar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: { Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {}, direction: 'left-right' },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    // 多組長條圖：separateSeries 讓每個系列各自一張圖，container 排成 2 × 2
+    id: 'grid-plot-multiple-bar',
+    plugin: 'GridPlot',
+    titleKey: 'gridMultipleBar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            Bar: {},
+            CategoryAxis: {},
+            ValueAxis: {},
+            separateSeries: true,
+            container: { columnAmount: 2, rowAmount: 2 },
+          },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    // 多組折線圖：同上，以折線呈現
+    id: 'grid-plot-multiple-line',
+    plugin: 'GridPlot',
+    titleKey: 'gridMultipleLine',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            Line: {},
+            Point: {},
+            CategoryAxis: {},
+            ValueAxis: {},
+            CategoryGuide: {},
+            separateSeries: true,
+            container: { columnAmount: 2, rowAmount: 2 },
+          },
+        },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
@@ -112,6 +179,20 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       plugins: [
         { type: 'PartitionPlot', params: { Pie: {}, PieLabel: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    // 甜甜圈圖：與圓餅圖相同，Pie 的 innerRadius 大於 0 即為環圈，中央以 PieEventText 顯示 hover 的數值
+    id: 'partition-plot-donut',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionDonut',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.5 }, PieLabel: {}, PieEventText: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
@@ -236,8 +317,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'rankedBubble',
     dataKey: 'rankedData',
     chart: {
-      // 明確指定 Layer，確保圖軸顯示（與其他範例一致）；
-      // 預設 padding.left 為 200（為長 series 標籤保留），本範例標籤短、收窄至 100
+      // 明確指定 Layer，確保圖軸顯示（與其他範例一致）
       plugins: [
         {
           type: 'RankedPlot',
@@ -246,7 +326,6 @@ export const exampleRegistry: ExampleSpec[] = [
             RankAxis: {},
             CategoryAxis: {},
             CategoryZoom: {},
-            styles: { padding: { left: 100 } },
           },
         },
         { type: 'Tooltip' },

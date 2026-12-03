@@ -7,14 +7,15 @@ import {
 import type { RankedPlotRankedBubbleParams, RankedPlotPluginParams } from '../types'
 import { DEFAULT_RANKED_PLOT_RANKED_BUBBLE_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
-import { defineSVGLayer, validateObject } from '@orbcharts/core'
+import { defineLayer, validateObject } from '@orbcharts/core'
 import type { RankedPlotExtendContext } from '../types'
 import { createBaseRankedBubble } from '../../../baseLayers/BaseRankedBubble'
+import { createBaseRankedBubbleCanvas } from '../../../baseLayers/BaseRankedBubbleCanvas'
 
 const pluginName = 'RankedPlot'
 const layerName = 'RankedBubble'
 
-export const RankedBubble = defineSVGLayer<RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotRankedBubbleParams>({
+export const RankedBubble = defineLayer<RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotRankedBubbleParams>({
   name: layerName,
   defaultParams: DEFAULT_RANKED_PLOT_RANKED_BUBBLE_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
@@ -45,35 +46,57 @@ export const RankedBubble = defineSVGLayer<RankedPlotExtendContext, RankedPlotPl
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
-    const destroy$ = new Subject()
+  // 依 RankedPlot 的 graphicRenderer 參數使用 svg 或 canvas 繪製
+  setup: {
+    svg: ({ svgG, pluginParams$, layerParams$, context }) => {
+      const destroy$ = new Subject()
 
-    context.layout$.pipe(takeUntil(destroy$)).subscribe(layout => {
-      d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
-    })
+      context.layout$.pipe(takeUntil(destroy$)).subscribe(layout => {
+        d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
+      })
 
-    const unsubscribe = createBaseRankedBubble({
-      selection: d3.select(svgG),
-      pluginName,
-      layerName,
-      computedData$: context.computedData$,
-      rankedSeriesData$: context.rankedSeriesData$,
-      CategoryDataMap$: context.CategoryDataMap$,
-      fullParams$: layerParams$,
-      styles$: pluginParams$.pipe(map(params => params.styles)),
-      gridHighlight$: context.gridHighlight$,
-      rankingItemHeight$: context.rankedItemHeight$,
-      rankingScaleList$: context.rankedScaleList$,
-      containerPosition$: context.gridContainerPosition$,
-      containerSize$: context.containerSize$,
-      layout$: context.layout$,
-      ordinalScale$: context.ordinalScale$,
-      eventTrigger$: context.eventTrigger$
-    })
+      const unsubscribe = createBaseRankedBubble({
+        selection: d3.select(svgG),
+        pluginName,
+        layerName,
+        computedData$: context.computedData$,
+        rankedSeriesData$: context.rankedSeriesData$,
+        CategoryDataMap$: context.CategoryDataMap$,
+        fullParams$: layerParams$,
+        styles$: pluginParams$.pipe(map(params => params.styles)),
+        gridHighlight$: context.gridHighlight$,
+        rankingItemHeight$: context.rankedItemHeight$,
+        rankingScaleList$: context.rankedScaleList$,
+        containerPosition$: context.gridContainerPosition$,
+        containerSize$: context.containerSize$,
+        layout$: context.layout$,
+        ordinalScale$: context.ordinalScale$,
+        eventTrigger$: context.eventTrigger$
+      })
 
-    return () => {
-      destroy$.next(undefined)
-      unsubscribe()
+      return () => {
+        destroy$.next(undefined)
+        unsubscribe()
+      }
+    },
+    canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
+      return createBaseRankedBubbleCanvas({
+        canvas,
+        pluginName,
+        layerName,
+        size$: context.size$,
+        rankedSeriesData$: context.rankedSeriesData$,
+        fullParams$: layerParams$,
+        styles$: pluginParams$.pipe(map(params => params.styles)),
+        gridHighlight$: context.gridHighlight$,
+        rankingItemHeight$: context.rankedItemHeight$,
+        rankingScaleList$: context.rankedScaleList$,
+        containerPosition$: context.gridContainerPosition$,
+        containerSize$: context.containerSize$,
+        layout$: context.layout$,
+        ordinalScale$: context.ordinalScale$,
+        eventTrigger$: context.eventTrigger$
+      })
     }
   }
 })

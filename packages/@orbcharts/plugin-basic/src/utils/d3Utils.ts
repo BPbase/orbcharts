@@ -90,3 +90,16 @@ export function isLightColor (color: string) {
     return true
   }
 }
+
+/**
+ * 刻度文字的 CSS transform：先抵消外層變形（reverseTransform），再以文字本身的錨點（pivot）為中心旋轉。
+ * CSS transform 預設以元素座標原點（即刻度在軸線上的位置）為中心，而刻度文字與原點之間有
+ * tickPadding 等距離，直接 rotate() 會讓這段距離一起旋轉，造成文字偏離刻度；
+ * 因此以 translate(pivot) rotate() translate(-pivot) 讓錨點維持在原位。
+ */
+export function getTickTextTransform (reverseTransform: string, rotate: number, pivotX: number, pivotY: number): string {
+  if (!rotate) {
+    return reverseTransform
+  }
+  return `${reverseTransform} translate(${pivotX}px, ${pivotY}px) rotate(${rotate}deg) translate(${-pivotX}px, ${-pivotY}px)`
+}

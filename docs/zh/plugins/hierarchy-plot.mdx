@@ -78,10 +78,11 @@ HierarchyPlot 由 Layer 組成，**你在參數中列出哪些 Layer 名稱，�
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 60, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`TreeMap`（含格內文字））。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
+| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
-> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 HierarchyPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 60, left: 20 }`，`transitionDuration` 預設為 `800`）。
+> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 HierarchyPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`，`transitionDuration` 預設為 `800`）。
 
 ## Layer 參數
 
@@ -106,6 +107,7 @@ interface HierarchyPlotPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumTree) => boolean | null
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 interface HierarchyPlotAllLayerParams {

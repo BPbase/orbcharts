@@ -72,12 +72,17 @@ export const SeriesLabel = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlu
       rankedScaleList$: context.rankedScaleList$,
       containerPosition$: context.gridContainerPosition$,
       containerSize$: context.containerSize$,
-      theme$: context.theme$
+      theme$: context.theme$,
+      // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
+      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
+      layout$: context.layout$
     })
 
     return () => {
       destroy$.next()
       unsubscribe()
+      // layer 關閉時撤回留白需求
+      context.updateAxisRequiredPadding(layerName, null)
     }
   }
 })

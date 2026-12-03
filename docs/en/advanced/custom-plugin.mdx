@@ -51,6 +51,7 @@ const MyPlugin = defineSVGPlugin<ExtendContext, PluginParams, AllLayerParams>(co
 | `layers` | `LayerEntity[]` | No | Array of Layer instances this Plugin contains |
 | `validator` | `(params) => ValidatorResult` | No | Validates the params passed by the user |
 | `setup` | `(props) => () => void` | No | Setup function that **returns a cleanup function** |
+| `layerRenderer` | `(params) => 'svg' \| 'canvas' \| undefined` | No | Decides from the Plugin params which rendering type Layers that support both svg and canvas (`defineLayer`) use, e.g. GridPlot uses `params => params.graphicRenderer` |
 
 > **Tip**: `config.layers` holds **Layer instances** (`new MyLayer()`), not the classes themselves. Which Layers show by default is determined by each Layer's `initShow`; users can override this by listing Layer names in the constructor params.
 
@@ -62,6 +63,7 @@ const MyPlugin = defineSVGPlugin<ExtendContext, PluginParams, AllLayerParams>(co
 |---|---|---|
 | `props.context` | `ChartContext<ExtendContext>` | The shared chart context (with Observables such as `gridData$`, `theme$`, `size$`, `event$`) |
 | `props.pluginParams$` | `Observable<PluginParams>` | The Plugin params stream, merged with defaults |
+| `props.updateShared` | `(patch: Record<string, unknown>) => void` | Exposes the Plugin's runtime state to other Plugins in the same chart (see "Sharing state with other Plugins" below) |
 
 **ExtendContext** is the Plugin's most important extension mechanism: in `setup` you derive data from the base Observables on `context` (such as coordinate transforms or highlight state), then merge those Observables back into `props.context`. As a result, all of the Plugin's Layers can read the **same computed result** from `context`, avoiding redundant recomputation in each Layer.
 
@@ -87,6 +89,32 @@ setup: (props) => {
   }
 }
 ```
+
+### Sharing state with other Plugins
+
+Plugins are isolated from each other by default. To let other Plugins in the same chart know about information your Plugin **computes at runtime** (for example, how much layout space it occupies), call `props.updateShared()` in `setup`. The content is shallow-merged and appears in the Plugin's `shared` field in `context.plugins$`:
+
+```ts
+setup: (props) => {
+  // Expose: the padding this Plugin's axes need
+  props.updateShared({ requiredPadding: { top: 0, right: 0, bottom: 0, left: 72 } })
+
+  // Read: state exposed by other Plugins in the same chart
+  props.context.plugins$.subscribe(plugins => {
+    plugins.forEach(plugin => console.log(plugin.name, plugin.shared))
+  })
+
+  return () => {}
+}
+```
+
+Notes:
+
+- Exposed values should be plain, serializable data. Unchanged values do not trigger `plugins$`.
+- **Only expose your own requirements or state**, never a result computed from other Plugins' `shared`; otherwise multiple Plugins trigger each other and never settle.
+- `shared` is cleared when the Plugin is `destroy()`ed.
+
+The built-in GridPlot uses this mechanism to expose `requiredPadding` (type `GridPlotShared`), so that multiple GridPlots in the same chart align their plot areas automatically.
 
 ## Minimal example
 
@@ -171,7 +199,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## Canvas variant
 
-To render with Canvas, use `defineCanvasPlugin` instead. Its config fields are identical to `defineSVGPlugin`; the difference is that its Layers must be built with `defineCanvasLayer` (a Layer receives a `canvas` element instead of `svgG`).
+`defineCanvasPlugin` takes exactly the same config fields as `defineSVGPlugin`. A Plugin's type is only the **default type** of its Layers: whether each Layer actually uses SVG or Canvas is decided by building it with `defineSVGLayer` or `defineCanvasLayer`, so one Plugin can mix both kinds of Layers (see the Canvas variant in [Custom Layer](/docs/advanced/custom-layer)).
 
 ```ts
 import { defineCanvasPlugin } from '@orbcharts/core'
@@ -179,7 +207,7 @@ import { defineCanvasPlugin } from '@orbcharts/core'
 const MyCanvasPlugin = defineCanvasPlugin<ExtendContext, PluginParams, AllLayerParams>(config)
 ```
 
-> **Note**: The Canvas rendering API is defined in core, but the built-in `@orbcharts/plugin-basic` is currently all SVG-based.
+> **Note**: The built-in `@orbcharts/plugin-basic` is currently all SVG-based.
 
 ## Related
 

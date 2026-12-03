@@ -108,7 +108,21 @@ interface ModelDatumBase {
 | 資料串流 | `encoding$`、`seriesData$`、`gridData$`、`multivariateData$`、`graphData$`、`treeData$` |
 | 設定串流 | `plugins$`、`theme$`、`size$` |
 | 事件串流 | `event$`、`eventTrigger$` |
-| 根節點 | `root`、`svg`、`canvas` |
+| 根節點 | `root`、`svg`（`canvas` 不建議使用，固定為 `null`；Canvas Layer 放在根 svg 中） |
+
+`plugins$` 會發出同一張圖中所有 Plugin 的資訊（`PluginInfo[]`），並在 Plugin 的 `show`/`hide`/`updateParams` 等操作或公開狀態（`shared`）變動後即時更新，可用於需要參考其他 Plugin 的情境：
+
+```ts
+interface PluginInfo {
+  id: string
+  name: string
+  elementType: 'svg' | 'canvas'
+  shownLayers: string[]          // 顯示中的 Layer 名稱
+  params: Record<string, any>    // 目前參數（同 plugin.getParams()）
+  shared: Record<string, unknown> // Plugin 執行期公開的狀態（見自訂 Plugin 的 updateShared）
+  layerElementTypes: Record<string, 'svg' | 'canvas'> // 各 Layer 實際的繪圖類型（elementType 為預設值）
+}
+```
 
 串流皆為 RxJS `Observable` 或 `Subject`。事件相關用法見 [事件系統](/docs/api/events)。
 

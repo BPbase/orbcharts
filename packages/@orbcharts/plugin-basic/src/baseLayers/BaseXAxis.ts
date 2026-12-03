@@ -10,7 +10,7 @@ import {
   Observable,
   Subject } from 'rxjs'
 import type { BaseLayerFn } from '../types/BaseLayer'
-import type { Layout, GraphicStyles, ContainerPositionScaled, XYAxis } from '../types/PluginParams'
+import type { Layout, GraphicStyles, ContainerPositionScaled, XYAxis, Padding } from '../types/PluginParams'
 import type { ComputedData, ComputedDatumMultivariate } from '../types/ComputedData'
 import type { BaseXAxisParams } from './types'
 import { createClassName, getColor, getColorScheme } from '../utils/orbchartsUtils'
@@ -19,6 +19,9 @@ import { ColorType, Theme } from '@orbcharts/core'
 import { ContainerSize, Placement } from '../types'
 import { multivariateContainerSelectionsObservable } from '../utils/multivariateObservables'
 import { parseTickFormatValue } from '../utils/d3Utils'
+import { fontSizePxObservable } from '../utils/observables'
+import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
 
 interface BaseXAxisContext {
   selection: d3.Selection<any, unknown, any, unknown>
@@ -49,6 +52,10 @@ interface BaseXAxisContext {
   //   minY: number;
   //   maxY: number;
   // }>
+  // Optional: 回報此軸（刻度與軸標題）需要的留白，供 plugin 自動調整 layout
+  onRequiredPaddingChange?: (padding: Padding) => void
+  // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
+  layout$?: Observable<Layout>
 }
 
 const defaultTickSize = 6
@@ -117,7 +124,8 @@ function renderXAxisLabel ({ selection, position, xLabelClassName, layerParams, 
     .attr('transform', d => `translate(${containerSize.width}, ${y})`)
 }
 
-function renderXAxis ({ selection, position, xAxisClassName, layerParams, containerSize, theme, xScale, transitionDuration }: {
+function renderXAxis ({ selection, position, xAxisClassName, layerParams, containerSize, theme, xScale, tickValues, transitionDuration }: {
+  tickValues: number[]
   selection: d3.Selection<SVGGElement, any, any, any>,
   position: 'top' | 'bottom'
   xAxisClassName: string
@@ -164,7 +172,7 @@ function renderXAxis ({ selection, position, xAxisClassName, layerParams, contai
   // 設定Y軸刻度
   const xAxis = d3Axis
     .scale(xScale)
-    .ticks(layerParams.ticks) // 刻度分段數量
+    .tickValues(tickValues) // 刻度（'auto' 時已依空間減少數量）
     .tickFormat(d => parseTickFormatValue(d, layerParams.tickFormat))
     .tickSize(layerParams.tickFullLine == true
       ? -containerSize.height
@@ -226,10 +234,36 @@ export const createBaseXAxis: BaseLayerFn<BaseXAxisContext> = ({
   xScale$,
   // filteredXYMinMaxData$,
   // xyMinMax$
-  transitionDuration$
+  transitionDuration$,
+  onRequiredPaddingChange,
+  layout$,
 }) => {
 
   const destroy$ = new Subject()
+
+  // 實際顯示的刻度值：ticks 為 'auto' 時依軸長減少數量，避免刻度文字重疊
+  const tickValues$: Observable<number[]> = combineLatest({
+    scale: xScale$,
+    layerParams: layerParams$,
+    containerSize: containerSize$,
+    fontSizePx: fontSizePxObservable(theme$)
+  }).pipe(
+    takeUntil(destroy$),
+    debounceTime(0),
+    map(data => resolveValueTickValues({
+      domain: data.scale.domain(),
+      ticks: resolveDeprecatedNull(data.layerParams.ticks, `${pluginName}.${layerName}`, 'ticks'),
+      axisLength: data.containerSize.width,
+      format: d => String(parseTickFormatValue(d, data.layerParams.tickFormat)),
+      fontSizePx: data.fontSizePx,
+      rotate: 0,
+      isVerticalAxis: false
+    })),
+    shareReplay(1)
+  )
+
+  // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
+  const labelRendered$ = new Subject<void>()
 
   // const containerClassName = createClassName(pluginName, 'container')
   const xAxisGClassName = createClassName(pluginName, layerName, 'xAxisG')
@@ -366,6 +400,7 @@ export const createBaseXAxis: BaseLayerFn<BaseXAxisContext> = ({
     xAxis: xAxis$,
     theme: theme$,
     xScale: xScale$,
+    tickValues: tickValues$,
     // textReverseTransform: textReverseTransform$,
     // xyMinMax: xyMinMax$
     transitionDuration: transitionDuration$
@@ -387,6 +422,7 @@ export const createBaseXAxis: BaseLayerFn<BaseXAxisContext> = ({
       // fullDataFormatter: data.fullDataFormatter,
       
       xScale: data.xScale,
+      tickValues: data.tickValues,
       // textReverseTransform: data.textReverseTransform,
       // xyMinMax: data.xyMinMax
       transitionDuration: data.transitionDuration
@@ -404,7 +440,51 @@ export const createBaseXAxis: BaseLayerFn<BaseXAxisContext> = ({
       // textReverseTransform: data.textReverseTransform,
     })
 
+    labelRendered$.next()
+
   })
+
+  // 計算此軸需要的留白：刻度數量取決於軸長，但軸的厚度是另一個方向，不會互相觸發；
+  // 軸標題以實際繪製結果量測。兩者皆不隨 layout 改變，不會與自動留白互相觸發
+  if (onRequiredPaddingChange) {
+    const tickRequiredPadding$ = combineLatest({
+      tickValues: tickValues$,
+      layerParams: layerParams$,
+      position: position$,
+      fontSizePx: fontSizePxObservable(theme$)
+    }).pipe(
+      debounceTime(0),
+      map(data => axisRequiredPadding({
+        position: data.position,
+        texts: data.tickValues
+          .map(d => String(parseTickFormatValue(d, data.layerParams.tickFormat))),
+        fontSizePx: data.fontSizePx,
+        rotate: 0,
+        tickPadding: data.layerParams.tickPadding
+      }))
+    )
+
+    const labelRequiredPadding$ = labelOverflowPaddingObservable({
+      rendered$: labelRendered$,
+      layout$,
+      label$: layerParams$.pipe(map(params => params.label)),
+      getSvgG: () => selection.node(),
+      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${xLabelClassName} text`).nodes()
+    })
+
+    // 刻度文字往軸兩端的溢出（例如旋轉的標籤、端點的長標籤）：等 transition 結束後以實際繪製結果量測
+    const tickOverflowPadding$ = labelOverflowPaddingObservable({
+      rendered$: labelRendered$,
+      layout$,
+      getSvgG: () => selection.node(),
+      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${xAxisClassName} .tick text`).nodes(),
+      settleTime: TICK_SETTLE_TIME
+    })
+
+    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(
+      takeUntil(destroy$)
+    ).subscribe(padding => onRequiredPaddingChange(padding))
+  }
 
   return () => {
     destroy$.next(undefined)

@@ -23,9 +23,10 @@ import type { ComputedAxesDataGrid } from '../plugins/GridPlot/types'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { gridSelectionsObservable } from '../utils/gridObservables'
+import { resolveDeprecatedZero } from '../utils/autoTicks'
 
 export interface BaseTriangleBarParams {
-    barWidth: number;
+    barWidth: number | 'auto';
     barPadding: number;
     barGroupPadding: number;
     linearGradientOpacity: [number, number];
@@ -89,7 +90,7 @@ type ClipPathDatum = {
 // group的delay在動畫中的佔比（剩餘部份的時間為圖形本身的動畫時間，因為delay時間和最後一個group的動畫時間加總為1）
 const groupDelayProportionOfDuration = 0.3
 
-function calcBarWidth ({ axisWidth, groupAmount, barAmountOfGroup, barPadding = 0, barGroupPadding = 0 }: {
+export function calcBarWidth ({ axisWidth, groupAmount, barAmountOfGroup, barPadding = 0, barGroupPadding = 0 }: {
   axisWidth: number
   groupAmount: number
   barAmountOfGroup: number
@@ -103,7 +104,7 @@ function calcBarWidth ({ axisWidth, groupAmount, barAmountOfGroup, barPadding = 
   return width > 1 ? width : 1
 }
 
-function makeBarScale (barWidth: number, seriesLabels: string[], params: BaseTriangleBarParams) {
+export function makeBarScale (barWidth: number, seriesLabels: string[], params: BaseTriangleBarParams) {
   const barHalfWidth = barWidth! / 2
   const barGroupWidth = barWidth * seriesLabels.length + params.barPadding! * seriesLabels.length
   return d3.scalePoint()
@@ -111,7 +112,7 @@ function makeBarScale (barWidth: number, seriesLabels: string[], params: BaseTri
     .range([-barGroupWidth / 2 + barHalfWidth, barGroupWidth / 2 - barHalfWidth])
 }
 
-function calcDelayGroup (barGroupAmount: number, totalDuration: number) {
+export function calcDelayGroup (barGroupAmount: number, totalDuration: number) {
   if (barGroupAmount <= 1) {
     // 一筆內計算會出錯所以不算
     return 0
@@ -119,7 +120,7 @@ function calcDelayGroup (barGroupAmount: number, totalDuration: number) {
   return totalDuration / (barGroupAmount - 1) * groupDelayProportionOfDuration // 依group數量計算
 }
 
-function calctransitionItem (barGroupAmount: number, totalDuration: number) {
+export function calctransitionItem (barGroupAmount: number, totalDuration: number) {
   if (barGroupAmount <= 1) {
     // 一筆內不會有delay
     return totalDuration
@@ -365,8 +366,9 @@ export const createBaseTriangleBar: BaseLayerFn<BaseTriangleBarContext> = ({
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
-      if (data.params.barWidth) {
-        return data.params.barWidth
+      const barWidth = resolveDeprecatedZero(data.params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
+      if (typeof barWidth === 'number') {
+        return barWidth
       } else if (data.isSeriesSeprate) {
         return calcBarWidth({
           axisWidth: data.gridAxesSize.width,

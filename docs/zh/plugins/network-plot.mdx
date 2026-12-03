@@ -97,6 +97,7 @@ new NetworkPlot({ ForceDirectedBubble: {} })
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`ForceDirected`、`ForceDirectedBubble`（含節點文字與箭頭））。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換；canvas 模式下 `styleFn` 只支援 fill、stroke、stroke-width、stroke-dasharray、opacity、fill-opacity、stroke-opacity、font-size、font-weight、font-style、font-family |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
@@ -173,6 +174,7 @@ interface NetworkPlotPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumGraph) => boolean | null
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 interface NetworkPlotAllLayerParams {

@@ -114,12 +114,16 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
       baseLegendParams$,
       layout$: context.layout$,
       theme$: context.theme$,
-      fontSizePx$: context.fontSizePx$
+      fontSizePx$: context.fontSizePx$,
+      // 回報 Legend 佔用的空間，圖表 Plugin 會據以加大留白
+      onOccupiedPaddingChange: padding => context.updateOccupiedPadding(padding)
     })
 
     return () => {
       destroy$.next(undefined)
       unsubscribeBaseLegend()
+      // layer 關閉時撤回佔用的空間
+      context.updateOccupiedPadding(null)
     }
   }
 })

@@ -4,7 +4,9 @@ import {
   combineLatest,
   debounceTime} from 'rxjs'
 
-import type { LegendExtendContext, LegendPluginParams, LegendAllLayerParams } from './types'
+import type { LegendExtendContext, LegendPluginParams, LegendAllLayerParams, LegendShared } from './types'
+import type { Padding } from '../../types/PluginParams'
+import { ZERO_PADDING } from '../../utils/requiredPadding'
 import { defineSVGPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_LEGEND_PLUGIN_PARAMS } from './defaults'
@@ -82,11 +84,18 @@ export const Legend = defineSVGPlugin<
       shareReplay(1)
     )
 
+    // 公開 Legend 佔用的空間，讓同一張圖的圖表 Plugin 避開
+    const updateOccupiedPadding = (padding: Padding | null) => {
+      const shared: LegendShared = { occupiedPadding: padding ?? ZERO_PADDING }
+      props.updateShared({ ...shared })
+    }
+
     const extendsContext: LegendExtendContext = {
       layout$,
       fontSizePx$,
       SeriesDataMap$,
       CategoryDataMap$,
+      updateOccupiedPadding,
     }
 
     props.context = {

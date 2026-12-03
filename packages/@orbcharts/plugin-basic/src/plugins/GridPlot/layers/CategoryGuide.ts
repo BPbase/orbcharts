@@ -38,7 +38,10 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       labelTextColorType: { toBeOption: 'ColorType' },
       labelTextFormat: { toBeTypes: ['string', 'Function'] },
       labelPadding: { toBeTypes: ['number'] },
-      labelRotate: { toBeTypes: ['number'] }
+      labelRotate: {
+        toBe: 'number | "auto"',
+        test: (value: any) => typeof value === 'number' || value === 'auto'
+      }
     })
   },
   setup: ({ svgG, pluginParams$, layerParams$, context }) => {
@@ -134,7 +137,7 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
-      map(data => `${data.textReverseTransform} rotate(${data.layerParams.labelRotate}deg)`)
+      map(data => `${data.textReverseTransform} rotate(${data.layerParams.labelRotate === 'auto' ? 0 : data.layerParams.labelRotate}deg)`)
     )
 
     const rowAmount$ = context.gridContainerPosition$.pipe(
@@ -158,6 +161,8 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       layerParams$,
       categoryAxisPosition$: context.categoryAxisPosition$,
       textReverseTransformWithRotate$,
+      tickLabelLayout$: context.categoryAxisTickLabelLayout$,
+      textReverseTransform$,
       rowAmount$,
       fontSizePx$: context.fontSizePx$,
       theme$: context.theme$,

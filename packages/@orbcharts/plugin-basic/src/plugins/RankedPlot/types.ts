@@ -1,3 +1,4 @@
+import type { Padding } from '../../types/PluginParams'
 import * as d3 from 'd3'
 import { Observable, Subject } from 'rxjs'
 import type { ColorType, Theme } from '@orbcharts/core'
@@ -39,6 +40,8 @@ export interface RankedPlotExtendContext {
   computedRankedAmount$: Observable<number>
   rankedItemHeight$: Observable<number>
   rankedScaleList$: Observable<d3.ScalePoint<string>[]> // array of one scale
+  // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
+  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
 }
 
 // ---- plugin params ----
@@ -53,6 +56,12 @@ export interface RankedPlotPluginParams {
   categoryScale: CategoryAxis
   rankedScale: RankedAxis
   datasetIndex: number
+  /**
+   * 資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
+   * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
+   * 目前支援 canvas 的 Layer：RankedBubble。
+   */
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 // ---- all layer params ----
@@ -99,14 +108,16 @@ export interface RankedPlotCategoryAxisParams {
   labelColorType: ColorType
   axisLineVisible: boolean
   axisLineColorType: ColorType
-  ticks: number | null | 'all'
+  /** 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'） */
+  ticks: number | 'auto' | 'all' | null
   tickFormat: string | ((text: any) => string | d3.NumberValue)
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
   tickFullLineDasharray: string
   tickColorType: ColorType
-  tickTextRotate: number
+  /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0） */
+  tickTextRotate: number | 'auto'
   tickTextColorType: ColorType
   placement: 'top' | 'bottom'
 }

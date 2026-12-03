@@ -24,6 +24,8 @@ export interface LayerInfo {
   pluginName: string
   layerName: string
   layerIndex: number
+  // layer 的繪圖元素類型（未指定時沿用 _updateLayerElements 傳入的 elementType）
+  elementType?: 'svg' | 'canvas'
 }
 
 export interface SVGLayerEnableProps<ExtendContext extends ExtendableContext, PluginParams, LayerParams> {
@@ -31,7 +33,8 @@ export interface SVGLayerEnableProps<ExtendContext extends ExtendableContext, Pl
   svgG: SVGGElement
   // canvas: HTMLCanvasElement
   pluginParams$: Observable<PluginParams>
-  initLayerParams: DeepPartial<LayerParams>
+  /** @deprecated 建構參數已於 plugin 建立時寫入 layer 參數，此欄位不再使用 */
+  initLayerParams?: DeepPartial<LayerParams>
 }
 
 export interface CanvasLayerEnableProps<ExtendContext extends ExtendableContext, PluginParams, LayerParams> {
@@ -39,7 +42,8 @@ export interface CanvasLayerEnableProps<ExtendContext extends ExtendableContext,
   // svgG: SVGGElement
   canvas: HTMLCanvasElement
   pluginParams$: Observable<PluginParams>
-  initLayerParams: DeepPartial<LayerParams>
+  /** @deprecated 建構參數已於 plugin 建立時寫入 layer 參數，此欄位不再使用 */
+  initLayerParams?: DeepPartial<LayerParams>
 }
 
 export type LayerEnableProps<ElementType extends 'svg' | 'canvas', ExtendContext extends ExtendableContext, PluginParams, LayerParams> =
@@ -77,8 +81,29 @@ export interface DefineLayerConfig<ElementType extends 'svg' | 'canvas', ExtendC
   setup: (setupProps: LayerSetupProps<ElementType, ExtendContext, PluginParams, LayerParams>) => () => void
 }
 
+// 依繪圖類型分別提供的 setup（同一個 layer 可同時支援 svg 與 canvas）
+export interface LayerSetups<ExtendContext extends ExtendableContext, PluginParams, LayerParams> {
+  svg?: (setupProps: SVGLayerSetupProps<ExtendContext, PluginParams, LayerParams>) => () => void
+  canvas?: (setupProps: CanvasLayerSetupProps<ExtendContext, PluginParams, LayerParams>) => () => void
+}
+
+// defineLayer 的設定：setup 依繪圖類型分別提供，實際使用哪一種由 plugin 的 layerRenderer 決定
+export interface DefineMultiRendererLayerConfig<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>, LayerParams extends Record<string, any>> {
+  name: string
+  defaultParams: LayerParams
+  layerIndex: number
+  initShow: boolean
+  validator?: (params: DeepPartial<LayerParams>) => ValidatorResult
+  setup: LayerSetups<ExtendContext, PluginParams, LayerParams>
+}
+
 export interface LayerEntity<ExtendContext extends ExtendableContext, PluginParams, LayerParams> {
   readonly _name: string
+  // layer 的預設繪圖元素類型（由 defineSVGLayer / defineCanvasLayer 決定；defineLayer 為支援的第一種）；
+  // 同一個 plugin 可混用 svg 與 canvas layer
+  readonly _elementType: 'svg' | 'canvas'
+  // layer 支援的繪圖元素類型（defineLayer 可同時支援兩種，由 plugin 的 layerRenderer 選擇）
+  readonly _elementTypes: ('svg' | 'canvas')[]
   readonly _defaultParams: LayerParams
   readonly _layerIndex: number
   readonly _initShow: boolean

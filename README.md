@@ -46,14 +46,14 @@ npm i orbcharts
 
 ```html
 <script type="module">
-import * as orbcharts from 'https://cdn.jsdelivr.net/npm/orbcharts@4.0.3/+esm'
+import * as orbcharts from 'https://cdn.jsdelivr.net/npm/orbcharts@4.1.0/+esm'
 </script>
 ```
 
 3. UMD format CDN download
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/orbcharts@4.0.3/dist/orbcharts.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/orbcharts@4.1.0/dist/orbcharts.umd.js"></script>
 ```
 
 ### Execution

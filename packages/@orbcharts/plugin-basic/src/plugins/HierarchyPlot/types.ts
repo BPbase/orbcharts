@@ -19,6 +19,12 @@ export interface HierarchyPlotPluginParams {
   styles: GraphicStyles
   visibleFilter: VisibleFilter<'grid'>
   datasetIndex: number
+  /**
+   * 資料圖形（TreeMap 的方塊與方塊內文字）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
+   * Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
+   * 目前支援 canvas 的 Layer：TreeMap。
+   */
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 // all layer params

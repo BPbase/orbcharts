@@ -1,4 +1,5 @@
 import type { RawData, RawDataColumn, Encoding, ModelDataSeries, ModelDatumSeries, Theme } from '../types'
+import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getColorByFrom } from '../utils/colorUtils'
 import { resolveGroupKey } from '../utils/encodingUtils'
@@ -35,16 +36,17 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
   // 建立排序後的 dataset 名稱陣列
   let sortedDatasetNames: string[] = Array.from(datasetMap.keys())
   if (Array.isArray(encoding.dataset.sort)) {
-    sortedDatasetNames = encoding.dataset.sort.filter(name => datasetMap.has(name))
-      .concat(sortedDatasetNames.filter(name => !encoding.dataset.sort.includes(name)))
+    sortedDatasetNames = sortNamesBySpecifiedOrder(encoding.dataset.sort as string[], sortedDatasetNames)
   } else if (encoding.dataset.sort === 'original') {
     // original 排序：依照原始資料中 dataset 名稱出現的順序
     const datasetOrder: string[] = []
+    const datasetOrderSeen = new Set<string>()
     if (is2DArray) {
       (rawData as RawDataColumn[][]).forEach((datasetArray, datasetIndex) => {
         datasetArray.forEach((d) => {
           const datasetKey = resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`)
-          if (!datasetOrder.includes(datasetKey)) {
+          if (!datasetOrderSeen.has(datasetKey)) {
+            datasetOrderSeen.add(datasetKey)
             datasetOrder.push(datasetKey)
           }
         })
@@ -52,7 +54,8 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
     } else {
       (rawData as RawDataColumn[]).forEach((d) => {
         const datasetKey = resolveGroupKey(d, encoding.dataset, '')
-        if (!datasetOrder.includes(datasetKey)) {
+        if (!datasetOrderSeen.has(datasetKey)) {
+          datasetOrderSeen.add(datasetKey)
           datasetOrder.push(datasetKey)
         }
       })
@@ -81,14 +84,15 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
     // 建立排序後的系列名稱陣列
     let sortedSeriesNames: string[] = Array.from(seriesMap.keys())
     if (Array.isArray(encoding.series.sort)) {
-      sortedSeriesNames = encoding.series.sort.filter(name => seriesMap.has(name))
-        .concat(sortedSeriesNames.filter(name => !encoding.series.sort.includes(name)))
+      sortedSeriesNames = sortNamesBySpecifiedOrder(encoding.series.sort as string[], sortedSeriesNames)
     } else if (encoding.series.sort === 'original') {
       // original 排序：依照原始資料中 series 名稱出現的順序
       const seriesOrder: string[] = []
+      const seriesOrderSeen = new Set<string>()
       data.forEach((d) => {
         const seriesKey = resolveGroupKey(d, encoding.series, '')
-        if (!seriesOrder.includes(seriesKey)) {
+        if (!seriesOrderSeen.has(seriesKey)) {
+          seriesOrderSeen.add(seriesKey)
           seriesOrder.push(seriesKey)
         }
       })
@@ -101,11 +105,13 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
     // 在處理各 series 之前，先建立跨所有 series 的全域 category 順序與索引對應表
     // 這樣可確保相同的 category 在不同 series 中擁有相同的 categoryIndex
     const globalCategoryOrder: string[] = []
+    const globalCategoryOrderSeen = new Set<string>()
     if (encoding.category.sort === 'original') {
       // original：依照原始資料中 category 名稱出現的全域順序，不進行排序
       data.forEach((d) => {
         const categoryKey = resolveGroupKey(d, encoding.category, '')
-        if (!globalCategoryOrder.includes(categoryKey)) {
+        if (!globalCategoryOrderSeen.has(categoryKey)) {
+          globalCategoryOrderSeen.add(categoryKey)
           globalCategoryOrder.push(categoryKey)
         }
       })
@@ -115,21 +121,18 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
       data.forEach((d) => {
         allCategoryNames.add(resolveGroupKey(d, encoding.category, ''))
       })
-      globalCategoryOrder.push(...Array.from(allCategoryNames).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })))
+      // 不使用 push(...array)：類別數量很大時展開參數會超過呼叫堆疊上限
+      Array.from(allCategoryNames)
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .forEach(name => globalCategoryOrder.push(name))
     } else if (Array.isArray(encoding.category.sort)) {
       // 自訂順序：指定的 category 優先，其餘依原始順序補上
-      const allCategoryNames: string[] = []
+      const allCategoryNames = new Set<string>()
       data.forEach((d) => {
-        const categoryKey = resolveGroupKey(d, encoding.category, '')
-        if (!allCategoryNames.includes(categoryKey)) {
-          allCategoryNames.push(categoryKey)
-        }
+        allCategoryNames.add(resolveGroupKey(d, encoding.category, ''))
       })
-      const sortArray = encoding.category.sort as string[]
-      globalCategoryOrder.push(
-        ...sortArray.filter(name => allCategoryNames.includes(name)),
-        ...allCategoryNames.filter(name => !sortArray.includes(name))
-      )
+      sortNamesBySpecifiedOrder(encoding.category.sort as string[], Array.from(allCategoryNames))
+        .forEach(name => globalCategoryOrder.push(name))
     }
 
     // 建立全域 category → categoryIndex 對應表

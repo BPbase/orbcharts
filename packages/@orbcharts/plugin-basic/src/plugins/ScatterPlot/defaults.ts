@@ -5,9 +5,9 @@ export const DEFAULT_SCATTER_PLOT_PARAMS: ScatterPlotPluginParams = {
   styles: {
     padding: {
       top: 20,
-      right: 60,
-      bottom: 80,
-      left: 60
+      right: 20,
+      bottom: 20,
+      left: 20
     },
     highlightTarget: 'datum',
     highlightDefault: null,
@@ -20,7 +20,8 @@ export const DEFAULT_SCATTER_PLOT_PARAMS: ScatterPlotPluginParams = {
   xScale: { ...DEFAULT_X_Y_AXIS },
   yScale: { ...DEFAULT_X_Y_AXIS },
   separateSeries: false,
-  datasetIndex: 0
+  datasetIndex: 0,
+  graphicRenderer: 'canvas'
 }
 DEFAULT_SCATTER_PLOT_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
@@ -149,7 +150,7 @@ export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
     labelColorType: 'primary',
     axisLineVisible: false,
     axisLineColorType: 'primary',
-    ticks: null,
+    ticks: 'auto',
     // tickFormat: ',.0f',
     // tickFormat: v => v,
     tickFormat: num => {
@@ -173,7 +174,7 @@ export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
     labelColorType: 'primary',
     axisLineVisible: false,
     axisLineColorType: 'primary',
-    ticks: null,
+    ticks: 'auto',
     // tickFormat: ',.0f',
     // tickFormat: v => v,
     tickFormat: num => {

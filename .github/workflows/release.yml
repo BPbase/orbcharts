@@ -1,0 +1,52 @@
+name: Release
+
+# 推送版本 tag（如 v4.1.0）時，以 CHANGELOG.md 中該版本的段落建立 GitHub Release。
+# 若該 Release 已存在（例如先手動建立），則以 CHANGELOG 內容更新說明。
+# 也可手動執行（workflow_dispatch）指定 tag，用於重新同步既有 Release 的說明。
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要建立或更新 Release 的 tag（例如 v4.1.0，tag 必須已存在）'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          tag="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          echo "name=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          TAG: ${{ steps.tag.outputs.name }}
+        run: bash .github/scripts/extract-changelog.sh "$TAG" > release-notes.md
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.name }}
+        run: |
+          # 版號含 "-"（如 4.1.0-beta.0）視為預先發行版
+          prerelease_flag=""
+          case "$TAG" in *-*) prerelease_flag="--prerelease" ;; esac
+
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file release-notes.md --verify-tag $prerelease_flag
+          fi

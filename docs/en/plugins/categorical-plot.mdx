@@ -81,11 +81,12 @@ These parameters affect the whole CategoricalPlot's behavior, listed alongside L
 | `categoryScale` | `CategoryAxis` | see below | Category axis settings |
 | `valueScale` | `ValueAxis` | see below | Value axis settings |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `styles` | `GraphicStyles` | `padding` is `{ 20, 60, 80, 60 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `RaisedBubble`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `VisibleFilter<'series'>` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
-> **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only CategoricalPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 60, bottom: 80, left: 60 }`, and `transitionDuration` defaults to `200`).
+> **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only CategoricalPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`, and `transitionDuration` defaults to `200`).
 
 ### `categoryScale` (CategoryAxis)
 
@@ -125,13 +126,13 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `labelColorType` | `ColorType` | `'primary'` | Axis label color |
 | `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
 | `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
-| `ticks` | `number \| null \| 'all'` | `'all'` | Number of ticks |
+| `ticks` | `number \| 'auto' \| 'all'` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)) |
 | `tickFormat` | `string \| ((text) => string)` | `text => text` | Tick text formatter |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
 | `tickFullLine` | `boolean` | `false` | Whether to draw full gridlines |
 | `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
-| `tickTextRotate` | `number` | `0` | Tick text rotation angle |
+| `tickTextRotate` | `number \| 'auto'` | `'auto'` | Tick text rotation angle; `'auto'` rotates when space is short (when `ticks` is `'auto'`, the number is reduced instead of rotating) |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 
 ### ValueAxis
@@ -142,7 +143,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
 | `labelColorType` | `ColorType` | `'primary'` | Axis label color |
 | `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
-| `ticks` | `number \| null` | `null` | Number of ticks (`null` for auto) |
+| `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `string \| ((num) => string)` | thousands-separator formatter | Tick text formatter |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
@@ -161,8 +162,8 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `labelColorType` | `ColorType` | `'primary'` | Label background color |
 | `labelTextColorType` | `ColorType` | `'background'` | Label text color |
 | `labelTextFormat` | `string \| ((text) => string)` | `text => text` | Label text formatter |
-| `labelPadding` | `number` | `20` | Label padding |
-| `labelRotate` | `number` | `0` | Label rotation angle |
+| `labelPadding` | `number` | `20` | Distance between the label and the axis (used when `labelRotate` is a number) |
+| `labelRotate` | `number \| 'auto'` | `'auto'` | Label rotation angle (degrees). With `'auto'`, the label uses the same angle, position, and alignment as the `CategoryAxis` tick labels so it covers the matching tick label (positioned by `CategoryAxis`'s `tickPadding` instead of `labelPadding`); treated as `0` when `CategoryAxis` is not shown |
 
 ### CategoryZoom
 
@@ -183,6 +184,7 @@ interface CategoricalPlotPluginParams {
   categoryScale: CategoryAxis
   valueScale: ValueAxis
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 interface CategoricalPlotAllLayerParams {

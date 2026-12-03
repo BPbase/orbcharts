@@ -19,7 +19,8 @@ import { createBaseValueAxis } from '../../../baseLayers/BaseValueAxis'
 import {
   getValueAxisPositionFromDirection,
   gridAxesTransformObservable,
-  gridAxesReverseTransformObservable
+  gridAxesReverseTransformObservable,
+  valueAxisOppositeObservable
 } from '../contextObservables'
 
 const pluginName = 'GridPlot'
@@ -54,7 +55,9 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
         toBeOption: 'ColorType',
       },
       ticks: {
-        toBeTypes: ['number', 'null']
+        toBe: 'number | "auto"',
+        // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
+        test: (value: any) => typeof value === 'number' || value === 'auto' || value === null
       },
       tickFormat: {
         toBeTypes: ['string', 'Function']
@@ -81,7 +84,8 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
         toBeOption: 'ColorType',
       },
       opposite: {
-        toBeTypes: ['boolean']
+        toBe: 'boolean | "auto"',
+        test: (value: any) => typeof value === 'boolean' || value === 'auto'
       }
     })
     return result
@@ -105,9 +109,15 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
       shareReplay(1)
     )
 
-    const opposite$ = layerParams$.pipe(
-      map(params => params.opposite),
-      distinctUntilChanged(),
+    const opposite$ = valueAxisOppositeObservable({
+      pluginName,
+      opposite$: layerParams$.pipe(
+        map(params => params.opposite),
+        distinctUntilChanged()
+      ),
+      pluginParams$,
+      plugins$: context.plugins$
+    }).pipe(
       shareReplay(1)
     )
 
@@ -148,11 +158,16 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
       isSeriesSeprate$: context.isSeriesSeprate$,
       categoryAxisPosition$: context.categoryAxisPosition$,
       valueAxisPosition$: valueAxisPosition$,
+      // 回報刻度與軸標題需要的留白，GridPlot 會據以自動加大 layout 的 padding
+      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
+      layout$: context.layout$,
     })
 
     return () => {
       destroy$.next(undefined)
       unsubscribeBaseValueAxis()
+      // layer 關閉時撤回留白需求
+      context.updateAxisRequiredPadding(layerName, null)
     }
   }
 })

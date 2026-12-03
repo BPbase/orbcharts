@@ -11,10 +11,10 @@ import { DEFAULT_CATEGORY_AXIS } from '../../const/sharedPluginParams'
 export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
   styles: {
     padding: {
-      top: 60,
-      right: 60,
-      bottom: 60,
-      left: 200
+      top: 20,
+      right: 20,
+      bottom: 20,
+      left: 20
     },
     highlightTarget: 'datum',
     highlightDefault: null,
@@ -30,7 +30,8 @@ export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
   rankedScale: {
     limit: 10
   },
-  datasetIndex: 0
+  datasetIndex: 0,
+  graphicRenderer: 'canvas'
 }
 DEFAULT_RANKED_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
@@ -74,7 +75,7 @@ export const DEFAULT_RANKED_PLOT_CATEGORY_AXIS_PARAMS: RankedPlotCategoryAxisPar
   tickFullLine: false,
   tickFullLineDasharray: 'none',
   tickColorType: 'secondary',
-  tickTextRotate: 0,
+  tickTextRotate: 'auto',
   tickTextColorType: 'primary',
   placement: 'top'
 }

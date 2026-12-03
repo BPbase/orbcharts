@@ -64,12 +64,17 @@ export const RankAxis = defineSVGLayer<RankedPlotExtendContext, RankedPlotPlugin
       rankingScaleList$: context.rankedScaleList$,
       containerPosition$: context.gridContainerPosition$,
       containerSize$: context.containerSize$,
-      theme$: context.theme$
+      theme$: context.theme$,
+      // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
+      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
+      layout$: context.layout$,
     })
 
     return () => {
       destroy$.next(undefined)
       unsubscribe()
+      // layer 關閉時撤回留白需求
+      context.updateAxisRequiredPadding(layerName, null)
     }
   }
 })

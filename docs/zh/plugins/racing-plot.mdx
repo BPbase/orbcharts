@@ -83,10 +83,11 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 | `loop` | `boolean` | `false` | 播放至最後一幀後是否循環 |
 | `frameInterval` | `number` | `1000` | 每一幀停留的毫秒數 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `styles` | `GraphicStyles` | `padding` 為 `{ 60, 60, 60, 60 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RacingBar`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
+| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 60, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
-> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 RacingPlot 的預設值差異（`styles.padding` 預設為 `{ top: 60, right: 60, bottom: 60, left: 60 }`，`transitionDuration` 預設為 `500`、`transitionEase` 預設為 `'easeLinear'`，以呈現平順的逐幀動畫）。
+> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 RacingPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 60, bottom: 20, left: 20 }`，`transitionDuration` 預設為 `500`、`transitionEase` 預設為 `'easeLinear'`，以呈現平順的逐幀動畫）。
 
 ## Layer 參數
 
@@ -98,7 +99,7 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `barWidth` | `number \| null` | `null` | 長條寬度（像素）；`null` 為自動計算 |
+| `barWidth` | `number \| 'auto'` | `'auto'` | 長條寬度（像素）；`'auto'` 為自動計算 |
 | `barPadding` | `number` | `4` | 長條之間的間距 |
 | `barRadius` | `number \| boolean` | `4` | 圓角；`false` 為無圓角，或給數字指定半徑 |
 
@@ -141,7 +142,7 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 | `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
-| `ticks` | `number \| null` | `null` | 刻度數量（`null` 為自動） |
+| `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `string \| ((text) => string)` | `text => text` | 刻度文字格式化 |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
@@ -157,6 +158,7 @@ interface RacingPlotPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
   rankedScale: {
     limit: number | 'auto'
   }

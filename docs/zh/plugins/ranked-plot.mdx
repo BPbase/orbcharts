@@ -74,10 +74,11 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 | `rankedScale` | `{ limit: number \| 'auto' }` | `{ limit: 10 }` | 排名軸設定；`limit` 為顯示的排名數量上限 |
 | `categoryScale` | `CategoryAxis` | 見 [CategoryAxis](#categoryaxis類別軸) | 類別軸設定 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `styles` | `GraphicStyles` | `padding` 為 `{ 60, 60, 60, 200 }`，`transitionDuration` 為 `100` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RankedBubble`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
+| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }`，`transitionDuration` 為 `100` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
-> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 RankedPlot 的預設值差異（`styles.padding` 預設為 `{ top: 60, right: 60, bottom: 60, left: 200 }`，`transitionDuration` 預設為 `100`）。
+> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 RankedPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`，`transitionDuration` 預設為 `100`）。
 
 ### `rankedScale`
 
@@ -119,13 +120,13 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 | `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
-| `ticks` | `number \| null \| 'all'` | `'all'` | 刻度數量 |
+| `ticks` | `number \| 'auto' \| 'all'` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)） |
 | `tickFormat` | `string \| ((text) => string)` | `text => text` | 刻度文字格式化 |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
 | `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
-| `tickTextRotate` | `number` | `0` | 刻度文字旋轉角度 |
+| `tickTextRotate` | `number \| 'auto'` | `'auto'` | 刻度文字旋轉角度；`'auto'` 為空間不足時自動旋轉（`ticks` 為 `'auto'` 時改以減少數量處理，不旋轉） |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 | `placement` | `'top' \| 'bottom'` | `'top'` | 類別軸位置 |
 
@@ -161,6 +162,7 @@ interface RankedPlotPluginParams {
   categoryScale: CategoryAxis
   rankedScale: { limit: number | 'auto' }
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 interface RankedPlotAllLayerParams {

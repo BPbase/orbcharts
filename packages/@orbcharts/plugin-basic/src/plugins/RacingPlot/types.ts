@@ -1,3 +1,4 @@
+import type { Padding } from '../../types/PluginParams'
 import * as d3 from 'd3'
 import { Observable, BehaviorSubject } from 'rxjs'
 import type { ColorType, Theme } from '@orbcharts/core'
@@ -32,6 +33,8 @@ export interface RacingPlotExtendContext {
   computedRankedAmount$: Observable<number>
   rankedItemHeight$: Observable<number>
   rankedScaleList$: Observable<d3.ScalePoint<string>[]>
+  // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
+  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
 }
 
 // ---- plugin params ----
@@ -49,6 +52,12 @@ export interface RacingPlotPluginParams {
   autorun: boolean
   loop: boolean
   frameInterval: number
+  /**
+   * 資料圖形（長條）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
+   * 座標軸、標籤（SeriesLabel、ValueLabel、CounterText）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
+   * 目前支援 canvas 的 Layer：RacingBar。
+   */
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 // ---- all layer params ----
@@ -64,7 +73,8 @@ export interface RacingPlotAllLayerParams {
 // ---- layer params ----
 
 export interface RacingPlotRacingBarParams {
-  barWidth: number | null
+  /** 長條寬度；'auto' 為依排名列高自動計算。null 已不建議使用（視同 'auto'） */
+  barWidth: number | 'auto' | null
   barPadding: number
   barRadius: number | boolean
 }
@@ -101,7 +111,8 @@ export interface RacingPlotValueAxisParams {
   labelColorType: ColorType
   axisLineVisible: boolean
   axisLineColorType: ColorType
-  ticks: number | null
+  /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
+  ticks: number | 'auto' | null
   tickFormat: string | ((n: number | d3.NumberValue) => string | d3.NumberValue)
   tickLineVisible: boolean
   tickPadding: number

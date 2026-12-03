@@ -11,6 +11,7 @@ import {
   BehaviorSubject} from 'rxjs'
 
 import type { GridPlotExtendContext, GridPlotPluginParams, GridPlotAllLayerParams } from './types'
+import type { CategoryAxisTickLabelLayout } from '../../baseLayers/BaseCategoryAxis'
 import { defineSVGPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_SERIES_PLOT_PARAMS } from './defaults'
@@ -22,6 +23,7 @@ import {
   highlightObservable,
   seriesDataMapObservable
 } from '../../utils/observables'
+import { createAutoPadding } from '../../utils/autoPadding'
 import {
   gridComputedDataObservable,
   gridComputedAxesDataObservable,
@@ -63,6 +65,8 @@ export const GridPlot = defineSVGPlugin<
 >({
   name: 'GridPlot',
   defaultParams: DEFAULT_SERIES_PLOT_PARAMS,
+  // 同時支援 svg 與 canvas 的資料圖形 Layer（如 Bar）依 graphicRenderer 選擇繪製方式
+  layerRenderer: params => params.graphicRenderer,
   layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, LineArea, Line, StackedBar, StackedValueAxis, ValueAxis],
   setup: (props) => {
     
@@ -129,11 +133,28 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
-    const layout$ = layoutObservable({
-      size$: props.context.size$,
+    // -- 自動留白 --
+    // 軸 layer 透過 updateAxisRequiredPadding 回報需要的留白；同名 GridPlot 對齊、避開 Legend 等佔用的邊
+    const autoPadding = createAutoPadding({
+      pluginName: 'GridPlot',
       padding$: props.pluginParams$.pipe(
         map(pluginParams => pluginParams.styles.padding)
-      )
+      ),
+      plugins$: props.context.plugins$,
+      updateShared: props.updateShared
+    })
+    const updateAxisRequiredPadding = autoPadding.updateRequiredPadding
+
+    // CategoryAxis 回報刻度文字的排版，CategoryGuide（labelRotate: 'auto'）據以對齊軸上的刻度文字
+    const categoryAxisTickLabelLayout$ = new BehaviorSubject<CategoryAxisTickLabelLayout | null>(null)
+    const updateCategoryAxisTickLabelLayout = (layout: CategoryAxisTickLabelLayout | null) => {
+      categoryAxisTickLabelLayout$.next(layout)
+    }
+    const padding$ = autoPadding.padding$
+
+    const layout$ = layoutObservable({
+      size$: props.context.size$,
+      padding$
     }).pipe(
       shareReplay(1)
     )
@@ -346,6 +367,9 @@ export const GridPlot = defineSVGPlugin<
       gridGraphicReverseScale$,
       zoomedCategoryAxis$,
       categoryAxisPosition$,
+      updateAxisRequiredPadding,
+      categoryAxisTickLabelLayout$: categoryAxisTickLabelLayout$.asObservable(),
+      updateCategoryAxisTickLabelLayout,
       // valueAxisPosition$
       // updateScaleDomain$
     }
@@ -357,6 +381,7 @@ export const GridPlot = defineSVGPlugin<
     
     return () => {
       // layoutSubscription.unsubscribe()
+      autoPadding.destroy()
     }
   },
   validator: (params: GridPlotPluginParams) => {
@@ -394,6 +419,10 @@ export const GridPlot = defineSVGPlugin<
       },
       datasetIndex: {
         toBeTypes: ['number']
+      },
+      graphicRenderer: {
+        toBe: '"svg" | "canvas"',
+        test: (value: any) => value === 'svg' || value === 'canvas'
       }
     })
     if (result.status === 'error') {

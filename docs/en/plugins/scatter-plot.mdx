@@ -100,11 +100,12 @@ These parameters affect the whole ScatterPlot's behavior, listed alongside Layer
 | `yScale` | `XYAxis` | see below | Y axis settings |
 | `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `styles` | `GraphicStyles` | `padding` is `{ 20, 60, 80, 60 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `Point`, `Bubble`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
-> **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only ScatterPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 60, bottom: 80, left: 60 }`, and `transitionDuration` is shorter, defaulting to `100`).
+> **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only ScatterPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`, and `transitionDuration` is shorter, defaulting to `100`).
 
 ### `xScale` / `yScale` (XYAxis)
 
@@ -151,7 +152,7 @@ Contains an `xAxis` and a `yAxis` config with the same structure:
 | `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
 | `labelColorType` | `ColorType` | `'primary'` | Axis label color |
 | `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
-| `ticks` | `number \| null` | `null` | Number of ticks (`null` for auto) |
+| `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `string \| ((num) => string)` | thousands-separator formatter | Tick text formatter |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
@@ -192,6 +193,7 @@ interface ScatterPlotPluginParams {
   yScale: XYAxis
   separateSeries: boolean
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 interface ScatterPlotAllLayerParams {

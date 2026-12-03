@@ -47,10 +47,13 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
         toBeOption: 'ColorType',
       },
       ticks: {
-        toBe: 'number | null | "all"',
-        test: (value: any) => {
-          return value === null || value === 'all' || typeof value === 'number'
-        }
+        toBe: 'number | "auto" | "all"',
+        // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
+        test: (value: any) => typeof value === 'number' || value === 'auto' || value === 'all' || value === null
+      },
+      tickTextRotate: {
+        toBe: 'number | "auto"',
+        test: (value: any) => typeof value === 'number' || value === 'auto'
       },
     })
     return result
@@ -87,11 +90,18 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
       theme$: context.theme$,
       categoryAxisPosition$: context.categoryAxisPosition$,
       // valueAxisPosition$: context.valueAxisPosition$,
+      // 回報刻度與軸標題需要的留白，GridPlot 會據以自動加大 layout 的 padding
+      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
+      layout$: context.layout$,
+      onTickLabelLayoutChange: layout => context.updateCategoryAxisTickLabelLayout(layout),
     })
 
     return () => {
       destroy$.next(undefined)
       unsubscribeBaseGroupAxis()
+      // layer 關閉時撤回留白需求
+      context.updateAxisRequiredPadding(layerName, null)
+      context.updateCategoryAxisTickLabelLayout(null)
     }
   }
 })

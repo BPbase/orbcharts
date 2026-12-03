@@ -7,6 +7,7 @@ import {
   first,
   map,
   takeUntil,
+  shareReplay,
   Observable,
   Subject } from 'rxjs'
 import type { ColorType, Theme } from '@orbcharts/core'
@@ -20,12 +21,17 @@ import type {
   TransformData,
   ComputedData,
   GraphicStyles,
-  AxisPosition
+  AxisPosition,
+  Padding,
+  Layout
 } from '../types'
 import { createValueToAxisScale } from '../utils/d3Scale'
-import { parseTickFormatValue } from '../utils/d3Utils'
+import { parseTickFormatValue, getTickTextTransform } from '../utils/d3Utils'
 import { getColor, getMinMaxValue, createClassName } from '../utils/orbchartsUtils'
 import { gridContainerSelectionsObservable } from '../utils/gridObservables'
+import { fontSizePxObservable } from '../utils/observables'
+import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
 
 export interface BaseValueAxisParams {
     label: string;
@@ -33,7 +39,8 @@ export interface BaseValueAxisParams {
     labelColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
-    ticks: number;
+    /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
+    ticks: number | 'auto' | null;
     tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue);
     tickLineVisible: boolean;
     tickPadding: number;
@@ -67,6 +74,10 @@ interface BaseValueAxisContext {
   // Optional: when provided, overrides reading position from axis objects
   categoryAxisPosition$?: Observable<AxisPosition>
   valueAxisPosition$?: Observable<AxisPosition>
+  // Optional: 回報此軸（刻度與軸標題）需要的留白，供 plugin 自動調整 layout
+  onRequiredPaddingChange?: (padding: Padding) => void
+  // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
+  layout$?: Observable<Layout>
 }
 
 interface TextAlign {
@@ -164,7 +175,8 @@ function renderAxisLabel ({ selection, textClassName, baseValueAxisParams, axisL
 
 }
 
-function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextAlign, gridAxesSize, valueAxisPosition, valueScale, textReverseTransformWithRotate, theme }: {
+function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextAlign, gridAxesSize, valueAxisPosition, valueScale, tickValues, textReverseTransform, theme }: {
+  tickValues: number[]
   selection: d3.Selection<SVGGElement, any, any, any>,
   yAxisClassName: string
   baseValueAxisParams: BaseValueAxisParams
@@ -172,7 +184,7 @@ function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextA
   gridAxesSize: ContainerSize
   valueAxisPosition: AxisPosition
   valueScale: d3.ScaleLinear<number, number>
-  textReverseTransformWithRotate: string,
+  textReverseTransform: string,
   theme: Theme
 }) {
 
@@ -203,14 +215,16 @@ function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextA
     textY = - baseValueAxisParams.tickPadding
   }
 
+  const tickSize = baseValueAxisParams.tickFullLine == true
+    ? -gridAxesSize.width
+    : defaultTickSize
+
   // 設定Y軸刻度
   const yAxis = d3.axisLeft(valueScale)
     .scale(valueScale)
-    .ticks(baseValueAxisParams.ticks) // 刻度分段數量
+    .tickValues(tickValues) // 刻度（'auto' 時已依空間減少數量）
     .tickFormat(d => parseTickFormatValue(d, baseValueAxisParams.tickFormat))
-    .tickSize(baseValueAxisParams.tickFullLine == true
-      ? -gridAxesSize.width
-      : defaultTickSize)
+    .tickSize(tickSize)
     .tickPadding(tickPadding)
   
   const yAxisEl = yAxisSelection
@@ -242,7 +256,13 @@ function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextA
     // .attr('dy', 0)
     .attr('y', textY)
     .attr('dy', 0)
-  yText.style('transform', textReverseTransformWithRotate)
+  // 以文字錨點為中心旋轉：d3.axisLeft 的文字位於 x = -(max(tickSize, 0) + tickPadding)
+  yText.style('transform', getTickTextTransform(
+    textReverseTransform,
+    baseValueAxisParams.tickTextRotate,
+    -(Math.max(tickSize, 0) + tickPadding),
+    textY
+  ))
   
   // 抵消掉預設的偏移
   if (valueAxisPosition === 'bottom' || valueAxisPosition === 'top') {
@@ -273,6 +293,8 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
   isSeriesSeprate$,
   categoryAxisPosition$: _categoryAxisPosition$,
   valueAxisPosition$: _valueAxisPosition$,
+  onRequiredPaddingChange,
+  layout$,
 }) => {
   
   const destroy$ = new Subject()
@@ -435,18 +457,6 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     distinctUntilChanged()
   )
 
-  const textReverseTransformWithRotate$ = combineLatest({
-    textReverseTransform: textReverseTransform$,
-    baseValueAxisParams: baseValueAxisParams$,
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0),
-    map(data => {
-      // 必須按照順序（先抵消外層rotate，再抵消最外層scale，最後再做本身的rotate）
-      return `${data.textReverseTransform} rotate(${data.baseValueAxisParams.tickTextRotate}deg)`
-    })
-  )
-
   // const minMax$: Observable<[number, number]> = new Observable(subscriber => {
   //   combineLatest({
   //     fullDataFormatter: fullDataFormatter$,
@@ -508,6 +518,88 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     })
   })
 
+  const fontSizePx$ = fontSizePxObservable(theme$)
+
+  // 實際顯示的刻度值：ticks 為 'auto' 時依軸長減少數量，避免刻度文字重疊
+  const tickValues$: Observable<number[]> = combineLatest({
+    valueScale: valueScale$,
+    baseValueAxisParams: baseValueAxisParams$,
+    valueAxisPosition: effectiveValueAxisPosition$,
+    gridAxesSize: gridAxesSize$,
+    fontSizePx: fontSizePx$,
+    gridContainerPosition: gridContainerPosition$
+  }).pipe(
+    takeUntil(destroy$),
+    debounceTime(0),
+    map(data => {
+      const isVerticalAxis = data.valueAxisPosition === 'left' || data.valueAxisPosition === 'right'
+      // 多個 container（如 separateSeries）時整張圖依 container 縮小繪製，但刻度文字不縮放，
+      // 因此以縮放後的實際軸長判斷刻度文字是否重疊
+      const containerScale = data.gridContainerPosition[0]?.scale ?? [1, 1]
+      return resolveValueTickValues({
+        domain: data.valueScale.domain(),
+        ticks: resolveDeprecatedNull(data.baseValueAxisParams.ticks, `${pluginName}.${layerName}`, 'ticks'),
+        axisLength: data.gridAxesSize.height * (isVerticalAxis ? containerScale[1] : containerScale[0]),
+        format: d => String(parseTickFormatValue(d, data.baseValueAxisParams.tickFormat)),
+        fontSizePx: data.fontSizePx,
+        rotate: data.baseValueAxisParams.tickTextRotate,
+        isVerticalAxis
+      })
+    }),
+    shareReplay(1)
+  )
+
+  // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
+  const labelRendered$ = new Subject<void>()
+
+  // 計算刻度需要的留白（軸的厚度）：刻度值的數量取決於軸長，但厚度是另一個方向
+  // （例如直立的軸：數量看高度、厚度是寬度），因此不會與自動留白互相觸發
+  if (onRequiredPaddingChange) {
+    const tickRequiredPadding$ = combineLatest({
+      tickValues: tickValues$,
+      baseValueAxisParams: baseValueAxisParams$,
+      valueAxisPosition: effectiveValueAxisPosition$,
+      fontSizePx: fontSizePx$
+    }).pipe(
+      takeUntil(destroy$),
+      debounceTime(0),
+      map(data => {
+        const texts = data.tickValues
+          .map(d => String(parseTickFormatValue(d, data.baseValueAxisParams.tickFormat)))
+        return axisRequiredPadding({
+          position: data.valueAxisPosition,
+          texts,
+          fontSizePx: data.fontSizePx,
+          rotate: data.baseValueAxisParams.tickTextRotate,
+          tickPadding: data.baseValueAxisParams.tickPadding
+        })
+      })
+    )
+
+    // 軸標題位於軸線末端，與繪圖區的相對位置不隨繪圖區大小改變，
+    // 因此以實際繪製結果量測超出繪圖區的距離，不會與自動留白互相觸發
+    const labelRequiredPadding$ = labelOverflowPaddingObservable({
+      rendered$: labelRendered$,
+      layout$,
+      label$: baseValueAxisParams$.pipe(map(params => params.label)),
+      getSvgG: () => selection.node(),
+      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${textClassName} text`).nodes()
+    })
+
+    // 刻度文字往軸兩端的溢出（例如旋轉的標籤、端點的長標籤）：等 transition 結束後以實際繪製結果量測
+    const tickOverflowPadding$ = labelOverflowPaddingObservable({
+      rendered$: labelRendered$,
+      layout$,
+      getSvgG: () => selection.node(),
+      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${yAxisClassName} .tick text`).nodes(),
+      settleTime: TICK_SETTLE_TIME
+    })
+
+    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(
+      takeUntil(destroy$)
+    ).subscribe(padding => onRequiredPaddingChange(padding))
+  }
+
   const tickTextAlign$: Observable<TextAlign> = combineLatest({
     valueAxisPosition: effectiveValueAxisPosition$,
     baseValueAxisParams: baseValueAxisParams$
@@ -525,14 +617,19 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
         textAnchor = 'start'
         dominantBaseline = 'middle'
       } else if (data.valueAxisPosition === 'bottom') {
-        textAnchor = data.baseValueAxisParams.tickTextRotate
+        // 旋轉時以文字末端（逆時針）或開頭（順時針）對齊刻度，讓文字往軸外側延伸
+        textAnchor = data.baseValueAxisParams.tickTextRotate < 0
           ? 'end'
-          : 'middle'
+          : data.baseValueAxisParams.tickTextRotate > 0
+            ? 'start'
+            : 'middle'
         dominantBaseline = 'hanging'
       } else if (data.valueAxisPosition === 'top') {
-        textAnchor = data.baseValueAxisParams.tickTextRotate
+        textAnchor = data.baseValueAxisParams.tickTextRotate < 0
           ? 'start'
-          : 'middle'
+          : data.baseValueAxisParams.tickTextRotate > 0
+            ? 'end'
+            : 'middle'
         dominantBaseline = 'auto'
       }
       return {
@@ -589,8 +686,8 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     categoryAxisPosition: effectiveCategoryAxisPosition$,
     valueAxisPosition: effectiveValueAxisPosition$,
     valueScale: valueScale$,
+    tickValues: tickValues$,
     textReverseTransform: textReverseTransform$,
-    textReverseTransformWithRotate: textReverseTransformWithRotate$,
     theme: theme$
   }).pipe(
     takeUntil(destroy$),
@@ -605,7 +702,8 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       gridAxesSize: data.gridAxesSize,
       valueAxisPosition: data.valueAxisPosition,
       valueScale: data.valueScale,
-      textReverseTransformWithRotate: data.textReverseTransformWithRotate,
+      tickValues: data.tickValues,
+      textReverseTransform: data.textReverseTransform,
       theme: data.theme
     })
 
@@ -621,6 +719,8 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       theme: data.theme,
       textReverseTransform: data.textReverseTransform,
     })
+
+    labelRendered$.next()
   })
 
   return () => {

@@ -1,0 +1,225 @@
+# Changelog
+
+本檔案記錄 OrbCharts 各版本對使用者有影響的變更。
+
+格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版號遵循 [Semantic Versioning](https://semver.org/lang/zh-TW/)。
+日期為台灣時間（UTC+8）。推送 `v*` tag 時，GitHub Action 會以該版本段落建立 GitHub Release。
+
+分類：`Added` 新增、`Changed` 變更、`Deprecated` 不建議使用、`Removed` 移除、`Fixed` 修正、`Security` 安全性。
+
+## [Unreleased]
+
+## [4.1.0] - 2026-12-03
+
+### Added
+- GridPlot 新增 `graphicRenderer: 'svg' | 'canvas'`（預設 `'canvas'`）：資料圖形（長條、線、點等）的繪製方式，座標軸、標籤、Legend、Tooltip 等仍以 svg 繪製。資料量大時以 canvas 繪製，縮放與更新明顯更流暢（例如 6 萬根長條時，每次縮放由約 2 秒降至約 0.1 秒）；外觀、動畫、highlight 與 Tooltip 事件與 svg 版一致，可在執行期切換。支援 canvas 的 Layer：`Bar`、`StackedBar`、`TriangleBar`、`Line`、`LineArea`、`Point`。
+- ScatterPlot（`Point`、`Bubble`）、CategoricalPlot（`RaisedBubble`）、RankedPlot（`RankedBubble`）、RacingPlot（`RacingBar`）、HierarchyPlot（`TreeMap`，含格內文字）、NetworkPlot（`ForceDirected`、`ForceDirectedBubble`，含節點文字與箭頭；拖曳、縮放行為不變）新增 `graphicRenderer: 'svg' | 'canvas'`（預設 `'canvas'`），用法同 GridPlot。例如 ScatterPlot 2 萬點時 8 次縮放的主執行緒卡頓由約 10 秒降至約 0.5 秒，NetworkPlot 1000 節點的模擬由約 40 fps 提升至約 60 fps。
+- 新增 `defineLayer`：同一個 Layer 可同時提供 svg 與 canvas 的 `setup`，實際使用哪一種由 Plugin config 新增的 `layerRenderer` 決定（Plugin 自行指定依據的參數，如 GridPlot 的 `graphicRenderer`），執行期切換時只重建繪圖類型改變的 Layer。
+- **Canvas Layer**：同一個 Plugin 可混用 SVG 與 Canvas Layer（Layer 的類型由 `defineSVGLayer` / `defineCanvasLayer` 決定，Plugin 的類型為預設值）。Canvas Layer 以 `<foreignObject>` 放在根 svg 中，依 `layerIndex` 與 SVG Layer 交錯排列；canvas 不直接接收滑鼠事件，事件由根 svg 分派（見 `registerCanvasPointerTarget`）。
+- 新增 `prepareCanvasContext(canvas, size)`：Canvas Layer 繪製前設定像素緩衝區（依 `devicePixelRatio`）並清空畫面。
+- 新增 `registerCanvasPointerTarget(canvas, { hitTest, onPointerEvent })`：Canvas Layer 登記命中判斷，由根 svg 統一分派滑鼠事件。Canvas Layer 的 canvas 不直接接收滑鼠事件（`pointer-events: none`），同一張圖的多個 canvas Layer 只有最上層命中的會收到命中結果，不會互相遮擋或重複觸發；需要在 canvas 上使用 `d3.drag` 等原生事件時可設定 `nativeEventsOnHit`。
+- `PluginInfo` 新增 `layerElementTypes`（各 Layer 實際的繪圖類型）。
+- 數值軸（GridPlot `ValueAxis` / `StackedValueAxis`、CategoricalPlot `ValueAxis`、ScatterPlot `XYAxes`、RacingPlot `ValueAxis`）`ticks` 新增 `'auto'`：依空間自動減少刻度數量，避免刻度文字重疊。
+- 類別軸（GridPlot、CategoricalPlot、RankedPlot 的 `CategoryAxis`）`ticks` 新增 `'auto'`（空間不足時每隔幾個類別顯示一個），`tickTextRotate` 新增 `'auto'`（空間不足時依序旋轉 0° → -45° → -90°）。
+- RacingPlot `RacingBar.barWidth` 新增 `'auto'`（自動計算寬度）。
+- GridPlot `Bar`、`BarsPN`、`StackedBar`、`TriangleBar` 的 `barWidth` 新增 `'auto'`（自動計算寬度）。
+- GridPlot、CategoricalPlot `CategoryGuide` 的 `labelRotate` 新增 `'auto'`：標籤與 `CategoryAxis` 的刻度文字使用相同的角度、位置與對齊方式，蓋住軸上對應的刻度文字（`CategoryAxis` 的 `tickTextRotate` 為 `'auto'` 時同樣跟隨解析後的角度）。
+- `context.plugins$` 的 `PluginInfo` 新增 `params`（同 `plugin.getParams()`），讓 Plugin 可取得同一張圖中其他 Plugin 的參數。
+- Plugin `setup` 新增 `updateShared()`，`PluginInfo` 新增 `shared`：Plugin 可公開執行期的狀態，讓同一張圖的其他 Plugin 透過 `context.plugins$` 讀取。
+- 新增型別 `GridPlotShared`（GridPlot 透過 `shared` 公開的 `requiredPadding`）與 `LegendShared`（Legend 透過 `shared` 公開的 `occupiedPadding`）。
+
+### Changed
+- **資料圖形預設改以 canvas 繪製**（GridPlot、ScatterPlot、CategoricalPlot、RankedPlot、RacingPlot、HierarchyPlot、NetworkPlot 的 `graphicRenderer` 預設為 `'canvas'`，涵蓋上列支援 canvas 的 Layer；PartitionPlot 不變）。外觀、動畫、highlight 與 Tooltip 事件與 svg 版一致。對既有使用者的影響：長條、線、點、泡泡、TreeMap 方塊、網路節點等不再是 `<rect>`／`<path>`／`<circle>`／`<text>` 元素，以 CSS／DOM 選取或操作個別圖形、列印或匯出 SVG 時這些圖形為點陣圖；NetworkPlot 的 `styleFn` 在 canvas 模式下只支援 fill、stroke、stroke-width、stroke-dasharray、opacity、fill-opacity、stroke-opacity、font-size、font-weight、font-style、font-family。需要時請設定 `graphicRenderer: 'svg'`。
+- GridPlot `ValueAxis` / `StackedValueAxis` 的 `opposite` 型別改為 `boolean | 'auto'`，**預設值由 `false` 改為 `'auto'`**：同一張圖有多個 GridPlot 時，有顯示數值軸者之中 `datasetIndex` 最大的數值軸會自動置於對側。只有一個 GridPlot 時行為不變；原本兩個 GridPlot 皆未設定 `opposite` 的圖表，第二條數值軸會改為顯示在對側。
+- **GridPlot 自動加大留白（預設開啟）**：`styles.padding` 改為最小值，依下列空間自動加大該側留白：`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 的刻度文字（含 `tickFormat`、多行、`tickTextRotate`）與軸標題（`label`），以及同一張圖中 Legend 佔用的邊（軸排在 Legend 內側）。多個 GridPlot 取各側最大值以對齊繪圖區。對既有使用者的影響：原本刻度文字、軸標題超出圖表或與 Legend 重疊的情況，現在繪圖區會縮小以容納；搭配 Legend 的圖表即使原本沒有重疊，留白也可能略微加大（例如預設參數、字級 14px、Legend 在下方時，下方留白由 80 變為 84）。`getParams()` 仍回傳原本設定的 padding。
+- 自動留白也涵蓋刻度文字往軸兩端的溢出（旋轉的標籤、端點的長標籤），於刻度動畫結束後依實際繪製結果量測；初次繪製後版面可能再微調一次。
+- 自動留白擴及其他圖表 Plugin：所有圖表 Plugin 都會避開 Legend 佔用的邊；CategoricalPlot（`ValueAxis`、`CategoryAxis`）、ScatterPlot（`XYAxes`）、RankedPlot（`RankAxis`、`CategoryAxis`）、RacingPlot（`ValueAxis`、`seriesLabelPosition: 'outside'` 時的 `SeriesLabel`）會依刻度、標籤與軸標題自動加大留白；同類 Plugin 會互相對齊。對既有使用者的影響：搭配 Legend 時，若原本的 `padding` 小於 Legend 佔用的空間，繪圖區會縮小以避開 Legend（例如 PartitionPlot 的圓餅圖變小）。
+- **圖表 Plugin 的 `styles.padding` 預設值縮小**：自動留白已涵蓋軸、標籤與 Legend，不再預先保留空間。GridPlot、CategoricalPlot、ScatterPlot 由 `{ 20, 60, 80, 60 }`、PartitionPlot、HierarchyPlot 由 `{ 20, 20, 60, 20 }`、RankedPlot 由 `{ 60, 60, 60, 200 }` 改為 `{ 20, 20, 20, 20 }`；RacingPlot 由 `{ 60, 60, 60, 60 }` 改為 `{ 20, 60, 20, 20 }`（右側保留給隨數值增長的刻度與數值標籤）。對既有使用者的影響：未設定 `padding` 的圖表繪圖區會變大、周圍留白變少；資料位於邊界的大型圖形（如 `Bubble`）不在自動留白計算範圍內，必要時請自行加大 `padding`。
+- **數值軸 `ticks` 預設值由 `null` 改為 `'auto'`**：刻度過密時會自動減少數量。對既有使用者的影響：原本刻度文字重疊的圖表，刻度會變少；有指定數字的 `ticks` 不受影響。
+- **類別軸 `tickTextRotate` 預設值由 `0` 改為 `'auto'`**：類別標籤放不下時會自動旋轉。對既有使用者的影響：原本類別標籤重疊的圖表，標籤會改為斜向或直向顯示（下方留白隨之加大）；有指定角度的不受影響。`ticks` 預設仍為 `'all'`，不會隱藏任何類別。
+- RacingPlot `RacingBar.barWidth` 預設值由 `null` 改為 `'auto'`（行為相同）。
+- GridPlot 長條類 Layer 的 `barWidth` 預設值由 `0` 改為 `'auto'`（行為相同）。
+- **GridPlot、CategoricalPlot `CategoryGuide` 的 `labelRotate` 預設值由 `0` 改為 `'auto'`**：對既有使用者的影響：有顯示 `CategoryAxis` 時，輔助線的標籤改為與軸上的刻度文字重疊（位置依 `CategoryAxis` 的 `tickPadding`，不再使用 `labelPadding`），刻度文字旋轉時標籤也會跟著旋轉；有指定數字的 `labelRotate` 不受影響。
+- `context.plugins$` 會在 Plugin 呼叫 `show` / `hide` / `updateParams` / `forceReplaceParams` 後即時更新（原本只在 `setPlugins` 時更新）。
+- 建構 Plugin 時傳入的 Layer 參數現在會經過該 Layer 的 validator 檢查，型別錯誤時 console 會出現錯誤或警告訊息。
+
+### Deprecated
+- `ChartContext.canvas`：不再建立根 canvas，固定為 `null`；Canvas Layer 請使用 setup 傳入的 `canvas`。
+- `LayerEnableProps.initLayerParams`：已不再使用，改為選填。
+- 以 `null` 表示「自動」的參數值：各軸的 `ticks: null`、RacingPlot `barWidth: null`。目前仍視同 `'auto'` 並在 console 提示，將於下一個 major 版本移除，請改用 `'auto'`。
+- GridPlot `barWidth: 0` 表示「自動」的寫法：目前仍視同 `'auto'` 並在 console 提示，請改用 `'auto'`。
+
+### Fixed
+- CategoricalPlot 的 `CategoryGuide` 未註冊為 Plugin 的 Layer，設定後不會顯示。
+- GridPlot `CategoryGuide`：滑鼠移到長條等會阻止事件傳遞的圖形上時，輔助線停在進入圖形前的類別，不會跟著移動。
+- PartitionPlot `PieEventText` 使用預設 `renderFn` 時，進場動畫期間與滑鼠移動時 console 不斷出現錯誤（`target` 為 `null` 時讀取 `value`）。
+- GridPlot 使用多個 container（如 `separateSeries` 搭配 `container`）時，`CategoryAxis` 的 `tickTextRotate: 'auto'` / `ticks: 'auto'` 與 `ValueAxis`、`StackedValueAxis` 的 `ticks: 'auto'` 以未縮小的軸長判斷，刻度文字仍會重疊；改以 container 縮小後的實際軸長判斷。
+- NetworkPlot（svg 繪製時）：更新 Layer 參數後，舊的節點群組未移除、舊的力導向模擬未停止，造成畫面重複並逐次變慢。
+- `defineCanvasPlugin` 建立的 Plugin 無法繪製：各 Layer 的 canvas 被放進根 canvas 之中（canvas 內的子元素不會顯示），且未處理 `devicePixelRatio`。
+- 資料量大時建立資料模型過慢：建立 grid、series、multivariate、tree、graph 資料時以陣列逐筆搜尋判斷名稱是否已存在（O(n²)），改為 Set／Map 查找。例如 6 萬筆、2 萬個類別的 grid 資料，建立時間由約 1.7 秒降至約 45 毫秒；輸出結果不變。另修正類別數量極大時，`createSeriesData` 展開參數可能超過呼叫堆疊上限的問題。
+- `CategoryAxis`、`ValueAxis` 設定 `tickTextRotate` 時，刻度文字會偏離刻度位置（旋轉以刻度在軸線上的點為中心，連同 `tickPadding` 的距離一起旋轉）；現在以文字本身的錨點為中心旋轉。
+- `CategoryAxis`、`ValueAxis` 位於上方或下方時，`tickTextRotate` 為正值的刻度文字會往繪圖區內延伸；現在依旋轉方向對齊，文字一律往軸外側延伸。
+- RankedPlot `RankAxis` 與 RacingPlot `SeriesLabel` 的 series 標籤、軸標題未套用 `theme.fontSize`（原本沿用頁面預設字級）。
+- 建構 Plugin 時傳入的 Layer 參數會覆蓋之後 `updateParams()` 的修改。
+- 呼叫 `updateParams()` 後再 `show` / `hide`，建構時傳入的 Layer 參數會遺失。
+- `getParams()` 未包含建構時傳入的 Layer 參數。
+- `context.plugins$` 中的 `shownLayers` 在 `show` / `hide` 後不會更新。
+
+## [4.0.3] - 2026-09-07
+
+### Fixed
+- `destroy()` 預防性修正：避免 memory leak；避免 complete RxJS 資料流（實例被重複使用時資料流會失效）。
+
+## [4.0.2] - 2026-09-07
+
+### Fixed
+- `destroy()` 可能無法完全清理乾淨。已知影響：建立多個 OrbCharts 實例時，以及 Next.js 設定 `reactStrictMode: true`（開發模式）時。
+
+## [4.0.0] - 2026-08-28
+
+v4 正式版。詳細說明見 [GitHub Release](https://github.com/BPbase/orbcharts/releases/tag/v4.0.0)。
+
+## [4.0.0-beta.1] - 2026-08-28
+
+### Fixed
+- 修正 bugs。
+
+## [4.0.0-beta.0] - 2026-06-16
+
+正式版的候選版本。
+
+### Fixed
+- 修正 4.0.0-alpha.0 部分 bugs。
+
+## [4.0.0-alpha.0] - 2026-04-09
+
+全新架構的重大改版，**與 v3 完全不相容**。延續核心精神「將資料和繪圖解耦」。v3 的所有圖表及功能皆已在此版本實作，並新增一種圖表。
+
+### Added
+- `encoding` 功能：可自訂欄位映射與聚合（aggregate）規則。
+- Plugin 支援以 Layer 為單位的模組化開發。
+- 同時提供 SVG 與 Canvas 兩種渲染格式（預留 Canvas 實作）。
+
+### Changed
+- 統一資料結構：不再區分六種獨立資料結構，改用容易放進表格介面的資料結構。
+- 整體 API 重新設計，命名更直觀、操作更簡單、行為更可預期。更新參數時改為以前一次的參數為基礎修改（舊版永遠以預設值為基礎）。
+- 核心（core）不再依賴 D3.js，繪圖方式由 Plugin 決定。
+
+### Removed
+- `dataFormatter`：Plugin 不再需要實作對應功能。
+
+## [3.0.12] - 2025-09-04
+
+### Added
+- `Indicator` Plugin 新增參數 `indicatorType`（`'line' | 'needle' | 'pin' | 'triangle'`）。
+- 新增 Presets：`PRESET_PIE_INDICATOR_LINE`、`PRESET_PIE_INDICATOR_NEEDLE`、`PRESET_PIE_INDICATOR_PIN`、`PRESET_PIE_INDICATOR_TRIANGLE`。
+
+### Removed
+- Preset `PRESET_PIE_GAUGE`。
+
+### Fixed
+- highlight 的 bug。
+
+## [3.0.11] - 2025-08-29
+
+### Fixed
+- `Indicator` Plugin 顏色顯示。
+
+## [3.0.10] - 2025-08-29
+
+### Added
+- `Indicator` Plugin 與 Preset `PRESET_PIE_GAUGE`。
+
+## [3.0.9] - 2025-06-04
+
+### Fixed
+- 堆疊長條相關 bugs（`StackedBars`、`StackedValueAxis`、`MultiStackedBars`、`MultiStackedValueAxis`）。
+
+## [3.0.8] - 2025-03-25
+
+### Fixed
+- 特定情況下 Tooltip 在沒有事件時仍被渲染。
+- `Bubbles` 使用空陣列資料時渲染錯誤。
+
+## [3.0.7] - 2025-03-15
+
+### Fixed
+- 修正 3.0.6 的重大 bug。
+
+## [3.0.6] - 2025-03-15
+
+**注意：此版本有重大 bug，請改用 3.0.7 以上版本。**
+
+### Changed
+- 調整部分 Presets 參數。
+
+## [3.0.5] - 2025-03-15
+
+### Fixed
+- `Bubbles` Plugin 的 bug。
+
+## [3.0.4] - 2025-03-15
+
+### Added
+- `Series` 資料格式的 `dataFormatter$` 新增 `separateLabel` 欄位。
+- `Bubbles` Plugin 的 `params$` 新增 `bubbleLabel.labelFn` 欄位。
+- 新增 Presets：`PRESET_BUBBLES_SEPARATE_LABEL`、`PRESET_BUBBLES_SEPARATE_ALL`、`PRESET_PIE_SEPARATE_LABEL`、`PRESET_ROSE_SEPARATE_LABEL`、`PRESET_ROSE_SEPARATE_ALL`。
+
+### Removed
+- Preset `PRESET_ROSE_SEPARATE_SERIES_AND_SUM_SERIES`。
+
+### Fixed
+- 修正 bugs。
+
+## [3.0.3] - 2025-03-14
+
+### Fixed
+- 錯誤處理（error handler）。
+
+## [3.0.2] - 2025-03-13
+
+### Added
+- Plugins：`OrdinalAux`、`OrdinalAxis`、`OrdinalBubbles`、`OrdinalZoom`。
+- Presets：`PRESET_ORDINAL_BUBBLES_ALL_ITEMS`、`PRESET_ORDINAL_BUBBLES_BASIC`、`PRESET_ORDINAL_BUBBLES_LINEAR_OPACITY`、`PRESET_ORDINAL_BUBBLES_SCALING_BY_RADIUS`、`PRESET_ORDINAL_BUBBLES_SEPARATE_CATEGORY`、`PRESET_ORDINAL_BUBBLES_SIMPLE`。
+- `dataFormatter.container` 新增 `columnGap` 與 `rowGap`（適用 Series、Grid、MultiGrid、MultiValue 資料格式）。
+
+### Changed
+- 調整 `MultiValueTooltip` 顯示文字。
+- 調整系統預設標籤文字。
+
+### Removed
+- `dataFormatter.container.gap`（改用 `columnGap`、`rowGap`）。
+
+### Fixed
+- 修正部分 bugs。
+
+## [3.0.1] - 2025-02-28
+
+### Added
+- 支援 UMD 格式匯入。
+
+## [3.0.0] - 2025-02-25
+
+第一個正式版本：6 種資料格式、23 種圖表組合、50 個 Plugins、100 個 Preset 組合。
+
+[Unreleased]: https://github.com/BPbase/orbcharts/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.1.0
+[4.0.3]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.3
+[4.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.2
+[4.0.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0
+[4.0.0-beta.1]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0-beta.1
+[4.0.0-beta.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0-beta.0
+[4.0.0-alpha.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0-alpha.0
+[3.0.12]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.12
+[3.0.11]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.11
+[3.0.10]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.10
+[3.0.9]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.9
+[3.0.8]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.8
+[3.0.7]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.7
+[3.0.6]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.6
+[3.0.5]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.5
+[3.0.4]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.4
+[3.0.3]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.3
+[3.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.2
+[3.0.1]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.1
+[3.0.0]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.0

@@ -31,6 +31,7 @@ import {
   treeVisibleComputedDataObservable
 } from './contextObservables'
 import { TreeMap } from './layers/TreeMap'
+import { createAutoPadding } from '../../utils/autoPadding'
 export const HierarchyPlot = defineSVGPlugin<
   HierarchyPlotExtendContext,
   HierarchyPlotPluginParams,
@@ -38,6 +39,8 @@ export const HierarchyPlot = defineSVGPlugin<
 >({
   name: 'HierarchyPlot',
   defaultParams: DEFAULT_HIERARCHY_PLOT_PLUGIN_PARAMS,
+  // 同時支援 svg 與 canvas 的資料圖形 Layer（如 TreeMap）依 graphicRenderer 選擇繪製方式
+  layerRenderer: params => params.graphicRenderer,
   layers: [TreeMap],
   setup: (props) => {
 
@@ -54,11 +57,18 @@ export const HierarchyPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    // -- 自動留白 --
+    // 避開 Legend 等佔用的邊
+    const autoPadding = createAutoPadding({
+      pluginName: 'HierarchyPlot',
+      padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
+      plugins$: props.context.plugins$,
+      updateShared: props.updateShared
+    })
+
     const layout$ = layoutObservable({
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(
-        map(pluginParams => pluginParams.styles.padding)
-      )
+      padding$: autoPadding.padding$
     }).pipe(
       shareReplay(1)
     )
@@ -122,6 +132,7 @@ export const HierarchyPlot = defineSVGPlugin<
     }
     
     return () => {
+      autoPadding.destroy()
       // layoutSubscription.unsubscribe()
     }
   },
@@ -135,6 +146,10 @@ export const HierarchyPlot = defineSVGPlugin<
       },
       datasetIndex: {
         toBeTypes: ['number']
+      },
+      graphicRenderer: {
+        toBe: '"svg" | "canvas"',
+        test: (value: any) => value === 'svg' || value === 'canvas'
       }
     })
     if (result.status === 'error') {

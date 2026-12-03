@@ -83,10 +83,11 @@ These parameters affect the whole RacingPlot's behavior, listed alongside Layer 
 | `loop` | `boolean` | `false` | Whether to loop after reaching the last frame |
 | `frameInterval` | `number` | `1000` | Number of milliseconds each frame stays |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `styles` | `GraphicStyles` | `padding` is `{ 60, 60, 60, 60 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `RacingBar`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `styles` | `GraphicStyles` | `padding` is `{ 20, 60, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
-> **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only RacingPlot's default differences are noted here (`styles.padding` defaults to `{ top: 60, right: 60, bottom: 60, left: 60 }`, `transitionDuration` defaults to `500`, and `transitionEase` defaults to `'easeLinear'` for smooth frame-by-frame animation).
+> **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only RacingPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 60, bottom: 20, left: 20 }`, `transitionDuration` defaults to `500`, and `transitionEase` defaults to `'easeLinear'` for smooth frame-by-frame animation).
 
 ## Layer parameters
 
@@ -98,7 +99,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `barWidth` | `number \| null` | `null` | Bar width (px); `null` means auto-calculated |
+| `barWidth` | `number \| 'auto'` | `'auto'` | Bar width (px); `'auto'` means auto-calculated |
 | `barPadding` | `number` | `4` | Spacing between bars |
 | `barRadius` | `number \| boolean` | `4` | Corner radius; `false` for none, or a number for the radius |
 
@@ -141,7 +142,7 @@ Typically used to show the current frame (`category`, e.g. a year).
 | `labelColorType` | `ColorType` | `'primary'` | Axis label color |
 | `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
 | `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
-| `ticks` | `number \| null` | `null` | Number of ticks (`null` for auto) |
+| `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `string \| ((text) => string)` | `text => text` | Tick text formatter |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
@@ -157,6 +158,7 @@ interface RacingPlotPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
   rankedScale: {
     limit: number | 'auto'
   }

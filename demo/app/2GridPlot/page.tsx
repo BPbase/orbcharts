@@ -91,6 +91,8 @@ export default function Grid() {
 
     const gridPlot2 = new GridPlot({
       Line: {},
+      // opposite 預設為 'auto'：datasetIndex 較大的 GridPlot 數值軸會自動置於對側
+      ValueAxis: {},
       datasetIndex: 1
     })
 

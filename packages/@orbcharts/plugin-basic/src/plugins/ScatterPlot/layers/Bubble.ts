@@ -13,7 +13,8 @@ import {
 } from 'rxjs'
 import type { Theme, EventData } from '@orbcharts/core'
 import type { ScatterPlotPluginParams, ScatterPlotExtendContext, ScatterPlotBubbleParams, ComputedXYDataMultivariate, ComputedXYDatumMultivariate } from '../types'
-import { defineSVGLayer } from '@orbcharts/core'
+import { defineLayer } from '@orbcharts/core'
+import { createBaseScatterCircleCanvas } from '../../../baseLayers/BaseScatterCircleCanvas'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_SCATTER_PLOT_BUBBLE_PARAMS } from "../defaults"
 import { multivariateSelectionsObservable } from "../../../utils/multivariateObservables"
@@ -192,7 +193,138 @@ function renderClipPath ({ defsSelection, clipPathData }: {
 }
 
 
-export const Bubble = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotBubbleParams>({
+// 泡泡的半徑與透明度（svg 與 canvas 版共用）
+function bubbleDataObservable ({ context, layerParams$, destroy$ }: {
+  context: ScatterPlotExtendContext
+  layerParams$: Observable<ScatterPlotBubbleParams>
+  destroy$: Subject<unknown>
+}): Observable<BubbleDatum[][]> {
+  const filteredValueList$ = context.filteredXYMinMaxData$.pipe(
+    takeUntil(destroy$),
+    map(data => data.datumList.flat().map(d => d.multivariate[2]?.value ?? 0)),
+    shareReplay(1)
+  )
+
+  const filteredMinMaxValue$ = context.filteredXYMinMaxData$.pipe(
+    takeUntil(destroy$),
+    map(data => {
+      return getMinMax(data.datumList.flat().map(d => d.multivariate[2]?.value ?? 0))
+    })
+  )
+
+  const opacityScale$ = combineLatest({
+    filteredMinMaxValue: filteredMinMaxValue$,
+    layerParams: layerParams$
+  }).pipe(
+    takeUntil(destroy$),
+    debounceTime(0),
+    map(data => {
+      return d3.scaleLinear()
+        .domain(data.filteredMinMaxValue)
+        .range(data.layerParams.valueLinearOpacity)
+    })
+  )
+
+  // 虛擬大圓（所有小圓聚合起來的大圓）的半徑
+  const totalR$ = combineLatest({
+    layout: context.layout$,
+    layerParams: layerParams$
+  }).pipe(
+    takeUntil(destroy$),
+    map(data => {
+      // 場景最短邊
+      const fullRadius = Math.min(...[data.layout.width, data.layout.height]) / 2
+      return fullRadius * data.layerParams.sizeAdjust
+    })
+  )
+
+  const totalValue$ = filteredValueList$.pipe(
+    takeUntil(destroy$),
+    map(data => {
+      return data.reduce((acc, current) => acc + current, 0)
+    }),
+    filter(data => data > 0) // 避免後續計算scale的時候發生問題
+  )
+
+  const radiusScale$ = combineLatest({
+    totalR: totalR$,
+    totalValue: totalValue$,
+    layerParams: layerParams$
+  }).pipe(
+    takeUntil(destroy$),
+    debounceTime(0),
+    map(data => {
+      // console.log({ totalR: data.totalR, totalValue: data.totalValue })
+      return d3.scalePow()
+        .domain([0, data.totalValue])
+        .range([0, data.totalR])
+        .exponent(data.layerParams.arcScaleType === 'area'
+          ? 0.5 // 數值映射面積（0.5為取平方根）
+          : 1 // 數值映射半徑
+        )
+    })
+  )
+
+  const scaleFactor$ = combineLatest({
+    radiusScale: radiusScale$,
+    layerParams: layerParams$,
+    totalR: totalR$,
+    filteredValueList: filteredValueList$
+  }).pipe(
+    takeUntil(destroy$),
+    debounceTime(0),
+    map(data => {
+      return data.layerParams.arcScaleType === 'area'
+        ? 1
+        // 當數值映射半徑時，多個小圓的總面積會小於大圓的面積，所以要計算縮放比例
+        : (() => {
+          const totalArea = data.totalR * data.totalR * Math.PI
+          return Math.sqrt(totalArea / d3.sum(data.filteredValueList, d => Math.PI * Math.pow(data.radiusScale(d), 2)))
+        })()
+    })
+  )
+
+  const bubbleData$ = combineLatest({
+    visibleComputedXYData: context.visibleComputedXYData$,
+    opacityScale: opacityScale$,
+    radiusScale: radiusScale$,
+    scaleFactor: scaleFactor$,
+    layerParams: layerParams$
+  }).pipe(
+    takeUntil(destroy$),
+    debounceTime(0),
+    map(data => {
+      return data.visibleComputedXYData.map(category => {
+        return category.map(_d => {
+          const d: BubbleDatum = _d as BubbleDatum
+          d.r = data.radiusScale(d.multivariate[2].value) * data.scaleFactor * adjustmentFactor
+          d.opacity = data.opacityScale(d.multivariate[2].value)
+          return d
+        })
+      })
+    })
+  )
+
+  return bubbleData$
+}
+
+// 每個 category 的 reverseScale（同 SVG 版）
+function graphicReverseScaleObservable (context: ScatterPlotExtendContext, destroy$: Subject<unknown>): Observable<[number, number][]> {
+  return combineLatest({
+    computedData: context.computedData$,
+    graphicReverseScale: context.graphicReverseScale$
+  }).pipe(
+    takeUntil(destroy$),
+    debounceTime(0),
+    map(data => {
+      return data.computedData.map((series, categoryIndex) => {
+        return data.graphicReverseScale[categoryIndex]
+      })
+    })
+  )
+}
+
+export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotBubbleParams>({
   name: layerName,
   defaultParams: DEFAULT_SCATTER_PLOT_BUBBLE_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC_COVER,
@@ -226,445 +358,372 @@ export const Bubble = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: {
+    svg: ({ svgG, pluginParams$, layerParams$, context }) => {
 
-    // const subscription = layerParams$.subscribe((params) => {
-    //   // Handle params update
-    // })
+      // const subscription = layerParams$.subscribe((params) => {
+      //   // Handle params update
+      // })
 
-    // context.seriesData$.subscribe((data) => {
-    //   // Handle series data update
-    //   console.log(data)
-    // })
-    const destroy$ = new Subject()
+      // context.seriesData$.subscribe((data) => {
+      //   // Handle series data update
+      //   console.log(data)
+      // })
+      const destroy$ = new Subject()
 
-    context.layout$
-      .pipe(
-        takeUntil(destroy$)
+      context.layout$
+        .pipe(
+          takeUntil(destroy$)
+        )
+        .subscribe(layout => {
+          d3.select(svgG)
+            .attr('transform', `translate(${layout.left}, ${layout.top})`)
+        })
+
+      const clipPathID = createUniID(pluginName, layerName, 'clipPath-box')
+      const circleGClassName = createClassName(pluginName, layerName, 'circleG')
+      const circleClassName = createClassName(pluginName, layerName, 'circle')
+
+      const {
+        seriesSelection$,
+        axesSelection$,
+        defsSelection$,
+        graphicGSelection$
+      } = multivariateSelectionsObservable({
+        selection: d3.select(svgG),
+        pluginName,
+        layerName,
+        clipPathID,
+        seriesLabels$: context.seriesLabels$,
+        containerPosition$: context.containerPosition$,
+        graphicTransform$: context.graphicTransform$
+      })
+
+      const graphicReverseScale$: Observable<[number, number][]> = combineLatest({
+        computedData: context.computedData$,
+        graphicReverseScale: context.graphicReverseScale$
+      }).pipe(
+        takeUntil(destroy$),
+        debounceTime(0),
+        map(data => {
+          return data.computedData.map((series, categoryIndex) => {
+            return data.graphicReverseScale[categoryIndex]
+          })
+        })
       )
-      .subscribe(layout => {
-        d3.select(svgG)
-          .attr('transform', `translate(${layout.left}, ${layout.top})`)
-      })
 
-    const clipPathID = createUniID(pluginName, layerName, 'clipPath-box')
-    const circleGClassName = createClassName(pluginName, layerName, 'circleG')
-    const circleClassName = createClassName(pluginName, layerName, 'circle')
-
-    const {
-      seriesSelection$,
-      axesSelection$,
-      defsSelection$,
-      graphicGSelection$
-    } = multivariateSelectionsObservable({
-      selection: d3.select(svgG),
-      pluginName,
-      layerName,
-      clipPathID,
-      seriesLabels$: context.seriesLabels$,
-      containerPosition$: context.containerPosition$,
-      graphicTransform$: context.graphicTransform$
-    })
-
-    const graphicReverseScale$: Observable<[number, number][]> = combineLatest({
-      computedData: context.computedData$,
-      graphicReverseScale: context.graphicReverseScale$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-      map(data => {
-        return data.computedData.map((series, categoryIndex) => {
-          return data.graphicReverseScale[categoryIndex]
+      const clipPathSubscription = combineLatest({
+        defsSelection: defsSelection$,
+        layout: context.layout$,
+      }).pipe(
+        takeUntil(destroy$),
+        debounceTime(0),
+      ).subscribe(data => {
+        // 外層的遮罩
+        const clipPathData = [{
+          id: clipPathID,
+          width: data.layout.width,
+          height: data.layout.height
+        }]
+        renderClipPath({
+          defsSelection: data.defsSelection,
+          clipPathData,
         })
       })
-    )
 
-    const clipPathSubscription = combineLatest({
-      defsSelection: defsSelection$,
-      layout: context.layout$,
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-    ).subscribe(data => {
-      // 外層的遮罩
-      const clipPathData = [{
-        id: clipPathID,
-        width: data.layout.width,
-        height: data.layout.height
-      }]
-      renderClipPath({
-        defsSelection: data.defsSelection,
-        clipPathData,
-      })
-    })
+      const bubbleData$ = bubbleDataObservable({ context, layerParams$, destroy$ })
 
-    const filteredValueList$ = context.filteredXYMinMaxData$.pipe(
-      takeUntil(destroy$),
-      map(data => data.datumList.flat().map(d => d.multivariate[2]?.value ?? 0)),
-      shareReplay(1)
-    )
 
-    const filteredMinMaxValue$ = context.filteredXYMinMaxData$.pipe(
-      takeUntil(destroy$),
-      map(data => {
-        return getMinMax(data.datumList.flat().map(d => d.multivariate[2]?.value ?? 0))
-      })
-    )
-
-    const opacityScale$ = combineLatest({
-      filteredMinMaxValue: filteredMinMaxValue$,
-      layerParams: layerParams$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-      map(data => {
-        return d3.scaleLinear()
-          .domain(data.filteredMinMaxValue)
-          .range(data.layerParams.valueLinearOpacity)
-      })
-    )
-
-    // 虛擬大圓（所有小圓聚合起來的大圓）的半徑
-    const totalR$ = combineLatest({
-      layout: context.layout$,
-      layerParams: layerParams$
-    }).pipe(
-      takeUntil(destroy$),
-      map(data => {
-        // 場景最短邊
-        const fullRadius = Math.min(...[data.layout.width, data.layout.height]) / 2
-        return fullRadius * data.layerParams.sizeAdjust
-      })
-    )
-
-    const totalValue$ = filteredValueList$.pipe(
-      takeUntil(destroy$),
-      map(data => {
-        return data.reduce((acc, current) => acc + current, 0)
-      }),
-      filter(data => data > 0) // 避免後續計算scale的時候發生問題
-    )
-
-    const radiusScale$ = combineLatest({
-      totalR: totalR$,
-      totalValue: totalValue$,
-      layerParams: layerParams$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-      map(data => {
-        // console.log({ totalR: data.totalR, totalValue: data.totalValue })
-        return d3.scalePow()
-          .domain([0, data.totalValue])
-          .range([0, data.totalR])
-          .exponent(data.layerParams.arcScaleType === 'area'
-            ? 0.5 // 數值映射面積（0.5為取平方根）
-            : 1 // 數值映射半徑
-          )
-      })
-    )
-
-    const scaleFactor$ = combineLatest({
-      radiusScale: radiusScale$,
-      layerParams: layerParams$,
-      totalR: totalR$,
-      filteredValueList: filteredValueList$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-      map(data => {
-        return data.layerParams.arcScaleType === 'area'
-          ? 1
-          // 當數值映射半徑時，多個小圓的總面積會小於大圓的面積，所以要計算縮放比例
-          : (() => {
-            const totalArea = data.totalR * data.totalR * Math.PI
-            return Math.sqrt(totalArea / d3.sum(data.filteredValueList, d => Math.PI * Math.pow(data.radiusScale(d), 2)))
-          })()
-      })
-    )
-
-    const bubbleData$ = combineLatest({
-      visibleComputedXYData: context.visibleComputedXYData$,
-      opacityScale: opacityScale$,
-      radiusScale: radiusScale$,
-      scaleFactor: scaleFactor$,
-      layerParams: layerParams$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-      map(data => {
-        return data.visibleComputedXYData.map(category => {
-          return category.map(_d => {
-            const d: BubbleDatum = _d as BubbleDatum
-            d.r = data.radiusScale(d.multivariate[2].value) * data.scaleFactor * adjustmentFactor
-            d.opacity = data.opacityScale(d.multivariate[2].value)
-            return d
+      const graphicSelection$ = combineLatest({
+        graphicGSelection: graphicGSelection$,
+        // visibleComputedLayoutData: context.visibleComputedLayoutData$,
+        bubbleData: bubbleData$,
+        graphicReverseScale: graphicReverseScale$,
+        theme: context.theme$,
+        styles: pluginParams$.pipe(
+          map(params => params.styles)
+        ),
+        layerParams: layerParams$,
+      }).pipe(
+        takeUntil(destroy$),
+        debounceTime(0),
+        map(data => {
+          return renderDots({
+            graphicGSelection: data.graphicGSelection,
+            circleGClassName,
+            circleClassName,
+            bubbleData: data.bubbleData,
+            layerParams: data.layerParams,
+            styles: data.styles,
+            theme: data.theme,
+            graphicReverseScale: data.graphicReverseScale
           })
         })
+      )
+
+      const valueLabels$ = context.encoding$.pipe(
+        takeUntil(destroy$),
+        map(encoding => {
+          return [
+            encoding.multivariate[0].name ?? 'X',
+            encoding.multivariate[1].name ?? 'Y',
+            encoding.multivariate[2].name ?? 'Value'
+          ]
+        }),
+        distinctUntilChanged((a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2])
+      )
+
+      const highlightTarget$ = pluginParams$.pipe(
+        takeUntil(destroy$),
+        map(d => d.styles.highlightTarget),
+        distinctUntilChanged()
+      )
+
+      combineLatest({
+        graphicSelection: graphicSelection$,
+        computedData: context.computedData$,
+        // CategoryDataMap: context.CategoryDataMap$,
+        highlightTarget: highlightTarget$,
+        valueLabels: valueLabels$
+      }).pipe(
+        takeUntil(destroy$),
+        debounceTime(0),
+      ).subscribe(data => {
+
+        data.graphicSelection
+          .on('mouseover', (event, datum) => {
+            // event.stopPropagation()
+            // console.log({
+            //   type: 'multivariate',
+            //   eventName: 'mouseover',
+            //   pluginName,
+            //   highlightTarget: data.highlightTarget,
+            //   datum,
+            //   category: data.CategoryDataMap.get(datum.categoryLabel)!,
+            //   categoryIndex: datum.categoryIndex,
+            //   categoryLabel: datum.categoryLabel,
+            //   data: data.computedData,
+            //   event,
+            // })
+            context.eventTrigger$.next({
+              // type: 'multivariate',
+              // eventName: 'mouseover',
+              // pluginName,
+              // highlightTarget: data.highlightTarget,
+              // valueDetail: [
+              //   {
+              //     value: datum.value[0],
+              //     valueIndex: 0,
+              //     valueLabel: data.valueLabels[0]
+              //   },
+              //   {
+              //     value: datum.value[1],
+              //     valueIndex: 1,
+              //     valueLabel: data.valueLabels[1]
+              //   },
+              //   {
+              //     value: datum.value[2],
+              //     valueIndex: 2,
+              //     valueLabel: data.valueLabels[2]
+              //   }
+              // ],
+              // datum,
+              // category: data.CategoryDataMap.get(datum.categoryLabel)!,
+              // categoryIndex: datum.categoryIndex,
+              // categoryLabel: datum.categoryLabel,
+              // data: data.computedData,
+              // event,
+              eventName: 'mouseover',
+              pluginName,
+              layerName,
+              target: datum,
+              event
+            })
+          })
+          .on('mousemove', (event, datum) => {
+            // event.stopPropagation()
+
+            context.eventTrigger$.next({
+              // type: 'multivariate',
+              // eventName: 'mousemove',
+              // pluginName,
+              // highlightTarget: data.highlightTarget,
+              // valueDetail: [
+              //   {
+              //     value: datum.value[0],
+              //     valueIndex: 0,
+              //     valueLabel: data.valueLabels[0]
+              //   },
+              //   {
+              //     value: datum.value[1],
+              //     valueIndex: 1,
+              //     valueLabel: data.valueLabels[1]
+              //   },
+              //   {
+              //     value: datum.value[2],
+              //     valueIndex: 2,
+              //     valueLabel: data.valueLabels[2]
+              //   }
+              // ],
+              // datum,
+              // category: data.CategoryDataMap.get(datum.categoryLabel)!,
+              // categoryIndex: datum.categoryIndex,
+              // categoryLabel: datum.categoryLabel,
+              // data: data.computedData,
+              // event,
+              eventName: 'mousemove',
+              pluginName,
+              layerName,
+              target: datum,
+              event
+            })
+          })
+          .on('mouseout', (event, datum) => {
+            // event.stopPropagation()
+
+            context.eventTrigger$.next({
+              // type: 'multivariate',
+              // eventName: 'mouseout',
+              // pluginName,
+              // highlightTarget: data.highlightTarget,
+              // valueDetail: [
+              //   {
+              //     value: datum.value[0],
+              //     valueIndex: 0,
+              //     valueLabel: data.valueLabels[0]
+              //   },
+              //   {
+              //     value: datum.value[1],
+              //     valueIndex: 1,
+              //     valueLabel: data.valueLabels[1]
+              //   },
+              //   {
+              //     value: datum.value[2],
+              //     valueIndex: 2,
+              //     valueLabel: data.valueLabels[2]
+              //   }
+              // ],
+              // datum,
+              // category: data.CategoryDataMap.get(datum.categoryLabel)!,
+              // categoryIndex: datum.categoryIndex,
+              // categoryLabel: datum.categoryLabel,
+              // data: data.computedData,
+              // event,
+              eventName: 'mouseout',
+              pluginName,
+              layerName,
+              target: datum,
+              event
+            })
+          })
+          .on('click', (event, datum) => {
+            // event.stopPropagation()
+
+            context.eventTrigger$.next({
+              // type: 'multivariate',
+              // eventName: 'click',
+              // pluginName,
+              // highlightTarget: data.highlightTarget,
+              // valueDetail: [
+              //   {
+              //     value: datum.value[0],
+              //     valueIndex: 0,
+              //     valueLabel: data.valueLabels[0]
+              //   },
+              //   {
+              //     value: datum.value[1],
+              //     valueIndex: 1,
+              //     valueLabel: data.valueLabels[1]
+              //   },
+              //   {
+              //     value: datum.value[2],
+              //     valueIndex: 2,
+              //     valueLabel: data.valueLabels[2]
+              //   }
+              // ],
+              // datum,
+              // category: data.CategoryDataMap.get(datum.categoryLabel)!,
+              // categoryIndex: datum.categoryIndex,
+              // categoryLabel: datum.categoryLabel,
+              // data: data.computedData,
+              // event,
+              eventName: 'click',
+              pluginName,
+              layerName,
+              target: datum,
+              event
+            })
+          })
+
       })
-    )
 
-
-    const graphicSelection$ = combineLatest({
-      graphicGSelection: graphicGSelection$,
-      // visibleComputedLayoutData: context.visibleComputedLayoutData$,
-      bubbleData: bubbleData$,
-      graphicReverseScale: graphicReverseScale$,
-      theme: context.theme$,
-      styles: pluginParams$.pipe(
-        map(params => params.styles)
-      ),
-      layerParams: layerParams$,
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-      map(data => {
-        return renderDots({
-          graphicGSelection: data.graphicGSelection,
-          circleGClassName,
-          circleClassName,
-          bubbleData: data.bubbleData,
-          layerParams: data.layerParams,
-          styles: data.styles,
-          theme: data.theme,
-          graphicReverseScale: data.graphicReverseScale
+      combineLatest({
+        graphicSelection: graphicSelection$,
+        highlight: context.highlight$.pipe(
+          map(data => data.map(d => d.id))
+        ),
+        styles: pluginParams$.pipe(
+          map(params => params.styles)
+        ),
+      }).pipe(
+        takeUntil(destroy$),
+        switchMap(async d => d)
+      ).subscribe(data => {
+        highlightBubbles({
+          selection: data.graphicSelection,
+          ids: data.highlight,
+          styles: data.styles
         })
       })
-    )
 
-    const valueLabels$ = context.encoding$.pipe(
-      takeUntil(destroy$),
-      map(encoding => {
-        return [
-          encoding.multivariate[0].name ?? 'X',
-          encoding.multivariate[1].name ?? 'Y',
-          encoding.multivariate[2].name ?? 'Value'
-        ]
-      }),
-      distinctUntilChanged((a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2])
-    )
+      // graphicGSelection$.subscribe(data => {
+      //   console.log('graphicGSelection$', data)
+      // })
 
-    const highlightTarget$ = pluginParams$.pipe(
-      takeUntil(destroy$),
-      map(d => d.styles.highlightTarget),
-      distinctUntilChanged()
-    )
+      // context.visibleComputedLayoutData$.subscribe(data => {
+      //   console.log('visibleComputedLayoutData$', data)
+      // })
 
-    combineLatest({
-      graphicSelection: graphicSelection$,
-      computedData: context.computedData$,
-      // CategoryDataMap: context.CategoryDataMap$,
-      highlightTarget: highlightTarget$,
-      valueLabels: valueLabels$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-    ).subscribe(data => {
+      // context.fullChartParams$.subscribe(data => {
+      //   console.log('fullChartParams$', data)
+      // })
 
-      data.graphicSelection
-        .on('mouseover', (event, datum) => {
-          // event.stopPropagation()
-          // console.log({
-          //   type: 'multivariate',
-          //   eventName: 'mouseover',
-          //   pluginName,
-          //   highlightTarget: data.highlightTarget,
-          //   datum,
-          //   category: data.CategoryDataMap.get(datum.categoryLabel)!,
-          //   categoryIndex: datum.categoryIndex,
-          //   categoryLabel: datum.categoryLabel,
-          //   data: data.computedData,
-          //   event,
-          // })
-          context.eventTrigger$.next({
-            // type: 'multivariate',
-            // eventName: 'mouseover',
-            // pluginName,
-            // highlightTarget: data.highlightTarget,
-            // valueDetail: [
-            //   {
-            //     value: datum.value[0],
-            //     valueIndex: 0,
-            //     valueLabel: data.valueLabels[0]
-            //   },
-            //   {
-            //     value: datum.value[1],
-            //     valueIndex: 1,
-            //     valueLabel: data.valueLabels[1]
-            //   },
-            //   {
-            //     value: datum.value[2],
-            //     valueIndex: 2,
-            //     valueLabel: data.valueLabels[2]
-            //   }
-            // ],
-            // datum,
-            // category: data.CategoryDataMap.get(datum.categoryLabel)!,
-            // categoryIndex: datum.categoryIndex,
-            // categoryLabel: datum.categoryLabel,
-            // data: data.computedData,
-            // event,
-            eventName: 'mouseover',
-            pluginName,
-            layerName,
-            target: datum,
-            event
-          })
-        })
-        .on('mousemove', (event, datum) => {
-          // event.stopPropagation()
+      // layerParams$.subscribe(data => {
+      //   console.log('layerParams$', data)
+      // })
 
-          context.eventTrigger$.next({
-            // type: 'multivariate',
-            // eventName: 'mousemove',
-            // pluginName,
-            // highlightTarget: data.highlightTarget,
-            // valueDetail: [
-            //   {
-            //     value: datum.value[0],
-            //     valueIndex: 0,
-            //     valueLabel: data.valueLabels[0]
-            //   },
-            //   {
-            //     value: datum.value[1],
-            //     valueIndex: 1,
-            //     valueLabel: data.valueLabels[1]
-            //   },
-            //   {
-            //     value: datum.value[2],
-            //     valueIndex: 2,
-            //     valueLabel: data.valueLabels[2]
-            //   }
-            // ],
-            // datum,
-            // category: data.CategoryDataMap.get(datum.categoryLabel)!,
-            // categoryIndex: datum.categoryIndex,
-            // categoryLabel: datum.categoryLabel,
-            // data: data.computedData,
-            // event,
-            eventName: 'mousemove',
-            pluginName,
-            layerName,
-            target: datum,
-            event
-          })
-        })
-        .on('mouseout', (event, datum) => {
-          // event.stopPropagation()
-
-          context.eventTrigger$.next({
-            // type: 'multivariate',
-            // eventName: 'mouseout',
-            // pluginName,
-            // highlightTarget: data.highlightTarget,
-            // valueDetail: [
-            //   {
-            //     value: datum.value[0],
-            //     valueIndex: 0,
-            //     valueLabel: data.valueLabels[0]
-            //   },
-            //   {
-            //     value: datum.value[1],
-            //     valueIndex: 1,
-            //     valueLabel: data.valueLabels[1]
-            //   },
-            //   {
-            //     value: datum.value[2],
-            //     valueIndex: 2,
-            //     valueLabel: data.valueLabels[2]
-            //   }
-            // ],
-            // datum,
-            // category: data.CategoryDataMap.get(datum.categoryLabel)!,
-            // categoryIndex: datum.categoryIndex,
-            // categoryLabel: datum.categoryLabel,
-            // data: data.computedData,
-            // event,
-            eventName: 'mouseout',
-            pluginName,
-            layerName,
-            target: datum,
-            event
-          })
-        })
-        .on('click', (event, datum) => {
-          // event.stopPropagation()
-
-          context.eventTrigger$.next({
-            // type: 'multivariate',
-            // eventName: 'click',
-            // pluginName,
-            // highlightTarget: data.highlightTarget,
-            // valueDetail: [
-            //   {
-            //     value: datum.value[0],
-            //     valueIndex: 0,
-            //     valueLabel: data.valueLabels[0]
-            //   },
-            //   {
-            //     value: datum.value[1],
-            //     valueIndex: 1,
-            //     valueLabel: data.valueLabels[1]
-            //   },
-            //   {
-            //     value: datum.value[2],
-            //     valueIndex: 2,
-            //     valueLabel: data.valueLabels[2]
-            //   }
-            // ],
-            // datum,
-            // category: data.CategoryDataMap.get(datum.categoryLabel)!,
-            // categoryIndex: datum.categoryIndex,
-            // categoryLabel: datum.categoryLabel,
-            // data: data.computedData,
-            // event,
-            eventName: 'click',
-            pluginName,
-            layerName,
-            target: datum,
-            event
-          })
-        })
-
-    })
-
-    combineLatest({
-      graphicSelection: graphicSelection$,
-      highlight: context.highlight$.pipe(
-        map(data => data.map(d => d.id))
-      ),
-      styles: pluginParams$.pipe(
-        map(params => params.styles)
-      ),
-    }).pipe(
-      takeUntil(destroy$),
-      switchMap(async d => d)
-    ).subscribe(data => {
-      highlightBubbles({
-        selection: data.graphicSelection,
-        ids: data.highlight,
-        styles: data.styles
+      return () => {
+        destroy$.next(undefined)
+      }
+    },
+    canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
+      const destroy$ = new Subject()
+      const bubbleData$ = bubbleDataObservable({ context, layerParams$, destroy$ })
+      const unsubscribe = createBaseScatterCircleCanvas<BubbleDatum>({
+        canvas,
+        pluginName,
+        layerName,
+        size$: context.size$,
+        layout$: context.layout$,
+        seriesLabels$: context.seriesLabels$,
+        containerPosition$: context.containerPosition$,
+        graphicTransform$: context.graphicTransform$,
+        graphicReverseScale$: graphicReverseScaleObservable(context, destroy$),
+        circleData$: bubbleData$.pipe(
+          map(data => data.map(category => category.map(d => ({ datum: d, r: d.r, opacity: d.opacity }))))
+        ),
+        params$: layerParams$,
+        theme$: context.theme$,
+        styles$: pluginParams$.pipe(
+          map(params => params.styles)
+        ),
+        highlight$: context.highlight$,
+        eventTrigger$: context.eventTrigger$
       })
-    })
-
-    // graphicGSelection$.subscribe(data => {
-    //   console.log('graphicGSelection$', data)
-    // })
-
-    // context.visibleComputedLayoutData$.subscribe(data => {
-    //   console.log('visibleComputedLayoutData$', data)
-    // })
-
-    // context.fullChartParams$.subscribe(data => {
-    //   console.log('fullChartParams$', data)
-    // })
-
-    // layerParams$.subscribe(data => {
-    //   console.log('layerParams$', data)
-    // })
-
-    return () => {
-      destroy$.next(undefined)
+      return () => {
+        destroy$.next(undefined)
+        unsubscribe()
+      }
     }
   }
 })

@@ -21,7 +21,6 @@ import type {
   Layout } from '../types'
 import { createAxisToLabelIndexScale } from './d3Scale'
 import { createClassName } from './orbchartsUtils'
-import { d3EventObservable } from './observables'
 import { GridPlotPluginParams } from '../plugins/GridPlot/types'
 import type { ReversibleCategoryAxis } from '../types/PluginParams'
 
@@ -367,8 +366,8 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
       const isHorizontalCategory = data.pluginParams.direction === 'bottom-up' || data.pluginParams.direction === 'top-down'
       const axisValuePredicate = (event: any) => {
         return isHorizontalCategory
-          ? event.offsetX - data.pluginParams.styles.padding.left
-          : event.offsetY - data.pluginParams.styles.padding.top
+          ? event.offsetX - data.layout.left
+          : event.offsetY - data.layout.top
       }
 
       // 比例尺座標取得categoryData的function
@@ -409,7 +408,21 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   layout$: Observable<Layout>
 }) => {
-  const rootMousemove$ = d3EventObservable(rootSelection, 'mousemove')
+  // 滑鼠在圖表上的位置（相對根 svg 左上角）。
+  // 在 document 的 capture 階段監聽：圖形（如長條）命中時會 stopPropagation，
+  // 若在根 svg 監聽，滑鼠移到圖形上時會收不到事件，輔助線會停在進入圖形前的類別
+  const rootMousemove$ = new Observable<{ offsetX: number, offsetY: number }>(subscriber => {
+    const rootNode = rootSelection.node() as Element | null
+    if (!rootNode) return
+    const doc = rootNode.ownerDocument
+    const handler = (event: MouseEvent) => {
+      if (!(event.target instanceof Node) || !rootNode.contains(event.target)) return
+      const rect = rootNode.getBoundingClientRect()
+      subscriber.next({ offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top })
+    }
+    doc.addEventListener('mousemove', handler, true)
+    return () => doc.removeEventListener('mousemove', handler, true)
+  })
 
   const categoryScaleDomain$ = combineLatest({
     zoomedCategoryAxis: zoomedCategoryAxis$,

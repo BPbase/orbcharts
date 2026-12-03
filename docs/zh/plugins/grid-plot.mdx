@@ -130,13 +130,22 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | `direction` | `'bottom-up' \| 'top-down' \| 'left-right' \| 'right-left'` | `'bottom-up'` | 圖表方向（軸的起點與延伸方向） |
 | `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**（長條、線、點等）的繪製方式。canvas 在資料量大時縮放與更新明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、輔助線、標籤、Legend、Tooltip 一律以 svg 繪製，不受此參數影響。可在執行期以 `updateParams({ graphicRenderer })` 切換。支援 canvas 的 Layer：`Bar`、`StackedBar`、`TriangleBar`、`Line`、`LineArea`、`Point` |
 | `valueScale` | `ValueAxis` | 見下表 | 數值軸設定 |
 | `categoryScale` | `ReversibleCategoryAxis` | 見下表 | 類別軸設定 |
-| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 60, 80, 60 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
-> **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 GridPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 60, bottom: 80, left: 60 }`）。
+> **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 GridPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`）。
+
+> **自動留白**：GridPlot 的 `styles.padding` 是**最小值**，不足時會自動加大該側留白；`getParams()` 仍回傳原本設定的值。納入計算的項目：
+>
+> - **刻度文字**：`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 依刻度文字的寬度計算（含 `tickFormat`、多行與 `tickTextRotate` 旋轉），也包含旋轉或端點的長標籤往軸兩端超出的部分。數值軸依目前顯示的刻度計算；類別軸依所有類別標籤計算，縮放時不會變動。
+> - **軸標題**（`label`）：依實際繪製的位置計算超出繪圖區的距離（含 `labelOffset`）。
+> - **Legend**：同一張圖的 [Legend](/docs/plugins/legend) 會公開它佔用的邊，GridPlot 的軸會排在 Legend 內側（兩者的空間相加）。
+>
+> 同一張圖有多個 GridPlot 時，會取各側需求的最大值，讓繪圖區保持對齊。
 
 ### `valueScale`（ValueAxis）
 
@@ -163,7 +172,7 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `barWidth` | `number` | `0` | 長條寬度（像素）；`0` 為自動計算 |
+| `barWidth` | `number \| 'auto'` | `'auto'` | 長條寬度（像素）；`'auto'` 為自動計算 |
 | `barPadding` | `number` | `1` | 長條之間的間距 |
 | `barGroupPadding` | `number` | `40` | 群組之間的間距 |
 | `barRadius` | `number \| boolean` | `false` | 圓角；`false` 為無圓角，或給數字指定半徑 |
@@ -196,7 +205,7 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `barWidth` | `number` | `0` | 長條寬度（像素）；`0` 為自動計算 |
+| `barWidth` | `number \| 'auto'` | `'auto'` | 長條寬度（像素）；`'auto'` 為自動計算 |
 | `barGroupPadding` | `number` | `10` | 群組之間的間距 |
 | `barRadius` | `number \| boolean` | `false` | 圓角 |
 
@@ -204,7 +213,7 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `barWidth` | `number` | `0` | 長條寬度（像素）；`0` 為自動計算 |
+| `barWidth` | `number \| 'auto'` | `'auto'` | 長條寬度（像素）；`'auto'` 為自動計算 |
 | `barPadding` | `number` | `1` | 長條之間的間距 |
 | `barGroupPadding` | `number` | `20` | 群組之間的間距 |
 | `linearGradientOpacity` | `[number, number]` | `[1, 0]` | 漸層透明度（起點到終點） |
@@ -218,13 +227,13 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
-| `ticks` | `number \| null \| 'all'` | `'all'` | 刻度數量 |
+| `ticks` | `number \| 'auto' \| 'all'` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)） |
 | `tickFormat` | `string \| ((text) => string)` | `text => text` | 刻度文字格式化 |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
 | `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
-| `tickTextRotate` | `number` | `0` | 刻度文字旋轉角度 |
+| `tickTextRotate` | `number \| 'auto'` | `'auto'` | 刻度文字旋轉角度；`'auto'` 為空間不足時自動旋轉（`ticks` 為 `'auto'` 時改以減少數量處理，不旋轉） |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 
 ### ValueAxis（數值軸）
@@ -235,14 +244,16 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
 | `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
 | `axisLineVisible` | `boolean` | `false` | 是否顯示軸線 |
-| `ticks` | `number \| null` | `null` | 刻度數量（`null` 為自動） |
+| `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `string \| ((num) => string)` | 千分位格式化函式 | 刻度文字格式化 |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `true` | 是否畫滿格線 |
 | `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
-| `opposite` | `boolean` | `false` | 軸是否置於對側 |
+| `opposite` | `boolean \| 'auto'` | `'auto'` | 軸是否置於對側；`'auto'` 見下方說明 |
+
+> **雙數值軸**：同一張圖中使用多個 GridPlot（以 `datasetIndex` 指定不同資料集）時，`opposite: 'auto'` 會讓「有顯示數值軸的 GridPlot 中 `datasetIndex` 最大者」的數值軸自動置於對側，其餘置於原側。只有一個 GridPlot、或各 GridPlot 的 `datasetIndex` 相同時，數值軸皆置於原側。超過兩個 GridPlot 時，只有 `datasetIndex` 最大者會置於對側，其餘仍會重疊；需要時可直接指定 `true` / `false`。
 
 ### StackedValueAxis（堆疊數值軸）
 
@@ -258,8 +269,8 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | `lineColorType` | `ColorType` | `'primary'` | 輔助線顏色 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤背景顏色 |
 | `labelTextColorType` | `ColorType` | `'background'` | 標籤文字顏色 |
-| `labelPadding` | `number` | `20` | 標籤內距 |
-| `labelRotate` | `number` | `0` | 標籤旋轉角度 |
+| `labelPadding` | `number` | `20` | 標籤與軸的距離（`labelRotate` 為數字時使用） |
+| `labelRotate` | `number \| 'auto'` | `'auto'` | 標籤旋轉角度（度）。`'auto'` 時與 `CategoryAxis` 的刻度文字使用相同的角度、位置與對齊方式，讓標籤蓋住軸上對應的刻度文字（依 `CategoryAxis` 的 `tickPadding`，不使用 `labelPadding`）；未顯示 `CategoryAxis` 時視為 `0` |
 
 ### CategoryZoom（類別縮放）
 
@@ -281,6 +292,7 @@ interface GridPlotPluginParams {
   categoryScale: ReversibleCategoryAxis
   separateSeries: boolean
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 interface GridPlotAllLayerParams {

@@ -91,6 +91,8 @@ Legend 只有一個 Layer，名稱同樣為 `Legend`：
 
 `placement` 可選值：`'top'`、`'top-start'`、`'top-end'`、`'bottom'`、`'bottom-start'`、`'bottom-end'`、`'left'`、`'left-start'`、`'left-end'`、`'right'`、`'right-start'`、`'right-end'`。
 
+Legend 會公開它佔用的那一邊（依 `placement` 的前半段決定；`-start`、`-end` 仍視為佔用整邊），空間為卡片尺寸加上兩倍 `padding`。同一張圖的圖表 Plugin 會據以自動加大留白，避免與 Legend 重疊（見 [自動留白](/docs/api/plugin-api)）。
+
 ## 完整 TypeScript 介面
 
 ```ts

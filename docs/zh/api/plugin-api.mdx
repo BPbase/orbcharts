@@ -96,7 +96,7 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 
 | 屬性 | 型別 | 說明 |
 |---|---|---|
-| `padding` | `{ top, right, bottom, left }` | 繪圖區內距（像素） |
+| `padding` | `{ top, right, bottom, left }` | 繪圖區內距（像素）；為最小值，不足時會自動加大（見下方「自動留白」） |
 | `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | highlight 的觸發單位 |
 | `highlightDefault` | `string \| null` | 預設 highlight 的目標 id |
 | `unhighlightedOpacity` | `number` | 未被 highlight 時的透明度 |
@@ -104,6 +104,34 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 | `transitionEase` | `string` | 動畫緩動函式（D3 ease 名稱，如 `'easeCubic'`） |
 
 > **注意**：`padding` 與 `transitionDuration` 的**預設值因 Plugin 而異**（例如 ScatterPlot 的動畫較短）。請以各 Plugin 頁面標示的預設值為準。
+
+#### 自動留白
+
+所有圖表 Plugin 的 `padding` 都是**最小值**，不足時會自動加大該側留白；`getParams()` 仍回傳原本設定的值。
+
+- **避開 Legend**：同一張圖的 [Legend](/docs/plugins/legend) 會公開它佔用的邊，所有圖表 Plugin 都會讓出該空間。
+- **軸與標籤**：有軸的 Plugin 會計算刻度文字與軸標題需要的空間，軸排在 Legend 內側（兩者相加）：
+  - GridPlot、CategoricalPlot：`ValueAxis`、`StackedValueAxis`、`CategoryAxis`（含 `tickFormat`、多行與 `tickTextRotate` 旋轉）
+  - ScatterPlot：`XYAxes` 的 X、Y 軸
+  - RankedPlot：`RankAxis` 的 series 標籤、`CategoryAxis`
+  - RacingPlot：`ValueAxis`，以及 `seriesLabelPosition: 'outside'` 時的 `SeriesLabel`
+- **對齊**：同一張圖有多個同類 Plugin（例如兩個 GridPlot）時，各側取最大值，讓繪圖區保持對齊。
+
+數值刻度依目前顯示的刻度計算；類別、series 標籤依所有標籤計算，縮放或排名變動時不會跳動。
+
+#### 刻度自動避免重疊
+
+軸的刻度參數以 `'auto'` 表示由函式庫依空間決定：
+
+- **數值軸**（ValueAxis、StackedValueAxis、ScatterPlot 的 X/Y 軸、RacingPlot 的 ValueAxis）`ticks: 'auto'`（預設）：從約 10 個刻度開始逐步減少，直到相鄰刻度文字不重疊；刻度值一律為整齊的數值（如 0、50、100）。指定數字時依指定數量，不自動調整。
+- **類別軸**（CategoryAxis）：
+  - `tickTextRotate: 'auto'`（預設）：空間不足時依序嘗試 0° → -45° → -90°。直立的軸（左右）不旋轉。
+  - `ticks: 'all'`（預設）顯示全部類別，即使旋轉到 -90° 仍放不下也不會隱藏。
+  - `ticks: 'auto'`：空間不足時每隔幾個類別顯示一個，此時以減少數量處理、不旋轉（`tickTextRotate` 為數字時則以該角度計算）。
+
+> `null` 與 `0` 已不建議使用：舊版以 `ticks: null`、`barWidth: null`（RacingPlot）、`barWidth: 0`（GridPlot）表示自動，目前仍視同 `'auto'` 並在 console 提示，將於下一個 major 版本移除。
+
+刻度文字往軸兩端的溢出（例如旋轉的標籤、位於端點的長標籤）會在刻度動畫結束後依實際繪製結果量測，因此初次繪製後版面可能會再微調一次；使用 CategoryZoom 拖曳時，端點的標籤改變也可能讓兩側留白跟著調整。
 
 ### `container`（Container）
 

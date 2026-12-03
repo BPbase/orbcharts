@@ -17,7 +17,8 @@ import {
 } from 'rxjs'
 import type { Theme, EventData } from '@orbcharts/core'
 import type { HierarchyPlotPluginParams, HierarchyPlotExtendContext, HierarchyPlotTreeMapParams } from '../types'
-import { defineSVGLayer } from '@orbcharts/core'
+import { defineLayer } from '@orbcharts/core'
+import { createTreeMapCanvas } from './TreeMapCanvas'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_HIERARCHY_PLOT_TREE_MAP_PARAMS } from "../defaults"
 import { multivariateSelectionsObservable } from "../../../utils/multivariateObservables"
@@ -32,6 +33,63 @@ const layerName = 'TreeMap'
 
 const treeClassName = createClassName(pluginName, layerName, 'tree')
 const tileClassName = createClassName(pluginName, layerName, 'tile')
+
+/**
+ * 標籤自動斷行（svg 與 canvas 版共用）：以空白分割文字，逐字加入目前這一行，
+ * 超過 maxWidth 時換到下一行（單一字過長時不截斷）。
+ * 與原本 tspan 斷行行為完全相同：第一個字就超過寬度時，第一行會是空字串。
+ */
+export function wrapTreeMapLabel (name: string, maxWidth: number, measure: (text: string) => number): string[] {
+  const words = name.split(/\s+/).reverse() // 以空隔分割字串
+  const lines: string[] = []
+  let word: string | undefined
+  let line: string[] = []
+  let current = '' // 目前這一行（tspan）的文字
+  while (word = words.pop()) {
+    line.push(word)
+    current = line.join(' ')
+    if (measure(current) > maxWidth) {
+      line.pop()
+      lines.push(line.join(' '))
+      line = [word]
+      current = word
+    }
+  }
+  lines.push(current)
+  return lines
+}
+
+/**
+ * 計算 treemap 的葉節點（svg 與 canvas 版共用）
+ */
+export function computeTreeMapLeaves ({ layout, visibleComputedData, layerParams }: {
+  layout: Layout
+  visibleComputedData: ComputedData<'tree'>
+  layerParams: HierarchyPlotTreeMapParams
+}): d3.HierarchyRectangularNode<ComputedDatumTree>[] {
+  const treemap = d3.treemap()
+    .size([layout.width, layout.height])
+    .paddingInner(layerParams.paddingInner)
+    .paddingOuter(layerParams.paddingOuter)
+    .round(true)
+    .tile(d3.treemapSquarify.ratio(layerParams.squarifyRatio))
+
+  const root = d3.hierarchy(visibleComputedData)
+    .sum(d => d.value)
+    .sort(layerParams.sort as (a: any, b: any) => number)
+    
+  //call treemap
+  treemap(root)
+
+  return root.leaves() as any
+}
+
+/**
+ * 每個方塊的位移（svg 與 canvas 版共用）：x0 或 y0 為 0 時不位移（沿用原本 svg 版的行為）
+ */
+export function getTreeMapCellTranslate (d: { x0: number, y0: number }): [number, number] {
+  return !d.x0 || !d.y0 ? [0, 0] : [d.x0, d.y0]
+}
 
 function renderTree ({ selection, treeData, layerParams, theme, fontSizePx }: {
   selection: d3.Selection<any, any, any, any>
@@ -85,50 +143,40 @@ function renderTree ({ selection, treeData, layerParams, theme, fontSizePx }: {
             .attr("y", padding)
             .attr('font-size', theme.fontSize)
             .each(function(d) {
-              // -- tspan（自動斷行） --
+              // -- tspan（自動斷行），斷行規則與 canvas 版共用 wrapTreeMapLabel --
               const textElement = d3.select(this);
-              const words = d.data.name.split(/\s+/).reverse() // 以空隔分割字串
-              let word;
-              let line: string[] = []
               const x = textElement.attr("x")
-              let y = textElement.attr("y")
-              let dy = 0
-              let tspan = textElement
-                .text(null)
+              const y = textElement.attr("y")
+              const fill = getDatumColor({
+                colorType: layerParams.labelColorType,
+                datum: d.data,
+                theme
+              })
+              const appendTspan = () => textElement
                 .append("tspan")
                 .attr('cursor', 'pointer')
-                .attr('fill', getDatumColor({
-                  colorType: layerParams.labelColorType,
-                  datum: d.data,
-                  theme
-                }))
+                .attr('fill', fill)
                 .attr('font-size', theme.fontSize)
                 .attr("x", x)
                 .attr("y", y)
-              
-              while (word = words.pop()) {
-                line.push(word)
-                tspan.text(line.join(" "))
-                if (tspan.node().getComputedTextLength() > (d.x1 - d.x0 - padding)) {
-                  line.pop()
-                  tspan.text(line.join(" "))
-                  line = [word]
-                  dy += lineHeight
-                  tspan = textElement
-                    .append("tspan")
-                    .attr('cursor', 'pointer')
-                    .attr('fill', getDatumColor({
-                      colorType: layerParams.labelColorType,
-                      datum: d.data,
-                      theme
-                    }))
-                    .attr('font-size', theme.fontSize)
-                    .attr("x", x)
-                    .attr("y", y)
-                    .attr("dy", dy + "px")                    
-                    .text(word)
+
+              // 以第一個 tspan 量測文字寬度
+              textElement.text(null)
+              const firstTspan = appendTspan()
+              const lines = wrapTreeMapLabel(
+                d.data.name,
+                d.x1 - d.x0 - padding,
+                (str: string) => firstTspan.text(str).node()!.getComputedTextLength()
+              )
+              lines.forEach((line, lineIndex) => {
+                if (lineIndex === 0) {
+                  firstTspan.text(line)
+                } else {
+                  appendTspan()
+                    .attr("dy", lineIndex * lineHeight + "px")
+                    .text(line)
                 }
-              }
+              })
             })
           })
 
@@ -165,7 +213,7 @@ function highlight ({ selection, ids, styles }: {
     })
 }
 
-export const TreeMap = defineSVGLayer<HierarchyPlotExtendContext, HierarchyPlotPluginParams, HierarchyPlotTreeMapParams>({
+export const TreeMap = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginParams, HierarchyPlotTreeMapParams>({
   name: layerName,
   defaultParams: DEFAULT_HIERARCHY_PLOT_TREE_MAP_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
@@ -190,7 +238,9 @@ export const TreeMap = defineSVGLayer<HierarchyPlotExtendContext, HierarchyPlotP
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  // 依 HierarchyPlot 的 graphicRenderer 參數使用 svg 或 canvas 繪製
+  setup: {
+    svg: ({ svgG, pluginParams$, layerParams$, context }) => {
 
     const destroy$ = new Subject()
 
@@ -212,25 +262,7 @@ export const TreeMap = defineSVGLayer<HierarchyPlotExtendContext, HierarchyPlotP
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
-      map(data => {
-        const treemap = d3.treemap()
-          .size([data.layout.width, data.layout.height])
-          .paddingInner(data.layerParams.paddingInner)
-          .paddingOuter(data.layerParams.paddingOuter)
-          .round(true)
-          .tile(d3.treemapSquarify.ratio(data.layerParams.squarifyRatio))
-
-        const root = d3.hierarchy(data.visibleComputedData)
-          .sum(d => d.value)
-          .sort(data.layerParams.sort as (a: any, b: any) => number)
-          
-        //call treemap
-        treemap(root)
-
-        const treeData: d3.HierarchyRectangularNode<ComputedDatumTree>[] = root.leaves() as any
-
-        return treeData
-      })
+      map(data => computeTreeMapLeaves(data))
     )
 
     const cellSelection$ = combineLatest({
@@ -366,6 +398,23 @@ export const TreeMap = defineSVGLayer<HierarchyPlotExtendContext, HierarchyPlotP
 
     return () => {
       destroy$.next(undefined)
+    }
+    },
+    canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
+      return createTreeMapCanvas({
+        canvas,
+        pluginName,
+        layerName,
+        size$: context.size$,
+        layout$: context.layout$,
+        visibleComputedData$: context.visibleComputedData$,
+        layerParams$,
+        theme$: context.theme$,
+        fontSizePx$: context.fontSizePx$,
+        treeHighlight$: context.treeHighlight$,
+        styles$: pluginParams$.pipe(map(p => p.styles)),
+        eventTrigger$: context.eventTrigger$
+      })
     }
   }
 })

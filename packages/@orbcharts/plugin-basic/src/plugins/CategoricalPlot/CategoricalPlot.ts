@@ -11,6 +11,7 @@ import {
 } from 'rxjs'
 
 import type { CategoricalPlotExtendContext, CategoricalPlotPluginParams, CategoricalPlotAllLayerParams } from './types'
+import type { CategoryAxisTickLabelLayout } from '../../baseLayers/BaseCategoryAxis'
 import { defineSVGPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS } from './defaults'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
@@ -37,9 +38,11 @@ import {
   categoryLabelsObservable
 } from './contextObservables'
 import { RaisedBubble } from './layers/RaisedBubble'
+import { CategoryGuide } from './layers/CategoryGuide'
 import { CategoryAxis } from './layers/CategoryAxis'
 import { CategoryZoom } from './layers/CategoryZoom'
 import { ValueAxis } from './layers/ValueAxis'
+import { createAutoPadding } from '../../utils/autoPadding'
 
 export const CategoricalPlot = defineSVGPlugin<
   CategoricalPlotExtendContext,
@@ -48,7 +51,9 @@ export const CategoricalPlot = defineSVGPlugin<
 >({
   name: 'CategoricalPlot',
   defaultParams: DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS,
-  layers: [CategoryAxis, CategoryZoom, RaisedBubble, ValueAxis],
+  // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
+  layerRenderer: params => params.graphicRenderer,
+  layers: [CategoryAxis, CategoryGuide, CategoryZoom, RaisedBubble, ValueAxis],
   setup: (props) => {
 
     // ---- chart position ----
@@ -90,9 +95,18 @@ export const CategoricalPlot = defineSVGPlugin<
     )
 
     // ---- layout & sizes ----
+    // -- 自動留白 --
+    // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
+    const autoPadding = createAutoPadding({
+      pluginName: 'CategoricalPlot',
+      padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
+      plugins$: props.context.plugins$,
+      updateShared: props.updateShared
+    })
+
     const layout$ = layoutObservable({
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(map(p => p.styles.padding))
+      padding$: autoPadding.padding$
     }).pipe(shareReplay(1))
 
     const computedData$ = seriesComputedDataObservable({
@@ -169,7 +183,13 @@ export const CategoricalPlot = defineSVGPlugin<
       layout$
     }).pipe(shareReplay(1))
 
+    // CategoryAxis 回報刻度文字的排版，CategoryGuide（labelRotate: 'auto'）據以對齊軸上的刻度文字
+    const categoryAxisTickLabelLayout$ = new BehaviorSubject<CategoryAxisTickLabelLayout | null>(null)
+
     const extendsContext: CategoricalPlotExtendContext = {
+      updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
+      categoryAxisTickLabelLayout$: categoryAxisTickLabelLayout$.asObservable(),
+      updateCategoryAxisTickLabelLayout: layout => categoryAxisTickLabelLayout$.next(layout),
       layout$,
       computedData$,
       fontSizePx$,
@@ -196,7 +216,9 @@ export const CategoricalPlot = defineSVGPlugin<
       ...extendsContext
     }
 
-    return () => {}
+    return () => {
+      autoPadding.destroy()
+    }
   },
   validator: (params: CategoricalPlotPluginParams) => {
     const result = validateObject(params, {
@@ -204,7 +226,11 @@ export const CategoricalPlot = defineSVGPlugin<
       visibleFilter: { toBeTypes: ['Function'] },
       categoryScale: { toBeTypes: ['object'] },
       valueScale: { toBeTypes: ['object'] },
-      datasetIndex: { toBeTypes: ['number'] }
+      datasetIndex: { toBeTypes: ['number'] },
+      graphicRenderer: {
+        toBe: '"svg" | "canvas"',
+        test: (value: any) => value === 'svg' || value === 'canvas'
+      }
     })
     return result
   }

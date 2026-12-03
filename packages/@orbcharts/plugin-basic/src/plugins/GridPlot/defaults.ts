@@ -5,9 +5,9 @@ export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
   styles: {
     padding: {
       top: 20,
-      right: 60,
-      bottom: 80,
-      left: 60
+      right: 20,
+      bottom: 20,
+      left: 20
     },
     highlightTarget: 'datum',
     highlightDefault: null,
@@ -21,7 +21,8 @@ export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
   valueScale: { ...DEFAULT_VALUE_AXIS },
   categoryScale: { ...DEFAULT_CATEGORY_AXIS},
   separateSeries: false,
-  datasetIndex: 0
+  datasetIndex: 0,
+  graphicRenderer: 'canvas'
 }
 DEFAULT_SERIES_PLOT_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
@@ -53,13 +54,13 @@ export const DEFAULT_CATEGORY_AUX_PARAMS: GridPlotCategoryGuideParams = {
   labelTextColorType: 'background',
   labelTextFormat: text => text,
   labelPadding: 20,
-  labelRotate: 0
+  labelRotate: 'auto'
 }
 DEFAULT_CATEGORY_AUX_PARAMS.labelTextFormat.toString = () => `text => text`
 
 export const DEFAULT_BARS_PARAMS: GridPlotBarParams = {
   // barType: 'rect',
-  barWidth: 0,
+  barWidth: 'auto',
   barPadding: 1,
   barGroupPadding: 40,
   barRadius: false,
@@ -70,13 +71,13 @@ export const DEFAULT_BARS_DIVERGING_PARAMS: GridPlotBarParams = {
 }
 
 export const DEFAULT_STACKED_BARS_PARAMS: GridPlotStackedBarParams = {
-  barWidth: 0,
+  barWidth: 'auto',
   barGroupPadding: 10,
   barRadius: false,
 }
 
 export const DEFAULT_BARS_TRIANGLE_PARAMS: GridPlotTriangleBarParams = {
-  barWidth: 0,
+  barWidth: 'auto',
   barPadding: 1,
   barGroupPadding: 20,
   linearGradientOpacity: [1, 0]
@@ -96,7 +97,7 @@ export const DEFAULT_CATEGORY_AXIS_PARAMS: GridPlotCategoryAxisParams = {
   tickFullLine: false,
   tickFullLineDasharray: 'none',
   tickColorType: 'secondary',
-  tickTextRotate: 0,
+  tickTextRotate: 'auto',
   tickTextColorType: 'primary',
 }
 DEFAULT_CATEGORY_AXIS_PARAMS.tickFormat.toString = () => `text => text`
@@ -108,7 +109,7 @@ export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   labelColorType: 'primary',
   axisLineVisible: false,
   axisLineColorType: 'primary',
-  ticks: null,
+  ticks: 'auto',
   // tickFormat: ',.0f',
   // tickFormat: v => v,
   tickFormat: num => {
@@ -126,7 +127,7 @@ export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   tickColorType: 'secondary',
   tickTextRotate: 0,
   tickTextColorType: 'primary',
-  opposite: false
+  opposite: 'auto'
 }
 DEFAULT_VALUE_AXIS_PARAMS.tickFormat.toString = () => `num => {
   if (num === null || Number.isNaN(num) == true) {

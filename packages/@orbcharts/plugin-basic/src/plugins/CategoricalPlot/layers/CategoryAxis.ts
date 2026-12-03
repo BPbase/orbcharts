@@ -33,8 +33,13 @@ export const CategoryAxis = defineSVGLayer<CategoricalPlotExtendContext, Categor
       axisLineVisible: { toBeTypes: ['boolean'] },
       axisLineColorType: { toBeOption: 'ColorType' },
       ticks: {
-        toBe: 'number | null | "all"',
-        test: (value: any) => value === null || value === 'all' || typeof value === 'number'
+        toBe: 'number | "auto" | "all"',
+        // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
+        test: (value: any) => typeof value === 'number' || value === 'auto' || value === 'all' || value === null
+      },
+      tickTextRotate: {
+        toBe: 'number | "auto"',
+        test: (value: any) => typeof value === 'number' || value === 'auto'
       }
     })
     return result
@@ -96,11 +101,18 @@ export const CategoryAxis = defineSVGLayer<CategoricalPlotExtendContext, Categor
       valueAxis$: pluginParams$.pipe(map(params => params.valueScale)),
       styles$: pluginParams$.pipe(map(params => params.styles)),
       theme$: context.theme$,
+      // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
+      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
+      layout$: context.layout$,
+      onTickLabelLayoutChange: layout => context.updateCategoryAxisTickLabelLayout(layout),
     })
 
     return () => {
       destroy$.next(undefined)
       unsubscribe()
+      // layer 關閉時撤回留白需求
+      context.updateAxisRequiredPadding(layerName, null)
+      context.updateCategoryAxisTickLabelLayout(null)
     }
   }
 })

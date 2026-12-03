@@ -81,11 +81,12 @@ CategoricalPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名
 | `categoryScale` | `CategoryAxis` | 見下表 | 類別軸設定 |
 | `valueScale` | `ValueAxis` | 見下表 | 數值軸設定 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 60, 80, 60 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RaisedBubble`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
+| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `VisibleFilter<'series'>` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
-> **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 CategoricalPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 60, bottom: 80, left: 60 }`，`transitionDuration` 預設 `200`）。
+> **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 CategoricalPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`，`transitionDuration` 預設 `200`）。
 
 ### `categoryScale`（CategoryAxis）
 
@@ -125,13 +126,13 @@ CategoricalPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名
 | `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
-| `ticks` | `number \| null \| 'all'` | `'all'` | 刻度數量 |
+| `ticks` | `number \| 'auto' \| 'all'` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)） |
 | `tickFormat` | `string \| ((text) => string)` | `text => text` | 刻度文字格式化 |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
 | `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
-| `tickTextRotate` | `number` | `0` | 刻度文字旋轉角度 |
+| `tickTextRotate` | `number \| 'auto'` | `'auto'` | 刻度文字旋轉角度；`'auto'` 為空間不足時自動旋轉（`ticks` 為 `'auto'` 時改以減少數量處理，不旋轉） |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 
 ### ValueAxis（數值軸）
@@ -142,7 +143,7 @@ CategoricalPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名
 | `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
 | `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
 | `axisLineVisible` | `boolean` | `false` | 是否顯示軸線 |
-| `ticks` | `number \| null` | `null` | 刻度數量（`null` 為自動） |
+| `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `string \| ((num) => string)` | 千分位格式化函式 | 刻度文字格式化 |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
@@ -161,8 +162,8 @@ CategoricalPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名
 | `labelColorType` | `ColorType` | `'primary'` | 標籤背景顏色 |
 | `labelTextColorType` | `ColorType` | `'background'` | 標籤文字顏色 |
 | `labelTextFormat` | `string \| ((text) => string)` | `text => text` | 標籤文字格式化 |
-| `labelPadding` | `number` | `20` | 標籤內距 |
-| `labelRotate` | `number` | `0` | 標籤旋轉角度 |
+| `labelPadding` | `number` | `20` | 標籤與軸的距離（`labelRotate` 為數字時使用） |
+| `labelRotate` | `number \| 'auto'` | `'auto'` | 標籤旋轉角度（度）。`'auto'` 時與 `CategoryAxis` 的刻度文字使用相同的角度、位置與對齊方式，讓標籤蓋住軸上對應的刻度文字（依 `CategoryAxis` 的 `tickPadding`，不使用 `labelPadding`）；未顯示 `CategoryAxis` 時視為 `0` |
 
 ### CategoryZoom（類別縮放）
 
@@ -183,6 +184,7 @@ interface CategoricalPlotPluginParams {
   categoryScale: CategoryAxis
   valueScale: ValueAxis
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 interface CategoricalPlotAllLayerParams {

@@ -23,6 +23,7 @@ import { measureTextWidth } from '../../../utils/commonUtils'
 import { renderTspansOnAxis } from '../../../utils/d3Graphics'
 import type { Theme } from '@orbcharts/core'
 import { d3EventObservable } from '../../../utils/observables'
+import { renderAxisAlignedLabel } from '../../../baseLayers/BaseCategoryGuide'
 
 interface LineDatum {
   id: string
@@ -157,7 +158,8 @@ function renderLabel ({ selection, labelData, layerParams, theme, textReverseTra
       const rectWidth = datum.textWidth + rectPaddingWidth * 2
       const rectHeight = datum.textHeight + rectPaddingHeight * 2
       // 'bottom' branch positioning
-      const rectX = layerParams.labelRotate ? - rectWidth + rectHeight : - rectWidth / 2
+      const labelRotate = layerParams.labelRotate === 'auto' ? 0 : layerParams.labelRotate
+      const rectX = labelRotate ? - rectWidth + rectHeight : - rectWidth / 2
       const rectY = 2
       const x = rectX
       const y = rectY - 3
@@ -230,7 +232,10 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
       labelTextColorType: { toBeOption: 'ColorType' },
       labelTextFormat: { toBeTypes: ['string', 'Function'] },
       labelPadding: { toBeTypes: ['number'] },
-      labelRotate: { toBeTypes: ['number'] }
+      labelRotate: {
+        toBe: 'number | "auto"',
+        test: (value: any) => typeof value === 'number' || value === 'auto'
+      }
     })
   },
   setup: ({ svgG, pluginParams$, layerParams$, context }) => {
@@ -241,6 +246,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
     })
 
     let isLabelMouseover = false
+    let lastIsAxisAligned = false
 
     const rootSelection = d3.select(svgG.parentElement)
 
@@ -326,7 +332,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
-      map(data => `${data.textReverseTransform} rotate(${data.layerParams.labelRotate}deg)`)
+      map(data => `${data.textReverseTransform} rotate(${data.layerParams.labelRotate === 'auto' ? 0 : data.layerParams.labelRotate}deg)`)
     )
 
     const rowAmount$ = context.gridContainerPosition$.pipe(
@@ -343,6 +349,8 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
       layerParams: layerParams$,
       theme: context.theme$,
       textReverseTransformWithRotate: textReverseTransformWithRotate$,
+      textReverseTransform: textReverseTransform$,
+      tickLabelLayout: context.categoryAxisTickLabelLayout$,
       fontSizePx: context.fontSizePx$
     }).pipe(
       takeUntil(destroy$),
@@ -362,20 +370,39 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
         theme: data.theme
       })
 
-      const labelSelection = renderLabel({
-        selection: data.axesSelection,
-        labelData: createLabelData({
-          categoryLabel,
-          axisX,
-          layerParams: data.layerParams,
-          textSizePx: data.fontSizePx,
-          rowAmount: data.rowAmount
-        }),
+      const labelData = createLabelData({
+        categoryLabel,
+        axisX,
         layerParams: data.layerParams,
-        textReverseTransformWithRotate: data.textReverseTransformWithRotate,
-        theme: data.theme,
-        fontSizePx: data.fontSizePx
+        textSizePx: data.fontSizePx,
+        rowAmount: data.rowAmount
       })
+      // labelRotate 'auto'：以類別軸刻度文字相同的排版繪製，蓋住軸上的刻度文字；兩種繪製方式切換時先移除舊的標籤
+      const isAxisAligned = data.layerParams.labelRotate === 'auto' && !!data.tickLabelLayout
+      if (isAxisAligned !== lastIsAxisAligned) {
+        removeLabel(data.axesSelection)
+        lastIsAxisAligned = isAxisAligned
+      }
+      const labelSelection = isAxisAligned && data.tickLabelLayout
+        ? renderAxisAlignedLabel({
+          selection: data.axesSelection,
+          labelClassName,
+          labelData,
+          categoryAxisPosition: 'bottom',
+          layerParams: data.layerParams,
+          theme: data.theme,
+          tickLabelLayout: data.tickLabelLayout,
+          textReverseTransform: data.textReverseTransform,
+          fontSizePx: data.fontSizePx
+        })
+        : renderLabel({
+          selection: data.axesSelection,
+          labelData,
+          layerParams: data.layerParams,
+          textReverseTransformWithRotate: data.textReverseTransformWithRotate,
+          theme: data.theme,
+          fontSizePx: data.fontSizePx
+        })
 
       labelSelection
         .on('mouseover', (event: MouseEvent) => {

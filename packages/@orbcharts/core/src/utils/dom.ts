@@ -53,3 +53,25 @@ export function removeElementChildren(el: HTMLElement | Element) {
     }
   }
 }
+/**
+ * canvas layer 繪製前呼叫：依 CSS 尺寸 × devicePixelRatio 設定像素緩衝區（尺寸有變才重設），
+ * 清空畫面並套用 devicePixelRatio 縮放，回傳可直接以 CSS 像素座標繪製的 2D context。
+ * （core 只維護 canvas 的 CSS 尺寸；像素緩衝區在此設定，避免 core 調整尺寸時清空已繪製的內容）
+ */
+export function prepareCanvasContext (canvas: HTMLCanvasElement, size: { width: number, height: number }): CanvasRenderingContext2D | null {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    return null
+  }
+  const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1
+  const pixelWidth = Math.max(0, Math.round(size.width * dpr))
+  const pixelHeight = Math.max(0, Math.round(size.height * dpr))
+  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+    canvas.width = pixelWidth
+    canvas.height = pixelHeight
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  return ctx
+}

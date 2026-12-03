@@ -1,4 +1,5 @@
 import type { RawData, RawDataColumn, Encoding, ModelDataTree, ModelDatumTree, Theme } from '../types'
+import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getColorByFrom } from '../utils/colorUtils'
 import { resolveGroupKey } from '../utils/encodingUtils'
@@ -35,15 +36,16 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
   // 建立排序後的 dataset 名稱陣列
   let sortedDatasetNames: string[] = Array.from(datasetMap.keys())
   if (Array.isArray(encoding.dataset.sort)) {
-    sortedDatasetNames = encoding.dataset.sort.filter(name => datasetMap.has(name))
-      .concat(sortedDatasetNames.filter(name => !encoding.dataset.sort.includes(name)))
+    sortedDatasetNames = sortNamesBySpecifiedOrder(encoding.dataset.sort as string[], sortedDatasetNames)
   } else if (encoding.dataset.sort === 'original') {
     const datasetOrder: string[] = []
+    const datasetOrderSeen = new Set<string>()
     if (is2DArray) {
       (rawData as RawDataColumn[][]).forEach((datasetArray, datasetIndex) => {
         datasetArray.forEach((d) => {
           const datasetKey = resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`)
-          if (!datasetOrder.includes(datasetKey)) {
+          if (!datasetOrderSeen.has(datasetKey)) {
+            datasetOrderSeen.add(datasetKey)
             datasetOrder.push(datasetKey)
           }
         })
@@ -51,7 +53,8 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
     } else {
       (rawData as RawDataColumn[]).forEach((d) => {
         const datasetKey = resolveGroupKey(d, encoding.dataset, '')
-        if (!datasetOrder.includes(datasetKey)) {
+        if (!datasetOrderSeen.has(datasetKey)) {
+          datasetOrderSeen.add(datasetKey)
           datasetOrder.push(datasetKey)
         }
       })
@@ -77,13 +80,14 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
     })
     let sortedSeriesNames: string[] = Array.from(seriesMap.keys())
     if (Array.isArray(encoding.series.sort)) {
-      sortedSeriesNames = encoding.series.sort.filter(name => seriesMap.has(name))
-        .concat(sortedSeriesNames.filter(name => !encoding.series.sort.includes(name)))
+      sortedSeriesNames = sortNamesBySpecifiedOrder(encoding.series.sort as string[], sortedSeriesNames)
     } else if (encoding.series.sort === 'original') {
       const seriesOrder: string[] = []
+      const seriesOrderSeen = new Set<string>()
       data.forEach((d) => {
         const seriesKey = resolveGroupKey(d, encoding.series, '')
-        if (!seriesOrder.includes(seriesKey)) {
+        if (!seriesOrderSeen.has(seriesKey)) {
+          seriesOrderSeen.add(seriesKey)
           seriesOrder.push(seriesKey)
         }
       })
@@ -103,13 +107,14 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
     })
     let sortedCategoryNames: string[] = Array.from(categoryMap.keys())
     if (Array.isArray(encoding.category.sort)) {
-      sortedCategoryNames = encoding.category.sort.filter(name => categoryMap.has(name))
-        .concat(sortedCategoryNames.filter(name => !encoding.category.sort.includes(name)))
+      sortedCategoryNames = sortNamesBySpecifiedOrder(encoding.category.sort as string[], sortedCategoryNames)
     } else if (encoding.category.sort === 'original') {
       const categoryOrder: string[] = []
+      const categoryOrderSeen = new Set<string>()
       data.forEach((d) => {
         const categoryKey = resolveGroupKey(d, encoding.category, '')
-        if (!categoryOrder.includes(categoryKey)) {
+        if (!categoryOrderSeen.has(categoryKey)) {
+          categoryOrderSeen.add(categoryKey)
           categoryOrder.push(categoryKey)
         }
       })

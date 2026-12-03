@@ -1,3 +1,4 @@
+import type { Padding } from '../../types/PluginParams'
 
 import { Observable, Subject } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
@@ -50,6 +51,8 @@ export interface ScatterPlotExtendContext {
   zoomedXAxis$: Observable<XYAxis>
   yAxis$: Observable<XYAxis>
   
+  // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
+  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
 }
 
 // plugin params
@@ -61,6 +64,12 @@ export interface ScatterPlotPluginParams {
   yScale: XYAxis
   separateSeries: boolean
   datasetIndex: number
+  /**
+   * 資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
+   * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
+   * 目前支援 canvas 的 Layer：Point、Bubble。
+   */
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 // all layer params
@@ -142,7 +151,8 @@ export interface ScatterPlotXYAxesParams {
     labelColorType: ColorType
     axisLineVisible: boolean
     axisLineColorType: ColorType
-    ticks: number | null
+    /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
+    ticks: number | 'auto' | null
     tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue)
     tickLineVisible: boolean
     tickPadding: number
@@ -160,7 +170,8 @@ export interface ScatterPlotXYAxesParams {
     labelColorType: ColorType
     axisLineVisible: boolean
     axisLineColorType: ColorType
-    ticks: number | null
+    /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
+    ticks: number | 'auto' | null
     tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue)
     tickLineVisible: boolean
     tickPadding: number
