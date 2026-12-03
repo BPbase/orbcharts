@@ -1,6 +1,6 @@
 {
   "name": "@orbcharts/core",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "description": "Core codes for OrbCharts",
   "author": "Blue Planet Inc.",
   "license": "Apache-2.0",
@@ -44,7 +44,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "vite build --mode production",
-    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\""
+    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\" && node ../../../scripts/check-package-dist.mjs"
   },
   "devDependencies": {
     "ts-loader": "^9.4.2",
@@ -54,5 +54,8 @@
   },
   "dependencies": {
     "rxjs": "^7.8.2"
+  },
+  "orbchartsDistCheck": {
+    "minDtsFiles": 40
   }
 }

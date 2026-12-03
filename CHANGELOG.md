@@ -9,6 +9,12 @@
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-12-03
+
+### Fixed
+- 4.1.0 發佈的 `@orbcharts/core`、`@orbcharts/plugin-basic`、`orbcharts` 缺少 TypeScript 型別宣告檔（型別入口只剩空殼），TypeScript 專案 import 時找不到任何匯出。
+- `@orbcharts/core` 的型別宣告檔中，`EventData` 等事件型別引用了不存在的路徑，TypeScript 無法解析這些型別。
+
 ## [4.1.0] - 2026-12-03
 
 ### Added
@@ -202,7 +208,8 @@ v4 正式版。詳細說明見 [GitHub Release](https://github.com/BPbase/orbcha
 
 第一個正式版本：6 種資料格式、23 種圖表組合、50 個 Plugins、100 個 Preset 組合。
 
-[Unreleased]: https://github.com/BPbase/orbcharts/compare/v4.1.0...HEAD
+[Unreleased]: https://github.com/BPbase/orbcharts/compare/v4.1.1...HEAD
+[4.1.1]: https://github.com/BPbase/orbcharts/releases/tag/v4.1.1
 [4.1.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.1.0
 [4.0.3]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.3
 [4.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.2

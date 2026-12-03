@@ -40,6 +40,7 @@
 ## 驗證
 - 目前無自動化測試。修改後至少執行受影響套件的 `pnpm build`（在該套件目錄），並在 `demo/` 實際確認畫面。
 - 不得自行發佈 npm 或修改版本號。
+- 套件建置時若有型別錯誤會中止（宣告檔不完整），不可忽略；`pnpm publish` 前的 `prepublishOnly` 會以 `scripts/check-package-dist.mjs` 檢查 dist 與型別檔是否完整，未通過即中止發佈。
 
 ## 協作
 - 需求不明確、或可能涉及 core 變更與 breaking change 時，先提出方案與取捨再實作。
