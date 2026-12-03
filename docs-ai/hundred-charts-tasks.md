@@ -40,7 +40,11 @@
    - 顏色用 `xxxColorType: ColorType`、開關用 `xxxVisible: boolean`。
    - multivariate 的維度對應參數一律命名為 `xxxDimensions`（例如 `ohlcDimensions`）。
    - 新增或修改參數時同步更新：型別（`types.ts`）、預設值（`defaults.ts`）、validator、`docs/zh` 與 `docs/en`、受影響的 `demo/` 與 `site/` 範例。
-6. **資料圖形必須同時提供 svg 與 canvas**（座標軸、標籤、Legend、Tooltip 等文字類 Layer 只需 svg）。canvas 版的外觀、動畫、highlight、事件 payload 要與 svg 版一致。
+6. **資料圖形 Layer 一律同時提供 svg 與 canvas 兩個版本**（`defineLayer({ setup: { svg, canvas } })`），由所屬 Plugin 的 `graphicRenderer: 'svg' | 'canvas'` 參數切換（預設 `'canvas'`，Plugin config 設定 `layerRenderer: params => params.graphicRenderer`，見 `GridPlot.ts`）。
+   - **只需 svg**：座標軸、標籤、輔助線、Legend、Tooltip 等文字與輔助類 Layer。
+   - **允許例外**：不適合以 canvas 繪製，或成本過高而效益過低時（例如圖形數量固定且很少、主要由文字或 DOM 互動組成），可以只做 svg，但必須在 PR 說明理由，並在該 Layer 的 JSDoc 與文件註明「僅支援 svg」。
+   - 新 Plugin 只要有任一雙版本 Layer，就要提供 `graphicRenderer` 參數（型別、預設值、validator、zh / en 文件比照 GridPlot）。
+   - canvas 版的外觀、動畫、highlight、事件 payload 要與 svg 版一致；滑鼠事件一律透過 core 的 `registerCanvasPointerTarget`（或 `utils/canvasHoverEvents.ts`）處理，不直接在 canvas 上監聽。
 7. **不得**：修改版本號、發佈 npm、刪除或放寬 validator、為了讓建置通過而忽略型別錯誤。
 8. **RxJS**：所有訂閱在 setup 回傳的 cleanup 中解除（`takeUntil(destroy$)`）；不得 complete 共用的 context 資料流。
 9. **語言**：程式註解、文件、PR 說明、commit 訊息使用繁體中文；commit 前綴 `feat:` / `fix:` / `docs:` / `chore:`。
@@ -53,8 +57,8 @@
 - [ ] 發佈前檢查：在三個套件目錄各執行 `node ../../../scripts/check-package-dist.mjs`（`packages/orbcharts` 為 `../../scripts/...`），全部通過。
 - [ ] demo 型別檢查：在 `demo/` 執行 `npx tsc --noEmit -p .`，沒有錯誤。
 - [ ] 範例：每個範例編號在 `site/lib/examples/registry.ts` 有一筆範例，`site/messages/zh.json`、`en.json` 有標題；在 `site/` 執行 `pnpm build` 成功。
-- [ ] 實際畫面：啟動 demo 或 site 開發伺服器，在瀏覽器確認每個新範例都正確繪製、hover 有 Tooltip、主控台沒有錯誤；svg 與 canvas（`graphicRenderer`）各確認一次，並確認執行期切換沒有殘留。
-- [ ] 測試：Wave 0 的 INF-1 完成後，執行其提供的測試指令（見下方 INF-1 完成後補上的「測試指令」），全部通過，並為新增的計算函式（例如統計、迴歸、堆疊）補上單元測試。
+- [ ] 實際畫面：啟動 demo 或 site 開發伺服器，在瀏覽器確認每個新範例都正確繪製、hover 有 Tooltip、主控台沒有錯誤；有雙版本的 Layer 以 `graphicRenderer` 的 svg 與 canvas 各確認一次，兩者外觀一致，且執行期切換沒有殘留。
+- [ ] 測試：執行下方「測試指令」，全部通過；為新增的計算函式（例如統計、迴歸、堆疊）補上單元測試；每個新範例在 `demo/visual-tests/cases.ts` 加入視覺回歸案例（有雙版本的 Layer 設定 `renderers: ['svg', 'canvas']`）並產生基準圖。
 - [ ] 文件：`docs/zh` 與 `docs/en` 對應的 Plugin 頁面已加入新 Layer 與參數。
 - [ ] CHANGELOG 片段：`docs-ai/changelog-fragments/<任務 ID>.md`。
 - [ ] 任務狀態：更新本文件「任務總表」中該任務的狀態與 PR 連結。
@@ -75,7 +79,8 @@
 
 | 任務 ID | Wave | 內容 | 範例編號 | 依賴 | 建議模型 | 狀態 | PR |
 |---|---|---|---|---|---|---|---|
-| INF-1 ~ INF-9 | 0 | 基礎架構（見下方） | — | — | Claude | 待開始 | |
+| INF-1 | 0 | 自動化測試 | — | — | Claude | 已完成 | |
+| INF-2 ~ INF-9 | 0 | 基礎架構（見下方） | — | — | Claude | 待開始 | |
 | T-GRID-1 | 1 | GridPlot 堆疊與長條變型 | 22–28 | Wave 0 | Claude | 待開始 | |
 | T-GRID-2 | 1 | GridPlot 標籤與參考線 | 29、30、34、35、44、45 | Wave 0 | Claude | 待開始 | |
 | T-PART-1 | 1 | PartitionPlot 擴充 | 36–39、54–56 | Wave 0 | GPT | 待開始 | |
@@ -124,7 +129,23 @@
 | INF-8 | 數字與日期格式、語系 | 以 Intl 為基礎的格式化工具與參數（千分位、百分比、日期、縮寫） |
 | INF-9 | 跨 Plugin 互動狀態（評估） | 多 Plugin 共用縮放與十字線的機制（可基於 `shared`） |
 
-**測試指令**：（INF-1 完成後補上）
+**測試指令**（INF-1 已完成）：
+
+```bash
+# 單元測試（repo 根目錄；Vitest，測試檔放在各套件的 src/test/*.test.ts）
+pnpm -r --filter "./packages/**" test
+
+# 視覺回歸測試（demo 目錄；只在本機執行，需要已安裝 Google Chrome）
+cd demo && pnpm test:visual
+
+# 新增案例或畫面刻意改變時更新基準圖（PR 中說明原因）
+cd demo && pnpm test:visual:update
+```
+
+- 視覺回歸案例定義在 `demo/visual-tests/cases.ts`：固定資料、關閉動畫（`styles.transitionDuration: 0`）；測試頁 `demo/app/visual` 以固定種子取代 `Math.random`，讓力導向等隨機初始位置可重現。力導向案例以 `settleMs` 等待模擬收斂。
+- 新增案例只需在 `cases.ts` 追加一筆（熱點檔案規則：尾端追加），基準圖會產生在 `demo/visual-tests/__screenshots__/`。
+- 同一台電腦上，其他人或 agent 產生的基準圖才能直接比對；基準圖在 macOS 產生，不要在其他作業系統更新。
+- PR 會由 CI（`.github/workflows/ci.yml`）自動執行建置、dist 檢查、單元測試與 demo 型別檢查。
 
 ---
 

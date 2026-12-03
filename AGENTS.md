@@ -26,6 +26,12 @@
 - Layer 以視覺元素命名（PascalCase，如 `Bar`、`ValueAxis`）。
 - 新增命名前，檢查是否與現有命名邏輯一致，並考量未來可能新增的圖表類型不會因此難以命名或產生歧義。
 
+## 繪製方式（svg / canvas）
+- 資料圖形 Layer 一律同時提供 svg 與 canvas 版本（`defineLayer({ setup: { svg, canvas } })`），由所屬 Plugin 的 `graphicRenderer: 'svg' | 'canvas'`（預設 `'canvas'`）切換；兩版的外觀、動畫、highlight 與事件須一致。
+- 座標軸、標籤、輔助線、Legend、Tooltip 等文字與輔助類 Layer 只需 svg。
+- 例外：不適合以 canvas 繪製，或成本過高而效益過低時，資料圖形 Layer 可以只做 svg，但須在 PR 說明理由，並在 Layer 的 JSDoc 與文件註明「僅支援 svg」。
+- canvas Layer 的滑鼠事件透過 core 的 `registerCanvasPointerTarget` 處理，不直接在 canvas 上監聽，以免遮住其他 Layer。
+
 ## 參數設計一致性
 - 同一概念在所有 Plugin/Layer 使用相同名稱、型別與預設值（如顏色用 `xxxColorType: ColorType`、顯示開關用 `xxxVisible: boolean`、由函式庫自動決定用 `'auto'`）。
 - 參數值**不使用 `null`** 表示「未設定／自動」：由函式庫決定用 `'auto'`、全部用 `'all'`、不使用或不顯示用 `'none'`，讓參數易讀，也能在介面（如遊樂場的輸入框）中設定。例外：值為任意字串（如 series 名稱）或函式的參數，字串值可能與合法值衝突，可保留 `null`，但須在 JSDoc 與文件說明其意義。
@@ -38,7 +44,10 @@
 - 不要為了讓程式通過而刪除或放寬 validator。
 
 ## 驗證
-- 目前無自動化測試。修改後至少執行受影響套件的 `pnpm build`（在該套件目錄），並在 `demo/` 實際確認畫面。
+- 修改後至少執行受影響套件的 `pnpm build`（在該套件目錄）與下列測試，並在 `demo/` 實際確認畫面：
+  - 單元測試：在 repo 根目錄執行 `pnpm -r --filter "./packages/**" test`（Vitest；測試檔放在各套件的 `src/test/*.test.ts`）。新增計算函式（統計、堆疊、刻度、版面等）時補上單元測試。
+  - 視覺回歸測試（只在本機執行）：在 `demo/` 執行 `pnpm test:visual`，以 Playwright 開啟 `demo/app/visual` 頁面逐一截圖，與 `demo/visual-tests/__screenshots__` 的基準圖比對；案例定義在 `demo/visual-tests/cases.ts`，有 `graphicRenderer` 的圖 svg 與 canvas 各一張。畫面刻意改變時以 `pnpm test:visual:update` 更新基準圖，並在 PR 說明原因。使用本機的 Google Chrome，demo 開發伺服器未啟動時會自動啟動。
+  - PR 會由 `.github/workflows/ci.yml` 自動執行建置、dist 檢查、單元測試與 demo 型別檢查（不含視覺回歸測試）。
 - 不得自行發佈 npm 或修改版本號。
 - 套件建置時若有型別錯誤會中止（宣告檔不完整），不可忽略；`pnpm publish` 前的 `prepublishOnly` 會以 `scripts/check-package-dist.mjs` 檢查 dist 與型別檔是否完整，未通過即中止發佈。
 
