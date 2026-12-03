@@ -1,4 +1,5 @@
 import type { RawData, RawDataColumn, Encoding, ModelDataMultivariate, ModelDatumMultivariate, Theme } from '../types'
+import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { getColorByFrom } from '../utils/colorUtils'
 import { resolveGroupKey } from '../utils/encodingUtils'
@@ -184,6 +185,9 @@ export const createMultivariateData = (rawData: RawData, encoding: Encoding, the
 
     result.push(multivariateData)
   })
+
+  // encoding.color.by 為 'value' 時依數值（指定的維度）重新上色
+  applyValueColors(result.map(dataset => dataset.flat()), 'multivariate', encoding, theme)
 
   return result
 }

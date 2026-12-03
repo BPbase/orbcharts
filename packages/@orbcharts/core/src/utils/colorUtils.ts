@@ -1,4 +1,5 @@
 import type { Theme } from '../types'
+import { resolveColorScheme } from './colorScale'
 
 /**
  * 根據索引和主題計算對應的顏色
@@ -7,14 +8,8 @@ import type { Theme } from '../types'
  * @returns 對應的顏色（hex 格式）
  */
 export function getColorByIndex(index: number, theme: Theme): string {
-  // 根據 colorScheme 決定使用哪個色彩方案
-  let colorScheme: 'light' | 'dark'
-  if (theme.colorScheme === 'auto') {
-    // 可以根據系統設定或其他邏輯來決定，這裡預設使用 light
-    colorScheme = 'light'
-  } else {
-    colorScheme = theme.colorScheme
-  }
+  // 'auto' 依系統的深色模式設定判斷（與 Layer 的文字、軸等顏色一致）
+  const colorScheme = resolveColorScheme(theme.colorScheme)
 
   const dataColors = theme.colors[colorScheme].data
   
@@ -31,7 +26,8 @@ export function getColorByIndex(index: number, theme: Theme): string {
  * @returns 對應的顏色（hex 格式）
  */
 export function getColorByFrom(
-  colorFrom: 'index' | 'series' | 'category' | 'dataset',
+  // 'value' 的顏色由 applyValueColors 依數值另外設定，這裡先以索引 0 的顏色暫代
+  colorFrom: 'index' | 'series' | 'category' | 'dataset' | 'value',
   options: {
     index?: number
     seriesIndex?: number

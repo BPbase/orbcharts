@@ -1,4 +1,5 @@
 import type { RawData, RawDataColumn, Encoding, ModelDataTree, ModelDatumTree, Theme } from '../types'
+import { applyValueColors, flattenTreeNodes } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getColorByFrom } from '../utils/colorUtils'
@@ -345,6 +346,10 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
       result.push(virtualRoot)
     }
   })
+
+  // encoding.color.by 為 'value' 時依數值重新上色：以葉節點計算數值範圍（父節點通常是子節點的加總，納入會讓葉節點的顏色差異變小）
+  const treeNodes = result.map(root => flattenTreeNodes(root))
+  applyValueColors(treeNodes, 'tree', encoding, theme, treeNodes.map(nodes => nodes.filter(node => !node.children.length)))
 
   return result
 }

@@ -23,6 +23,7 @@ interface Theme {
     dark: Colors
   }
   fontSize: string | number
+  trendColor?: 'auto' | 'redUp' | 'greenUp'
 }
 
 interface Colors {
@@ -31,6 +32,10 @@ interface Colors {
   secondary: string       // 次要色（格線等）
   dataContrast: string[]  // 高對比色（用於資料上的文字）
   background: string      // 背景色
+  sequential?: string[]   // 連續色階（低 → 高），依數值上色時使用
+  diverging?: string[]    // 發散色階（負 → 中點 → 正），依數值上色時使用
+  positive?: string       // 語意色：正向（漲、增加）
+  negative?: string       // 語意色：負向（跌、減少）
 }
 ```
 
@@ -38,6 +43,11 @@ interface Colors {
 |---|---|---|---|
 | `colorScheme` | `'light' \| 'dark' \| 'auto'` | `'light'` | 明暗模式 |
 | `fontSize` | `string \| number` | `'0.875rem'` | 基準字級 |
+| `trendColor` | `'auto' \| 'redUp' \| 'greenUp'` | `'auto'` | 漲跌色的習慣，決定 `positive`、`negative` 未設定時的預設值：`'redUp'` 紅漲綠跌（台灣、中國等）、`'greenUp'` 綠漲紅跌（美國等）；`'auto'` 依語系判斷（語系設定完成前視為 `'greenUp'`） |
+
+`colorScheme` 為 `'auto'` 時依系統的深色模式設定（`prefers-color-scheme`）切換，資料圖形、文字與軸都使用同一組色彩。
+
+`sequential`、`diverging`、`positive`、`negative` 為選填，未設定時使用預設值。
 
 ## 預設色盤
 
@@ -68,7 +78,7 @@ OrbCharts 預設採用低調的 Tableau 風格色彩，避免過度鮮豔搶走�
 許多 Layer 參數（如 `fillColorType`、`strokeColorType`、`tickColorType`）使用 `ColorType` 來指定顏色。它不是直接寫色碼，而是**指向 Theme 中定義的色彩**，讓圖表在切換主題時自動套用對應顏色。
 
 ```ts
-type ColorType = 'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background'
+type ColorType = 'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'
 ```
 
 | 值 | 對應 |
@@ -78,7 +88,30 @@ type ColorType = 'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'b
 | `'secondary'` | 次要色 |
 | `'dataContrast'` | 高對比色 |
 | `'background'` | 背景色 |
+| `'positive'` | 語意色：正向（漲、增加、正值） |
+| `'negative'` | 語意色：負向（跌、減少、負值） |
 | `'none'` | 不上色（透明） |
+
+## 連續色階
+
+`encoding.color.by` 設為 `'value'` 時，資料依數值取連續色階的顏色（見 [Encoding](/docs/api/encoding) 的「依數值上色」）：
+
+| 色階 | Light 預設 | Dark 預設 |
+|---|---|---|
+| `sequential`（低 → 高） | `#DCE9F5` → `#4E79A7` → `#1E3A5F` | `#1F2D3D` → `#7EA6E0` → `#D6E6FA` |
+| `diverging`（負 → 中點 → 正） | `#E15759` → `#F2F2F2` → `#4E79A7` | `#FF7A7A` → `#3A3A3A` → `#7EA6E0` |
+
+色票之間在 OKLab 色彩空間插值，深淺變化在感知上較均勻。可在 Theme 自訂色票（2 個以上）：
+
+```ts
+const chart = new OrbCharts(el, {
+  theme: {
+    colors: {
+      light: { sequential: ['#f7fbff', '#08306b'] }
+    }
+  }
+})
+```
 
 ## 自訂主題
 

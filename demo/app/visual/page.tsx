@@ -32,9 +32,15 @@ export default function VisualPage () {
       setMessage(`找不到案例：${params.get('case')}`)
       return
     }
+    // 深色模式的案例以黑色背景截圖
+    if (visualCase.theme?.colorScheme === 'dark') {
+      domRef.current!.style.background = '#000000'
+    }
     const renderer = (params.get('renderer') as Renderer | null) ?? null
     const chart = new OrbCharts(domRef.current!, {
       data: visualCase.data,
+      encoding: visualCase.encoding,
+      theme: visualCase.theme,
       plugins: visualCase.createPlugins(visualCase.renderers ? (renderer ?? 'canvas') : null)
     })
     const timer = window.setTimeout(() => {

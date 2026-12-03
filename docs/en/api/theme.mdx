@@ -23,6 +23,7 @@ interface Theme {
     dark: Colors
   }
   fontSize: string | number
+  trendColor?: 'auto' | 'redUp' | 'greenUp'
 }
 
 interface Colors {
@@ -31,6 +32,10 @@ interface Colors {
   secondary: string       // secondary color (gridlines, etc.)
   dataContrast: string[]  // high-contrast colors (for text on top of data)
   background: string      // background color
+  sequential?: string[]   // sequential scale (low → high), used when coloring by value
+  diverging?: string[]    // diverging scale (negative → midpoint → positive), used when coloring by value
+  positive?: string       // semantic color: positive (up, increase)
+  negative?: string       // semantic color: negative (down, decrease)
 }
 ```
 
@@ -38,6 +43,11 @@ interface Colors {
 |---|---|---|---|
 | `colorScheme` | `'light' \| 'dark' \| 'auto'` | `'light'` | Light/dark mode |
 | `fontSize` | `string \| number` | `'0.875rem'` | Base font size |
+| `trendColor` | `'auto' \| 'redUp' \| 'greenUp'` | `'auto'` | Convention for up/down colors, used as the default for `positive` and `negative` when they are not set: `'redUp'` red for up (Taiwan, China, etc.), `'greenUp'` green for up (United States, etc.); `'auto'` follows the locale (treated as `'greenUp'` until locale settings are available) |
+
+When `colorScheme` is `'auto'`, colors follow the system dark-mode setting (`prefers-color-scheme`); data graphics, text, and axes all use the same palette.
+
+`sequential`, `diverging`, `positive`, and `negative` are optional and fall back to defaults when not set.
 
 ## Default palette
 
@@ -68,7 +78,7 @@ OrbCharts uses an understated, Tableau-style palette by default, so the colors d
 Many Layer parameters (such as `fillColorType`, `strokeColorType`, `tickColorType`) use `ColorType` to specify a color. Instead of a raw color code, it **points to a color defined in the Theme**, so the chart automatically adapts when the theme changes.
 
 ```ts
-type ColorType = 'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background'
+type ColorType = 'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'
 ```
 
 | Value | Maps to |
@@ -78,7 +88,30 @@ type ColorType = 'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'b
 | `'secondary'` | Secondary color |
 | `'dataContrast'` | High-contrast color |
 | `'background'` | Background color |
+| `'positive'` | Semantic color: positive (up, increase, positive values) |
+| `'negative'` | Semantic color: negative (down, decrease, negative values) |
 | `'none'` | No fill (transparent) |
+
+## Continuous color scales
+
+When `encoding.color.by` is `'value'`, data is colored by its value along a continuous scale (see "Coloring by value" in [Encoding](/docs/api/encoding)):
+
+| Scale | Light default | Dark default |
+|---|---|---|
+| `sequential` (low → high) | `#DCE9F5` → `#4E79A7` → `#1E3A5F` | `#1F2D3D` → `#7EA6E0` → `#D6E6FA` |
+| `diverging` (negative → midpoint → positive) | `#E15759` → `#F2F2F2` → `#4E79A7` | `#FF7A7A` → `#3A3A3A` → `#7EA6E0` |
+
+Colors are interpolated in the OKLab color space so lightness changes evenly. You can customize the stops (2 or more) in the theme:
+
+```ts
+const chart = new OrbCharts(el, {
+  theme: {
+    colors: {
+      light: { sequential: ['#f7fbff', '#08306b'] }
+    }
+  }
+})
+```
 
 ## Customizing the theme
 

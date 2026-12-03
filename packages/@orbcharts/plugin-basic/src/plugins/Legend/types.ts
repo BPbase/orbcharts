@@ -51,4 +51,11 @@ export interface LegendLegendParams {
   listRectHeight: number
   listRectRadius: number
   textColorType: ColorType
+  /**
+   * 圖例類型：'auto'（預設）在 encoding.color.by 為 'value' 時顯示連續色條，其餘顯示分類圖例；
+   * 'category' 一律顯示分類圖例；'continuous' 顯示連續色條（沒有依數值上色時改為分類圖例）
+   */
+  legendType: 'auto' | 'category' | 'continuous'
+  /** 連續色條的數值格式：d3-format 格式字串或函式 */
+  valueFormat: string | ((value: number) => string)
 }

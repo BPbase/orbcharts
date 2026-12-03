@@ -9,10 +9,17 @@
 
 ## [Unreleased]
 
+### Added
+- **依數值上色**：`encoding.color.by` 新增 `'value'`，搭配 `scale`（`'sequential'` / `'diverging'`）、`domain`（`'auto'` 或 `[min, max]`）、`midpoint`、`dimension`（multivariate 使用的維度）。core 依數值算出每筆資料的顏色，既有以 `'data'` 取色的 Layer 不需修改即可套用，可用於熱力圖、依數值深淺上色的 TreeMap、泡泡等。色票之間在 OKLab 色彩空間插值。
+- Theme 的 `colors` 新增選填的 `sequential`、`diverging`（連續色階）與 `positive`、`negative`（漲跌、正負的語意色），light / dark 各有預設值；Theme 新增 `trendColor: 'auto' | 'redUp' | 'greenUp'`（紅漲綠跌或綠漲紅跌，決定語意色的預設值）。`ColorType` 新增 `'positive'`、`'negative'`。
+- Legend 新增連續色條：`legendType: 'auto' | 'category' | 'continuous'`（預設 `'auto'`，依數值上色時自動顯示色條）、`valueFormat`（色條的數值格式）。
+- core 新增 `ChartContext.colorScale$`（依數值上色的色階資訊）與色彩工具 `createColorScale`、`createColorInterpolator`、`resolveThemeColors`、`resolveColorScheme`。
+
 ### Changed
 - **套件的 ES 版改為保留模組結構並支援 tree-shaking**：`@orbcharts/core`、`@orbcharts/plugin-basic`、`orbcharts` 的 ES 版（`module` / `exports.import`）改為 `dist/es/` 下的多個模組，`d3`、`rxjs`、`@orbcharts/*` 不再打包進套件而改由相依套件提供，並設定 `sideEffects: false`。使用 bundler 時只會打包實際用到的 Plugin（以 esbuild 量測：只用 GridPlot 時由約 757 KB 降至 286 KB，gzip 211 KB → 79 KB；只用 PartitionPlot 時為 183 KB），也不會再出現兩份 rxjs。UMD 版（CDN `<script>` 用法）維持單一檔案、自帶依賴，不受影響。對既有使用者的影響：直接引用舊路徑 `dist/*.es.js` 仍可使用（改為轉出 `dist/es/`）；專案中若同時安裝了其他版本的 d3 或 rxjs，bundler 會依套件管理器的解析結果使用相符版本（`d3@^7.9.0`、`rxjs@^7.8.2`）。
 
 ### Fixed
+- `theme.colorScheme` 為 `'auto'` 時，core 計算資料顏色一律使用 light 色盤，而文字、軸等依系統深色模式切換，深色模式下兩者不一致；現在資料顏色也依系統設定切換。對既有使用者的影響：`colorScheme: 'auto'` 且系統為深色模式時，資料圖形改用 dark 色盤（`colors.dark.data`）。
 - multivariate 資料的 `categoryIndex` 在各 series 中各自計算，同一個類別在不同 series 的索引可能不同（例如兩組資料的日期不完全相同時）；現在與 grid 相同，整個 dataset 共用同一個類別順序，`color.by: 'category'` 的顏色也因此在各 series 一致。各 series 內的資料改依此共用順序排列；series 沒有的類別不會補上空資料。
 - `orbcharts` 整合套件沒有 `exports` 欄位，Node.js 以 `import` 載入時讀到 UMD 檔而取不到任何匯出。
 

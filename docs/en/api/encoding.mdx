@@ -24,7 +24,13 @@ interface Encoding {
   category: { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
   value:    { from: string; sort: 'original' | 'asc' | 'desc'; aggregate: 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count' | 'none' }
   multivariate: Array<{ from: string; name: string }>
-  color:    { by: 'index' | 'series' | 'category' | 'dataset' }
+  color:    {
+    by: 'index' | 'series' | 'category' | 'dataset' | 'value'
+    scale?: 'sequential' | 'diverging'    // used when by is 'value'
+    domain?: 'auto' | [number, number]
+    midpoint?: number
+    dimension?: 'auto' | string | number
+  }
 }
 ```
 
@@ -35,7 +41,7 @@ interface Encoding {
 | `category` | Category grouping (often used for axes) | `'category'` | `'original'` |
 | `value` | The numeric field | `'value'` | `'original'` |
 | `multivariate` | Array of multivariate fields | — | — |
-| `color` | What color is based on | — | — |
+| `color` | What color is based on (categorical or by value, see [Coloring by value](#coloring-by-value)) | — | — |
 
 ### Default values
 
@@ -44,9 +50,33 @@ interface Encoding {
 - `dataset`/`series`/`category`'s `ignore` defaults to `false` (not ignored, see [Ignoring a dimension](#ignoring-a-dimension) below).
 - `value.aggregate` defaults to `'none'` (no aggregation).
 - `multivariate` defaults to `[{ from: 'x', name: 'x' }, { from: 'y', name: 'y' }, { from: 'z', name: 'z' }]`.
-- `color.by` defaults to `'series'` (color by series).
+- `color.by` defaults to `'series'` (color by series). `color.scale` defaults to `'sequential'`, `color.domain` to `'auto'`, `color.midpoint` to `0`, and `color.dimension` to `'auto'`.
 
 > **Tip**: Encoding is **deep-merged**. With `updateEncoding`, you only write the fields you want to change; every other dimension and setting keeps its default.
+
+## Coloring by value
+
+When `color.by` is `'value'`, each record is colored by its value along a continuous scale (defined by `sequential` and `diverging` in the [Theme](/docs/api/theme)). This suits heatmaps and TreeMaps or bubbles shaded by value. With [Legend](/docs/plugins/legend), a continuous color bar is shown automatically.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `scale` | `'sequential' \| 'diverging'` | `'sequential'` | `'sequential'` low → high; `'diverging'` centered on `midpoint`, suitable for values with positive and negative sides |
+| `domain` | `'auto' \| [number, number]` | `'auto'` | Value range. `'auto'` uses each dataset's min and max (symmetric around `midpoint` for `'diverging'`); when specified, out-of-range values take the end colors |
+| `midpoint` | `number` | `0` | Midpoint value for `'diverging'` |
+| `dimension` | `'auto' \| string \| number` | `'auto'` | Which dimension colors multivariate data (a `multivariate` `name` or index); `'auto'` uses the last dimension |
+
+- Records whose value is `null` use the theme's `secondary` color.
+- Tree data computes the range from **leaf nodes** (parents are usually sums of their children and would compress the leaves' contrast); graph data computes nodes and edges separately.
+
+```ts
+const chart = new OrbCharts(el, {
+  data,
+  encoding: {
+    color: { by: 'value', scale: 'diverging', midpoint: 0 }
+  },
+  plugins: [new GridPlot({ Bar: {} }), new Legend()]
+})
+```
 
 ## Renaming fields
 

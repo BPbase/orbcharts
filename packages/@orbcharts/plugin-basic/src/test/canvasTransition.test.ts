@@ -19,7 +19,7 @@ describe('createCanvasTransition', () => {
   it('duration 0 時立即繪製目標狀態', () => {
     const { frames, transition } = createRecorder()
     transition.update([{ id: 'a', value: 10 }], { duration: 0, ease: d3.easeLinear })
-    expect(frames.at(-1)).toEqual([{ id: 'a', value: 10 }])
+    expect(frames[frames.length - 1]).toEqual([{ id: 'a', value: 10 }])
   })
 
   it('新出現的項目從 enter 狀態開始，第一個影格尚未補間', () => {
@@ -40,6 +40,6 @@ describe('createCanvasTransition', () => {
     const { frames, transition } = createRecorder()
     transition.update([{ id: 'a', value: 10 }], { duration: 30, ease: d3.easeLinear })
     await new Promise(resolve => setTimeout(resolve, 120))
-    expect(frames.at(-1)).toEqual([{ id: 'a', value: 10 }])
+    expect(frames[frames.length - 1]).toEqual([{ id: 'a', value: 10 }])
   })
 })

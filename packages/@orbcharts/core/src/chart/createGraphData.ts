@@ -1,4 +1,5 @@
 import type { RawData, RawDataColumn, Encoding, ModelDataGraph, ModelDatumGraphNode, ModelDatumGraphEdge, Theme } from '../types'
+import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getColorByFrom } from '../utils/colorUtils'
@@ -402,6 +403,10 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
 
     result.push({ nodes, edges })
   })
+
+  // encoding.color.by 為 'value' 時依數值重新上色：節點與連線各自計算數值範圍
+  applyValueColors(result.map(graph => graph.nodes), 'graph', encoding, theme)
+  applyValueColors(result.map(graph => graph.edges), 'graph', encoding, theme)
 
   return result
 }

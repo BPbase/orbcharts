@@ -1,4 +1,5 @@
 import type { RawData, RawDataColumn, Encoding, ModelDataGrid, ModelDatumGrid, Theme } from '../types'
+import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getColorByFrom } from '../utils/colorUtils'
@@ -248,6 +249,9 @@ export const createGridData = (rawData: RawData, encoding: Encoding, theme: Them
 
     result.push(gridData)
   })
+
+  // encoding.color.by 為 'value' 時依數值重新上色
+  applyValueColors(result.map(dataset => dataset.flat()), 'grid', encoding, theme)
 
   return result
 }

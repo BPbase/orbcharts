@@ -34,6 +34,8 @@ import type {
   SizeConfig,
   ValidatorResult,
   LayerInfo,
+  ModelType,
+  ColorScaleInfo,
 } from '../types'
 import {
   isDom,
@@ -47,7 +49,10 @@ import {
   resizeObservable,
   createUnexpectedErrorMessage,
   createSVG,
-  createSVGGroup
+  createSVGGroup,
+  computeColorDomains,
+  getColorDomainDatums,
+  resolveThemeColors
 } from '../utils'
 import { DEFAULT_DATA_ENCODING, DEFAULT_THEME, DEFAULT_SIZE_CONFIG } from './defaults'
 import { createSeriesData } from './createSeriesData'
@@ -106,6 +111,10 @@ function themeOptionsValidator (themeConfig: DeepPartial<Theme>): ValidatorResul
     fontSize: {
       toBeTypes: ['string'],
     },
+    trendColor: {
+      toBe: '"auto" | "redUp" | "greenUp"',
+      test: (value: any) => value === 'auto' || value === 'redUp' || value === 'greenUp'
+    },
   })
   if (themeConfig.colors) {
     const colorsResult = validateObject(themeConfig.colors, {
@@ -141,6 +150,20 @@ function themeOptionsValidator (themeConfig: DeepPartial<Theme>): ValidatorResul
         },
         background: {
           toBeTypes: ['string']
+        },
+        sequential: {
+          toBe: 'string[]（2 個以上）',
+          test: (value: any) => Array.isArray(value) && value.length >= 2 && value.every((v: any) => typeof v === 'string')
+        },
+        diverging: {
+          toBe: 'string[]（2 個以上）',
+          test: (value: any) => Array.isArray(value) && value.length >= 2 && value.every((v: any) => typeof v === 'string')
+        },
+        positive: {
+          toBeTypes: ['string']
+        },
+        negative: {
+          toBeTypes: ['string']
         }
       })
       if (lightColorsResult.status === 'error') {
@@ -162,6 +185,20 @@ function themeOptionsValidator (themeConfig: DeepPartial<Theme>): ValidatorResul
           toBeTypes: ['string[]']
         },
         background: {
+          toBeTypes: ['string']
+        },
+        sequential: {
+          toBe: 'string[]（2 個以上）',
+          test: (value: any) => Array.isArray(value) && value.length >= 2 && value.every((v: any) => typeof v === 'string')
+        },
+        diverging: {
+          toBe: 'string[]（2 個以上）',
+          test: (value: any) => Array.isArray(value) && value.length >= 2 && value.every((v: any) => typeof v === 'string')
+        },
+        positive: {
+          toBeTypes: ['string']
+        },
+        negative: {
           toBeTypes: ['string']
         }
       })
@@ -278,8 +315,22 @@ function encodingOptionsValidator (encodingConfig: DeepPartial<Encoding>): Valid
   if (encodingConfig.color) {
     const colorResult = validateObject(encodingConfig.color, {
       by: {
-        toBe: '"index" | "series" | "category" | "dataset"',
-        test: (value: any) => ['index', 'series', 'category', 'dataset'].includes(value)
+        toBe: '"index" | "series" | "category" | "dataset" | "value"',
+        test: (value: any) => ['index', 'series', 'category', 'dataset', 'value'].includes(value)
+      },
+      scale: {
+        toBe: '"sequential" | "diverging"',
+        test: (value: any) => value === 'sequential' || value === 'diverging'
+      },
+      domain: {
+        toBe: '"auto" | [number, number]',
+        test: (value: any) => value === 'auto' || (Array.isArray(value) && value.length === 2 && value.every((v: any) => typeof v === 'number'))
+      },
+      midpoint: {
+        toBeTypes: ['number']
+      },
+      dimension: {
+        toBeTypes: ['string', 'number']
       }
     })
     if (colorResult.status === 'error') {
@@ -629,6 +680,41 @@ export const createChart: CreateChart = (element, options) => {
       .pipe(
         shareReplay(1)
       )
+    // 依數值上色時，記錄各資料模型的數值範圍（只有被 Plugin 使用而計算的資料模型才會記錄）
+    const colorDomains$ = new BehaviorSubject<Partial<Record<ModelType, [number, number][]>>>({})
+    const updateColorDomains = (modelType: ModelType, data: unknown[], encoding: Encoding) => {
+      const current = colorDomains$.getValue()
+      if (encoding.color.by !== 'value') {
+        if (Object.keys(current).length) {
+          colorDomains$.next({})
+        }
+        return
+      }
+      const domains = computeColorDomains(getColorDomainDatums(modelType, data), modelType, encoding)
+      if (JSON.stringify(current[modelType]) !== JSON.stringify(domains)) {
+        colorDomains$.next({ ...current, [modelType]: domains })
+      }
+    }
+    const colorScale$: Observable<ColorScaleInfo | null> = combineLatest([
+      currentEncoding$,
+      currentTheme$,
+      colorDomains$
+    ]).pipe(
+      map(([encoding, theme, domains]) => {
+        if (encoding.color.by !== 'value') {
+          return null
+        }
+        const scale: ColorScaleInfo['scale'] = encoding.color.scale === 'diverging' ? 'diverging' : 'sequential'
+        return {
+          scale,
+          midpoint: encoding.color.midpoint ?? 0,
+          colors: resolveThemeColors(theme)[scale],
+          domains
+        }
+      }),
+      distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+      shareReplay(1)
+    )
     const seriesData$ = combineLatest([
       rawData$,
       currentEncoding$,
@@ -637,7 +723,9 @@ export const createChart: CreateChart = (element, options) => {
       debounceTime(0),
       map(([rawData, encoding, theme]) => {
         try {
-          return createSeriesData(rawData, encoding, theme)
+          const data = createSeriesData(rawData, encoding, theme)
+          updateColorDomains('series', data, encoding)
+          return data
         } catch (e) {
           throw new Error(createUnexpectedErrorMessage({
             from: 'Chart.seriesData$',
@@ -659,7 +747,9 @@ export const createChart: CreateChart = (element, options) => {
       debounceTime(0),
       map(([rawData, encoding, theme]) => {
         try {
-          return createGridData(rawData, encoding, theme)
+          const data = createGridData(rawData, encoding, theme)
+          updateColorDomains('grid', data, encoding)
+          return data
         } catch (e) {
           throw new Error(createUnexpectedErrorMessage({
             from: 'Chart.gridData$',
@@ -681,7 +771,9 @@ export const createChart: CreateChart = (element, options) => {
       debounceTime(0),
       map(([rawData, encoding, theme]) => {
         try {
-          return createMultivariateData(rawData, encoding, theme)
+          const data = createMultivariateData(rawData, encoding, theme)
+          updateColorDomains('multivariate', data, encoding)
+          return data
         } catch (e) {
           throw new Error(createUnexpectedErrorMessage({
             from: 'Chart.multivariateData$',
@@ -703,7 +795,9 @@ export const createChart: CreateChart = (element, options) => {
       debounceTime(0),
       map(([rawData, encoding, theme]) => {
         try {
-          return createGraphData(rawData, encoding, theme)
+          const data = createGraphData(rawData, encoding, theme)
+          updateColorDomains('graph', data, encoding)
+          return data
         } catch (e) {
           throw new Error(createUnexpectedErrorMessage({
             from: 'Chart.graphData$',
@@ -725,7 +819,9 @@ export const createChart: CreateChart = (element, options) => {
       debounceTime(0),
       map(([rawData, encoding, theme]) => {
         try {
-          return createTreeData(rawData, encoding, theme)
+          const data = createTreeData(rawData, encoding, theme)
+          updateColorDomains('tree', data, encoding)
+          return data
         } catch (e) {
           throw new Error(createUnexpectedErrorMessage({
             from: 'Chart.treeData$',
@@ -812,6 +908,7 @@ export const createChart: CreateChart = (element, options) => {
       treeData$,
       plugins$,
       theme$,
+      colorScale$,
       event$,
       eventTrigger$,
       _updateLayerElements: createLayerElementsUpdater({

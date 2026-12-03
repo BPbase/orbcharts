@@ -88,6 +88,10 @@ Legend 只有一個 Layer，名稱同樣為 `Legend`：
 | `listRectHeight` | `number` | `14` | 色塊高度 |
 | `listRectRadius` | `number` | `0` | 色塊圓角 |
 | `textColorType` | `ColorType` | `'primary'` | 文字顏色 |
+| `legendType` | `'auto' \| 'category' \| 'continuous'` | `'auto'` | 圖例類型。`'auto'` 在 `encoding.color.by` 為 `'value'` 時顯示連續色條，其餘顯示分類圖例；`'category'` 一律為分類圖例；`'continuous'` 顯示連續色條（沒有依數值上色時改為分類圖例） |
+| `valueFormat` | `string \| ((value: number) => string)` | `',~f'` | 連續色條的數值格式（d3-format 格式字串或函式） |
+
+連續色條顯示資料的最小值與最大值（`diverging` 時加上中點），色條粗細使用 `listRectHeight`，長度為圖表該邊長度的 30%（120 ~ 240px）。
 
 `placement` 可選值：`'top'`、`'top-start'`、`'top-end'`、`'bottom'`、`'bottom-start'`、`'bottom-end'`、`'left'`、`'left-start'`、`'left-end'`、`'right'`、`'right-start'`、`'right-end'`。
 

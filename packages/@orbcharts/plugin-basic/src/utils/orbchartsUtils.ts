@@ -16,7 +16,7 @@ import type {
 import { Layout, Container, ContainerPosition, ContainerPositionScaled } from '../types/PluginParams'
 import { getMinMax } from './commonUtils'
 import { isLightColor } from './d3Utils'
-import { createLayerClassName } from '@orbcharts/core'
+import { createLayerClassName, resolveColorScheme, resolveThemeColors } from '@orbcharts/core'
 import type { AxisPosition } from '../types/PluginParams'
 import type { ComputedDatum } from '../types/ComputedData'
 
@@ -115,19 +115,15 @@ export function getMinMaxValue<T extends ModelType> (data: ComputedDatum<T>[]): 
 //   }
 // }
 
+// 'auto' 依系統的深色模式設定判斷（與 core 計算資料顏色的方式一致）
 export function getColorScheme (themeColorScheme: 'light' | 'dark' | 'auto') {
-  if (themeColorScheme === 'auto') {
-    const MediaQueryList = window.matchMedia('(prefers-color-scheme: dark)')
-    return MediaQueryList.matches ? 'dark' : 'light'
-  } else {
-    return themeColorScheme
-  }
+  return resolveColorScheme(themeColorScheme)
 }
 
 // 取得colorType顏色
 export function getColor (colorType: ColorType, theme: Theme) {
-  const colorScheme = getColorScheme(theme.colorScheme)
-  const colors = theme.colors[colorScheme]
+  // 補上未設定的語意色（positive、negative）與連續色階
+  const colors = resolveThemeColors(theme)
   if (colorType === 'data') {
     return colors.data[0] // default label color
   } else if (colorType === 'dataContrast') {
@@ -160,7 +156,7 @@ export function getColor (colorType: ColorType, theme: Theme) {
 
 // 取得Datum顏色
 export function getDatumColor ({ datum, colorType, theme }: { datum: ModelDatumBase, colorType: ColorType, theme: Theme }) {
-  const colors = theme.colors[getColorScheme(theme.colorScheme)]
+  const colors = resolveThemeColors(theme)
 
   if (colorType === 'data') {
     const datumColor: string | undefined = (datum as unknown as ModelDatumSeries).color

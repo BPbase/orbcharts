@@ -38,6 +38,10 @@ export const DEFAULT_DATA_ENCODING: Encoding = {
   ],
   color: {
     by: 'series',
+    scale: 'sequential',
+    domain: 'auto',
+    midpoint: 0,
+    dimension: 'auto'
   }
 }
 
@@ -88,7 +92,12 @@ export const DEFAULT_THEME: Theme = {
       primary: '#000000',
       secondary: '#e0e0e0',
       dataContrast: ['#ffffff', '#000000'],
-      background: '#FFFFFF'
+      background: '#FFFFFF',
+      // 連續色階：淺藍 → 分類色的藍 → 深藍
+      sequential: ['#DCE9F5', '#4E79A7', '#1E3A5F'],
+      // 發散色階：分類色的紅 → 淺灰 → 分類色的藍
+      diverging: ['#E15759', '#F2F2F2', '#4E79A7']
+      // positive / negative 未設定時依 trendColor 取預設值（見 utils/colorScale.ts）
     },
     dark: {
       data: [
@@ -116,8 +125,11 @@ export const DEFAULT_THEME: Theme = {
       primary: '#FFFFFF',
       secondary: '#e0e0e0',
       dataContrast: ['#ffffff', '#000000'],
-      background: '#000000'
+      background: '#000000',
+      sequential: ['#1F2D3D', '#7EA6E0', '#D6E6FA'],
+      diverging: ['#FF7A7A', '#3A3A3A', '#7EA6E0']
     }
   },
-  fontSize: '0.875rem'
+  fontSize: '0.875rem',
+  trendColor: 'auto'
 }

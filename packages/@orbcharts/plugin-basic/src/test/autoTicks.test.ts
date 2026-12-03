@@ -1,18 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-// 文字寬度量測需要 canvas，測試中以「字數 × 字級 × 0.6」近似
-vi.mock('../utils/commonUtils', async importOriginal => ({
-  ...(await importOriginal<typeof import('../utils/commonUtils')>()),
-  measureTextWidth: (text: string, size: number = 10) => text.length * size * 0.6
-}))
-
-const {
+import {
   resolveValueTickValues,
   resolveCategoryTicks,
   tickLabelFootprint,
   resolveDeprecatedNull,
   resolveDeprecatedZero
-} = await import('../utils/autoTicks')
+} from '../utils/autoTicks'
+
+// 文字寬度量測需要 canvas，測試中以「字數 × 字級 × 0.6」近似（vi.mock 會提升到 import 之前執行）
+vi.mock('../utils/commonUtils', async importOriginal => ({
+  ...(await importOriginal<typeof import('../utils/commonUtils')>()),
+  measureTextWidth: (text: string, size: number = 10) => text.length * size * 0.6
+}))
+
+
 
 describe('tickLabelFootprint', () => {
   it('水平軸不旋轉時為最長文字寬度加間距', () => {

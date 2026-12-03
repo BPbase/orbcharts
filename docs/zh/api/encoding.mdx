@@ -24,7 +24,13 @@ interface Encoding {
   category: { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
   value:    { from: string; sort: 'original' | 'asc' | 'desc'; aggregate: 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count' | 'none' }
   multivariate: Array<{ from: string; name: string }>
-  color:    { by: 'index' | 'series' | 'category' | 'dataset' }
+  color:    {
+    by: 'index' | 'series' | 'category' | 'dataset' | 'value'
+    scale?: 'sequential' | 'diverging'    // by 為 'value' 時使用
+    domain?: 'auto' | [number, number]
+    midpoint?: number
+    dimension?: 'auto' | string | number
+  }
 }
 ```
 
@@ -35,7 +41,7 @@ interface Encoding {
 | `category` | 類別分組(常用於座標軸) | `'category'` | `'original'` |
 | `value` | 數值欄位 | `'value'` | `'original'` |
 | `multivariate` | 多變量欄位陣列 | — | — |
-| `color` | 取色依據 | — | — |
+| `color` | 取色依據（分類或依數值，見[依數值上色](#依數值上色)） | — | — |
 
 ### 各欄位預設值
 
@@ -44,9 +50,33 @@ interface Encoding {
 - `dataset`／`series`／`category` 的 `ignore` 預設為 `false`(不忽略,見下方[忽略某個維度](#忽略某個維度))。
 - `value.aggregate` 預設為 `'none'`(不聚合)。
 - `multivariate` 預設為 `[{ from: 'x', name: 'x' }, { from: 'y', name: 'y' }, { from: 'z', name: 'z' }]`。
-- `color.by` 預設為 `'series'`(依系列上色)。
+- `color.by` 預設為 `'series'`(依系列上色)。`color.scale` 預設 `'sequential'`、`color.domain` 預設 `'auto'`、`color.midpoint` 預設 `0`、`color.dimension` 預設 `'auto'`。
 
 > **提示**:Encoding 採**深層合併**。用 `updateEncoding` 時只需寫出想改的欄位,其餘維度與設定都會沿用預設。
+
+## 依數值上色
+
+`color.by` 設為 `'value'` 時，每筆資料依數值取連續色階的顏色（色階定義在 [Theme](/docs/api/theme) 的 `sequential`、`diverging`），適合熱力圖、依數值深淺上色的 TreeMap 或泡泡圖。搭配 [Legend](/docs/plugins/legend) 時會自動顯示連續色條。
+
+| 欄位 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `scale` | `'sequential' \| 'diverging'` | `'sequential'` | `'sequential'` 低 → 高；`'diverging'` 以 `midpoint` 為中點，適合有正負的數值 |
+| `domain` | `'auto' \| [number, number]` | `'auto'` | 數值範圍。`'auto'` 為各 dataset 的最小值與最大值（`'diverging'` 時以 `midpoint` 為中心取對稱範圍）；指定時超出範圍的值取兩端的顏色 |
+| `midpoint` | `number` | `0` | `'diverging'` 的中點數值 |
+| `dimension` | `'auto' \| string \| number` | `'auto'` | multivariate 資料以哪個維度上色（`multivariate` 的 `name` 或索引）；`'auto'` 為最後一個維度 |
+
+- 值為 `null` 的資料使用 Theme 的 `secondary` 色。
+- tree 資料以**葉節點**計算數值範圍（父節點通常是子節點的加總，納入會讓葉節點的深淺差異變小）；graph 資料的節點與連線各自計算範圍。
+
+```ts
+const chart = new OrbCharts(el, {
+  data,
+  encoding: {
+    color: { by: 'value', scale: 'diverging', midpoint: 0 }
+  },
+  plugins: [new GridPlot({ Bar: {} }), new Legend()]
+})
+```
 
 ## 改欄位名
 

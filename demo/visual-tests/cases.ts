@@ -1,12 +1,13 @@
 // 視覺回歸測試的圖表案例：固定資料、關閉動畫，讓每次繪製結果相同
 // 由 app/visual/page.tsx 繪製（?case=<id>&renderer=<svg|canvas>），由 visual-tests/charts.spec.ts 截圖比對
-import type { RawData } from '@orbcharts/core'
+import type { RawData, DeepPartial, Encoding, Theme } from '@orbcharts/core'
 import {
   GridPlot,
   PartitionPlot,
   ScatterPlot,
   NetworkPlot,
   HierarchyPlot,
+  Legend,
   RacingPlot,
   RankedPlot,
   CategoricalPlot
@@ -23,6 +24,8 @@ export interface VisualCase {
   renderers: Renderer[] | null
   // 截圖前等待的毫秒數（力導向需要等模擬收斂）
   settleMs?: number
+  encoding?: DeepPartial<Encoding>
+  theme?: DeepPartial<Theme>
 }
 
 // 關閉動畫
@@ -222,5 +225,57 @@ export const visualCases: VisualCase[] = [
     data: categoricalData,
     renderers: BOTH,
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} } as any)]
+  },
+  // ---- 色彩系統（INF-3）----
+  {
+    id: 'color-value-treemap',
+    data: treeData,
+    renderers: BOTH,
+    encoding: { color: { by: 'value' } },
+    createPlugins: r => [
+      new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: {} } as any),
+      new Legend({ Legend: { placement: 'right' } } as any)
+    ]
+  },
+  {
+    id: 'color-value-scatter-bubble',
+    data: multivariateData,
+    renderers: BOTH,
+    encoding: { color: { by: 'value', dimension: 'z' } },
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), Bubble: {}, XYAxes: {} } as any),
+      new Legend({ Legend: { placement: 'bottom' } } as any)
+    ]
+  },
+  {
+    id: 'color-diverging-bar',
+    data: gridData.map((d: any, i) => ({ ...d, value: d.value - 50 + (i % 3) * 5 })),
+    renderers: BOTH,
+    encoding: { color: { by: 'value', scale: 'diverging' } },
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new Legend({ Legend: { placement: 'top' } } as any)
+    ]
+  },
+  {
+    id: 'color-dark-grid-bar',
+    data: gridData,
+    renderers: ['canvas'],
+    theme: { colorScheme: 'dark' },
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new Legend()
+    ]
+  },
+  {
+    id: 'color-dark-value-treemap',
+    data: treeData,
+    renderers: ['canvas'],
+    theme: { colorScheme: 'dark' },
+    encoding: { color: { by: 'value' } },
+    createPlugins: r => [
+      new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: {} } as any),
+      new Legend({ Legend: { placement: 'right' } } as any)
+    ]
   }
 ]

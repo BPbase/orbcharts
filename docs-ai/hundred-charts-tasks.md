@@ -82,7 +82,8 @@
 | INF-1 | 0 | 自動化測試 | — | — | Claude | 已完成 | |
 | INF-2 | 0 | 套件體積 | — | — | Claude | 已完成 | |
 | INF-5 | 0 | multivariate 類別對齊 | — | — | Claude | 已完成 | |
-| INF-3、INF-4、INF-6 ~ INF-9 | 0 | 基礎架構（見下方） | — | — | Claude | 待開始 | |
+| INF-3 | 0 | 色彩系統（[提案](proposals/INF-3-color-system.md)） | — | — | Claude | 已完成 | |
+| INF-4、INF-6 ~ INF-9 | 0 | 基礎架構（見下方） | — | — | Claude | 待開始 | |
 | T-GRID-1 | 1 | GridPlot 堆疊與長條變型 | 22–28 | Wave 0 | Claude | 待開始 | |
 | T-GRID-2 | 1 | GridPlot 標籤與參考線 | 29、30、34、35、44、45 | Wave 0 | Claude | 待開始 | |
 | T-PART-1 | 1 | PartitionPlot 擴充 | 36–39、54–56 | Wave 0 | GPT | 待開始 | |
