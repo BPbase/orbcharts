@@ -48,3 +48,8 @@
 - 影響使用者的變更（新增/修改/棄用/移除 API、改變預設行為、修正 bug）須同步更新 `CHANGELOG.md` 的 `[Unreleased]` 區塊，依 Added / Changed / Deprecated / Removed / Fixed 分類；改變預設行為時須寫明對既有使用者的影響。內部重構、文件、範例調整不需記錄。
 - 發版時將 `[Unreleased]` 改為版本號與日期並推送 `v*` tag，GitHub Release 會由 `.github/workflows/release.yml` 依 CHANGELOG 自動建立，不要手動撰寫 Release 說明。
 - 文件以繁體中文（zh）為主，en 同步更新。
+
+## 多 AI agent 分工（100 張圖擴充）
+- 規劃見 `docs-ai/chart-roadmap.md`，分工任務書見 `docs-ai/hundred-charts-tasks.md`。被指派任務時，以任務書的共同規則、完成標準與任務卡為準。
+- 任務分支從 `hundred-charts-dev` 開出，命名 `hc/<任務 ID 小寫>`，PR 回 `hundred-charts-dev`。
+- 並行任務不直接修改 `CHANGELOG.md`，改寫在 `docs-ai/changelog-fragments/<任務 ID>.md`，由整合者合併；此規則優先於上方「協作」中同步更新 CHANGELOG 的規定。
