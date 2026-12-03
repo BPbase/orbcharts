@@ -1,7 +1,5 @@
-import type {
-  ModelType,
-  RenderDatumBase
-} from '../../../core/src/types/index'
+import type { ModelType } from './ModelData'
+import type { RenderDatumBase } from './RenderData'
 
 export type EventType = 'click'
   | 'mouseover'

@@ -44,7 +44,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "vite build --mode production",
-    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\""
+    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\" && node ../../../scripts/check-package-dist.mjs"
   },
   "devDependencies": {
     "@types/d3": "^7.4.3",
@@ -57,5 +57,8 @@
     "@orbcharts/core": "workspace:*",
     "d3": "^7.9.0",
     "rxjs": "^7.8.2"
+  },
+  "orbchartsDistCheck": {
+    "minDtsFiles": 150
   }
 }

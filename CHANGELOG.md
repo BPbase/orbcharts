@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Fixed
+- 4.1.0 發佈的 `@orbcharts/core`、`@orbcharts/plugin-basic`、`orbcharts` 缺少 TypeScript 型別宣告檔（型別入口只剩空殼），TypeScript 專案 import 時找不到任何匯出。
+- `@orbcharts/core` 的型別宣告檔中，`EventData` 等事件型別引用了不存在的路徑，TypeScript 無法解析這些型別。
+
 ## [4.1.0] - 2026-12-03
 
 ### Added
