@@ -26,7 +26,7 @@
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
-      "import": "./dist/orbcharts-core.es.js",
+      "import": "./dist/es/index.js",
       "default": "./dist/orbcharts-core.umd.js"
     },
     "./types": {
@@ -37,13 +37,13 @@
     "./*": "./dist/src/*.d.ts"
   },
   "main": "./dist/orbcharts-core.umd.js",
-  "module": "./dist/orbcharts-core.es.js",
+  "module": "./dist/es/index.js",
   "types": "./dist/src/index.d.ts",
   "unpkg": "./dist/orbcharts-core.umd.js",
   "jsdelivr": "./dist/orbcharts-core.umd.js",
   "scripts": {
     "test": "vitest run",
-    "build": "vite build --mode production",
+    "build": "vite build --mode production && vite build --mode umd",
     "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\" && node ../../../scripts/check-package-dist.mjs",
     "test:watch": "vitest"
   },
@@ -59,5 +59,6 @@
   },
   "orbchartsDistCheck": {
     "minDtsFiles": 40
-  }
+  },
+  "sideEffects": false
 }

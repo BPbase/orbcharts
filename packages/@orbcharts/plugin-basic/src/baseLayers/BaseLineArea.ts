@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { getD3Curve } from '../utils/d3Registry'
 import {
   combineLatest,
   map,
@@ -67,7 +68,7 @@ export function createAreaPath (lineCurve: string = 'curveLinear', valueAxisStar
     .x((d) => d.axisX)
     .y0(d => valueAxisStart)
     .y1((d) => d.axisY)
-    .curve((d3 as any)[lineCurve])
+    .curve(getD3Curve(lineCurve))
 
 }
 

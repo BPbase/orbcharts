@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { getD3Curve } from '../utils/d3Registry'
 import {
   combineLatest,
   map,
@@ -73,7 +74,7 @@ export function createLinePath (lineCurve: string = 'curveLinear'): d3.Line<Comp
   return d3.line<ComputedLayoutDatumGrid>()
     .x((d) => d.axisX)
     .y((d) => d.axisY)
-    .curve((d3 as any)[lineCurve])
+    .curve(getD3Curve(lineCurve))
 }
 
 // 依無值的資料分段

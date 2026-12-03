@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { getD3Ease } from './d3Registry'
 
 export function getSvgGElementSize (selection: d3.Selection<SVGGElement, any, any, any>): DOMRect {
   try {
@@ -29,10 +30,7 @@ export function appendSvg (selection: d3.Selection<any, any, any, any>, svgStrin
 }
 
 export function getD3TransitionEase (easeName: string) {
-  if (easeName.substring(0, 4) !== 'ease') {
-    return d3.easeCubic
-  }
-  return (d3 as any)[easeName] ?? d3.easeCubic
+  return getD3Ease(easeName)
 }
 
 export function makeD3Arc ({ axisWidth, innerRadius, outerRadius, padAngle, cornerRadius }: {

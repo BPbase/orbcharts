@@ -42,6 +42,7 @@
 - TypeScript，維持既有檔案結構（`<PluginName>.ts` / `types.ts` / `defaults.ts` / `contextObservables.ts` / `layers/`）。
 - RxJS：所有訂閱須在 setup 回傳的 cleanup 中解除（`takeUntil(destroy$)`）；不得 complete 共用的 context 資料流。
 - 不要為了讓程式通過而刪除或放寬 validator。
+- 套件為 `sideEffects: false`、ES 版保留模組結構以支援 tree-shaking：模組頂層不得有全域副作用（修改 `window`、`document`、原型等）；不要以 `(d3 as any)[name]` 這類動態方式存取 d3，需要依名稱取得 d3 函式時使用 `plugin-basic/src/utils/d3Registry.ts` 的對照表。變更打包相關設定後以 `node scripts/measure-bundle-size.mjs` 量測體積。
 
 ## 驗證
 - 修改後至少執行受影響套件的 `pnpm build`（在該套件目錄）與下列測試，並在 `demo/` 實際確認畫面：
