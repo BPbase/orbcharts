@@ -92,7 +92,7 @@ interface ModelDatumMultivariate {
   series: string
   seriesIndex: number
   category: string
-  categoryIndex: number
+  categoryIndex: number // index of the category within the whole dataset (all series share one category order)
   multivariate: Array<{
     index: number
     name: string

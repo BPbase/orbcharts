@@ -282,7 +282,7 @@
 | INF-2 | 套件體積 | plugin-basic 有 104 個檔案 `import * as d3 from 'd3'`；三個套件沒有 `sideEffects` | 圖表越多，整包引入的代價越大 |
 | INF-3 | 色彩系統 | `Theme.colors.data` 只有分類色；`Encoding.color.by` 只有 index / series / category / dataset | 熱力圖、矩陣、依數值上色需要連續色階；漲跌、正負需要語意色（依地區：紅漲綠跌或綠漲紅跌）；Legend 需要連續色條 |
 | INF-4 | 時間軸 | 類別軸只有等距排列，程式中沒有時間比例尺 | 日期折線、K 線、燃盡圖、甘特圖、日曆熱力圖；需支援「連續時間」與「依資料點排列、跳過空檔（休市）」兩種模式 |
-| INF-5 | multivariate 類別對齊 | `createMultivariateData` 在各 series 內各自排序類別，跨 series 的 `categoryIndex` 不一致；grid 則有全域類別順序 | multivariate 搭配類別軸或時間軸時會錯位 |
+| INF-5 ✅ | multivariate 類別對齊 | 已完成：各 series 共用全域類別順序（同 grid），series 沒有的類別不補空資料 | multivariate 搭配類別軸或時間軸時才不會錯位 |
 | INF-6 | 類別軸 + multivariate 的繪圖方式 | GridPlot 只吃 grid、ScatterPlot 沒有類別軸 | K 線、範圍面積、甘特圖的基礎；評估新 Plugin（暫稱 RangePlot）或讓 GridPlot 的軸與縮放 Layer 共用 |
 | INF-7 | Plugin 層級的 encoding 覆寫（評估） | encoding 整張圖共用一組，`value` 只能指定一個欄位 | 同一份資料，成交量長條取 `volume`、均線取 `close` |
 | INF-8 | 數字與日期格式、語系 | `tickFormat` 為字串或函式，沒有 Intl | 千分位、百分比、日期、萬/億等縮寫 |

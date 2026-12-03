@@ -92,7 +92,7 @@ interface ModelDatumMultivariate {
   series: string
   seriesIndex: number
   category: string
-  categoryIndex: number
+  categoryIndex: number // 類別在整個 dataset 中的索引（各 series 共用同一個類別順序）
   multivariate: Array<{
     index: number
     name: string

@@ -34,4 +34,41 @@ describe('createMultivariateData', () => {
     expect(dataset[0][0].multivariate.map(d => d.value)).toEqual([10, 12, 9, 11])
     expect(dataset[0][0].category).toBe('2026-12-01')
   })
+
+  describe('跨 series 的類別對齊', () => {
+    // 兩檔股票的交易日不完全相同
+    const rawData = [
+      { series: 'A', category: 'd1', x: 1 },
+      { series: 'A', category: 'd3', x: 3 },
+      { series: 'B', category: 'd2', x: 20 },
+      { series: 'B', category: 'd3', x: 30 }
+    ]
+
+    it('相同類別在不同 series 中有相同的 categoryIndex', () => {
+      const [dataset] = createMultivariateData(rawData, createEncoding(), testTheme)
+      const indexOf = (series: number, category: string) => dataset[series].find(d => d.category === category)!.categoryIndex
+      expect(indexOf(0, 'd3')).toBe(indexOf(1, 'd3'))
+      // 全域順序依原始資料出現的順序：d1、d3、d2
+      expect(dataset[0].map(d => [d.category, d.categoryIndex])).toEqual([['d1', 0], ['d3', 1]])
+      expect(dataset[1].map(d => [d.category, d.categoryIndex])).toEqual([['d3', 1], ['d2', 2]])
+    })
+
+    it('該 series 沒有的類別不補空資料', () => {
+      const [dataset] = createMultivariateData(rawData, createEncoding(), testTheme)
+      expect(dataset.map(series => series.length)).toEqual([2, 2])
+    })
+
+    it('category.sort 為 alphabetical 或指定順序時，各 series 依同一個順序', () => {
+      const alphabetical = createMultivariateData(rawData, createEncoding({ category: { from: 'category', sort: 'alphabetical' } }), testTheme)[0]
+      expect(alphabetical[1].map(d => [d.category, d.categoryIndex])).toEqual([['d2', 1], ['d3', 2]])
+      const specified = createMultivariateData(rawData, createEncoding({ category: { from: 'category', sort: ['d3', 'd2', 'd1'] } }), testTheme)[0]
+      expect(specified[0].map(d => [d.category, d.categoryIndex])).toEqual([['d3', 0], ['d1', 2]])
+    })
+
+    it('color.by: category 時，相同類別在不同 series 中顏色相同', () => {
+      const [dataset] = createMultivariateData(rawData, createEncoding({ color: { by: 'category' } }), testTheme)
+      const colorOf = (series: number) => dataset[series].find(d => d.category === 'd3')!.color
+      expect(colorOf(0)).toBe(colorOf(1))
+    })
+  })
 })

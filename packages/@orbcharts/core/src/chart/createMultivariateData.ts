@@ -101,6 +101,25 @@ export const createMultivariateData = (rawData: RawData, encoding: Encoding, the
       sortedSeriesNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     }
 
+    // 建立全域的 category 排序（跨該 dataset 下所有 series），同 grid：
+    // 相同的 category 在不同 series 中有相同的 categoryIndex，搭配類別軸或時間軸時才不會錯位
+    const globalCategoryOrder: string[] = []
+    const globalCategoryOrderSeen = new Set<string>()
+    data.forEach((d) => {
+      const categoryKey = resolveGroupKey(d, encoding.category, '')
+      if (!globalCategoryOrderSeen.has(categoryKey)) {
+        globalCategoryOrderSeen.add(categoryKey)
+        globalCategoryOrder.push(categoryKey)
+      }
+    })
+    let sortedCategoryNames: string[] = [...globalCategoryOrder]
+    if (Array.isArray(encoding.category.sort)) {
+      sortedCategoryNames = sortNamesBySpecifiedOrder(encoding.category.sort as string[], sortedCategoryNames)
+    } else if (encoding.category.sort === 'alphabetical') {
+      // alphabetical 排序：依照字母順序（original 即為原始資料中出現的順序）
+      sortedCategoryNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    }
+
     // 依據排序後的系列名稱來建立最終的資料結構
     const multivariateData: ModelDatumMultivariate[][] = []
     sortedSeriesNames.forEach((seriesName, seriesIndex) => {
@@ -116,31 +135,14 @@ export const createMultivariateData = (rawData: RawData, encoding: Encoding, the
         categoryMap.get(categoryKey)!.push(d)
       })
 
-      // 建立排序後的類別名稱陣列
-      let sortedCategoryNames: string[] = Array.from(categoryMap.keys())
-      if (Array.isArray(encoding.category.sort)) {
-        sortedCategoryNames = sortNamesBySpecifiedOrder(encoding.category.sort as string[], sortedCategoryNames)
-      } else if (encoding.category.sort === 'original') {
-        // original 排序：依照原始資料中 category 名稱出現的順序
-        const categoryOrder: string[] = []
-        const categoryOrderSeen = new Set<string>()
-        seriesItems.forEach((d) => {
-          const categoryKey = resolveGroupKey(d, encoding.category, '')
-          if (!categoryOrderSeen.has(categoryKey)) {
-            categoryOrderSeen.add(categoryKey)
-            categoryOrder.push(categoryKey)
-          }
-        })
-        sortedCategoryNames = categoryOrder
-      } else if (encoding.category.sort === 'alphabetical') {
-        // alphabetical 排序：依照字母順序
-        sortedCategoryNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-      }
-
       // 處理每個 category
       const seriesData: ModelDatumMultivariate[] = []
+      // 依全域類別順序處理；該 series 沒有的類別略過（multivariate 不補空資料，以免散佈圖等出現無效的點）
       sortedCategoryNames.forEach((categoryName, categoryIndex) => {
-        const categoryItems = categoryMap.get(categoryName)!
+        const categoryItems = categoryMap.get(categoryName)
+        if (!categoryItems) {
+          return
+        }
         
         // MultivariateData 不進行聚合，直接處理每筆資料
         categoryItems.forEach((d, index) => {
