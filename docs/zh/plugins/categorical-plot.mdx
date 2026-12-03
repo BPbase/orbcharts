@@ -81,6 +81,7 @@ CategoricalPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名
 | `categoryScale` | `CategoryAxis` | 見下表 | 類別軸設定 |
 | `valueScale` | `ValueAxis` | 見下表 | 數值軸設定 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RaisedBubble`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `VisibleFilter<'series'>` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
@@ -183,6 +184,7 @@ interface CategoricalPlotPluginParams {
   categoryScale: CategoryAxis
   valueScale: ValueAxis
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 interface CategoricalPlotAllLayerParams {

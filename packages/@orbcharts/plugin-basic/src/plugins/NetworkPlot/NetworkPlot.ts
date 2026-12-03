@@ -41,6 +41,8 @@ export const NetworkPlot = defineSVGPlugin<
 >({
   name: 'NetworkPlot',
   defaultParams: DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS,
+  // 同時支援 svg 與 canvas 的資料圖形 Layer（ForceDirected、ForceDirectedBubble）依 graphicRenderer 選擇繪製方式
+  layerRenderer: params => params.graphicRenderer,
   layers: [ForceDirected, ForceDirectedBubble],
   setup: (props) => {
 
@@ -181,6 +183,10 @@ export const NetworkPlot = defineSVGPlugin<
       },
       datasetIndex: {
         toBeTypes: ['number']
+      },
+      graphicRenderer: {
+        toBe: '"svg" | "canvas"',
+        test: (value: any) => value === 'svg' || value === 'canvas'
       }
     })
     if (result.status === 'error') {

@@ -51,6 +51,8 @@ export const RankedPlot = defineSVGPlugin<
 >({
   name: 'RankedPlot',
   defaultParams: DEFAULT_RANKED_PLOT_PLUGIN_PARAMS,
+  // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
+  layerRenderer: params => params.graphicRenderer,
   layers: [CategoryAxis, CategoryGuide, CategoryZoom, RankedBubble, RankAxis],
   setup: (props) => {
 
@@ -212,7 +214,11 @@ export const RankedPlot = defineSVGPlugin<
   validator: (params: RankedPlotPluginParams) => {
     const result = validateObject(params, {
       styles: { toBeTypes: ['object'] },
-      visibleFilter: { toBeTypes: ['Function'] }
+      visibleFilter: { toBeTypes: ['Function'] },
+      graphicRenderer: {
+        toBe: '"svg" | "canvas"',
+        test: (value: any) => value === 'svg' || value === 'canvas'
+      }
     })
     return result
   }

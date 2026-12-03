@@ -29,7 +29,8 @@ export const DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS: CategoricalPlotPluginParams
     scalePadding: 0.5,
   },
   valueScale: { ...DEFAULT_VALUE_AXIS },
-  datasetIndex: 0
+  datasetIndex: 0,
+  graphicRenderer: 'canvas'
 }
 DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 

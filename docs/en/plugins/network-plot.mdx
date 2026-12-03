@@ -97,6 +97,7 @@ These parameters affect the whole NetworkPlot's behavior, listed alongside Layer
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `ForceDirected`, `ForceDirectedBubble` (including node labels and arrows)). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })`; in canvas mode `styleFn` only supports fill, stroke, stroke-width, stroke-dasharray, opacity, fill-opacity, stroke-opacity, font-size, font-weight, font-style, font-family |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
@@ -173,6 +174,7 @@ interface NetworkPlotPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumGraph) => boolean | null
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 interface NetworkPlotAllLayerParams {

@@ -31,7 +31,8 @@ export const DEFAULT_RACING_PLOT_PLUGIN_PARAMS: RacingPlotPluginParams = {
   },
   autorun: true,
   loop: false,
-  frameInterval: 1000
+  frameInterval: 1000,
+  graphicRenderer: 'canvas'
 }
 DEFAULT_RACING_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 

@@ -46,6 +46,26 @@ export interface BaseRacingBarsContext {
   eventTrigger$: Subject<EventData<'grid'>>
 }
 
+// ---- 共用計算（svg 與 canvas 版共用） ----
+
+// 長條寬度（長條的粗細，即排名方向的高度）
+export function calcRacingBarWidth (params: RacingPlotRacingBarParams, rankedItemHeight: number, pluginName: string, layerName: string): number {
+  const barWidth = resolveDeprecatedNull(params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
+  if (typeof barWidth === 'number') {
+    return barWidth
+  }
+  return Math.max(1, rankedItemHeight - params.barPadding)
+}
+
+// 圓角半徑（rx、ry 相同；true 為長條寬度的一半）
+export function calcRacingBarRadius (params: RacingPlotRacingBarParams, barWidth: number): number {
+  const barHalfWidth = barWidth / 2
+  return params.barRadius === true ? barHalfWidth
+    : params.barRadius === false ? 0
+    : typeof params.barRadius === 'number' ? params.barRadius
+    : 0
+}
+
 // ---- Render helpers ----
 
 function renderClipPath ({
@@ -136,13 +156,7 @@ export function createBaseRacingBar ({
     rankedItemHeight: rankedItemHeight$
   }).pipe(
     takeUntil(destroy$),
-    map(data => {
-      const barWidth = resolveDeprecatedNull(data.fullParams.barWidth, `${pluginName}.${layerName}`, 'barWidth')
-      if (typeof barWidth === 'number') {
-        return barWidth
-      }
-      return Math.max(1, data.rankedItemHeight - data.fullParams.barPadding)
-    }),
+    map(data => calcRacingBarWidth(data.fullParams, data.rankedItemHeight, pluginName, layerName)),
     distinctUntilChanged()
   )
 
@@ -212,10 +226,7 @@ export function createBaseRacingBar ({
     switchMap(async d => d),
     map(data => {
       const barHalfWidth = data.barWidth / 2
-      const radius = data.fullParams.barRadius === true ? barHalfWidth
-        : data.fullParams.barRadius === false ? 0
-        : typeof data.fullParams.barRadius === 'number' ? data.fullParams.barRadius
-        : 0
+      const radius = calcRacingBarRadius(data.fullParams, data.barWidth)
 
       data.barGSelection.each((seriesData: ComputedDatumGrid[], _i: number, g: SVGGElement[]) => {
         const currentDatum = seriesData[data.currentFrameIndex]

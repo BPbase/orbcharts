@@ -1,17 +1,18 @@
 import * as d3 from 'd3'
 import { map, Subject, takeUntil } from 'rxjs'
 import type { GridPlotLineParams, GridPlotPluginParams } from '../types'
-import { defineSVGLayer } from '@orbcharts/core'
+import { defineLayer } from '@orbcharts/core'
 import { GridPlotExtendContext } from '../types'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_LINES_PARAMS } from '../defaults'
 import { createBaseLine } from '../../../baseLayers/BaseLine'
+import { createBaseLineCanvas } from '../../../baseLayers/BaseLineCanvas'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 
 const pluginName = 'GridPlot'
 const layerName = 'Line'
 
-export const Line = defineSVGLayer<GridPlotExtendContext, GridPlotPluginParams, GridPlotLineParams>({
+export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, GridPlotLineParams>({
   name: layerName,
   defaultParams: DEFAULT_LINES_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
@@ -27,49 +28,77 @@ export const Line = defineSVGLayer<GridPlotExtendContext, GridPlotPluginParams, 
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  // 依 GridPlot 的 graphicRenderer 參數使用 svg 或 canvas 繪製
+  setup: {
+    svg: ({ svgG, pluginParams$, layerParams$, context }) => {
 
-    const destroy$ = new Subject()
+      const destroy$ = new Subject()
 
-    context.layout$
-      .pipe(
-        takeUntil(destroy$)
-      )
-      .subscribe(layout => {
-        d3.select(svgG)
-          .attr('transform', `translate(${layout.left}, ${layout.top})`)
+      context.layout$
+        .pipe(
+          takeUntil(destroy$)
+        )
+        .subscribe(layout => {
+          d3.select(svgG)
+            .attr('transform', `translate(${layout.left}, ${layout.top})`)
+        })
+
+      const unsubscribeBaseBars = createBaseLine({
+        selection: d3.select(svgG),
+        pluginName,
+        layerName,
+        computedData$: context.computedData$,
+        // computedAxesData$: context.computedAxesData$,
+        // visibleComputedData$: context.visibleComputedData$,
+        visibleComputedAxesData$: context.visibleComputedAxesData$,
+        seriesLabels$: context.seriesLabels$,
+        SeriesDataMap$: context.SeriesDataMap$,
+        CategoryDataMap$: context.CategoryDataMap$,
+        baseLineParams$: layerParams$,
+        pluginParams$,
+        styles$: pluginParams$.pipe(
+          map(params => params.styles),
+        ),
+        gridAxesTransform$: context.gridAxesTransform$,
+        gridGraphicTransform$: context.gridGraphicTransform$,
+        gridAxesSize$: context.gridAxesSize$,
+        gridHighlight$: context.gridHighlight$,
+        gridContainerPosition$: context.gridContainerPosition$,
+        allContainerPosition$: context.gridContainerPosition$,
+        layout$: context.layout$,
+        eventTrigger$: context.eventTrigger$
       })
 
-    const unsubscribeBaseBars = createBaseLine({
-      selection: d3.select(svgG),
-      pluginName,
-      layerName,
-      computedData$: context.computedData$,
-      // computedAxesData$: context.computedAxesData$,
-      // visibleComputedData$: context.visibleComputedData$,
-      visibleComputedAxesData$: context.visibleComputedAxesData$,
-      seriesLabels$: context.seriesLabels$,
-      SeriesDataMap$: context.SeriesDataMap$,
-      CategoryDataMap$: context.CategoryDataMap$,
-      baseLineParams$: layerParams$,
-      pluginParams$,
-      styles$: pluginParams$.pipe(
-        map(params => params.styles),
-      ),
-      gridAxesTransform$: context.gridAxesTransform$,
-      gridGraphicTransform$: context.gridGraphicTransform$,
-      gridAxesSize$: context.gridAxesSize$,
-      gridHighlight$: context.gridHighlight$,
-      gridContainerPosition$: context.gridContainerPosition$,
-      allContainerPosition$: context.gridContainerPosition$,
-      layout$: context.layout$,
-      eventTrigger$: context.eventTrigger$
-    })
 
-
-    return () => {
-      destroy$.next(undefined)
-      unsubscribeBaseBars()
+      return () => {
+        destroy$.next(undefined)
+        unsubscribeBaseBars()
+      }
+    },
+    canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
+      return createBaseLineCanvas({
+        canvas,
+        pluginName,
+        layerName,
+        size$: context.size$,
+        layout$: context.layout$,
+        computedData$: context.computedData$,
+        visibleComputedAxesData$: context.visibleComputedAxesData$,
+        seriesLabels$: context.seriesLabels$,
+        CategoryDataMap$: context.CategoryDataMap$,
+        pluginParams$,
+        baseLineParams$: layerParams$,
+        styles$: pluginParams$.pipe(
+          map(params => params.styles),
+        ),
+        gridAxesTransform$: context.gridAxesTransform$,
+        gridGraphicTransform$: context.gridGraphicTransform$,
+        gridAxesSize$: context.gridAxesSize$,
+        gridHighlight$: context.gridHighlight$,
+        gridContainerPosition$: context.gridContainerPosition$,
+        allContainerPosition$: context.gridContainerPosition$,
+        eventTrigger$: context.eventTrigger$
+      })
     }
   }
 })

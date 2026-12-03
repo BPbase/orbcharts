@@ -74,6 +74,7 @@ These parameters affect the whole RankedPlot's behavior, listed alongside Layer 
 | `rankedScale` | `{ limit: number \| 'auto' }` | `{ limit: 10 }` | Rank axis settings; `limit` is the maximum number of ranks to show |
 | `categoryScale` | `CategoryAxis` | see [CategoryAxis](#categoryaxis) | Category axis settings |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `RankedBubble`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }`, `transitionDuration` is `100` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
@@ -161,6 +162,7 @@ interface RankedPlotPluginParams {
   categoryScale: CategoryAxis
   rankedScale: { limit: number | 'auto' }
   datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 interface RankedPlotAllLayerParams {

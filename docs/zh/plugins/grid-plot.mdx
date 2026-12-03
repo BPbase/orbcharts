@@ -130,7 +130,7 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | `direction` | `'bottom-up' \| 'top-down' \| 'left-right' \| 'right-left'` | `'bottom-up'` | 圖表方向（軸的起點與延伸方向） |
 | `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**（長條、線、點等）的繪製方式。canvas 在資料量大時縮放與更新明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、輔助線、標籤、Legend、Tooltip 一律以 svg 繪製，不受此參數影響。可在執行期以 `updateParams({ graphicRenderer })` 切換。目前支援 canvas 的 Layer：`Bar`，其餘圖形 Layer 仍以 svg 繪製 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**（長條、線、點等）的繪製方式。canvas 在資料量大時縮放與更新明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、輔助線、標籤、Legend、Tooltip 一律以 svg 繪製，不受此參數影響。可在執行期以 `updateParams({ graphicRenderer })` 切換。支援 canvas 的 Layer：`Bar`、`StackedBar`、`TriangleBar`、`Line`、`LineArea`、`Point` |
 | `valueScale` | `ValueAxis` | 見下表 | 數值軸設定 |
 | `categoryScale` | `ReversibleCategoryAxis` | 見下表 | 類別軸設定 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |

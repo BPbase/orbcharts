@@ -16,7 +16,7 @@ import {
 } from 'rxjs'
 import type { Theme, EventData } from '@orbcharts/core'
 import type { NetworkPlotPluginParams, NetworkPlotExtendContext, ForceDirectedParams } from '../types'
-import { defineSVGLayer } from '@orbcharts/core'
+import { defineLayer } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_PARAMS } from "../defaults"
 import { multivariateSelectionsObservable } from "../../../utils/multivariateObservables"
@@ -25,6 +25,8 @@ import { createClassName, createUniID } from '../../../utils/orbchartsUtils'
 import type { ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../../../types/ComputedData'
 import type { ContainerPosition, GraphicStyles, Layout } from '../../../types/PluginParams'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
+import { createForceDirectedCanvas } from './ForceDirectedCanvas'
+import { getEdgeNodeId } from './forceNetworkCanvas'
 
 // interface BubblesDatum extends ComputedDatumGraphNode {
 //   x: number
@@ -92,7 +94,8 @@ const nodeLabelGClassName = createClassName(pluginName, layerName, 'node-label-g
 const nodeLabelClassName = createClassName(pluginName, layerName, 'node-label')
 
 
-function createSimulation (layout: Layout, layerParams: ForceDirectedParams) {
+// svg 與 canvas 版共用的模擬設定
+export function createSimulation (layout: Layout, layerParams: ForceDirectedParams) {
   return d3.forceSimulation()
     .velocityDecay(layerParams.force.velocityDecay)
     .alphaDecay(layerParams.force.alphaDecay)
@@ -545,7 +548,36 @@ function highlightNodes ({ nodeGSelection, edgeGSelection, highlightIds, styles 
   })
 }
 
-export const ForceDirected = defineSVGLayer<NetworkPlotExtendContext, NetworkPlotPluginParams, ForceDirectedParams>({
+// svg 與 canvas 版共用的資料轉換：edge 加上起訖節點的參照
+export function forceDirectedRenderDataObservable ({ visibleComputedData$, NodeMap$, destroy$ }: {
+  visibleComputedData$: NetworkPlotExtendContext['visibleComputedData$']
+  NodeMap$: NetworkPlotExtendContext['NodeMap$']
+  destroy$: Subject<unknown>
+}): Observable<RenderData> {
+  return combineLatest({
+    visibleComputedData: visibleComputedData$,
+    NodeMap: NodeMap$,
+  }).pipe(
+    takeUntil(destroy$),
+    map(data => {
+      return {
+        nodes: data.visibleComputedData.nodes,
+        edges: data.visibleComputedData.edges.map(_d => {
+          let d: RenderEdge = _d as RenderEdge
+          // d.source = _d.startNode
+          // d.target = _d.endNode
+          // d3.forceLink 會把 source/target 改為節點物件（例如切換 graphicRenderer 後），以 id 查找
+          d._source = data.NodeMap.get(getEdgeNodeId(_d.source))! as RenderNode
+          d._target = data.NodeMap.get(getEdgeNodeId(_d.target))! as RenderNode
+          return d
+        })
+      }
+    }),
+    shareReplay(1)
+  )
+}
+
+export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPluginParams, ForceDirectedParams>({
   name: layerName,
   defaultParams: DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
@@ -703,9 +735,12 @@ export const ForceDirected = defineSVGLayer<NetworkPlotExtendContext, NetworkPlo
     }
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  // 依 NetworkPlot 的 graphicRenderer 參數使用 svg 或 canvas 繪製
+  setup: {
+  svg: ({ svgG, pluginParams$, layerParams$, context }) => {
 
     const destroy$ = new Subject()
+    let currentSimulation: d3.Simulation<d3.SimulationNodeDatum, undefined> | null = null
 
     const rootSelection = d3.select(context.svg)
     const selection = d3.select(svgG)
@@ -818,30 +853,18 @@ export const ForceDirected = defineSVGLayer<NetworkPlotExtendContext, NetworkPlo
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
-      map(data => createSimulation(data.layout, data.layerParams)),
-      shareReplay(1)
-    )
-
-    const renderData$: Observable<RenderData> = combineLatest({
-      visibleComputedData: context.visibleComputedData$,
-      NodeMap: context.NodeMap$,
-    }).pipe(
-      takeUntil(destroy$),
       map(data => {
-        return {
-          nodes: data.visibleComputedData.nodes,
-          edges: data.visibleComputedData.edges.map(_d => {
-            let d: RenderEdge = _d as RenderEdge
-            // d.source = _d.startNode
-            // d.target = _d.endNode
-            d._source = data.NodeMap.get(_d.source)! as RenderNode
-            d._target = data.NodeMap.get(_d.target)! as RenderNode
-            return d
-          })
-        }
+        currentSimulation = createSimulation(data.layout, data.layerParams)
+        return currentSimulation
       }),
       shareReplay(1)
     )
+
+    const renderData$: Observable<RenderData> = forceDirectedRenderDataObservable({
+      visibleComputedData$: context.visibleComputedData$,
+      NodeMap$: context.NodeMap$,
+      destroy$
+    })
 
     combineLatest({
       renderData: renderData$,
@@ -1001,6 +1024,7 @@ export const ForceDirected = defineSVGLayer<NetworkPlotExtendContext, NetworkPlo
     })
 
     dragStatus$.pipe(
+      takeUntil(destroy$),
       distinctUntilChanged((a, b) => a === b),
       // 只有沒有托曳時才執行
       switchMap(d => iif(() => d === 'end', mouseEvent$, EMPTY))
@@ -1043,6 +1067,24 @@ export const ForceDirected = defineSVGLayer<NetworkPlotExtendContext, NetworkPlo
 
     return () => {
       destroy$.next(undefined)
+      // 移除 layer（例如切換 graphicRenderer）時停止模擬，避免與新的模擬同時移動節點
+      if (currentSimulation) {
+        currentSimulation.on('tick', null)
+        currentSimulation.stop()
+      }
+      // layer 參數改變時 core 會重新執行 setup，移除本次加入的元素避免重複
+      gSelection.remove()
     }
+  },
+  canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
+    return createForceDirectedCanvas({
+      canvas,
+      pluginParams$,
+      layerParams$,
+      context,
+      createSimulation,
+      renderDataObservable: forceDirectedRenderDataObservable
+    })
+  }
   }
 })

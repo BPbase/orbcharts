@@ -64,6 +64,12 @@ export interface ScatterPlotPluginParams {
   yScale: XYAxis
   separateSeries: boolean
   datasetIndex: number
+  /**
+   * 資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
+   * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
+   * 目前支援 canvas 的 Layer：Point、Bubble。
+   */
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 // all layer params

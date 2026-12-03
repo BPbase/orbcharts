@@ -23,6 +23,13 @@ export interface NetworkPlotPluginParams {
   styles: GraphicStyles
   visibleFilter: VisibleFilter<'grid'>
   datasetIndex: number
+  /**
+   * 資料圖形（節點、連線、箭頭與其文字）的繪製方式：'canvas'（預設）或 'svg'。canvas 在節點與連線數量多時明顯更流暢。
+   * 模擬、拖曳、縮放、highlight 與事件在兩種方式下行為相同。
+   * canvas 繪製時，styleFn 回傳的 inline style 只支援部分屬性（如 fill、stroke、stroke-width、stroke-dasharray、opacity、font-size、font-weight）。
+   * 目前支援 canvas 的 Layer：ForceDirected、ForceDirectedBubble。
+   */
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 // all layer params

@@ -16,7 +16,7 @@ import {
 } from 'rxjs'
 import type { Theme, EventData } from '@orbcharts/core'
 import type { NetworkPlotPluginParams, NetworkPlotExtendContext, ForceDirectedBubbleParams } from '../types'
-import { defineSVGLayer } from '@orbcharts/core'
+import { defineLayer } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_BUBBLE_PARAMS } from "../defaults"
 import { multivariateSelectionsObservable } from "../../../utils/multivariateObservables"
@@ -27,6 +27,8 @@ import type { ContainerPosition, GraphicStyles, Layout } from '../../../types/Pl
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { renderCircleText } from '../../../utils/d3Graphics'
 import { getMinMax } from '../../../utils/commonUtils'
+import { createForceDirectedBubbleCanvas } from './ForceDirectedBubbleCanvas'
+import { getEdgeNodeId } from './forceNetworkCanvas'
 
 // interface BubblesDatum extends ComputedDatumGraphNode {
 //   x: number
@@ -45,12 +47,12 @@ type Zoom = {
 }
 
 // d3 forceSimulation使用的node資料
-type RenderNode = d3.SimulationNodeDatum & ComputedDatumGraphNode & {
+export type RenderNode = d3.SimulationNodeDatum & ComputedDatumGraphNode & {
   r: number
 }
 
 // d3 forceSimulation使用的edge資料
-interface RenderEdge extends ComputedDatumGraphEdge {
+export interface RenderEdge extends ComputedDatumGraphEdge {
   _source: RenderNode
   _target: RenderNode
   strokeWidth: number
@@ -118,7 +120,8 @@ const nodeLabelClassName = createClassName(pluginName, layerName, 'node-label')
 
 // let force: d3.Simulation<d3.SimulationNodeDatum, undefined> | undefined
 
-function createSimulation (layout: Layout, layerParams: ForceDirectedBubbleParams) {
+// svg 與 canvas 版共用的模擬設定
+export function createSimulation (layout: Layout, layerParams: ForceDirectedBubbleParams) {
   return d3.forceSimulation()
     .velocityDecay(layerParams.force.velocityDecay)
     .alphaDecay(layerParams.force.alphaDecay)
@@ -637,7 +640,153 @@ function highlightNodes ({ nodeGSelection, edgeGSelection, highlightIds, styles 
 //   })
 // }
 
-export const ForceDirectedBubble = defineSVGLayer<NetworkPlotExtendContext, NetworkPlotPluginParams, ForceDirectedBubbleParams>({
+// svg 與 canvas 版共用的資料轉換：依數值計算節點半徑（r）與連線寬度（strokeWidth），edge 加上起訖節點的參照
+export function bubbleRenderDataObservables ({ computedData$, visibleComputedData$, layerParams$, destroy$ }: {
+  computedData$: NetworkPlotExtendContext['computedData$']
+  visibleComputedData$: NetworkPlotExtendContext['visibleComputedData$']
+  layerParams$: Observable<ForceDirectedBubbleParams>
+  destroy$: Subject<unknown>
+}) {
+  const nodeMinMaxValue$ = computedData$.pipe(
+    takeUntil(destroy$),
+    map(data => {
+      const hadValueData = data.nodes.filter(d => d.value != undefined)
+      if (!hadValueData.length) {
+        return [0, 2] // 給預設值
+      }
+      const minMax = getMinMax(data.nodes.map(d => d.value))
+      if (hadValueData.length == 1 || minMax[0] === minMax[1]) {
+        return [minMax[0] - 1, minMax[1] + 1] // 避免最大最小值相同
+      }
+      return minMax
+    }),
+    shareReplay(1)
+  )
+
+  const edgeMinMaxValue$ = computedData$.pipe(
+    takeUntil(destroy$),
+    map(data => {
+      const hadValueData = data.edges.filter(d => d.value != undefined)
+      if (!hadValueData.length) {
+        return [0, 2] // 給預設值
+      }
+      const minMax = getMinMax(data.edges.map(d => d.value))
+      if (hadValueData.length == 1 || minMax[0] === minMax[1]) {
+        return [minMax[0] - 1, minMax[1] + 1] // 避免最大最小值相同
+      }
+      return minMax
+    }),
+    shareReplay(1)
+  )
+
+  // 當無value時給的預設值
+  const defaultNodeValue$ = nodeMinMaxValue$.pipe(
+    takeUntil(destroy$),
+    map(data => (data[1] - data[0]) / 2) // 預設值為最大及最小的中間值
+  )
+
+  // 當無value時給的預設值
+  const defaultEdgeValue$ = edgeMinMaxValue$.pipe(
+    takeUntil(destroy$),
+    map(data => (data[1] - data[0]) / 2) // 預設值為最大及最小的中間值
+  )
+
+  const radiusScale$ = combineLatest({
+    nodeMinMaxValue: nodeMinMaxValue$,
+    layerParams: layerParams$
+  }).pipe(
+    takeUntil(destroy$),
+    switchMap(async (d) => d),
+    map(data => {
+      // console.log({ totalR: data.totalR, totalValue: data.totalValue })
+      return d3.scalePow()
+        .domain(data.nodeMinMaxValue)
+        .range([data.layerParams.bubble.radiusMin, data.layerParams.bubble.radiusMax])
+        .exponent(data.layerParams.bubble.arcScaleType === 'area'
+          ? 0.5 // 數值映射面積（0.5為取平方根）
+          : 1 // 數值映射半徑
+        )
+    })
+  )
+
+  const strokeWidthScale$ = combineLatest({
+    edgeMinMaxValue: edgeMinMaxValue$,
+    layerParams: layerParams$
+  }).pipe(
+    takeUntil(destroy$),
+    switchMap(async (d) => d),
+    map(data => {
+      return d3.scaleLinear()
+        .domain(data.edgeMinMaxValue)
+        .range([data.layerParams.arrow.strokeWidthMin, data.layerParams.arrow.strokeWidthMax])
+    })
+  )
+
+  // 先將未篩選的資料全部儲起來，就不會因為 visibleFilter 而重新計算
+  const RenderNodeMap$: Observable<Map<string, RenderNode>> = combineLatest({
+    computedData: computedData$,
+    radiusScale: radiusScale$,
+    defaultNodeValue: defaultNodeValue$,
+  }).pipe(
+    takeUntil(destroy$),
+    switchMap(async (d) => d),
+    map(data => {
+      return new Map(
+        data.computedData.nodes.map(_d => {
+          let d: RenderNode = _d as RenderNode
+          d.r = data.radiusScale(d.value ?? data.defaultNodeValue)
+          return [d.id, d]
+        })
+      )
+    }),
+  )
+
+  // 先將未篩選的資料全部儲起來，就不會因為 visibleFilter 而重新計算
+  const RenderEdgeMap$: Observable<Map<string, RenderEdge>> = combineLatest({
+    computedData: computedData$,
+    strokeWidthScale: strokeWidthScale$,
+    defaultEdgeValue: defaultEdgeValue$,
+    NodeMap: RenderNodeMap$,
+  }).pipe(
+    takeUntil(destroy$),
+    switchMap(async (d) => d),
+    map(data => {
+      return new Map(
+        data.computedData.edges.map(_d => {
+          let d: RenderEdge = _d as RenderEdge
+          // d.source = _d.startNode // reference
+          // d.target = _d.endNode
+          // d3.forceLink 會把 source/target 改為節點物件（例如切換 graphicRenderer 後），以 id 查找
+          d._source = data.NodeMap.get(getEdgeNodeId(_d.source))!
+          d._target = data.NodeMap.get(getEdgeNodeId(_d.target))!
+          d.strokeWidth = data.strokeWidthScale(d.value ?? data.defaultEdgeValue)
+          d.markerId = `${defsArrowMarkerId}__${d.id}`
+          return [d.id, d]
+        })
+      )
+    }),
+  )
+
+  const renderData$: Observable<RenderData> = combineLatest({
+    visibleComputedData: visibleComputedData$,
+    RenderNodeMap: RenderNodeMap$,
+    RenderEdgeMap: RenderEdgeMap$,
+  }).pipe(
+    takeUntil(destroy$),
+    switchMap(async (d) => d),
+    map(data => {
+      return {
+        nodes: data.visibleComputedData.nodes.map(d => data.RenderNodeMap.get(d.id)!),
+        edges: data.visibleComputedData.edges.map(d => data.RenderEdgeMap.get(d.id)!),
+      }
+    }),
+    shareReplay(1)
+  )
+
+  return { RenderNodeMap$, RenderEdgeMap$, renderData$ }
+}
+
+export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, NetworkPlotPluginParams, ForceDirectedBubbleParams>({
   name: layerName,
   defaultParams: DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_BUBBLE_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
@@ -811,9 +960,12 @@ export const ForceDirectedBubble = defineSVGLayer<NetworkPlotExtendContext, Netw
     }
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  // 依 NetworkPlot 的 graphicRenderer 參數使用 svg 或 canvas 繪製
+  setup: {
+  svg: ({ svgG, pluginParams$, layerParams$, context }) => {
 
     const destroy$ = new Subject()
+    let currentSimulation: d3.Simulation<d3.SimulationNodeDatum, undefined> | null = null
 
     const rootSelection = d3.select(context.svg)
     const selection = d3.select(svgG)
@@ -914,144 +1066,19 @@ export const ForceDirectedBubble = defineSVGLayer<NetworkPlotExtendContext, Netw
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
-      map(data => createSimulation(data.layout, data.layerParams)),
-      shareReplay(1)
-    )
-
-    const nodeMinMaxValue$ = context.computedData$.pipe(
-      takeUntil(destroy$),
       map(data => {
-        const hadValueData = data.nodes.filter(d => d.value != undefined)
-        if (!hadValueData.length) {
-          return [0, 2] // 給預設值
-        }
-        const minMax = getMinMax(data.nodes.map(d => d.value))
-        if (hadValueData.length == 1 || minMax[0] === minMax[1]) {
-          return [minMax[0] - 1, minMax[1] + 1] // 避免最大最小值相同
-        }
-        return minMax
+        currentSimulation = createSimulation(data.layout, data.layerParams)
+        return currentSimulation
       }),
       shareReplay(1)
     )
 
-    const edgeMinMaxValue$ = context.computedData$.pipe(
-      takeUntil(destroy$),
-      map(data => {
-        const hadValueData = data.edges.filter(d => d.value != undefined)
-        if (!hadValueData.length) {
-          return [0, 2] // 給預設值
-        }
-        const minMax = getMinMax(data.edges.map(d => d.value))
-        if (hadValueData.length == 1 || minMax[0] === minMax[1]) {
-          return [minMax[0] - 1, minMax[1] + 1] // 避免最大最小值相同
-        }
-        return minMax
-      }),
-      shareReplay(1)
-    )
-
-    // 當無value時給的預設值
-    const defaultNodeValue$ = nodeMinMaxValue$.pipe(
-      takeUntil(destroy$),
-      map(data => (data[1] - data[0]) / 2) // 預設值為最大及最小的中間值
-    )
-
-    // 當無value時給的預設值
-    const defaultEdgeValue$ = edgeMinMaxValue$.pipe(
-      takeUntil(destroy$),
-      map(data => (data[1] - data[0]) / 2) // 預設值為最大及最小的中間值
-    )
-
-    const radiusScale$ = combineLatest({
-      nodeMinMaxValue: nodeMinMaxValue$,
-      layerParams: layerParams$
-    }).pipe(
-      takeUntil(destroy$),
-      switchMap(async (d) => d),
-      map(data => {
-        // console.log({ totalR: data.totalR, totalValue: data.totalValue })
-        return d3.scalePow()
-          .domain(data.nodeMinMaxValue)
-          .range([data.layerParams.bubble.radiusMin, data.layerParams.bubble.radiusMax])
-          .exponent(data.layerParams.bubble.arcScaleType === 'area'
-            ? 0.5 // 數值映射面積（0.5為取平方根）
-            : 1 // 數值映射半徑
-          )
-      })
-    )
-
-    const strokeWidthScale$ = combineLatest({
-      edgeMinMaxValue: edgeMinMaxValue$,
-      layerParams: layerParams$
-    }).pipe(
-      takeUntil(destroy$),
-      switchMap(async (d) => d),
-      map(data => {
-        return d3.scaleLinear()
-          .domain(data.edgeMinMaxValue)
-          .range([data.layerParams.arrow.strokeWidthMin, data.layerParams.arrow.strokeWidthMax])
-      })
-    )
-
-    // 先將未篩選的資料全部儲起來，就不會因為 visibleFilter 而重新計算
-    const RenderNodeMap$: Observable<Map<string, RenderNode>> = combineLatest({
-      computedData: context.computedData$,
-      radiusScale: radiusScale$,
-      defaultNodeValue: defaultNodeValue$,
-    }).pipe(
-      takeUntil(destroy$),
-      switchMap(async (d) => d),
-      map(data => {
-        return new Map(
-          data.computedData.nodes.map(_d => {
-            let d: RenderNode = _d as RenderNode
-            d.r = data.radiusScale(d.value ?? data.defaultNodeValue)
-            return [d.id, d]
-          })
-        )
-      }),
-    )
-
-    // 先將未篩選的資料全部儲起來，就不會因為 visibleFilter 而重新計算
-    const RenderEdgeMap$: Observable<Map<string, RenderEdge>> = combineLatest({
-      computedData: context.computedData$,
-      strokeWidthScale: strokeWidthScale$,
-      defaultEdgeValue: defaultEdgeValue$,
-      NodeMap: RenderNodeMap$,
-    }).pipe(
-      takeUntil(destroy$),
-      switchMap(async (d) => d),
-      map(data => {
-        return new Map(
-          data.computedData.edges.map(_d => {
-            let d: RenderEdge = _d as RenderEdge
-            // d.source = _d.startNode // reference
-            // d.target = _d.endNode
-            d._source = data.NodeMap.get(_d.source)!
-            d._target = data.NodeMap.get(_d.target)!
-            d.strokeWidth = data.strokeWidthScale(d.value ?? data.defaultEdgeValue)
-            d.markerId = `${defsArrowMarkerId}__${d.id}`
-            return [d.id, d]
-          })
-        )
-      }),
-    )
-
-    const renderData$: Observable<RenderData> = combineLatest({
-      visibleComputedData: context.visibleComputedData$,
-      RenderNodeMap: RenderNodeMap$,
-      RenderEdgeMap: RenderEdgeMap$,
-    }).pipe(
-      takeUntil(destroy$),
-      switchMap(async (d) => d),
-      map(data => {
-        return {
-          nodes: data.visibleComputedData.nodes.map(d => data.RenderNodeMap.get(d.id)!),
-          edges: data.visibleComputedData.edges.map(d => data.RenderEdgeMap.get(d.id)!),
-        }
-      }),
-      shareReplay(1)
-    )
+    const { RenderNodeMap$, RenderEdgeMap$, renderData$ } = bubbleRenderDataObservables({
+      computedData$: context.computedData$,
+      visibleComputedData$: context.visibleComputedData$,
+      layerParams$,
+      destroy$
+    })
 
     const markerParams$: Observable<MarkerParams> = layerParams$.pipe(
       takeUntil(destroy$),
@@ -1076,7 +1103,7 @@ export const ForceDirectedBubble = defineSVGLayer<NetworkPlotExtendContext, Netw
       map(data => {
         return data.computedData.edges.map(d => {
           const renderEdge = data.RenderEdgeMap.get(d.id)!
-          const renderEndNode = data.RenderNodeMap.get(d.target)!
+          const renderEndNode = data.RenderNodeMap.get(getEdgeNodeId(d.target))!
           return {
             id: renderEdge.markerId,
             edgeId: d.id,
@@ -1271,6 +1298,7 @@ export const ForceDirectedBubble = defineSVGLayer<NetworkPlotExtendContext, Netw
     })
 
     dragStatus$.pipe(
+      takeUntil(destroy$),
       distinctUntilChanged((a, b) => a === b),
       // 只有沒有托曳時才執行
       switchMap(d => iif(() => d === 'end', mouseEvent$, EMPTY))
@@ -1313,6 +1341,24 @@ export const ForceDirectedBubble = defineSVGLayer<NetworkPlotExtendContext, Netw
 
     return () => {
       destroy$.next(undefined)
+      // 移除 layer（例如切換 graphicRenderer）時停止模擬，避免與新的模擬同時移動節點
+      if (currentSimulation) {
+        currentSimulation.on('tick', null)
+        currentSimulation.stop()
+      }
+      // layer 參數改變時 core 會重新執行 setup，移除本次加入的元素避免重複
+      gSelection.remove()
     }
+  },
+  canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
+    return createForceDirectedBubbleCanvas({
+      canvas,
+      pluginParams$,
+      layerParams$,
+      context,
+      createSimulation,
+      renderDataObservables: bubbleRenderDataObservables
+    })
+  }
   }
 })

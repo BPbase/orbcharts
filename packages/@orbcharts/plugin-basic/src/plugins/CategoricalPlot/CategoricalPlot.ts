@@ -49,6 +49,8 @@ export const CategoricalPlot = defineSVGPlugin<
 >({
   name: 'CategoricalPlot',
   defaultParams: DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS,
+  // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
+  layerRenderer: params => params.graphicRenderer,
   layers: [CategoryAxis, CategoryZoom, RaisedBubble, ValueAxis],
   setup: (props) => {
 
@@ -217,7 +219,11 @@ export const CategoricalPlot = defineSVGPlugin<
       visibleFilter: { toBeTypes: ['Function'] },
       categoryScale: { toBeTypes: ['object'] },
       valueScale: { toBeTypes: ['object'] },
-      datasetIndex: { toBeTypes: ['number'] }
+      datasetIndex: { toBeTypes: ['number'] },
+      graphicRenderer: {
+        toBe: '"svg" | "canvas"',
+        test: (value: any) => value === 'svg' || value === 'canvas'
+      }
     })
     return result
   }

@@ -18,7 +18,7 @@ import { getD3TransitionEase } from '../utils/d3Utils'
 
 // ---- Internal types ----
 
-interface BubbleValueDatum {
+export interface RankedBubbleValueDatum {
   categoryIndex: number
   x: number       // ordinalScale(categoryIndex) + ordinalPadding
   y: number       // rankingScale(seriesLabel)
@@ -27,8 +27,8 @@ interface BubbleValueDatum {
   _refDatum: ComputedDatumGrid
 }
 
-interface BubbleSeriesDatum extends ComputedDatumGrid {
-  graphicValue: BubbleValueDatum[]
+export interface RankedBubbleSeriesDatum extends ComputedDatumGrid {
+  graphicValue: RankedBubbleValueDatum[]
 }
 
 type ClipPathDatum = {
@@ -54,6 +54,120 @@ export interface BaseRankedBubbleContext {
   layout$: Observable<Layout>
   ordinalScale$: Observable<d3.ScaleLinear<number, number>>
   eventTrigger$: Subject<EventData<'grid'>>
+}
+
+// ---- Shared computation（svg 與 canvas 版共用）----
+
+/**
+ * 計算每個 series（排名列）與其泡泡的位置、半徑、透明度（目標狀態）
+ */
+export function rankedBubbleDataObservable ({
+  rankedSeriesData$,
+  fullParams$,
+  rankingItemHeight$,
+  rankingScaleList$,
+  ordinalScale$,
+  destroy$
+}: {
+  rankedSeriesData$: Observable<ComputedDatumGrid[][]>
+  fullParams$: Observable<RankedPlotRankedBubbleParams>
+  rankingItemHeight$: Observable<number>
+  rankingScaleList$: Observable<d3.ScalePoint<string>[]>
+  ordinalScale$: Observable<d3.ScaleLinear<number, number>>
+  destroy$: Observable<void>
+}): Observable<RankedBubbleSeriesDatum[]> {
+  // ---- derived scales ----
+  const maxRadius$ = combineLatest({
+    sizeAdjust: fullParams$.pipe(map(p => p.sizeAdjust), distinctUntilChanged()),
+    rankingItemHeight: rankingItemHeight$
+  }).pipe(
+    takeUntil(destroy$),
+    switchMap(async d => d),
+    map(d => (d.rankingItemHeight * d.sizeAdjust) / 2),
+    distinctUntilChanged(),
+    shareReplay(1)
+  )
+
+  const minMaxValue$ = rankedSeriesData$.pipe(
+    takeUntil(destroy$),
+    map(rankedData => {
+      const allValues = rankedData.flat().map(d => d.value ?? 0)
+      const min = Math.min(0, ...allValues)
+      const max = Math.max(0, ...allValues)
+      return [min, max] as [number, number]
+    }),
+    distinctUntilChanged((a, b) => a[0] === b[0] && a[1] === b[1]),
+    shareReplay(1)
+  )
+
+  const opacityScale$ = combineLatest({
+    minMaxValue: minMaxValue$,
+    fullParams: fullParams$
+  }).pipe(
+    takeUntil(destroy$),
+    map(data => d3.scaleLinear<number>()
+      .domain(data.minMaxValue)
+      .range(data.fullParams.valueLinearOpacity)
+    ),
+    shareReplay(1)
+  )
+
+  const radiusScale$ = combineLatest({
+    maxRadius: maxRadius$,
+    minMaxValue: minMaxValue$,
+    arcScaleType: fullParams$.pipe(map(p => p.arcScaleType), distinctUntilChanged())
+  }).pipe(
+    takeUntil(destroy$),
+    switchMap(async d => d),
+    map(data => d3.scalePow<number>()
+      .domain([0, Math.max(data.minMaxValue[1], 1)])
+      .range([2, data.maxRadius])
+      .exponent(data.arcScaleType === 'area' ? 0.5 : 1)
+    ),
+    shareReplay(1)
+  )
+
+  // ---- bubble data with positions ----
+  return combineLatest({
+    rankedSeriesData: rankedSeriesData$,
+    radiusScale: radiusScale$,
+    rankingScaleList: rankingScaleList$,
+    ordinalScale: ordinalScale$,
+    opacityScale: opacityScale$,
+    showZeroValue: fullParams$.pipe(map(p => p.showZeroValue), distinctUntilChanged())
+  }).pipe(
+    takeUntil(destroy$),
+    switchMap(async d => d),
+    map(data => {
+      const rankingScale = data.rankingScaleList[0]
+      if (!rankingScale) return []
+
+      return data.rankedSeriesData.map((seriesCategoryData) => {
+        const firstDatum = seriesCategoryData[0]
+        if (!firstDatum) return null as any
+
+        const yPos = rankingScale(firstDatum.series) ?? 0
+
+        const graphicValue: RankedBubbleValueDatum[] = seriesCategoryData
+          .filter(categoryDatum => data.showZeroValue || (categoryDatum.value !== null && categoryDatum.value !== 0))
+          .map((categoryDatum) => ({
+            categoryIndex: categoryDatum.categoryIndex,
+            x: data.ordinalScale(categoryDatum.categoryIndex),
+            y: yPos,
+            r: data.radiusScale(categoryDatum.value ?? 0),
+            opacity: data.opacityScale(categoryDatum.value ?? 0),
+            _refDatum: categoryDatum
+          }))
+
+        const bubbleSeriesDatum: RankedBubbleSeriesDatum = {
+          ...firstDatum,
+          graphicValue
+        }
+
+        return bubbleSeriesDatum
+      }).filter(Boolean)
+    })
+  )
 }
 
 // ---- Render helpers ----
@@ -97,7 +211,7 @@ function renderGraphicG ({
   containerSelection: d3.Selection<SVGGElement, any, any, any>
   paddingGClassName: string
   itemGClassName: string
-  bubbleData: BubbleSeriesDatum[]
+  bubbleData: RankedBubbleSeriesDatum[]
   transitionDuration: number
   transitionEase: string
 }) {
@@ -109,7 +223,7 @@ function renderGraphicG ({
       update => update,
       exit => exit.remove()
     )
-    .selectAll<SVGGElement, BubbleSeriesDatum>(`g.${itemGClassName}`)
+    .selectAll<SVGGElement, RankedBubbleSeriesDatum>(`g.${itemGClassName}`)
     .data(bubbleData, d => d.series)
     .join(
       enter => enter
@@ -125,7 +239,7 @@ function renderGraphicG ({
       exit => exit.remove()
     )
 
-  return containerSelection.selectAll<SVGGElement, BubbleSeriesDatum>(`g.${itemGClassName}`)
+  return containerSelection.selectAll<SVGGElement, RankedBubbleSeriesDatum>(`g.${itemGClassName}`)
 }
 
 function renderBubbles ({
@@ -133,13 +247,13 @@ function renderBubbles ({
   bubbleValueClassName,
   transitionDuration
 }: {
-  graphicGSelection: d3.Selection<SVGGElement, BubbleSeriesDatum, any, any>
+  graphicGSelection: d3.Selection<SVGGElement, RankedBubbleSeriesDatum, any, any>
   bubbleValueClassName: string
   transitionDuration: number
 }) {
   graphicGSelection.each((datum, i, g) => {
     d3.select(g[i])
-      .selectAll<SVGCircleElement, BubbleValueDatum>(`circle.${bubbleValueClassName}`)
+      .selectAll<SVGCircleElement, RankedBubbleValueDatum>(`circle.${bubbleValueClassName}`)
       .data(datum.graphicValue, d => String(d.categoryIndex))
       .join(
         enter => enter.append('circle').attr('class', bubbleValueClassName),
@@ -155,7 +269,7 @@ function renderBubbles ({
       .attr('r', d => d.r)
   })
 
-  return graphicGSelection.selectAll<SVGCircleElement, BubbleValueDatum>(`circle.${bubbleValueClassName}`)
+  return graphicGSelection.selectAll<SVGCircleElement, RankedBubbleValueDatum>(`circle.${bubbleValueClassName}`)
 }
 
 function highlightBubbles ({
@@ -163,7 +277,7 @@ function highlightBubbles ({
   ids,
   unhighlightedOpacity
 }: {
-  selection: d3.Selection<SVGCircleElement, BubbleValueDatum, any, any>
+  selection: d3.Selection<SVGCircleElement, RankedBubbleValueDatum, any, any>
   ids: string[]
   unhighlightedOpacity: number
 }) {
@@ -177,7 +291,7 @@ function highlightBubbles ({
 
   selection.each((d, i, n) => {
     const datum = d._refDatum
-    d3.select<SVGCircleElement, BubbleValueDatum>(n[i])
+    d3.select<SVGCircleElement, RankedBubbleValueDatum>(n[i])
       .style('opacity', ids.includes(datum.id) ? d.opacity : unhighlightedOpacity)
   })
 }
@@ -238,98 +352,15 @@ export function createBaseRankedBubble ({
     })
   })
 
-  // ---- derived scales ----
-  const maxRadius$ = combineLatest({
-    sizeAdjust: fullParams$.pipe(map(p => p.sizeAdjust), distinctUntilChanged()),
-    rankingItemHeight: rankingItemHeight$
-  }).pipe(
-    takeUntil(destroy$),
-    switchMap(async d => d),
-    map(d => (d.rankingItemHeight * d.sizeAdjust) / 2),
-    distinctUntilChanged(),
-    shareReplay(1)
-  )
-
-  const minMaxValue$ = rankedSeriesData$.pipe(
-    takeUntil(destroy$),
-    map(rankedData => {
-      const allValues = rankedData.flat().map(d => d.value ?? 0)
-      const min = Math.min(0, ...allValues)
-      const max = Math.max(0, ...allValues)
-      return [min, max] as [number, number]
-    }),
-    distinctUntilChanged((a, b) => a[0] === b[0] && a[1] === b[1]),
-    shareReplay(1)
-  )
-
-  const opacityScale$ = combineLatest({
-    minMaxValue: minMaxValue$,
-    fullParams: fullParams$
-  }).pipe(
-    takeUntil(destroy$),
-    map(data => d3.scaleLinear<number>()
-      .domain(data.minMaxValue)
-      .range(data.fullParams.valueLinearOpacity)
-    ),
-    shareReplay(1)
-  )
-
-  const radiusScale$ = combineLatest({
-    maxRadius: maxRadius$,
-    minMaxValue: minMaxValue$,
-    arcScaleType: fullParams$.pipe(map(p => p.arcScaleType), distinctUntilChanged())
-  }).pipe(
-    takeUntil(destroy$),
-    switchMap(async d => d),
-    map(data => d3.scalePow<number>()
-      .domain([0, Math.max(data.minMaxValue[1], 1)])
-      .range([2, data.maxRadius])
-      .exponent(data.arcScaleType === 'area' ? 0.5 : 1)
-    ),
-    shareReplay(1)
-  )
-
-  // ---- bubble data with positions ----
-  const bubbleData$: Observable<BubbleSeriesDatum[]> = combineLatest({
-    rankedSeriesData: rankedSeriesData$,
-    radiusScale: radiusScale$,
-    rankingScaleList: rankingScaleList$,
-    ordinalScale: ordinalScale$,
-    opacityScale: opacityScale$,
-    showZeroValue: fullParams$.pipe(map(p => p.showZeroValue), distinctUntilChanged())
-  }).pipe(
-    takeUntil(destroy$),
-    switchMap(async d => d),
-    map(data => {
-      const rankingScale = data.rankingScaleList[0]
-      if (!rankingScale) return []
-
-      return data.rankedSeriesData.map((seriesCategoryData) => {
-        const firstDatum = seriesCategoryData[0]
-        if (!firstDatum) return null as any
-
-        const yPos = rankingScale(firstDatum.series) ?? 0
-
-        const graphicValue: BubbleValueDatum[] = seriesCategoryData
-          .filter(categoryDatum => data.showZeroValue || (categoryDatum.value !== null && categoryDatum.value !== 0))
-          .map((categoryDatum) => ({
-            categoryIndex: categoryDatum.categoryIndex,
-            x: data.ordinalScale(categoryDatum.categoryIndex),
-            y: yPos,
-            r: data.radiusScale(categoryDatum.value ?? 0),
-            opacity: data.opacityScale(categoryDatum.value ?? 0),
-            _refDatum: categoryDatum
-          }))
-
-        const bubbleSeriesDatum: BubbleSeriesDatum = {
-          ...firstDatum,
-          graphicValue
-        }
-
-        return bubbleSeriesDatum
-      }).filter(Boolean)
-    })
-  )
+  // ---- bubble data with positions（與 canvas 版共用）----
+  const bubbleData$ = rankedBubbleDataObservable({
+    rankedSeriesData$,
+    fullParams$,
+    rankingItemHeight$,
+    rankingScaleList$,
+    ordinalScale$,
+    destroy$
+  })
 
   const transitionDuration$ = styles$.pipe(
     takeUntil(destroy$),
@@ -385,7 +416,7 @@ export function createBaseRankedBubble ({
     switchMap(async d => d)
   ).subscribe(data => {
     data.graphicSelection
-      .on('mouseover', (event: MouseEvent, valueDatum: BubbleValueDatum) => {
+      .on('mouseover', (event: MouseEvent, valueDatum: RankedBubbleValueDatum) => {
         eventTrigger$.next({
           eventName: 'mouseover',
           pluginName,
@@ -394,7 +425,7 @@ export function createBaseRankedBubble ({
           event
         })
       })
-      .on('mousemove', (event: MouseEvent, valueDatum: BubbleValueDatum) => {
+      .on('mousemove', (event: MouseEvent, valueDatum: RankedBubbleValueDatum) => {
         eventTrigger$.next({
           eventName: 'mousemove',
           pluginName,
@@ -403,7 +434,7 @@ export function createBaseRankedBubble ({
           event
         })
       })
-      .on('mouseout', (event: MouseEvent, valueDatum: BubbleValueDatum) => {
+      .on('mouseout', (event: MouseEvent, valueDatum: RankedBubbleValueDatum) => {
         eventTrigger$.next({
           eventName: 'mouseout',
           pluginName,
@@ -412,7 +443,7 @@ export function createBaseRankedBubble ({
           event
         })
       })
-      .on('click', (event: MouseEvent, valueDatum: BubbleValueDatum) => {
+      .on('click', (event: MouseEvent, valueDatum: RankedBubbleValueDatum) => {
         eventTrigger$.next({
           eventName: 'click',
           pluginName,

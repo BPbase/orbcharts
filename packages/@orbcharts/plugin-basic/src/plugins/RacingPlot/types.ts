@@ -52,6 +52,12 @@ export interface RacingPlotPluginParams {
   autorun: boolean
   loop: boolean
   frameInterval: number
+  /**
+   * 資料圖形（長條）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
+   * 座標軸、標籤（SeriesLabel、ValueLabel、CounterText）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
+   * 目前支援 canvas 的 Layer：RacingBar。
+   */
+  graphicRenderer: 'svg' | 'canvas'
 }
 
 // ---- all layer params ----

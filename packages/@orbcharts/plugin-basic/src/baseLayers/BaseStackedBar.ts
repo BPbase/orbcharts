@@ -62,7 +62,7 @@ interface BaseStackedBarContext {
 }
 
 
-interface GraphicDatum extends ComputedLayoutDatumGrid {
+export interface GraphicDatum extends ComputedLayoutDatumGrid {
   _barStartY: number // bar的起點y座標
   _barHeight: number // bar的高度
 }
@@ -96,7 +96,7 @@ type ClipPathDatum = {
 // group的delay在動畫中的佔比（剩餘部份的時間為圖形本身的動畫時間，因為delay時間和最後一個group的動畫時間加總為1）
 const groupDelayProportionOfDuration = 0.3
 
-function calcBarWidth ({ axisWidth, groupAmount, barGroupPadding = 0 }: {
+export function calcBarWidth ({ axisWidth, groupAmount, barGroupPadding = 0 }: {
   axisWidth: number
   groupAmount: number
   barGroupPadding: number
@@ -117,7 +117,7 @@ function calcBarWidth ({ axisWidth, groupAmount, barGroupPadding = 0 }: {
 //     .range([-barGroupWidth / 2 + barHalfWidth, barGroupWidth / 2 - barHalfWidth])
 // }
 
-function calcDelayGroup (barGroupAmount: number, totalDuration: number) {
+export function calcDelayGroup (barGroupAmount: number, totalDuration: number) {
   if (barGroupAmount <= 1) {
     // 一筆內計算會出錯所以不算
     return 0
@@ -125,12 +125,50 @@ function calcDelayGroup (barGroupAmount: number, totalDuration: number) {
   return totalDuration / (barGroupAmount - 1) * groupDelayProportionOfDuration // 依group數量計算
 }
 
-function calctransitionItem (barGroupAmount: number, totalDuration: number) {
+export function calctransitionItem (barGroupAmount: number, totalDuration: number) {
   if (barGroupAmount <= 1) {
     // 一筆內不會有delay
     return totalDuration
   }
   return totalDuration * (1 - groupDelayProportionOfDuration) // delay後剩餘的時間
+}
+
+// 堆疊的圖形資料：依 series 順序逐一累加每個類別的高度（canvas 版共用）
+export function calcStackedGraphicData (computedAxesData: ComputedAxesDataGrid, yRatio: number, zeroY: number): GraphicDatum[][] {
+  let accYArr: number[] = computedAxesData[0]
+    ? computedAxesData[0].map(() => zeroY)
+    : []
+  return computedAxesData.map((series, seriesIndex) => {
+    return series.map((datum, groupIndex) => {
+      if (!accYArr[groupIndex]) {
+        accYArr[groupIndex] = 0
+      }
+      const _barStartY = accYArr[groupIndex] // 前一次的累加高度
+      let _barHeight = 0
+      if (datum.visible) {
+        _barHeight = datum.axisYFromZero * yRatio
+        accYArr[groupIndex] = accYArr[groupIndex] + _barHeight // 累加高度
+      }
+      return <GraphicDatum>{
+        ...datum,
+        _barStartY,
+        _barHeight
+      }
+    })
+  })
+}
+
+// 不堆疊（series 分開）的圖形資料（canvas 版共用）
+export function calcNoneStackedGraphicData (computedAxesData: ComputedAxesDataGrid, zeroY: number): GraphicDatum[][] {
+  return computedAxesData.map((series, seriesIndex) => {
+    return series.map((datum, groupIndex) => {
+      return <GraphicDatum>{
+        ...datum,
+        _barStartY: zeroY,
+        _barHeight: datum.axisYFromZero
+      }
+    })
+  })
 }
 
 function renderRectBars ({ graphicGSelection, rectClassName, barData, zeroY, styles, barWidth, transformedBarRadius, delayGroup, transitionItem }: RenderBarParams) {
@@ -556,42 +594,7 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
     zeroY: zeroY$
   }).pipe(
     takeUntil(destroy$),
-    map(data => {
-      let accYArr: number[] = data.computedAxesData[0]
-        ? data.computedAxesData[0].map(() => data.zeroY)
-        : []
-      return data.computedAxesData.map((series, seriesIndex) => {
-        return series.map((datum, groupIndex) => {
-          if (!accYArr[groupIndex]) {
-            accYArr[groupIndex] = 0
-          }
-          const _barStartY = accYArr[groupIndex] // 前一次的累加高度
-          let _barHeight = 0
-          if (datum.visible) {
-            _barHeight = datum.axisYFromZero * data.yRatio
-            accYArr[groupIndex] = accYArr[groupIndex] + _barHeight // 累加高度
-          }
-          return <GraphicDatum>{
-            ...datum,
-            _barStartY,
-            _barHeight
-          }
-        })
-      })
-      // return data.computedData.map(d => {
-      //   let accY = data.zeroY
-      //   return d.map(_d => {
-      //     const _barStartY = accY
-      //     const _barHeight = _d.axisYFromZero * data.yRatio
-      //     accY = accY + _barHeight
-      //     return <GraphicDatum>{
-      //       ..._d,
-      //       _barStartY,
-      //       _barHeight
-      //     }
-      //   })
-      // })
-    })
+    map(data => calcStackedGraphicData(data.computedAxesData, data.yRatio, data.zeroY))
   )
 
   const noneStackedData$ = combineLatest({
@@ -600,17 +603,7 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
     zeroY: zeroY$
   }).pipe(
     takeUntil(destroy$),
-    map(data => {
-      return data.computedAxesData.map((series, seriesIndex) => {
-        return series.map((datum, groupIndex) => {
-          return <GraphicDatum>{
-            ...datum,
-            _barStartY: data.zeroY,
-            _barHeight: datum.axisYFromZero
-          }
-        })
-      })
-    })
+    map(data => calcNoneStackedGraphicData(data.computedAxesData, data.zeroY))
   )
 
   const graphicData$ = isSeriesSeprate$.pipe(

@@ -19,7 +19,7 @@ import { getD3TransitionEase } from '../utils/d3Utils'
 
 // ---- Internal types ----
 
-interface BubbleDatum {
+export interface RaisedBubbleDatum {
   x: number       // ordinalScale(seriesIndex)
   y: number       // valueScale(value)
   r: number
@@ -52,153 +52,26 @@ export interface BaseRaisedBubbleContext {
   eventTrigger$: Subject<EventData<'series'>>
 }
 
-// ---- Render helpers ----
+// ---- Shared computation（svg 與 canvas 版共用）----
 
-function renderClipPath ({
-  defsSelection,
-  clipPathData
-}: {
-  defsSelection: d3.Selection<SVGDefsElement, any, any, any>
-  clipPathData: ClipPathDatum[]
-}) {
-  defsSelection
-    .selectAll<SVGClipPathElement, ClipPathDatum>('clipPath')
-    .data(clipPathData)
-    .join(
-      enter => enter.append('clipPath'),
-      update => update,
-      exit => exit.remove()
-    )
-    .attr('id', d => d.id)
-    .each((d, i, g) => {
-      d3.select(g[i])
-        .selectAll<SVGRectElement, ClipPathDatum>('rect')
-        .data([d])
-        .join(enter => enter.append('rect'), update => update, exit => exit.remove())
-        .attr('x', 0)
-        .attr('y', 0)
-        .attr('width', _d => _d.width)
-        .attr('height', _d => _d.height)
-    })
-}
-
-function renderBubbles ({
-  containerSelection,
-  bubbleClassName,
-  bubbleData,
-  transitionDuration,
-  transitionEase
-}: {
-  containerSelection: d3.Selection<SVGGElement, any, any, any>
-  bubbleClassName: string
-  bubbleData: BubbleDatum[]
-  transitionDuration: number
-  transitionEase: string
-}) {
-  // Sort by r descending: larger bubbles rendered first (sit below smaller ones)
-  const sortedData = [...bubbleData].sort((a, b) => b.r - a.r)
-
-  containerSelection
-    .selectAll<SVGCircleElement, BubbleDatum>(`circle.${bubbleClassName}`)
-    .data(sortedData, d => d._refDatum.id)
-    .join(
-      enter => enter
-        .append('circle')
-        .attr('class', bubbleClassName)
-        .attr('cursor', 'pointer'),
-      update => update,
-      exit => exit.remove()
-    )
-    .attr('fill', d => d.color)
-    .style('opacity', d => d.opacity)
-    .transition()
-    .duration(transitionDuration)
-    .ease(getD3TransitionEase(transitionEase))
-    .attr('cx', d => d.x)
-    .attr('cy', d => d.y)
-    .attr('r', d => d.r)
-
-  return containerSelection.selectAll<SVGCircleElement, BubbleDatum>(`circle.${bubbleClassName}`)
-}
-
-function highlightBubbles ({
-  selection,
-  ids,
-  unhighlightedOpacity
-}: {
-  selection: d3.Selection<SVGCircleElement, BubbleDatum, any, any>
-  ids: string[]
-  unhighlightedOpacity: number
-}) {
-  selection.interrupt('highlight')
-
-  if (!ids.length) {
-    selection.transition('highlight').duration(200)
-      .style('opacity', d => d.opacity)
-    return
-  }
-
-  selection.each((d, i, n) => {
-    d3.select<SVGCircleElement, BubbleDatum>(n[i])
-      .style('opacity', ids.includes(d._refDatum.id) ? d.opacity : unhighlightedOpacity)
-  })
-}
-
-// ---- Main export ----
-
-export function createBaseRaisedBubble ({
-  selection,
-  pluginName,
-  layerName,
-  computedData$,
+/**
+ * 計算泡泡的位置、半徑、透明度與顏色（目標狀態）
+ */
+export function raisedBubbleDataObservable ({
   visibleComputedData$,
   fullParams$,
-  styles$,
-  gridHighlight$,
-  containerPosition$,
-  containerSize$,
-  layout$,
   ordinalScale$,
   valueScale$,
   categoryScaleDomainValue$,
-  eventTrigger$
-}: BaseRaisedBubbleContext) {
-  const destroy$ = new Subject<void>()
-
-  const clipPathID = createUniID(pluginName, layerName, 'clipPath-box')
-  const containerClassName = createClassName(pluginName, layerName, 'container')
-  const bubbleClassName = createClassName(pluginName, layerName, 'bubble')
-
-  // ---- container selection (single container) ----
-  const containerG = selection
-    .selectAll<SVGGElement, any>(`g.${containerClassName}`)
-    .data([null])
-    .join('g')
-    .classed(containerClassName, true)
-    .attr('clip-path', `url(#${clipPathID})`)
-
-  containerPosition$.pipe(takeUntil(destroy$)).subscribe(positions => {
-    const pos = positions[0]
-    if (pos) {
-      containerG.attr('transform', `translate(${pos.translate[0]}, ${pos.translate[1]})`)
-    }
-  })
-
-  // ---- clip path ----
-  const defsSelection = selection
-    .selectAll<SVGDefsElement, any>('defs')
-    .data([clipPathID])
-    .join('defs')
-
-  combineLatest({ size: containerSize$, layout: layout$ })
-    .pipe(takeUntil(destroy$))
-    .subscribe(({ size, layout }) => {
-      renderClipPath({
-        defsSelection,
-        clipPathData: [{ id: clipPathID, width: size.width, height: size.height }]
-      })
-    })
-
+  destroy$
+}: {
+  visibleComputedData$: Observable<ComputedDatumSeries[][]>
+  fullParams$: Observable<CategoricalPlotRaisedBubblesParams>
+  ordinalScale$: Observable<d3.ScaleLinear<number, number>>
+  valueScale$: Observable<d3.ScaleLinear<number, number>>
+  categoryScaleDomainValue$: Observable<[number, number]>
+  destroy$: Observable<void>
+}): Observable<RaisedBubbleDatum[]> {
   // ---- derived scales ----
 
   // Max radius based on category step width in the current view (zoom-aware).
@@ -269,7 +142,7 @@ export function createBaseRaisedBubble ({
   )
 
   // ---- bubble data with positions ----
-  const bubbleData$: Observable<BubbleDatum[]> = combineLatest({
+  return combineLatest({
     visibleComputedData: visibleComputedData$,
     radiusScale: radiusScale$,
     ordinalScale: ordinalScale$,
@@ -280,7 +153,7 @@ export function createBaseRaisedBubble ({
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
-      const bubbles: BubbleDatum[] = []
+      const bubbles: RaisedBubbleDatum[] = []
 
       data.visibleComputedData.forEach(seriesData => {
         seriesData
@@ -301,6 +174,164 @@ export function createBaseRaisedBubble ({
       return bubbles
     })
   )
+}
+
+// ---- Render helpers ----
+
+function renderClipPath ({
+  defsSelection,
+  clipPathData
+}: {
+  defsSelection: d3.Selection<SVGDefsElement, any, any, any>
+  clipPathData: ClipPathDatum[]
+}) {
+  defsSelection
+    .selectAll<SVGClipPathElement, ClipPathDatum>('clipPath')
+    .data(clipPathData)
+    .join(
+      enter => enter.append('clipPath'),
+      update => update,
+      exit => exit.remove()
+    )
+    .attr('id', d => d.id)
+    .each((d, i, g) => {
+      d3.select(g[i])
+        .selectAll<SVGRectElement, ClipPathDatum>('rect')
+        .data([d])
+        .join(enter => enter.append('rect'), update => update, exit => exit.remove())
+        .attr('x', 0)
+        .attr('y', 0)
+        .attr('width', _d => _d.width)
+        .attr('height', _d => _d.height)
+    })
+}
+
+function renderBubbles ({
+  containerSelection,
+  bubbleClassName,
+  bubbleData,
+  transitionDuration,
+  transitionEase
+}: {
+  containerSelection: d3.Selection<SVGGElement, any, any, any>
+  bubbleClassName: string
+  bubbleData: RaisedBubbleDatum[]
+  transitionDuration: number
+  transitionEase: string
+}) {
+  // Sort by r descending: larger bubbles rendered first (sit below smaller ones)
+  const sortedData = [...bubbleData].sort((a, b) => b.r - a.r)
+
+  containerSelection
+    .selectAll<SVGCircleElement, RaisedBubbleDatum>(`circle.${bubbleClassName}`)
+    .data(sortedData, d => d._refDatum.id)
+    .join(
+      enter => enter
+        .append('circle')
+        .attr('class', bubbleClassName)
+        .attr('cursor', 'pointer'),
+      update => update,
+      exit => exit.remove()
+    )
+    .attr('fill', d => d.color)
+    .style('opacity', d => d.opacity)
+    .transition()
+    .duration(transitionDuration)
+    .ease(getD3TransitionEase(transitionEase))
+    .attr('cx', d => d.x)
+    .attr('cy', d => d.y)
+    .attr('r', d => d.r)
+
+  return containerSelection.selectAll<SVGCircleElement, RaisedBubbleDatum>(`circle.${bubbleClassName}`)
+}
+
+function highlightBubbles ({
+  selection,
+  ids,
+  unhighlightedOpacity
+}: {
+  selection: d3.Selection<SVGCircleElement, RaisedBubbleDatum, any, any>
+  ids: string[]
+  unhighlightedOpacity: number
+}) {
+  selection.interrupt('highlight')
+
+  if (!ids.length) {
+    selection.transition('highlight').duration(200)
+      .style('opacity', d => d.opacity)
+    return
+  }
+
+  selection.each((d, i, n) => {
+    d3.select<SVGCircleElement, RaisedBubbleDatum>(n[i])
+      .style('opacity', ids.includes(d._refDatum.id) ? d.opacity : unhighlightedOpacity)
+  })
+}
+
+// ---- Main export ----
+
+export function createBaseRaisedBubble ({
+  selection,
+  pluginName,
+  layerName,
+  computedData$,
+  visibleComputedData$,
+  fullParams$,
+  styles$,
+  gridHighlight$,
+  containerPosition$,
+  containerSize$,
+  layout$,
+  ordinalScale$,
+  valueScale$,
+  categoryScaleDomainValue$,
+  eventTrigger$
+}: BaseRaisedBubbleContext) {
+  const destroy$ = new Subject<void>()
+
+  const clipPathID = createUniID(pluginName, layerName, 'clipPath-box')
+  const containerClassName = createClassName(pluginName, layerName, 'container')
+  const bubbleClassName = createClassName(pluginName, layerName, 'bubble')
+
+  // ---- container selection (single container) ----
+  const containerG = selection
+    .selectAll<SVGGElement, any>(`g.${containerClassName}`)
+    .data([null])
+    .join('g')
+    .classed(containerClassName, true)
+    .attr('clip-path', `url(#${clipPathID})`)
+
+  containerPosition$.pipe(takeUntil(destroy$)).subscribe(positions => {
+    const pos = positions[0]
+    if (pos) {
+      containerG.attr('transform', `translate(${pos.translate[0]}, ${pos.translate[1]})`)
+    }
+  })
+
+  // ---- clip path ----
+  const defsSelection = selection
+    .selectAll<SVGDefsElement, any>('defs')
+    .data([clipPathID])
+    .join('defs')
+
+  combineLatest({ size: containerSize$, layout: layout$ })
+    .pipe(takeUntil(destroy$))
+    .subscribe(({ size, layout }) => {
+      renderClipPath({
+        defsSelection,
+        clipPathData: [{ id: clipPathID, width: size.width, height: size.height }]
+      })
+    })
+
+  // ---- bubble data with positions（與 canvas 版共用）----
+  const bubbleData$ = raisedBubbleDataObservable({
+    visibleComputedData$,
+    fullParams$,
+    ordinalScale$,
+    valueScale$,
+    categoryScaleDomainValue$,
+    destroy$
+  })
 
   const transitionDuration$ = styles$.pipe(
     takeUntil(destroy$),
@@ -341,7 +372,7 @@ export function createBaseRaisedBubble ({
     debounceTime(0)
   ).subscribe(data => {
     data.graphicSelection
-      .on('mouseover', (event: MouseEvent, d: BubbleDatum) => {
+      .on('mouseover', (event: MouseEvent, d: RaisedBubbleDatum) => {
         eventTrigger$.next({
           eventName: 'mouseover',
           pluginName,
@@ -350,7 +381,7 @@ export function createBaseRaisedBubble ({
           event
         })
       })
-      .on('mousemove', (event: MouseEvent, d: BubbleDatum) => {
+      .on('mousemove', (event: MouseEvent, d: RaisedBubbleDatum) => {
         eventTrigger$.next({
           eventName: 'mousemove',
           pluginName,
@@ -359,7 +390,7 @@ export function createBaseRaisedBubble ({
           event
         })
       })
-      .on('mouseout', (event: MouseEvent, d: BubbleDatum) => {
+      .on('mouseout', (event: MouseEvent, d: RaisedBubbleDatum) => {
         eventTrigger$.next({
           eventName: 'mouseout',
           pluginName,
@@ -368,7 +399,7 @@ export function createBaseRaisedBubble ({
           event
         })
       })
-      .on('click', (event: MouseEvent, d: BubbleDatum) => {
+      .on('click', (event: MouseEvent, d: RaisedBubbleDatum) => {
         eventTrigger$.next({
           eventName: 'click',
           pluginName,

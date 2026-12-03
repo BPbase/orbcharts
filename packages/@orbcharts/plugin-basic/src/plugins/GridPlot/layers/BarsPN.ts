@@ -12,14 +12,15 @@ import type { GridPlotBarParams, GridPlotPluginParams } from '../types'
 import { DEFAULT_BARS_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { createBaseBar } from '../../../baseLayers/BaseBar'
-import { defineSVGLayer } from '@orbcharts/core'
+import { createBaseBarCanvas } from '../../../baseLayers/BaseBarCanvas'
+import { defineLayer } from '@orbcharts/core'
 import { GridPlotExtendContext } from '../types'
 import { validateObject } from '@orbcharts/core'
 
 const pluginName = 'GridPlot'
 const layerName = 'BarsPN'
 
-export const Bars = defineSVGLayer<GridPlotExtendContext, GridPlotPluginParams, GridPlotBarParams>({
+export const Bars = defineLayer<GridPlotExtendContext, GridPlotPluginParams, GridPlotBarParams>({
   name: layerName,
   defaultParams: DEFAULT_BARS_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
@@ -42,45 +43,73 @@ export const Bars = defineSVGLayer<GridPlotExtendContext, GridPlotPluginParams, 
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
-    const destroy$ = new Subject()
+  // 依 GridPlot 的 graphicRenderer 參數使用 svg 或 canvas 繪製
+  setup: {
+    svg: ({ svgG, pluginParams$, layerParams$, context }) => {
+      const destroy$ = new Subject()
 
-    context.layout$
-      .pipe(
-        takeUntil(destroy$)
-      )
-      .subscribe(layout => {
-        d3.select(svgG)
-          .attr('transform', `translate(${layout.left}, ${layout.top})`)
+      context.layout$
+        .pipe(
+          takeUntil(destroy$)
+        )
+        .subscribe(layout => {
+          d3.select(svgG)
+            .attr('transform', `translate(${layout.left}, ${layout.top})`)
+        })
+
+      const unsubscribeBaseBars = createBaseBar({
+        selection: d3.select(svgG),
+        pluginName,
+        layerName,
+        computedData$: context.computedData$,
+        visibleComputedData$: context.visibleComputedData$,
+        visibleComputedAxesData$: context.visibleComputedAxesData$,
+        seriesLabels$: context.seriesLabels$,
+        SeriesDataMap$: context.SeriesDataMap$,
+        CategoryDataMap$: context.CategoryDataMap$,
+        baseBarParams$: layerParams$,
+        gridAxesTransform$: context.gridAxesTransform$,
+        gridGraphicTransform$: context.gridGraphicTransform$,
+        gridGraphicReverseScale$: context.gridGraphicReverseScale$,
+        gridAxesSize$: context.gridAxesSize$,
+        gridHighlight$: context.gridHighlight$,
+        gridContainerPosition$: context.gridContainerPosition$,
+        isSeriesSeprate$: of(true), // hack: 永遠為true，可以強制讓每組series的bars的x位置都是一樣的
+        styles$: pluginParams$.pipe(
+          map(params => params.styles),
+        ),
+        eventTrigger$: context.eventTrigger$
       })
 
-    const unsubscribeBaseBars = createBaseBar({
-      selection: d3.select(svgG),
-      pluginName,
-      layerName,
-      computedData$: context.computedData$,
-      visibleComputedData$: context.visibleComputedData$,
-      visibleComputedAxesData$: context.visibleComputedAxesData$,
-      seriesLabels$: context.seriesLabels$,
-      SeriesDataMap$: context.SeriesDataMap$,
-      CategoryDataMap$: context.CategoryDataMap$,
-      baseBarParams$: layerParams$,
-      gridAxesTransform$: context.gridAxesTransform$,
-      gridGraphicTransform$: context.gridGraphicTransform$,
-      gridGraphicReverseScale$: context.gridGraphicReverseScale$,
-      gridAxesSize$: context.gridAxesSize$,
-      gridHighlight$: context.gridHighlight$,
-      gridContainerPosition$: context.gridContainerPosition$,
-      isSeriesSeprate$: of(true), // hack: 永遠為true，可以強制讓每組series的bars的x位置都是一樣的
-      styles$: pluginParams$.pipe(
-        map(params => params.styles),
-      ),
-      eventTrigger$: context.eventTrigger$
-    })
-
-    return () => {
-      destroy$.next(undefined)
-      unsubscribeBaseBars()
+      return () => {
+        destroy$.next(undefined)
+        unsubscribeBaseBars()
+      }
+    },
+    canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
+      return createBaseBarCanvas({
+        canvas,
+        pluginName,
+        layerName,
+        size$: context.size$,
+        layout$: context.layout$,
+        computedData$: context.computedData$,
+        visibleComputedData$: context.visibleComputedData$,
+        visibleComputedAxesData$: context.visibleComputedAxesData$,
+        seriesLabels$: context.seriesLabels$,
+        baseBarParams$: layerParams$,
+        gridAxesTransform$: context.gridAxesTransform$,
+        gridGraphicTransform$: context.gridGraphicTransform$,
+        gridGraphicReverseScale$: context.gridGraphicReverseScale$,
+        gridAxesSize$: context.gridAxesSize$,
+        gridHighlight$: context.gridHighlight$,
+        gridContainerPosition$: context.gridContainerPosition$,
+        isSeriesSeprate$: of(true), // 同 SVG 版：永遠為 true，讓每組 series 的長條 x 位置都相同
+        styles$: pluginParams$.pipe(
+          map(params => params.styles),
+        ),
+        eventTrigger$: context.eventTrigger$
+      })
     }
   }
 })

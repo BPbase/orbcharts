@@ -66,6 +66,8 @@ export const ScatterPlot = defineSVGPlugin<
 >({
   name: 'ScatterPlot',
   defaultParams: DEFAULT_SCATTER_PLOT_PARAMS,
+  // 同時支援 svg 與 canvas 的資料圖形 Layer（Point、Bubble）依 graphicRenderer 選擇繪製方式
+  layerRenderer: params => params.graphicRenderer,
   layers: [Point, Bubble, XYGuide, XYAxes, XZoom],
   setup: (props) => {
     
@@ -463,6 +465,10 @@ export const ScatterPlot = defineSVGPlugin<
       },
       datasetIndex: {
         toBeTypes: ['number']
+      },
+      graphicRenderer: {
+        toBe: '"svg" | "canvas"',
+        test: (value: any) => value === 'svg' || value === 'canvas'
       }
     })
     if (result.status === 'error') {

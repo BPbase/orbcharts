@@ -30,7 +30,8 @@ export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
   rankedScale: {
     limit: 10
   },
-  datasetIndex: 0
+  datasetIndex: 0,
+  graphicRenderer: 'canvas'
 }
 DEFAULT_RANKED_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 

@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { bindCanvasHoverEvents } from '../utils/canvasHoverEvents'
 import {
   combineLatest,
   map,
@@ -376,7 +377,7 @@ export function createBaseBarCanvas ({
 
   // -- 事件：以座標判斷命中的長條 --
 
-  const hitTest = (event: MouseEvent): BarState | null => {
+  const hitTest = (mouseX: number, mouseY: number): BarState | null => {
     const bars = transition.getCurrent()
     // 由後往前找（後畫的在上層）
     for (let i = bars.length - 1; i >= 0; i--) {
@@ -384,7 +385,7 @@ export function createBaseBarCanvas ({
       const seriesMatrix = seriesMatrices[bar.seriesIndex] ?? seriesMatrices[0]
       if (!seriesMatrix) continue
       // 滑鼠位置轉換到軸的座標，先確認在裁切範圍內
-      const axesPoint = new DOMPoint(event.offsetX, event.offsetY).matrixTransform(seriesMatrix.inverse())
+      const axesPoint = new DOMPoint(mouseX, mouseY).matrixTransform(seriesMatrix.inverse())
       if (axesPoint.x < 0 || axesPoint.y < 0 || axesPoint.x > clipSize.width || axesPoint.y > clipSize.height) continue
       const point = axesPoint.matrixTransform(graphicMatrix.inverse())
       const top = Math.min(bar.y, bar.y + bar.height)
@@ -396,56 +397,28 @@ export function createBaseBarCanvas ({
     return null
   }
 
-  let hovered: BarState | null = null
-  const emit = (eventName: 'mouseover' | 'mousemove' | 'mouseout' | 'click', bar: BarState, event: MouseEvent) => {
-    eventTrigger$.next({
-      eventName,
-      pluginName,
-      layerName,
-      target: bar.datum,
-      event
-    } as EventData<'grid'>)
-  }
-  const onMouseMove = (event: MouseEvent) => {
-    const hit = hitTest(event)
-    if (hovered && hovered.id !== hit?.id) {
-      emit('mouseout', hovered, event)
-      hovered = null
-    }
-    canvas.style.cursor = hit ? 'pointer' : ''
-    if (!hit) return
-    event.stopPropagation() // 同 SVG 版：命中長條時不往上傳遞
-    if (!hovered) {
-      hovered = hit
-      emit('mouseover', hit, event)
-    }
-    emit('mousemove', hit, event)
-  }
-  const onMouseLeave = (event: MouseEvent) => {
-    if (hovered) {
-      emit('mouseout', hovered, event)
-      hovered = null
-    }
-    canvas.style.cursor = ''
-  }
-  const onClick = (event: MouseEvent) => {
-    const hit = hitTest(event)
-    if (!hit) return
-    event.stopPropagation()
-    emit('click', hit, event)
-  }
-  canvas.addEventListener('mousemove', onMouseMove)
-  canvas.addEventListener('mouseleave', onMouseLeave)
-  canvas.addEventListener('click', onClick)
+  // 滑鼠事件由 core 統一分派（canvas 不直接接收，多個 canvas layer 不互相遮擋）
+  const events = bindCanvasHoverEvents<BarState>({
+    canvas,
+    hitTest,
+    isSameTarget: (a, b) => a.id === b.id,
+    emit: (eventName, bar, event) => {
+      eventTrigger$.next({
+        eventName,
+        pluginName,
+        layerName,
+        target: bar.datum,
+        event
+      } as EventData<'grid'>)
+    },
+    stopPropagation: true // 同 SVG 版：命中長條時不往上傳遞
+  })
 
   return () => {
     destroy$.next()
     transition.stop()
     graphicTimer?.stop()
     highlightTimer?.stop()
-    canvas.removeEventListener('mousemove', onMouseMove)
-    canvas.removeEventListener('mouseleave', onMouseLeave)
-    canvas.removeEventListener('click', onClick)
-    canvas.style.cursor = ''
+    events.destroy()
   }
 }

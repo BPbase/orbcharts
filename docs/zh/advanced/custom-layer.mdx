@@ -159,7 +159,27 @@ const MyCanvasLayer = defineCanvasLayer<ExtendContext, PluginParams, LayerParams
 
 - **可與 SVG Layer 混用**：Layer 的類型由 `defineSVGLayer` / `defineCanvasLayer` 決定，同一個 Plugin 可以同時包含 SVG 與 Canvas Layer。所有 Layer 依 `layerIndex` 交錯排列：Canvas Layer 以 `<foreignObject>` 放在根 svg 中，因此可以夾在 SVG Layer 之間（例如畫在圖軸之上、輔助線之下）。
 - **尺寸**：canvas 的 CSS 尺寸由系統依圖表尺寸維護；每次繪製前請呼叫 `prepareCanvasContext(canvas, size)`，它會設定像素緩衝區（CSS 尺寸 × `devicePixelRatio`）並清空畫面。
-- **事件**：canvas 上的滑鼠事件會冒泡到根 svg，因此掛在 `context.svg` 上的互動（如縮放）不受影響。Canvas 沒有個別圖形元素，若需要 hover／click 等互動，需自行依座標判斷命中的資料。
+- **事件**：canvas 與圖表一樣大，為了不遮住下層的 Layer，canvas 本身不接收滑鼠事件（`pointer-events: none`），滑鼠事件會直接到根 svg，因此掛在 `context.svg` 上的互動（如縮放）不受影響。需要 hover／click 等互動時，以 `registerCanvasPointerTarget(canvas, target)` 登記命中判斷，由根 svg 統一分派：同一張圖的多個 canvas Layer 只有最上層命中的會收到命中結果，其他收到 `hit: null`（可據此發出 mouseout）；滑鼠下方若是位於上層的 svg 元素，也視為未命中。回傳取消登記的函式，請在 `setup` 回傳的 cleanup 中呼叫。
+
+```ts
+import { registerCanvasPointerTarget } from '@orbcharts/core'
+
+const unregister = registerCanvasPointerTarget(canvas, {
+  // x、y 為相對於 canvas（圖表）左上角的 CSS 像素；回傳命中的資料，未命中回傳 null
+  hitTest: (x, y) => findDatumAt(x, y),
+  // type：'mousemove' | 'mousedown' | 'click' | 'mouseleave'
+  onPointerEvent: ({ type, hit, event }) => {
+    if (type === 'click' && hit) {
+      context.eventTrigger$.next({ eventName: 'click', pluginName, layerName, target: hit, event })
+    }
+  },
+  stopPropagation: false, // 命中時是否阻止事件繼續傳遞（同 SVG 圖形呼叫 stopPropagation）
+  nativeEventsOnHit: false // 命中時是否讓 canvas 暫時接收原生滑鼠事件（例如在 canvas 上使用 d3.drag）
+})
+// cleanup 中：unregister()
+```
+
+  命中時根 svg 的游標會自動設為 `pointer`。
 
 ### 同時支援 SVG 與 Canvas：`defineLayer`
 

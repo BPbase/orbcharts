@@ -62,7 +62,7 @@ type ClipPathDatum = {
 // const pathClassName = createClassName(pluginName, 'path')
 
 
-function createAreaPath (lineCurve: string = 'curveLinear', valueAxisStart: number): d3.Line<ComputedLayoutDatumGrid> {
+export function createAreaPath (lineCurve: string = 'curveLinear', valueAxisStart: number): d3.Line<ComputedLayoutDatumGrid> {
   return d3.area<ComputedLayoutDatumGrid>()
     .x((d) => d.axisX)
     .y0(d => valueAxisStart)
@@ -72,7 +72,7 @@ function createAreaPath (lineCurve: string = 'curveLinear', valueAxisStart: numb
 }
 
 // 依無值的資料分段
-function makeSegmentData (data: ComputedLayoutDatumGrid[]): ComputedLayoutDatumGrid[][] {
+export function makeSegmentData (data: ComputedLayoutDatumGrid[]): ComputedLayoutDatumGrid[][] {
   let segmentData: ComputedLayoutDatumGrid[][] = [[]]
 
   let currentIndex = 0

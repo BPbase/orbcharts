@@ -47,6 +47,8 @@ export const RacingPlot = defineSVGPlugin<
 >({
   name: 'RacingPlot',
   defaultParams: DEFAULT_RACING_PLOT_PLUGIN_PARAMS,
+  // 同時支援 svg 與 canvas 的資料圖形 Layer（RacingBar）依 graphicRenderer 選擇繪製方式
+  layerRenderer: params => params.graphicRenderer,
   layers: [ValueAxis, RacingBar, ValueLabel, SeriesLabel, CounterText],
   setup: (props) => {
     const destroy$ = new Subject<void>()
@@ -235,7 +237,11 @@ export const RacingPlot = defineSVGPlugin<
       // valueAxis: { toBeTypes: ['object'] },
       autorun: { toBeTypes: ['boolean'] },
       loop: { toBeTypes: ['boolean'] },
-      frameInterval: { toBeTypes: ['number'] }
+      frameInterval: { toBeTypes: ['number'] },
+      graphicRenderer: {
+        toBe: '"svg" | "canvas"',
+        test: (value: any) => value === 'svg' || value === 'canvas'
+      }
     })
     return result
   }

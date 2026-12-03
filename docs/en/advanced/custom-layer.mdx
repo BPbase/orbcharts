@@ -159,7 +159,27 @@ const MyCanvasLayer = defineCanvasLayer<ExtendContext, PluginParams, LayerParams
 
 - **Mixing with SVG Layers**: a Layer's type is decided by `defineSVGLayer` / `defineCanvasLayer`, and one Plugin can contain both SVG and Canvas Layers. All Layers are interleaved by `layerIndex`: a Canvas Layer is placed in the root svg through `<foreignObject>`, so it can sit between SVG Layers (e.g. above the axes and below the guides).
 - **Size**: the canvas CSS size is maintained by the system from the chart size; call `prepareCanvasContext(canvas, size)` before every draw. It sets the pixel buffer (CSS size × `devicePixelRatio`) and clears the canvas.
-- **Events**: mouse events on the canvas bubble up to the root svg, so interactions bound to `context.svg` (such as zoom) keep working. A canvas has no per-shape elements; for hover/click interactions, resolve the hit datum from the pointer coordinates yourself.
+- **Events**: the canvas is as large as the chart, so to avoid covering the Layers below it, the canvas itself does not receive mouse events (`pointer-events: none`); mouse events go straight to the root svg, so interactions bound to `context.svg` (such as zoom) keep working. For hover/click interactions, register a hit test with `registerCanvasPointerTarget(canvas, target)` and the root svg dispatches events: among multiple canvas Layers in the same chart, only the topmost one that is hit receives the hit result, the others receive `hit: null` (use it to emit mouseout); if an svg element in a Layer above is under the pointer, it also counts as a miss. It returns an unregister function; call it in the cleanup returned by `setup`.
+
+```ts
+import { registerCanvasPointerTarget } from '@orbcharts/core'
+
+const unregister = registerCanvasPointerTarget(canvas, {
+  // x, y are CSS pixels relative to the canvas (chart) top-left; return the hit datum, or null for a miss
+  hitTest: (x, y) => findDatumAt(x, y),
+  // type: 'mousemove' | 'mousedown' | 'click' | 'mouseleave'
+  onPointerEvent: ({ type, hit, event }) => {
+    if (type === 'click' && hit) {
+      context.eventTrigger$.next({ eventName: 'click', pluginName, layerName, target: hit, event })
+    }
+  },
+  stopPropagation: false, // stop the event from propagating on hit (like an SVG shape calling stopPropagation)
+  nativeEventsOnHit: false // let the canvas receive native mouse events while a shape is hit (e.g. d3.drag on the canvas)
+})
+// in cleanup: unregister()
+```
+
+  While a shape is hit, the root svg cursor is set to `pointer` automatically.
 
 ### Supporting both SVG and Canvas: `defineLayer`
 

@@ -18,7 +18,8 @@ export const DEFAULT_HIERARCHY_PLOT_PLUGIN_PARAMS: HierarchyPlotPluginParams = {
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum) => true,
-  datasetIndex: 0
+  datasetIndex: 0,
+  graphicRenderer: 'canvas'
 }
 
 export const DEFAULT_HIERARCHY_PLOT_TREE_MAP_PARAMS: HierarchyPlotTreeMapParams = {
