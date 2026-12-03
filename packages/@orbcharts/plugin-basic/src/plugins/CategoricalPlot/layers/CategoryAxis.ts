@@ -104,6 +104,7 @@ export const CategoryAxis = defineSVGLayer<CategoricalPlotExtendContext, Categor
       // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
       onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
       layout$: context.layout$,
+      onTickLabelLayoutChange: layout => context.updateCategoryAxisTickLabelLayout(layout),
     })
 
     return () => {
@@ -111,6 +112,7 @@ export const CategoryAxis = defineSVGLayer<CategoricalPlotExtendContext, Categor
       unsubscribe()
       // layer 關閉時撤回留白需求
       context.updateAxisRequiredPadding(layerName, null)
+      context.updateCategoryAxisTickLabelLayout(null)
     }
   }
 })

@@ -93,11 +93,55 @@ interface BaseCategoryAxisContext {
   onRequiredPaddingChange?: (padding: Padding) => void
   // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
   layout$?: Observable<Layout>
+  // Optional: 回報刻度文字的排版（角度、對齊、位置），layer 關閉時由呼叫端回報 null
+  onTickLabelLayoutChange?: (layout: CategoryAxisTickLabelLayout) => void
 }
 
 interface TextAlign {
   textAnchor: "start" | "middle" | "end"
   dominantBaseline: "middle" | "auto" | "hanging"
+}
+
+/**
+ * 類別軸刻度文字的排版（相對於刻度點，位於軸的座標系中），
+ * 供其他 Layer（如 CategoryGuide）以相同的位置、角度與對齊方式繪製文字，例如蓋住軸上的刻度文字
+ */
+export interface CategoryAxisTickLabelLayout {
+  // 實際使用的旋轉角度（tickTextRotate 為 'auto' 時為解析後的角度）
+  rotate: number
+  textAnchor: TextAlign['textAnchor']
+  dominantBaseline: TextAlign['dominantBaseline']
+  // 文字錨點相對於刻度點的位置（亦為旋轉中心）
+  textX: number
+  textY: number
+  // 刻度文字實際使用的字型（d3 axis 會在軸群組設定 font-family）
+  fontFamily: string
+}
+
+// 刻度文字錨點相對於刻度點的位置（同 d3.axisTop 的配置：文字位於 y = -(max(tickSize, 0) + tickPadding)）
+function calcTickTextPosition (params: { tickPadding: number, tickFullLine: boolean }, categoryAxisPosition: AxisPosition, gridAxesHeight: number) {
+  let tickPadding = 0
+  let textX = 0
+  if (categoryAxisPosition === 'left') {
+    tickPadding = 0
+    textX = - params.tickPadding
+  } else if (categoryAxisPosition === 'right') {
+    tickPadding = 0
+    textX = params.tickPadding
+  } else if (categoryAxisPosition === 'bottom') {
+    tickPadding = params.tickFullLine == true
+      ? - params.tickPadding
+      : - params.tickPadding - defaultTickSize
+  } else if (categoryAxisPosition === 'top') {
+    tickPadding = params.tickFullLine == true
+      ? params.tickPadding
+      : params.tickPadding - defaultTickSize
+  }
+  const tickSize = params.tickFullLine == true
+    ? - gridAxesHeight
+    : defaultTickSize
+  const textY = -(Math.max(tickSize, 0) + tickPadding)
+  return { tickPadding, tickSize, textX, textY }
 }
 
 interface GroupLabelData {
@@ -228,33 +272,7 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
 
 
   // 刻度文字偏移
-  let tickPadding = 0
-  let textX = 0
-  if (categoryAxisPosition === 'left') {
-    tickPadding = 0
-    textX = - baseCategoryAxisParams.tickPadding
-  } else if (categoryAxisPosition === 'right') {
-    tickPadding = 0
-    textX = baseCategoryAxisParams.tickPadding
-  } else if (categoryAxisPosition === 'bottom') {
-    if (baseCategoryAxisParams.tickFullLine == true) {
-      tickPadding = - baseCategoryAxisParams.tickPadding
-    } else {
-      tickPadding = - baseCategoryAxisParams.tickPadding - defaultTickSize
-    }
-    textX = 0
-  } else if (categoryAxisPosition === 'top') {
-    if (baseCategoryAxisParams.tickFullLine == true) {
-      tickPadding = baseCategoryAxisParams.tickPadding
-    } else {
-      tickPadding = baseCategoryAxisParams.tickPadding - defaultTickSize
-    }
-    textX = - 0
-  }
-
-  const tickSize = baseCategoryAxisParams.tickFullLine == true
-    ? - gridAxesSize.height
-    : defaultTickSize
+  const { tickPadding, tickSize, textX } = calcTickTextPosition(baseCategoryAxisParams, categoryAxisPosition, gridAxesSize.height)
 
   // 設定X軸刻度
   const xAxis = d3.axisTop(categoryScale)
@@ -352,6 +370,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
   valueAxisPosition$: _valueAxisPosition$,
   onRequiredPaddingChange,
   layout$,
+  onTickLabelLayoutChange,
 }) => {
   
   const destroy$ = new Subject()
@@ -372,11 +391,17 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
     categoryAxis: categoryAxis$,
     gridAxesSize: gridAxesSize$,
     fontSizePx: fontSizePx$,
-    categoryAxisPosition: effectiveCategoryAxisPosition$
+    categoryAxisPosition: effectiveCategoryAxisPosition$,
+    gridContainerPosition: gridContainerPosition$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
+      const isVerticalAxis = data.categoryAxisPosition === 'left' || data.categoryAxisPosition === 'right'
+      // 多個 container（如 separateSeries）時整張圖依 container 縮小繪製，但刻度文字不縮放，
+      // 因此以縮放後的實際軸長判斷刻度文字是否重疊
+      const containerScale = data.gridContainerPosition[0]?.scale ?? [1, 1]
+      const axisLength = data.gridAxesSize.width * (isVerticalAxis ? containerScale[1] : containerScale[0])
       const categoryLabels = (data.computedData[0] ?? []).map(d => d.category)
       const labelTexts = createGroupLabelData(categoryLabels, data.params.tickFormat).map(d => d.textArr.join('\n'))
       const { tickValues, rotate } = resolveCategoryTicks({
@@ -384,9 +409,9 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
         rotate: data.params.tickTextRotate,
         scaleDomain: getCategoryScaleDomain(data.categoryAxis, data.computedData),
         labelTexts,
-        axisLength: data.gridAxesSize.width,
+        axisLength,
         fontSizePx: data.fontSizePx,
-        isVerticalAxis: data.categoryAxisPosition === 'left' || data.categoryAxisPosition === 'right'
+        isVerticalAxis
       })
       return {
         ...data.params,
@@ -793,6 +818,19 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       textReverseTransform: data.textReverseTransform,
       fontSizePx: data.fontSizePx
     })
+
+    if (onTickLabelLayoutChange) {
+      const { textX, textY } = calcTickTextPosition(data.baseCategoryAxisParams, data.categoryAxisPosition, data.gridAxesSize.height)
+      const axisNode = data.axisSelection.select<SVGGElement>(`g.${xAxisClassName}`).node()
+      onTickLabelLayoutChange({
+        fontFamily: axisNode ? getComputedStyle(axisNode).fontFamily : '',
+        rotate: data.baseCategoryAxisParams.tickTextRotate,
+        textAnchor: data.tickTextAlign.textAnchor,
+        dominantBaseline: data.tickTextAlign.dominantBaseline,
+        textX,
+        textY
+      })
+    }
 
     renderAxisLabel({
       selection: data.axisSelection,

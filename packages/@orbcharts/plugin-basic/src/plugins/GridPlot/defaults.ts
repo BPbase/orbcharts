@@ -54,7 +54,7 @@ export const DEFAULT_CATEGORY_AUX_PARAMS: GridPlotCategoryGuideParams = {
   labelTextColorType: 'background',
   labelTextFormat: text => text,
   labelPadding: 20,
-  labelRotate: 0
+  labelRotate: 'auto'
 }
 DEFAULT_CATEGORY_AUX_PARAMS.labelTextFormat.toString = () => `text => text`
 

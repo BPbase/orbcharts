@@ -11,6 +11,7 @@ import {
   BehaviorSubject} from 'rxjs'
 
 import type { GridPlotExtendContext, GridPlotPluginParams, GridPlotAllLayerParams } from './types'
+import type { CategoryAxisTickLabelLayout } from '../../baseLayers/BaseCategoryAxis'
 import { defineSVGPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_SERIES_PLOT_PARAMS } from './defaults'
@@ -143,6 +144,12 @@ export const GridPlot = defineSVGPlugin<
       updateShared: props.updateShared
     })
     const updateAxisRequiredPadding = autoPadding.updateRequiredPadding
+
+    // CategoryAxis 回報刻度文字的排版，CategoryGuide（labelRotate: 'auto'）據以對齊軸上的刻度文字
+    const categoryAxisTickLabelLayout$ = new BehaviorSubject<CategoryAxisTickLabelLayout | null>(null)
+    const updateCategoryAxisTickLabelLayout = (layout: CategoryAxisTickLabelLayout | null) => {
+      categoryAxisTickLabelLayout$.next(layout)
+    }
     const padding$ = autoPadding.padding$
 
     const layout$ = layoutObservable({
@@ -361,6 +368,8 @@ export const GridPlot = defineSVGPlugin<
       zoomedCategoryAxis$,
       categoryAxisPosition$,
       updateAxisRequiredPadding,
+      categoryAxisTickLabelLayout$: categoryAxisTickLabelLayout$.asObservable(),
+      updateCategoryAxisTickLabelLayout,
       // valueAxisPosition$
       // updateScaleDomain$
     }

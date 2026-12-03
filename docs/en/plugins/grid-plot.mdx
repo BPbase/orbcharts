@@ -269,8 +269,8 @@ Same parameters as [`ValueAxis`](#valueaxis), used for stacked bar charts.
 | `lineColorType` | `ColorType` | `'primary'` | Guide line color |
 | `labelColorType` | `ColorType` | `'primary'` | Label background color |
 | `labelTextColorType` | `ColorType` | `'background'` | Label text color |
-| `labelPadding` | `number` | `20` | Label padding |
-| `labelRotate` | `number` | `0` | Label rotation angle |
+| `labelPadding` | `number` | `20` | Distance between the label and the axis (used when `labelRotate` is a number) |
+| `labelRotate` | `number \| 'auto'` | `'auto'` | Label rotation angle (degrees). With `'auto'`, the label uses the same angle, position, and alignment as the `CategoryAxis` tick labels so it covers the matching tick label (positioned by `CategoryAxis`'s `tickPadding` instead of `labelPadding`); treated as `0` when `CategoryAxis` is not shown |
 
 ### CategoryZoom
 

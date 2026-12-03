@@ -12,6 +12,7 @@ import type {
 } from '../../types/PluginParams'
 import type { ComputedDatumSeries } from '../../types/ComputedData'
 import type { ContainerSize, TransformData } from '../../types/Common'
+import type { CategoryAxisTickLabelLayout } from '../../baseLayers/BaseCategoryAxis'
 
 export type CategoricalPlotPosition = 'left' | 'right'
 
@@ -43,6 +44,9 @@ export interface CategoricalPlotExtendContext {
   valueScale$: Observable<d3.ScaleLinear<number, number>>
   // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
   updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
+  // CategoryAxis 刻度文字的排版（未顯示 CategoryAxis 時為 null），供 CategoryGuide 的 labelRotate: 'auto' 對齊軸上的刻度文字
+  categoryAxisTickLabelLayout$: Observable<CategoryAxisTickLabelLayout | null>
+  updateCategoryAxisTickLabelLayout: (layout: CategoryAxisTickLabelLayout | null) => void
 }
 
 // ---- category axis (no position field — position comes from CategoricalPlotPluginParams) ----
@@ -138,5 +142,10 @@ export interface CategoricalPlotCategoryGuideParams {
   labelTextColorType: ColorType
   labelTextFormat: string | ((text: any) => string)
   labelPadding: number
-  labelRotate: number
+  /**
+   * 標籤的旋轉角度（度）。'auto'（預設）：與 CategoryAxis 的刻度文字使用相同的角度、位置與對齊方式，
+   * 讓標籤蓋住軸上對應的刻度文字（此時 labelPadding 不使用，改依 CategoryAxis 的 tickPadding）；
+   * 未顯示 CategoryAxis 時視為 0
+   */
+  labelRotate: number | 'auto'
 }

@@ -269,8 +269,8 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | `lineColorType` | `ColorType` | `'primary'` | 輔助線顏色 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤背景顏色 |
 | `labelTextColorType` | `ColorType` | `'background'` | 標籤文字顏色 |
-| `labelPadding` | `number` | `20` | 標籤內距 |
-| `labelRotate` | `number` | `0` | 標籤旋轉角度 |
+| `labelPadding` | `number` | `20` | 標籤與軸的距離（`labelRotate` 為數字時使用） |
+| `labelRotate` | `number \| 'auto'` | `'auto'` | 標籤旋轉角度（度）。`'auto'` 時與 `CategoryAxis` 的刻度文字使用相同的角度、位置與對齊方式，讓標籤蓋住軸上對應的刻度文字（依 `CategoryAxis` 的 `tickPadding`，不使用 `labelPadding`）；未顯示 `CategoryAxis` 時視為 `0` |
 
 ### CategoryZoom（類別縮放）
 

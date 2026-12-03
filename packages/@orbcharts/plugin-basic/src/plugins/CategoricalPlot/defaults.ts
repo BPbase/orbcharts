@@ -102,6 +102,6 @@ export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_AUX_PARAMS: CategoricalPlotCatego
   labelTextColorType: 'background',
   labelTextFormat: text => text,
   labelPadding: 20,
-  labelRotate: 0
+  labelRotate: 'auto'
 }
 DEFAULT_CATEGORICAL_PLOT_CATEGORY_AUX_PARAMS.labelTextFormat.toString = () => `text => text`

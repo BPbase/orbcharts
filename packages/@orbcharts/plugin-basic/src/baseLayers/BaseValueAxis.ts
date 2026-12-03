@@ -526,19 +526,26 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     baseValueAxisParams: baseValueAxisParams$,
     valueAxisPosition: effectiveValueAxisPosition$,
     gridAxesSize: gridAxesSize$,
-    fontSizePx: fontSizePx$
+    fontSizePx: fontSizePx$,
+    gridContainerPosition: gridContainerPosition$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
-    map(data => resolveValueTickValues({
-      domain: data.valueScale.domain(),
-      ticks: resolveDeprecatedNull(data.baseValueAxisParams.ticks, `${pluginName}.${layerName}`, 'ticks'),
-      axisLength: data.gridAxesSize.height,
-      format: d => String(parseTickFormatValue(d, data.baseValueAxisParams.tickFormat)),
-      fontSizePx: data.fontSizePx,
-      rotate: data.baseValueAxisParams.tickTextRotate,
-      isVerticalAxis: data.valueAxisPosition === 'left' || data.valueAxisPosition === 'right'
-    })),
+    map(data => {
+      const isVerticalAxis = data.valueAxisPosition === 'left' || data.valueAxisPosition === 'right'
+      // 多個 container（如 separateSeries）時整張圖依 container 縮小繪製，但刻度文字不縮放，
+      // 因此以縮放後的實際軸長判斷刻度文字是否重疊
+      const containerScale = data.gridContainerPosition[0]?.scale ?? [1, 1]
+      return resolveValueTickValues({
+        domain: data.valueScale.domain(),
+        ticks: resolveDeprecatedNull(data.baseValueAxisParams.ticks, `${pluginName}.${layerName}`, 'ticks'),
+        axisLength: data.gridAxesSize.height * (isVerticalAxis ? containerScale[1] : containerScale[0]),
+        format: d => String(parseTickFormatValue(d, data.baseValueAxisParams.tickFormat)),
+        fontSizePx: data.fontSizePx,
+        rotate: data.baseValueAxisParams.tickTextRotate,
+        isVerticalAxis
+      })
+    }),
     shareReplay(1)
   )
 

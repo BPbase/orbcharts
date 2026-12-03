@@ -21,6 +21,7 @@
 - 類別軸（GridPlot、CategoricalPlot、RankedPlot 的 `CategoryAxis`）`ticks` 新增 `'auto'`（空間不足時每隔幾個類別顯示一個），`tickTextRotate` 新增 `'auto'`（空間不足時依序旋轉 0° → -45° → -90°）。
 - RacingPlot `RacingBar.barWidth` 新增 `'auto'`（自動計算寬度）。
 - GridPlot `Bar`、`BarsPN`、`StackedBar`、`TriangleBar` 的 `barWidth` 新增 `'auto'`（自動計算寬度）。
+- GridPlot、CategoricalPlot `CategoryGuide` 的 `labelRotate` 新增 `'auto'`：標籤與 `CategoryAxis` 的刻度文字使用相同的角度、位置與對齊方式，蓋住軸上對應的刻度文字（`CategoryAxis` 的 `tickTextRotate` 為 `'auto'` 時同樣跟隨解析後的角度）。
 - `context.plugins$` 的 `PluginInfo` 新增 `params`（同 `plugin.getParams()`），讓 Plugin 可取得同一張圖中其他 Plugin 的參數。
 - Plugin `setup` 新增 `updateShared()`，`PluginInfo` 新增 `shared`：Plugin 可公開執行期的狀態，讓同一張圖的其他 Plugin 透過 `context.plugins$` 讀取。
 - 新增型別 `GridPlotShared`（GridPlot 透過 `shared` 公開的 `requiredPadding`）與 `LegendShared`（Legend 透過 `shared` 公開的 `occupiedPadding`）。
@@ -36,6 +37,7 @@
 - **類別軸 `tickTextRotate` 預設值由 `0` 改為 `'auto'`**：類別標籤放不下時會自動旋轉。對既有使用者的影響：原本類別標籤重疊的圖表，標籤會改為斜向或直向顯示（下方留白隨之加大）；有指定角度的不受影響。`ticks` 預設仍為 `'all'`，不會隱藏任何類別。
 - RacingPlot `RacingBar.barWidth` 預設值由 `null` 改為 `'auto'`（行為相同）。
 - GridPlot 長條類 Layer 的 `barWidth` 預設值由 `0` 改為 `'auto'`（行為相同）。
+- **GridPlot、CategoricalPlot `CategoryGuide` 的 `labelRotate` 預設值由 `0` 改為 `'auto'`**：對既有使用者的影響：有顯示 `CategoryAxis` 時，輔助線的標籤改為與軸上的刻度文字重疊（位置依 `CategoryAxis` 的 `tickPadding`，不再使用 `labelPadding`），刻度文字旋轉時標籤也會跟著旋轉；有指定數字的 `labelRotate` 不受影響。
 - `context.plugins$` 會在 Plugin 呼叫 `show` / `hide` / `updateParams` / `forceReplaceParams` 後即時更新（原本只在 `setPlugins` 時更新）。
 - 建構 Plugin 時傳入的 Layer 參數現在會經過該 Layer 的 validator 檢查，型別錯誤時 console 會出現錯誤或警告訊息。
 
@@ -46,6 +48,10 @@
 - GridPlot `barWidth: 0` 表示「自動」的寫法：目前仍視同 `'auto'` 並在 console 提示，請改用 `'auto'`。
 
 ### Fixed
+- CategoricalPlot 的 `CategoryGuide` 未註冊為 Plugin 的 Layer，設定後不會顯示。
+- GridPlot `CategoryGuide`：滑鼠移到長條等會阻止事件傳遞的圖形上時，輔助線停在進入圖形前的類別，不會跟著移動。
+- PartitionPlot `PieEventText` 使用預設 `renderFn` 時，進場動畫期間與滑鼠移動時 console 不斷出現錯誤（`target` 為 `null` 時讀取 `value`）。
+- GridPlot 使用多個 container（如 `separateSeries` 搭配 `container`）時，`CategoryAxis` 的 `tickTextRotate: 'auto'` / `ticks: 'auto'` 與 `ValueAxis`、`StackedValueAxis` 的 `ticks: 'auto'` 以未縮小的軸長判斷，刻度文字仍會重疊；改以 container 縮小後的實際軸長判斷。
 - NetworkPlot（svg 繪製時）：更新 Layer 參數後，舊的節點群組未移除、舊的力導向模擬未停止，造成畫面重複並逐次變慢。
 - `defineCanvasPlugin` 建立的 Plugin 無法繪製：各 Layer 的 canvas 被放進根 canvas 之中（canvas 內的子元素不會顯示），且未處理 `devicePixelRatio`。
 - 資料量大時建立資料模型過慢：建立 grid、series、multivariate、tree、graph 資料時以陣列逐筆搜尋判斷名稱是否已存在（O(n²)），改為 Set／Map 查找。例如 6 萬筆、2 萬個類別的 grid 資料，建立時間由約 1.7 秒降至約 45 毫秒；輸出結果不變。另修正類別數量極大時，`createSeriesData` 展開參數可能超過呼叫堆疊上限的問題。

@@ -291,7 +291,7 @@ export function createTreeMapCanvas ({
     fadeFrom = new Map(cells.map(cell => [cell.id, getOpacity(cell.id)]))
     highlightIds = new Set()
     unhighlightedOpacity = data.styles.unhighlightedOpacity
-    if (![...fadeFrom.values()].some(v => v < 1)) {
+    if (!Array.from(fadeFrom.values()).some(v => v < 1)) {
       fadeFrom = null
       fadeT = 1
       draw()

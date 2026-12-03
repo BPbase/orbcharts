@@ -11,6 +11,7 @@ import {
 } from 'rxjs'
 
 import type { CategoricalPlotExtendContext, CategoricalPlotPluginParams, CategoricalPlotAllLayerParams } from './types'
+import type { CategoryAxisTickLabelLayout } from '../../baseLayers/BaseCategoryAxis'
 import { defineSVGPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS } from './defaults'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
@@ -37,6 +38,7 @@ import {
   categoryLabelsObservable
 } from './contextObservables'
 import { RaisedBubble } from './layers/RaisedBubble'
+import { CategoryGuide } from './layers/CategoryGuide'
 import { CategoryAxis } from './layers/CategoryAxis'
 import { CategoryZoom } from './layers/CategoryZoom'
 import { ValueAxis } from './layers/ValueAxis'
@@ -51,7 +53,7 @@ export const CategoricalPlot = defineSVGPlugin<
   defaultParams: DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [CategoryAxis, CategoryZoom, RaisedBubble, ValueAxis],
+  layers: [CategoryAxis, CategoryGuide, CategoryZoom, RaisedBubble, ValueAxis],
   setup: (props) => {
 
     // ---- chart position ----
@@ -181,8 +183,13 @@ export const CategoricalPlot = defineSVGPlugin<
       layout$
     }).pipe(shareReplay(1))
 
+    // CategoryAxis 回報刻度文字的排版，CategoryGuide（labelRotate: 'auto'）據以對齊軸上的刻度文字
+    const categoryAxisTickLabelLayout$ = new BehaviorSubject<CategoryAxisTickLabelLayout | null>(null)
+
     const extendsContext: CategoricalPlotExtendContext = {
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
+      categoryAxisTickLabelLayout$: categoryAxisTickLabelLayout$.asObservable(),
+      updateCategoryAxisTickLabelLayout: layout => categoryAxisTickLabelLayout$.next(layout),
       layout$,
       computedData$,
       fontSizePx$,

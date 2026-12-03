@@ -64,8 +64,9 @@ export const DEFAULT_PIE_PARAMS: PartitionPlotPieParams = {
 
 export const DEFAULT_PARTITION_PLOT_PIE_EVENT_TEXT_PARAMS: PartitionPlotPieEventTextParams = {
   renderFn: (eventData: EventData) => {
-    if (eventData.eventName === 'mouseover' || eventData.eventName === 'mousemove') {
-      return [String(eventData.target!.value)]
+    // 沒有 hover 的資料時（例如進場動畫期間 target 為 null）不顯示
+    if ((eventData.eventName === 'mouseover' || eventData.eventName === 'mousemove') && eventData.target) {
+      return [String(eventData.target.value)]
     }
     return [
       // String(
@@ -96,20 +97,10 @@ export const DEFAULT_PARTITION_PLOT_PIE_EVENT_TEXT_PARAMS: PartitionPlotPieEvent
   ]
 }
 DEFAULT_PARTITION_PLOT_PIE_EVENT_TEXT_PARAMS.renderFn.toString = () => `(eventData) => {
-  if (eventData.eventName === 'mouseover' || eventData.eventName === 'mousemove') {
+  if ((eventData.eventName === 'mouseover' || eventData.eventName === 'mousemove') && eventData.target) {
     return [String(eventData.target.value)]
   }
-  return [
-    String(
-      Math.round(
-        eventData.data.reduce((acc, seriesData) => {
-          return acc + seriesData.reduce((_acc, data) => {
-            return _acc + (data.value ?? 0)
-          }, 0)
-        }, 0) * (eventData.tween ?? 1)
-      )
-    )
-  ]
+  return []
 }`
 
 export const DEFAULT_PARTITION_PLOT_PIE_LABEL_PARAMS: PartitionPlotPieLabelParams = {

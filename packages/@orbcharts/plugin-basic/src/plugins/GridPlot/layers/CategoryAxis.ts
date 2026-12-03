@@ -93,6 +93,7 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
       // 回報刻度與軸標題需要的留白，GridPlot 會據以自動加大 layout 的 padding
       onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
       layout$: context.layout$,
+      onTickLabelLayoutChange: layout => context.updateCategoryAxisTickLabelLayout(layout),
     })
 
     return () => {
@@ -100,6 +101,7 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
       unsubscribeBaseGroupAxis()
       // layer 關閉時撤回留白需求
       context.updateAxisRequiredPadding(layerName, null)
+      context.updateCategoryAxisTickLabelLayout(null)
     }
   }
 })
