@@ -6,6 +6,8 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       dts({
         insertTypesEntry: true,
+        // 測試檔不產生宣告檔
+        exclude: ['src/**/*.test.ts', 'src/test/**'],
         // 有型別錯誤時中止建置：宣告檔產生失敗仍會留下空殼的型別入口，發佈後 TypeScript 使用者會找不到任何匯出
         afterDiagnostic: diagnostics => {
           if (diagnostics.length) {
@@ -16,6 +18,10 @@ export default defineConfig(({ command, mode }) => {
     ],
     compilerOptions: {
       composite: true
+    },
+    test: {
+      include: ['src/**/*.test.ts'],
+      environment: 'node'
     },
     build: {
       lib: {

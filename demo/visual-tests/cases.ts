@@ -1,0 +1,226 @@
+// 視覺回歸測試的圖表案例：固定資料、關閉動畫，讓每次繪製結果相同
+// 由 app/visual/page.tsx 繪製（?case=<id>&renderer=<svg|canvas>），由 visual-tests/charts.spec.ts 截圖比對
+import type { RawData } from '@orbcharts/core'
+import {
+  GridPlot,
+  PartitionPlot,
+  ScatterPlot,
+  NetworkPlot,
+  HierarchyPlot,
+  RacingPlot,
+  RankedPlot,
+  CategoricalPlot
+} from '@orbcharts/plugin-basic'
+
+export type Renderer = 'svg' | 'canvas'
+
+export interface VisualCase {
+  id: string
+  data: RawData
+  // 建立 plugin；renderer 為 null 表示該 Plugin 沒有 graphicRenderer 參數
+  createPlugins: (renderer: Renderer | null) => any[]
+  // 是否有 graphicRenderer（有的話 svg、canvas 各截一張）
+  renderers: Renderer[] | null
+  // 截圖前等待的毫秒數（力導向需要等模擬收斂）
+  settleMs?: number
+}
+
+// 關閉動畫
+const noAnimation = { styles: { transitionDuration: 0 } }
+
+const withRenderer = (renderer: Renderer | null) => renderer ? { graphicRenderer: renderer } : {}
+
+const BOTH: Renderer[] = ['svg', 'canvas']
+
+// ---- 資料 ----
+
+const series = ['A', 'B', 'C']
+const categories = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']
+
+const gridData: RawData = series.flatMap((s, si) => categories.map((c, ci) => ({
+  series: s,
+  category: c,
+  value: 20 + ((ci * 17 + si * 31) % 60)
+})))
+
+const gridData2: RawData = categories.map((c, ci) => ({ series: 'Orders', category: c, value: 100 + ci * 23 }))
+
+const seriesData: RawData = ['Search', 'Direct', 'Ads', 'Social', 'Referral'].map((s, i) => ({
+  series: s,
+  name: s,
+  value: [480, 320, 260, 210, 150][i]
+}))
+
+const categoricalData: RawData = series.flatMap((s, si) => categories.map((c, ci) => ({
+  id: `${s}-${c}`,
+  name: `${s}-${c}`,
+  series: s,
+  category: c,
+  value: 10 + ((ci * 7 + si * 13) % 30)
+})))
+
+const multivariateData: RawData = Array.from({ length: 30 }, (_, i) => ({
+  series: series[i % 3],
+  name: `p${i}`,
+  x: (i * 37) % 100,
+  y: (i * 53) % 100,
+  z: (i * 17) % 40 + 5
+}))
+
+const graphData: RawData = [
+  ...Array.from({ length: 8 }, (_, i) => ({ id: `n${i}`, name: `Node ${i}`, value: 10 + i * 5, series: `g${i % 2}` })),
+  ...[[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [6, 7], [0, 7]].map(([s, t], i) => ({
+    id: `e${i}`, name: `e${i}`, source: `n${s}`, target: `n${t}`, value: 1 + (i % 3), series: 'edge'
+  }))
+]
+
+const treeData: RawData = [
+  { id: 'root', name: 'Root', value: 0 },
+  { id: 'a', name: 'Group A', parent: 'root', value: 0 },
+  { id: 'b', name: 'Group B', parent: 'root', value: 0 },
+  { id: 'a1', name: 'A1', parent: 'a', value: 40 },
+  { id: 'a2', name: 'A2', parent: 'a', value: 25 },
+  { id: 'a3', name: 'A3', parent: 'a', value: 10 },
+  { id: 'b1', name: 'B1', parent: 'b', value: 30 },
+  { id: 'b2', name: 'B2', parent: 'b', value: 15 }
+]
+
+// ---- 案例 ----
+
+export const visualCases: VisualCase[] = [
+  {
+    id: 'grid-bar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  {
+    id: 'grid-line',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, Point: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  {
+    id: 'grid-area',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), LineArea: {}, Line: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  {
+    id: 'grid-stacked-bar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {} })]
+  },
+  {
+    id: 'grid-triangle-bar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  {
+    id: 'grid-horizontal-bar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), direction: 'left-right', Bar: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  {
+    id: 'grid-multiple-line',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({
+      ...noAnimation,
+      ...withRenderer(r),
+      separateSeries: true,
+      container: { columnAmount: 2, rowAmount: 2 },
+      Line: {},
+      Point: {},
+      CategoryAxis: {},
+      ValueAxis: {}
+    })]
+  },
+  {
+    id: 'grid-bar-line',
+    data: [gridData, gridData2],
+    renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), datasetIndex: 0, Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), datasetIndex: 1, Line: {}, Point: {}, ValueAxis: {} })
+    ]
+  },
+  {
+    id: 'partition-pie',
+    data: seriesData,
+    renderers: null,
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, Pie: {}, PieLabel: {} })]
+  },
+  {
+    id: 'partition-donut',
+    data: seriesData,
+    renderers: null,
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, Pie: { innerRadius: 0.5 }, PieLabel: {}, PieEventText: {} })]
+  },
+  {
+    id: 'partition-rose',
+    data: seriesData,
+    renderers: null,
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, Rose: {}, RoseLabel: {} })]
+  },
+  {
+    id: 'partition-bubble',
+    data: seriesData,
+    renderers: null,
+    settleMs: 6000,
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, Bubble: {} })]
+  },
+  {
+    id: 'scatter-point',
+    data: multivariateData,
+    renderers: BOTH,
+    createPlugins: r => [new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, XYAxes: {} } as any)]
+  },
+  {
+    id: 'scatter-bubble',
+    data: multivariateData,
+    renderers: BOTH,
+    createPlugins: r => [new ScatterPlot({ ...noAnimation, ...withRenderer(r), Bubble: {}, XYAxes: {} } as any)]
+  },
+  {
+    id: 'network-force',
+    data: graphData,
+    renderers: BOTH,
+    settleMs: 8000,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirected: {} } as any)]
+  },
+  {
+    id: 'network-bubble',
+    data: graphData,
+    renderers: BOTH,
+    settleMs: 8000,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirectedBubble: {} } as any)]
+  },
+  {
+    id: 'hierarchy-treemap',
+    data: treeData,
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: {} } as any)]
+  },
+  {
+    id: 'racing-bar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autorun: false, RacingBar: {}, ValueAxis: {}, ValueLabel: {}, SeriesLabel: {}, CounterText: {} } as any)]
+  },
+  {
+    id: 'ranked-bubble',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankedBubble: {}, CategoryAxis: {}, RankAxis: {} } as any)]
+  },
+  {
+    id: 'categorical-bubble',
+    data: categoricalData,
+    renderers: BOTH,
+    createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} } as any)]
+  }
+]

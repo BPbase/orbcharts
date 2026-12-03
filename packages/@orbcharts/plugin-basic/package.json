@@ -42,16 +42,18 @@
   "unpkg": "./dist/orbcharts-plugin-basic.umd.js",
   "jsdelivr": "./dist/orbcharts-plugin-basic.umd.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "build": "vite build --mode production",
-    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\" && node ../../../scripts/check-package-dist.mjs"
+    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\" && node ../../../scripts/check-package-dist.mjs",
+    "test:watch": "vitest"
   },
   "devDependencies": {
     "@types/d3": "^7.4.3",
     "ts-loader": "^9.4.2",
     "typescript": "^5.9.2",
     "vite": "^5.3.5",
-    "vite-plugin-dts": "^3.7.3"
+    "vite-plugin-dts": "^3.7.3",
+    "vitest": "3.2.4"
   },
   "dependencies": {
     "@orbcharts/core": "workspace:*",

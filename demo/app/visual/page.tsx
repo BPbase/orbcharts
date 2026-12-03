@@ -1,0 +1,56 @@
+'use client'
+
+// 視覺回歸測試專用頁面：/visual?case=<id>&renderer=<svg|canvas>
+// 案例定義在 visual-tests/cases.ts；繪製完成後在 window.__visualReady 設為 true
+import { useEffect, useRef, useState } from 'react'
+import { OrbCharts } from '@orbcharts/core'
+import { visualCases } from '../../visual-tests/cases'
+import type { Renderer } from '../../visual-tests/cases'
+
+// 固定種子的亂數（mulberry32）
+function createSeededRandom (seed: number) {
+  let state = seed
+  return () => {
+    state = (state + 0x6D2B79F5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export default function VisualPage () {
+  const domRef = useRef<HTMLDivElement | null>(null)
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    // 部分圖表（如 PartitionPlot 的 Bubble）以 Math.random 決定初始位置，測試時改用固定種子讓結果可重現
+    const originalRandom = Math.random
+    Math.random = createSeededRandom(1)
+    const params = new URLSearchParams(window.location.search)
+    const visualCase = visualCases.find(c => c.id === params.get('case'))
+    if (!visualCase) {
+      setMessage(`找不到案例：${params.get('case')}`)
+      return
+    }
+    const renderer = (params.get('renderer') as Renderer | null) ?? null
+    const chart = new OrbCharts(domRef.current!, {
+      data: visualCase.data,
+      plugins: visualCase.createPlugins(visualCase.renderers ? (renderer ?? 'canvas') : null)
+    })
+    const timer = window.setTimeout(() => {
+      (window as any).__visualReady = true
+    }, visualCase.settleMs ?? 1500)
+    return () => {
+      window.clearTimeout(timer)
+      chart.destroy()
+      Math.random = originalRandom
+    }
+  }, [])
+
+  return (
+    <div style={{ background: '#ffffff' }}>
+      {message}
+      <div ref={domRef} data-visual-chart style={{ width: 800, height: 500 }} />
+    </div>
+  )
+}

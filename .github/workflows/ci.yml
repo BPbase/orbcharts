@@ -1,0 +1,53 @@
+name: CI
+
+# PR 與推送到主要分支時檢查：建置（型別錯誤會中止）、發佈前的 dist 檢查、單元測試、demo 型別檢查
+# 視覺回歸測試只在本機執行（基準圖在 macOS 產生），不在此執行
+
+on:
+  pull_request:
+  push:
+    branches: [main, v4-dev, hundred-charts-dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: |
+          pnpm --dir packages/@orbcharts/core build
+          pnpm --dir packages/@orbcharts/plugin-basic build
+          pnpm --dir packages/orbcharts build
+
+      - name: Check package dist
+        run: |
+          (cd packages/@orbcharts/core && node ../../../scripts/check-package-dist.mjs)
+          (cd packages/@orbcharts/plugin-basic && node ../../../scripts/check-package-dist.mjs)
+          (cd packages/orbcharts && node ../../scripts/check-package-dist.mjs)
+
+      - name: Unit tests
+        run: pnpm -r --filter "./packages/**" test
+
+      - name: Demo type check
+        run: pnpm --dir demo exec tsc --noEmit -p .
