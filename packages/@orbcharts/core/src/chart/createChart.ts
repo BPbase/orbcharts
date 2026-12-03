@@ -383,7 +383,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
 /**
  * canvas layer 的元素：在根 svg 的 layer 群組（<g>）中以 <foreignObject> 放入 <canvas>。
  * 如此 canvas layer 與 svg layer 共用同一個根 svg、依 layerIndex 交錯排列，
- * canvas 上的滑鼠事件也會冒泡到根 svg（既有掛在 context.svg 上的事件不受影響）。
+ * canvas 不直接接收滑鼠事件（pointer-events: none），layer 以 registerCanvasPointerTarget() 登記命中判斷，由根 svg 分派。
  * canvas 的 CSS 尺寸由 core 依圖表尺寸維護；像素緩衝區（width/height × devicePixelRatio）
  * 由 layer 繪製前呼叫 prepareCanvasContext() 設定，避免 core 調整尺寸時清空 layer 已繪製的內容。
  */
@@ -391,8 +391,12 @@ function createCanvasLayerElement (layerGroup: SVGGElement, size: Size | null): 
   const foreignObject = document.createElementNS(SVG_NS, 'foreignObject')
   foreignObject.setAttribute('x', '0')
   foreignObject.setAttribute('y', '0')
+  // canvas 與圖表一樣大，不直接接收滑鼠事件以免遮住下層 layer；
+  // 需要滑鼠事件的 layer 以 registerCanvasPointerTarget() 登記命中判斷，由根 svg 統一分派
+  foreignObject.style.pointerEvents = 'none'
   const canvas = document.createElement('canvas')
   canvas.style.display = 'block'
+  canvas.style.pointerEvents = 'none'
   foreignObject.appendChild(canvas)
   layerGroup.appendChild(foreignObject)
   if (size) {
