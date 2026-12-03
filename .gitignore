@@ -132,3 +132,4 @@ dist
 
 # others
 .DS_Store
+.claude/launch.json
