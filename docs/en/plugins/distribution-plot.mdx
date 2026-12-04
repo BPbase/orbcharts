@@ -56,3 +56,43 @@ Each finite observation is drawn as a point. The default `radius` is 4 pixels. V
 ## ValueAxis
 
 The horizontal axis displays numeric sample values, with a series label for each row. When Histogram is active, a small scale on the left indicates frequency. This auxiliary layer uses SVG. The `tickFormat` parameter accepts a shared `NumberFormat` and defaults to locale-aware `'auto'`.
+
+## SwarmBubble
+
+Arranges sample bubbles along the numeric axis using force-directed X alignment (`forceX`) and collision avoidance (`forceCollide`) so nearby observations never overlap. Supports both `svg` and `canvas`.
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `radiusRange` | `[number, number]` | `[5, 14]` | Min and max bubble radius (px), scaled by area. |
+| `sizeDimension` | `'auto' \| 'none' \| string \| number` | `'auto'` | Dimension controlling bubble size; `'auto'` uses the 2nd dimension when present or falls back to the sample dimension, `'none'` uses uniform radius. |
+| `collisionSpacing` | `number` | `1.5` | Spacing between colliding bubbles (px). |
+
+## Beeswarm
+
+Shares the same force-directed collision layout as `SwarmBubble` with a fixed dot radius for classic beeswarm plots. Supports both `svg` and `canvas`.
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `radius` | `number` | `4.5` | Dot radius (px). |
+| `collisionSpacing` | `number` | `1.5` | Spacing between colliding dots (px). |
+
+## Violin
+
+Draws symmetrical Gaussian kernel density estimation (KDE) profiles per series. Positioned beneath `BoxPlot` so you can overlay `Violin` + `BoxPlot` or `Strip` cleanly. Supports both `svg` and `canvas`.
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `bandwidth` | `number \| 'auto'` | `'auto'` | KDE bandwidth; `'auto'` uses Silverman's rule of thumb. |
+| `fillOpacity` | `number` | `0.35` | Area fill opacity (`0`–`1`). |
+| `strokeWidth` | `number` | `1.5` | Outline stroke width (px). |
+
+## Ridgeline
+
+Stacks per-series kernel density curves vertically with configurable overlap (joyplot) to compare peaks and skewness across groups. Supports both `svg` and `canvas`.
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `bandwidth` | `number \| 'auto'` | `'auto'` | KDE bandwidth; `'auto'` uses Silverman's rule of thumb. |
+| `overlap` | `number` | `1.5` | Vertical overlap multiplier (`0.5`–`4`) between adjacent ridges. |
+| `fillOpacity` | `number` | `0.72` | Area fill opacity (`0`–`1`). |
+| `strokeWidth` | `number` | `1.5` | Outline stroke width (px). |

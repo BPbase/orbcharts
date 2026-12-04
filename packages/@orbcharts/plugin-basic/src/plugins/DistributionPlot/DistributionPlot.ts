@@ -10,10 +10,15 @@ import { Histogram } from './layers/Histogram'
 import { BoxPlot } from './layers/BoxPlot'
 import { Strip } from './layers/Strip'
 import { ValueAxis } from './layers/ValueAxis'
+import { SwarmBubble } from './layers/SwarmBubble'
+import { Beeswarm } from './layers/Beeswarm'
+import { Violin } from './layers/Violin'
+import { Ridgeline } from './layers/Ridgeline'
 import type { DistributionPlotExtendContext, DistributionPlotPluginParams, DistributionPlotAllLayerParams, DistributionPlotBoxPlotParams, DistributionPlotHistogramParams } from './types'
 
 export const DistributionPlot = defineSVGPlugin<DistributionPlotExtendContext, DistributionPlotPluginParams, DistributionPlotAllLayerParams>({
-  name: 'DistributionPlot', defaultParams: DEFAULT_DISTRIBUTION_PLOT_PARAMS, layers: [Histogram, BoxPlot, Strip, ValueAxis],
+  name: 'DistributionPlot', defaultParams: DEFAULT_DISTRIBUTION_PLOT_PARAMS,
+  layers: [Histogram, BoxPlot, Strip, ValueAxis, SwarmBubble, Beeswarm, Violin, Ridgeline],
   layerRenderer: p => p.graphicRenderer,
   validator: (p: DistributionPlotPluginParams) => {
     const result = validateObject(p, {
@@ -31,7 +36,14 @@ export const DistributionPlot = defineSVGPlugin<DistributionPlotExtendContext, D
     return styles.status === 'error' || !p.styles.padding ? styles : validateObject(p.styles.padding, PADDING_VALIDATOR_RULES)
   },
   setup: props => {
-    const strip$ = new BehaviorSubject(false)
+    const activeSampleLayers = new Set<string>()
+    const sampleActive$ = new BehaviorSubject(false)
+    const setSampleLayerActive = (layerName: string, active: boolean) => {
+      if (active) activeSampleLayers.add(layerName)
+      else activeSampleLayers.delete(layerName)
+      const next = activeSampleLayers.size > 0
+      if (sampleActive$.value !== next) sampleActive$.next(next)
+    }
     const bins$ = new BehaviorSubject<DistributionPlotHistogramParams['binCount'] | undefined>(undefined)
     const boxes$ = new BehaviorSubject<DistributionPlotBoxPlotParams['boxDimensions'] | undefined>(undefined)
     const padding = createAutoPadding({ pluginName: 'DistributionPlot', size$: props.context.size$, plugins$: props.context.plugins$,
@@ -39,10 +51,13 @@ export const DistributionPlot = defineSVGPlugin<DistributionPlotExtendContext, D
     const layout$ = layoutObservable({ size$: props.context.size$, padding$: padding.padding$ })
     const rows$ = combineLatest([props.context.multivariateData$, props.pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())])
       .pipe(map(([data, i]) => data[i] ?? []))
-    const distribution$ = combineLatest([rows$, props.pluginParams$, bins$, boxes$, strip$]).pipe(debounceTime(0),
-      map(([rows, params, bins, boxes, strip]) => computeDistribution(rows, params, bins, boxes, strip)), shareReplay({ bufferSize: 1, refCount: true }))
+    const distribution$ = combineLatest([rows$, props.pluginParams$, bins$, boxes$, sampleActive$]).pipe(debounceTime(0),
+      map(([rows, params, bins, boxes, sampleActive]) => computeDistribution(rows, params, bins, boxes, sampleActive)), shareReplay({ bufferSize: 1, refCount: true }))
     const highlight$ = highlightObservable({ datumList$: rows$.pipe(map(rows => rows.flat())), styles$: props.pluginParams$.pipe(map(p => p.styles)), event$: props.context.event$ }).pipe(shareReplay({ bufferSize: 1, refCount: true }))
-    props.context = { ...props.context, layout$, distribution$, highlight$, setStripActive: v => strip$.next(v), setHistogramBins: v => bins$.next(v),
+    props.context = { ...props.context, layout$, distribution$, highlight$,
+      setStripActive: v => setSampleLayerActive('Strip', v),
+      setSampleLayerActive,
+      setHistogramBins: v => bins$.next(v),
       setBoxDimensions: v => boxes$.next(v), updateAxisRequiredPadding: padding.updateRequiredPadding }
     return () => padding.destroy()
   }

@@ -1257,6 +1257,63 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  // ---- DistributionPlot 進階分布與力導向蜂群（T-ORB-DIST）----
+  {
+    id: 'distribution-plot-swarm-bubble',
+    plugin: 'DistributionPlot',
+    titleKey: 'distributionSwarmBubble',
+    dataKey: 'distributionData',
+    chart: {
+      encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+      plugins: [
+        { type: 'DistributionPlot', params: { SwarmBubble: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'distribution-plot-beeswarm',
+    plugin: 'DistributionPlot',
+    titleKey: 'distributionBeeswarm',
+    dataKey: 'distributionData',
+    chart: {
+      encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+      plugins: [
+        { type: 'DistributionPlot', params: { Beeswarm: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'distribution-plot-violin',
+    plugin: 'DistributionPlot',
+    titleKey: 'distributionViolin',
+    dataKey: 'distributionData',
+    chart: {
+      encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+      plugins: [
+        { type: 'DistributionPlot', params: { Violin: {}, BoxPlot: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'distribution-plot-ridgeline',
+    plugin: 'DistributionPlot',
+    titleKey: 'distributionRidgeline',
+    dataKey: 'distributionData',
+    chart: {
+      encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+      plugins: [
+        { type: 'DistributionPlot', params: { Ridgeline: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
 ]
 
 /** 以 id 取得範例（找不到回傳 undefined） */

@@ -4658,6 +4658,17 @@
       }
     },
     "DistributionPlot": {
+      "Beeswarm": {
+        "type": "DistributionPlotBeeswarmParams"
+      },
+      "Beeswarm.collisionSpacing": {
+        "type": "number",
+        "doc": "點與點之間碰撞避讓的間距（像素），預設 1.5。"
+      },
+      "Beeswarm.radius": {
+        "type": "number",
+        "doc": "蜂群點半徑（像素），預設 4.5。"
+      },
       "BoxPlot": {
         "type": "DistributionPlotBoxPlotParams"
       },
@@ -4678,12 +4689,54 @@
           "auto"
         ]
       },
+      "Ridgeline": {
+        "type": "DistributionPlotRidgelineParams"
+      },
+      "Ridgeline.bandwidth": {
+        "type": "number | 'auto'",
+        "doc": "核密度估計頻寬；`'auto'` 使用 Silverman 經驗法則。",
+        "options": [
+          "auto"
+        ]
+      },
+      "Ridgeline.fillOpacity": {
+        "type": "number",
+        "doc": "山脊區域填色透明度（0 至 1），預設 0.72。"
+      },
+      "Ridgeline.overlap": {
+        "type": "number",
+        "doc": "相鄰山脊的重疊高度倍數（0.5 至 4），預設 1.5。"
+      },
+      "Ridgeline.strokeWidth": {
+        "type": "number",
+        "doc": "山脊輪廓線寬度（像素），預設 1.5。"
+      },
       "Strip": {
         "type": "DistributionPlotStripParams"
       },
       "Strip.radius": {
         "type": "number",
         "doc": "抖動點半徑，單位為像素。"
+      },
+      "SwarmBubble": {
+        "type": "DistributionPlotSwarmBubbleParams"
+      },
+      "SwarmBubble.collisionSpacing": {
+        "type": "number",
+        "doc": "泡泡碰撞避讓時的間距（像素），預設 1.5。"
+      },
+      "SwarmBubble.radiusRange": {
+        "type": "[number, number]",
+        "doc": "泡泡半徑範圍 `[最小半徑, 最大半徑]`（像素）。"
+      },
+      "SwarmBubble.sizeDimension": {
+        "type": "'auto' | 'none' | string | number",
+        "doc": "決定泡泡大小的維度：\n- `'auto'`（預設）：多維資料取第二個數值維度，單維資料取樣本維度\n- `'none'`：所有泡泡使用相同半徑\n- 字串或數字：指定維度名稱或零起算索引",
+        "expanded": "string | number",
+        "options": [
+          "auto",
+          "none"
+        ]
       },
       "ValueAxis": {
         "type": "DistributionPlotValueAxisParams"
@@ -4698,6 +4751,24 @@
           "percent",
           "integer"
         ]
+      },
+      "Violin": {
+        "type": "DistributionPlotViolinParams"
+      },
+      "Violin.bandwidth": {
+        "type": "number | 'auto'",
+        "doc": "核密度估計頻寬；`'auto'` 使用 Silverman 經驗法則。",
+        "options": [
+          "auto"
+        ]
+      },
+      "Violin.fillOpacity": {
+        "type": "number",
+        "doc": "小提琴區域填色透明度（0 至 1），預設 0.35。"
+      },
+      "Violin.strokeWidth": {
+        "type": "number",
+        "doc": "小提琴輪廓線寬度（像素），預設 1.5。"
       },
       "datasetIndex": {
         "type": "number",

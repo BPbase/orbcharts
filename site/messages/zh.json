@@ -144,7 +144,11 @@
       "partitionGroupedBubble": "分群泡泡圖（Grouped Bubble）",
       "partitionLiquidFill": "水球圖（Liquid Fill）",
       "partitionTagCloud": "泡泡標籤雲（Tag Cloud）",
-      "scatterHexbin": "六角箱密度圖"
+      "scatterHexbin": "六角箱密度圖",
+      "distributionSwarmBubble": "數值軸泡泡（Swarm Bubble）",
+      "distributionBeeswarm": "蜂群圖（Beeswarm）",
+      "distributionViolin": "小提琴圖（Violin Plot）",
+      "distributionRidgeline": "山脊圖（Ridgeline Plot）"
     }
   },
   "Playground": {
