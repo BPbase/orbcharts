@@ -744,14 +744,9 @@ export const xScaleObservable = ({ visibleComputedSumData$, filteredXYMinMaxData
   }).pipe(
     debounceTime(0),
     map(data => {
-      // const valueIndex = data.xAxis.valueIndex
-      if (!data.filteredXYMinMaxData.minXDatum || !data.filteredXYMinMaxData.maxXDatum
-        // || data.filteredXYMinMaxData.minXDatum.value[valueIndex] == null || data.filteredXYMinMaxData.maxXDatum.value[valueIndex] == null
-      ) {
-        return
-      }
-      let maxValue: number | null = data.filteredXYMinMaxData.maxXDatum.multivariate[xValueIndex].value
-      let minValue: number | null = data.filteredXYMinMaxData.minXDatum.multivariate[xValueIndex].value
+      // 空資料或篩選結果為空時，軸仍需要有效比例尺；沿用設定的 domain 與 range。
+      let maxValue = data.filteredXYMinMaxData.maxXDatum?.multivariate[xValueIndex]?.value ?? 1
+      const minValue = data.filteredXYMinMaxData.minXDatum?.multivariate[xValueIndex]?.value ?? 0
       if (maxValue === minValue && maxValue === 0) {
         // 避免最大及最小值同等於 0 造成無法計算scale
         maxValue = 1
@@ -787,14 +782,9 @@ export const yScaleObservable = ({ yAxis$, filteredXYMinMaxData$, containerSize$
   }).pipe(
     debounceTime(0),
     map(data => {
-      // const valueIndex = data.yAxis.valueIndex
-      if (!data.filteredXYMinMaxData.minYDatum || !data.filteredXYMinMaxData.maxYDatum
-        || data.filteredXYMinMaxData.minYDatum.multivariate[yValueIndex].value == null || data.filteredXYMinMaxData.maxYDatum.multivariate[yValueIndex].value == null
-      ) {
-        return
-      }
-      let maxValue = data.filteredXYMinMaxData.maxYDatum.multivariate[yValueIndex].value
-      let minValue = data.filteredXYMinMaxData.minYDatum.multivariate[yValueIndex].value
+      // 空資料或篩選結果為空時，軸仍需要有效比例尺；沿用設定的 domain 與 range。
+      let maxValue = data.filteredXYMinMaxData.maxYDatum?.multivariate[yValueIndex]?.value ?? 1
+      const minValue = data.filteredXYMinMaxData.minYDatum?.multivariate[yValueIndex]?.value ?? 0
       if (maxValue === minValue && maxValue === 0) {
         // 避免最大及最小值同等於 0 造成無法計算scale
         maxValue = 1

@@ -29,7 +29,8 @@ const PLUGIN_NAMES = [
 const EXTRA_PLUGINS = [
   { name: 'SetPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-set') },
   { name: 'FlowPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-flow') },
-  { name: 'WordCloudPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-wordcloud') }
+  { name: 'WordCloudPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-wordcloud') },
+  { name: 'ScatterPlotWithHexbin', packageDir: join(ROOT, 'packages/@orbcharts/plugin-density') }
 ]
 
 const require = createRequire(join(PLUGIN_DIR, 'package.json'))

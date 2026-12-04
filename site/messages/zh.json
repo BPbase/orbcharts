@@ -143,7 +143,8 @@
       "setVenn": "文氏圖（Venn Diagram）",
       "partitionGroupedBubble": "分群泡泡圖（Grouped Bubble）",
       "partitionLiquidFill": "水球圖（Liquid Fill）",
-      "partitionTagCloud": "泡泡標籤雲（Tag Cloud）"
+      "partitionTagCloud": "泡泡標籤雲（Tag Cloud）",
+      "scatterHexbin": "六角箱密度圖"
     }
   },
   "Playground": {

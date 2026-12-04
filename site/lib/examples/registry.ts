@@ -761,6 +761,19 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
 
+  {
+    id: 'scatter-plot-hexbin',
+    plugin: 'ScatterPlot',
+    titleKey: 'scatterHexbin',
+    dataKey: 'densityData',
+    chart: {
+      plugins: [
+        { type: 'ScatterPlotWithHexbin', params: { Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+
   // ---- NetworkPlot（graph）----
   {
     id: 'network-plot-force',
