@@ -36,6 +36,10 @@ import { PieEventText } from './layers/PieEventText'
 import { PieLabel } from './layers/PieLabel'
 import { Rose } from './layers/Rose'
 import { RoseLabel } from './layers/RoseLabel'
+import { Indicator } from './layers/Indicator'
+import { Waffle } from './layers/Waffle'
+import { Funnel } from './layers/Funnel'
+import { ProgressRing } from './layers/ProgressRing'
 import { createAutoPadding } from '../../utils/autoPadding'
 
 export const PartitionPlot = defineSVGPlugin<
@@ -45,7 +49,8 @@ export const PartitionPlot = defineSVGPlugin<
 >({
   name: 'PartitionPlot',
   defaultParams: DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS,
-  layers: [Bubble, Pie, PieEventText, PieLabel, Rose, RoseLabel],
+  layers: [Bubble, Pie, PieEventText, PieLabel, Rose, RoseLabel, Waffle, Indicator, Funnel, ProgressRing],
+  layerRenderer: params => params.graphicRenderer,
   setup: (props) => {
     // props.context.seriesData$.subscribe(seriesData => {
     //   console.log('PartitionPlot seriesData', seriesData)
@@ -219,6 +224,10 @@ export const PartitionPlot = defineSVGPlugin<
   },
   validator: (params: PartitionPlotPluginParams) => {
     const result = validateObject(params, {
+      graphicRenderer: {
+        toBe: '"svg" | "canvas"',
+        test: value => value === 'svg' || value === 'canvas'
+      },
       styles: {
         toBeTypes: ['object'],
       },

@@ -4,6 +4,7 @@ import type { RawData, DeepPartial, Encoding, Theme } from '@orbcharts/core'
 import {
   GridPlot,
   PartitionPlot,
+  Tooltip,
   ScatterPlot,
   NetworkPlot,
   HierarchyPlot,
@@ -13,6 +14,7 @@ import {
   CategoricalPlot,
   RangePlot
 } from '@orbcharts/plugin-basic'
+import { SetPlot } from '@orbcharts/plugin-set'
 
 export type Renderer = 'svg' | 'canvas'
 
@@ -55,6 +57,32 @@ const seriesData: RawData = ['Search', 'Direct', 'Ads', 'Social', 'Referral'].ma
   name: s,
   value: [480, 320, 260, 210, 150][i]
 }))
+
+
+const funnelData: RawData = [
+  { series: 'Visitors', name: 'Visitors', value: 1200 },
+  { series: 'Orders', name: 'Orders', value: 240 },
+  { series: 'Carts', name: 'Carts', value: 600 },
+  { series: 'Checkouts', name: 'Checkouts', value: 420 },
+]
+
+const progressData: RawData = [
+  { series: 'Completed', name: 'Completed', value: 72 },
+]
+
+const gaugeData: RawData = [
+  { series: 'Low', name: 'Low', value: 35 },
+  { series: 'Normal', name: 'Normal', value: 45 },
+  { series: 'High', name: 'High', value: 20 },
+]
+
+const ringData: RawData = [
+  seriesData,
+  [
+    { series: 'Mobile', name: 'Mobile', value: 910 },
+    { series: 'Desktop', name: 'Desktop', value: 600 },
+  ],
+]
 
 const categoricalData: RawData = series.flatMap((s, si) => categories.map((c, ci) => ({
   id: `${s}-${c}`,
@@ -644,5 +672,83 @@ export const visualCases: VisualCase[] = [
     ],
     renderers: BOTH,
     createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: { zoomable: true } } as any)]
+  {
+    id: 'partition-waffle',
+    data: seriesData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Waffle: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-funnel',
+    data: funnelData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Funnel: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-progress-ring',
+    data: progressData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), ProgressRing: { targetValue: 100 } }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-half-donut',
+    data: seriesData,
+    renderers: null,
+    createPlugins: () => [
+      new PartitionPlot({ ...noAnimation, Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 } }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-gauge',
+    data: gaugeData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-nested-donut',
+    data: ringData,
+    renderers: null,
+    createPlugins: () => [
+      new PartitionPlot({ ...noAnimation, datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 } }),
+      new PartitionPlot({ ...noAnimation, datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 } }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-pictogram',
+    data: seriesData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Waffle: { iconPath: 'M0.5,0.02L0.63,0.34L0.98,0.38L0.71,0.61L0.8,0.96L0.5,0.77L0.2,0.96L0.29,0.61L0.02,0.38L0.37,0.34Z' } }),
+      new Tooltip()
+    ]
+  },
+  // ---- SetPlot 文氏圖（@orbcharts/plugin-set，T-EX-SET）----
+  {
+    id: 'set-venn',
+    data: [
+      { id: 'web', name: 'Web', series: 'Web', value: 120 },
+      { id: 'mobile', name: 'Mobile', series: 'Mobile', value: 95 },
+      { id: 'desktop', name: 'Desktop', series: 'Desktop', value: 70 },
+      { id: 'web-mobile', name: 'Web & Mobile', series: 'Web & Mobile', value: 42 },
+      { id: 'web-desktop', name: 'Web & Desktop', series: 'Web & Desktop', value: 28 },
+      { id: 'mobile-desktop', name: 'Mobile & Desktop', series: 'Mobile & Desktop', value: 18 },
+      { id: 'all', name: 'Web & Mobile & Desktop', series: 'Web & Mobile & Desktop', value: 12 }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new SetPlot({ ...noAnimation, ...withRenderer(r), Venn: {} } as any)]
   }
 ]

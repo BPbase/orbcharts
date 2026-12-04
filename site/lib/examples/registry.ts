@@ -267,6 +267,91 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  {
+    id: 'partition-plot-waffle',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionWaffle',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Waffle: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-funnel',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionFunnel',
+    dataKey: 'funnelData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Funnel: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-progress-ring',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionProgressRing',
+    dataKey: 'progressData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { ProgressRing: { targetValue: 100 } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-half-donut',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionHalfDonut',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-gauge',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionGauge',
+    dataKey: 'gaugeData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-nested-donut',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionNestedDonut',
+    dataKey: 'ringData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 } } },
+        { type: 'PartitionPlot', params: { datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-pictogram',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionPictogram',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Waffle: { iconPath: 'M0.5,0.02L0.63,0.34L0.98,0.38L0.71,0.61L0.8,0.96L0.5,0.77L0.2,0.96L0.29,0.61L0.02,0.38L0.37,0.34Z' } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
 
   // ---- ScatterPlot（multivariate）----
   {
@@ -522,6 +607,19 @@ export const exampleRegistry: ExampleSpec[] = [
         ],
         value: { fold: [{ from: 'volume', name: 'Volume' }] },
       },
+    },
+  },
+  // ---- SetPlot（@orbcharts/plugin-set，series，T-EX-SET）----
+  {
+    id: 'set-plot-venn',
+    plugin: 'SetPlot',
+    titleKey: 'setVenn',
+    dataKey: 'setData',
+    chart: {
+      plugins: [
+        { type: 'SetPlot', params: { Venn: {} } },
+        { type: 'Tooltip' },
+      ],
     },
   },
 ]
