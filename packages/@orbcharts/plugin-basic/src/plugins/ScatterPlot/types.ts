@@ -15,6 +15,8 @@ export interface ComputedXYDatumMultivariate extends ComputedDatumMultivariate {
 export type ComputedXYDataMultivariate = ComputedXYDatumMultivariate[][]
 
 export interface ScatterPlotExtendContext {
+  /** 切換可見影格；關閉播放器時以 null 還原所有點。 */
+  setFrame: (frame: { index: number, value?: number } | null) => void
   layout$: Observable<Layout>
   computedData$: Observable<ComputedDatumMultivariate[][]>
   fontSizePx$: Observable<number>
@@ -68,9 +70,11 @@ export interface ScatterPlotPluginParams {
   /**
    * 資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 支援 canvas 的 Layer：Point、Bubble、TrendLine。
+   * 支援 canvas 的 Layer：Point、Bubble、TrendLine、DensityContour、ConnectedLine。
    */
   graphicRenderer: 'svg' | 'canvas'
+  /** FramePlayer 分幀的維度名稱或從 0 起算的索引；'none' 關閉分幀。 */
+  frameDimension: number | string
 }
 
 // all layer params
@@ -83,6 +87,9 @@ export interface ScatterPlotAllLayerParams {
   QuadrantGuide: ScatterPlotQuadrantGuideParams
   PointLabel: ScatterPlotPointLabelParams
   TrendLine: ScatterPlotTrendLineParams
+  FramePlayer: ScatterPlotFramePlayerParams
+  DensityContour: ScatterPlotDensityContourParams
+  ConnectedLine: ScatterPlotConnectedLineParams
 }
 
 // -- layer params --
@@ -215,5 +222,26 @@ export interface ScatterPlotTrendLineParams {
   /** 迴歸線顏色。 */
   lineColorType: ColorType
   /** 迴歸線寬（像素）。 */
+  strokeWidth: number
+}
+
+export interface ScatterPlotFramePlayerParams {
+  /** 自動切到下一幀的間隔（毫秒），預設 1000。 */
+  frameInterval: number
+}
+
+export interface ScatterPlotDensityContourParams {
+  /** 核密度估計的頻寬（像素）；'auto' 使用 D3 預設頻寬。 */
+  bandwidth: number | 'auto'
+  /** 等高線填色，巢狀色帶由疊色呈現密度。 */
+  fillColorType: ColorType
+}
+
+export interface ScatterPlotConnectedLineParams {
+  /** 各系列連線順序的維度名稱或索引；'auto' 沿用系列中的資料順序。 */
+  orderDimension: number | string
+  /** 連線顏色；'data' 使用系列首點的顏色。 */
+  lineColorType: ColorType
+  /** 連線寬度（像素）。 */
   strokeWidth: number
 }

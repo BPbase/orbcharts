@@ -1,5 +1,7 @@
 // 視覺回歸測試的圖表案例：固定資料、關閉動畫，讓每次繪製結果相同
 // 由 app/visual/page.tsx 繪製（?case=<id>&renderer=<svg|canvas>），由 visual-tests/charts.spec.ts 截圖比對
+import { regionalHistory, regionalEncoding } from '../../site/lib/examples/data/scatterSequence'
+import { densityData } from '../../site/lib/examples/data/density'
 import { cashBridge, defectCounts, channelChange, trafficMix, surveyScores, channelRevenue } from '../../site/lib/examples/data/gridSpecial'
 import type { RawData, DeepPartial, Encoding, Theme } from '@orbcharts/core'
 import {
@@ -1363,6 +1365,27 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [
       new GridPlot({ ...noAnimation, ...withRenderer(r), Marimekko: { cellGap: 2 } }),
       new Tooltip(), new Legend()
+    ]
+  },
+  {
+    id: 'scatter-frame-player', data: regionalHistory, encoding: regionalEncoding, renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), frameDimension: 'year', FramePlayer: {}, Bubble: {}, XYAxes: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'scatter-density-contour', data: densityData, encoding: { multivariate: [{ from: 'x', name: 'x' }, { from: 'y', name: 'y' }] }, renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), DensityContour: {}, Point: { radius: 2 }, XYAxes: {}, XZoom: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'scatter-connected-line', data: regionalHistory, encoding: regionalEncoding, renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), ConnectedLine: { orderDimension: 'year' }, Point: {}, XYAxes: {}, XZoom: {} }),
+      new Tooltip()
     ]
   },
   {

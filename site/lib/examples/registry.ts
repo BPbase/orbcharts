@@ -1,5 +1,7 @@
 import { getExampleDataFormat, type ChartPluginKey, type ExampleSpec } from './types'
 
+import { regionalEncoding } from './data/scatterSequence'
+
 const stockEncoding = {
   category: { from: 'date', type: 'time', sort: 'time' },
   multivariate: ['open', 'high', 'low', 'close'].map(from => ({ from, name: from })),
@@ -838,6 +840,46 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       plugins: [
         { type: 'ScatterPlotWithHexbin', params: { Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+
+  {
+    id: 'scatter-plot-frame-player',
+    plugin: 'ScatterPlot',
+    titleKey: 'scatterFramePlayer',
+    dataKey: 'regionalHistory',
+    chart: {
+      encoding: regionalEncoding,
+      plugins: [
+        { type: 'ScatterPlot', params: { frameDimension: 'year', FramePlayer: {}, Bubble: {}, XYAxes: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'scatter-plot-density-contour',
+    plugin: 'ScatterPlot',
+    titleKey: 'scatterDensityContour',
+    dataKey: 'densityData',
+    chart: {
+      encoding: { multivariate: [{ from: 'x', name: 'x' }, { from: 'y', name: 'y' }] },
+      plugins: [
+        { type: 'ScatterPlot', params: { DensityContour: {}, Point: { radius: 2 }, XYAxes: {}, XZoom: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'scatter-plot-connected-line',
+    plugin: 'ScatterPlot',
+    titleKey: 'scatterConnectedLine',
+    dataKey: 'regionalHistory',
+    chart: {
+      encoding: regionalEncoding,
+      plugins: [
+        { type: 'ScatterPlot', params: { ConnectedLine: { orderDimension: 'year' }, Point: {}, XYAxes: {}, XZoom: {} } },
         { type: 'Tooltip' },
       ],
     },

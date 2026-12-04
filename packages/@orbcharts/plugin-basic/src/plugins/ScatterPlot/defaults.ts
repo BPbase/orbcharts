@@ -1,4 +1,4 @@
-import type { ScatterPlotQuadrantGuideParams, ScatterPlotPointLabelParams, ScatterPlotTrendLineParams, ScatterPlotPluginParams, ScatterPlotXZoomParams, ScatterPlotXYAxesParams, ScatterPlotXYGuideParams, ScatterPlotBubbleParams, ScatterPlotPointParams } from './types'
+import type { ScatterPlotFramePlayerParams, ScatterPlotDensityContourParams, ScatterPlotConnectedLineParams, ScatterPlotQuadrantGuideParams, ScatterPlotPointLabelParams, ScatterPlotTrendLineParams, ScatterPlotPluginParams, ScatterPlotXZoomParams, ScatterPlotXYAxesParams, ScatterPlotXYGuideParams, ScatterPlotBubbleParams, ScatterPlotPointParams } from './types'
 import { DEFAULT_X_Y_AXIS, DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 
 export const DEFAULT_SCATTER_PLOT_PARAMS: ScatterPlotPluginParams = {
@@ -21,7 +21,8 @@ export const DEFAULT_SCATTER_PLOT_PARAMS: ScatterPlotPluginParams = {
   yScale: { ...DEFAULT_X_Y_AXIS },
   separateSeries: false,
   datasetIndex: 0,
-  graphicRenderer: 'canvas'
+  graphicRenderer: 'canvas',
+  frameDimension: 'none'
 }
 DEFAULT_SCATTER_PLOT_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
@@ -121,4 +122,12 @@ DEFAULT_POINT_LABEL_PARAMS.labelFn.toString = () => 'd => d.name'
 export const DEFAULT_TREND_LINE_PARAMS: ScatterPlotTrendLineParams = {
   lineColorType: 'primary',
   strokeWidth: 2
+}
+
+export const DEFAULT_FRAME_PLAYER_PARAMS: ScatterPlotFramePlayerParams = { frameInterval: 1000 }
+export const DEFAULT_DENSITY_CONTOUR_PARAMS: ScatterPlotDensityContourParams = {
+  bandwidth: 'auto', fillColorType: 'data'
+}
+export const DEFAULT_CONNECTED_LINE_PARAMS: ScatterPlotConnectedLineParams = {
+  orderDimension: 'auto', lineColorType: 'data', strokeWidth: 2
 }
