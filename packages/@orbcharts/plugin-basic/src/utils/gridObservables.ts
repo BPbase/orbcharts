@@ -214,6 +214,23 @@ export const gridContainerSelectionsObservable = ({ selection, pluginName, layer
   return containerSelection$
 }
 
+// 連續軸可縮放到兩筆樣本的空檔。線與面仍可見，但此時沒有可供命中的資料點。
+export function gridSeriesPointerEnabledObservable (
+  pluginParams$: Observable<GridPlotPluginParams>,
+  computedData$: Observable<ComputedData<'grid'>>
+): Observable<boolean> {
+  return combineLatest([pluginParams$, computedData$]).pipe(
+    map(([params, rows]) => {
+      const axis = params.categoryScale
+      if (axis.scaleType !== 'time') return true
+      const [start, end] = axis.scaleDomain
+      return (rows[0] ?? []).some(({ categoryTime }) =>
+        categoryTime != null && categoryTime >= start && (end === 'max' || categoryTime <= end))
+    }),
+    distinctUntilChanged()
+  )
+}
+
 // 由事件取得category data的function
 export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$, computedData$, gridContainerPosition$, layout$ }: {
   pluginParams$: Observable<GridPlotPluginParams>
