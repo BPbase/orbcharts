@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
-import type { ExampleSpec } from '@/lib/examples/types'
+import { getExampleById } from '@/lib/examples/registry'
 
 interface Props {
-  spec: ExampleSpec
+  exampleId: string
   className?: string
 }
 
@@ -30,12 +30,13 @@ async function waitForWidth(el: HTMLElement): Promise<boolean> {
  * （銷毀時一併 destroy 目前所有 plugin 實例，而非只清 DOM）——移除自癒機制
  * 以驗證修正後是否還會出現空白。
  */
-export function ExampleChart({ spec, className }: Props) {
+export function ExampleChart({ exampleId, className }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const el = containerRef.current
-    if (!el) return
+    const spec = getExampleById(exampleId)
+    if (!el || !spec) return
 
     let unmounted = false
     let created: { chart: { destroy(): void } } | null = null
@@ -72,7 +73,7 @@ export function ExampleChart({ spec, className }: Props) {
       created = null
       el.innerHTML = ''
     }
-  }, [spec])
+  }, [exampleId])
 
   return (
     <div

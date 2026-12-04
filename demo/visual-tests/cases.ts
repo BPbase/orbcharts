@@ -2,6 +2,8 @@
 // 由 app/visual/page.tsx 繪製（?case=<id>&renderer=<svg|canvas>），由 visual-tests/charts.spec.ts 截圖比對
 import type { RawData, DeepPartial, Encoding, Theme } from '@orbcharts/core'
 import {
+  DistributionPlot,
+  Tooltip,
   GridPlot,
   PartitionPlot,
   ScatterPlot,
@@ -55,6 +57,13 @@ const seriesData: RawData = ['Search', 'Direct', 'Ads', 'Social', 'Referral'].ma
   name: s,
   value: [480, 320, 260, 210, 150][i]
 }))
+
+const distributionData: RawData = [
+  [2, 3, 4, 4, 5, 5, 6, 6, 7, 15],
+  [3, 4, 5, 6, 7, 7, 8, 8, 9, 12]
+].flatMap((values, i) => values.map((seconds, j) => ({
+  id: `line-${i}-${j}`, series: i ? 'Line B' : 'Line A', name: `Sample ${j + 1}`, seconds
+})))
 
 const categoricalData: RawData = series.flatMap((s, si) => categories.map((c, ci) => ({
   id: `${s}-${c}`,
@@ -517,5 +526,26 @@ export const visualCases: VisualCase[] = [
     data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
     renderers: ['canvas'],
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
-  }
+  },
+  {
+    id: 'distribution-histogram',
+    data: distributionData,
+    encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+    renderers: BOTH,
+    createPlugins: r => [new DistributionPlot({ ...noAnimation, ...withRenderer(r), Histogram: {}, ValueAxis: {} }), new Tooltip()]
+  },
+  {
+    id: 'distribution-box-plot',
+    data: distributionData,
+    encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+    renderers: BOTH,
+    createPlugins: r => [new DistributionPlot({ ...noAnimation, ...withRenderer(r), BoxPlot: {}, ValueAxis: {} }), new Tooltip()]
+  },
+  {
+    id: 'distribution-strip',
+    data: distributionData,
+    encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+    renderers: BOTH,
+    createPlugins: r => [new DistributionPlot({ ...noAnimation, ...withRenderer(r), Strip: {}, ValueAxis: {} }), new Tooltip()]
+  },
 ]

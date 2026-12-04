@@ -38,7 +38,7 @@ export function ExampleCard({ spec, title, openLabel, variant = 'default', selec
         )}
       >
         <div className="aspect-[4/3] w-full border-b bg-background p-1">
-          <ExampleChart spec={spec} />
+          <ExampleChart exampleId={spec.id} />
         </div>
         <div
           className={cn(
@@ -67,7 +67,7 @@ export function ExampleCard({ spec, title, openLabel, variant = 'default', selec
       )}
     >
       <div className="aspect-[4/3] w-full border-b bg-background p-2">
-        <ExampleChart spec={spec} />
+        <ExampleChart exampleId={spec.id} />
       </div>
       <div className="flex items-center justify-between gap-2 px-4 py-3">
         <h3 className="text-sm font-semibold">{title}</h3>
