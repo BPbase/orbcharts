@@ -74,6 +74,14 @@ describe('數值泡泡時間軸', () => {
     expect(timeBubbleMarks(timelineData([], {}, visible), bounds, params)).toEqual([])
   })
 
+  it('極小半徑與零間距仍可正常定位', () => {
+    const small: TimelinePlotTimeBubbleParams = { ...params, radiusRange: [1e-16, 1e-16], collisionSpacing: 0 }
+    const data = timelineData([[datum('a', 0, 1, 0), datum('b', 0, 1, 100)]], { bubble: small }, visible)
+    const marks = timeBubbleMarks(data, timelineBounds(data, layout), small)
+    expect(marks.map(m => m.width)).toEqual([2e-16, 2e-16])
+    expect(marks.every(m => Number.isFinite(m.x) && Number.isFinite(m.y))).toBe(true)
+  })
+
   it('同時刻與相近事件避讓並留在各列內，擁擠時跨列等值等大，重算位置穩定', () => {
     const dense = Array.from({ length: 15 }, (_, i) => datum(String(i), 0, 1, i % 2))
     const data = timelineData([[...dense, datum('other', 1, 1, 100)]], { bubble: params }, visible)

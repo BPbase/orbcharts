@@ -22,7 +22,8 @@ function settleRow(nodes: BubbleNode[], spacing: number) {
   simulation.stop().nodes(nodes).tick(60)
 
   // 依收斂結果從上到下放置；只需比對水平距離在一個最大直徑內的泡泡。
-  const bucketWidth = 2 * nodes.reduce((r, n) => Math.max(r, n.radius), 0) + spacing
+  const largestRadius = nodes.reduce((r, n) => Math.max(r, n.radius), 0)
+  const bucketWidth = Math.max(1, 2 * largestRadius + spacing)
   const buckets = new Map<number, BubbleNode[]>()
   for (const node of [...nodes].sort((a, b) => a.y - b.y)) {
     const bucket = Math.floor(node.x / bucketWidth)
