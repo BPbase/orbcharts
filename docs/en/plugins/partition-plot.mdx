@@ -111,6 +111,7 @@ These parameters affect the whole PartitionPlot's behavior, listed alongside Lay
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for Waffle, Funnel, ProgressRing and Indicator. Can be switched at runtime. |
 | `sort` | `((a, b) => number) \| null` | `null` | Data sort function; `null` means no sorting |
 | `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
 | `separateName` | `boolean` | `false` | Whether to draw separately by name |
@@ -200,6 +201,24 @@ Displays text in the center of the pie, often used for a total or title in the c
 | `textAttrs` | `Array<{ [key: string]: string \| number }>` | — | SVG attributes for each line of text |
 | `textStyles` | `Array<{ [key: string]: string \| number }>` | — | CSS styles for each line of text |
 
+### Waffle
+
+Each panel distributes 100 cells across positive visible values, starting at the bottom left. Cell boundaries are rounded from cumulative shares. The default `iconPath` of `'auto'` draws squares. Supply an SVG path string in a 0–1 coordinate system to draw a pictogram.
+
+### Funnel
+
+Positive stages are sorted by descending value within each panel. The first stage shows 100%. Each subsequent percentage is the current value divided by the preceding value. Set the boolean `labelVisible` to hide or show labels (default `true`).
+
+### ProgressRing
+
+`targetValue` is the positive numeric value of a full ring (default `100`). Visible positive values fill the ring in sequence. The center shows their sum as a percentage of the target. Above the target the ring stays full and the percentage continues to increase.
+
+```ts
+new PartitionPlot({ Waffle: { iconPath: 'M0.5,0L1,0.5L0.5,1L0,0.5Z' } })
+new PartitionPlot({ Funnel: {} })
+new PartitionPlot({ ProgressRing: { targetValue: 250 } })
+```
+
 ### Indicator
 
 Renders a single value as a gauge-like needle, often paired with a donut chart.
@@ -209,15 +228,18 @@ Renders a single value as a gauge-like needle, often paired with a donut chart.
 | `startAngle` | `number` | `-1.5707963267948966` | Start angle (radians, default -π/2) |
 | `endAngle` | `number` | `1.5707963267948966` | End angle (radians, default π/2) |
 | `radius` | `number` | `0.6` | Needle radius (ratio) |
-| `indicatorType` | `string` | `'needle'` | Indicator type |
+| `indicatorType` | `'line' \| 'needle' \| 'pin' \| 'triangle'` | `'needle'` | Indicator type |
 | `size` | `number` | `10` | Indicator size |
 | `colorType` | `ColorType` | `'data'` | Indicator color |
 | `value` | `number` | `0` | The value the indicator points to |
+
+Set matching start and end angles on Pie and Indicator to align their scales. The reading is clamped between zero and the sum of visible positive values in the panel. Use −π/2 to π/2 for a half donut. For concentric donuts, overlay two PartitionPlot instances with separate datasetIndex values and non-overlapping Pie radii.
 
 ## Full TypeScript interface
 
 ```ts
 interface PartitionPlotPluginParams {
+  graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   container: Container
@@ -235,6 +257,9 @@ interface PartitionPlotAllLayerParams {
   Rose: PartitionPlotRoseParams
   RoseLabel: PartitionPlotRoseLabelParams
   Indicator: PartitionPlotIndicatorParams
+  Waffle: PartitionPlotWaffleParams
+  Funnel: PartitionPlotFunnelParams
+  ProgressRing: PartitionPlotProgressRingParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)
