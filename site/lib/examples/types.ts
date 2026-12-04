@@ -21,6 +21,7 @@ export type PluginKey =
   | 'MatrixPlot'
   | 'DistributionPlot'
   | 'SetPlot'
+  | 'PolarPlot'
 
 /** 圖表類 Plugin（範例分組用，不含工具類） */
 export type ChartPluginKey = Exclude<PluginKey, 'Legend' | 'Tooltip'>
@@ -105,4 +106,5 @@ export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSl
   MatrixPlot: { dataFormat: 'grid', docsSlug: 'matrix-plot' },
   DistributionPlot: { dataFormat: 'multivariate', docsSlug: 'distribution-plot' },
   SetPlot: { dataFormat: 'series', docsSlug: 'set-plot' },
+  PolarPlot: { dataFormat: 'grid', docsSlug: 'polar-plot' },
 }

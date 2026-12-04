@@ -1202,6 +1202,46 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  // ---- PolarPlot（grid，T-POLAR-1）----
+  {
+    id: 'polar-plot-radar',
+    plugin: 'PolarPlot',
+    titleKey: 'polarRadar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        { type: 'PolarPlot', params: { Radar: {}, PolarAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'polar-plot-radial-bar',
+    plugin: 'PolarPlot',
+    titleKey: 'polarRadialBar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        { type: 'PolarPlot', params: { RadialBar: {}, PolarAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'polar-plot-radial-stacked-bar',
+    plugin: 'PolarPlot',
+    titleKey: 'polarRadialStackedBar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        { type: 'PolarPlot', params: { RadialStackedBar: {}, PolarAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
 ]
 
 /** 以 id 取得範例（找不到回傳 undefined） */
