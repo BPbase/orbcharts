@@ -110,32 +110,32 @@
 | INF-7 | 0 | 寬表格多數值展開（fold）與依名稱上色（[提案](proposals/INF-7-value-fold.md)） | — | — | Claude | 已完成 | |
 | INF-9 | 0 | 跨 Plugin 共用類別軸：縮放、輔助線、對齊、面板（[提案](proposals/INF-9-category-link.md)） | — | — | Claude | 已完成 | |
 | T-GRID-1 | 1 | GridPlot 堆疊與長條變型 | 22–28 | Wave 0 | Claude | 已完成 | [#14](https://github.com/upstairs0102/orbcharts/pull/14) |
-| T-GRID-2 | 1 | GridPlot 標籤與參考線 | 29、30、34、35、44、45 | Wave 0 | Claude | 審查中 | [#7](https://github.com/upstairs0102/orbcharts/pull/7) |
-| T-PART-1 | 1 | PartitionPlot 擴充 | 36–39、54–56 | Wave 0 | GPT | 審查中 | [#1](https://github.com/upstairs0102/orbcharts/pull/1) |
-| T-SCAT-1 | 1 | ScatterPlot 標註 | 40、41、65 | Wave 0 | GPT | 審查中 | [#3](https://github.com/upstairs0102/orbcharts/pull/3) |
-| T-DIST-1 | 1 | DistributionPlot（新） | 42、66、67 | Wave 0 | Claude | 審查中 | [#4](https://github.com/upstairs0102/orbcharts/pull/4) |
-| T-MATRIX-1 | 1 | MatrixPlot（新） | 43、57、58 | INF-3、INF-4 | Claude | 審查中 | [#6](https://github.com/upstairs0102/orbcharts/pull/6) |
-| T-HIER-1 | 1 | HierarchyPlot 版面 | 59–63、75、76 | Wave 0 | Gemini | 審查中 | [#2](https://github.com/upstairs0102/orbcharts/pull/2) |
-| T-NET-1 | 1 | NetworkPlot 版面 | 64、84–87 | Wave 0 | GPT | 審查中 | [#5](https://github.com/upstairs0102/orbcharts/pull/5) |
-| T-GRID-3 | 2 | GridPlot 特殊長條與堆疊 | 31–33、48、50–52、96 | T-GRID-1、T-GRID-2 | GPT | 審查中 | [#25](https://github.com/upstairs0102/orbcharts/pull/25) |
-| T-RANGE-1 | 2 | RangePlot：K 線、範圍面積 | 46、47、49 | INF-4、INF-5、INF-6 | Claude | 審查中 | [#9](https://github.com/upstairs0102/orbcharts/pull/9) |
-| T-POLAR-1 | 2 | PolarPlot（新） | 68、69、95 | T-GRID-1 | Gemini | 審查中 | [#19](https://github.com/upstairs0102/orbcharts/pull/19) |
-| T-TIME-1 | 2 | TimelinePlot（新） | 70、71 | INF-4、T-GRID-2 | GPT | 審查中 | [#28](https://github.com/upstairs0102/orbcharts/pull/28) |
-| T-RANK-1 | 2 | RankedPlot 凹凸圖 | 53 | Wave 0 | GPT | 審查中 | [#8](https://github.com/upstairs0102/orbcharts/pull/8) |
-| T-FORCE-0 | 2 | 力導向泡泡共用核心 | — | Wave 0 | Claude | 審查中 | [#10](https://github.com/upstairs0102/orbcharts/pull/10) |
+| T-GRID-2 | 1 | GridPlot 標籤與參考線 | 29、30、34、35、44、45 | Wave 0 | Claude | 已完成 | [#7](https://github.com/upstairs0102/orbcharts/pull/7) |
+| T-PART-1 | 1 | PartitionPlot 擴充 | 36–39、54–56 | Wave 0 | GPT | 已完成 | [#1](https://github.com/upstairs0102/orbcharts/pull/1) |
+| T-SCAT-1 | 1 | ScatterPlot 標註 | 40、41、65 | Wave 0 | GPT | 已完成 | [#3](https://github.com/upstairs0102/orbcharts/pull/3) |
+| T-DIST-1 | 1 | DistributionPlot（新） | 42、66、67 | Wave 0 | Claude | 已完成 | [#4](https://github.com/upstairs0102/orbcharts/pull/4) |
+| T-MATRIX-1 | 1 | MatrixPlot（新） | 43、57、58 | INF-3、INF-4 | Claude | 已完成 | [#6](https://github.com/upstairs0102/orbcharts/pull/6) |
+| T-HIER-1 | 1 | HierarchyPlot 版面 | 59–63、75、76 | Wave 0 | Gemini | 已完成 | [#2](https://github.com/upstairs0102/orbcharts/pull/2) |
+| T-NET-1 | 1 | NetworkPlot 版面 | 64、84–87 | Wave 0 | GPT | 已完成 | [#5](https://github.com/upstairs0102/orbcharts/pull/5) |
+| T-GRID-3 | 2 | GridPlot 特殊長條與堆疊 | 31–33、48、50–52、96 | T-GRID-1、T-GRID-2 | GPT | 已完成 | [#25](https://github.com/upstairs0102/orbcharts/pull/25) |
+| T-RANGE-1 | 2 | RangePlot：K 線、範圍面積 | 46、47、49 | INF-4、INF-5、INF-6 | Claude | 已完成 | [#9](https://github.com/upstairs0102/orbcharts/pull/9) |
+| T-POLAR-1 | 2 | PolarPlot（新） | 68、69、95 | T-GRID-1 | Gemini | 已完成 | [#19](https://github.com/upstairs0102/orbcharts/pull/19) |
+| T-TIME-1 | 2 | TimelinePlot（新） | 70、71 | INF-4、T-GRID-2 | GPT | 已完成 | [#28](https://github.com/upstairs0102/orbcharts/pull/28) |
+| T-RANK-1 | 2 | RankedPlot 凹凸圖 | 53 | Wave 0 | GPT | 已完成 | [#8](https://github.com/upstairs0102/orbcharts/pull/8) |
+| T-FORCE-0 | 2 | 力導向泡泡共用核心 | — | Wave 0 | Claude | 已完成 | [#10](https://github.com/upstairs0102/orbcharts/pull/10) |
 | T-ORB-PART | 3 | 分群泡泡、水球、泡泡標籤雲 | 72、82、89 | T-FORCE-0、T-PART-1 | Claude | 已完成 | [#18](https://github.com/upstairs0102/orbcharts/pull/18) |
-| T-ORB-DIST | 3 | 蜂群、數值軸泡泡、小提琴、山脊 | 73、74、91、92 | T-FORCE-0、T-DIST-1 | Gemini | 審查中 | [#23](https://github.com/upstairs0102/orbcharts/pull/23) |
+| T-ORB-DIST | 3 | 蜂群、數值軸泡泡、小提琴、山脊 | 73、74、91、92 | T-FORCE-0、T-DIST-1 | Gemini | 已完成 | [#23](https://github.com/upstairs0102/orbcharts/pull/23) |
 | T-ORB-ORBIT | 3 | OrbitPlot（新） | 78、79 | T-FORCE-0 | Claude | 已完成 | [#21](https://github.com/upstairs0102/orbcharts/pull/21) |
 | T-ORB-HIER | 3 | 力導向樹 | 77 | T-FORCE-0、T-HIER-1 | Claude | 已完成 | [#24](https://github.com/upstairs0102/orbcharts/pull/24) |
-| T-ORB-NET | 3 | 群組外框力導向 | 83 | T-NET-1 | Gemini | 審查中 | [#27](https://github.com/upstairs0102/orbcharts/pull/27) |
-| T-ORB-SCAT | 3 | 動態氣泡、等高線、連線散佈 | 81、93、94 | T-SCAT-1 | GPT | 審查中 | [#30](https://github.com/upstairs0102/orbcharts/pull/30) |
-| T-ORB-RACE | 3 | 競賽泡泡 | 80 | T-FORCE-0 | Claude | 審查中 | [#26](https://github.com/upstairs0102/orbcharts/pull/26) |
+| T-ORB-NET | 3 | 群組外框力導向 | 83 | T-NET-1 | Gemini | 已完成 | [#27](https://github.com/upstairs0102/orbcharts/pull/27) |
+| T-ORB-SCAT | 3 | 動態氣泡、等高線、連線散佈 | 81、93、94 | T-SCAT-1 | GPT | 已完成 | [#30](https://github.com/upstairs0102/orbcharts/pull/30) |
+| T-ORB-RACE | 3 | 競賽泡泡 | 80 | T-FORCE-0 | Claude | 已完成 | [#26](https://github.com/upstairs0102/orbcharts/pull/26) |
 | T-ORB-TIME | 3 | 數值泡泡時間軸 | 90 | T-FORCE-0、T-TIME-1 | Gemini | 已完成 | [#31](https://github.com/upstairs0102/orbcharts/pull/31) |
-| T-MATRIX-2 | 3 | 鄰接矩陣 | 88 | T-MATRIX-1 | GPT | 審查中 | [#29](https://github.com/upstairs0102/orbcharts/pull/29) |
-| T-EX-WORDCLOUD | 4 | `@orbcharts/plugin-wordcloud` | 97 | Wave 0 | GPT | 審查中 | [#12](https://github.com/upstairs0102/orbcharts/pull/12) |
-| T-EX-FLOW | 4 | `@orbcharts/plugin-flow`（桑基） | 98 | Wave 0 | GPT | 審查中 | [#11](https://github.com/upstairs0102/orbcharts/pull/11) |
-| T-EX-DENSITY | 4 | `@orbcharts/plugin-density`（六角箱） | 99 | T-SCAT-1 | Gemini | 審查中 | [#17](https://github.com/upstairs0102/orbcharts/pull/17) |
-| T-EX-SET | 4 | `@orbcharts/plugin-set`（文氏圖） | 100 | Wave 0 | GPT | 審查中 | [#13](https://github.com/upstairs0102/orbcharts/pull/13) |
+| T-MATRIX-2 | 3 | 鄰接矩陣 | 88 | T-MATRIX-1 | GPT | 已完成 | [#29](https://github.com/upstairs0102/orbcharts/pull/29) |
+| T-EX-WORDCLOUD | 4 | `@orbcharts/plugin-wordcloud` | 97 | Wave 0 | GPT | 已完成 | [#12](https://github.com/upstairs0102/orbcharts/pull/12) |
+| T-EX-FLOW | 4 | `@orbcharts/plugin-flow`（桑基） | 98 | Wave 0 | GPT | 已完成 | [#11](https://github.com/upstairs0102/orbcharts/pull/11) |
+| T-EX-DENSITY | 4 | `@orbcharts/plugin-density`（六角箱） | 99 | T-SCAT-1 | Gemini | 已完成 | [#17](https://github.com/upstairs0102/orbcharts/pull/17) |
+| T-EX-SET | 4 | `@orbcharts/plugin-set`（文氏圖） | 100 | Wave 0 | GPT | 已完成 | [#13](https://github.com/upstairs0102/orbcharts/pull/13) |
 
 同一個 Wave 內，修改同一個 Plugin 目錄的任務（例如 T-GRID-1 與 T-GRID-2）可以並行，但只能依「共同規則 3」在熱點檔案尾端追加；新增的 Layer 與 base 一律放在新檔案。
 
