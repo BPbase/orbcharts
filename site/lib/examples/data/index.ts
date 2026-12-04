@@ -7,9 +7,9 @@ import { treeData } from './tree'
 import { racingData } from './racing'
 import { rankedData } from './ranked'
 import { categoricalData } from './categorical'
-import { rangeData } from './range'
+import { rangeData, temperatureData } from './range'
 import { wideData } from './wide'
-import { panelData } from './panel'
+import { panelData, stockData } from './panel'
 import { weeklyOrders, slopeData, sprintData, goalData } from './gridAnnotations'
 import { punchCardData, calendarData } from './matrix'
 import { distributionData } from './distribution'
@@ -32,6 +32,8 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   rangeData,
   wideData,
   panelData,
+  stockData,
+  temperatureData,
   weeklyOrders,
   slopeData,
   sprintData,
@@ -54,6 +56,8 @@ export {
   rangeData,
   wideData,
   panelData,
+  stockData,
+  temperatureData,
   weeklyOrders,
   slopeData,
   sprintData,

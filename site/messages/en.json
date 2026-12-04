@@ -91,6 +91,9 @@
       "categoricalBubble": "Categorical Bubble",
       "rangeBar": "Range Bar",
       "rangeLinkedPanels": "Linked Panels: Price Range + Volume",
+      "rangeCandlestick": "Candlestick",
+      "rangeCandlestickVolume": "Candlestick and Volume",
+      "rangeArea": "Monthly Temperature Range and Mean"
       "rankedBump": "Bump Chart",
       "gridValueLabel": "Bar Chart with Value Labels",
       "gridTargetLine": "Bar Chart with a Target Line",

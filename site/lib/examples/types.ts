@@ -72,6 +72,8 @@ export type ExampleDataKey =
   | 'rangeData'
   | 'wideData'
   | 'panelData'
+  | 'stockData'
+  | 'temperatureData'
   | 'weeklyOrders'
   | 'slopeData'
   | 'sprintData'

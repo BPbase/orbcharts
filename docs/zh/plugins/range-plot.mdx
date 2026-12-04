@@ -6,6 +6,9 @@ nav:
   order: 9
 charts:
   - range-bar
+  - range-candlestick
+  - range-candlestick-volume
+  - range-area
 related:
   - /docs/data-formats/multivariate
   - /docs/api/encoding
@@ -19,11 +22,12 @@ related:
 
 **資料格式：** `multivariate`
 
-> **說明**：RangePlot 是 K 線圖、範圍面積圖等「類別上的多值範圍」圖表的基礎，目前提供 `RangeBar`（浮動長條），其他 Layer 會陸續加入。
-
 ## 支援的圖表
 
 - 浮動長條圖（Range Bar） — `RangeBar` Layer
+- K 線圖 — `Candlestick`
+- K 線與成交量 — 上下兩個面板組合 `Candlestick` 與 `GridPlot.Bar`
+- 氣溫範圍與平均線 — `RangeArea` 搭配 `GridPlot.Line`
 
 ## 快速開始
 
@@ -80,7 +84,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 | `valueScale` | `ValueAxis` | 見下表 | 數值軸設定 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：`'auto'` 與其他 `'auto'` 的類別軸 Plugin 同一組、`'none'` 不同步、其他字串為自訂群組（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)） |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RangeBar`）。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RangeBar`、`Candlestick`、`RangeArea`）。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `VisibleFilter<'multivariate'>` | `() => true` | 過濾要顯示的資料 |
 
@@ -109,6 +113,25 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 | `barPadding` | `number` | `1` | 同一類別中各 series 長條之間的間距（px） |
 | `barGroupPadding` | `number \| 'auto'` | `'auto'` | 類別之間的間距：`'auto'` 為類別寬度的 30%，但不超過 40px；number 為固定像素（同 GridPlot 的 `Bar`） |
 | `barRadius` | `number \| boolean` | `false` | 圓角：`true` 為長條寬度的一半、`false` 不使用、number 為半徑（px） |
+
+### Candlestick（K 線）
+
+| 參數 | 型別 | 預設 | 說明 |
+|---|---|---|---|
+| `ohlcDimensions` | `'auto' \| [Dim, Dim, Dim, Dim]` | `'auto'` | 依序對應開、高、低、收。每個 `Dim` 可為維度名稱或數字索引；自動取前四維。 |
+
+影線連接最低與最高價，實體連接開盤與收盤價。上漲與下跌分別使用主題的 `positive`、`negative`，`trendColor` 為自動時依語系決定漲跌色。平盤以主色顯示一像素高的實體。四價缺值、非有限值，或開收超出當日高低範圍時，略過該根 K 棒。
+
+搭配成交量時，每個交易日提供一列 `date, open, high, low, close, volume`。類別軸設定 `from: 'date', type: 'time'`，以 `encoding.multivariate` 映射四價，以 `encoding.value.fold: [{ from: 'volume', name: 'Volume' }]` 提供第二個 `GridPlot` 的 `Bar`。兩個面板以百分比留白排成上下兩列，各加上 `CategoryGuide`，擇一加入 `CategoryZoom`。預設 `categoryLink: 'auto'` 會同步輔助線與縮放，資料中沒有的交易日期不佔類別位置。
+
+### RangeArea（範圍面積）
+
+| 參數 | 型別 | 預設 | 說明 |
+|---|---|---|---|
+| `rangeDimensions` | `'auto' \| [Dim, Dim]` | `'auto'` | 與 RangeBar 相同，以名稱或索引指定區間兩端，大小順序不限；自動取前兩維。 |
+| `fillOpacity` | `number` | `0.35` | 填色不透明度，接受 0 到 1。 |
+
+各序列依類別索引線性連接上下界。端點缺值或該序列缺少類別時留白，孤立觀測值畫成窄帶。在帶內移動滑鼠可讀取最近類別的區間。疊加平均線時，以 `encoding.value.fold` 映射平均值，加入 `GridPlot.Line`，並讓兩個 Plugin 使用相同的數值刻度範圍。
 
 ### CategoryAxis（類別軸）
 
@@ -180,6 +203,8 @@ interface RangePlotPluginParams {
 
 interface RangePlotAllLayerParams {
   RangeBar: RangePlotRangeBarParams
+  Candlestick: RangePlotCandlestickParams
+  RangeArea: RangePlotRangeAreaParams
   CategoryAxis: RangePlotCategoryAxisParams
   CategoryZoom: RangePlotCategoryZoomParams
   ValueAxis: RangePlotValueAxisParams
