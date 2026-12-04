@@ -1,0 +1,48 @@
+import type { Observable } from 'rxjs'
+import type { ModelDatumMultivariate } from '@orbcharts/core'
+import type { DateFormat, GraphicStyles, Layout, Padding } from '../../types/PluginParams'
+import type { TimelineData, TimelineDimensions } from './layout'
+
+export interface TimelinePlotPluginParams {
+  /** 資料圖形的繪製方式，預設 canvas。 */
+  graphicRenderer: 'svg' | 'canvas'
+  /** 資料集索引，從零開始。 */
+  datasetIndex: number
+  /** 篩選要顯示的任務或事件。 */
+  visibleFilter: (datum: ModelDatumMultivariate) => boolean
+  /** 留白、反白與轉場樣式。 */
+  styles: GraphicStyles
+}
+export interface TimelinePlotTaskBarParams {
+  /** 起訖維度的名稱或索引。auto 使用前兩個維度。 */
+  intervalDimensions: 'auto' | [string | number, string | number]
+}
+export interface TimelinePlotMilestoneParams {
+  /** 事件時間的維度名稱或索引。auto 使用第一個維度。 */
+  timeDimension: string | number
+  /** 顯示可容納的事件名稱。 */
+  labelVisible: boolean
+}
+export interface TimelinePlotTimeAxisParams {
+  /** 日期刻度格式。auto 依語系與時距選擇，也可傳入 d3 格式、Intl 選項或函式。 */
+  dateFormat: DateFormat
+}
+export interface TimelinePlotReferenceLineParams {
+  /** 參考時間（epoch 毫秒）。today 代表當地今天的零時。 */
+  value: number | 'today'
+  /** 參考線文字；空字串隱藏標籤。 */
+  label: string
+}
+export interface TimelinePlotAllLayerParams {
+  TimeAxis: TimelinePlotTimeAxisParams
+  TaskBar: TimelinePlotTaskBarParams
+  Milestone: TimelinePlotMilestoneParams
+  ReferenceLine: TimelinePlotReferenceLineParams
+}
+export interface TimelinePlotExtendContext {
+  timeline$: Observable<TimelineData>
+  layout$: Observable<Layout>
+  highlight$: Observable<ModelDatumMultivariate[]>
+  updateDimensions: (patch: Partial<TimelineDimensions>) => void
+  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
+}

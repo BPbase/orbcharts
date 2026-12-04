@@ -24,6 +24,7 @@ export type PluginKey =
   | 'PolarPlot'
   | 'ScatterPlotWithHexbin'
   | 'OrbitPlot'
+  | 'TimelinePlot'
 
 /** 圖表類 Plugin（範例分組用，不含工具類） */
 export type ChartPluginKey = Exclude<PluginKey, 'Legend' | 'Tooltip'>
@@ -102,9 +103,11 @@ export type ExampleDataKey =
   | 'trafficMix'
   | 'surveyScores'
   | 'channelRevenue'
+  | 'timelineData'
 
 /** 各圖表 Plugin 的中繼資料（說明 tab 與展示頁 tag 用，文件連結由此推導） */
 export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSlug: string }> = {
+  TimelinePlot: { dataFormat: 'multivariate', docsSlug: 'timeline-plot' },
   GridPlot: { dataFormat: 'grid', docsSlug: 'grid-plot' },
   PartitionPlot: { dataFormat: 'series', docsSlug: 'partition-plot' },
   ScatterPlot: { dataFormat: 'multivariate', docsSlug: 'scatter-plot' },

@@ -15,6 +15,7 @@ import {
   CategoricalPlot,
   RangePlot,
   MatrixPlot,
+  TimelinePlot,
   OrbitPlot,
   PolarPlot,
   Tooltip
@@ -1287,7 +1288,7 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     settleMs: 8000,
     createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirectedBubble: {}, GroupHull: {} } as any)]
-  }
+  },
   // ---- RacingPlot 競賽泡泡（T-ORB-RACE）----
   // #80 停在第一幀（autorun: false）
   {
@@ -1296,7 +1297,7 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     settleMs: 6000,
     createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autorun: false, RacingBubble: {}, CounterText: {} } as any)]
-  }
+  },
   {
     // #31 瀑布圖
     id: 'grid-waterfall', data: cashBridge, renderers: BOTH,
@@ -1363,6 +1364,15 @@ export const visualCases: VisualCase[] = [
       new GridPlot({ ...noAnimation, ...withRenderer(r), Marimekko: { cellGap: 2 } }),
       new Tooltip(), new Legend()
     ]
+  },
+  {
+    id: 'timeline-gantt', data: timelineCaseData(), renderers: BOTH, encoding: timelineEncoding(),
+    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), TaskBar: { intervalDimensions: ['start', 'end'] },
+      TimeAxis: {}, ReferenceLine: { value: new Date(2026, 10, 12).getTime(), label: 'Today' } }), new Tooltip()]
+  },
+  {
+    id: 'timeline-milestones', data: timelineCaseData(), renderers: BOTH, encoding: timelineEncoding(),
+    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: {} }), new Tooltip()]
   }
 ]
 
@@ -1424,5 +1434,20 @@ function orbitCaseData (): RawData {
     ...([['Core', 12], ['Arch', 8], ['UI', 6]] as const).map(([name, value]) => ({ series: 'Inner', name, value })),
     ...([['Web', 9], ['App', 14], ['Admin', 7], ['Data', 10]] as const).map(([name, value]) => ({ series: 'Middle', name, value })),
     ...([['Ads', 4], ['Talks', 3], ['Media', 2], ['Vendors', 8], ['Labs', 5]] as const).map(([name, value]) => ({ series: 'Outer', name, value }))
+  ]
+}
+
+function timelineEncoding (): DeepPartial<Encoding> {
+  return { multivariate: ['start', 'end'].map(from => ({ from, name: from, type: 'time' })) }
+}
+
+function timelineCaseData () {
+  const day = (offset: number) => new Date(2026, 10, 12 + offset).getTime()
+  return [
+    { series: 'Planning', category: 'Discovery', name: 'Brief approved', start: day(-8), end: day(-5) },
+    { series: 'Design', category: 'Prototype', name: 'Prototype review', start: day(-6), end: day(1) },
+    { series: 'Engineering', category: 'Implementation', name: 'Feature freeze', start: day(-2), end: day(6) },
+    { series: 'Engineering', category: 'Validation', name: 'Sign-off', start: day(4), end: day(8) },
+    { series: 'Delivery', category: 'Launch', name: 'Release', start: day(8), end: day(10) },
   ]
 }

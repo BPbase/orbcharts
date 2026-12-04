@@ -1,0 +1,50 @@
+---
+title: TimelinePlot
+description: 在連續時間軸上比較任務工期與里程碑。
+nav:
+  group: Plugins
+  order: 18
+related:
+  - /docs/data-formats/multivariate
+  - /docs/api/encoding
+  - /docs/api/format
+  - /docs/plugins/tooltip
+---
+
+# TimelinePlot
+
+甘特圖（#70）以橫條顯示每項任務的開始和結束。里程碑時間軸（#71）可以直接在同一份資料上標示交付時間。每個 `category` 占一列，列順序遵循類別 Encoding，時間距離依經過的毫秒數換算。
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import { TimelinePlot, Tooltip } from '@orbcharts/plugin-basic'
+
+const data = [
+  { series: 'Design', category: 'Prototype', name: 'Design review', start: '2026-11-02', end: '2026-11-06' },
+  { series: 'Delivery', category: 'Release', name: 'Launch', start: '2026-11-05', end: '2026-11-12' },
+]
+const plot = new TimelinePlot({ TimeAxis: {}, TaskBar: {}, ReferenceLine: { label: 'Today' } })
+const chart = new OrbCharts(element, {
+  data,
+  encoding: {
+    multivariate: [
+      { name: 'start', from: 'start', type: 'time' },
+      { name: 'end', from: 'end', type: 'time' },
+    ],
+  },
+  plugins: [plot, new Tooltip()],
+})
+plot.updateParams({ Milestone: { timeDimension: 'end' } })
+plot.showOnly(['Milestone', 'TimeAxis'])
+```
+
+## 圖層與參數
+
+| 圖層 | 參數與預設值 | 用途 |
+|---|---|---|
+| `TaskBar` | `intervalDimensions: ['start', 'end']` | 指定起訖維度名稱或從零開始的索引。設為 `'auto'` 使用前兩個維度。缺少起訖或結束早於開始時略過該筆，零長度任務顯示為細條。 |
+| `Milestone` | `timeDimension: 'auto'`、`labelVisible: true` | 預設讀取第一個維度，也可指定名稱或索引。標籤使用 `name`，空白時使用類別。空間不足時保留事件點，隱藏會重疊的文字。 |
+| `TimeAxis` | `dateFormat: 'auto'` | 顯示任務名稱與時間刻度。自動格式依時距與語系調整，也可傳入 d3 日期格式字串、Intl 選項或格式函式。 |
+| `ReferenceLine` | `value: 'today'`、`label: ''` | 在可見範圍內標示當地今天零時，也可指定固定的 epoch 毫秒。空字串會隱藏參考線文字。 |
+
+Plugin 預設啟用 `TaskBar` 與 `TimeAxis`。`graphicRenderer` 接受 `'canvas'`（預設）或 `'svg'`，可透過 `updateParams` 切換。`datasetIndex` 預設為 0，`visibleFilter` 預設包含全部資料。時間軸範圍由目前啟用的資料圖層和篩選後的資料決定。以 `styles` 控制留白、反白與動畫，預設四邊留白 20 px、轉場 300 ms。時間維度使用 `type: 'time'`，由 Encoding 將日期解析為 epoch 毫秒。圖形的顏色與 Tooltip 都沿用原始資料對應。

@@ -1,0 +1,50 @@
+---
+title: TimelinePlot
+description: Compare task durations and milestones on a continuous time axis.
+nav:
+  group: Plugins
+  order: 18
+related:
+  - /docs/data-formats/multivariate
+  - /docs/api/encoding
+  - /docs/api/format
+  - /docs/plugins/tooltip
+---
+
+# TimelinePlot
+
+The Gantt chart (#70) draws a bar from the start to the end of each task. The milestone timeline (#71) marks delivery dates using the same data and encoding. Each category has its own row in the category encoding’s sort order. Horizontal distances represent elapsed time.
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import { TimelinePlot, Tooltip } from '@orbcharts/plugin-basic'
+
+const data = [
+  { series: 'Design', category: 'Prototype', name: 'Design review', start: '2026-11-02', end: '2026-11-06' },
+  { series: 'Delivery', category: 'Release', name: 'Launch', start: '2026-11-05', end: '2026-11-12' },
+]
+const plot = new TimelinePlot({ TimeAxis: {}, TaskBar: {}, ReferenceLine: { label: 'Today' } })
+const chart = new OrbCharts(element, {
+  data,
+  encoding: {
+    multivariate: [
+      { name: 'start', from: 'start', type: 'time' },
+      { name: 'end', from: 'end', type: 'time' },
+    ],
+  },
+  plugins: [plot, new Tooltip()],
+})
+plot.updateParams({ Milestone: { timeDimension: 'end' } })
+plot.showOnly(['Milestone', 'TimeAxis'])
+```
+
+## Layers and parameters
+
+| Layer | Parameters and defaults | Behavior |
+|---|---|---|
+| `TaskBar` | `intervalDimensions: ['start', 'end']` | Select the start and end dimensions by name or zero-based index. Use `'auto'` for the first two dimensions. Missing endpoints and reversed intervals are skipped. A zero-duration task appears as a thin bar. |
+| `Milestone` | `timeDimension: 'auto'`, `labelVisible: true` | Select an event time by dimension name or index. The default uses the first dimension. Labels use the datum’s name, falling back to its category. Crowded rows retain all points and omit overlapping labels. |
+| `TimeAxis` | `dateFormat: 'auto'` | Display category names and time ticks. Automatic formatting follows tick spacing and chart locale. A d3 date format, Intl options, or formatter function can override it. |
+| `ReferenceLine` | `value: 'today'`, `label: ''` | Mark local midnight today or a fixed epoch timestamp in milliseconds. The line appears within the visible time range. Leave the label empty to hide its text. |
+
+The default layers are `TaskBar` and `TimeAxis`. Set `graphicRenderer` to `'canvas'` (default) or `'svg'` and switch at runtime with `updateParams`. The plugin selects dataset 0 by default through `datasetIndex`. The default `visibleFilter` includes every datum. Visible layers and filtered data determine the time domain. Set `styles` to control padding, highlighting and animation. Padding defaults to 20 px on every side and the transition duration to 300 ms. Declare time dimensions with `type: 'time'` so the encoding converts dates to epoch milliseconds. Marks use the encoded color and retain the datum for Tooltip events.

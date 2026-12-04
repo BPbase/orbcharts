@@ -7,6 +7,10 @@ const stockEncoding = {
 
 const temperatureScale = { scaleDomain: [0, 40], scaleRange: [0, 1] }
 
+const timelineEncoding = {
+  multivariate: ['start', 'end'].map(from => ({ from, name: from, type: 'time' })),
+}
+
 /**
  * 範例總表 — 展示頁卡片與遊樂場的單一事實來源。
  * 規則提醒：Plugin 建構子參數的 key 同時決定初始顯示的 Layer
@@ -1491,6 +1495,26 @@ export const exampleRegistry: ExampleSpec[] = [
         { type: 'NetworkPlot', params: { ForceDirectedBubble: {}, GroupHull: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'timeline-plot-gantt', plugin: 'TimelinePlot', titleKey: 'timelineGantt', dataKey: 'timelineData',
+    chart: {
+      encoding: timelineEncoding,
+      plugins: [
+        { type: 'TimelinePlot', params: { TaskBar: { intervalDimensions: ['start', 'end'] }, TimeAxis: {}, ReferenceLine: { label: 'Today' } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'timeline-plot-milestones', plugin: 'TimelinePlot', titleKey: 'timelineMilestones', dataKey: 'timelineData',
+    chart: {
+      encoding: timelineEncoding,
+      plugins: [
+        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: {} } },
+        { type: 'Tooltip' },
       ],
     },
   },
