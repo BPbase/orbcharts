@@ -213,6 +213,155 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
 
+  {
+    id: 'grid-plot-value-label',
+    plugin: 'GridPlot',
+    titleKey: 'gridValueLabel',
+    dataKey: 'weeklyOrders',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            Bar: {},
+            ValueLabel: { valueFormat: 'integer' },
+            CategoryAxis: {},
+            ValueAxis: {},
+          },
+        },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'grid-plot-target-line',
+    plugin: 'GridPlot',
+    titleKey: 'gridTargetLine',
+    dataKey: 'weeklyOrders',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            Bar: {},
+            ReferenceLine: { value: 90, label: 'Target 90' },
+            CategoryAxis: {},
+            ValueAxis: {},
+          },
+        },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'grid-plot-sparkline',
+    plugin: 'GridPlot',
+    titleKey: 'gridSparkline',
+    dataKey: 'weeklyOrders',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            styles: { padding: { top: 0, right: 0, bottom: 0, left: 0 } },
+            categoryScale: { scalePadding: 0 },
+            valueScale: { scaleDomain: ['min', 'max'], scaleRange: [0.05, 0.95] },
+            Line: {},
+          },
+        },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'grid-plot-slope',
+    plugin: 'GridPlot',
+    titleKey: 'gridSlope',
+    dataKey: 'slopeData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            Line: {},
+            Point: {},
+            EndLabel: {},
+            CategoryAxis: {},
+            valueScale: { scaleDomain: [25, 70] },
+            categoryScale: { scalePadding: 0.1 },
+          },
+        },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'grid-plot-burndown',
+    plugin: 'GridPlot',
+    titleKey: 'gridBurndown',
+    dataKey: 'sprintData',
+    chart: {
+      encoding: { category: { from: 'date', type: 'time' }, value: { fold: [{ from: 'actual', name: 'Actual' }, { from: 'ideal', name: 'Ideal' }] } },
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
+            visibleFilter: (d: { series: string, value: number | null }) => d.series === 'Actual' && d.value != null,
+            Line: {},
+            Point: {},
+            CategoryAxis: {},
+            ValueAxis: {},
+            CategoryZoom: {},
+            ReferenceLine: { axis: 'category', category: '2026-03-07', label: 'Today' },
+          },
+        },
+        {
+          type: 'GridPlot',
+          params: {
+            valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
+            visibleFilter: (d: { series: string }) => d.series === 'Ideal',
+            Line: { lineDashArray: '6, 4' },
+          },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'grid-plot-bullet',
+    plugin: 'GridPlot',
+    titleKey: 'gridBullet',
+    dataKey: 'goalData',
+    chart: {
+      encoding: { category: { from: 'item' }, value: { fold: [{ from: 'value', name: 'Value' }, { from: 'target', name: 'Target' }] } },
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            direction: 'left-right',
+            valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
+            visibleFilter: (d: { series: string }) => d.series === 'Value',
+            Bar: { barWidth: 20 },
+            ReferenceArea: { from: 70, to: 90 },
+            CategoryAxis: {},
+            ValueAxis: {},
+          },
+        },
+        {
+          type: 'GridPlot',
+          params: {
+            direction: 'left-right',
+            valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
+            visibleFilter: (d: { series: string }) => d.series === 'Target',
+            ReferenceLine: { value: 'data', lineWidth: 3, lineDashArray: 'none' },
+          },
+        },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
   // ---- PartitionPlot（series）----
   {
     id: 'partition-plot-pie',

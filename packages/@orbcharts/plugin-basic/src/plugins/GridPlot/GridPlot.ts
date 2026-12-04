@@ -50,6 +50,9 @@ import { Bar } from './layers/Bar'
 import { TriangleBar } from './layers/TriangleBar'
 import { CategoryGuide } from './layers/CategoryGuide'
 import { CategoryAxis } from './layers/CategoryAxis'
+import { ReferenceLine, ReferenceArea } from './layers/references'
+import { ValueLabel, EndLabel } from './layers/labels'
+import type { GridPlotBarParams } from './types'
 import { CategoryZoom } from './layers/CategoryZoom'
 import { Point } from './layers/Point'
 import { LineArea } from './layers/LineArea'
@@ -69,7 +72,7 @@ export const GridPlot = defineSVGPlugin<
   defaultParams: DEFAULT_SERIES_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（如 Bar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, LineArea, Line, StackedBar, StackedValueAxis, ValueAxis],
+  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, LineArea, Line, StackedBar, StackedValueAxis, ValueAxis, ReferenceLine, ReferenceArea, ValueLabel, EndLabel],
   setup: (props) => {
     
     // 縮放範圍：由 categoryLink 同步（同組任一 Plugin 的縮放手勢），見 utils/categoryLink.ts
@@ -361,8 +364,11 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    const activeBarParams$ = new BehaviorSubject<GridPlotBarParams | null>(null)
     const extendsContext: GridPlotExtendContext = {
       categoryLink,
+      activeBarParams$,
+      setActiveBarParams: params => activeBarParams$.next(params),
       layout$,
       computedData$,
       fontSizePx$,

@@ -88,7 +88,13 @@
       "rankedBubble": "Ranked Bubble",
       "categoricalBubble": "Categorical Bubble",
       "rangeBar": "Range Bar",
-      "rangeLinkedPanels": "Linked Panels: Price Range + Volume"
+      "rangeLinkedPanels": "Linked Panels: Price Range + Volume",
+      "gridValueLabel": "Bar Chart with Value Labels",
+      "gridTargetLine": "Bar Chart with a Target Line",
+      "gridSparkline": "Sparkline",
+      "gridSlope": "Slope Chart",
+      "gridBurndown": "Sprint Burndown",
+      "gridBullet": "Bullet Chart"
     }
   },
   "Playground": {

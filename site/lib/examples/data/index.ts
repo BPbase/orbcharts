@@ -10,6 +10,7 @@ import { categoricalData } from './categorical'
 import { rangeData } from './range'
 import { wideData } from './wide'
 import { panelData } from './panel'
+import { weeklyOrders, slopeData, sprintData, goalData } from './gridAnnotations'
 
 /** 共用資料總表 — ExampleSpec.dataKey 由此解析 */
 export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
@@ -24,6 +25,10 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   rangeData,
   wideData,
   panelData,
+  weeklyOrders,
+  slopeData,
+  sprintData,
+  goalData,
 }
 
 export {
@@ -38,4 +43,8 @@ export {
   rangeData,
   wideData,
   panelData,
+  weeklyOrders,
+  slopeData,
+  sprintData,
+  goalData,
 }
