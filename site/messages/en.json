@@ -144,7 +144,8 @@
       "partitionGroupedBubble": "Grouped Bubble Chart",
       "partitionLiquidFill": "Liquid Fill Chart",
       "partitionTagCloud": "Bubble Tag Cloud",
-      "scatterHexbin": "Hexbin Density Plot"
+      "scatterHexbin": "Hexbin Density Plot",
+      "hierarchyForceTree": "Force-Directed Tree"
     }
   },
   "Playground": {

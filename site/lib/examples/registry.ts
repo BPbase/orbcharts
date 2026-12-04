@@ -912,6 +912,16 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [{ type: 'HierarchyPlot', params: { CirclePack: { zoomable: true } } }, { type: 'Tooltip' }],
     },
   },
+  {
+    // #77 力導向樹：點擊有子節點的節點收合或展開；expandDepth 改為 1 可讓產品線一開始收合
+    id: 'hierarchy-plot-force-tree',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyForceTree',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { ForceTree: { expandDepth: 'all' } } }, { type: 'Tooltip' }],
+    },
+  },
 
   // ---- RacingPlot（grid，category = 時間幀）----
   {

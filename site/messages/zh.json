@@ -144,7 +144,8 @@
       "partitionGroupedBubble": "分群泡泡圖（Grouped Bubble）",
       "partitionLiquidFill": "水球圖（Liquid Fill）",
       "partitionTagCloud": "泡泡標籤雲（Tag Cloud）",
-      "scatterHexbin": "六角箱密度圖"
+      "scatterHexbin": "六角箱密度圖",
+      "hierarchyForceTree": "力導向樹（Force Tree）"
     }
   },
   "Playground": {
