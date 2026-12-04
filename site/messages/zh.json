@@ -129,7 +129,10 @@
     },
     "Editor": {
       "hint": "編輯後即時套用到圖表，並同步到程式碼。",
-      "paramsHint": "編輯後即時套用到圖表，並同步到程式碼（函式型參數請於 Source Code 中編輯）。"
+      "paramsHint": "編輯後即時套用到圖表，並同步到程式碼（函式型參數請於 Source Code 中編輯）。",
+      "type": "型別",
+      "viewDocs": "查看文件",
+      "typeOf": "{name} 的型別說明"
     },
     "Info": {
       "example": "範例",

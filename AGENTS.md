@@ -36,6 +36,8 @@
 - 同一概念在所有 Plugin/Layer 使用相同名稱、型別與預設值（如顏色用 `xxxColorType: ColorType`、顯示開關用 `xxxVisible: boolean`、由函式庫自動決定用 `'auto'`）。
 - 參數值**不使用 `null`** 表示「未設定／自動」：由函式庫決定用 `'auto'`、全部用 `'all'`、不使用或不顯示用 `'none'`，讓參數易讀，也能在介面（如遊樂場的輸入框）中設定。例外：值為任意字串（如 series 名稱）或函式的參數，字串值可能與合法值衝突，可保留 `null`，但須在 JSDoc 與文件說明其意義。
 - 新增或修改參數時，**必須同步更新**：型別（`types.ts`）、預設值（`defaults.ts`）、validator、`docs/zh` 與 `docs/en` 文件、受影響的 `demo/` 與 `site/` 範例。
+- 參數型別要精確：可選的值寫成字串常數的聯集（如 `number | 'auto'`），避免 `any` 或過寬的 `string`；並以 JSDoc 第一段說明用途與各選項。site 遊樂場的參數提示（型別、輸入建議、說明）由這些型別產生。
+- 修改參數的型別或 JSDoc 後，建置套件並執行 `node scripts/generate-param-hints.mjs`，提交產生的 `site/lib/playground/param-hints.generated.json`；CI 會檢查它是否最新，以及預設參數是否都有型別。
 - 新增或修改後，搜尋其他 Plugin/Layer 是否有相同概念的參數需要一併調整，並在 PR 中說明。
 
 ## 程式慣例

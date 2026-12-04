@@ -23,9 +23,10 @@ export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum) => true,
+  // RankedPlot 的類別軸不支援 reverse（型別為 CategoryAxis），只取範圍相關的預設值
   categoryScale: {
-    ...DEFAULT_CATEGORY_AXIS,
-    // position: 'top',
+    scaleDomain: DEFAULT_CATEGORY_AXIS.scaleDomain,
+    scalePadding: DEFAULT_CATEGORY_AXIS.scalePadding,
   },
   rankedScale: {
     limit: 10

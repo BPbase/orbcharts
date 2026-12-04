@@ -129,7 +129,10 @@
     },
     "Editor": {
       "hint": "Edits apply to the chart immediately and sync to the code.",
-      "paramsHint": "Edits apply immediately and sync to the code (function-type params must be edited in Source Code)."
+      "paramsHint": "Edits apply immediately and sync to the code (function-type params must be edited in Source Code).",
+      "type": "Type",
+      "viewDocs": "View docs",
+      "typeOf": "Type of {name}"
     },
     "Info": {
       "example": "Example",
