@@ -960,15 +960,8 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
-      map(data => {
-        // 參數或 layout 改變時先停止舊模擬，避免多個模擬同時移動節點
-        if (currentSimulation) {
-          currentSimulation.on('tick', null)
-          currentSimulation.stop()
-        }
-        currentSimulation = createSimulation(data.layout, data.layerParams)
-        return currentSimulation
-      }),
+      // rebuild 會先停止舊模擬，避免多個模擬同時移動節點
+      map(data => bubbles.rebuild(() => createSimulation(data.layout, data.layerParams))),
       shareReplay(1)
     )
 
@@ -1094,31 +1087,23 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
         theme: data.theme
       })
 
+      // 放射／環形版面或聚焦節點需要較高的初始溫度，才能讓節點移到目標位置
+      const initAlpha = data.layerParams.layout !== 'force' || data.layerParams.focusNode ? 0.8 : 0.3
       bubbles.update(data.renderData.nodes, () => {
         edgeArrowSelection.attr('d', linkArcFn)
         nodeGSelection.attr('transform', translateFn)
         edgeLabelGSelection.attr('transform', d => translateCenterFn(d))
-      }, 0.3, simulation => {
+      }, initAlpha, simulation => {
         simulation.force<d3.ForceLink<RenderNode, d3.SimulationLinkDatum<RenderNode>>>('link').links(data.renderData.edges)
-      })
-      data.simulation.nodes(data.renderData.nodes)
-        .on('tick', () => {
-          edgeArrowSelection.attr('d', linkArcFn)
-          nodeGSelection.attr('transform', translateFn)
-          edgeLabelGSelection.attr('transform', d => translateCenterFn(d))
+        // 依 layout（force / radial / circular）與 focusNode 加上額外的定位力
+        applyForceLayoutForces(simulation, {
+          nodes: data.renderData.nodes as ComputedDatumGraphNode[],
+          edges: data.renderData.edges,
+          layout: data.layout,
+          layoutMode: data.layerParams.layout,
+          focusNode: data.layerParams.focusNode
         })
-      ;(data.simulation.force("link") as any).links(data.renderData.edges)
-
-      applyForceLayoutForces(data.simulation, {
-        nodes: data.renderData.nodes as ComputedDatumGraphNode[],
-        edges: data.renderData.edges,
-        layout: data.layout,
-        layoutMode: data.layerParams.layout,
-        focusNode: data.layerParams.focusNode
       })
-
-      const initAlpha = data.layerParams.layout !== 'force' || data.layerParams.focusNode ? 0.8 : 0.3
-      data.simulation.alpha(initAlpha).restart()
 
       nodeCircleSelection
         .on('mouseover', (event, datum) => {

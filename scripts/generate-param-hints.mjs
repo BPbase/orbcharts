@@ -27,14 +27,8 @@ const PLUGIN_NAMES = [
 ]
 // 獨立 plugin module 的額外 Plugin 來源
 const EXTRA_PLUGINS = [
-  { name: 'SetPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-set') }
-]
-// 獨立 plugin module 的額外 Plugin 來源
-const EXTRA_PLUGINS = [
-  { name: 'FlowPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-flow') }
-]
-// 獨立 plugin module 的額外 Plugin 來源
-const EXTRA_PLUGINS = [
+  { name: 'SetPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-set') },
+  { name: 'FlowPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-flow') },
   { name: 'WordCloudPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-wordcloud') }
 ]
 
