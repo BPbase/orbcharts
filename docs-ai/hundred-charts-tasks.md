@@ -3,7 +3,7 @@
 > **給 AI agent（Claude、GPT / Codex、Gemini）**：本文件是你接手任務時的唯一依據，不需要也無法取得先前的對話內容。
 > 開始前請依序閱讀：
 > 1. 根目錄 `AGENTS.md`（專案規範，必須遵守）
-> 2. 本文件的「共同規則」與「完成標準」
+> 2. 本文件的「Wave 0 提供的基礎能力」、「共同規則」與「完成標準」
 > 3. 你被指派的任務卡（依任務 ID 搜尋，例如 `T-GRID-1`）
 > 4. [chart-roadmap.md](chart-roadmap.md) 中該任務對應的範例編號（`#22` 等），了解每個範例的組成
 >
@@ -26,6 +26,24 @@
   - 新 Plugin 結構：`plugin-basic/src/plugins/GridPlot/`（`GridPlot.ts`、`types.ts`、`defaults.ts`、`contextObservables.ts`、`layers/`）
   - 自訂 Plugin / Layer 文件：`docs/zh/advanced/custom-plugin.mdx`、`docs/zh/advanced/custom-layer.mdx`
 
+## Wave 0 提供的基礎能力
+
+開始實作前先確認需要的能力是否已存在，**不要重新發明或在 Layer 內自行實作**。細節見各提案（`docs-ai/proposals/`）與 `docs/zh` 文件。
+
+| 能力 | 用法重點 | 參考 |
+|---|---|---|
+| 依數值上色、連續色階、語意色 | `encoding.color.by: 'value'`（Layer 以 `'data'` 取色即可套用，不在 Layer 自訂色階）；漲跌、正負用 `ColorType` 的 `'positive'`、`'negative'`；Legend 自動顯示連續色條 | [INF-3](proposals/INF-3-color-system.md)、`docs/zh/api/encoding.mdx` |
+| 數字與日期格式、語系 | 數值類格式參數一律用 `NumberFormat`（`'auto' \| 'compact' \| 'percent' \| 'integer'`、d3-format 字串、`Intl.NumberFormatOptions` 或函式），日期用 `DateFormat`；工具在 `plugin-basic/src/utils/format.ts`（`createNumberFormatter`、`withNumberFormats`），語系由 `context.locale$` 取得 | [INF-8](proposals/INF-8-format-locale.md)、`docs/zh/api/format.mdx` |
+| 時間類別 | `encoding.category.type: 'time'`，資料的 `categoryTime`（epoch 毫秒）；類別軸依時間單位選刻度（`utils/timeTicks.ts`）；依資料點等距排列、跳過沒有資料的時間。**連續時間比例尺尚未提供**（INF-4 第二階段） | [INF-4](proposals/INF-4-time-axis.md) |
+| multivariate + 類別軸 | RangePlot 骨架（類別軸、數值軸、輔助線、縮放）；維度參數 `xxxDimensions`（`'auto'` 或維度名稱／索引，`utils/dimensions.ts`）；類別清單 `utils/categoryList.ts`；multivariate 維度可為時間（`type: 'time'`） | [INF-6](proposals/INF-6-category-multivariate.md)、`docs/zh/plugins/range-plot.mdx` |
+| 寬表格多數值 | `encoding.value.fold` 把多個數值欄位展開成 series（只影響 series、grid 資料），搭配 `visibleFilter` 讓不同 Plugin 畫不同數值；`encoding.color.assign` 指定名稱的顏色；series 顏色依名稱在整張圖共用（fold 與 multivariate 並存不撞色） | [INF-7](proposals/INF-7-value-fold.md)、`docs/zh/api/encoding.mdx` |
+| 多面板、共用類別軸 | `styles.padding` 支援百分比（排列面板）；類別軸 Plugin 的 `categoryLink`（同組同步縮放、輔助線、對齊繪圖區）；縮放手勢一律透過 `utils/zoomDispatcher.ts` 的 `registerZoomTarget`（**不要**直接在根 svg 掛 `d3.zoom`），新的類別軸 Plugin 以 `utils/categoryLink.ts` 接上 | [INF-9](proposals/INF-9-category-link.md)、`docs/zh/api/plugin-api.mdx` |
+| 長條寬度與間距 | `barWidth`、`barPadding`、`barGroupPadding`（`'auto'`）的計算共用 `utils/barLayout.ts`；以 `visibleFilter` 隱藏整個 series 時不佔並排位置（`getVisibleSeriesLabels`） | [bar-group-padding-auto](proposals/bar-group-padding-auto.md) |
+| 自動留白 | 軸 Layer 以 `updateAxisRequiredPadding` 回報需要的留白，同名或同組 Plugin 對齊、避開 Legend（`utils/autoPadding.ts`） | `docs/zh/api/plugin-api.mdx`「自動留白」 |
+| 遊樂場參數提示 | site 遊樂場的「?」提示與輸入建議由 `types.ts` 的型別與 JSDoc 產生：參數型別寫精確（字串常數的聯集）並寫 JSDoc 第一段 | [site-playground-param-hints](proposals/site-playground-param-hints.md) |
+
+已知限制：NetworkPlot 的縮放仍直接在根 svg 掛 `d3.zoom`，與其他有縮放的 Plugin 放在同一張圖時會互相覆蓋（T-NET-1 若修改縮放，改用 `registerZoomTarget`）。
+
 ## 共同規則
 
 1. **分支**：從 `hundred-charts-dev` 開分支 `hc/<任務 ID 小寫>`（例如 `hc/t-grid-1`），完成後開 PR 回 `hundred-charts-dev`。不要直接推到 `hundred-charts-dev`、`main`、`v4-dev`。
@@ -33,6 +51,8 @@
 3. **多人同時修改的熱點檔案**：下列檔案可能有其他 agent 同時修改，只能**在既有清單的尾端追加**，不要重排、不要改動別人的內容：
    - Plugin 的 Layer 註冊清單（例如 `GridPlot.ts` 的 `layers: [...]`）、`types.ts` 的 `AllLayerParams`、`defaults.ts`、`plugins/index.ts` 的 export
    - `site/lib/examples/registry.ts`（在對應 Plugin 區塊的尾端追加）、`site/messages/zh.json`、`site/messages/en.json`（在 `Demo.Examples` 尾端追加）
+   - `demo/visual-tests/cases.ts`（尾端追加）
+   - `site/lib/playground/param-hints.generated.json`：**產生的檔案，不要手動編輯或手動合併衝突**。發生衝突時，rebase 到最新的 `hundred-charts-dev`、建置套件後重新執行 `node scripts/generate-param-hints.mjs` 再提交。
 4. **CHANGELOG 不直接修改**：把要記錄的變更寫在 `docs-ai/changelog-fragments/<任務 ID>.md`（格式同 `CHANGELOG.md` 的 Added / Changed / Fixed 分類），由整合者合併，避免多個 PR 互相衝突。
 5. **參數設計**（AGENTS.md）：
    - 同一概念在所有 Plugin / Layer 用相同名稱、型別、預設值；新增前先搜尋既有命名。
@@ -56,6 +76,7 @@
 - [ ] 建置：依序在 `packages/@orbcharts/core`、`packages/@orbcharts/plugin-basic`、`packages/orbcharts` 執行 `pnpm build`，**沒有型別錯誤**（建置設定在有型別錯誤時會中止）。
 - [ ] 發佈前檢查：在三個套件目錄各執行 `node ../../../scripts/check-package-dist.mjs`（`packages/orbcharts` 為 `../../scripts/...`），全部通過。
 - [ ] demo 型別檢查：在 `demo/` 執行 `npx tsc --noEmit -p .`，沒有錯誤。
+- [ ] 參數提示：在 repo 根目錄執行 `node scripts/generate-param-hints.mjs`（新增或修改參數後重新產生並提交），再執行 `node scripts/generate-param-hints.mjs --check` 通過（檢查對照表是否最新、每個預設參數是否都有型別）。新參數要有精確的型別與 JSDoc 說明。
 - [ ] 範例：每個範例編號在 `site/lib/examples/registry.ts` 有一筆範例，`site/messages/zh.json`、`en.json` 有標題；在 `site/` 執行 `pnpm build` 成功。
 - [ ] 實際畫面：啟動 demo 或 site 開發伺服器，在瀏覽器確認每個新範例都正確繪製、hover 有 Tooltip、主控台沒有錯誤；有雙版本的 Layer 以 `graphicRenderer` 的 svg 與 canvas 各確認一次，兩者外觀一致，且執行期切換沒有殘留。
 - [ ] 測試：執行下方「測試指令」，全部通過；為新增的計算函式（例如統計、迴歸、堆疊）補上單元測試；每個新範例在 `demo/visual-tests/cases.ts` 加入視覺回歸案例（有雙版本的 Layer 設定 `renderers: ['svg', 'canvas']`）並產生基準圖。
@@ -122,7 +143,7 @@
 
 ## Wave 0：基礎架構（INF）
 
-> 由本專案的主要開發 session 完成，完成前不分派 Wave 1 以後的任務。各項會修改 core，依 AGENTS.md 先提方案、確認後實作。背景與現況見 [chart-roadmap.md](chart-roadmap.md) 第八節。
+> **已全部完成**（INF-4 的連續時間為第二階段，尚未排定）。由本專案的主要開發 session 完成，完成前不分派 Wave 1 以後的任務。各項會修改 core，依 AGENTS.md 先提方案、確認後實作。背景與現況見 [chart-roadmap.md](chart-roadmap.md) 第八節。
 
 | ID | 內容 | 交付物 |
 |---|---|---|
@@ -134,7 +155,7 @@
 | INF-6 | 類別軸 + multivariate | 決定新 Plugin（暫稱 RangePlot）或共用 GridPlot 的軸與縮放 Layer，建立骨架與範例 |
 | INF-7 | 寬表格多數值 | 評估後改為 encoding 層的 `value.fold`（多個數值欄位展開成 series），並加入依名稱共用色階、`color.assign`、20 色預設色票 |
 | INF-8 | 數字與日期格式、語系 | 以 Intl 為基礎的格式化工具與參數（千分位、百分比、日期、縮寫） |
-| INF-9 | 跨 Plugin 互動狀態（評估） | 多 Plugin 共用縮放與十字線的機制（可基於 `shared`） |
+| INF-9 | 跨 Plugin 共用類別軸 | `categoryLink`（同組同步縮放、輔助線、繪圖區對齊）、百分比留白（面板排列）、根 svg 共用的縮放手勢分派；選取、刷選、下鑽未做 |
 
 **測試指令**（INF-1 已完成）：
 
@@ -177,6 +198,8 @@ cd demo && pnpm test:visual:update
   1. 新增 base `BaseReferenceLine`、`BaseReferenceArea` 與 GridPlot Layer `ReferenceLine`、`ReferenceArea`（數值位置的水平線、類別位置的垂直線、數值區間底色；支援固定值與 `'mean'` 等統計值）。這兩個 base 之後會給 ScatterPlot、TimelinePlot 使用，請寫成與 Plugin 無關的介面。
   2. 新增 `ValueLabel`、`EndLabel`（線尾 series 名稱，多線時避免重疊）。可參考 RacingPlot 的 ValueLabel 抽出共用 base。
   3. 迷你走勢圖只需範例（不顯示軸、padding 0）。
+  4. 標籤的數值格式參數用 `NumberFormat`（預設 `'auto'`，依語系；見「Wave 0 提供的基礎能力」）。
+  5. #44 燃盡圖（`date, actual, ideal`）、#45 子彈圖（`item, value, target`）的資料是寬表格：用 `encoding.value.fold` 展開成 series，各 Plugin / Layer 以 `visibleFilter` 選擇要畫的數值，不要要求使用者把資料轉成長表格。
 - **驗收重點**：標籤與參考線在縮放（CategoryZoom）、`separateSeries`、橫向 `direction` 下位置正確。
 
 ### T-PART-1：PartitionPlot 擴充
@@ -191,7 +214,7 @@ cd demo && pnpm test:visual:update
 - **範例**：#40 象限圖、#41 趨勢線散佈、#65 標籤散佈
 - **可修改範圍**：`plugin-basic/src/plugins/ScatterPlot/`、`baseLayers/`、`utils/` 新檔案、`docs/*/plugins/scatter-plot.mdx`、site 範例與 messages
 - **工作內容**：新增 `QuadrantGuide`（中線與四象限底色、標題）、`PointLabel`（以 d3-force 微調避免重疊）、`TrendLine`（線性迴歸，計算函式獨立並有單元測試）。
-- **驗收重點**：XZoom 縮放後中線、趨勢線位置正確。
+- **驗收重點**：XZoom 縮放後中線、趨勢線位置正確（XZoom 的手勢已改由 `utils/zoomDispatcher.ts` 分派，不要另外掛 `d3.zoom`）。
 
 ### T-DIST-1：DistributionPlot（新 Plugin）
 
@@ -207,7 +230,7 @@ cd demo && pnpm test:visual:update
 - **資料格式**：grid（series × category）。
 - **依賴**：INF-3（依數值上色、連續色條 Legend）、INF-4（日曆模式的日期）。
 - **可修改範圍**：新目錄 `plugin-basic/src/plugins/MatrixPlot/`、`plugins/index.ts`、`baseLayers/` 新檔案、新文件 `docs/*/plugins/matrix-plot.mdx`、site 範例與 messages
-- **工作內容**：Layer `HeatCell`（顏色使用 INF-3 的連續色階，不在 Layer 自訂色階）、`MatrixBubble`（泡泡尺度與 CategoricalPlot、RankedPlot 一致）、`SeriesAxis`；參數 `layout: 'grid' | 'calendar'`。
+- **工作內容**：Layer `HeatCell`（顏色使用 INF-3 的連續色階：`encoding.color.by: 'value'`，Layer 以 `'data'` 取資料的顏色，不在 Layer 自訂色階）、`MatrixBubble`（泡泡尺度與 CategoricalPlot、RankedPlot 一致）、`SeriesAxis`；參數 `layout: 'grid' | 'calendar'`。
 - **驗收重點**：深色模式色階正確；Legend 顯示連續色條。
 
 ### T-HIER-1：HierarchyPlot 版面
@@ -223,6 +246,7 @@ cd demo && pnpm test:visual:update
 - **可修改範圍**：`plugin-basic/src/plugins/NetworkPlot/`、`baseLayers/` 新檔案、`docs/*/plugins/network-plot.mdx`、site 範例與 messages
 - **工作內容**：Layer `Chord`（d3.chord）、`ArcDiagram`；ForceDirected / ForceDirectedBubble 參數 `layout: 'force' | 'radial' | 'circular'`、`focusNode`。既有拖曳、縮放、canvas 命中判斷見 `NetworkPlot/layers/forceNetworkCanvas.ts`。
 - **驗收重點**：切換 `layout` 時模擬重新收斂、舊模擬已停止（參考 4.1.0 修正的殘留模擬問題）。
+- **注意**：NetworkPlot 的縮放目前直接在根 svg 掛 `d3.zoom`（見「已知限制」）；若修改縮放，改用 `registerZoomTarget`。
 
 ---
 
@@ -238,9 +262,13 @@ cd demo && pnpm test:visual:update
 
 - **範例**：#46 K 線、#47 K 線 + 成交量、#49 範圍面積
 - **資料格式**：multivariate，一筆一根 K 棒（`category` 為日期，維度 open、high、low、close）。
-- **依賴**：INF-4（時間軸跳過空檔模式）、INF-5、INF-6
-- **工作內容**：Layer `Candlestick`（參數 `ohlcDimensions`，漲跌色使用 INF-3 的語意色）、`RangeArea`（`rangeDimensions`）；#47 以 RangePlot + GridPlot（成交量）上下排列並同步縮放。
-- **注意**：此 Plugin 是日後股票 module 的基礎，見 chart-roadmap.md 第九節。
+- **依賴**：INF-4（時間軸跳過空檔模式）、INF-5、INF-6、INF-7、INF-9（皆已完成）
+- **工作內容**：
+  1. Layer `Candlestick`（svg + canvas；參數 `ohlcDimensions`，預設依維度順序；漲跌色使用 INF-3 的 `'positive'`、`'negative'`，預設依語系的紅漲綠跌／綠漲紅跌）。
+  2. Layer `RangeArea`（svg + canvas；`rangeDimensions`，與既有 `RangeBar` 相同的維度規則）。
+  3. #47：資料為一筆一根 K 棒的寬表格（`date, open, high, low, close, volume`）。K 線用 `encoding.multivariate`（OHLC）給 RangePlot；成交量用 `encoding.value.fold` 給 GridPlot；以百分比 `styles.padding` 排成上下兩個面板；同步縮放、輔助線與對齊由 `categoryLink`（預設 `'auto'`）處理，不需要另外實作。可參考 demo 視覺案例 `linked-panels` 與 site 範例 `range-plot-linked-panels`。
+- **驗收重點**：在價格或成交量任一面板都能縮放且兩者同步；輔助線在兩個面板的同一個類別；週末等沒有資料的日期不佔位置。
+- **注意**：此 Plugin 是日後股票 module 的基礎，見 chart-roadmap.md 第九節。水平十字線與數值軸上的數值標籤不在此任務範圍（見 INF-9 提案第 10 節）。
 
 ### T-POLAR-1：PolarPlot（新 Plugin）
 
@@ -255,6 +283,7 @@ cd demo && pnpm test:visual:update
 - **資料格式**：multivariate（維度 start、end；category 為任務）。
 - **依賴**：INF-4、T-GRID-2（ReferenceLine 的「今天」線）
 - **工作內容**：Layer `TimeAxis`、`TaskBar`（`intervalDimensions`）、`Milestone`（標籤避免重疊）。
+- **注意**：開始、結束為 multivariate 的時間維度（`type: 'time'`，值為 epoch 毫秒）；時間軸是**連續時間比例尺**（INF-4 第二階段尚未提供），在 TimelinePlot 內以 `d3.scaleTime` 實作 `TimeAxis`，日期格式用 `DateFormat` 與 `createDateFormatter`。若發現需要 core 的支援，在 PR 說明中提出。
 
 ### T-RANK-1：RankedPlot 凹凸圖
 
@@ -316,6 +345,7 @@ cd demo && pnpm test:visual:update
 - [ ] 建置（core、plugin-basic、orbcharts）無型別錯誤
 - [ ] check-package-dist 通過
 - [ ] demo 型別檢查通過
+- [ ] 參數提示對照表已重新產生，`generate-param-hints.mjs --check` 通過
 - [ ] site 範例與 build
 - [ ] 瀏覽器確認（svg / canvas、Tooltip、主控台無錯誤）
 - [ ] 測試指令通過、新增單元測試
