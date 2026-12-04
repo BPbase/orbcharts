@@ -15,8 +15,14 @@ export interface EncodingSeries {
 
 export interface EncodingCategory {
   from: string
-  sort: 'original' | 'alphabetical' | string[]
+  /** 'time' 為依時間先後排序（type 為 'time' 時才有效） */
+  sort: 'original' | 'alphabetical' | 'time' | string[]
   ignore?: boolean
+  /**
+   * 類別的型別：'text'（預設）為文字；'time' 為時間，類別值可以是 Date、epoch 毫秒或 ISO 8601 字串
+   * （只有日期或沒有時區的字串視為當地時間），解析結果寫入資料的 categoryTime，類別軸改以時間刻度與日期格式顯示
+   */
+  type?: 'text' | 'time'
 }
 
 export interface EncodingValue {

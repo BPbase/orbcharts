@@ -48,7 +48,7 @@ export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_AXIS_PARAMS: CategoricalPlotCateg
   axisLineVisible: true,
   axisLineColorType: 'primary',
   ticks: 'all',
-  tickFormat: text => text,
+  tickFormat: 'auto',
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: false,
@@ -57,7 +57,6 @@ export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_AXIS_PARAMS: CategoricalPlotCateg
   tickTextRotate: 'auto',
   tickTextColorType: 'primary'
 }
-DEFAULT_CATEGORICAL_PLOT_CATEGORY_AXIS_PARAMS.tickFormat.toString = () => `text => text`
 
 export const DEFAULT_CATEGORICAL_PLOT_VALUE_AXIS_PARAMS: CategoricalPlotValueAxisParams = {
   label: '',
@@ -85,8 +84,7 @@ export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_AUX_PARAMS: CategoricalPlotCatego
   lineColorType: 'primary',
   labelColorType: 'primary',
   labelTextColorType: 'background',
-  labelTextFormat: text => text,
+  labelTextFormat: 'auto',
   labelPadding: 20,
   labelRotate: 'auto'
 }
-DEFAULT_CATEGORICAL_PLOT_CATEGORY_AUX_PARAMS.labelTextFormat.toString = () => `text => text`

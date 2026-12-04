@@ -120,8 +120,8 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `labelColorType` | `ColorType` | `'primary'` | Axis label color |
 | `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
 | `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
-| `ticks` | `number \| 'auto' \| 'all'` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)) |
-| `tickFormat` | `string \| ((text) => string)` | `text => text` | Tick text formatter |
+| `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)). For time categories, `'auto'` picks ticks by time unit and `{ every: 'month', step?: number }` sets the interval (see [Date formats](/docs/api/format#date-formats)) |
+| `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | Tick text format: `'auto'` shows the text as-is (dates by tick unit and locale for time categories); text categories accept a d3-format string or function; time categories accept a `DateFormat` (see [Date formats](/docs/api/format#date-formats)) |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
 | `tickFullLine` | `boolean` | `false` | Whether to draw full gridlines |

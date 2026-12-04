@@ -94,6 +94,7 @@ interface ModelDatumGrid {
   seriesIndex: number
   category: string
   categoryIndex: number
+  categoryTime?: number | null // encoding.category.type 為 'time' 時，類別解析後的時間（epoch 毫秒）；否則為 null
 }
 ```
 

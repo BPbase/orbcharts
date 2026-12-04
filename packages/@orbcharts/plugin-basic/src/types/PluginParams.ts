@@ -107,7 +107,7 @@ export type NumberFormat =
 
 /**
  * 日期格式：
- * - 'auto'：依語系輸出日期（年、月、日）
+ * - 'auto'：依語系輸出日期（年、月、日；時間不是午夜時再加上時、分）。時間類別軸的刻度則依刻度單位選擇格式
  * - 其他字串：d3-time-format 格式字串（例如 '%Y-%m-%d'）
  * - Intl.DateTimeFormatOptions：傳給 Intl.DateTimeFormat（依圖表語系）
  * - 函式：自訂格式

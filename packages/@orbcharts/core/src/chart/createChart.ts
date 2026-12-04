@@ -273,11 +273,15 @@ function encodingOptionsValidator (encodingConfig: DeepPartial<Encoding>): Valid
         toBeTypes: ['string']
       },
       sort: {
-        toBe: '"original" | "alphabetical" | string[]',
-        test: (value: any) => value === 'original' || value === 'alphabetical' || (Array.isArray(value) && value.every((v) => typeof v === 'string'))
+        toBe: '"original" | "alphabetical" | "time" | string[]',
+        test: (value: any) => value === 'original' || value === 'alphabetical' || value === 'time' || (Array.isArray(value) && value.every((v) => typeof v === 'string'))
       },
       ignore: {
         toBeTypes: ['boolean']
+      },
+      type: {
+        toBe: '"text" | "time"',
+        test: (value: any) => value === 'text' || value === 'time'
       }
     })
     if (categoryResult.status === 'error') {

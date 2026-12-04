@@ -21,7 +21,7 @@ Encoding is passed through the `encoding` option when creating a chart, and can 
 interface Encoding {
   dataset:  { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
   series:   { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
-  category: { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
+  category: { from: string; sort: 'original' | 'alphabetical' | 'time' | string[]; ignore?: boolean; type?: 'text' | 'time' }
   value:    { from: string; sort: 'original' | 'asc' | 'desc'; aggregate: 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count' | 'none' }
   multivariate: Array<{ from: string; name: string }>
   color:    {
@@ -112,7 +112,7 @@ chart.updateEncoding({
 })
 ```
 
-- `dataset` / `series` / `category` accept `'original'`, `'alphabetical'`, or a custom-order `string[]`.
+- `dataset` / `series` / `category` accept `'original'`, `'alphabetical'`, or a custom-order `string[]`. When `category` is declared as time (`type: 'time'`), it also accepts `'time'` (chronological order).
 - `value` accepts `'original'`, `'asc'`, `'desc'`.
 
 ```ts
@@ -121,6 +121,29 @@ chart.updateEncoding({
   series: { sort: ['North', 'Central', 'South'] },
 })
 ```
+
+## Time categories
+
+When categories are dates or times (daily closing prices, monthly revenue, ...), set `category.type: 'time'`:
+
+```ts
+new OrbCharts(el, {
+  data: [
+    { series: 'Close', category: '2026-12-01', value: 512 },
+    { series: 'Close', category: '2026-12-02', value: 518 },
+    // ...
+  ],
+  encoding: {
+    category: { type: 'time', sort: 'time' }
+  },
+  plugins: [new GridPlot({ Line: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {} })]
+})
+```
+
+- Category values can be `Date`, epoch milliseconds, or ISO 8601 strings (`'2026-12-03'`, `'2026-12'`, `'2026-12-03T14:30'`, `'2026-12-03T14:30:00+08:00'`). Date-only strings and strings without a time zone are treated as **local time** (JavaScript's `new Date('2026-12-03')` treats them as UTC, which shows the previous day west of UTC). Other strings (such as `'2024Q1'`) are not treated as time.
+- The parsed time is written to each datum's `categoryTime` (epoch milliseconds, `null` when it cannot be parsed); `category` keeps the original string, and `Date` or number values become names like `'2026-12-03'` or `'2026-12-03T14:30'`.
+- Data is laid out **evenly by category index**, so times without data (weekends, holidays, market closures) take no space. The category axis picks ticks by time unit (year, quarter, month, week, day, hour, minute), places each tick on the first datum after the unit starts, and formats labels by locale (see [Locale and number formats](/docs/api/format#date-formats)). CategoryGuide labels and the Tooltip title also show dates.
+- The default is `type: 'text'`, so nothing changes unless you set it. A continuous time axis (positions proportional to actual time) is not supported yet.
 
 ## Aggregation
 

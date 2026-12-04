@@ -3,6 +3,7 @@ import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { getColorByFrom } from '../utils/colorUtils'
 import { resolveGroupKey } from '../utils/encodingUtils'
+import { applyCategoryTime, isTimeCategory, sortNamesByTime } from '../utils/time'
 
 export const createMultivariateData = (rawData: RawData, encoding: Encoding, theme: Theme): ModelDataMultivariate[] => {
   // 依據 dataset 欄位將資料分組
@@ -118,7 +119,9 @@ export const createMultivariateData = (rawData: RawData, encoding: Encoding, the
       sortedCategoryNames = sortNamesBySpecifiedOrder(encoding.category.sort as string[], sortedCategoryNames)
     } else if (encoding.category.sort === 'alphabetical') {
       // alphabetical 排序：依照字母順序（original 即為原始資料中出現的順序）
-      sortedCategoryNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+      sortedCategoryNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))    } else if (encoding.category.sort === 'time' && isTimeCategory(encoding)) {
+      // time 排序：依時間先後（類別宣告為時間時才有效）
+      sortedCategoryNames = sortNamesByTime(globalCategoryOrder)
     }
 
     // 依據排序後的系列名稱來建立最終的資料結構
@@ -187,7 +190,10 @@ export const createMultivariateData = (rawData: RawData, encoding: Encoding, the
   })
 
   // encoding.color.by 為 'value' 時依數值（指定的維度）重新上色
-  applyValueColors(result.map(dataset => dataset.flat()), 'multivariate', encoding, theme)
+  // 類別為時間時寫入 categoryTime
+  result.forEach(dataset => applyCategoryTime(dataset, encoding))
+
+    applyValueColors(result.map(dataset => dataset.flat()), 'multivariate', encoding, theme)
 
   return result
 }

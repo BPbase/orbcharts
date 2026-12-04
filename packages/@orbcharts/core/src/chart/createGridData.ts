@@ -4,6 +4,7 @@ import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getColorByFrom } from '../utils/colorUtils'
 import { resolveGroupKey } from '../utils/encodingUtils'
+import { applyCategoryTime, isTimeCategory, sortNamesByTime } from '../utils/time'
 
 export const createGridData = (rawData: RawData, encoding: Encoding, theme: Theme): ModelDataGrid[] => {
   // 依據 dataset 欄位將資料分組
@@ -122,7 +123,9 @@ export const createGridData = (rawData: RawData, encoding: Encoding, theme: Them
       globalSortedCategoryNames = globalCategoryOrder
     } else if (encoding.category.sort === 'alphabetical') {
       // alphabetical 排序：依照字母順序
-      globalSortedCategoryNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+      globalSortedCategoryNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))    } else if (encoding.category.sort === 'time' && isTimeCategory(encoding)) {
+      // time 排序：依時間先後（類別宣告為時間時才有效）
+      globalSortedCategoryNames = sortNamesByTime(globalCategoryOrder)
     }
 
     // 依據排序後的系列名稱來建立最終的資料結構
@@ -249,6 +252,9 @@ export const createGridData = (rawData: RawData, encoding: Encoding, theme: Them
 
     result.push(gridData)
   })
+
+  // 類別為時間時寫入 categoryTime
+  result.forEach(dataset => applyCategoryTime(dataset, encoding))
 
   // encoding.color.by 為 'value' 時依數值重新上色
   applyValueColors(result.map(dataset => dataset.flat()), 'grid', encoding, theme)

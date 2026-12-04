@@ -49,6 +49,9 @@ describe('createDateFormatter', () => {
     expect(createDateFormatter('auto', 'en-US')(date)).toBe('12/3/2026')
     expect(createDateFormatter('%Y-%m-%d', 'en-US')(date)).toBe('2026-12-03')
   })
+  it("'auto' 在時間不是午夜時加上時、分", () => {
+    expect(createDateFormatter('auto', 'en-US')(new Date(2026, 11, 3, 14, 5))).toBe('12/3/2026, 2:05 PM')
+  })
 })
 
 describe('resolveNumberFormatParams', () => {

@@ -23,7 +23,7 @@ import { measureTextWidth } from '../../../utils/commonUtils'
 import { renderTspansOnAxis } from '../../../utils/d3Graphics'
 import type { Theme } from '@orbcharts/core'
 import { d3EventObservable } from '../../../utils/observables'
-import { renderAxisAlignedLabel } from '../../../baseLayers/BaseCategoryGuide'
+import { renderAxisAlignedLabel, formatCategoryLabel } from '../../../baseLayers/BaseCategoryGuide'
 
 interface LineDatum {
   id: string
@@ -68,14 +68,16 @@ function createLineData ({ categoryLabel, axisX, axisHeight, layerParams }: {
     : []
 }
 
-function createLabelData ({ categoryLabel, axisX, layerParams, textSizePx, rowAmount }: {
+function createLabelData ({ categoryLabel, categoryTime, axisX, layerParams, textSizePx, rowAmount, locale }: {
   categoryLabel: string
+  categoryTime: number | null
   axisX: number
   layerParams: CategoricalPlotCategoryGuideParams
   textSizePx: number
   rowAmount: number
+  locale: string
 }) {
-  const text = parseTickFormatValue(categoryLabel, layerParams.labelTextFormat)
+  const text = formatCategoryLabel(categoryLabel, categoryTime, layerParams.labelTextFormat, locale)
   const textArr = text.split('\n')
   const maxLengthText = textArr.reduce((acc, current) => current.length > acc.length ? current : acc, '')
   const textWidth = measureTextWidth(maxLengthText, textSizePx)
@@ -230,7 +232,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
       lineColorType: { toBeOption: 'ColorType' },
       labelColorType: { toBeOption: 'ColorType' },
       labelTextColorType: { toBeOption: 'ColorType' },
-      labelTextFormat: { toBeTypes: ['string', 'Function'] },
+      labelTextFormat: { toBeTypes: ['string', 'Function', 'object'] },
       labelPadding: { toBeTypes: ['number'] },
       labelRotate: {
         toBe: 'number | "auto"',
@@ -280,6 +282,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
       rootMousemove: rootMousemove$,
       ordinalScale: context.ordinalScale$,
       categoryLabels: context.categoryLabels$,
+      computedData: context.computedData$,
       layout: context.layout$,
       categoryScaleDomainValue: context.categoryScaleDomainValue$
     }).pipe(
@@ -292,9 +295,11 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
         const categoryCount = data.categoryLabels.length
         const categoryIndex = Math.max(0, Math.min(categoryCount - 1, Math.round(rawIndex)))
         const categoryLabel = data.categoryLabels[categoryIndex] ?? ''
+        // 類別為時間時，標籤依日期格式顯示
+        const categoryTime = (data.computedData[0] ?? [])[categoryIndex]?.categoryTime ?? null
         // axisX is the X position of this category (vertical aux line drawn here)
         const axisX = data.ordinalScale(categoryIndex) ?? 0
-        return { categoryIndex, categoryLabel, axisX }
+        return { categoryIndex, categoryLabel, categoryTime, axisX }
       }),
       shareReplay(1)
     )
@@ -351,7 +356,8 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
       textReverseTransformWithRotate: textReverseTransformWithRotate$,
       textReverseTransform: textReverseTransform$,
       tickLabelLayout: context.categoryAxisTickLabelLayout$,
-      fontSizePx: context.fontSizePx$
+      fontSizePx: context.fontSizePx$,
+      locale: context.locale$
     }).pipe(
       takeUntil(destroy$),
       switchMap(async d => d)
@@ -372,10 +378,12 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
 
       const labelData = createLabelData({
         categoryLabel,
+        categoryTime: data.hoveredSeriesInfo.categoryTime,
         axisX,
         layerParams: data.layerParams,
         textSizePx: data.fontSizePx,
-        rowAmount: data.rowAmount
+        rowAmount: data.rowAmount,
+        locale: data.locale
       })
       // labelRotate 'auto'：以類別軸刻度文字相同的排版繪製，蓋住軸上的刻度文字；兩種繪製方式切換時先移除舊的標籤
       const isAxisAligned = data.layerParams.labelRotate === 'auto' && !!data.tickLabelLayout

@@ -24,7 +24,8 @@ export const DEFAULT_DATA_ENCODING: Encoding = {
   category: {
     from: 'category',
     sort: 'original',
-    ignore: false
+    ignore: false,
+    type: 'text'
   },
   value: {
     from: 'value',

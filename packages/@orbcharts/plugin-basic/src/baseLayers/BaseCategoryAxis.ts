@@ -30,6 +30,9 @@ import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
 import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
 import { resolveCategoryTicks, resolveDeprecatedNull } from '../utils/autoTicks'
+import { resolveTimeCategoryTicks } from '../utils/timeTicks'
+import type { TimeTicksEvery } from '../utils/timeTicks'
+import type { DateFormat } from '../types/PluginParams'
 
 export interface BaseCategoryAxisParams {
     label: string;
@@ -37,9 +40,18 @@ export interface BaseCategoryAxisParams {
     labelColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
-    /** 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'） */
-    ticks: number | 'auto' | 'all' | null;
-    tickFormat: string | ((text: any) => string | d3.NumberValue);
+    /**
+     * 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'）。
+     * 類別為時間（encoding.category.type 'time'）時，'auto' 依時間單位（年、月、日…）選擇刻度，
+     * 也可以用 { every: 'month', step?: number } 指定時間間隔
+     */
+    ticks: number | 'auto' | 'all' | TimeTicksEvery | null;
+    /**
+     * 刻度文字格式：'auto'（預設）文字類別原樣顯示、時間類別依刻度單位與語系顯示日期；
+     * 文字類別可用 d3-format 字串或函式（參數為類別名稱）；
+     * 時間類別可用 DateFormat（d3-time-format 字串、Intl.DateTimeFormatOptions 或函式，函式參數為 Date）
+     */
+    tickFormat: 'auto' | string | Intl.DateTimeFormatOptions | ((text: any) => string | d3.NumberValue);
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
@@ -55,6 +67,8 @@ interface ResolvedCategoryAxisParams extends Omit<BaseCategoryAxisParams, 'tickT
   tickTextRotate: number
   // 實際顯示的刻度（類別索引）
   tickValues: number[]
+  // 時間類別：每個類別索引的刻度文字（不是刻度的為空字串）；文字類別為 null
+  timeTickLabels: string[] | null
 }
 
 // 類別軸比例尺的範圍（類別索引，含 scalePadding）
@@ -95,6 +109,8 @@ interface BaseCategoryAxisContext {
   layout$?: Observable<Layout>
   // Optional: 回報刻度文字的排版（角度、對齊、位置），layer 關閉時由呼叫端回報 null
   onTickLabelLayoutChange?: (layout: CategoryAxisTickLabelLayout) => void
+  // Optional: 圖表語系（時間類別的日期格式），未提供時為 'en-US'
+  locale$?: Observable<string>
 }
 
 interface TextAlign {
@@ -156,9 +172,12 @@ interface GroupLabelData {
 // const categoryLabelClassName = createClassName(pluginName, 'categoryLabel')
 const defaultTickSize = 6
 
-function createGroupLabelData (categoryLabels: string[], tickFormat: string | ((text: any) => string  | d3.NumberValue)): GroupLabelData[] {
+function createGroupLabelData (categoryLabels: string[], tickFormat: BaseCategoryAxisParams['tickFormat']): GroupLabelData[] {
   return categoryLabels.map((_text, i) => {
-    const text = parseTickFormatValue(_text, tickFormat)
+    // 'auto'：文字類別原樣顯示；物件格式（Intl 日期選項）只用於時間類別，文字類別同樣原樣顯示
+    const text = tickFormat === 'auto' || (tickFormat && typeof tickFormat === 'object')
+      ? String(_text ?? '')
+      : parseTickFormatValue(_text, tickFormat as string | ((text: any) => string | d3.NumberValue))
     const textArr = typeof text === 'string' ? text.split('\n') : [text]
     
     return {
@@ -371,6 +390,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
   onRequiredPaddingChange,
   layout$,
   onTickLabelLayoutChange,
+  locale$ = of('en-US'),
 }) => {
   
   const destroy$ = new Subject()
@@ -392,7 +412,8 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
     gridAxesSize: gridAxesSize$,
     fontSizePx: fontSizePx$,
     categoryAxisPosition: effectiveCategoryAxisPosition$,
-    gridContainerPosition: gridContainerPosition$
+    gridContainerPosition: gridContainerPosition$,
+    locale: locale$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
@@ -402,10 +423,40 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       // 因此以縮放後的實際軸長判斷刻度文字是否重疊
       const containerScale = data.gridContainerPosition[0]?.scale ?? [1, 1]
       const axisLength = data.gridAxesSize.width * (isVerticalAxis ? containerScale[1] : containerScale[0])
+      const ticks = resolveDeprecatedNull(data.params.ticks, `${pluginName}.${layerName}`, 'ticks')
+
+      // 時間類別（encoding.category.type 'time'）：依時間單位選擇刻度，標籤依刻度單位與語系格式化
+      const firstSeries = data.computedData[0] ?? []
+      const times = firstSeries.map(d => (d as any).categoryTime ?? null) as (number | null)[]
+      if (times.some(time => time !== null)) {
+        const result = resolveTimeCategoryTicks({
+          ticks,
+          rotate: data.params.tickTextRotate,
+          scaleDomain: getCategoryScaleDomain(data.categoryAxis, data.computedData),
+          times,
+          axisLength,
+          fontSizePx: data.fontSizePx,
+          isVerticalAxis,
+          format: data.params.tickFormat as DateFormat,
+          locale: data.locale
+        })
+        const timeTickLabels = times.map(() => '')
+        result.tickValues.forEach((index, i) => {
+          timeTickLabels[index] = result.labels[i]
+        })
+        return {
+          ...data.params,
+          tickTextRotate: result.rotate,
+          tickValues: result.tickValues,
+          timeTickLabels
+        }
+      }
+
+      // 時間間隔寫法只適用於時間類別，文字類別視同 'auto'
       const categoryLabels = (data.computedData[0] ?? []).map(d => d.category)
       const labelTexts = createGroupLabelData(categoryLabels, data.params.tickFormat).map(d => d.textArr.join('\n'))
       const { tickValues, rotate } = resolveCategoryTicks({
-        ticks: resolveDeprecatedNull(data.params.ticks, `${pluginName}.${layerName}`, 'ticks'),
+        ticks: typeof ticks === 'object' ? 'auto' : ticks,
         rotate: data.params.tickTextRotate,
         scaleDomain: getCategoryScaleDomain(data.categoryAxis, data.computedData),
         labelTexts,
@@ -416,7 +467,8 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       return {
         ...data.params,
         tickTextRotate: rotate,
-        tickValues
+        tickValues,
+        timeTickLabels: null
       }
     }),
     shareReplay(1)
@@ -732,7 +784,11 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
     takeUntil(destroy$),
     switchMap(async (d) => d),
     map(data => {
-      return createGroupLabelData(data.categoryLabels, data.baseCategoryAxisParams.tickFormat)
+      const { timeTickLabels, tickFormat } = data.baseCategoryAxisParams
+      if (timeTickLabels) {
+        return timeTickLabels.map(text => ({ text, textArr: text ? text.split('\n') : [] }))
+      }
+      return createGroupLabelData(data.categoryLabels, tickFormat)
     })
   )
 

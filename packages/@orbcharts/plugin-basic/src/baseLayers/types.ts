@@ -1,4 +1,4 @@
-import type { NumberFormat } from '../types/PluginParams'
+import type { NumberFormat, DateFormat } from '../types/PluginParams'
 import type { ColorType, EventData } from '@orbcharts/core'
 import type { Placement } from '../types/Common'
 import type { ComputedDatum } from '../types';
@@ -120,6 +120,10 @@ export interface BaseTooltipUtils {
     toCurrency: (num: number | null) => string;
     /** 依圖表語系格式化數字，format 預設 'auto'（寫法同各 Plugin 的數字格式參數） */
     formatNumber: (value: number | null, format?: NumberFormat) => string;
+    /** 依圖表語系格式化日期，format 預設 'auto'（寫法同 DateFormat）；無效的日期輸出空字串 */
+    formatDate: (date: Date | number | null, format?: DateFormat) => string;
+    /** 資料的類別名稱：類別為時間（encoding.category.type 'time'）時依語系顯示日期，否則為原本的類別名稱 */
+    formatCategory: (datum: { category?: string, categoryTime?: number | null }, format?: DateFormat) => string;
     measureTextWidth(text: string, size?: number): number;
 }
 export type BaseTooltipParams = {

@@ -64,11 +64,33 @@ new GridPlot({
 
 > **Tip**: string and object forms are serializable, so they work in config files and the site playground; functions are more flexible.
 
-The category axis `tickFormat` and CategoryGuide `labelTextFormat` format category text, so they still take a string or function and output the text as-is by default.
+The category axis `tickFormat` and CategoryGuide `labelTextFormat` format category text: the default `'auto'` outputs it as-is, and you can also use a d3-format string or a function (which receives the category name). For time categories, use the date formats below.
+
+## Date formats
+
+When the category is declared as time (`encoding.category.type: 'time'`, see [Encoding](/docs/api/encoding#time-categories)), the category axis `tickFormat` and CategoryGuide `labelTextFormat` accept a `DateFormat`:
+
+| Form | Description | Example (en-US) |
+|---|---|---|
+| `'auto'` (default) | The category axis picks a format by tick unit, and the first tick and ticks that cross into the next larger unit use a fuller format; CategoryGuide and Tooltip show the date (plus hours and minutes when not midnight) | `Jan 2026`, `Feb`, `Dec 3`, `2:00 PM`; `12/3/2026` |
+| d3-time-format string | See [d3-time-format](https://d3js.org/d3-time-format) | `'%Y-%m'` → `2026-12` |
+| `Intl.DateTimeFormatOptions` | Passed to `Intl.DateTimeFormat` (with the chart locale) | `{ month: 'long' }` → `December` |
+| Function | `(date: Date) => string` | `d => d.toISOString().slice(0, 10)` |
+
+For time categories, the category axis `ticks: 'auto'` picks a time unit from fine to coarse (second, minute, hour, day, week, month, quarter, half-year, year) based on the available space; `{ every: 'month', step: 3 }` sets the interval (`every` is `'year' | 'quarter' | 'month' | 'week' | 'day' | 'hour' | 'minute' | 'second'`). `'all'` and numbers keep their meaning (by category index); use `'auto'` when there is a lot of data.
+
+```ts
+new GridPlot({
+  Line: {},
+  CategoryAxis: { ticks: 'auto' },                       // pick the time unit automatically
+  // CategoryAxis: { ticks: { every: 'month', step: 3 }, tickFormat: '%Y/%m' },
+  ValueAxis: {}
+})
+```
 
 ## Formatting numbers in Tooltip
 
-The `utils` in the second argument of Tooltip's `renderFn` provides `formatNumber`, which formats with the chart locale:
+The `utils` in the second argument of Tooltip's `renderFn` provides `formatNumber`, `formatDate`, and `formatCategory`, which format with the chart locale:
 
 ```ts
 new Tooltip({
@@ -81,6 +103,9 @@ new Tooltip({
 ```
 
 `format` in `utils.formatNumber(value, format?)` defaults to `'auto'` and accepts the forms above. The previous `utils.toCurrency` still works but is not recommended.
+
+- `utils.formatDate(date, format?)`: formats a `Date` or epoch milliseconds; `format` is a `DateFormat` (default `'auto'`).
+- `utils.formatCategory(datum, format?)`: the datum's category name, shown as a date with the `DateFormat` when the category is time, otherwise the original category name. The default `renderFn` uses it for the title.
 
 ## Related
 

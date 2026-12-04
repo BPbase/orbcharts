@@ -19,8 +19,8 @@ import { fontSizePxObservable } from '../utils/observables'
 import { getSvgGElementSize, appendSvg } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { measureTextWidth, toCurrency } from '../utils/commonUtils'
-import { createNumberFormatter } from '../utils/format'
-import type { NumberFormat } from '../types/PluginParams'
+import { createNumberFormatter, createDateFormatter } from '../utils/format'
+import type { NumberFormat, DateFormat } from '../types/PluginParams'
 
 export interface BaseTooltipStyle {
     backgroundColor: string;
@@ -38,6 +38,10 @@ export interface BaseTooltipUtils {
     toCurrency: (num: number | null) => string;
     /** 依圖表語系格式化數字，format 預設 'auto'（寫法同各 Plugin 的數字格式參數） */
     formatNumber: (value: number | null, format?: NumberFormat) => string;
+    /** 依圖表語系格式化日期，format 預設 'auto'（寫法同 DateFormat）；無效的日期輸出空字串 */
+    formatDate: (date: Date | number | null, format?: DateFormat) => string;
+    /** 資料的類別名稱：類別為時間（encoding.category.type 'time'）時依語系顯示日期，否則為原本的類別名稱 */
+    formatCategory: (datum: { category?: string, categoryTime?: number | null }, format?: DateFormat) => string;
     measureTextWidth(text: string, size?: number): number;
 }
 export type BaseTooltipParams = {
@@ -329,6 +333,15 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
               formatNumber: (value: number | null, format: NumberFormat = 'auto') => value == null
                 ? ''
                 : createNumberFormatter(format, data.locale)(value),
+              formatDate: (date: Date | number | null, format: DateFormat = 'auto') => {
+                const time = date instanceof Date ? date.getTime() : date
+                return time == null || !Number.isFinite(time)
+                  ? ''
+                  : createDateFormatter(format, data.locale)(new Date(time))
+              },
+              formatCategory: (datum: { category?: string, categoryTime?: number | null }, format: DateFormat = 'auto') => datum.categoryTime != null
+                ? createDateFormatter(format, data.locale)(new Date(datum.categoryTime))
+                : (datum.category ?? ''),
               measureTextWidth
             },
             styles: data.tooltipStyle,

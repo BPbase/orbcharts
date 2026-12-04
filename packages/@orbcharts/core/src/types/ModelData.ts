@@ -16,6 +16,8 @@ export interface ModelDatumSeries extends ModelDatumBase {
   seriesIndex: number
   category: string
   categoryIndex: number
+  /** encoding.category.type 為 'time' 時，類別解析後的時間（epoch 毫秒）；無法解析或類別不是時間時為 null */
+  categoryTime?: number | null
 }
 
 export interface ModelDatumGrid extends ModelDatumBase {
@@ -23,6 +25,8 @@ export interface ModelDatumGrid extends ModelDatumBase {
   seriesIndex: number
   category: string
   categoryIndex: number
+  /** encoding.category.type 為 'time' 時，類別解析後的時間（epoch 毫秒）；無法解析或類別不是時間時為 null */
+  categoryTime?: number | null
 }
 
 export interface ModelDatumMultivariate extends ModelDatumBase {
@@ -30,6 +34,8 @@ export interface ModelDatumMultivariate extends ModelDatumBase {
   seriesIndex: number
   category: string
   categoryIndex: number
+  /** encoding.category.type 為 'time' 時，類別解析後的時間（epoch 毫秒）；無法解析或類別不是時間時為 null */
+  categoryTime?: number | null
   multivariate: Array<{
     index: number // 維度
     name: string // multivariate 的 label

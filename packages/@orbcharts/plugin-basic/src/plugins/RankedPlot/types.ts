@@ -1,3 +1,4 @@
+import type { BaseCategoryAxisParams } from '../../baseLayers/BaseCategoryAxis'
 import type { Padding } from '../../types/PluginParams'
 import * as d3 from 'd3'
 import { Observable, Subject } from 'rxjs'
@@ -108,9 +109,13 @@ export interface RankedPlotCategoryAxisParams {
   labelColorType: ColorType
   axisLineVisible: boolean
   axisLineColorType: ColorType
-  /** 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'） */
-  ticks: number | 'auto' | 'all' | null
-  tickFormat: string | ((text: any) => string | d3.NumberValue)
+  /**
+   * 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'）。
+   * 類別為時間時，'auto' 依時間單位選擇刻度，也可以用 { every: 'month', step?: number } 指定時間間隔
+   */
+  ticks: BaseCategoryAxisParams['ticks']
+  /** 刻度文字格式：'auto' 文字類別原樣顯示、時間類別依刻度單位與語系顯示日期；時間類別可用 DateFormat */
+  tickFormat: BaseCategoryAxisParams['tickFormat']
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean

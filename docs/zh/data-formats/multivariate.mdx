@@ -93,6 +93,7 @@ interface ModelDatumMultivariate {
   seriesIndex: number
   category: string
   categoryIndex: number // 類別在整個 dataset 中的索引（各 series 共用同一個類別順序）
+  categoryTime?: number | null // encoding.category.type 為 'time' 時，類別解析後的時間（epoch 毫秒）；否則為 null
   multivariate: Array<{
     index: number
     name: string

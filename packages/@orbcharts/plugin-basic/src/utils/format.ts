@@ -75,7 +75,7 @@ export function createNumberFormatter (format: NumberFormat, locale: string = 'e
 }
 
 /**
- * 建立日期格式化函式（'auto' 依語系輸出年、月、日）
+ * 建立日期格式化函式（'auto' 依語系輸出年、月、日；時間不是午夜時再加上時、分）
  */
 export function createDateFormatter (format: DateFormat, locale: string = 'en-US'): (date: Date) => string {
   if (typeof format === 'function') {
@@ -86,15 +86,21 @@ export function createDateFormatter (format: DateFormat, locale: string = 'en-US
     if (typeof format === 'string' && format !== 'auto') {
       return d3.timeFormat(format)
     }
-    const options: Intl.DateTimeFormatOptions = format === 'auto'
-      ? { year: 'numeric', month: 'numeric', day: 'numeric' }
-      : format as Intl.DateTimeFormatOptions
-    let intl: Intl.DateTimeFormat
-    try {
-      intl = new Intl.DateTimeFormat(locale, options)
-    } catch (e) {
-      intl = new Intl.DateTimeFormat('en-US', options)
+    const createIntl = (options: Intl.DateTimeFormatOptions) => {
+      try {
+        return new Intl.DateTimeFormat(locale, options)
+      } catch (e) {
+        return new Intl.DateTimeFormat('en-US', options)
+      }
     }
+    if (format === 'auto') {
+      const dateIntl = createIntl({ year: 'numeric', month: 'numeric', day: 'numeric' })
+      const dateTimeIntl = createIntl({ year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+      return (date: Date) => date.getHours() || date.getMinutes() || date.getSeconds()
+        ? dateTimeIntl.format(date)
+        : dateIntl.format(date)
+    }
+    const intl = createIntl(format as Intl.DateTimeFormatOptions)
     return (date: Date) => intl.format(date)
   })
 }

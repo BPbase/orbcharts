@@ -21,7 +21,7 @@ Encoding 在建立圖表時透過 `encoding` 選項傳入,也可之後用 `chart
 interface Encoding {
   dataset:  { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
   series:   { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
-  category: { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
+  category: { from: string; sort: 'original' | 'alphabetical' | 'time' | string[]; ignore?: boolean; type?: 'text' | 'time' }
   value:    { from: string; sort: 'original' | 'asc' | 'desc'; aggregate: 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count' | 'none' }
   multivariate: Array<{ from: string; name: string }>
   color:    {
@@ -112,7 +112,7 @@ chart.updateEncoding({
 })
 ```
 
-- `dataset` / `series` / `category` 支援 `'original'`、`'alphabetical'`,或自訂順序的 `string[]`。
+- `dataset` / `series` / `category` 支援 `'original'`、`'alphabetical'`,或自訂順序的 `string[]`。`category` 宣告為時間（`type: 'time'`）時另支援 `'time'`（依時間先後）。
 - `value` 支援 `'original'`、`'asc'`、`'desc'`。
 
 ```ts
@@ -121,6 +121,29 @@ chart.updateEncoding({
   series: { sort: ['北區', '中區', '南區'] },
 })
 ```
+
+## 時間類別
+
+類別是日期或時間時（例如每日收盤價、每月營收），設定 `category.type: 'time'`：
+
+```ts
+new OrbCharts(el, {
+  data: [
+    { series: '收盤價', category: '2026-12-01', value: 512 },
+    { series: '收盤價', category: '2026-12-02', value: 518 },
+    // ...
+  ],
+  encoding: {
+    category: { type: 'time', sort: 'time' }
+  },
+  plugins: [new GridPlot({ Line: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {} })]
+})
+```
+
+- 類別值可以是 `Date`、epoch 毫秒或 ISO 8601 字串（`'2026-12-03'`、`'2026-12'`、`'2026-12-03T14:30'`、`'2026-12-03T14:30:00+08:00'`）。只有日期或沒有時區的字串視為**當地時間**（JavaScript 的 `new Date('2026-12-03')` 會視為 UTC，在 UTC 負時區會變成前一天）；其他字串（如 `'2024Q1'`）不視為時間。
+- 解析結果寫入資料的 `categoryTime`（epoch 毫秒，無法解析時為 `null`）；`category` 維持原本的字串，`Date` 與數字會轉為 `'2026-12-03'`、`'2026-12-03T14:30'` 這類名稱。
+- 資料依類別索引**等距排列**，沒有資料的時間（週末、假日、休市）不佔位置；類別軸改以時間單位（年、季、月、週、日、時、分）選擇刻度，刻度落在每個時間單位開始後的第一筆資料，標籤依語系顯示日期（見 [語系與數字格式](/docs/api/format#日期格式)）。CategoryGuide 的標籤與 Tooltip 的標題也以日期顯示。
+- 預設 `type: 'text'`，未設定時行為不變。目前不支援依實際時間比例排列的連續時間軸。
 
 ## 聚合
 

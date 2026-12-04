@@ -85,8 +85,8 @@ Each model adds fields on top of `ModelDatumBase`:
 
 | Type | Additional fields |
 |---|---|
-| `ModelDatumSeries` | `series`, `seriesIndex`, `category`, `categoryIndex` |
-| `ModelDatumGrid` | `series`, `seriesIndex`, `category`, `categoryIndex` |
+| `ModelDatumSeries` | `series`, `seriesIndex`, `category`, `categoryIndex`, `categoryTime` |
+| `ModelDatumGrid` | `series`, `seriesIndex`, `category`, `categoryIndex`, `categoryTime` |
 | `ModelDatumMultivariate` | The above + `multivariate: Array<{ index, name, value }>` |
 | `ModelDatumGraphNode` | `series`, `seriesIndex`, `category`, `categoryIndex` |
 | `ModelDatumGraphEdge` | The above + `source`, `sourceIndex`, `target`, `targetIndex` |

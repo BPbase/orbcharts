@@ -52,11 +52,10 @@ export const DEFAULT_CATEGORY_AUX_PARAMS: GridPlotCategoryGuideParams = {
   lineColorType: 'primary',
   labelColorType: 'primary',
   labelTextColorType: 'background',
-  labelTextFormat: text => text,
+  labelTextFormat: 'auto',
   labelPadding: 20,
   labelRotate: 'auto'
 }
-DEFAULT_CATEGORY_AUX_PARAMS.labelTextFormat.toString = () => `text => text`
 
 export const DEFAULT_BARS_PARAMS: GridPlotBarParams = {
   // barType: 'rect',
@@ -91,7 +90,7 @@ export const DEFAULT_CATEGORY_AXIS_PARAMS: GridPlotCategoryAxisParams = {
   axisLineVisible: true,
   axisLineColorType: 'primary',
   ticks: 'all',
-  tickFormat: text => text,
+  tickFormat: 'auto',
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: false,
@@ -100,7 +99,6 @@ export const DEFAULT_CATEGORY_AXIS_PARAMS: GridPlotCategoryAxisParams = {
   tickTextRotate: 'auto',
   tickTextColorType: 'primary',
 }
-DEFAULT_CATEGORY_AXIS_PARAMS.tickFormat.toString = () => `text => text`
 
 export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   label: '',

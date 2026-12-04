@@ -126,8 +126,8 @@ CategoricalPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名
 | `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
-| `ticks` | `number \| 'auto' \| 'all'` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)） |
-| `tickFormat` | `string \| ((text) => string)` | `text => text` | 刻度文字格式化 |
+| `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)）。類別為時間時 `'auto'` 依時間單位選擇刻度，`{ every: 'month', step?: number }` 指定時間間隔（見 [日期格式](/docs/api/format#日期格式)） |
+| `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | 刻度文字格式：`'auto'` 原樣顯示（類別為時間時依刻度單位與語系顯示日期）；文字類別可用 d3-format 字串或函式；時間類別可用 `DateFormat`（見 [日期格式](/docs/api/format#日期格式)） |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
@@ -161,7 +161,7 @@ CategoricalPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名
 | `lineColorType` | `ColorType` | `'primary'` | 輔助線顏色 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤背景顏色 |
 | `labelTextColorType` | `ColorType` | `'background'` | 標籤文字顏色 |
-| `labelTextFormat` | `string \| ((text) => string)` | `text => text` | 標籤文字格式化 |
+| `labelTextFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | 標籤文字格式：`'auto'` 原樣顯示（類別為時間時依語系顯示日期）；時間類別可用 `DateFormat` |
 | `labelPadding` | `number` | `20` | 標籤與軸的距離（`labelRotate` 為數字時使用） |
 | `labelRotate` | `number \| 'auto'` | `'auto'` | 標籤旋轉角度（度）。`'auto'` 時與 `CategoryAxis` 的刻度文字使用相同的角度、位置與對齊方式，讓標籤蓋住軸上對應的刻度文字（依 `CategoryAxis` 的 `tickPadding`，不使用 `labelPadding`）；未顯示 `CategoryAxis` 時視為 `0` |
 

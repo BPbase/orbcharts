@@ -17,8 +17,12 @@
 - **數字格式**：數值類格式參數（數值軸的 `tickFormat`、RacingPlot `ValueLabel` 與 Legend 的 `valueFormat`、ScatterPlot `XYGuide` 的 `labelTextFormat`）新增預設格式 `'auto'`、`'compact'`（依語系縮寫，如「1234.6萬」、「12.3M」）、`'percent'`、`'integer'`，以及 `Intl.NumberFormatOptions` 物件寫法；字串與物件寫法可序列化。新增型別 `NumberFormat`、`DateFormat`。
 - Tooltip `renderFn` 的 `utils` 新增 `formatNumber(value, format?)`，依圖表語系格式化數字。
 - core 新增 `ChartContext.colorScale$`（依數值上色的色階資訊）與色彩工具 `createColorScale`、`createColorInterpolator`、`resolveThemeColors`、`resolveColorScheme`。
+- **時間類別**：`encoding.category.type: 'time'`（預設 `'text'`），類別值可以是 `Date`、epoch 毫秒或 ISO 8601 字串（只有日期或沒有時區的字串視為當地時間）；解析結果寫入資料的 `categoryTime`，`category.sort` 新增 `'time'`（依時間先後）。資料依類別索引等距排列（跳過週末、休市等沒有資料的時間），GridPlot、CategoricalPlot、RankedPlot 的類別軸依時間單位選擇刻度（刻度落在每個單位開始後的第一筆資料，縮放後自動換成較細的單位），標籤依語系顯示日期；`ticks` 新增 `{ every, step? }` 指定時間間隔，`tickFormat` 與 CategoryGuide 的 `labelTextFormat` 接受 `DateFormat`。CategoryGuide 標籤與 Tooltip 標題也以日期顯示。core 新增 `parseTimeValue`、`formatTimeKey`、`sortNamesByTime`、`applyCategoryTime`。
+- Tooltip `renderFn` 的 `utils` 新增 `formatDate(date, format?)`、`formatCategory(datum, format?)`。
 
 ### Changed
+- GridPlot、CategoricalPlot、RankedPlot 類別軸的 `tickFormat` 與 GridPlot、CategoricalPlot CategoryGuide 的 `labelTextFormat` 預設值由函式 `text => text` 改為 `'auto'`（文字類別同樣原樣顯示，輸出不變）；讀取預設參數的程式會取得字串 `'auto'`。
+- `DateFormat` 的 `'auto'` 在時間不是午夜時加上時、分。
 - **套件的 ES 版改為保留模組結構並支援 tree-shaking**：`@orbcharts/core`、`@orbcharts/plugin-basic`、`orbcharts` 的 ES 版（`module` / `exports.import`）改為 `dist/es/` 下的多個模組，`d3`、`rxjs`、`@orbcharts/*` 不再打包進套件而改由相依套件提供，並設定 `sideEffects: false`。使用 bundler 時只會打包實際用到的 Plugin（以 esbuild 量測：只用 GridPlot 時由約 757 KB 降至 286 KB，gzip 211 KB → 79 KB；只用 PartitionPlot 時為 183 KB），也不會再出現兩份 rxjs。UMD 版（CDN `<script>` 用法）維持單一檔案、自帶依賴，不受影響。對既有使用者的影響：直接引用舊路徑 `dist/*.es.js` 仍可使用（改為轉出 `dist/es/`）；專案中若同時安裝了其他版本的 d3 或 rxjs，bundler 會依套件管理器的解析結果使用相符版本（`d3@^7.9.0`、`rxjs@^7.8.2`）。
 
 ### Fixed

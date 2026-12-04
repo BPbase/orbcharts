@@ -36,7 +36,7 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       lineColorType: { toBeOption: 'ColorType' },
       labelColorType: { toBeOption: 'ColorType' },
       labelTextColorType: { toBeOption: 'ColorType' },
-      labelTextFormat: { toBeTypes: ['string', 'Function'] },
+      labelTextFormat: { toBeTypes: ['string', 'Function', 'object'] },
       labelPadding: { toBeTypes: ['number'] },
       labelRotate: {
         toBe: 'number | "auto"',
@@ -105,13 +105,20 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
     )
 
     // Combine position + zoom-aware axis pixel to get the full categoryPosition
+    // 類別為時間時，標籤依日期格式顯示
+    const categoryTimes$ = context.computedData$.pipe(
+      map(computedData => (computedData[0] ?? []).map(d => d.categoryTime ?? null))
+    )
+
     const categoryPosition$ = combineLatest({
       gridGroupPosition: gridGroupPosition$,
-      groupScale: groupScale$
+      groupScale: groupScale$,
+      categoryTimes: categoryTimes$
     }).pipe(
       map(data => ({
         categoryIndex: data.gridGroupPosition.categoryIndex,
         categoryLabel: data.gridGroupPosition.categoryLabel,
+        categoryTime: data.categoryTimes[data.gridGroupPosition.categoryIndex] ?? null,
         axisX: data.groupScale(data.gridGroupPosition.categoryIndex) ?? 0
       }))
     )
@@ -166,7 +173,8 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       rowAmount$,
       fontSizePx$: context.fontSizePx$,
       theme$: context.theme$,
-      eventTrigger$: context.eventTrigger$
+      eventTrigger$: context.eventTrigger$,
+      locale$: context.locale$
     })
 
     return () => {

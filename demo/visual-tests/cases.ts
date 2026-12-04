@@ -91,6 +91,44 @@ const treeData: RawData = [
 
 // ---- 案例 ----
 
+
+// 時間類別（INF-4）：以當地時間的字串表示，避免時區影響
+const pad2 = (n: number) => String(n).padStart(2, '0')
+const toDateKey = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
+// 交易日（週一到週五）的收盤價
+const dailyTimeData: RawData = (() => {
+  const rows: any[] = []
+  const date = new Date(2025, 9, 1)
+  let i = 0
+  while (date < new Date(2026, 9, 1)) {
+    if (date.getDay() !== 0 && date.getDay() !== 6) {
+      rows.push({ series: 'Close', category: toDateKey(date), value: Math.round(500 + Math.sin(i / 9) * 60 + i * 0.8) })
+      i++
+    }
+    date.setDate(date.getDate() + 1)
+  }
+  return rows
+})()
+const monthlyTimeData: RawData = ['Revenue', 'Cost'].flatMap((series, si) =>
+  Array.from({ length: 18 }, (_, i) => ({
+    series,
+    category: toDateKey(new Date(2025, i, 1)).slice(0, 7),
+    value: Math.round((si ? 60 : 100) + Math.sin(i / 2) * 20 + i * 3)
+  }))
+)
+// 兩個交易日的 15 分鐘資料（09:00 ~ 13:30，跳過收盤後）
+const intradayTimeData: RawData = [new Date(2026, 2, 5), new Date(2026, 2, 6)].flatMap((day, di) =>
+  Array.from({ length: 19 }, (_, i) => {
+    const minutes = 9 * 60 + i * 15
+    return {
+      series: 'Price',
+      category: `${toDateKey(day)}T${pad2(Math.floor(minutes / 60))}:${pad2(minutes % 60)}`,
+      value: Math.round(100 + Math.sin((di * 19 + i) / 4) * 8)
+    }
+  })
+)
+const timeEncoding = { category: { type: 'time' } } as DeepPartial<Encoding>
+
 export const visualCases: VisualCase[] = [
   {
     id: 'grid-bar',
@@ -299,5 +337,51 @@ export const visualCases: VisualCase[] = [
     renderers: ['canvas'],
     locale: 'de-DE',
     createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  // ---- 時間軸（INF-4）----
+  {
+    id: 'time-daily-en-us',
+    data: dailyTimeData,
+    renderers: ['canvas'],
+    encoding: timeEncoding,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {} })]
+  },
+  {
+    id: 'time-daily-zh-tw',
+    data: dailyTimeData,
+    renderers: ['canvas'],
+    locale: 'zh-TW',
+    encoding: timeEncoding,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {} })]
+  },
+  {
+    id: 'time-daily-zoomed',
+    data: dailyTimeData,
+    renderers: ['canvas'],
+    encoding: timeEncoding,
+    createPlugins: r => [new GridPlot({
+      ...noAnimation,
+      ...withRenderer(r),
+      categoryScale: { scaleDomain: [100, 130] },
+      Line: {},
+      Point: {},
+      CategoryAxis: { ticks: 'auto' },
+      ValueAxis: {}
+    } as any)]
+  },
+  {
+    id: 'time-monthly-bar',
+    data: monthlyTimeData,
+    renderers: BOTH,
+    locale: 'zh-TW',
+    encoding: timeEncoding,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {} })]
+  },
+  {
+    id: 'time-intraday',
+    data: intradayTimeData,
+    renderers: ['canvas'],
+    encoding: timeEncoding,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {} })]
   }
 ]
