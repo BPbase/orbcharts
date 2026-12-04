@@ -95,7 +95,7 @@ function renderPoint ({ graphicGSelection, circleGClassName, circleClassName, vi
     .each((seriesData, seriesIndex, g) => {
       d3.select(g[seriesIndex])
         .selectAll<SVGGElement, ComputedDatumGrid>('g')
-        .data(visibleComputedAxesData[seriesIndex], d => d.id)
+        .data(visibleComputedAxesData[seriesIndex] ?? [], d => d.id)
         .join(
           enter => {
             // enterDuration

@@ -92,6 +92,7 @@ interface ModelDatumSeries {
   seriesIndex: number
   category: string
   categoryIndex: number
+  categoryTime?: number | null // parsed time (epoch ms) when encoding.category.type is 'time'; otherwise null
 }
 ```
 

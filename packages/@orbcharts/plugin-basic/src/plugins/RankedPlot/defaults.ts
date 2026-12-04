@@ -4,7 +4,8 @@ import type {
   RankedPlotRankAxisParams,
   RankedPlotCategoryGuideParams,
   RankedPlotCategoryAxisParams,
-  RankedPlotCategoryZoomParams
+  RankedPlotCategoryZoomParams,
+  RankedPlotRankLineParams
 } from './types'
 import { DEFAULT_CATEGORY_AXIS } from '../../const/sharedPluginParams'
 
@@ -23,14 +24,17 @@ export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum) => true,
+  // RankedPlot 的類別軸不支援 reverse（型別為 CategoryAxis），只取範圍相關的預設值
   categoryScale: {
-    ...DEFAULT_CATEGORY_AXIS,
-    // position: 'top',
+    scaleDomain: DEFAULT_CATEGORY_AXIS.scaleDomain,
+    scalePadding: DEFAULT_CATEGORY_AXIS.scalePadding,
   },
   rankedScale: {
-    limit: 10
+    limit: 10,
+    rankBy: 'auto'
   },
   datasetIndex: 0,
+  categoryLink: 'auto',
   graphicRenderer: 'canvas'
 }
 DEFAULT_RANKED_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
@@ -52,7 +56,7 @@ export const DEFAULT_RANKED_PLOT_RANK_AXIS_PARAMS: RankedPlotRankAxisParams = {
 
 export const DEFAULT_RANKED_PLOT_CATEGORY_GUIDE_PARAMS: RankedPlotCategoryGuideParams = {
   showLine: true,
-  showLabel: true,
+  showLabel: 'auto',
   lineDashArray: '3, 3',
   lineColorType: 'primary',
   labelColorType: 'primary',
@@ -69,7 +73,7 @@ export const DEFAULT_RANKED_PLOT_CATEGORY_AXIS_PARAMS: RankedPlotCategoryAxisPar
   axisLineVisible: true,
   axisLineColorType: 'primary',
   ticks: 'all',
-  tickFormat: text => text,
+  tickFormat: 'auto',
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: false,
@@ -79,6 +83,12 @@ export const DEFAULT_RANKED_PLOT_CATEGORY_AXIS_PARAMS: RankedPlotCategoryAxisPar
   tickTextColorType: 'primary',
   placement: 'top'
 }
-DEFAULT_RANKED_PLOT_CATEGORY_AXIS_PARAMS.tickFormat.toString = () => `text => text`
 
 export const DEFAULT_RANKED_PLOT_CATEGORY_ZOOM_PARAMS: RankedPlotCategoryZoomParams = {}
+
+export const DEFAULT_RANKED_PLOT_RANK_LINE_PARAMS: RankedPlotRankLineParams = {
+  lineCurve: 'curveBumpX',
+  lineWidth: 3,
+  opacity: 0.85,
+  showZeroValue: false
+}

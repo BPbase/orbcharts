@@ -1,12 +1,17 @@
 ---
 title: NetworkPlot
-description: NetworkPlot 是 graph 資料格式的核心 Plugin，以力導向佈局繪製關係圖與力導向泡泡圖。
+description: NetworkPlot 是 graph 資料格式的核心 Plugin，支援力導向關係圖（含放射與環形版面、自我中心焦點）、力導向泡泡圖、弦圖（Chord）與弧線圖（ArcDiagram）。
 nav:
   group: Plugins
   order: 4
 charts:
   - force-graph
   - network-bubble
+  - chord
+  - radial-force
+  - ego-network
+  - circular-network
+  - arc-diagram
 related:
   - /docs/data-formats/overview
   - /docs/plugins/legend
@@ -15,16 +20,19 @@ related:
 
 # NetworkPlot
 
-`NetworkPlot` 是處理 `graph` 資料格式的核心 Plugin。它以力導向（force-directed）佈局排列節點與連線，可透過切換內部的 Layer 繪製關係圖與力導向泡泡圖。
+`NetworkPlot` 是處理 `graph` 資料格式的核心 Plugin。同一份節點與連線資料可以自由切換力導向關係圖（`ForceDirected`）、力導向泡泡圖（`ForceDirectedBubble`）、弦圖（`Chord`）與弧線圖（`ArcDiagram`），並支援放射分層、環形排列與自我中心焦點。
 
 **資料格式：** `graph`
 
 ## 支援的圖表
 
-NetworkPlot 透過不同的 Layer 組合呈現不同圖表：
+NetworkPlot 透過不同的 Layer 與版面參數呈現多種網路圖：
 
-- [力導向關係圖（Force Graph）](#力導向關係圖) — `ForceDirected` Layer
-- [力導向泡泡圖（Network Bubble）](#力導向泡泡圖) — `ForceDirectedBubble` Layer
+- [力導向關係圖（Force Graph）](#力導向關係圖) — `ForceDirected` Layer（支援 `layout: 'force' | 'radial' | 'circular'` 與 `focusNode`）
+- [力導向泡泡圖（Network Bubble）](#力導向泡泡圖) — `ForceDirectedBubble` Layer（支援 `layout` 與 `focusNode` 自我中心網路）
+- [弦圖（Chord Diagram）](#弦圖) — `Chord` Layer
+- [弧線圖（Arc Diagram）](#弧線圖) — `ArcDiagram` Layer
+- [分群力導向（Group Hull）](#分群力導向) — `ForceDirectedBubble`（或 `ForceDirected`）疊合 `GroupHull` Layer
 
 ## 快速開始
 
@@ -59,36 +67,78 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## Layer 顯示機制
 
-NetworkPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。若不指定任何 Layer（`new NetworkPlot()`），預設顯示 `ForceDirected`（即一張力導向關係圖）。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
+NetworkPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。若不指定任何 Layer（`new NetworkPlot()`），預設顯示 `ForceDirected`。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
 
 ```ts
-new NetworkPlot()                          // 力導向關係圖（預設）
+new NetworkPlot()                             // 力導向關係圖（預設）
 new NetworkPlot({ ForceDirectedBubble: {} })  // 力導向泡泡圖
+new NetworkPlot({ Chord: {} })                // 弦圖
+new NetworkPlot({ ArcDiagram: {} })           // 弧線圖
 ```
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 
 ## 圖表範例
 
-以下範例皆使用相同的 `graph` 資料，只需更換 Layer 即可切換圖表類型。
+以下範例皆使用相同的 `graph` 資料，只需更換 Layer 或參數即可切換版面。
 
 ### 力導向關係圖
 
 ```ts
+// 預設力導向
 new NetworkPlot({ ForceDirected: {} })
+
+// 放射狀力導向（依分群或焦點距離分層）
+new NetworkPlot({ ForceDirected: { layout: 'radial' } })
+
+// 環形網路圖
+new NetworkPlot({ ForceDirected: { layout: 'circular' } })
 ```
 
-`ForceDirected` 以固定半徑的圓點繪製節點，並以帶箭頭的連線表示節點之間的關係，節點位置由力學模擬自動排列。
+`ForceDirected` 以固定半徑的圓點繪製節點與帶箭頭連線；透過 `layout` 可在自由力導向、放射分層與環形排列之間動態切換，切換時舊模擬會自動停止並重新收斂。
 
-### 力導向泡泡圖
+### 力導向泡泡圖與自我中心網路
 
 ```ts
+// 一般力導向泡泡圖
 new NetworkPlot({ ForceDirectedBubble: {} })
+
+// 自我中心網路（以指定節點為中心，依最短路徑跳數由內而外分層）
+new NetworkPlot({ ForceDirectedBubble: { focusNode: 'gateway' } })
 ```
 
-`ForceDirectedBubble` 將節點繪製成泡泡，泡泡大小依 `value` 值變化，並以泡泡內的標籤呈現節點名稱。
+`ForceDirectedBubble` 將節點繪製成依 `value` 縮放的泡泡；設定 `focusNode`（節點的 `id` 或 `name`）可將焦點置中並依距離分層呈現關聯結構。
 
-> **提示**：可搭配 [Legend](/docs/plugins/legend) 與 [Tooltip](/docs/plugins/tooltip) 增加互動，加入方式與 [GridPlot](/docs/plugins/grid-plot) 相同。
+### 弦圖
+
+```ts
+new NetworkPlot({ Chord: {} })
+```
+
+`Chord` 以 `d3.chord` 將節點排列於圓環外緣，並以寬度對應連線 `value` 的弦帶連接節點，適合觀察群組間的雙向／多向流量關係。
+
+### 弧線圖
+
+```ts
+// 水平弧線圖（預設，依 series 分群排序）
+new NetworkPlot({ ArcDiagram: {} })
+
+// 垂直弧線圖，依連線數排序
+new NetworkPlot({ ArcDiagram: { direction: 'vertical', sortBy: 'degree' } })
+```
+
+`ArcDiagram` 將節點排成一列並以弧線連接關聯節點，適合觀察群組內部與跨群組的連線密度與跨距。
+
+### 分群力導向
+
+```ts
+// 依 series 聚集節點並繪製平滑凸包群組外框
+new NetworkPlot({ ForceDirectedBubble: {}, GroupHull: {} })
+```
+
+`GroupHull` 會為每個 `series` 群組繪製包覆節點半徑與留白的平滑凸包底色外框與群組名稱標籤，同時以 `clusterStrength` 透過 `forceX` / `forceY` 將同群節點聚集在一起，拖曳與縮放時即時跟隨更新。同時支援 `svg` 與 `canvas`。
+
+> **提示**：所有圖表皆可搭配 [Legend](/docs/plugins/legend) 與 [Tooltip](/docs/plugins/tooltip) 增加互動，加入方式與 [GridPlot](/docs/plugins/grid-plot) 相同。
 
 ## Plugin 參數
 
@@ -97,7 +147,7 @@ new NetworkPlot({ ForceDirectedBubble: {} })
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`ForceDirected`、`ForceDirectedBubble`（含節點文字與箭頭））。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換；canvas 模式下 `styleFn` 只支援 fill、stroke、stroke-width、stroke-dasharray、opacity、fill-opacity、stroke-opacity、font-size、font-weight、font-style、font-family |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`ForceDirected`、`ForceDirectedBubble`、`Chord`、`ArcDiagram`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
@@ -113,6 +163,8 @@ new NetworkPlot({ ForceDirectedBubble: {} })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
+| `layout` | `'force' \| 'radial' \| 'circular'` | `'force'` | 力導向版面模式（自由力導向、放射分層或環形排列） |
+| `focusNode` | `string \| null` | `null` | 自我中心焦點節點的 `id` 或 `name`；`null` 表示無指定焦點 |
 | `point.radius` | `number` | `10` | 節點圓點半徑 |
 | `point.fillColorType` | `ColorType` | `'data'` | 節點填色 |
 | `point.strokeColorType` | `ColorType` | `'data'` | 節點邊框色 |
@@ -139,6 +191,8 @@ new NetworkPlot({ ForceDirectedBubble: {} })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
+| `layout` | `'force' \| 'radial' \| 'circular'` | `'force'` | 力導向版面模式（自由力導向、放射分層或環形排列） |
+| `focusNode` | `string \| null` | `null` | 自我中心焦點節點的 `id` 或 `name`；`null` 表示無指定焦點 |
 | `bubble.radiusMin` | `number` | `15` | 對應最小 `value` 的泡泡半徑 |
 | `bubble.radiusMax` | `number` | `45` | 對應最大 `value` 的泡泡半徑 |
 | `bubble.arcScaleType` | `'area' \| 'radius'` | `'area'` | 數值映射方式（面積或半徑） |
@@ -167,6 +221,49 @@ new NetworkPlot({ ForceDirectedBubble: {} })
 
 > **提示**：`bubble`、`bubbleLabel`、`arrow`、`arrowLabel` 各自另有 `styleFn` 函式參數，可回傳 CSS 字串自訂個別元素樣式。
 
+### Chord（弦圖）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `outerRadius` | `number` | `0.78` | 外半徑佔繪圖區較短邊一半的比例（`0` ~ `1`） |
+| `innerRadius` | `number` | `0.7` | 內半徑佔繪圖區較短邊一半的比例（`0` ~ `1`） |
+| `padAngle` | `number` | `0.04` | 相鄰節點弧段之間的角度間距（弧度） |
+| `ribbonOpacity` | `number` | `0.65` | 弦帶透明度（`0` ~ `1`） |
+| `strokeColorType` | `ColorType` | `'background'` | 外環弧段與弦帶邊框顏色 |
+| `strokeWidth` | `number` | `1` | 外環弧段邊框寬度（像素） |
+| `labelVisible` | `boolean` | `true` | 是否顯示外圍節點名稱標籤 |
+| `labelColorType` | `ColorType` | `'primary'` | 外圍節點名稱標籤顏色 |
+| `labelOffset` | `number` | `10` | 節點標籤與外環之間的間距（像素） |
+
+### ArcDiagram（弧線圖）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | 節點排列方向（水平或垂直） |
+| `sortBy` | `'none' \| 'series' \| 'degree' \| 'value'` | `'series'` | 節點排序方式（分群、連線數、數值或原始順序） |
+| `nodeRadius` | `number` | `6` | 節點圓點半徑（像素） |
+| `nodeStrokeColorType` | `ColorType` | `'background'` | 節點圓點外框顏色 |
+| `nodeStrokeWidth` | `number` | `1.5` | 節點圓點外框寬度（像素） |
+| `arcColorType` | `ColorType` | `'data'` | 弧線顏色（`'data'` 依起點節點顏色） |
+| `arcWidthMin` | `number` | `1` | 弧線最小線寬（像素） |
+| `arcWidthMax` | `number` | `4` | 弧線最大線寬（像素） |
+| `arcOpacity` | `number` | `0.45` | 弧線透明度（`0` ~ `1`） |
+| `labelVisible` | `boolean` | `true` | 是否顯示節點標籤文字 |
+| `labelColorType` | `ColorType` | `'primary'` | 節點標籤文字顏色 |
+| `labelOffset` | `number` | `10` | 標籤與節點圓心之間的額外間距（像素） |
+
+### GroupHull（群組外框）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `padding` | `number` | `16` | 凸包外框距離節點邊緣的額外留白（像素） |
+| `fillOpacity` | `number` | `0.14` | 凸包底色透明度（`0` ~ `1`） |
+| `strokeWidth` | `number` | `1.5` | 凸包外框線寬（像素） |
+| `strokeDashArray` | `string` | `'4, 3'` | 凸包外框虛線樣式，`'none'` 為實線 |
+| `clusterStrength` | `number` | `0.32` | 同群節點向各群中心聚集的力道（`0` ~ `1`）；設為 `0` 則維持原本自由力導向 |
+| `labelVisible` | `boolean` | `true` | 是否在各群組外框上方顯示 `series` 名稱 |
+| `labelColorType` | `ColorType` | `'data'` | 群組標籤文字顏色（`'data'` 採用群組色票） |
+
 ## 完整 TypeScript 介面
 
 ```ts
@@ -180,6 +277,9 @@ interface NetworkPlotPluginParams {
 interface NetworkPlotAllLayerParams {
   ForceDirected: ForceDirectedParams
   ForceDirectedBubble: ForceDirectedBubbleParams
+  Chord: NetworkPlotChordParams
+  ArcDiagram: NetworkPlotArcDiagramParams
+  GroupHull: NetworkPlotGroupHullParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）

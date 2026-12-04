@@ -21,6 +21,7 @@ import type {
 import type { ComputedAxesDataGrid, ComputedLayoutDatumGrid } from '../plugins/GridPlot/types'
 import type { BaseBarParams } from './BaseBar'
 import { calcBarWidth, makeBarScale, calcDelayGroup, calctransitionItem } from './BaseBar'
+import { getVisibleSeriesLabels } from '../utils/barLayout'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { resolveDeprecatedZero } from '../utils/autoTicks'
 import { createCanvasTransition, interpolateMatrix } from '../utils/canvasTransition'
@@ -166,7 +167,7 @@ export function createBaseBarCanvas ({
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
-      const barScale = makeBarScale(data.barWidth, data.seriesLabels, data.params)
+      const barScale = makeBarScale(data.barWidth, getVisibleSeriesLabels(data.seriesLabels, data.visibleComputedAxesData), data.params)
       const barHalfWidth = data.barWidth / 2
       const states: BarState[] = []
       data.visibleComputedAxesData.forEach((series, seriesIndex) => {

@@ -33,5 +33,7 @@ export const DEFAULT_LEGEND_LEGEND_PARAMS: LegendLegendParams = {
   listRectHeight: 14,
   listRectRadius: 0,
   // highlightEvent: false
-  textColorType: 'primary'
+  textColorType: 'primary',
+  legendType: 'auto',
+  valueFormat: 'auto'
 }

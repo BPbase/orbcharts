@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { getD3Curve } from '../utils/d3Registry'
 import {
   combineLatest,
   map,
@@ -16,7 +17,7 @@ import type { TransformData, Layout, ComputedData, ComputedDatumGrid, ContainerP
 import type { ComputedLayoutDatumGrid, ComputedAxesDataGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { createClassName, createUniID, getMinMaxValue } from '../utils/orbchartsUtils'
-import { gridCategoryPositionFnObservable, gridSelectionsObservable } from '../utils/gridObservables'
+import { gridCategoryPositionFnObservable, gridSelectionsObservable, gridSeriesPointerEnabledObservable } from '../utils/gridObservables'
 
 export interface BaseLineAreaParams {
     lineCurve: string;
@@ -48,6 +49,8 @@ interface BaseLineAreaContext {
   allContainerPosition$: Observable<ContainerPositionScaled[]>
   layout$: Observable<Layout>
   eventTrigger$: Subject<EventData<'grid'>>
+  // 面積下緣的座標（StackedLineArea 為堆疊的起點）；未提供時為數值軸的起點
+  getAreaStartY?: (d: ComputedLayoutDatumGrid) => number
 }
 
 type ClipPathDatum = {
@@ -62,12 +65,13 @@ type ClipPathDatum = {
 // const pathClassName = createClassName(pluginName, 'path')
 
 
-export function createAreaPath (lineCurve: string = 'curveLinear', valueAxisStart: number): d3.Line<ComputedLayoutDatumGrid> {
+// getAreaStartY：面積下緣的座標（例如堆疊面積的起點）；未提供時為數值軸的起點
+export function createAreaPath (lineCurve: string = 'curveLinear', valueAxisStart: number, getAreaStartY?: (d: ComputedLayoutDatumGrid) => number): d3.Line<ComputedLayoutDatumGrid> {
   return d3.area<ComputedLayoutDatumGrid>()
     .x((d) => d.axisX)
-    .y0(d => valueAxisStart)
+    .y0(d => getAreaStartY ? getAreaStartY(d) : valueAxisStart)
     .y1((d) => d.axisY)
-    .curve((d3 as any)[lineCurve])
+    .curve(getD3Curve(lineCurve))
 
 }
 
@@ -269,7 +273,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
   gridHighlight$,
   gridContainerPosition$,
   layout$,
-  eventTrigger$
+  eventTrigger$,
+  getAreaStartY
 }) => {
 
   const destroy$ = new Subject()
@@ -310,7 +315,7 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
       takeUntil(destroy$)
     )
     .subscribe(d => {
-      const areaPath = createAreaPath(d.baseLineAreaParams.lineCurve, d.valueAxisStart)
+      const areaPath = createAreaPath(d.baseLineAreaParams.lineCurve, d.valueAxisStart, getAreaStartY)
       subscriber.next(areaPath)
     })
     return () => {
@@ -471,6 +476,7 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
   combineLatest({
     pathSelectionArr: pathSelectionArr$,
+    pointerEnabled: gridSeriesPointerEnabledObservable(pluginParams$, computedData$),
     computedData: computedData$,
     SeriesDataMap: SeriesDataMap$,
     CategoryDataMap: CategoryDataMap$,
@@ -482,13 +488,14 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
   ).subscribe(data => {
     data.pathSelectionArr.forEach(pathSelection => {
       pathSelection
+        .style('pointer-events', () => data.pointerEnabled ? null : 'none')
         .on('mouseover', (event, datum) => {
           // event.stopPropagation()
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -518,8 +525,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -549,8 +556,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -580,8 +587,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({

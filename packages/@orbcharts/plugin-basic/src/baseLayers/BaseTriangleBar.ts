@@ -24,11 +24,13 @@ import { getD3TransitionEase } from '../utils/d3Utils'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { gridSelectionsObservable } from '../utils/gridObservables'
 import { resolveDeprecatedZero } from '../utils/autoTicks'
+import { calcAutoBarWidth, resolveBarPadding, AUTO_BAR_GROUP_PADDING_MAX, getVisibleSeriesLabels } from '../utils/barLayout'
 
 export interface BaseTriangleBarParams {
     barWidth: number | 'auto';
     barPadding: number;
-    barGroupPadding: number;
+    /** 群組之間的間距：'auto'（預設）為類別寬度的 30%，但不超過 20px（類別多時與長條同步縮小）；number 為固定像素 */
+    barGroupPadding: number | 'auto';
     linearGradientOpacity: [number, number];
 }
 
@@ -90,23 +92,34 @@ type ClipPathDatum = {
 // group的delay在動畫中的佔比（剩餘部份的時間為圖形本身的動畫時間，因為delay時間和最後一個group的動畫時間加總為1）
 const groupDelayProportionOfDuration = 0.3
 
+// barWidth 為 'auto' 時的長條寬度（計算方式見 utils/barLayout）
 export function calcBarWidth ({ axisWidth, groupAmount, barAmountOfGroup, barPadding = 0, barGroupPadding = 0 }: {
   axisWidth: number
   groupAmount: number
   barAmountOfGroup: number
   barPadding: number
-  barGroupPadding: number
+  barGroupPadding: number | 'auto'
 }) {
-  const eachGroupWidth = groupAmount > 1 // 等於 1 時會算出 Infinity
-    ? axisWidth / (groupAmount - 1)
-    : axisWidth
-  const width = (eachGroupWidth - barGroupPadding) / barAmountOfGroup - barPadding
-  return width > 1 ? width : 1
+  return calcAutoBarWidth({
+    axisWidth,
+    groupAmount,
+    barAmountOfGroup,
+    barPadding,
+    barGroupPadding,
+    maxGroupPadding: AUTO_BAR_GROUP_PADDING_MAX.triangleBar
+  })
 }
 
 export function makeBarScale (barWidth: number, seriesLabels: string[], params: BaseTriangleBarParams) {
   const barHalfWidth = barWidth! / 2
-  const barGroupWidth = barWidth * seriesLabels.length + params.barPadding! * seriesLabels.length
+  // 長條之間實際使用的間距（barWidth、barGroupPadding 皆為 'auto' 時會隨長條寬度縮小）
+  const barPadding = resolveBarPadding({
+    barPadding: params.barPadding,
+    barWidthParam: params.barWidth,
+    barGroupPadding: params.barGroupPadding,
+    barWidth
+  })
+  const barGroupWidth = barWidth * seriesLabels.length + barPadding * seriesLabels.length
   return d3.scalePoint()
     .domain(seriesLabels)
     .range([-barGroupWidth / 2 + barHalfWidth, barGroupWidth / 2 - barHalfWidth])
@@ -418,13 +431,14 @@ export const createBaseTriangleBar: BaseLayerFn<BaseTriangleBarContext> = ({
   const barScale$: Observable<d3.ScalePoint<string>> = new Observable(subscriber => {
     combineLatest({
       seriesLabels: seriesLabels$,
+      visibleComputedData: visibleComputedData$,
       barWidth: barWidth$,
       params: baseBarsTriangleParams$,
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0)
     ).subscribe(data => {
-      const barScale = makeBarScale(data.barWidth, data.seriesLabels, data.params)
+      const barScale = makeBarScale(data.barWidth, getVisibleSeriesLabels(data.seriesLabels, data.visibleComputedData), data.params)
       subscriber.next(barScale)
     })
   })

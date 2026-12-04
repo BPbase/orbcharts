@@ -34,7 +34,8 @@ export const TriangleBar = defineLayer<GridPlotExtendContext, GridPlotPluginPara
         toBeTypes: ['number']
       },
       barGroupPadding: {
-        toBeTypes: ['number']
+        toBe: 'number | "auto"',
+        test: (value: any) => typeof value === 'number' || value === 'auto'
       },
       linearGradientOpacity: {
         toBe: '[number, number]',

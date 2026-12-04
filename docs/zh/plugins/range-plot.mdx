@@ -1,0 +1,215 @@
+---
+title: RangePlot
+description: RangePlot 以類別軸與數值軸呈現 multivariate 資料的數值範圍，例如浮動長條（最低～最高）。
+nav:
+  group: Plugins
+  order: 9
+charts:
+  - range-bar
+  - range-candlestick
+  - range-candlestick-volume
+  - range-area
+related:
+  - /docs/data-formats/multivariate
+  - /docs/api/encoding
+  - /docs/plugins/legend
+  - /docs/plugins/tooltip
+---
+
+# RangePlot
+
+`RangePlot` 以一條「類別軸」與一條「數值軸」呈現 `multivariate` 資料：每筆資料有多個數值（維度），Layer 依參數取其中幾個維度畫出一段範圍，例如每月的最低～最高氣溫。類別可以是日期（見 [時間類別](/docs/api/encoding#時間類別)）。
+
+**資料格式：** `multivariate`
+
+## 支援的圖表
+
+- 浮動長條圖（Range Bar） — `RangeBar` Layer
+- K 線圖 — `Candlestick`
+- K 線與成交量 — 上下兩個面板組合 `Candlestick` 與 `GridPlot.Bar`
+- 氣溫範圍與平均線 — `RangeArea` 搭配 `GridPlot.Line`
+
+## 快速開始
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import type { RawData } from '@orbcharts/core'
+import { RangePlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
+
+const data: RawData = [
+  { series: '台北', category: '2025-01', low: 13, high: 19 },
+  { series: '台北', category: '2025-02', low: 14, high: 20 },
+  { series: '台中', category: '2025-01', low: 12, high: 22 },
+  { series: '台中', category: '2025-02', low: 13, high: 23 },
+]
+
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  encoding: {
+    category: { type: 'time' },
+    multivariate: [
+      { from: 'low', name: 'low' },
+      { from: 'high', name: 'high' },
+    ],
+  },
+  plugins: [
+    new RangePlot({ RangeBar: { rangeDimensions: ['low', 'high'] }, CategoryAxis: {}, ValueAxis: {} }),
+    new Tooltip(),
+    new Legend(),
+  ],
+})
+```
+
+`encoding.multivariate` 把 `low`、`high` 兩個欄位對應為兩個維度，`RangeBar` 的 `rangeDimensions` 指定長條兩端使用的維度。同一類別有多個 series 時，長條並排顯示。
+
+## 維度參數
+
+畫一段範圍需要多個數值，Layer 以 `xxxDimensions` 參數指定使用的維度：
+
+- `'auto'`（預設）：依 `encoding.multivariate` 的順序取前幾個維度。
+- 陣列：維度的 `name` 或索引，例如 `['low', 'high']`、`[0, 1]`。
+
+數值軸的範圍依「顯示中的 Layer 使用的維度」計算，資料中其他的維度（例如成交量）不影響數值軸。
+
+## Layer 顯示機制
+
+你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer。若不指定任何 Layer（`new RangePlot()`），預設顯示 `RangeBar`、`CategoryAxis`、`ValueAxis`。完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
+
+## Plugin 參數
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `valueAxisPosition` | `'left' \| 'right'` | `'left'` | 數值軸所在位置 |
+| `categoryScale` | `CategoryAxis` | 見下表 | 類別軸設定 |
+| `valueScale` | `ValueAxis` | 見下表 | 數值軸設定 |
+| `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：`'auto'` 與其他 `'auto'` 的類別軸 Plugin 同一組、`'none'` 不同步、其他字串為自訂群組（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)） |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RangeBar`、`Candlestick`、`RangeArea`）。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製 |
+| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `visibleFilter` | `VisibleFilter<'multivariate'>` | `() => true` | 過濾要顯示的資料 |
+
+### `categoryScale`（CategoryAxis）
+
+| 屬性 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `scaleDomain` | `[number, number \| 'max']` | `[0, 'max']` | 類別索引範圍 |
+| `scalePadding` | `number` | `0.5` | 類別間距 |
+
+### `valueScale`（ValueAxis）
+
+| 屬性 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `scaleDomain` | `[number \| 'min' \| 'auto', number \| 'max' \| 'auto']` | `['min', 'max']` | 數值範圍。範圍類圖表預設不從 0 開始，依資料的最小值～最大值 |
+| `scaleRange` | `[number, number]` | `[0.05, 0.95]` | 對應到繪圖區的比例範圍（上下各保留 5%） |
+
+## Layer 參數
+
+### RangeBar（浮動長條）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `rangeDimensions` | `'auto' \| [string \| number, string \| number]` | `'auto'` | 長條兩端的維度（`name` 或索引）；`'auto'` 為前兩個維度。兩端大小順序不限 |
+| `barWidth` | `number \| 'auto'` | `'auto'` | 長條寬度（px）；`'auto'` 依類別寬度計算 |
+| `barPadding` | `number` | `1` | 同一類別中各 series 長條之間的間距（px） |
+| `barGroupPadding` | `number \| 'auto'` | `'auto'` | 類別之間的間距：`'auto'` 為類別寬度的 30%，但不超過 40px；number 為固定像素（同 GridPlot 的 `Bar`） |
+| `barRadius` | `number \| boolean` | `false` | 圓角：`true` 為長條寬度的一半、`false` 不使用、number 為半徑（px） |
+
+### Candlestick（K 線）
+
+| 參數 | 型別 | 預設 | 說明 |
+|---|---|---|---|
+| `ohlcDimensions` | `'auto' \| [Dim, Dim, Dim, Dim]` | `'auto'` | 依序對應開、高、低、收。每個 `Dim` 可為維度名稱或數字索引；自動取前四維。 |
+
+影線連接最低與最高價，實體連接開盤與收盤價。上漲與下跌分別使用主題的 `positive`、`negative`，`trendColor` 為自動時依語系決定漲跌色。平盤以主色顯示一像素高的實體。四價缺值、非有限值，或開收超出當日高低範圍時，略過該根 K 棒。
+
+搭配成交量時，每個交易日提供一列 `date, open, high, low, close, volume`。類別軸設定 `from: 'date', type: 'time'`，以 `encoding.multivariate` 映射四價，以 `encoding.value.fold: [{ from: 'volume', name: 'Volume' }]` 提供第二個 `GridPlot` 的 `Bar`。兩個面板以百分比留白排成上下兩列，各加上 `CategoryGuide`，擇一加入 `CategoryZoom`。預設 `categoryLink: 'auto'` 會同步輔助線與縮放，資料中沒有的交易日期不佔類別位置。
+
+### RangeArea（範圍面積）
+
+| 參數 | 型別 | 預設 | 說明 |
+|---|---|---|---|
+| `rangeDimensions` | `'auto' \| [Dim, Dim]` | `'auto'` | 與 RangeBar 相同，以名稱或索引指定區間兩端，大小順序不限；自動取前兩維。 |
+| `fillOpacity` | `number` | `0.35` | 填色不透明度，接受 0 到 1。 |
+
+各序列依類別索引線性連接上下界。端點缺值或該序列缺少類別時留白，孤立觀測值畫成窄帶。在帶內移動滑鼠可讀取最近類別的區間。疊加平均線時，以 `encoding.value.fold` 映射平均值，加入 `GridPlot.Line`，並讓兩個 Plugin 使用相同的數值刻度範圍。
+
+### CategoryAxis（類別軸）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `label` | `string` | `''` | 軸標籤 |
+| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
+| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
+| `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
+| `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)）。類別為時間時 `'auto'` 依時間單位選擇刻度，`{ every: 'month', step?: number }` 指定時間間隔（見 [日期格式](/docs/api/format#日期格式)） |
+| `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | 刻度文字格式：`'auto'` 原樣顯示（類別為時間時依刻度單位與語系顯示日期）；文字類別可用 d3-format 字串或函式；時間類別可用 `DateFormat`（見 [日期格式](/docs/api/format#日期格式)） |
+| `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
+| `tickPadding` | `number` | `20` | 刻度與文字間距 |
+| `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
+| `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
+| `tickTextRotate` | `number \| 'auto'` | `'auto'` | 刻度文字旋轉角度；`'auto'` 為空間不足時自動旋轉（`ticks` 為 `'auto'` 時改以減少數量處理，不旋轉） |
+| `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
+
+### ValueAxis（數值軸）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `label` | `string` | `''` | 軸標籤 |
+| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
+| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `axisLineVisible` | `boolean` | `false` | 是否顯示軸線 |
+| `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
+| `tickFormat` | `NumberFormat` | `'auto'` | 刻度數字格式（見[語系與數字格式](/docs/api/format)） |
+| `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
+| `tickPadding` | `number` | `20` | 刻度與文字間距 |
+| `tickFullLine` | `boolean` | `true` | 是否畫滿格線 |
+| `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
+| `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
+
+### CategoryGuide（類別輔助線）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `showLine` | `boolean` | `true` | 是否顯示輔助線 |
+| `showLabel` | `boolean \| 'auto'` | `'auto'` | 是否顯示標籤；`'auto'` 為此 Plugin 有顯示 `CategoryAxis` 時才顯示（多面板時只在有類別軸的面板顯示） |
+| `lineDashArray` | `string` | `'3, 3'` | 虛線樣式 |
+| `lineColorType` | `ColorType` | `'primary'` | 輔助線顏色 |
+| `labelColorType` | `ColorType` | `'primary'` | 標籤背景顏色 |
+| `labelTextColorType` | `ColorType` | `'background'` | 標籤文字顏色 |
+| `labelTextFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | 標籤文字格式：`'auto'` 原樣顯示（類別為時間時依語系顯示日期）；時間類別可用 `DateFormat` |
+| `labelPadding` | `number` | `20` | 標籤與軸的距離（`labelRotate` 為數字時使用） |
+| `labelRotate` | `number \| 'auto'` | `'auto'` | 標籤旋轉角度（度）。`'auto'` 時與 `CategoryAxis` 的刻度文字使用相同的角度、位置與對齊方式，讓標籤蓋住軸上對應的刻度文字（依 `CategoryAxis` 的 `tickPadding`，不使用 `labelPadding`）；未顯示 `CategoryAxis` 時視為 `0` |
+
+### CategoryZoom（類別縮放）
+
+啟用後可在類別軸方向進行縮放與平移。此 Layer 無額外參數。
+
+同一個 `categoryLink` 群組的 Plugin 一起縮放，在同組任一面板的繪圖區上都能縮放（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)）。滑鼠不在繪圖區內時不攔截滾輪，頁面可正常捲動。
+
+## 完整 TypeScript 介面
+
+```ts
+interface RangePlotPluginParams {
+  styles: GraphicStyles
+  visibleFilter: VisibleFilter<'multivariate'>
+  valueAxisPosition: 'left' | 'right'
+  categoryScale: CategoryAxis
+  valueScale: ValueAxis
+  datasetIndex: number
+  categoryLink: 'auto' | 'none' | string
+  graphicRenderer: 'svg' | 'canvas'
+}
+
+interface RangePlotAllLayerParams {
+  RangeBar: RangePlotRangeBarParams
+  Candlestick: RangePlotCandlestickParams
+  RangeArea: RangePlotRangeAreaParams
+  CategoryAxis: RangePlotCategoryAxisParams
+  CategoryZoom: RangePlotCategoryZoomParams
+  ValueAxis: RangePlotValueAxisParams
+  CategoryGuide: RangePlotCategoryGuideParams
+}
+
+new RangePlot(params?: DeepPartial<RangePlotPluginParams & RangePlotAllLayerParams>)
+```

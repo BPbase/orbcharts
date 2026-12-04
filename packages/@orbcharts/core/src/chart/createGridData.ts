@@ -1,10 +1,23 @@
 import type { RawData, RawDataColumn, Encoding, ModelDataGrid, ModelDatumGrid, Theme } from '../types'
+import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
-import { getColorByFrom } from '../utils/colorUtils'
-import { resolveGroupKey } from '../utils/encodingUtils'
+import { getDatumColor } from '../utils/colorUtils'
+import { resolveGroupKey, applyValueFold, resolveSeriesColorKeys } from '../utils/encodingUtils'
+import type { SeriesColorKeys } from '../utils/encodingUtils'
+import { applyCategoryTime, isTimeCategory, sortNamesByTime } from '../utils/time'
 
-export const createGridData = (rawData: RawData, encoding: Encoding, theme: Theme): ModelDataGrid[] => {
+/**
+ * seriesColorKeys：整張圖共用的 series 顏色順序（見 resolveSeriesColorKeys），由 createChart 傳入；未提供時自行計算
+ */
+export const createGridData = (sourceRawData: RawData, sourceEncoding: Encoding, theme: Theme, seriesColorKeys?: SeriesColorKeys): ModelDataGrid[] => {
+  // encoding.color.by 為 'series' 時依 series 名稱在整張圖的顏色順序中的位置取色
+  const colorKeys = sourceEncoding.color.by === 'series'
+    ? (seriesColorKeys ?? resolveSeriesColorKeys(sourceRawData, sourceEncoding))
+    : null
+  // encoding.value.fold：多個數值欄位展開成 series
+  const { rawData, encoding } = applyValueFold(sourceRawData, sourceEncoding)
+
   // 依據 dataset 欄位將資料分組
   const datasetMap = new Map<string, RawDataColumn[]>()
   
@@ -121,7 +134,9 @@ export const createGridData = (rawData: RawData, encoding: Encoding, theme: Them
       globalSortedCategoryNames = globalCategoryOrder
     } else if (encoding.category.sort === 'alphabetical') {
       // alphabetical 排序：依照字母順序
-      globalSortedCategoryNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+      globalSortedCategoryNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))    } else if (encoding.category.sort === 'time' && isTimeCategory(encoding)) {
+      // time 排序：依時間先後（類別宣告為時間時才有效）
+      globalSortedCategoryNames = sortNamesByTime(globalCategoryOrder)
     }
 
     // 依據排序後的系列名稱來建立最終的資料結構
@@ -153,12 +168,15 @@ export const createGridData = (rawData: RawData, encoding: Encoding, theme: Them
             name: categoryName,
             data: undefined,
             value: null,
-            color: getColorByFrom(encoding.color.by, {
+            color: getDatumColor(encoding, {
               index: categoryIndex,
               seriesIndex,
               categoryIndex,
-              datasetIndex
-            }, theme),
+              datasetIndex,
+              series: seriesName,
+              category: categoryName,
+              dataset: datasetName
+            }, theme, colorKeys?.get(datasetName)),
             series: seriesName,
             seriesIndex,
             category: categoryName,
@@ -175,12 +193,15 @@ export const createGridData = (rawData: RawData, encoding: Encoding, theme: Them
               name: d.name || '',
               data: d.data,
               value: typeof value === 'number' ? value : null,
-              color: getColorByFrom(encoding.color.by, { 
+              color: getDatumColor(encoding, { 
                 index: categoryIndex, 
                 seriesIndex,
                 categoryIndex,
-                datasetIndex
-              }, theme),
+                datasetIndex,
+                series: seriesName,
+                category: categoryName,
+                dataset: datasetName
+              }, theme, colorKeys?.get(datasetName)),
               series: seriesName,
               seriesIndex,
               category: categoryName,
@@ -228,12 +249,15 @@ export const createGridData = (rawData: RawData, encoding: Encoding, theme: Them
             name: firstItem.name || categoryName,
             data: firstItem.data,
             value: aggregatedValue,
-            color: getColorByFrom(encoding.color.by, { 
+            color: getDatumColor(encoding, { 
               index: categoryIndex, 
               seriesIndex,
               categoryIndex,
-              datasetIndex
-            }, theme),
+              datasetIndex,
+              series: seriesName,
+              category: categoryName,
+              dataset: datasetName
+            }, theme, colorKeys?.get(datasetName)),
             series: seriesName,
             seriesIndex,
             category: categoryName,
@@ -248,6 +272,12 @@ export const createGridData = (rawData: RawData, encoding: Encoding, theme: Them
 
     result.push(gridData)
   })
+
+  // 類別為時間時寫入 categoryTime
+  result.forEach(dataset => applyCategoryTime(dataset, encoding))
+
+  // encoding.color.by 為 'value' 時依數值重新上色
+  applyValueColors(result.map(dataset => dataset.flat()), 'grid', encoding, theme)
 
   return result
 }

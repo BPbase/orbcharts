@@ -1,8 +1,9 @@
-import type { PartitionPlotBubbleParams, PartitionPlotPieEventTextParams, PartitionPlotPieLabelParams, PartitionPlotRoseLabelParams, PartitionPlotRoseParams, PartitionPlotPluginParams, PartitionPlotPieParams, PartitionPlotIndicatorParams, } from './types'
+import type { PartitionPlotLiquidFillParams, PartitionPlotWaffleParams, PartitionPlotFunnelParams, PartitionPlotProgressRingParams, PartitionPlotBubbleParams, PartitionPlotPieEventTextParams, PartitionPlotPieLabelParams, PartitionPlotRoseLabelParams, PartitionPlotRoseParams, PartitionPlotPluginParams, PartitionPlotPieParams, PartitionPlotIndicatorParams, } from './types'
 import type { EventData, ModelDatumSeries } from '@orbcharts/core'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 
 export const DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS: PartitionPlotPluginParams = {
+  graphicRenderer: 'canvas',
   styles: {
     padding: {
       top: 20,
@@ -44,7 +45,9 @@ export const DEFAULT_PARTITION_PLOT_BUBBLE_PARAMS: PartitionPlotBubbleParams = {
     wordBreakAll: true,
   },
   // highlightRIncrease: 0,
-  arcScaleType: 'area'
+  arcScaleType: 'area',
+  groupBy: 'none',
+  labelOnly: false
 }
 DEFAULT_PARTITION_PLOT_BUBBLE_PARAMS.bubbleLabel.labelFn.toString = () => `d => String(d.name)`
 
@@ -149,4 +152,17 @@ export const DEFAULT_PARTITION_PLOT_INDICATOR_PARAMS: PartitionPlotIndicatorPara
   colorType: 'data',
   // autoHighlight: false,
   value: 0,
+}
+export const DEFAULT_WAFFLE_PARAMS: PartitionPlotWaffleParams = { iconPath: 'auto' }
+
+export const DEFAULT_FUNNEL_PARAMS: PartitionPlotFunnelParams = { labelVisible: true }
+
+export const DEFAULT_PROGRESS_RING_PARAMS: PartitionPlotProgressRingParams = { targetValue: 100 }
+
+export const DEFAULT_LIQUID_FILL_PARAMS: PartitionPlotLiquidFillParams = {
+  targetValue: 100,
+  waveAmplitude: 0.06,
+  waveCount: 2,
+  waveDuration: 2000,
+  labelVisible: true
 }

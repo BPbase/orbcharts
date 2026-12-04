@@ -15,16 +15,14 @@ import type {
   Layout,
   TransformData,
   GraphicStyles } from '../types'
-import type { ComputedAxesDataGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
+import type { ComputedStackedAxesDataGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
 import type { BaseStackedBarParams, GraphicDatum } from './BaseStackedBar'
 import {
-  calcBarWidth,
+  resolveStackedBarWidth,
   calcDelayGroup,
   calctransitionItem,
-  calcStackedGraphicData,
-  calcNoneStackedGraphicData } from './BaseStackedBar'
+  calcStackedGraphicData } from './BaseStackedBar'
 import { getD3TransitionEase } from '../utils/d3Utils'
-import { resolveDeprecatedZero } from '../utils/autoTicks'
 import { createCanvasTransition } from '../utils/canvasTransition'
 import {
   observeGridCanvasFrame,
@@ -48,11 +46,9 @@ interface BaseStackedBarCanvasContext {
   size$: Observable<Size>
   layout$: Observable<Layout>
   computedData$: Observable<ComputedData<'grid'>>
-  computedAxesData$: Observable<ComputedAxesDataGrid>
+  stackedAxesData$: Observable<ComputedStackedAxesDataGrid>
+  stackGroupAmount$: Observable<number>
   visibleComputedData$: Observable<ComputedDatumGrid[][]>
-  visibleComputedAxesData$: Observable<ComputedAxesDataGrid>
-  filteredMinMaxValue$: Observable<[number, number]>
-  filteredStackedMinMaxValue$: Observable<[number, number]>
   seriesLabels$: Observable<string[]>
   baseStackedBarParams$: Observable<BaseStackedBarParams>
   pluginParams$: Observable<GridPlotPluginParams>
@@ -87,11 +83,9 @@ export function createBaseStackedBarCanvas ({
   size$,
   layout$,
   computedData$,
-  computedAxesData$,
+  stackedAxesData$,
+  stackGroupAmount$,
   visibleComputedData$,
-  visibleComputedAxesData$,
-  filteredMinMaxValue$,
-  filteredStackedMinMaxValue$,
   seriesLabels$,
   baseStackedBarParams$,
   pluginParams$,
@@ -109,7 +103,7 @@ export function createBaseStackedBarCanvas ({
 
   // -- 與 SVG 版相同的衍生資料 --
 
-  const zeroY$ = visibleComputedAxesData$.pipe(
+  const zeroY$ = stackedAxesData$.pipe(
     takeUntil(destroy$),
     map(d => d[0] && d[0][0]
       ? d[0][0].axisY - d[0][0].axisYFromZero
@@ -120,20 +114,19 @@ export function createBaseStackedBarCanvas ({
   const barWidth$ = combineLatest({
     computedData: computedData$,
     params: baseStackedBarParams$,
-    axisSize: gridAxesSize$
+    axisSize: gridAxesSize$,
+    stackAmount: stackGroupAmount$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
-    map(data => {
-      const paramBarWidth = resolveDeprecatedZero(data.params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
-      return typeof paramBarWidth === 'number'
-        ? paramBarWidth
-        : calcBarWidth({
-          axisWidth: data.axisSize.width,
-          groupAmount: data.computedData[0] ? data.computedData[0].length : 0,
-          barGroupPadding: data.params.barGroupPadding
-        })
-    }),
+    map(data => resolveStackedBarWidth({
+      params: data.params,
+      pluginName,
+      layerName,
+      axisWidth: data.axisSize.width,
+      groupAmount: data.computedData[0] ? data.computedData[0].length : 0,
+      stackAmount: data.stackAmount
+    })),
     distinctUntilChanged()
   )
 
@@ -163,24 +156,15 @@ export function createBaseStackedBarCanvas ({
     distinctUntilChanged()
   )
 
-  const yRatio$ = combineLatest({
-    filteredMinMaxValue: filteredMinMaxValue$,
-    filteredStackedMinMaxValue: filteredStackedMinMaxValue$
-  }).pipe(
-    takeUntil(destroy$),
-    map(data => data.filteredMinMaxValue[1] / data.filteredStackedMinMaxValue[1])
-  )
-
   const graphicData$: Observable<GraphicDatum[][]> = combineLatest({
-    computedAxesData: computedAxesData$,
-    yRatio: yRatio$,
-    zeroY: zeroY$,
-    isSeriesSeprate: isSeriesSeprate$
+    stackedAxesData: stackedAxesData$,
+    stackAmount: stackGroupAmount$,
+    barWidth: barWidth$,
+    params: baseStackedBarParams$
   }).pipe(
     takeUntil(destroy$),
-    map(data => data.isSeriesSeprate
-      ? calcNoneStackedGraphicData(data.computedAxesData, data.zeroY)
-      : calcStackedGraphicData(data.computedAxesData, data.yRatio, data.zeroY))
+    debounceTime(0),
+    map(data => calcStackedGraphicData(data))
   )
 
   // -- 變形、highlight --
@@ -298,7 +282,7 @@ export function createBaseStackedBarCanvas ({
         targets.push({
           id: d.id,
           seriesIndex,
-          x: (d ? d.axisX : 0) - barHalfWidth,
+          x: (d ? d.axisX + d._barOffsetX : 0) - barHalfWidth,
           y: d._barStartY,
           width: data.barWidth,
           height: d._barHeight > 0 ? Math.abs(d._barHeight) : 1, // 無值還是給一個 1 的高度（同 SVG 版）

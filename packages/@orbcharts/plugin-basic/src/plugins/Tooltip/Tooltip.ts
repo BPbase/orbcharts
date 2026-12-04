@@ -4,6 +4,7 @@ import {
   combineLatest,
   debounceTime} from 'rxjs'
 
+import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import type { TooltipExtendContext, TooltipPluginParams, TooltipAllLayerParams } from './types'
 import { defineSVGPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
@@ -36,7 +37,7 @@ export const Tooltip = defineSVGPlugin<
       )
     }).pipe(
       debounceTime(0),
-      map(({ gridData, datasetIndex }) => gridData[datasetIndex]),
+      map(({ gridData, datasetIndex }) => gridData[datasetIndex] ?? []),
       shareReplay(1)
     )
 
@@ -132,20 +133,7 @@ export const Tooltip = defineSVGPlugin<
         return stylesResult
       }
       if (params.styles.padding) {
-        const paddingResult = validateObject(params.styles.padding, {
-          top: {
-            toBeTypes: ['number']
-          },
-          right: {
-            toBeTypes: ['number']
-          },
-          bottom: {
-            toBeTypes: ['number']
-          },
-          left: {
-            toBeTypes: ['number']
-          }
-        })
+        const paddingResult = validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
         if (paddingResult.status === 'error') {
           return paddingResult
         }

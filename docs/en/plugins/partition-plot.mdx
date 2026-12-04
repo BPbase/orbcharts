@@ -1,6 +1,6 @@
 ---
 title: PartitionPlot
-description: PartitionPlot is the core Plugin for the series data format, drawing pie, rose, and bubble charts.
+description: PartitionPlot is the core Plugin for the series data format, drawing pie, rose, bubble, grouped bubble, bubble tag cloud, and liquid fill charts.
 nav:
   group: Plugins
   order: 2
@@ -27,6 +27,9 @@ PartitionPlot renders different charts through different Layer combinations:
 - [Pie Chart](#pie-chart) — `Pie` Layer
 - [Rose Chart](#rose-chart) — `Rose` Layer
 - [Bubble Chart](#bubble-chart) — `Bubble` Layer
+- [Grouped Bubble Chart](#grouped-bubble-chart) — `groupBy` of `Bubble`
+- [Bubble Tag Cloud](#bubble-tag-cloud) — `labelOnly` of `Bubble`
+- [Liquid Fill Chart](#liquid-fill-chart) — `LiquidFill` Layer
 
 ## Quick start
 
@@ -103,6 +106,30 @@ new PartitionPlot({ Bubble: {} })
 
 `Bubble` renders force-directed circular bubbles whose size corresponds to the value. This is PartitionPlot's default chart.
 
+### Grouped Bubble Chart
+
+```ts
+new PartitionPlot({ Bubble: { groupBy: 'series' } })
+```
+
+`groupBy: 'series'` gathers the bubbles into one group per series; each group's size follows the total area of its bubbles. Bubbles cannot pack perfectly inside a group, so they shrink slightly when grouped to keep every group inside the plot area. When `groupBy` is switched between `'none'` and `'series'` at runtime with `updateParams({ Bubble: { groupBy } })`, the bubbles rearrange with a force-directed animation. With `separateSeries` each series already has its own container, so `groupBy` makes no difference.
+
+### Bubble Tag Cloud
+
+```ts
+new PartitionPlot({ Bubble: { labelOnly: true } })
+```
+
+`labelOnly: true` shows only the text: the text size follows the bubble size (value), and the words are arranged by the force layout without overlapping, with no extra word cloud library. The text uses the data color (`bubbleLabel.colorType` is not used) and is not broken per character. With a single series, make each keyword its own `category` and use `encoding: { color: { by: 'category' } }` to give every keyword a different color.
+
+### Liquid Fill Chart
+
+```ts
+new PartitionPlot({ LiquidFill: { targetValue: 100 } })
+```
+
+`LiquidFill` shows a single percentage as a round container with a moving wave: the water level is the total of the visible positive values ÷ `targetValue` (same as `ProgressRing`). Above 100% the container stays full and the label shows the actual percentage. The percentage in the center changes color above and below the water line, and the water level animates when the data changes. With `separateSeries` each series gets its own container.
+
 > **Tip**: Pair with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity, added the same way as in [GridPlot](/docs/plugins/grid-plot).
 
 ## Plugin parameters
@@ -111,6 +138,7 @@ These parameters affect the whole PartitionPlot's behavior, listed alongside Lay
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for Waffle, Funnel, ProgressRing, LiquidFill and Indicator. Can be switched at runtime. Bubble, Pie and Rose support svg only. |
 | `sort` | `((a, b) => number) \| null` | `null` | Data sort function; `null` means no sorting |
 | `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
 | `separateName` | `boolean` | `false` | Whether to draw separately by name |
@@ -167,6 +195,8 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `bubbleLabel.maxLineLength` | `number` | `6` | Max characters per line |
 | `bubbleLabel.wordBreakAll` | `boolean` | `true` | Whether to allow breaking anywhere |
 | `arcScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
+| `groupBy` | `'none' \| 'series'` | `'none'` | Grouping: `'none'` gathers all bubbles together; `'series'` groups them by series (see [Grouped Bubble Chart](#grouped-bubble-chart)) and animates the rearrangement when switched |
+| `labelOnly` | `boolean` | `false` | Whether to show only the text (see [Bubble Tag Cloud](#bubble-tag-cloud)); when `true`, the text uses the data color and is not broken per character |
 
 ### PieLabel
 
@@ -200,6 +230,34 @@ Displays text in the center of the pie, often used for a total or title in the c
 | `textAttrs` | `Array<{ [key: string]: string \| number }>` | — | SVG attributes for each line of text |
 | `textStyles` | `Array<{ [key: string]: string \| number }>` | — | CSS styles for each line of text |
 
+### Waffle
+
+Each panel distributes 100 cells across positive visible values, starting at the bottom left. Cell boundaries are rounded from cumulative shares. The default `iconPath` of `'auto'` draws squares. Supply an SVG path string in a 0–1 coordinate system to draw a pictogram.
+
+### Funnel
+
+Positive stages are sorted by descending value within each panel. The first stage shows 100%. Each subsequent percentage is the current value divided by the preceding value. Set the boolean `labelVisible` to hide or show labels (default `true`).
+
+### ProgressRing
+
+`targetValue` is the positive numeric value of a full ring (default `100`). Visible positive values fill the ring in sequence. The center shows their sum as a percentage of the target. Above the target the ring stays full and the percentage continues to increase.
+
+### LiquidFill
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `targetValue` | `number` | `100` | Target value of a full container, must be greater than zero; the water level is the total of the visible positive values ÷ `targetValue` |
+| `waveAmplitude` | `number` | `0.06` | Wave height as a ratio of the liquid circle radius; `0` for a calm surface |
+| `waveCount` | `number` | `2` | Number of full waves across the diameter of the liquid circle, must be greater than zero |
+| `waveDuration` | `number` | `2000` | Time (ms) for the wave to move one wavelength; `0` disables the wave animation |
+| `labelVisible` | `boolean` | `true` | Whether to show the percentage in the center |
+
+```ts
+new PartitionPlot({ Waffle: { iconPath: 'M0.5,0L1,0.5L0.5,1L0,0.5Z' } })
+new PartitionPlot({ Funnel: {} })
+new PartitionPlot({ ProgressRing: { targetValue: 250 } })
+```
+
 ### Indicator
 
 Renders a single value as a gauge-like needle, often paired with a donut chart.
@@ -209,15 +267,18 @@ Renders a single value as a gauge-like needle, often paired with a donut chart.
 | `startAngle` | `number` | `-1.5707963267948966` | Start angle (radians, default -π/2) |
 | `endAngle` | `number` | `1.5707963267948966` | End angle (radians, default π/2) |
 | `radius` | `number` | `0.6` | Needle radius (ratio) |
-| `indicatorType` | `string` | `'needle'` | Indicator type |
+| `indicatorType` | `'line' \| 'needle' \| 'pin' \| 'triangle'` | `'needle'` | Indicator type |
 | `size` | `number` | `10` | Indicator size |
 | `colorType` | `ColorType` | `'data'` | Indicator color |
 | `value` | `number` | `0` | The value the indicator points to |
+
+Set matching start and end angles on Pie and Indicator to align their scales. The reading is clamped between zero and the sum of visible positive values in the panel. Use −π/2 to π/2 for a half donut. For concentric donuts, overlay two PartitionPlot instances with separate datasetIndex values and non-overlapping Pie radii.
 
 ## Full TypeScript interface
 
 ```ts
 interface PartitionPlotPluginParams {
+  graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   container: Container
@@ -235,6 +296,10 @@ interface PartitionPlotAllLayerParams {
   Rose: PartitionPlotRoseParams
   RoseLabel: PartitionPlotRoseLabelParams
   Indicator: PartitionPlotIndicatorParams
+  Waffle: PartitionPlotWaffleParams
+  Funnel: PartitionPlotFunnelParams
+  ProgressRing: PartitionPlotProgressRingParams
+  LiquidFill: PartitionPlotLiquidFillParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)

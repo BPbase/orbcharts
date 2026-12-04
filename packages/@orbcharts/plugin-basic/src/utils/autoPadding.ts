@@ -7,11 +7,12 @@ import {
   debounceTime,
   distinctUntilChanged,
   shareReplay,
-  takeUntil
+  takeUntil,
+  of
 } from 'rxjs'
 import type { PluginInfo } from '@orbcharts/core'
-import type { Padding } from '../types/PluginParams'
-import { maxPadding, addPadding, isSamePadding } from './requiredPadding'
+import type { Padding, PaddingParam } from '../types/PluginParams'
+import { maxPadding, addPadding, isSamePadding, resolvePadding } from './requiredPadding'
 
 // 圖表 Plugin 透過 updateShared() 公開、出現在 context.plugins$ 的 shared 內容（自動留白相關）
 export interface AutoPaddingShared {
@@ -19,22 +20,28 @@ export interface AutoPaddingShared {
   requiredPadding?: Padding
   // 佔用圖表邊緣的空間（如 Legend）；所有圖表 Plugin 都會避開
   occupiedPadding?: Padding
+  // 共用類別軸的群組（見 categoryLink.ts）；同一組的 Plugin 即使名稱不同也對齊繪圖區
+  categoryLink?: string | null
 }
 
 /**
  * 圖表 Plugin 的自動留白
  * - layer（如軸）透過 updateRequiredPadding(key, padding) 回報需要的留白，傳入 null 撤回
- * - 彙整後透過 updateShared 公開 requiredPadding，讓同名 Plugin 對齊
+ * - 彙整後透過 updateShared 公開 requiredPadding，讓同名 Plugin（以及同一個 categoryLink 群組的 Plugin）對齊
  * - 讀取所有 Plugin 公開的 occupiedPadding（如 Legend），軸排在其內側
- * 實際留白 = max(使用者設定的 padding, 邊緣被佔用的空間 + 同名 Plugin 的軸需求)
+ * - 使用者設定的 padding 可為百分比，依圖表尺寸換算
+ * 實際留白 = max(使用者設定的 padding, 邊緣被佔用的空間 + 同名或同組 Plugin 的軸需求)
  *
  * 只公開「需求」而非最終 layout，避免多個 Plugin 互相觸發
  */
-export function createAutoPadding ({ pluginName, padding$, plugins$, updateShared }: {
+export function createAutoPadding ({ pluginName, padding$, size$, plugins$, updateShared, categoryLink$ = of(null) }: {
   pluginName: string
-  padding$: Observable<Padding>
+  padding$: Observable<PaddingParam | Padding>
+  size$: Observable<{ width: number, height: number }>
   plugins$: Observable<readonly PluginInfo[]>
   updateShared: (patch: Record<string, unknown>) => void
+  // 此 Plugin 所屬的共用類別軸群組（null 為不屬於任何群組）
+  categoryLink$?: Observable<string | null>
 }) {
   const destroy$ = new Subject<void>()
 
@@ -75,11 +82,14 @@ export function createAutoPadding ({ pluginName, padding$, plugins$, updateShare
     })))
   )
 
-  // 同名 Plugin（含自己）公開的需求，取各邊最大值讓繪圖區對齊
-  const sameNameRequiredPadding$ = sharedList$.pipe(
-    map(list => maxPadding(
+  // 同名 Plugin（含自己）與同一個 categoryLink 群組的 Plugin 公開的需求，取各邊最大值讓繪圖區對齊
+  const sameNameRequiredPadding$ = combineLatest({
+    list: sharedList$,
+    categoryLink: categoryLink$
+  }).pipe(
+    map(({ list, categoryLink }) => maxPadding(
       list
-        .filter(d => d.name === pluginName)
+        .filter(d => d.name === pluginName || (categoryLink != null && d.shared.categoryLink === categoryLink))
         .map(d => d.shared.requiredPadding)
         .filter((padding): padding is Padding => !!padding)
     )),
@@ -96,8 +106,17 @@ export function createAutoPadding ({ pluginName, padding$, plugins$, updateShare
     distinctUntilChanged(isSamePadding)
   )
 
-  const autoPadding$: Observable<Padding> = combineLatest({
+  // 使用者設定的留白（百分比依圖表尺寸換算）
+  const userPadding$ = combineLatest({
     padding: padding$,
+    size: size$
+  }).pipe(
+    map(({ padding, size }) => resolvePadding(padding, size)),
+    distinctUntilChanged(isSamePadding)
+  )
+
+  const autoPadding$: Observable<Padding> = combineLatest({
+    padding: userPadding$,
     ownRequiredPadding: ownRequiredPadding$,
     sameNameRequiredPadding: sameNameRequiredPadding$,
     occupiedPadding: occupiedPadding$

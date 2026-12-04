@@ -1,4 +1,7 @@
 import * as d3 from 'd3'
+import { getD3Ease } from './d3Registry'
+import { createNumberFormatter, isNumberFormatPreset } from './format'
+import type { NumberFormat } from '../types/PluginParams'
 
 export function getSvgGElementSize (selection: d3.Selection<SVGGElement, any, any, any>): DOMRect {
   try {
@@ -29,10 +32,7 @@ export function appendSvg (selection: d3.Selection<any, any, any, any>, svgStrin
 }
 
 export function getD3TransitionEase (easeName: string) {
-  if (easeName.substring(0, 4) !== 'ease') {
-    return d3.easeCubic
-  }
-  return (d3 as any)[easeName] ?? d3.easeCubic
+  return getD3Ease(easeName)
 }
 
 export function makeD3Arc ({ axisWidth, innerRadius, outerRadius, padAngle, cornerRadius }: {
@@ -56,10 +56,17 @@ export function makeD3Arc ({ axisWidth, innerRadius, outerRadius, padAngle, corn
     .cornerRadius(cornerRadius)
 }
 
-export const parseTickFormatValue = (value: any, tickFormat: string | ((text: d3.NumberValue) =>  string | d3.NumberValue)) => {
+/**
+ * 依格式輸出文字：函式直接呼叫；'auto'、'compact' 等預設格式與 Intl 物件以 en-US 格式化
+ * （Layer 通常已先以 withNumberFormats 依圖表語系換成函式）；其他字串為 d3-format 格式字串
+ */
+export const parseTickFormatValue = (value: any, tickFormat: NumberFormat | ((text: any) => string | d3.NumberValue)) => {
   if (tickFormat! instanceof Function == true) {
-    const v = (tickFormat as ((text: d3.NumberValue) => string))(value)
+    const v = (tickFormat as ((text: any) => string))(value)
     return String(v ?? '')
+  }
+  if (isNumberFormatPreset(tickFormat) || (tickFormat && typeof tickFormat === 'object')) {
+    return createNumberFormatter(tickFormat as NumberFormat)(value)
   }
   return d3.format(tickFormat as string)!(value)
 }

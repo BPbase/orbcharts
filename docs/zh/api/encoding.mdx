@@ -21,10 +21,22 @@ Encoding 在建立圖表時透過 `encoding` 選項傳入,也可之後用 `chart
 interface Encoding {
   dataset:  { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
   series:   { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
-  category: { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
-  value:    { from: string; sort: 'original' | 'asc' | 'desc'; aggregate: 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count' | 'none' }
-  multivariate: Array<{ from: string; name: string }>
-  color:    { by: 'index' | 'series' | 'category' | 'dataset' }
+  category: { from: string; sort: 'original' | 'alphabetical' | 'time' | string[]; ignore?: boolean; type?: 'text' | 'time' }
+  value:    {
+    from: string
+    sort: 'original' | 'asc' | 'desc'
+    aggregate: 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count' | 'none'
+    fold?: 'none' | Array<{ from: string; name: string }>   // 寬表格的多個數值展開成 series
+  }
+  multivariate: Array<{ from: string; name: string; type?: 'number' | 'time' }>
+  color:    {
+    by: 'index' | 'series' | 'category' | 'dataset' | 'value'
+    scale?: 'sequential' | 'diverging'    // by 為 'value' 時使用
+    domain?: 'auto' | [number, number]
+    midpoint?: number
+    dimension?: 'auto' | string | number
+    assign?: 'auto' | Record<string, number | string>   // 指定名稱的顏色
+  }
 }
 ```
 
@@ -35,18 +47,119 @@ interface Encoding {
 | `category` | 類別分組(常用於座標軸) | `'category'` | `'original'` |
 | `value` | 數值欄位 | `'value'` | `'original'` |
 | `multivariate` | 多變量欄位陣列 | — | — |
-| `color` | 取色依據 | — | — |
+| `color` | 取色依據（分類或依數值，見[依數值上色](#依數值上色)） | — | — |
 
 ### 各欄位預設值
 
 - 各維度的 `from` 預設與維度**同名**(例如 `series.from` 預設為 `'series'`)。
 - 各維度的 `sort` 預設為 `'original'`(維持原始順序)。
 - `dataset`／`series`／`category` 的 `ignore` 預設為 `false`(不忽略,見下方[忽略某個維度](#忽略某個維度))。
-- `value.aggregate` 預設為 `'none'`(不聚合)。
+- `value.aggregate` 預設為 `'none'`(不聚合)，`value.fold` 預設為 `'none'`(不展開，見[寬表格：多個數值展開成 series](#寬表格多個數值展開成-series))。
 - `multivariate` 預設為 `[{ from: 'x', name: 'x' }, { from: 'y', name: 'y' }, { from: 'z', name: 'z' }]`。
-- `color.by` 預設為 `'series'`(依系列上色)。
+- `color.by` 預設為 `'series'`(依系列上色)。`color.scale` 預設 `'sequential'`、`color.domain` 預設 `'auto'`、`color.midpoint` 預設 `0`、`color.dimension` 預設 `'auto'`、`color.assign` 預設 `'auto'`（見[指定顏色](#指定顏色)）。
 
-> **提示**:Encoding 採**深層合併**。用 `updateEncoding` 時只需寫出想改的欄位,其餘維度與設定都會沿用預設。
+> **提示**:Encoding 採**深層合併**。用 `updateEncoding` 時只需寫出想改的欄位,其餘維度與設定都會沿用預設。例外：`color.assign` 是以名稱為 key 的物件，更新時整個取代，不與原本的值合併。
+
+## 依數值上色
+
+`color.by` 設為 `'value'` 時，每筆資料依數值取連續色階的顏色（色階定義在 [Theme](/docs/api/theme) 的 `sequential`、`diverging`），適合熱力圖、依數值深淺上色的 TreeMap 或泡泡圖。搭配 [Legend](/docs/plugins/legend) 時會自動顯示連續色條。
+
+| 欄位 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `scale` | `'sequential' \| 'diverging'` | `'sequential'` | `'sequential'` 低 → 高；`'diverging'` 以 `midpoint` 為中點，適合有正負的數值 |
+| `domain` | `'auto' \| [number, number]` | `'auto'` | 數值範圍。`'auto'` 為各 dataset 的最小值與最大值（`'diverging'` 時以 `midpoint` 為中心取對稱範圍）；指定時超出範圍的值取兩端的顏色 |
+| `midpoint` | `number` | `0` | `'diverging'` 的中點數值 |
+| `dimension` | `'auto' \| string \| number` | `'auto'` | multivariate 資料以哪個維度上色（`multivariate` 的 `name` 或索引）；`'auto'` 為最後一個維度 |
+
+- 值為 `null` 的資料使用 Theme 的 `secondary` 色。
+- tree 資料以**葉節點**計算數值範圍（父節點通常是子節點的加總，納入會讓葉節點的深淺差異變小）；graph 資料的節點與連線各自計算範圍。
+
+```ts
+const chart = new OrbCharts(el, {
+  data,
+  encoding: {
+    color: { by: 'value', scale: 'diverging', midpoint: 0 }
+  },
+  plugins: [new GridPlot({ Bar: {} }), new Legend()]
+})
+```
+
+## 指定顏色
+
+`color.by` 為 `'series'`、`'category'`、`'dataset'` 時，預設依順序取 [Theme](/docs/api/theme) 的 `data` 色票。用 `color.assign` 可以指定某個名稱（series、類別或 dataset 的名稱，依 `by` 而定）的顏色：
+
+```ts
+encoding: {
+  color: {
+    by: 'series',
+    assign: {
+      MA20: 2,          // 色票索引（0 起算）：切換淺色、深色時跟著 Theme 換色
+      MA60: '#7F99EF'   // 色碼：固定的顏色
+    }
+  }
+}
+```
+
+| 值 | 說明 |
+|---|---|
+| `'auto'`（預設） | 依順序取色 |
+| `{ 名稱: 色票索引 }` | 取 Theme `data` 色票的第幾個（超出長度時取餘數） |
+| `{ 名稱: 色碼 }` | 固定的顏色，不隨 Theme 改變 |
+
+- 未列出的名稱依原本的位置取色，並**略過已被指定的色票索引**，避免與指定的顏色重複（色碼無法對應到色票位置，不列入略過）。
+- 資料中不存在的名稱不會報錯（資料可能在執行期更新）。
+- `by` 為 `'index'` 或 `'value'` 時忽略 `assign`。
+- [Legend](/docs/plugins/legend)、[Tooltip](/docs/plugins/tooltip) 的顏色取自資料，自動一致。
+
+### 整張圖共用 series 的顏色順序
+
+`by` 為 `'series'` 時，顏色依 series **名稱**在整張圖的 series 顏色順序中的位置決定（每個 dataset 各一份），而不是各資料模型自己的 series 編號。一般情況下兩者相同；使用 [`value.fold`](#寬表格多個數值展開成-series) 時，讀 value 的 Plugin（如 GridPlot）與讀 multivariate 的 Plugin（如 ScatterPlot、RangePlot）會有不同的 series，這個規則讓兩邊不會撞色：fold 的名稱排在前面，multivariate 的 series 接在後面。
+
+## 寬表格：多個數值展開成 series
+
+一筆資料有多個數值欄位（寬表格，例如 `month, revenue, growthRate`）時，用 `value.fold` 把這些欄位展開成 series，資料本身不需要轉換：
+
+```ts
+const chart = new OrbCharts(el, {
+  data: [
+    { month: '2026-01', revenue: 120, growthRate: 0.05 },
+    { month: '2026-02', revenue: 135, growthRate: 0.12 }
+  ],
+  encoding: {
+    category: { from: 'month' },
+    value: {
+      fold: [
+        { from: 'revenue', name: '營收' },
+        { from: 'growthRate', name: '成長率' }
+      ]
+    }
+  },
+  plugins: [
+    // 左軸：營收長條
+    new GridPlot({ visibleFilter: d => d.series === '營收', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+    // 右軸：成長率折線
+    new GridPlot({ visibleFilter: d => d.series === '成長率', Line: {}, ValueAxis: { opposite: true } }),
+    new Legend()
+  ]
+})
+```
+
+展開後 Plugin 收到的資料：
+
+| category | series | value |
+|---|---|---|
+| 2026-01 | 營收 | 120 |
+| 2026-01 | 成長率 | 0.05 |
+| 2026-02 | 營收 | 135 |
+| 2026-02 | 成長率 | 0.12 |
+
+- 每一列依 `fold` 的順序展開成多筆，series 為 `name`、value 為 `from` 欄位的值（非數字為 `null`）；此時忽略 `value.from`。顏色、[Legend](/docs/plugins/legend)、[Tooltip](/docs/plugins/tooltip) 都依數值的種類區分。
+- 搭配 `visibleFilter` 讓不同 Plugin 畫不同的數值；GridPlot 的數值軸只依顯示中的資料計算，所以能做成雙軸圖（第二個 ValueAxis 設 `opposite: true`）。
+- 只影響 series、grid 資料（GridPlot、CategoricalPlot、PartitionPlot、RacingPlot、RankedPlot 等）；multivariate（ScatterPlot、RangePlot）、graph、tree 資料不受影響。例如股票圖可以同時用 `multivariate` 宣告開高低收給 K 線，用 `fold` 展開成交量與均線。
+- 資料本身也有 series 欄位時（例如同一張表有多檔股票），series 名稱為「原本的 series + 空白 + name」，例如 `'2330 MA20'`；`series.ignore: true` 時只用 `name`。
+- `series.sort` 為 `'original'` 時依 `fold` 的順序；指定陣列時以展開後的名稱指定。`value.aggregate`、`value.sort` 照常在各 series 中計算。
+- 原始資料有 `id` 時，展開後的 id 為 `` `${id}-${name}` ``。跨 Plugin 依 id 的 highlight（`highlightTarget: 'datum'`）因此不會與 multivariate 的資料互相對應，股票圖建議用 `'category'`。
+- 不同單位的數值放在同一張圖時，不建議搭配依數值上色（`color.by: 'value'`，色階範圍會混合所有數值）；Tooltip 的數值格式也是共用的。
 
 ## 改欄位名
 
@@ -82,7 +195,7 @@ chart.updateEncoding({
 })
 ```
 
-- `dataset` / `series` / `category` 支援 `'original'`、`'alphabetical'`,或自訂順序的 `string[]`。
+- `dataset` / `series` / `category` 支援 `'original'`、`'alphabetical'`,或自訂順序的 `string[]`。`category` 宣告為時間（`type: 'time'`）時另支援 `'time'`（依時間先後）。
 - `value` 支援 `'original'`、`'asc'`、`'desc'`。
 
 ```ts
@@ -91,6 +204,29 @@ chart.updateEncoding({
   series: { sort: ['北區', '中區', '南區'] },
 })
 ```
+
+## 時間類別
+
+類別是日期或時間時（例如每日收盤價、每月營收），設定 `category.type: 'time'`：
+
+```ts
+new OrbCharts(el, {
+  data: [
+    { series: '收盤價', category: '2026-12-01', value: 512 },
+    { series: '收盤價', category: '2026-12-02', value: 518 },
+    // ...
+  ],
+  encoding: {
+    category: { type: 'time', sort: 'time' }
+  },
+  plugins: [new GridPlot({ Line: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {} })]
+})
+```
+
+- 類別值可以是 `Date`、epoch 毫秒或 ISO 8601 字串（`'2026-12-03'`、`'2026-12'`、`'2026-12-03T14:30'`、`'2026-12-03T14:30:00+08:00'`）。只有日期或沒有時區的字串視為**當地時間**（JavaScript 的 `new Date('2026-12-03')` 會視為 UTC，在 UTC 負時區會變成前一天）；其他字串（如 `'2024Q1'`）不視為時間。
+- 解析結果寫入資料的 `categoryTime`（epoch 毫秒，無法解析時為 `null`）；`category` 維持原本的字串，`Date` 與數字會轉為 `'2026-12-03'`、`'2026-12-03T14:30'` 這類名稱。
+- 資料依類別索引**等距排列**，沒有資料的時間（週末、假日、休市）不佔位置；類別軸改以時間單位（年、季、月、週、日、時、分）選擇刻度，刻度落在每個時間單位開始後的第一筆資料，標籤依語系顯示日期（見 [語系與數字格式](/docs/api/format#日期格式)）。CategoryGuide 的標籤與 Tooltip 的標題也以日期顯示。
+- 預設 `type: 'text'`，未設定時行為不變。GridPlot 可選用 `categoryScale.scaleType: 'time'`，依經過時間排列。
 
 ## 聚合
 

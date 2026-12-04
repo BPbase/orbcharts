@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 發佈前檢查套件的 dist 是否完整（由各套件的 prepublishOnly 呼叫，工作目錄為套件目錄）
-// - package.json 的 main / module / types 指向的檔案都存在
+// - package.json 的 main / module / types 與 exports 指向的檔案都存在
 // - 型別入口（types）不是空殼：入口中每個相對路徑的 export / import 都要能對應到實際存在的 .d.ts
 //   （vite-plugin-dts 宣告檔產生失敗時，只會留下 insertTypesEntry 產生的 `export * from '../index'`，
 //     指向不存在的檔案，TypeScript 使用者 import 時會找不到任何匯出）
@@ -16,6 +16,21 @@ const errors = []
 for (const field of ['main', 'module', 'types']) {
   if (pkg[field] && !existsSync(join(cwd, pkg[field]))) {
     errors.push(`${field} 指向的檔案不存在：${pkg[field]}`)
+  }
+}
+
+// 1-2. exports 中指向具體檔案的路徑都存在（略過含 * 的路徑樣式）
+function collectExportPaths (value, paths = []) {
+  if (typeof value === 'string') {
+    if (!value.includes('*')) paths.push(value)
+  } else if (value && typeof value === 'object') {
+    Object.values(value).forEach(child => collectExportPaths(child, paths))
+  }
+  return paths
+}
+for (const path of collectExportPaths(pkg.exports)) {
+  if (!existsSync(join(cwd, path))) {
+    errors.push(`exports 指向的檔案不存在：${path}`)
   }
 }
 

@@ -1,3 +1,4 @@
+import { withNumberFormats } from '../../../utils/format'
 import * as d3 from 'd3'
 import {
   Subject,
@@ -46,7 +47,7 @@ export const ValueAxis = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlugi
         test: (value: any) => typeof value === 'number' || value === 'auto' || value === null
       },
       tickFormat: {
-        toBeTypes: ['string', 'Function']
+        toBeTypes: ['string', 'Function', 'object']
       },
       tickLineVisible: {
         toBeTypes: ['boolean']
@@ -73,7 +74,9 @@ export const ValueAxis = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlugi
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
+    // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）
+    const layerParams$ = withNumberFormats(rawLayerParams$, context.locale$, ['tickFormat'])
     const destroy$ = new Subject<void>()
 
     context.layout$.pipe(takeUntil(destroy$)).subscribe(layout => {

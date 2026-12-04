@@ -1,3 +1,4 @@
+import { withNumberFormats } from '../../../utils/format'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -359,7 +360,7 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
           toBeOption: 'ColorType'
         },
         labelTextFormat: {
-          toBeTypes: ['string', 'Function']
+          toBeTypes: ['string', 'Function', 'object']
         },
         labelPadding: {
           toBeTypes: ['number']
@@ -390,7 +391,7 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
           toBeOption: 'ColorType'
         },
         labelTextFormat: {
-          toBeTypes: ['string', 'Function']
+          toBeTypes: ['string', 'Function', 'object']
         },
         labelPadding: {
           toBeTypes: ['number']
@@ -402,7 +403,9 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
     }
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
+    // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）
+    const layerParams$ = withNumberFormats(rawLayerParams$, context.locale$, ['xAxis.labelTextFormat', 'yAxis.labelTextFormat'])
 
     const destroy$ = new Subject()
 

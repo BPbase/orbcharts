@@ -1,0 +1,73 @@
+---
+title: TimelinePlot
+description: 在連續時間軸上比較任務工期與里程碑。
+nav:
+  group: Plugins
+  order: 18
+related:
+  - /docs/data-formats/multivariate
+  - /docs/api/encoding
+  - /docs/api/format
+  - /docs/plugins/tooltip
+---
+
+# TimelinePlot
+
+甘特圖（#70）以橫條顯示每項任務的開始和結束。里程碑時間軸（#71）可以直接在同一份資料上標示交付時間。每個 `category` 占一列，列順序遵循類別 Encoding，時間距離依經過的毫秒數換算。
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import { TimelinePlot, Tooltip } from '@orbcharts/plugin-basic'
+
+const data = [
+  { series: 'Design', category: 'Prototype', name: 'Design review', start: '2026-11-02', end: '2026-11-06' },
+  { series: 'Delivery', category: 'Release', name: 'Launch', start: '2026-11-05', end: '2026-11-12' },
+]
+const plot = new TimelinePlot({ TimeAxis: {}, TaskBar: {}, ReferenceLine: { label: 'Today' } })
+const chart = new OrbCharts(element, {
+  data,
+  encoding: {
+    multivariate: [
+      { name: 'start', from: 'start', type: 'time' },
+      { name: 'end', from: 'end', type: 'time' },
+    ],
+  },
+  plugins: [plot, new Tooltip()],
+})
+plot.updateParams({ Milestone: { timeDimension: 'end' } })
+plot.showOnly(['Milestone', 'TimeAxis'])
+```
+
+## 圖層與參數
+
+| 圖層 | 參數與預設值 | 用途 |
+|---|---|---|
+| `TaskBar` | `intervalDimensions: ['start', 'end']` | 指定起訖維度名稱或從零開始的索引。設為 `'auto'` 使用前兩個維度。缺少起訖或結束早於開始時略過該筆，零長度任務顯示為細條。 |
+| `Milestone` | `timeDimension: 'auto'`、`labelVisible: true` | 預設讀取第一個維度，也可指定名稱或索引。標籤使用 `name`，空白時使用類別。空間不足時保留事件點，隱藏會重疊的文字。 |
+| `TimeAxis` | `dateFormat: 'auto'` | 顯示任務名稱與時間刻度。自動格式依時距與語系調整，也可傳入 d3 日期格式字串、Intl 選項或格式函式。 |
+| `ReferenceLine` | `value: 'today'`、`label: ''` | 在可見範圍內標示當地今天零時，也可指定固定的 epoch 毫秒。空字串會隱藏參考線文字。 |
+
+Plugin 預設啟用 `TaskBar` 與 `TimeAxis`。`graphicRenderer` 接受 `'canvas'`（預設）或 `'svg'`，可透過 `updateParams` 切換。`datasetIndex` 預設為 0，`visibleFilter` 預設包含全部資料。時間軸範圍由目前啟用的資料圖層和篩選後的資料決定。以 `styles` 控制留白、反白與動畫，預設四邊留白 20 px、轉場 300 ms。時間維度使用 `type: 'time'`，由 Encoding 將日期解析為 epoch 毫秒。圖形的顏色與 Tooltip 都沿用原始資料對應。
+
+## 數值泡泡時間軸（#90）
+
+`TimeBubble` 用事件時間決定水平位置，用數值大小決定泡泡半徑。同一類別內的事件若時間相近，泡泡會沿垂直方向錯開。將游標移到泡泡上，Tooltip 可顯示該筆事件的原始維度值。
+
+```ts
+const data = [
+  { category: 'Web', name: '搜尋', date: '2026-11-08', users: 180 },
+  { category: 'Web', name: '分享', date: '2026-11-08', users: 760 },
+  { category: 'Web', name: '匯出', date: '2026-11-14', users: 320 },
+]
+const encoding = { multivariate: [
+  { from: 'date', name: 'date', type: 'time' as const },
+  { from: 'users', name: 'users' },
+] }
+const plot = new TimelinePlot({ TimeBubble: {}, TimeAxis: {} })
+```
+
+| 參數 | 預設值 | 用途 |
+|---|---|---|
+| `bubbleDimensions` | `'auto'` | 依序取時間、大小兩個維度，或以名稱或索引指定，例如 `['date', 'users']`。缺少有效時間或有限數值的事件會略過。 |
+| `radiusRange` | `[5, 14]` | 最小與最大半徑（px）。依可見事件的數值絕對值做平方根縮放，數值都相同時使用兩端的平均半徑。 |
+| `collisionSpacing` | `1.5` | 同列泡泡邊緣間距（px）。空間不足時，所有列的泡泡與垂直間距會等比例縮小，仍可跨列比較大小。 |

@@ -1,0 +1,69 @@
+---
+title: MatrixPlot
+description: Draw heatmaps and punch cards from grid data or an adjacency matrix from graph data.
+nav:
+  group: Plugins
+  order: 11
+related:
+  - /docs/data-formats/graph
+  - /docs/data-formats/grid
+  - /docs/api/encoding
+  - /docs/plugins/legend
+  - /docs/plugins/tooltip
+---
+
+# MatrixPlot
+
+`MatrixPlot` positions each grid datum by `series` and `category`. Its `value` controls the color or bubble size. This example switches a heatmap to a calendar using the same observations and encoding.
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import { MatrixPlot, Legend, Tooltip } from '@orbcharts/plugin-basic'
+
+const plot = new MatrixPlot({ HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} })
+const chart = new OrbCharts(element, {
+  data: [
+    { series: 'Visits', category: '2025-01-05', value: 17 },
+    { series: 'Visits', category: '2025-01-06', value: 32 },
+    { series: 'Visits', category: '2025-01-08', value: 24 },
+  ],
+  encoding: { category: { type: 'time' }, color: { by: 'value' } },
+  plugins: [plot, new Tooltip(), new Legend()],
+})
+plot.updateParams({ layout: 'calendar' })
+```
+
+| Example | Layers and encoding |
+|---|---|
+| #43 Heatmap | `HeatCell` fills each series and category intersection with the datum color. |
+| #57 Punch card | Use `MatrixBubble` with weekdays as series and hours as categories. Bubble size represents the absolute value. |
+| #58 Calendar heatmap | Set `layout: 'calendar'` and `encoding.category.type: 'time'`. Each column runs from Monday to Sunday in local time. Each series occupies seven rows. |
+| #88 Adjacency matrix | Use graph data with `layout: 'adjacency'`. The left axis lists sources and the bottom axis lists targets. |
+
+Both graphic layers use the color supplied by the encoding. With `encoding.color.by: 'value'`, `Legend` displays a continuous color bar and the palette follows the theme. Missing values and unobserved days leave gaps. Zero is a valid heatmap value. Multiple observations in one cell appear side by side and retain individual tooltips. Set `encoding.value.aggregate` to combine observations per series and category.
+
+## Adjacency matrix
+
+Pass the same nodes and edges used by NetworkPlot to `new MatrixPlot({ layout: 'adjacency' })`. Both axes follow graph node order and show each node’s name, falling back to its ID. Read across a row to find the targets of that source. Missing connections leave empty cells, self-loops appear on the diagonal, and isolated nodes keep their row and column.
+
+`HeatCell` draws one mark per edge, including unweighted edges. Parallel edges in the same direction appear side by side in their cell. Each mark retains its original edge for tooltips and events. Set `encoding.color.by: 'value'` to color by weight. When adding a continuous legend, set `encoding.color.domain` to the desired edge-weight range so the cells and legend use the same scale.
+
+## Parameters
+
+| Plugin parameter | Default | Purpose |
+|---|---|---|
+| `layout` | `'grid'` | Arrange cells by series and category or use `'calendar'` for dated observations. Calendar mode skips unparseable dates. Use `'adjacency'` to arrange edges by source and target. |
+| `graphicRenderer` | `'canvas'` | Switch between `'svg'` and `'canvas'` with `updateParams`. |
+| `datasetIndex` | `0` | Select a dataset by index. |
+| `visibleFilter` | All observations | Filter grid data. Hiding a whole series removes its row. In adjacency mode the filter applies to edges and both axes retain every node. |
+| `categoryLink` | `'auto'` | In grid mode, follow zoom and align padding with other category axes in the group. Accepts a group name or `'none'`. |
+| `styles` | 20 px padding | Configure padding, highlighting and transitions. The axes and legend reserve the space they need. |
+
+| Layer | Parameters and defaults |
+|---|---|
+| `HeatCell` | `cellGap: 2` sets the gap between adjacent cells in pixels. |
+| `MatrixBubble` | `sizeAdjust: 0.8` sets the maximum diameter as a fraction of the shorter cell side. `arcScaleType: 'area'` scales by area and accepts `'radius'` for linear radius scaling. `valueLinearOpacity: [0.5, 1]` sets opacity at the ends of the value domain. `showZeroValue: false` hides zeroes. |
+| `SeriesAxis` | Series names on the left, or localized weekdays in a calendar. |
+| `CategoryAxis` | Categories along the bottom, or localized month labels in a calendar. |
+
+The default view shows `HeatCell` and both axes. Call `plot.showOnly(['MatrixBubble', 'SeriesAxis', 'CategoryAxis'])` to switch to bubbles. Both axes render in SVG.

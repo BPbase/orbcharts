@@ -19,6 +19,7 @@ import type {
 import type { ComputedAxesDataGrid, ComputedLayoutDatumGrid } from '../plugins/GridPlot/types'
 import type { BaseTriangleBarParams } from './BaseTriangleBar'
 import { calcBarWidth, makeBarScale, calcDelayGroup, calctransitionItem } from './BaseTriangleBar'
+import { getVisibleSeriesLabels } from '../utils/barLayout'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { resolveDeprecatedZero } from '../utils/autoTicks'
 import { createCanvasTransition } from '../utils/canvasTransition'
@@ -251,7 +252,7 @@ export function createBaseTriangleBarCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    const barScale = makeBarScale(data.barWidth, data.seriesLabels, data.params)
+    const barScale = makeBarScale(data.barWidth, getVisibleSeriesLabels(data.seriesLabels, data.visibleComputedAxesData), data.params)
     const halfWidth = data.barWidth / 2
     // 漸層顏色：每個 series 一個漸層，使用該 series 第一筆資料的顏色（同 SVG 版 linearGradient）
     const gradientColorMap = new Map<number, string>()

@@ -16,7 +16,7 @@ import { defineSVGLayer } from '@orbcharts/core'
 import { GridPlotExtendContext } from '../types'
 import { validateObject } from '@orbcharts/core'
 import { createBaseValueAxis } from '../../../baseLayers/BaseValueAxis'
-import { getValueAxisPositionFromDirection, gridAxesReverseTransformObservable, gridAxesTransformObservable, valueAxisOppositeObservable } from '../contextObservables'
+import { getValueAxisPositionFromDirection, gridAxesReverseTransformObservable, gridAxesTransformObservable, valueAxisOppositeObservable, valueAxisParamsObservable } from '../contextObservables'
 
 const pluginName = 'GridPlot'
 const layerName = 'StackedValueAxis'
@@ -55,7 +55,7 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
         test: (value: any) => typeof value === 'number' || value === 'auto' || value === null
       },
       tickFormat: {
-        toBeTypes: ['string', 'Function']
+        toBeTypes: ['string', 'Function', 'object']
       },
       tickLineVisible: {
         toBeTypes: ['boolean']
@@ -85,7 +85,15 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
+    // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）
+    // 百分比堆疊（stackNormalize）時 tickFormat 'auto' 顯示百分比；有 mirrorSeries 時刻度顯示絕對值
+    const layerParams$ = valueAxisParamsObservable({
+      layerParams$: rawLayerParams$,
+      pluginParams$,
+      locale$: context.locale$,
+      percentWhenNormalized: true
+    })
   
     const destroy$ = new Subject()
 

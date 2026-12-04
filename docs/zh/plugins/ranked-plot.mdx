@@ -1,11 +1,12 @@
 ---
 title: RankedPlot
-description: RankedPlot 是 grid 資料格式的排名型 Plugin，可繪製依數值排序的排名泡泡圖。
+description: RankedPlot 是 grid 資料格式的排名型 Plugin，可繪製依數值排序的排名泡泡圖與呈現排名變化的凹凸圖。
 nav:
   group: Plugins
   order: 7
 charts:
   - ranked-bubble
+  - bump-chart
 related:
   - /docs/data-formats/overview
   - /docs/plugins/grid-plot
@@ -22,6 +23,7 @@ related:
 ## 支援的圖表
 
 - [排名泡泡圖（Ranked Bubble）](#快速開始) — `RankedBubble` Layer
+- [凹凸圖（Bump Chart）](#凹凸圖bump-chart) — `RankLine` + `RankedBubble` Layer
 
 ## 快速開始
 
@@ -54,13 +56,35 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 這份 `grid` 資料每筆包含 `series`、`category`、`value`：RankedPlot 依 `value` 對資料進行排名，泡泡大小對應數值，`series` 用於分組與上色。
 
-## Layer 顯示機制
+## 凹凸圖（Bump Chart）
 
-RankedPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。若不指定任何 Layer（`new RankedPlot()`），預設顯示 `RankedBubble`、`RankAxis`、`CategoryAxis`（即一張排名泡泡圖）。`CategoryGuide` 與 `CategoryZoom` 預設不顯示，需自行列出。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
+加入 `RankLine` Layer 與 `RankedBubble` 疊合，即可繪製呈現各系列跨類別排名起伏的凹凸圖。當 `rankedScale.rankBy` 為預設 `'auto'` 且啟用 `RankLine` 時，每個類別會各自依當期數值排名，`RankAxis` 會顯示 `#1`、`#2` 等名次標籤：
 
 ```ts
-new RankedPlot({ RankedBubble: {} })                          // 排名泡泡圖（依 value 排名）
-new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮放
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  plugins: [
+    new RankedPlot({
+      styles: { highlightTarget: 'series' },
+      RankLine: {},
+      RankedBubble: { sizeAdjust: 0.65 },
+      RankAxis: {},
+      CategoryAxis: {},
+    }),
+    new Tooltip(),
+    new Legend(),
+  ],
+})
+```
+
+## Layer 顯示機制
+
+RankedPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。若不指定任何 Layer（`new RankedPlot()`），預設顯示 `RankedBubble`、`RankAxis`、`CategoryAxis`（即一張排名泡泡圖）。`RankLine`、`CategoryGuide` 與 `CategoryZoom` 預設不顯示，需自行列出。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
+
+```ts
+new RankedPlot({ RankedBubble: {} })                                    // 排名泡泡圖（依總和排名）
+new RankedPlot({ RankLine: {}, RankedBubble: {} })                      // 凹凸圖（依各類別排名）
+new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })                  // 額外啟用縮放
 ```
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
@@ -71,10 +95,11 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `rankedScale` | `{ limit: number \| 'auto' }` | `{ limit: 10 }` | 排名軸設定；`limit` 為顯示的排名數量上限 |
+| `rankedScale` | `{ limit: number \| 'auto', rankBy: 'auto' \| 'total' \| 'category' }` | `{ limit: 10, rankBy: 'auto' }` | 排名軸設定；`limit` 為顯示的排名數量上限，`rankBy` 控制依總和或各類別排名 |
 | `categoryScale` | `CategoryAxis` | 見 [CategoryAxis](#categoryaxis類別軸) | 類別軸設定 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RankedBubble`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
+| `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：`'auto'` 與其他 `'auto'` 的類別軸 Plugin 同一組、`'none'` 不同步、其他字串為自訂群組（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)） |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RankedBubble`、`RankLine`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }`，`transitionDuration` 為 `100` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
@@ -85,6 +110,7 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 | 屬性 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `limit` | `number \| 'auto'` | `10` | 顯示的排名數量上限；`'auto'` 為自動 |
+| `rankBy` | `'auto' \| 'total' \| 'category'` | `'auto'` | 排名計算方式：`'auto'` 於顯示 `RankLine` 時依各類別各自排名，否則依總和排名；`'total'` 依顯示範圍內總和排名（固定列）；`'category'` 依每個類別各自排名（凹凸圖） |
 
 ## Layer 參數
 
@@ -100,6 +126,17 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 | `arcScaleType` | `'radius' \| 'area'` | `'area'` | 泡泡大小對應數值的縮放方式 |
 | `valueLinearOpacity` | `[number, number]` | `[0.5, 1]` | 依數值線性對應的透明度範圍 |
 | `showZeroValue` | `boolean` | `false` | 是否顯示數值為 0 的資料 |
+
+### RankLine（排名連線／凹凸圖）
+
+預設不顯示，列出後啟用。繪製於 `RankedBubble` 下方，連接同一 series 在各類別的排名位置，同時支援 `svg` 與 `canvas` 模式。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `lineCurve` | `'curveBumpX' \| 'curveLinear' \| 'curveMonotoneX' \| 'curveCatmullRom' \| 'curveBasis' \| 'curveNatural' \| 'curveStep' \| 'curveStepAfter' \| 'curveStepBefore'` | `'curveBumpX'` | 曲線類型（預設 `'curveBumpX'` 為凹凸圖專用的水平切線 S 型曲線） |
+| `lineWidth` | `number` | `3` | 線條寬度（px） |
+| `opacity` | `number` | `0.85` | 線條透明度（0–1） |
+| `showZeroValue` | `boolean` | `false` | 是否連接數值為 0 的資料點 |
 
 ### RankAxis（排名軸）
 
@@ -120,8 +157,8 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 | `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
-| `ticks` | `number \| 'auto' \| 'all'` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)） |
-| `tickFormat` | `string \| ((text) => string)` | `text => text` | 刻度文字格式化 |
+| `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)）。類別為時間時 `'auto'` 依時間單位選擇刻度，`{ every: 'month', step?: number }` 指定時間間隔（見 [日期格式](/docs/api/format#日期格式)） |
+| `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | 刻度文字格式：`'auto'` 原樣顯示（類別為時間時依刻度單位與語系顯示日期）；文字類別可用 d3-format 字串或函式；時間類別可用 `DateFormat`（見 [日期格式](/docs/api/format#日期格式)） |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
@@ -137,7 +174,7 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `showLine` | `boolean` | `true` | 是否顯示輔助線 |
-| `showLabel` | `boolean` | `true` | 是否顯示標籤 |
+| `showLabel` | `boolean \| 'auto'` | `'auto'` | 是否顯示標籤；`'auto'` 為此 Plugin 有顯示 `CategoryAxis` 時才顯示（多面板時只在有類別軸的面板顯示） |
 | `lineDashArray` | `string` | `'3, 3'` | 虛線樣式 |
 | `lineColorType` | `ColorType` | `'primary'` | 輔助線顏色 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤背景顏色 |
@@ -153,6 +190,8 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })
 ```
 
+同一個 `categoryLink` 群組的 Plugin 一起縮放，在同組任一面板的繪圖區上都能縮放（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)）。滑鼠不在繪圖區內時不攔截滾輪，頁面可正常捲動。
+
 ## 完整 TypeScript 介面
 
 ```ts
@@ -160,8 +199,9 @@ interface RankedPlotPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   categoryScale: CategoryAxis
-  rankedScale: { limit: number | 'auto' }
+  rankedScale: { limit: number | 'auto'; rankBy: 'auto' | 'total' | 'category' }
   datasetIndex: number
+  categoryLink: 'auto' | 'none' | string
   graphicRenderer: 'svg' | 'canvas'
 }
 
@@ -171,6 +211,7 @@ interface RankedPlotAllLayerParams {
   CategoryAxis: RankedPlotCategoryAxisParams
   CategoryGuide: RankedPlotCategoryGuideParams
   CategoryZoom: RankedPlotCategoryZoomParams
+  RankLine: RankedPlotRankLineParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）

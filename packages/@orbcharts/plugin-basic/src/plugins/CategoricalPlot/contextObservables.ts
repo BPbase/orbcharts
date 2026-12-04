@@ -14,6 +14,11 @@ import type { ContainerSize, TransformData } from '../../types/Common'
 import type { CategoricalPlotPluginParams, CategoricalPlotCategoryAxis, CategoricalPlotPosition } from './types'
 import { createValueToAxisScale } from '../../utils/d3Scale'
 import { getMinMaxValue } from '../../utils/orbchartsUtils'
+import type { CategoryListItem } from '../../utils/categoryList'
+
+// 類別數：最大的 categoryIndex + 1
+const getCategoryCount = (data: ComputedDatumSeries[][]) =>
+  data.reduce((max, series) => series.reduce((m, d) => Math.max(m, d.categoryIndex + 1), max), 0)
 
 // ---- series computed data ----
 
@@ -117,8 +122,8 @@ export const categoryScaleDomainValueObservable = ({
     debounceTime(0),
     map(data => {
       const categoryAxis = data.categoryAxis
-      // categoryMax = number of categories - 1 (items in first series)
-      const categoryMax = data.computedData[0] ? data.computedData[0].length - 1 : 0
+      // 類別數 - 1（依 categoryIndex，series 模型不補空資料，不能只看第一個 series）
+      const categoryMax = Math.max(0, getCategoryCount(data.computedData) - 1)
       const categoryScaleDomainMin = categoryAxis.scaleDomain[0] - categoryAxis.scalePadding
       const categoryScaleDomainMax = categoryAxis.scaleDomain[1] === 'max'
         ? categoryMax + categoryAxis.scalePadding
@@ -150,7 +155,7 @@ export const ordinalScaleObservable = ({
   }).pipe(
     debounceTime(0),
     map(data => {
-      const categoryEndIndex = data.computedData[0] ? data.computedData[0].length - 1 : 0
+      const categoryEndIndex = Math.max(0, getCategoryCount(data.computedData) - 1)
       return createValueToAxisScale({
         maxValue: categoryEndIndex,
         minValue: 0,
@@ -310,14 +315,14 @@ export const valueScaleObservable = ({
   )
 }
 
-// Category labels ordered by categoryIndex (from first series's items)
+// 類別名稱（依 categoryIndex，所有 series 的類別）
 export const categoryLabelsObservable = ({
-  computedData$
+  categoryList$
 }: {
-  computedData$: Observable<ComputedDatumSeries[][]>
+  categoryList$: Observable<CategoryListItem[]>
 }): Observable<string[]> => {
-  return computedData$.pipe(
-    map(data => (data[0] ?? []).map(d => d.category)),
+  return categoryList$.pipe(
+    map(list => list.map(item => item.label)),
     distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b))
   )
 }

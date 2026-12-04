@@ -67,6 +67,17 @@ export interface Padding {
   left: number
 }
 
+/** 留白的值：像素數值，或相對於圖表寬（左右）、高（上下）的百分比字串（例如 '30%'） */
+export type PaddingValue = number | `${number}%`
+
+/** 參數中的留白（styles.padding）：各邊可為像素或百分比，計算版面時換算為像素（Padding） */
+export interface PaddingParam {
+  top: PaddingValue
+  right: PaddingValue
+  bottom: PaddingValue
+  left: PaddingValue
+}
+
 export interface Layout extends Padding {
   width: number;
   height: number;
@@ -77,7 +88,8 @@ export interface Layout extends Padding {
 export type HighlightTarget = 'series' | 'category' | 'datum' | 'none'
 
 export interface GraphicStyles {
-  padding: Padding,
+  /** 留白：像素或百分比（例如 '30%'，相對於圖表的寬或高），可用來把多個 Plugin 排成不同的面板 */
+  padding: PaddingParam,
   highlightTarget: HighlightTarget
   highlightDefault: string | null
   unhighlightedOpacity: number
@@ -85,3 +97,35 @@ export interface GraphicStyles {
   transitionEase: string
 }
 
+
+/**
+ * 數字格式：
+ * - 'auto'：依圖表語系的千分位與小數點，最多 2 位小數（小於 1 的小數保留 3 位有效數字）
+ * - 'compact'：依語系的縮寫（zh-TW：1234.6萬；en-US：12.3M）
+ * - 'percent'：百分比（0.256 → 25.6%）
+ * - 'integer'：依語系的千分位，不顯示小數
+ * - 其他字串：d3-format 格式字串（例如 ',.2f'，維持英文格式，不受語系影響）
+ * - Intl.NumberFormatOptions：傳給 Intl.NumberFormat（依圖表語系），例如 { style: 'currency', currency: 'TWD' }
+ * - 函式：自訂格式
+ */
+export type NumberFormat =
+  | 'auto'
+  | 'compact'
+  | 'percent'
+  | 'integer'
+  | (string & {})
+  | Intl.NumberFormatOptions
+  | ((value: number) => string | number)
+
+/**
+ * 日期格式：
+ * - 'auto'：依語系輸出日期（年、月、日；時間不是午夜時再加上時、分）。時間類別軸的刻度則依刻度單位選擇格式
+ * - 其他字串：d3-time-format 格式字串（例如 '%Y-%m-%d'）
+ * - Intl.DateTimeFormatOptions：傳給 Intl.DateTimeFormat（依圖表語系）
+ * - 函式：自訂格式
+ */
+export type DateFormat =
+  | 'auto'
+  | (string & {})
+  | Intl.DateTimeFormatOptions
+  | ((date: Date) => string)

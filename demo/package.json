@@ -5,17 +5,24 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:visual": "playwright test",
+    "test:visual:update": "playwright test --update-snapshots"
   },
   "dependencies": {
     "@orbcharts/core": "workspace:*",
+    "@orbcharts/plugin-density": "workspace:*",
+    "@orbcharts/plugin-wordcloud": "workspace:*",
     "@orbcharts/plugin-basic": "workspace:*",
+    "@orbcharts/plugin-flow": "workspace:*",
+    "@orbcharts/plugin-set": "workspace:*",
     "next": "16.1.1",
     "orbcharts": "workspace:*",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^26.6.11",
     "@types/react": "^19",

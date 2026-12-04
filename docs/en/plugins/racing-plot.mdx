@@ -1,6 +1,6 @@
 ---
 title: RacingPlot
-description: RacingPlot is the core Plugin for the grid data format, playing frame by frame to render an animated bar chart race.
+description: RacingPlot is the core Plugin for the grid data format, playing frame by frame to render an animated bar chart race and racing bubble chart.
 nav:
   group: Plugins
   order: 6
@@ -21,6 +21,7 @@ related:
 ## Supported charts
 
 - [Racing Chart](#racing-chart) — `RacingBar`, `ValueLabel`, `SeriesLabel`, `CounterText`, `ValueAxis` Layers
+- [Racing Bubble](#racing-bubble) — `RacingBubble`, `CounterText` Layers
 
 ## Quick start
 
@@ -70,6 +71,14 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 
 The three Plugin parameters `autorun`, `loop`, and `frameInterval` control playback: `autorun` decides whether playback starts automatically after loading, `loop` decides whether to loop after reaching the last frame, and `frameInterval` is the number of milliseconds each frame stays. The example above starts playing automatically on load and loops at 300 ms per frame.
 
+### Racing Bubble
+
+```ts
+new RacingPlot({ RacingBubble: {}, CounterText: {}, autorun: true, loop: true })
+```
+
+`RacingBubble` draws one bubble per series, with its area following the value of the current frame. On each frame the radius animates (over `styles.transitionDuration`) and a force layout gathers the bubbles in the center again. The size scale is based on the frame with the largest total, so bubbles grow frame by frame as the values grow. Series without a positive value are hidden (they shrink away). `rankedScale.limit` only affects `RacingBar`; `RacingBubble` shows every series.
+
 > **Tip**: Pair it with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity—added the same way as in [GridPlot](/docs/plugins/grid-plot).
 
 ## Plugin parameters
@@ -83,7 +92,7 @@ These parameters affect the whole RacingPlot's behavior, listed alongside Layer 
 | `loop` | `boolean` | `false` | Whether to loop after reaching the last frame |
 | `frameInterval` | `number` | `1000` | Number of milliseconds each frame stays |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `RacingBar`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `RacingBar`, `RacingBubble`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 60, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
@@ -109,7 +118,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 |---|---|---|---|
 | `padding` | `number` | `8` | Spacing between the label and the bar end |
 | `colorType` | `ColorType` | `'primary'` | Label text color |
-| `valueFormat` | `string \| ((text) => string)` | `text => text` | Value text formatter |
+| `valueFormat` | `NumberFormat` | `'auto'` | Value text format (see [Locale and Number Formats](/docs/api/format)) |
 
 ### SeriesLabel
 
@@ -143,13 +152,24 @@ Typically used to show the current frame (`category`, e.g. a year).
 | `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
 | `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
 | `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
-| `tickFormat` | `string \| ((text) => string)` | `text => text` | Tick text formatter |
+| `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (see [Locale and Number Formats](/docs/api/format)) |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
 | `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
 | `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 | `placement` | `'top' \| 'bottom'` | `'top'` | Value axis placement |
+
+### RacingBubble
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `force.strength` | `number` | `0.08` | Strength of the pull to the center of the plot area |
+| `force.velocityDecay` | `number` | `0.3` | Velocity decay |
+| `force.collisionSpacing` | `number` | `2` | Spacing between bubbles (px) |
+| `bubbleLabel.labelFn` | `(datum) => string` | shows the series name | Text inside the bubble |
+| `bubbleLabel.colorType` | `ColorType` | `'dataContrast'` | Text color |
+| `bubbleLabel.fillRate` | `number` | `0.8` | Text width as a ratio of the bubble diameter; text smaller than 6px is hidden |
 
 ## Full TypeScript interface
 
@@ -173,6 +193,7 @@ interface RacingPlotAllLayerParams {
   SeriesLabel: RacingPlotSeriesLabelParams
   CounterText: RacingPlotCounterTextParams
   ValueAxis: RacingPlotValueAxisParams
+  RacingBubble: RacingPlotRacingBubbleParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)

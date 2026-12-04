@@ -10,6 +10,7 @@ import {
   switchMap,
   BehaviorSubject} from 'rxjs'
 
+import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import type { GridPlotExtendContext, GridPlotPluginParams, GridPlotAllLayerParams } from './types'
 import type { CategoryAxisTickLabelLayout } from '../../baseLayers/BaseCategoryAxis'
 import { defineSVGPlugin } from '@orbcharts/core'
@@ -24,6 +25,7 @@ import {
   seriesDataMapObservable
 } from '../../utils/observables'
 import { createAutoPadding } from '../../utils/autoPadding'
+import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/categoryLink'
 import {
   gridComputedDataObservable,
   gridComputedAxesDataObservable,
@@ -35,6 +37,11 @@ import {
   // isSeriesSeprateObservable,
   gridContainerPositionObservable,
   computedStackedDataObservables,
+  signedComputedDataObservable,
+  stackLayoutObservable,
+  filteredStackedMinMaxValueObservable,
+  stackedAxesDataObservable,
+  stackedGraphicTransformObservable,
   categoryScaleDomainValueObservable,
   filteredMinMaxValueObservable,
   gridAxesTransformObservable,
@@ -44,10 +51,17 @@ import {
   getCategoryAxisPositionFromDirection,
   getValueAxisPositionFromDirection,
 } from './contextObservables'
+import { timeDomain } from '../../utils/continuousTime'
+import { accumulateSeries, waterfallSteps } from './specialLayout'
+import { WaterfallBar, Lollipop, Dumbbell, Marimekko } from './layers/specialBars'
+import type { GridPlotLineParams } from './types'
 import { Bar } from './layers/Bar'
 import { TriangleBar } from './layers/TriangleBar'
 import { CategoryGuide } from './layers/CategoryGuide'
 import { CategoryAxis } from './layers/CategoryAxis'
+import { ReferenceLine, ReferenceArea } from './layers/references'
+import { ValueLabel, EndLabel } from './layers/labels'
+import type { GridPlotBarParams } from './types'
 import { CategoryZoom } from './layers/CategoryZoom'
 import { Point } from './layers/Point'
 import { LineArea } from './layers/LineArea'
@@ -55,6 +69,11 @@ import { Line } from './layers/Line'
 import { StackedBar } from './layers/StackedBar'
 import { StackedValueAxis } from './layers/StackedValueAxis'
 import { ValueAxis } from './layers/ValueAxis'
+import { BarsPN } from './layers/BarsPN'
+import { StackedLineArea } from './layers/StackedLineArea'
+
+let scaleOwnerId = 0
+const timeLayers = new Set(['Line', 'LineArea', 'Point', 'CategoryAxis', 'CategoryGuide', 'CategoryZoom', 'ValueAxis'])
 
 // layers 傳入「建構子」，由 createPlugin 在每個 plugin 實例建立時各自實例化
 //（不可在 module 層級共用 layer 單例，否則同頁多個 plugin 實例會互搶 layer）
@@ -67,29 +86,15 @@ export const GridPlot = defineSVGPlugin<
   defaultParams: DEFAULT_SERIES_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（如 Bar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, LineArea, Line, StackedBar, StackedValueAxis, ValueAxis],
+  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, LineArea, Line, StackedBar, StackedValueAxis, ValueAxis, BarsPN, StackedLineArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel, WaterfallBar, Lollipop, Dumbbell, Marimekko],
   setup: (props) => {
     
+    // 縮放範圍：由 categoryLink 同步（同組任一 Plugin 的縮放手勢），見 utils/categoryLink.ts
     const zoomedScaleDomain$ = new BehaviorSubject<[number, number | "max"] | undefined>(undefined)
-    props.context.event$.subscribe(event => {
-      if (event.eventName === 'zoom' && event.data && event.data.scaleDomain) {
-        zoomedScaleDomain$.next(event.data.scaleDomain)
-      }
-    })
-
-    const zoomedCategoryAxis$ = props.pluginParams$.pipe(
-      map(params => params.categoryScale),
-      switchMap(categoryAxis => zoomedScaleDomain$.pipe(
-        map(scaleDomain => {
-          if (!scaleDomain) {
-            return categoryAxis
-          }
-          return {
-            ...categoryAxis,
-            scaleDomain
-          }
-        })
-      )),
+    // 共用類別軸的群組參數（留白對齊、縮放、輔助線）
+    const categoryLinkParam$ = props.pluginParams$.pipe(
+      map(params => params.categoryLink),
+      distinctUntilChanged(),
       shareReplay(1)
     )
 
@@ -128,8 +133,46 @@ export const GridPlot = defineSVGPlugin<
       )
     }).pipe(
       debounceTime(0),
-      map(({ gridData, datasetIndex }) => gridData[datasetIndex]),
+      map(({ gridData, datasetIndex }) => gridData[datasetIndex] ?? []),
       distinctUntilChanged(),
+      shareReplay(1)
+    )
+
+    const owner = ++scaleOwnerId
+    props.updateShared({ gridScaleOwner: owner })
+    const mode$ = combineLatest([props.pluginParams$, props.context.encoding$, props.context.plugins$]).pipe(
+      map(([params, encoding, plugins]) => {
+        if (params.categoryScale.scaleType !== 'time') return ''
+        if (encoding.category.type !== 'time') return "需要 encoding.category.type = 'time'"
+        const info = plugins.find(p => p.shared?.gridScaleOwner === owner)
+        const incompatible = info?.shownLayers.filter(name => !timeLayers.has(name)) ?? []
+        return incompatible.length ? incompatible.join(', ') : 'time'
+      }),
+      distinctUntilChanged(),
+      map(reason => {
+        if (reason && reason !== 'time') console.warn('GridPlot 連續時間軸改用等距排列：' + reason)
+        return reason === 'time' ? 'time' as const : 'band' as const
+      }),
+      distinctUntilChanged(), shareReplay({ bufferSize: 1, refCount: true })
+    )
+    const initialCategoryAxis$ = combineLatest([props.pluginParams$, selectedGridData$, mode$]).pipe(
+      map(([p, rows, scaleType]) => scaleType === 'time'
+        ? { ...p.categoryScale, scaleType, scaleDomain: timeDomain(rows[0] ?? [], p.categoryScale), scalePadding: 0 }
+        : { ...p.categoryScale, scaleType }),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+    const zoomedCategoryAxis$ = initialCategoryAxis$.pipe(
+      switchMap(categoryAxis => zoomedScaleDomain$.pipe(
+        map(scaleDomain => {
+          if (!scaleDomain) {
+            return categoryAxis
+          }
+          return {
+            ...categoryAxis,
+            scaleDomain
+          }
+        })
+      )),
       shareReplay(1)
     )
 
@@ -137,6 +180,8 @@ export const GridPlot = defineSVGPlugin<
     // 軸 layer 透過 updateAxisRequiredPadding 回報需要的留白；同名 GridPlot 對齊、避開 Legend 等佔用的邊
     const autoPadding = createAutoPadding({
       pluginName: 'GridPlot',
+      categoryLink$: categoryLinkParam$.pipe(map(resolveCategoryLinkGroup)),
+      size$: props.context.size$,
       padding$: props.pluginParams$.pipe(
         map(pluginParams => pluginParams.styles.padding)
       ),
@@ -159,6 +204,21 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    // 共用類別軸：公開繪圖區與縮放狀態，同組的 Plugin 同步縮放與輔助線
+    const categoryLink = createCategoryLink({
+      pluginName: 'GridPlot',
+      categoryLink$: categoryLinkParam$,
+      unit$: mode$,
+      layout$,
+      plugins$: props.context.plugins$,
+      event$: props.context.event$,
+      eventTrigger$: props.context.eventTrigger$,
+      updateShared: props.updateShared
+    })
+    const categoryLinkZoomSubscription = categoryLink.zoomScaleDomain$.subscribe(scaleDomain => {
+      zoomedScaleDomain$.next(scaleDomain ?? undefined)
+    })
+
     // combineLatest({
     //   layout: layout$,
     //   plugins: props.context.plugins$
@@ -175,11 +235,17 @@ export const GridPlot = defineSVGPlugin<
     //   props.svg.setAttribute('transform', `translate(${layout.left}, ${layout.top})`)
     // })
 
-    const computedData$ = gridComputedDataObservable({
+    const rawComputedData$ = gridComputedDataObservable({
       selectedGridData$: selectedGridData$,
       pluginParams$: props.pluginParams$
     }).pipe(
       shareReplay(1)
+    )
+
+    const computedData$ = combineLatest([rawComputedData$, mode$]).pipe(
+      map(([rows, mode]) => mode === 'time' ? rows.map(row => row.filter(d => d.categoryTime != null)
+        .sort((a, b) => a.categoryTime! - b.categoryTime!)) : rows),
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(
@@ -256,8 +322,27 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    // mirrorSeries：指定的 series 往反方向繪製（只影響座標與數值範圍，資料的 value 不變）
+    const mirrorSeries$ = props.pluginParams$.pipe(
+      map(params => params.mirrorSeries ?? []),
+      distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+      shareReplay(1)
+    )
+    const isMirrored$ = mirrorSeries$.pipe(
+      map(mirrorSeries => mirrorSeries.length > 0),
+      distinctUntilChanged(),
+      shareReplay(1)
+    )
+    const signedComputedData$ = signedComputedDataObservable({
+      computedData$,
+      mirrorSeries$
+    }).pipe(
+      shareReplay(1)
+    )
+
     const computedAxesData$ = gridComputedAxesDataObservable({
       computedData$: computedData$,
+      signedComputedData$,
       categoryAxis$: zoomedCategoryAxis$,
       valueAxis$,
       direction$,
@@ -278,9 +363,18 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    const stackLayout$ = stackLayoutObservable({
+      computedData$,
+      isSeriesSeprate$,
+      pluginParams$: props.pluginParams$
+    }).pipe(
+      shareReplay(1)
+    )
+
     const computedStackedData$ = computedStackedDataObservables({
       computedData$: computedData$,
-      isSeriesSeprate$: isSeriesSeprate$
+      isSeriesSeprate$: isSeriesSeprate$,
+      stackLayout$
     }).pipe(
       shareReplay(1)
     )
@@ -292,16 +386,56 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
-    const filteredMinMaxValue$ = filteredMinMaxValueObservable({
-      computedData$: computedData$,
+    const activeBarParams$ = new BehaviorSubject<GridPlotBarParams | null>(null)
+    const lineMode$ = new BehaviorSubject<NonNullable<GridPlotLineParams['accumulate']>>('none')
+    const waterfallCategories$ = new BehaviorSubject<string[] | null>(null)
+    const lineValues$ = combineLatest([signedComputedData$, lineMode$]).pipe(
+      map(([rows, mode]) => mode === 'none' ? rows : rows.map(row => accumulateSeries(row, mode))),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+
+    const rawLimits$ = filteredMinMaxValueObservable({
+      computedData$: signedComputedData$,
       categoryScaleDomainValue$: categoryScaleDomainValue$,
+      timeMode$: mode$.pipe(map(mode => mode === 'time')),
+      symmetric$: isMirrored$,
+      valueAxis$
     }).pipe(
       shareReplay(1)
     )
 
-    const filteredStackedMinMaxValue$ = filteredMinMaxValueObservable({
-      computedData$: computedStackedData$,
-      categoryScaleDomainValue$: categoryScaleDomainValue$,
+    // 累計從全系列起算，縮放時才依視窗內的起訖值決定數值軸。
+    const filteredMinMaxValue$ = combineLatest({
+      raw: rawLimits$, rows: signedComputedData$, line: lineValues$, mode: lineMode$,
+      subtotals: waterfallCategories$, domain: categoryScaleDomainValue$, bar: activeBarParams$, scaleType: mode$
+    }).pipe(map(({ raw, rows, line, mode, subtotals, domain, bar, scaleType }): [number, number] => {
+      if (!subtotals && mode === 'none') return raw
+      let [min, max] = bar ? raw : [0, 0]
+      const visible = (index: number) => index >= domain[0] && index <= domain[1]
+      if (subtotals) {
+        const names = new Set(subtotals)
+        for (const row of rows) waterfallSteps(row, names).forEach((step, i) => {
+          if (!step || !visible(i)) return
+          min = Math.min(min, step.start, step.end)
+          max = Math.max(max, step.start, step.end)
+        })
+      }
+      if (mode !== 'none') {
+        for (const datum of line.flat()) {
+          if (!datum.visible || datum.value == null || !visible(scaleType === 'time' ? datum.categoryTime! : datum.categoryIndex)) continue
+          min = Math.min(min, datum.value)
+          max = Math.max(max, datum.value)
+        }
+      }
+      return [min, max]
+    }), shareReplay({ bufferSize: 1, refCount: true }))
+
+    const filteredStackedMinMaxValue$ = filteredStackedMinMaxValueObservable({
+      computedData$,
+      stackLayout$,
+      categoryScaleDomainValue$,
+      symmetric$: isMirrored$,
+      valueAxis$
     }).pipe(
       shareReplay(1)
     )
@@ -322,7 +456,7 @@ export const GridPlot = defineSVGPlugin<
     )
     
     const gridGraphicTransform$ = gridGraphicTransformObservable({
-      computedData$: computedData$,
+      computedData$: signedComputedData$,
       categoryScaleDomainValue$: categoryScaleDomainValue$,
       filteredMinMaxValue$: filteredMinMaxValue$,
       categoryAxis$: zoomedCategoryAxis$,
@@ -341,7 +475,60 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    const stackedAxesData$ = stackedAxesDataObservable({
+      computedData$,
+      stackLayout$,
+      direction$,
+      layout$
+    }).pipe(
+      shareReplay(1)
+    )
+
+    const stackGroupAmount$ = stackLayout$.pipe(
+      map(stackLayout => stackLayout.groupAmount),
+      distinctUntilChanged(),
+      shareReplay(1)
+    )
+
+    const stackedGraphicTransform$ = stackedGraphicTransformObservable({
+      computedData$,
+      stackLayout$,
+      categoryScaleDomainValue$,
+      filteredStackedMinMaxValue$,
+      categoryAxis$: zoomedCategoryAxis$,
+      valueAxis$,
+      direction$,
+      layout$
+    }).pipe(
+      shareReplay(1)
+    )
+
+    const stackedGraphicReverseScale$ = gridGraphicReverseScaleObservable({
+      gridContainerPosition$,
+      gridAxesTransform$,
+      gridGraphicTransform$: stackedGraphicTransform$,
+    }).pipe(
+      shareReplay(1)
+    )
+
+    const lineAxesData$ = lineMode$.pipe(switchMap(mode => mode === 'none' ? visibleComputedAxesData$ :
+      gridVisibleComputedAxesDataObservable({ computedAxesData$: gridComputedAxesDataObservable({
+        computedData$: lineValues$, categoryAxis$: zoomedCategoryAxis$, valueAxis$, direction$, layout$
+      }) })))
+    const lineGraphicTransform$ = lineMode$.pipe(switchMap(mode => mode === 'none' ? gridGraphicTransform$ :
+      gridGraphicTransformObservable({ computedData$: lineValues$, categoryScaleDomainValue$, filteredMinMaxValue$,
+        categoryAxis$: zoomedCategoryAxis$, valueAxis$, direction$, layout$ })))
     const extendsContext: GridPlotExtendContext = {
+      categoryLink,
+      lineAxesData$, lineGraphicTransform$,
+      lineCategoryDataMap$: lineMode$.pipe(switchMap(mode => mode === 'none' ? CategoryDataMap$ :
+        categoryDataMapObservable({ datumList$: lineValues$.pipe(map(rows => rows.flat())) }))),
+      setLineAccumulate: (mode = 'none') => {
+        if (lineMode$.value !== mode) lineMode$.next(mode)
+      },
+      setWaterfallSubtotals: categories => waterfallCategories$.next(categories),
+      activeBarParams$,
+      setActiveBarParams: params => activeBarParams$.next(params),
       layout$,
       computedData$,
       fontSizePx$,
@@ -365,11 +552,17 @@ export const GridPlot = defineSVGPlugin<
       gridAxesReverseTransform$,
       gridGraphicTransform$,
       gridGraphicReverseScale$,
-      zoomedCategoryAxis$,
+      hitPluginParams$: combineLatest([props.pluginParams$, zoomedCategoryAxis$]).pipe(
+        map(([params, categoryScale]) => ({ ...params, categoryScale }))),
+      initialCategoryAxis$, zoomedCategoryAxis$,
       categoryAxisPosition$,
       updateAxisRequiredPadding,
       categoryAxisTickLabelLayout$: categoryAxisTickLabelLayout$.asObservable(),
       updateCategoryAxisTickLabelLayout,
+      stackedAxesData$,
+      stackGroupAmount$,
+      stackedGraphicTransform$,
+      stackedGraphicReverseScale$,
       // valueAxisPosition$
       // updateScaleDomain$
     }
@@ -382,10 +575,13 @@ export const GridPlot = defineSVGPlugin<
     return () => {
       // layoutSubscription.unsubscribe()
       autoPadding.destroy()
+      categoryLinkZoomSubscription.unsubscribe()
+      categoryLink.destroy()
     }
   },
   validator: (params: GridPlotPluginParams) => {
     const result = validateObject(params, {
+      categoryLink: { toBeTypes: ['string'] },
       styles: {
         toBeTypes: ['object'],
       },
@@ -423,6 +619,22 @@ export const GridPlot = defineSVGPlugin<
       graphicRenderer: {
         toBe: '"svg" | "canvas"',
         test: (value: any) => value === 'svg' || value === 'canvas'
+      },
+      stackNormalize: {
+        toBeTypes: ['boolean']
+      },
+      stackOffset: {
+        toBe: '"none" | "expand" | "wiggle" | "silhouette"',
+        test: (value: any) => value === 'none' || value === 'expand' || value === 'wiggle' || value === 'silhouette'
+      },
+      stackGroups: {
+        toBe: '"all" | string[][]',
+        test: (value: any) => value === 'all'
+          || (Array.isArray(value) && value.every((group: any) => Array.isArray(group) && group.every((label: any) => typeof label === 'string')))
+      },
+      stackCenterSeries: { toBeTypes: ['string', 'null'] },
+      mirrorSeries: {
+        toBeTypes: ['string[]']
       }
     })
     if (result.status === 'error') {
@@ -453,20 +665,7 @@ export const GridPlot = defineSVGPlugin<
         return stylesResult
       }
       if (params.styles.padding) {
-        const paddingResult = validateObject(params.styles.padding, {
-          top: {
-            toBeTypes: ['number']
-          },
-          right: {
-            toBeTypes: ['number']
-          },
-          bottom: {
-            toBeTypes: ['number']
-          },
-          left: {
-            toBeTypes: ['number']
-          }
-        })
+        const paddingResult = validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
         if (paddingResult.status === 'error') {
           return paddingResult
         }
@@ -513,6 +712,7 @@ export const GridPlot = defineSVGPlugin<
     }
     if (params.categoryScale) {
       const categoryAxisResult = validateObject(params.categoryScale, {
+        scaleType: { toBe: 'band | time', test: v => v === 'band' || v === 'time' },
         reverse: {
           toBeTypes: ['boolean']
         },

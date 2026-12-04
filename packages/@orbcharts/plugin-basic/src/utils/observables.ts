@@ -28,11 +28,13 @@ import type {
 import type {
   Layout,
   Padding,
+  PaddingParam,
   GraphicStyles,
   ContainerPositionScaled,
   HighlightTarget,
   Container
 } from '../types/PluginParams'
+import { resolvePadding } from './requiredPadding'
 
 // interface DatumUnknown {
 //   value: number | null
@@ -70,24 +72,26 @@ export function resizeObservable(elem: HTMLElement | Element): Observable<DOMRec
   })
 }
 
-export function layoutObservable({size$, padding$}: {size$: Observable<{ width: number, height: number }>, padding$: Observable<Padding>}): Observable<Layout> {
+/** 版面：padding 可為像素或百分比（百分比依圖表尺寸換算） */
+export function layoutObservable({size$, padding$}: {size$: Observable<{ width: number, height: number }>, padding$: Observable<Padding | PaddingParam>}): Observable<Layout> {
   return combineLatest({
     size: size$,
     padding: padding$
   }).pipe(
     debounceTime(0),
     map(data => {
-      const width = data.size.width - data.padding.left - data.padding.right
-      const height = data.size.height - data.padding.top - data.padding.bottom
+      const padding = resolvePadding(data.padding, data.size)
+      const width = data.size.width - padding.left - padding.right
+      const height = data.size.height - padding.top - padding.bottom
       const layout: Layout = {
         rootWidth: data.size.width,
         rootHeight: data.size.height,
         width: width > 0 ? width : 0,
         height: height > 0 ? height : 0,
-        left: data.padding.left,
-        right: data.padding.right,
-        top: data.padding.top,
-        bottom: data.padding.bottom
+        left: padding.left,
+        right: padding.right,
+        top: padding.top,
+        bottom: padding.bottom
       }
       return layout
     }),

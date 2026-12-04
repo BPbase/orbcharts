@@ -1,3 +1,4 @@
+import { TIME_UNITS } from '../../../utils/timeTicks'
 import * as d3 from 'd3'
 import {
   Subject,
@@ -47,9 +48,11 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
         toBeOption: 'ColorType',
       },
       ticks: {
-        toBe: 'number | "auto" | "all"',
+        toBe: 'number | "auto" | "all" | { every: TimeUnit, step?: number }',
         // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
         test: (value: any) => typeof value === 'number' || value === 'auto' || value === 'all' || value === null
+          || (value !== null && typeof value === 'object' && TIME_UNITS.includes(value.every)
+            && (value.step === undefined || (typeof value.step === 'number' && value.step >= 1)))
       },
       tickTextRotate: {
         toBe: 'number | "auto"',
@@ -72,6 +75,7 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
 
     const unsubscribeBaseGroupAxis = createBaseCategoryAxis({
       selection: d3.select(svgG),
+      locale$: context.locale$,
       pluginName,
       layerName,
       computedData$: context.computedData$,

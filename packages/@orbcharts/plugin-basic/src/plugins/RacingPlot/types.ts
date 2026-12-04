@@ -1,3 +1,4 @@
+import type { NumberFormat } from '../../types/PluginParams'
 import type { Padding } from '../../types/PluginParams'
 import * as d3 from 'd3'
 import { Observable, BehaviorSubject } from 'rxjs'
@@ -53,9 +54,9 @@ export interface RacingPlotPluginParams {
   loop: boolean
   frameInterval: number
   /**
-   * 資料圖形（長條）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
+   * 資料圖形（長條、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、標籤（SeriesLabel、ValueLabel、CounterText）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 目前支援 canvas 的 Layer：RacingBar。
+   * 目前支援 canvas 的 Layer：RacingBar、RacingBubble。
    */
   graphicRenderer: 'svg' | 'canvas'
 }
@@ -68,6 +69,7 @@ export interface RacingPlotAllLayerParams {
   SeriesLabel: RacingPlotSeriesLabelParams
   CounterText: RacingPlotCounterTextParams
   ValueAxis: RacingPlotValueAxisParams
+  RacingBubble: RacingPlotRacingBubbleParams
 }
 
 // ---- layer params ----
@@ -82,7 +84,7 @@ export interface RacingPlotRacingBarParams {
 export interface RacingPlotValueLabelParams {
   padding: number
   colorType: ColorType
-  valueFormat: string | ((n: number | d3.NumberValue) => string | d3.NumberValue)
+  valueFormat: NumberFormat
 }
 
 export interface RacingPlotSeriesLabelParams {
@@ -113,7 +115,7 @@ export interface RacingPlotValueAxisParams {
   axisLineColorType: ColorType
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
   ticks: number | 'auto' | null
-  tickFormat: string | ((n: number | d3.NumberValue) => string | d3.NumberValue)
+  tickFormat: NumberFormat
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
@@ -121,4 +123,23 @@ export interface RacingPlotValueAxisParams {
   tickColorType: ColorType
   tickTextColorType: ColorType
   placement: 'top' | 'bottom'
+}
+
+export interface RacingPlotRacingBubbleParams {
+  force: {
+    /** 拉向繪圖區中心的強度 */
+    strength: number
+    /** 速度衰減 */
+    velocityDecay: number
+    /** 泡泡之間的間距（像素） */
+    collisionSpacing: number
+  }
+  bubbleLabel: {
+    /** 泡泡中的文字（預設為 series 名稱） */
+    labelFn: (d: ComputedDatumGrid) => string
+    /** 文字顏色 */
+    colorType: ColorType
+    /** 文字寬度占泡泡直徑的比例；文字小於 6px 時不顯示 */
+    fillRate: number
+  }
 }

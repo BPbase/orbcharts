@@ -30,10 +30,14 @@ export const StackedBar = defineLayer<GridPlotExtendContext, GridPlotPluginParam
         test: (value: any) => typeof value === 'number' || value === 'auto'
       },
       barGroupPadding: {
-        toBeTypes: ['number']
+        toBe: 'number | "auto"',
+        test: (value: any) => typeof value === 'number' || value === 'auto'
       },
       barRadius: {
         toBeTypes: ['number', 'boolean']
+      },
+      barPadding: {
+        toBeTypes: ['number']
       }
     })
     return result
@@ -58,11 +62,9 @@ export const StackedBar = defineLayer<GridPlotExtendContext, GridPlotPluginParam
         pluginName,
         layerName,
         computedData$: context.computedData$,
-        computedAxesData$: context.computedAxesData$,
+        stackedAxesData$: context.stackedAxesData$,
+        stackGroupAmount$: context.stackGroupAmount$,
         visibleComputedData$: context.visibleComputedData$,
-        visibleComputedAxesData$: context.visibleComputedAxesData$,
-        filteredMinMaxValue$: context.filteredMinMaxValue$,
-        filteredStackedMinMaxValue$: context.filteredStackedMinMaxValue$,
         seriesLabels$: context.seriesLabels$,
         SeriesDataMap$: context.SeriesDataMap$,
         CategoryDataMap$: context.CategoryDataMap$,
@@ -72,8 +74,9 @@ export const StackedBar = defineLayer<GridPlotExtendContext, GridPlotPluginParam
           map(params => params.styles),
         ),
         gridAxesTransform$: context.gridAxesTransform$,
-        gridGraphicTransform$: context.gridGraphicTransform$,
-        gridGraphicReverseScale$: context.gridGraphicReverseScale$,
+        // 堆疊的座標系（數值範圍為堆疊後的範圍，與 StackedValueAxis 一致）
+        gridGraphicTransform$: context.stackedGraphicTransform$,
+        gridGraphicReverseScale$: context.stackedGraphicReverseScale$,
         gridAxesSize$: context.gridAxesSize$,
         gridHighlight$: context.gridHighlight$,
         gridContainerPosition$: context.gridContainerPosition$,
@@ -94,11 +97,9 @@ export const StackedBar = defineLayer<GridPlotExtendContext, GridPlotPluginParam
         size$: context.size$,
         layout$: context.layout$,
         computedData$: context.computedData$,
-        computedAxesData$: context.computedAxesData$,
+        stackedAxesData$: context.stackedAxesData$,
+        stackGroupAmount$: context.stackGroupAmount$,
         visibleComputedData$: context.visibleComputedData$,
-        visibleComputedAxesData$: context.visibleComputedAxesData$,
-        filteredMinMaxValue$: context.filteredMinMaxValue$,
-        filteredStackedMinMaxValue$: context.filteredStackedMinMaxValue$,
         seriesLabels$: context.seriesLabels$,
         baseStackedBarParams$: layerParams$,
         pluginParams$,
@@ -106,8 +107,9 @@ export const StackedBar = defineLayer<GridPlotExtendContext, GridPlotPluginParam
           map(params => params.styles),
         ),
         gridAxesTransform$: context.gridAxesTransform$,
-        gridGraphicTransform$: context.gridGraphicTransform$,
-        gridGraphicReverseScale$: context.gridGraphicReverseScale$,
+        // 堆疊的座標系（數值範圍為堆疊後的範圍，與 StackedValueAxis 一致）
+        gridGraphicTransform$: context.stackedGraphicTransform$,
+        gridGraphicReverseScale$: context.stackedGraphicReverseScale$,
         gridAxesSize$: context.gridAxesSize$,
         gridHighlight$: context.gridHighlight$,
         gridContainerPosition$: context.gridContainerPosition$,

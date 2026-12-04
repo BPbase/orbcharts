@@ -96,7 +96,7 @@ Controls padding, highlight behavior, and animation—the shared visual styles a
 
 | Property | Type | Description |
 |---|---|---|
-| `padding` | `{ top, right, bottom, left }` | Plotting-area padding (px); a minimum that is enlarged automatically when needed (see "Automatic padding" below) |
+| `padding` | `{ top, right, bottom, left }` | Plotting-area padding: pixels, or a percentage string relative to the chart width (left/right) or height (top/bottom), such as `'30%'` (useful for arranging panels, see [Multiple panels and shared category axes](#multiple-panels-and-shared-category-axes-categorylink)); a minimum that is enlarged automatically when needed (see "Automatic padding" below) |
 | `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | The unit that triggers highlight |
 | `highlightDefault` | `string \| null` | The default highlighted target id |
 | `unhighlightedOpacity` | `number` | Opacity of non-highlighted items |
@@ -115,7 +115,7 @@ Every chart Plugin treats `padding` as a **minimum**; a side is enlarged automat
   - ScatterPlot: the X and Y axes of `XYAxes`
   - RankedPlot: the series labels of `RankAxis`, and `CategoryAxis`
   - RacingPlot: `ValueAxis`, and `SeriesLabel` when `seriesLabelPosition: 'outside'`
-- **Alignment**: when a chart has several Plugins of the same kind (e.g. two GridPlots), each side uses the largest requirement so the plot areas stay aligned.
+- **Alignment**: when a chart has several Plugins of the same kind (e.g. two GridPlots), or category-axis Plugins in the same `categoryLink` group (e.g. RangePlot and GridPlot), each side uses the largest requirement so the plot areas stay aligned.
 
 Numeric ticks are measured from the ticks currently shown; category and series labels are measured from all labels, so zooming or rank changes do not make them jump.
 
@@ -159,6 +159,53 @@ Defaults to `(datum) => true` (show everything).
 ### `datasetIndex`
 
 When the data is multi-dataset (2D `RawData`), specifies which dataset to use. Defaults to `0`.
+
+## Multiple panels and shared category axes (categoryLink)
+
+A chart can hold several Plugins arranged as panels with percentage values in `styles.padding`, for example prices in the top 70% and volume in the bottom 30%. Plugins with a category axis (GridPlot, CategoricalPlot, RankedPlot, RangePlot) can share one category axis:
+
+```ts
+const chart = new OrbCharts(el, {
+  data,   // [{ date, low, high, volume }, ...]
+  encoding: {
+    category: { from: 'date', type: 'time' },
+    multivariate: [{ from: 'low', name: 'low' }, { from: 'high', name: 'high' }],
+    value: { fold: [{ from: 'volume', name: 'Volume' }] }
+  },
+  plugins: [
+    // Top: price ranges (no category axis)
+    new RangePlot({
+      styles: { padding: { top: 20, right: 20, bottom: '38%', left: 20 } },
+      RangeBar: {}, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {}
+    }),
+    // Bottom: volume
+    new GridPlot({
+      styles: { padding: { top: '66%', right: 20, bottom: 20, left: 20 } },
+      Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryGuide: {}
+    })
+  ]
+})
+```
+
+The `categoryLink` parameter decides which Plugins share a category axis:
+
+| Value | Description |
+|---|---|
+| `'auto'` (default) | Same group as the other `'auto'` category-axis Plugins in the chart |
+| `'none'` | Not synchronized with other Plugins |
+| Any other string | A custom group name; Plugins with the same name form a group (for example two unrelated charts side by side) |
+
+Plugins in the same group:
+
+- **Synchronized zoom**: scrolling or dragging over **any panel** in the group zooms (at least one Plugin in the group must show `CategoryZoom`), and all panels zoom together. A Plugin added or shown later applies the current zoom. Different groups zoom independently.
+- **Synchronized guide**: when the pointer is inside any plot area in the group, every panel's `CategoryGuide` shows the guide at the same category; outside the plot areas (padding, Legend) it is hidden. `CategoryGuide`'s `showLabel` defaults to `'auto'`, showing the label only in panels that show a `CategoryAxis`.
+- **Aligned plot areas**: the padding each axis needs is maximized per side (Plugins with the same name were already aligned), so categories line up across panels.
+
+Notes:
+
+- Plugins in a group should have the same categories (the same data and dataset, or datasets with the same categories); zoom ranges are synchronized by category index.
+- Leave room for axes in percentage padding: for example, if the right panel's `left: '52%'` leaves only 4% for its value axis, the tick labels are drawn over the left panel.
+- The `data` of the `'zoom'` event (`chart.event$`) includes `scaleDomain`, `categoryLink` (the group), and `version`.
 
 ## Color settings
 

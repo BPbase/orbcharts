@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
   shareReplay,
   map,
@@ -13,7 +14,7 @@ import {
 } from 'rxjs'
 
 import type { ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotAllLayerParams } from './types'
-import { defineSVGPlugin } from '@orbcharts/core'
+import { defineSVGPlugin, type DefinePluginConfig } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_SCATTER_PLOT_PARAMS } from './defaults'
 import {
@@ -57,26 +58,34 @@ import { Point } from './layers/Point'
 import { Bubble } from './layers/Bubble'
 import { XYGuide } from './layers/XYGuide'
 import { XYAxes } from './layers/XYAxes'
+import { QuadrantGuide } from './layers/QuadrantGuide'
+import { PointLabel } from './layers/PointLabel'
+import { TrendLine } from './layers/TrendLine'
+import { FramePlayer } from './layers/FramePlayer'
+import { DensityContour } from './layers/DensityContour'
+import { ConnectedLine } from './layers/ConnectedLine'
+import { isDimension } from './scatterSequence'
 import { XZoom } from './layers/XZoom'
 import { createAutoPadding } from '../../utils/autoPadding'
-export const ScatterPlot = defineSVGPlugin<
+/** ScatterPlot 的共用設定。外部圖層可複製此設定與 layers 陣列，沿用同一套座標與互動。 */
+export const scatterPlotConfig: DefinePluginConfig<
   ScatterPlotExtendContext,
   ScatterPlotPluginParams,
   ScatterPlotAllLayerParams
->({
+> = {
   name: 'ScatterPlot',
   defaultParams: DEFAULT_SCATTER_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（Point、Bubble）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [Point, Bubble, XYGuide, XYAxes, XZoom],
+  layers: [Point, Bubble, XYGuide, XYAxes, XZoom, QuadrantGuide, PointLabel, TrendLine, FramePlayer, DensityContour, ConnectedLine],
   setup: (props) => {
     
     const zoomedScaleDomain$ = new BehaviorSubject<[number, number | "max"] | undefined>(undefined)
-    props.context.event$.subscribe(event => {
-      if (event.eventName === 'zoom' && event.data) {
-        if (event.data.scaleDomain) {
-          zoomedScaleDomain$.next(event.data.scaleDomain)
-        }
+    // 只套用 ScatterPlot 的 XZoom 產生的縮放（類別軸 Plugin 的縮放是類別索引，不適用於 X 軸）
+    const zoomSubscription = props.context.event$.subscribe(event => {
+      if (event.eventName === 'zoom' && event.pluginName === 'ScatterPlot' && event.layerName === 'XZoom'
+        && event.data && event.data.scaleDomain) {
+        zoomedScaleDomain$.next(event.data.scaleDomain)
       }
     })
 
@@ -122,7 +131,7 @@ export const ScatterPlot = defineSVGPlugin<
       )
     }).pipe(
       debounceTime(0),
-      map(({ multivariateData, datasetIndex }) => multivariateData[datasetIndex]),
+      map(({ multivariateData, datasetIndex }) => multivariateData[datasetIndex] ?? []),
       distinctUntilChanged(),
       shareReplay(1)
     )
@@ -131,6 +140,7 @@ export const ScatterPlot = defineSVGPlugin<
     // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
     const autoPadding = createAutoPadding({
       pluginName: 'ScatterPlot',
+      size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
       plugins$: props.context.plugins$,
       updateShared: props.updateShared
@@ -407,6 +417,14 @@ export const ScatterPlot = defineSVGPlugin<
     //   shareReplay(1)
     // )
 
+    // 軸域與泡泡大小以跨影格資料計算，播放只更新圖上的資料點。
+    const frame$ = new BehaviorSubject<{ index: number, value?: number } | null>(null)
+    const framePoints$ = combineLatest([visibleComputedXYData$, frame$]).pipe(
+      map(([groups, frame]) => frame == null ? groups : groups.map(series =>
+        series.filter(d => frame.value != null && d.multivariate[frame.index]?.value === frame.value)
+      )),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
     const extendsContext: ScatterPlotExtendContext = {
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
@@ -424,7 +442,8 @@ export const ScatterPlot = defineSVGPlugin<
       filteredXYMinMaxData$,
       visibleComputedData$,
       visibleComputedRankingByIndexData$,
-      visibleComputedXYData$,
+      visibleComputedXYData$: framePoints$,
+      setFrame: frame => frame$.next(frame),
       graphicTransform$,
       graphicReverseScale$,
       xScale$,
@@ -440,6 +459,7 @@ export const ScatterPlot = defineSVGPlugin<
     
     return () => {
       autoPadding.destroy()
+      zoomSubscription.unsubscribe()
       // layoutSubscription.unsubscribe()
     }
   },
@@ -466,6 +486,7 @@ export const ScatterPlot = defineSVGPlugin<
       datasetIndex: {
         toBeTypes: ['number']
       },
+      frameDimension: { toBe: 'dimension name or index', test: isDimension },
       graphicRenderer: {
         toBe: '"svg" | "canvas"',
         test: (value: any) => value === 'svg' || value === 'canvas'
@@ -499,20 +520,7 @@ export const ScatterPlot = defineSVGPlugin<
         return stylesResult
       }
       if (params.styles.padding) {
-        const paddingResult = validateObject(params.styles.padding, {
-          top: {
-            toBeTypes: ['number']
-          },
-          right: {
-            toBeTypes: ['number']
-          },
-          bottom: {
-            toBeTypes: ['number']
-          },
-          left: {
-            toBeTypes: ['number']
-          }
-        })
+        const paddingResult = validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
         if (paddingResult.status === 'error') {
           return paddingResult
         }
@@ -572,4 +580,6 @@ export const ScatterPlot = defineSVGPlugin<
     
     return result
   },
-})
+}
+
+export const ScatterPlot = defineSVGPlugin(scatterPlotConfig)

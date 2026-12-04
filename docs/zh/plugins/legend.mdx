@@ -3,7 +3,7 @@ title: Legend
 description: Legend 是工具型 Plugin，為任何圖表加入可互動的圖例，可點擊切換 series 的顯示。
 nav:
   group: Plugins
-  order: 9
+  order: 10
 related:
   - /docs/plugins/grid-plot
   - /docs/plugins/tooltip
@@ -69,6 +69,8 @@ new Legend({ Legend: { placement: 'top' } })   // 置於上方
 
 > **提示**：`styles`、`visibleFilter` 為所有 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 Legend 的預設值差異（`styles.padding` 預設為 `{ top: 60, right: 60, bottom: 60, left: 60 }`）。
 
+> **圖例項目來自 series 資料**：使用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 時，圖例列出展開後的數值種類（如「營收」「成長率」）；讀 multivariate 資料的 Plugin（如 RangePlot 的 K 線）沿用原本的 series，不會列入圖例。
+
 ## Layer 參數
 
 Legend 只有一個 Layer，名稱同樣為 `Legend`：
@@ -88,6 +90,10 @@ Legend 只有一個 Layer，名稱同樣為 `Legend`：
 | `listRectHeight` | `number` | `14` | 色塊高度 |
 | `listRectRadius` | `number` | `0` | 色塊圓角 |
 | `textColorType` | `ColorType` | `'primary'` | 文字顏色 |
+| `legendType` | `'auto' \| 'category' \| 'continuous'` | `'auto'` | 圖例類型。`'auto'` 在 `encoding.color.by` 為 `'value'` 時顯示連續色條，其餘顯示分類圖例；`'category'` 一律為分類圖例；`'continuous'` 顯示連續色條（沒有依數值上色時改為分類圖例） |
+| `valueFormat` | `NumberFormat` | `'auto'` | 連續色條的數值格式（見[語系與數字格式](/docs/api/format)） |
+
+連續色條顯示資料的最小值與最大值（`diverging` 時加上中點），色條粗細使用 `listRectHeight`，長度為圖表該邊長度的 30%（120 ~ 240px）。
 
 `placement` 可選值：`'top'`、`'top-start'`、`'top-end'`、`'bottom'`、`'bottom-start'`、`'bottom-end'`、`'left'`、`'left-start'`、`'left-end'`、`'right'`、`'right-start'`、`'right-end'`。
 

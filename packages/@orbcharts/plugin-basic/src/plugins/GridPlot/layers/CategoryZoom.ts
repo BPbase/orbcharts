@@ -30,9 +30,7 @@ export const CategoryZoom = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
       distinctUntilChanged()
     )
 
-    const initCategoryAxis$ = pluginParams$.pipe(
-      map(d => d.categoryScale)
-    )
+    const initCategoryAxis$ = context.initialCategoryAxis$
 
     // gridAxesSize.width is always the category-axis length
     // (transposed for horizontal chart: width = layout.height)
@@ -47,18 +45,23 @@ export const CategoryZoom = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
       distinctUntilChanged()
     )
 
-    const unsubscribe = createBaseCategoryZoom({
-      rootSelection,
-      pluginName,
-      layerName,
-      initCategoryAxis$,
-      categoryMaxIndex$,
-      axisWidth$,
-      isHorizontal$,
-      eventTrigger$: context.eventTrigger$
+    let unsubscribe = () => {}
+    const mode = initCategoryAxis$.pipe(map(axis => axis.scaleType), distinctUntilChanged()).subscribe(() => {
+      unsubscribe()
+      unsubscribe = createBaseCategoryZoom({
+        rootSelection,
+        pluginName,
+        layerName,
+        initCategoryAxis$,
+        categoryMaxIndex$,
+        axisWidth$,
+        isHorizontal$,
+        categoryLink: context.categoryLink
+      })
     })
 
     return () => {
+      mode.unsubscribe()
       unsubscribe()
     }
   }

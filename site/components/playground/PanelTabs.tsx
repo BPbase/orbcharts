@@ -12,6 +12,13 @@ import { ConsolePanel } from './ConsolePanel'
 import { DataTablePanel } from './DataTablePanel'
 import { InfoPanel } from './InfoPanel'
 import { ObjectTreeEditor } from './ObjectTreeEditor'
+import { getParamHintLookup, getParamDocsHref, type ParamHintSection } from '@/lib/playground/param-hints'
+
+// 參數提示（型別、輸入建議、文件連結）的區段
+const ENCODING_HINTS: ParamHintSection = { kind: 'encoding' }
+const THEME_HINTS: ParamHintSection = { kind: 'theme' }
+const encodingHintLookup = getParamHintLookup(ENCODING_HINTS)
+const themeHintLookup = getParamHintLookup(THEME_HINTS)
 
 export type TabKey = 'data' | 'encoding' | 'theme' | 'params' | 'code' | 'console' | 'info'
 
@@ -103,6 +110,8 @@ export function PanelTabs({
             <ObjectTreeEditor
               value={readback?.encoding ?? {}}
               onEdit={(path, value) => onTreeEdit('encoding', 0, path, value)}
+              hintLookup={encodingHintLookup}
+              docsHref={getParamDocsHref(ENCODING_HINTS)}
               hideRoot
               defaultOpenDepth={1}
               className="min-h-0 flex-1"
@@ -118,6 +127,8 @@ export function PanelTabs({
             <ObjectTreeEditor
               value={readback?.theme ?? {}}
               onEdit={(path, value) => onTreeEdit('theme', 0, path, value)}
+              hintLookup={themeHintLookup}
+              docsHref={getParamDocsHref(THEME_HINTS)}
               hideRoot
               defaultOpenDepth={1}
               className="min-h-0 flex-1"
@@ -141,6 +152,8 @@ export function PanelTabs({
                     hideRoot
                     defaultOpenDepth={0}
                     onEdit={(path, value) => onTreeEdit('params', pluginIndex, path, value)}
+                    hintLookup={getParamHintLookup(pluginHintSection(plugin.key))}
+                    docsHref={getParamDocsHref(pluginHintSection(plugin.key))}
                   />
                 </section>
               ))}
@@ -173,4 +186,9 @@ export function PanelTabs({
       </div>
     </div>
   )
+}
+
+/** Plugin 參數的提示區段：key 為實際的 Plugin 名稱（重複時帶序號，如 'GridPlot #2'）；使用者在程式碼中改了 Plugin 時仍正確 */
+function pluginHintSection(key: string): ParamHintSection {
+  return { kind: 'plugin', name: key.split(' #')[0] }
 }

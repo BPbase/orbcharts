@@ -30,6 +30,7 @@ export const DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS: CategoricalPlotPluginParams
   },
   valueScale: { ...DEFAULT_VALUE_AXIS },
   datasetIndex: 0,
+  categoryLink: 'auto',
   graphicRenderer: 'canvas'
 }
 DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
@@ -48,7 +49,7 @@ export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_AXIS_PARAMS: CategoricalPlotCateg
   axisLineVisible: true,
   axisLineColorType: 'primary',
   ticks: 'all',
-  tickFormat: text => text,
+  tickFormat: 'auto',
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: false,
@@ -57,7 +58,6 @@ export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_AXIS_PARAMS: CategoricalPlotCateg
   tickTextRotate: 'auto',
   tickTextColorType: 'primary'
 }
-DEFAULT_CATEGORICAL_PLOT_CATEGORY_AXIS_PARAMS.tickFormat.toString = () => `text => text`
 
 export const DEFAULT_CATEGORICAL_PLOT_VALUE_AXIS_PARAMS: CategoricalPlotValueAxisParams = {
   label: '',
@@ -66,14 +66,7 @@ export const DEFAULT_CATEGORICAL_PLOT_VALUE_AXIS_PARAMS: CategoricalPlotValueAxi
   axisLineVisible: false,
   axisLineColorType: 'primary',
   ticks: 'auto',
-  tickFormat: num => {
-    if (num === null || Number.isNaN(num) == true) {
-      return (num as any) || 0
-    }
-    const parts = num.toString().split('.')
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-    return parts.join('.')
-  },
+  tickFormat: 'auto',
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: true,
@@ -82,26 +75,17 @@ export const DEFAULT_CATEGORICAL_PLOT_VALUE_AXIS_PARAMS: CategoricalPlotValueAxi
   tickTextRotate: 0,
   tickTextColorType: 'primary'
 }
-DEFAULT_CATEGORICAL_PLOT_VALUE_AXIS_PARAMS.tickFormat.toString = () => `num => {
-  if (num === null || Number.isNaN(num) == true) {
-    return num || 0
-  }
-  const parts = num.toString().split('.')
-  parts[0] = parts[0].replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',')
-  return parts.join('.')
-}`
 
 export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_ZOOM_PARAMS: CategoricalPlotCategoryZoomParams = {}
 
 export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_AUX_PARAMS: CategoricalPlotCategoryGuideParams = {
   showLine: true,
-  showLabel: true,
+  showLabel: 'auto',
   lineDashArray: '3, 3',
   lineColorType: 'primary',
   labelColorType: 'primary',
   labelTextColorType: 'background',
-  labelTextFormat: text => text,
+  labelTextFormat: 'auto',
   labelPadding: 20,
   labelRotate: 'auto'
 }
-DEFAULT_CATEGORICAL_PLOT_CATEGORY_AUX_PARAMS.labelTextFormat.toString = () => `text => text`

@@ -4,6 +4,7 @@ import {
   combineLatest,
   debounceTime} from 'rxjs'
 
+import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import type { LegendExtendContext, LegendPluginParams, LegendAllLayerParams, LegendShared } from './types'
 import type { Padding } from '../../types/PluginParams'
 import { ZERO_PADDING } from '../../utils/requiredPadding'
@@ -38,7 +39,7 @@ export const Legend = defineSVGPlugin<
       )
     }).pipe(
       debounceTime(0),
-      map(({ seriesData, datasetIndex }) => seriesData[datasetIndex]),
+      map(({ seriesData, datasetIndex }) => seriesData[datasetIndex] ?? []),
       shareReplay(1)
     )
 
@@ -141,20 +142,7 @@ export const Legend = defineSVGPlugin<
         return stylesResult
       }
       if (params.styles.padding) {
-        const paddingResult = validateObject(params.styles.padding, {
-          top: {
-            toBeTypes: ['number']
-          },
-          right: {
-            toBeTypes: ['number']
-          },
-          bottom: {
-            toBeTypes: ['number']
-          },
-          left: {
-            toBeTypes: ['number']
-          }
-        })
+        const paddingResult = validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
         if (paddingResult.status === 'error') {
           return paddingResult
         }

@@ -35,14 +35,19 @@ import {
   rankedSeriesDataObservable,
   computedRankedAmountObservable,
   rankedItemHeightObservable,
-  rankedScaleListObservable
+  rankedScaleListObservable,
+  categoryRankMapObservable
 } from './contextObservables'
 import { CategoryAxis } from './layers/CategoryAxis'
 import { CategoryGuide } from './layers/CategoryGuide'
 import { CategoryZoom } from './layers/CategoryZoom'
 import { RankedBubble } from './layers/RankedBubble'
 import { RankAxis } from './layers/RankAxis'
+import { RankLine } from './layers/RankLine'
 import { createAutoPadding } from '../../utils/autoPadding'
+import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/categoryLink'
+
+let rankedPlotIdSeq = 0
 
 export const RankedPlot = defineSVGPlugin<
   RankedPlotExtendContext,
@@ -53,16 +58,44 @@ export const RankedPlot = defineSVGPlugin<
   defaultParams: DEFAULT_RANKED_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [CategoryAxis, CategoryGuide, CategoryZoom, RankedBubble, RankAxis],
+  layers: [CategoryAxis, CategoryGuide, CategoryZoom, RankedBubble, RankAxis, RankLine],
   setup: (props) => {
+    const rankedPlotId = `rankedPlot-${++rankedPlotIdSeq}`
+    props.updateShared({ rankedPlotId })
+
+    const rankLineShown$ = props.context.plugins$.pipe(
+      map(plugins => {
+        const self = plugins.find(p => (p.shared as { rankedPlotId?: string } | undefined)?.rankedPlotId === rankedPlotId)
+        return !!self && self.shownLayers.includes('RankLine')
+      }),
+      distinctUntilChanged(),
+      shareReplay(1)
+    )
+
+    const rankMode$ = combineLatest({
+      rankBy: props.pluginParams$.pipe(
+        map(p => p.rankedScale.rankBy),
+        distinctUntilChanged()
+      ),
+      rankLineShown: rankLineShown$
+    }).pipe(
+      map(({ rankBy, rankLineShown }): 'total' | 'category' => {
+        if (rankBy === 'total' || rankBy === 'category') return rankBy
+        return rankLineShown ? 'category' : 'total'
+      }),
+      distinctUntilChanged(),
+      shareReplay(1)
+    )
 
     // ---- zoom ----
+    // 縮放範圍：由 categoryLink 同步（同組任一 Plugin 的縮放手勢），見 utils/categoryLink.ts
     const zoomedScaleDomain$ = new BehaviorSubject<[number, number | 'max'] | undefined>(undefined)
-    props.context.event$.subscribe(event => {
-      if (event.eventName === 'zoom' && event.data && event.data.scaleDomain) {
-        zoomedScaleDomain$.next(event.data.scaleDomain)
-      }
-    })
+    // 共用類別軸的群組參數（留白對齊、縮放、輔助線）
+    const categoryLinkParam$ = props.pluginParams$.pipe(
+      map(params => params.categoryLink),
+      distinctUntilChanged(),
+      shareReplay(1)
+    )
 
     const zoomedCategoryAxis$ = props.pluginParams$.pipe(
       map(params => params.categoryScale),
@@ -91,6 +124,8 @@ export const RankedPlot = defineSVGPlugin<
     // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
     const autoPadding = createAutoPadding({
       pluginName: 'RankedPlot',
+      categoryLink$: categoryLinkParam$.pipe(map(resolveCategoryLinkGroup)),
+      size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
       plugins$: props.context.plugins$,
       updateShared: props.updateShared
@@ -100,6 +135,20 @@ export const RankedPlot = defineSVGPlugin<
       size$: props.context.size$,
       padding$: autoPadding.padding$
     }).pipe(shareReplay(1))
+
+    // 共用類別軸：公開繪圖區與縮放狀態，同組的 Plugin 同步縮放與輔助線
+    const categoryLink = createCategoryLink({
+      pluginName: 'RankedPlot',
+      categoryLink$: categoryLinkParam$,
+      layout$,
+      plugins$: props.context.plugins$,
+      event$: props.context.event$,
+      eventTrigger$: props.context.eventTrigger$,
+      updateShared: props.updateShared
+    })
+    const categoryLinkZoomSubscription = categoryLink.zoomScaleDomain$.subscribe(scaleDomain => {
+      zoomedScaleDomain$.next(scaleDomain ?? undefined)
+    })
 
     const computedData$ = gridComputedDataObservable({
       selectedGridData$,
@@ -178,7 +227,12 @@ export const RankedPlot = defineSVGPlugin<
       rankedItemHeight$
     }).pipe(shareReplay(1))
 
+    const categoryRankMap$ = categoryRankMapObservable({
+      rankedSeriesData$
+    }).pipe(shareReplay(1))
+
     const extendsContext: RankedPlotExtendContext = {
+      categoryLink,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
@@ -199,7 +253,9 @@ export const RankedPlot = defineSVGPlugin<
       rankedSeriesData$,
       computedRankedAmount$,
       rankedItemHeight$,
-      rankedScaleList$
+      rankedScaleList$,
+      rankMode$,
+      categoryRankMap$
     }
 
     props.context = {
@@ -209,17 +265,39 @@ export const RankedPlot = defineSVGPlugin<
 
     return () => {
       autoPadding.destroy()
+      categoryLinkZoomSubscription.unsubscribe()
+      categoryLink.destroy()
     }
   },
   validator: (params: RankedPlotPluginParams) => {
     const result = validateObject(params, {
+      categoryLink: { toBeTypes: ['string'] },
       styles: { toBeTypes: ['object'] },
       visibleFilter: { toBeTypes: ['Function'] },
+      rankedScale: { toBeTypes: ['object'] },
       graphicRenderer: {
         toBe: '"svg" | "canvas"',
         test: (value: any) => value === 'svg' || value === 'canvas'
       }
     })
+    if (result.status === 'error') {
+      return result
+    }
+    if (params.rankedScale) {
+      const rankedScaleResult = validateObject(params.rankedScale, {
+        limit: {
+          toBe: 'number | "auto"',
+          test: (value: any) => value === 'auto' || (typeof value === 'number' && value > 0)
+        },
+        rankBy: {
+          toBe: '"auto" | "total" | "category"',
+          test: (value: any) => value === 'auto' || value === 'total' || value === 'category'
+        }
+      })
+      if (rankedScaleResult.status === 'error') {
+        return rankedScaleResult
+      }
+    }
     return result
   }
 })

@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
   shareReplay,
   map,
@@ -35,6 +36,11 @@ import { PieEventText } from './layers/PieEventText'
 import { PieLabel } from './layers/PieLabel'
 import { Rose } from './layers/Rose'
 import { RoseLabel } from './layers/RoseLabel'
+import { Indicator } from './layers/Indicator'
+import { Waffle } from './layers/Waffle'
+import { Funnel } from './layers/Funnel'
+import { ProgressRing } from './layers/ProgressRing'
+import { LiquidFill } from './layers/LiquidFill'
 import { createAutoPadding } from '../../utils/autoPadding'
 
 export const PartitionPlot = defineSVGPlugin<
@@ -44,7 +50,8 @@ export const PartitionPlot = defineSVGPlugin<
 >({
   name: 'PartitionPlot',
   defaultParams: DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS,
-  layers: [Bubble, Pie, PieEventText, PieLabel, Rose, RoseLabel],
+  layers: [Bubble, Pie, PieEventText, PieLabel, Rose, RoseLabel, Waffle, Indicator, Funnel, ProgressRing, LiquidFill],
+  layerRenderer: params => params.graphicRenderer,
   setup: (props) => {
     // props.context.seriesData$.subscribe(seriesData => {
     //   console.log('PartitionPlot seriesData', seriesData)
@@ -66,6 +73,7 @@ export const PartitionPlot = defineSVGPlugin<
     // 避開 Legend 等佔用的邊
     const autoPadding = createAutoPadding({
       pluginName: 'PartitionPlot',
+      size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
       plugins$: props.context.plugins$,
       updateShared: props.updateShared
@@ -217,6 +225,10 @@ export const PartitionPlot = defineSVGPlugin<
   },
   validator: (params: PartitionPlotPluginParams) => {
     const result = validateObject(params, {
+      graphicRenderer: {
+        toBe: '"svg" | "canvas"',
+        test: value => value === 'svg' || value === 'canvas'
+      },
       styles: {
         toBeTypes: ['object'],
       },
@@ -267,20 +279,7 @@ export const PartitionPlot = defineSVGPlugin<
         return stylesResult
       }
       if (params.styles.padding) {
-        const paddingResult = validateObject(params.styles.padding, {
-          top: {
-            toBeTypes: ['number']
-          },
-          right: {
-            toBeTypes: ['number']
-          },
-          bottom: {
-            toBeTypes: ['number']
-          },
-          left: {
-            toBeTypes: ['number']
-          }
-        })
+        const paddingResult = validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
         if (paddingResult.status === 'error') {
           return paddingResult
         }

@@ -1,4 +1,4 @@
-import type { ScatterPlotPluginParams, ScatterPlotXZoomParams, ScatterPlotXYAxesParams, ScatterPlotXYGuideParams, ScatterPlotBubbleParams, ScatterPlotPointParams } from './types'
+import type { ScatterPlotFramePlayerParams, ScatterPlotDensityContourParams, ScatterPlotConnectedLineParams, ScatterPlotQuadrantGuideParams, ScatterPlotPointLabelParams, ScatterPlotTrendLineParams, ScatterPlotPluginParams, ScatterPlotXZoomParams, ScatterPlotXYAxesParams, ScatterPlotXYGuideParams, ScatterPlotBubbleParams, ScatterPlotPointParams } from './types'
 import { DEFAULT_X_Y_AXIS, DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 
 export const DEFAULT_SCATTER_PLOT_PARAMS: ScatterPlotPluginParams = {
@@ -21,7 +21,8 @@ export const DEFAULT_SCATTER_PLOT_PARAMS: ScatterPlotPluginParams = {
   yScale: { ...DEFAULT_X_Y_AXIS },
   separateSeries: false,
   datasetIndex: 0,
-  graphicRenderer: 'canvas'
+  graphicRenderer: 'canvas',
+  frameDimension: 'none'
 }
 DEFAULT_SCATTER_PLOT_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
@@ -51,26 +52,7 @@ export const DEFAULT_SCATTER_PLOT_X_Y_GUIDE_PARAMS: ScatterPlotXYGuideParams = {
     lineColorType: 'primary',
     labelColorType: 'primary',
     labelTextColorType: 'background',
-    // labelTextFormat: text => text,
-    // labelTextFormat: (value: number) => String(Math.round(value)),
-    labelTextFormat: num => {
-      if (num === null || Number.isNaN(num) == true) {
-        return num || 0
-      }
-      const absNum = Math.abs(num)
-      if (absNum > 0 && absNum < 1) {
-        const strNum = num.toString()
-        const match = strNum.match(/0\.(0*)([1-9])/)
-        if (match) {
-            const precision = match[1].length + 1
-            return num.toFixed(precision)
-        }
-        return num.toString()
-      }
-      const parts = num.toString().split('.')
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-      return parts[0]
-    },
+    labelTextFormat: 'auto',
     labelPadding: 20,
     // labelRotate: 0
   },
@@ -81,66 +63,11 @@ export const DEFAULT_SCATTER_PLOT_X_Y_GUIDE_PARAMS: ScatterPlotXYGuideParams = {
     lineColorType: 'primary',
     labelColorType: 'primary',
     labelTextColorType: 'background',
-    // labelTextFormat: text => text,
-    // labelTextFormat: (value: number) => String(Math.round(value)),
-    labelTextFormat: num => {
-      if (num === null || Number.isNaN(num) == true) {
-        return num || 0
-      }
-      const absNum = Math.abs(num)
-      if (absNum > 0 && absNum < 1) {
-        const strNum = num.toString()
-        const match = strNum.match(/0\.(0*)([1-9])/)
-        if (match) {
-            const precision = match[1].length + 1
-            return num.toFixed(precision)
-        }
-        return num.toString()
-      }
-      const parts = num.toString().split('.')
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-      return parts[0]
-    },
+    labelTextFormat: 'auto',
     labelPadding: 20,
     // labelRotate: 0
   }
 }
-DEFAULT_SCATTER_PLOT_X_Y_GUIDE_PARAMS.xAxis.labelTextFormat.toString = () => `num => {
-  if (num === null || Number.isNaN(num) == true) {
-    return num || 0
-  }
-  const absNum = Math.abs(num)
-  if (absNum > 0 && absNum < 1) {
-    const strNum = num.toString()
-    const match = strNum.match(/0\.(0*)([1-9])/)
-    if (match) {
-        const precision = match[1].length + 1
-        return num.toFixed(precision)
-    }
-    return num.toString()
-  }
-  const parts = num.toString().split('.')
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-  return parts[0]
-}`
-DEFAULT_SCATTER_PLOT_X_Y_GUIDE_PARAMS.yAxis.labelTextFormat.toString = () => `num => {
-  if (num === null || Number.isNaN(num) == true) {
-    return num || 0
-  }
-  const absNum = Math.abs(num)
-  if (absNum > 0 && absNum < 1) {
-    const strNum = num.toString()
-    const match = strNum.match(/0\.(0*)([1-9])/)
-    if (match) {
-        const precision = match[1].length + 1
-        return num.toFixed(precision)
-    }
-    return num.toString()
-  }
-  const parts = num.toString().split('.')
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-  return parts[0]
-}`
 
 
 export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
@@ -151,16 +78,7 @@ export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
     axisLineVisible: false,
     axisLineColorType: 'primary',
     ticks: 'auto',
-    // tickFormat: ',.0f',
-    // tickFormat: v => v,
-    tickFormat: num => {
-      if (num === null || Number.isNaN(num) == true) {
-        return num || 0
-      }
-      const parts = num.toString().split('.')
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-      return parts.join('.')
-    },
+    tickFormat: 'auto',
     tickLineVisible: true,
     tickPadding: 20,
     tickFullLine: true,
@@ -175,16 +93,7 @@ export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
     axisLineVisible: false,
     axisLineColorType: 'primary',
     ticks: 'auto',
-    // tickFormat: ',.0f',
-    // tickFormat: v => v,
-    tickFormat: num => {
-      if (num === null || Number.isNaN(num) == true) {
-        return num || 0
-      }
-      const parts = num.toString().split('.')
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-      return parts.join('.')
-    },
+    tickFormat: 'auto',
     tickLineVisible: true,
     tickPadding: 20,
     tickFullLine: true,
@@ -193,23 +102,32 @@ export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
     tickTextColorType: 'primary'
   }
 }
-DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS.xAxis.tickFormat.toString = () => `num => {
-  if (num === null || Number.isNaN(num) == true) {
-    return num || 0
-  }
-  const parts = num.toString().split('.')
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-  return parts.join('.')
-}`
-DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS.yAxis.tickFormat.toString = () => `num => {
-  if (num === null || Number.isNaN(num) == true) {
-    return num || 0
-  }
-  const parts = num.toString().split('.')
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-  return parts.join('.')
-}`
 
 export const DEFAULT_SCATTER_PLOT_X_ZOOM_PARAMS: ScatterPlotXZoomParams = {
 
+}
+
+export const DEFAULT_QUADRANT_GUIDE_PARAMS: ScatterPlotQuadrantGuideParams = {
+  xValue: 'auto',
+  yValue: 'auto',
+  titles: ['II', 'I', 'III', 'IV']
+}
+
+export const DEFAULT_POINT_LABEL_PARAMS: ScatterPlotPointLabelParams = {
+  labelFn: d => d.name,
+  labelColorType: 'primary'
+}
+DEFAULT_POINT_LABEL_PARAMS.labelFn.toString = () => 'd => d.name'
+
+export const DEFAULT_TREND_LINE_PARAMS: ScatterPlotTrendLineParams = {
+  lineColorType: 'primary',
+  strokeWidth: 2
+}
+
+export const DEFAULT_FRAME_PLAYER_PARAMS: ScatterPlotFramePlayerParams = { frameInterval: 1000 }
+export const DEFAULT_DENSITY_CONTOUR_PARAMS: ScatterPlotDensityContourParams = {
+  bandwidth: 'auto', fillColorType: 'data'
+}
+export const DEFAULT_CONNECTED_LINE_PARAMS: ScatterPlotConnectedLineParams = {
+  orderDimension: 'auto', lineColorType: 'data', strokeWidth: 2
 }

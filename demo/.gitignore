@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright 視覺回歸測試的暫存輸出（基準圖在 visual-tests/__screenshots__，需要納入版控）
+/test-results/
+/playwright-report/

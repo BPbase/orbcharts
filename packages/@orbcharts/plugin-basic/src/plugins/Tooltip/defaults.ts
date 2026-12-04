@@ -31,7 +31,7 @@ export const DEFAULT_TOOLTIP_TOOLTIP_PARAMS: TooltipTooltipParams = {
   // renderFn: (eventData, { styles, utils }) => {
   //   const hasSeriesLabel = eventData.target.series.slice(0, 7) === 'series_' ? false : true
   //   const hasDatumLabel = eventData.target.name.slice(0, 7) === 'series_' ? false : true
-  //   const valueText = utils.toCurrency(eventData.target.value)
+  //   const valueText = utils.formatNumber(eventData.target.value)
   //   const bulletWidth = styles.textSizePx * 0.7
   //   const offset = (styles.textSizePx / 2) - (bulletWidth / 2)
   //   const seriesSvg = hasSeriesLabel
@@ -64,10 +64,12 @@ export const DEFAULT_TOOLTIP_TOOLTIP_PARAMS: TooltipTooltipParams = {
   // </g>`
   // },
   renderFn: (eventData, { styles, utils, categoryData }) => {
+    // 類別名稱（類別為時間時依語系顯示日期）
+    const categoryText = utils.formatCategory(eventData.target)
     function renderSeriesData () {
       const hasSeriesLabel = eventData.target.series.slice(0, 7) === 'series_' ? false : true
       const hasDatumLabel = eventData.target.name.slice(0, 7) === 'series_' ? false : true
-      const valueText = utils.toCurrency(eventData.target.value)
+      const valueText = utils.formatNumber(eventData.target.value)
       const bulletWidth = styles.textSizePx * 0.7
       const offset = (styles.textSizePx / 2) - (bulletWidth / 2)
       const seriesSvg = hasSeriesLabel
@@ -103,10 +105,10 @@ export const DEFAULT_TOOLTIP_TOOLTIP_PARAMS: TooltipTooltipParams = {
       const bulletWidth = styles.textSizePx * 0.7
       const offset = (styles.textSizePx / 2) - (bulletWidth / 2)
 
-      const titleSvg = `<g><text dominant-baseline="hanging" font-size="${styles.textSizePx}" fill="${styles.textColor}">${eventData.target.category}</text></g>`
-      const categoryLabelTextWidth = utils.measureTextWidth(eventData.target.category, styles.textSizePx)
+      const titleSvg = `<g><text dominant-baseline="hanging" font-size="${styles.textSizePx}" fill="${styles.textColor}">${categoryText}</text></g>`
+      const categoryLabelTextWidth = utils.measureTextWidth(categoryText, styles.textSizePx)
       const listTextWidth = categoryData.reduce((acc, category) => {
-        const text = `${category.series}${utils.toCurrency(category.value)}`
+        const text = `${category.series}${utils.formatNumber(category.value)}`
         const _maxTextWidth = utils.measureTextWidth(text, styles.textSizePx)
         return _maxTextWidth > acc ? _maxTextWidth : acc
       }, 0)
@@ -120,7 +122,7 @@ export const DEFAULT_TOOLTIP_TOOLTIP_PARAMS: TooltipTooltipParams = {
   <rect width="${bulletWidth}" height="${bulletWidth}" x="${offset}" y="${y + offset}" rx="${bulletWidth / 2}" fill="${category.color}"></rect>
   <text x="${styles.textSizePx * 1.5}" y="${y}" font-size="${styles.textSizePx}" dominant-baseline="hanging" fill="${styles.textColor}">
     <tspan font-weight="${isHighlight ? 'bold' : ''}">${category.series}</tspan>
-    <tspan font-weight="bold" text-anchor="end" x="${lineEndX}">${utils.toCurrency(category.value)}</tspan>
+    <tspan font-weight="bold" text-anchor="end" x="${lineEndX}">${utils.formatNumber(category.value)}</tspan>
   </text>
 </g>`
         })
@@ -129,14 +131,14 @@ export const DEFAULT_TOOLTIP_TOOLTIP_PARAMS: TooltipTooltipParams = {
 ${contentSvg}`
     }
     function renderMultivariateData () {
-      const hasCategoryLabel = eventData.target.category === '' ? false : true
+      const hasCategoryLabel = categoryText === '' ? false : true
       const hasDatumLabel = eventData == null || eventData.target.name.slice(0, 11) === 'multiValue_' ? false : true
       const bulletWidth = styles.textSizePx * 0.7
       const offset = (styles.textSizePx / 2) - (bulletWidth / 2)
       const categorySvg = hasCategoryLabel
         ? `<rect width="${bulletWidth}" height="${bulletWidth}" x="${offset}" y="${offset - 1}" rx="${bulletWidth / 2}" fill="${eventData.target.color}"></rect>
 <text x="${styles.textSizePx * 1.5}" font-size="${styles.textSizePx}" dominant-baseline="hanging" fill="${styles.textColor}">
-  <tspan>${eventData.target.category}</tspan>
+  <tspan>${categoryText}</tspan>
 </text>`
         : ''
 
@@ -147,10 +149,10 @@ ${contentSvg}`
         : ''
 
       const maxTextWidth = (() => {
-        const categoryLabelTextWidth = utils.measureTextWidth(eventData.target.category, styles.textSizePx)
+        const categoryLabelTextWidth = utils.measureTextWidth(categoryText, styles.textSizePx)
         const datumLabelTextWidth = hasDatumLabel ? utils.measureTextWidth(eventData.target.name, styles.textSizePx) : 0
         const valueDetailTextWidth = (eventData.target as ModelDatumMultivariate).multivariate.reduce((acc, detail) => {
-          const text = `${detail.name}${utils.toCurrency(detail.value)}`
+          const text = `${detail.name}${utils.formatNumber(detail.value)}`
           const _maxTextWidth = utils.measureTextWidth(text, styles.textSizePx)
           return _maxTextWidth > acc ? _maxTextWidth : acc
         }, 0)
@@ -162,7 +164,7 @@ ${contentSvg}`
         const lineEndX = maxTextWidth + styles.textSizePx * 3
         return `<text x="0" y="${y}" font-weight="bold" font-size="${styles.textSizePx}" dominant-baseline="hanging" fill="${styles.textColor}">
   <tspan>${detail.name}</tspan>
-  <tspan text-anchor="end" x="${lineEndX}">${utils.toCurrency(detail.value)}</tspan>
+  <tspan text-anchor="end" x="${lineEndX}">${utils.formatNumber(detail.value)}</tspan>
 </text>`
       }).join('')
 
@@ -177,22 +179,22 @@ ${contentSvg}`
 ${datumDetailSvg}`
     }
     function renderGraphData () {
-      const hasCategoryLabel = eventData.target.category ? true : false
+      const hasCategoryLabel = categoryText ? true : false
       const hasDatumLabel = eventData.target.name ? true : false
-      const valueText = utils.toCurrency(eventData.target.value)
+      const valueText = utils.formatNumber(eventData.target.value)
       const bulletWidth = styles.textSizePx * 0.7
       const offset = (styles.textSizePx / 2) - (bulletWidth / 2)
       const categorySvg = hasCategoryLabel
         ? `<rect width="${bulletWidth}" height="${bulletWidth}" x="${offset}" y="${offset - 1}" rx="${bulletWidth / 2}" fill="${eventData.target.color}"></rect>
 <text x="${styles.textSizePx * 1.5}" font-size="${styles.textSizePx}" dominant-baseline="hanging" fill="${styles.textColor}">
-  <tspan>${eventData.target.category}</tspan>
+  <tspan>${categoryText}</tspan>
 </text>`
         : ''
       const datumLabelSvg = hasDatumLabel
         ? `<tspan>${eventData.target.name}</tspan>  `
         : ''
       const categoryLabelTextWidth = hasCategoryLabel
-        ? utils.measureTextWidth(`${eventData.target.category}${valueText}`, styles.textSizePx) + styles.textSizePx * 1.5
+        ? utils.measureTextWidth(`${categoryText}${valueText}`, styles.textSizePx) + styles.textSizePx * 1.5
         : 0
       const datumLabelTextWidth = hasDatumLabel
         ? utils.measureTextWidth(`${eventData.target.name}${valueText}`, styles.textSizePx)
@@ -212,22 +214,22 @@ ${datumDetailSvg}`
 </g>`
     }
     function renderTreeData () {
-      const hasCategoryLabel = eventData.target.category ? true : false
+      const hasCategoryLabel = categoryText ? true : false
       const hasDatumLabel = eventData.target.name ? true : false
-      const valueText = utils.toCurrency(eventData.target.value)
+      const valueText = utils.formatNumber(eventData.target.value)
       const bulletWidth = styles.textSizePx * 0.7
       const offset = (styles.textSizePx / 2) - (bulletWidth / 2)
       const categorySvg = hasCategoryLabel
         ? `<rect width="${bulletWidth}" height="${bulletWidth}" x="${offset}" y="${offset - 1}" rx="${bulletWidth / 2}" fill="${eventData.target.color}"></rect>
 <text x="${styles.textSizePx * 1.5}" font-size="${styles.textSizePx}" dominant-baseline="hanging" fill="${styles.textColor}">
-  <tspan>${eventData.target.category}</tspan>
+  <tspan>${categoryText}</tspan>
 </text>`
         : ''
       const datumLabelSvg = hasDatumLabel
         ? `<tspan>${eventData.target.name}</tspan>  `
         : ''
       const categoryLabelTextWidth = hasCategoryLabel
-        ? utils.measureTextWidth(`${eventData.target.category}${valueText}`, styles.textSizePx) + styles.textSizePx * 1.5
+        ? utils.measureTextWidth(`${categoryText}${valueText}`, styles.textSizePx) + styles.textSizePx * 1.5
         : 0
       const datumLabelTextWidth = hasDatumLabel
         ? utils.measureTextWidth(`${eventData.target.name}${valueText}`, styles.textSizePx)
@@ -261,10 +263,11 @@ ${datumDetailSvg}`
   }
 }
 DEFAULT_TOOLTIP_TOOLTIP_PARAMS.renderFn.toString = () => `(eventData, { styles, utils }) => {
+  const categoryText = utils.formatCategory(eventData.target)
   function renderSeriesData () {
     const hasSeriesLabel = eventData.target.series.slice(0, 7) === 'series_' ? false : true
     const hasDatumLabel = eventData.target.name.slice(0, 7) === 'series_' ? false : true
-    const valueText = utils.toCurrency(eventData.target.value)
+    const valueText = utils.formatNumber(eventData.target.value)
     const bulletWidth = styles.textSizePx * 0.7
     const offset = (styles.textSizePx / 2) - (bulletWidth / 2)
     const seriesSvg = hasSeriesLabel
@@ -300,10 +303,10 @@ DEFAULT_TOOLTIP_TOOLTIP_PARAMS.renderFn.toString = () => `(eventData, { styles, 
     const bulletWidth = styles.textSizePx * 0.7
     const offset = (styles.textSizePx / 2) - (bulletWidth / 2)
 
-    const titleSvg = \`<g><text dominant-baseline="hanging" font-size="$\{styles.textSizePx}" fill="$\{styles.textColor}">$\{eventData.target.category}</text></g>\`
-    const categoryLabelTextWidth = utils.measureTextWidth(eventData.target.category, styles.textSizePx)
+    const titleSvg = \`<g><text dominant-baseline="hanging" font-size="$\{styles.textSizePx}" fill="$\{styles.textColor}">$\{categoryText}</text></g>\`
+    const categoryLabelTextWidth = utils.measureTextWidth(categoryText, styles.textSizePx)
     const listTextWidth = categoryData.reduce((acc, category) => \{
-      const text = \`$\{category.series}$\{utils.toCurrency(category.value)}\`
+      const text = \`$\{category.series}$\{utils.formatNumber(category.value)}\`
       const _maxTextWidth = utils.measureTextWidth(text, styles.textSizePx)
       return _maxTextWidth > acc ? _maxTextWidth : acc
     }, 0)
@@ -317,7 +320,7 @@ DEFAULT_TOOLTIP_TOOLTIP_PARAMS.renderFn.toString = () => `(eventData, { styles, 
   <rect width="$\{bulletWidth}" height="$\{bulletWidth}" x="$\{offset}" y="$\{y + offset}" rx="$\{bulletWidth / 2}" fill="$\{category.color}"></rect>
   <text x="$\{styles.textSizePx * 1.5}" y="$\{y}" font-size="$\{styles.textSizePx}" dominant-baseline="hanging" fill="$\{styles.textColor}">
     <tspan font-weight="$\{isHighlight ? 'bold' : ''}">$\{category.series}</tspan>
-    <tspan font-weight="bold" text-anchor="end" x="$\{lineEndX}">$\{utils.toCurrency(category.value)}</tspan>
+    <tspan font-weight="bold" text-anchor="end" x="$\{lineEndX}">$\{utils.formatNumber(category.value)}</tspan>
   </text>
 </g>\`
       })
@@ -326,14 +329,14 @@ DEFAULT_TOOLTIP_TOOLTIP_PARAMS.renderFn.toString = () => `(eventData, { styles, 
 $\{contentSvg}\`
   }
   function renderMultivariateData () \{
-    const hasCategoryLabel = eventData.target.category === '' ? false : true
+    const hasCategoryLabel = categoryText === '' ? false : true
     const hasDatumLabel = eventData == null || eventData.target.name.slice(0, 11) === 'multiValue_' ? false : true
     const bulletWidth = styles.textSizePx * 0.7
     const offset = (styles.textSizePx / 2) - (bulletWidth / 2)
     const categorySvg = hasCategoryLabel
       ? \`<rect width="$\{bulletWidth}" height="$\{bulletWidth}" x="$\{offset}" y="$\{offset - 1}" rx="$\{bulletWidth / 2}" fill="$\{eventData.target.color}"></rect>
 <text x="$\{styles.textSizePx * 1.5}" font-size="$\{styles.textSizePx}" dominant-baseline="hanging" fill="$\{styles.textColor}">
-  <tspan>$\{eventData.target.category}</tspan>
+  <tspan>$\{categoryText}</tspan>
 </text>\`
       : ''
 
@@ -344,10 +347,10 @@ $\{contentSvg}\`
       : ''
 
     const maxTextWidth = (() => \{
-      const categoryLabelTextWidth = utils.measureTextWidth(eventData.target.category, styles.textSizePx)
+      const categoryLabelTextWidth = utils.measureTextWidth(categoryText, styles.textSizePx)
       const datumLabelTextWidth = hasDatumLabel ? utils.measureTextWidth(eventData.target.name, styles.textSizePx) : 0
       const valueDetailTextWidth = (eventData.target as ModelDatumMultivariate).multivariate.reduce((acc, detail) => \{
-        const text = \`$\{detail.name}$\{utils.toCurrency(detail.value)}\`
+        const text = \`$\{detail.name}$\{utils.formatNumber(detail.value)}\`
         const _maxTextWidth = utils.measureTextWidth(text, styles.textSizePx)
         return _maxTextWidth > acc ? _maxTextWidth : acc
       }, 0)
@@ -359,7 +362,7 @@ $\{contentSvg}\`
       const lineEndX = maxTextWidth + styles.textSizePx * 3
       return \`<text x="0" y="$\{y}" font-weight="bold" font-size="$\{styles.textSizePx}" dominant-baseline="hanging" fill="$\{styles.textColor}">
   <tspan>$\{detail.name}</tspan>
-  <tspan text-anchor="end" x="$\{lineEndX}">$\{utils.toCurrency(detail.value)}</tspan>
+  <tspan text-anchor="end" x="$\{lineEndX}">$\{utils.formatNumber(detail.value)}</tspan>
 </text>\`
     }).join('')
 
@@ -374,22 +377,22 @@ $\{contentSvg}\`
 $\{datumDetailSvg}\`
   }
   function renderGraphData () \{
-    const hasCategoryLabel = eventData.target.category ? true : false
+    const hasCategoryLabel = categoryText ? true : false
     const hasDatumLabel = eventData.target.name ? true : false
-    const valueText = utils.toCurrency(eventData.target.value)
+    const valueText = utils.formatNumber(eventData.target.value)
     const bulletWidth = styles.textSizePx * 0.7
     const offset = (styles.textSizePx / 2) - (bulletWidth / 2)
     const categorySvg = hasCategoryLabel
       ? \`<rect width="$\{bulletWidth}" height="$\{bulletWidth}" x="$\{offset}" y="$\{offset - 1}" rx="$\{bulletWidth / 2}" fill="$\{eventData.target.color}"></rect>
 <text x="$\{styles.textSizePx * 1.5}" font-size="$\{styles.textSizePx}" dominant-baseline="hanging" fill="$\{styles.textColor}">
-  <tspan>$\{eventData.target.category}</tspan>
+  <tspan>$\{categoryText}</tspan>
 </text>\`
       : ''
     const datumLabelSvg = hasDatumLabel
       ? \`<tspan>$\{eventData.target.name}</tspan>  \`
       : ''
     const categoryLabelTextWidth = hasCategoryLabel
-      ? utils.measureTextWidth(\`$\{eventData.target.category}$\{valueText}\`, styles.textSizePx) + styles.textSizePx * 1.5
+      ? utils.measureTextWidth(\`$\{categoryText}$\{valueText}\`, styles.textSizePx) + styles.textSizePx * 1.5
       : 0
     const datumLabelTextWidth = hasDatumLabel
       ? utils.measureTextWidth(\`$\{eventData.target.name}$\{valueText}\`, styles.textSizePx)
@@ -409,22 +412,22 @@ $\{datumDetailSvg}\`
 </g>\`
   }
   function renderTreeData () \{
-    const hasCategoryLabel = eventData.target.category ? true : false
+    const hasCategoryLabel = categoryText ? true : false
     const hasDatumLabel = eventData.target.name ? true : false
-    const valueText = utils.toCurrency(eventData.target.value)
+    const valueText = utils.formatNumber(eventData.target.value)
     const bulletWidth = styles.textSizePx * 0.7
     const offset = (styles.textSizePx / 2) - (bulletWidth / 2)
     const categorySvg = hasCategoryLabel
       ? \`<rect width="$\{bulletWidth}" height="$\{bulletWidth}" x="$\{offset}" y="$\{offset - 1}" rx="$\{bulletWidth / 2}" fill="$\{eventData.target.color}"></rect>
 <text x="$\{styles.textSizePx * 1.5}" font-size="$\{styles.textSizePx}" dominant-baseline="hanging" fill="$\{styles.textColor}">
-  <tspan>$\{eventData.target.category}</tspan>
+  <tspan>$\{categoryText}</tspan>
 </text>\`
       : ''
     const datumLabelSvg = hasDatumLabel
       ? \`<tspan>$\{eventData.target.name}</tspan>  \`
       : ''
     const categoryLabelTextWidth = hasCategoryLabel
-      ? utils.measureTextWidth(\`$\{eventData.target.category}$\{valueText}\`, styles.textSizePx) + styles.textSizePx * 1.5
+      ? utils.measureTextWidth(\`$\{categoryText}$\{valueText}\`, styles.textSizePx) + styles.textSizePx * 1.5
       : 0
     const datumLabelTextWidth = hasDatumLabel
       ? utils.measureTextWidth(\`$\{eventData.target.name}$\{valueText}\`, styles.textSizePx)

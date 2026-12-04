@@ -49,6 +49,8 @@ function getInvalidProperty<T> (data: T, rules: Partial<ValidatorRule<T>>) {
         || value === 'secondary'
         || value === 'dataContrast'
         || value === 'background'
+        || value === 'positive'
+        || value === 'negative'
     },
   }
 

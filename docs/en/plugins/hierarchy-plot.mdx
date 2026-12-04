@@ -1,11 +1,16 @@
 ---
 title: HierarchyPlot
-description: HierarchyPlot is the core Plugin for the tree data format, presenting hierarchical values as a TreeMap.
+description: HierarchyPlot is the core Plugin for the tree data format, supporting TreeMap, Sunburst, Icicle, Tree, CirclePack, and ForceTree layouts.
 nav:
   group: Plugins
   order: 5
 charts:
   - treemap
+  - sunburst
+  - icicle
+  - tree
+  - radial-tree
+  - circle-pack
 related:
   - /docs/data-formats/overview
   - /docs/plugins/legend
@@ -14,13 +19,18 @@ related:
 
 # HierarchyPlot
 
-`HierarchyPlot` is the core Plugin for the `tree` data format. It presents hierarchical data as nested rectangles in a TreeMap, where rectangle area corresponds to value.
+`HierarchyPlot` is the core Plugin for the `tree` data format. The same hierarchical dataset can be switched freely between TreeMap, Sunburst, Icicle, Tree (horizontal, vertical, or radial), and CirclePack, with built-in drilldown and zoom interactions.
 
 **Data format:** `tree`
 
 ## Supported charts
 
-- [TreeMap](#treemap) — `TreeMap` Layer
+- [TreeMap](#treemap) — `TreeMap` Layer (supports `drilldown` mode)
+- [Sunburst](#sunburst) — `Sunburst` Layer
+- [Icicle](#icicle) — `Icicle` Layer
+- [Tree / Radial Tree](#tree) — `Tree` Layer (`horizontal` / `vertical` / `radial`)
+- [Circle Packing](#circlepack) — `CirclePack` Layer (supports `zoomable` click-to-zoom)
+- [Force-Directed Tree](#force-directed-tree) — `ForceTree` Layer (click a node to collapse or expand its children)
 
 ## Quick start
 
@@ -51,7 +61,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 > **Tip**: The chart fills its container by default, so set a width and height on the `#chart` container. See [Core Concepts](/docs/getting-started/core-concepts).
 
-`tree` data builds its hierarchy with the `parent` field: each record's `parent` points to the `id` of its parent node, and a record with no `parent` is a root node. The `value` of leaf nodes determines rectangle area, while the `value` of intermediate nodes can be `null` (summed from their children).
+`tree` data builds its hierarchy with the `parent` field: each record's `parent` points to the `id` of its parent node, and a record with no `parent` is a root node. The `value` of leaf nodes determines area or size, while the `value` of intermediate nodes can be `null` (summed from their children).
 
 ## Chart examples
 
@@ -63,11 +73,76 @@ new HierarchyPlot({ TreeMap: {} })
 
 `TreeMap` recursively subdivides the space into nested rectangles by hierarchy, with rectangle area corresponding to `value`—good for comparing many hierarchical values within a limited space.
 
-> **Tip**: Pair it with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity—added the same way as in [GridPlot](/docs/plugins/grid-plot).
+#### Drilldown TreeMap
+
+```ts
+new HierarchyPlot({ TreeMap: { drilldown: true } })
+```
+
+When `drilldown: true` is enabled, only the direct children of the current focus node are shown. Click any group tile to drill down smoothly into its children, and click any ancestor in the top breadcrumb bar to navigate back up.
+
+### Sunburst
+
+```ts
+new HierarchyPlot({ Sunburst: {} })
+```
+
+`Sunburst` displays hierarchical levels as concentric rings radiating outward from the center, with each arc's angular span proportional to its value.
+
+### Icicle
+
+```ts
+new HierarchyPlot({ Icicle: {} })
+// Or top-to-bottom orientation
+new HierarchyPlot({ Icicle: { direction: 'top-bottom' } })
+```
+
+`Icicle` shares the `d3.partition` layout computation with `Sunburst`, expanding levels as Cartesian rectangles that make longer labels easier to read.
+
+### Tree
+
+```ts
+// Horizontal tree (default)
+new HierarchyPlot({ Tree: {} })
+
+// Vertical tree
+new HierarchyPlot({ Tree: { layout: 'vertical' } })
+
+// Radial tree
+new HierarchyPlot({ Tree: { layout: 'radial' } })
+```
+
+`Tree` renders parent-child relationships with nodes and Bezier links, switching between horizontal, vertical, and radial layouts via `layout`.
+
+### CirclePack
+
+```ts
+// Basic circle packing
+new HierarchyPlot({ CirclePack: {} })
+
+// Zoomable circle packing
+new HierarchyPlot({ CirclePack: { zoomable: true } })
+```
+
+`CirclePack` displays nested circles proportional to node values. With `zoomable: true`, clicking a group circle smoothly zooms into that subtree, and clicking the focused circle or top breadcrumb bar zooms back up.
+
+### Force-Directed Tree
+
+```ts
+// Fully expanded
+new HierarchyPlot({ ForceTree: {} })
+
+// Start expanded to the first level only; click nodes to expand further
+new HierarchyPlot({ ForceTree: { expandDepth: 1 } })
+```
+
+`ForceTree` turns the hierarchy into nodes and links arranged by a force layout (`forceLink`, `forceManyBody`, `forceCollide`). Clicking a node with children collapses or expands them; collapsed nodes are drawn as hollow circles, and expanded children grow out from near their parent. `expandDepth` sets how deep the tree starts expanded; the collapse state resets when the data or `expandDepth` changes. Clicking also emits the `click` event.
+
+> **Tip**: Pair any layout with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity—added the same way as in [GridPlot](/docs/plugins/grid-plot).
 
 ## How layer visibility works
 
-HierarchyPlot is composed of Layers, and **the Layer names you list in the params are the Layers that get shown**. `TreeMap` is its only Layer and is shown by default, so `new HierarchyPlot()` renders a TreeMap. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
+HierarchyPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. `TreeMap` is shown by default, so `new HierarchyPlot()` renders a TreeMap, whereas `{ Sunburst: {} }` renders only Sunburst. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
 
 > **Tip**: Layer visibility and the `show`/`hide`/`showOnly`/`toggle` methods are common to all Plugins. See [Plugin API](/docs/api/plugin-api) for the full explanation.
 
@@ -78,7 +153,7 @@ These parameters affect the whole HierarchyPlot's behavior, listed alongside Lay
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `TreeMap` (including cell labels)). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `TreeMap`, `Sunburst`, `Icicle`, `Tree`, `CirclePack`, `ForceTree`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Legend and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
@@ -94,11 +169,85 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `paddingInner` | `number` | `2` | Padding between sibling rectangles at the same level |
-| `paddingOuter` | `number` | `2` | Padding between a parent rectangle and its children |
+| `paddingInner` | `number` | `2` | Padding between sibling rectangles at the same level (px) |
+| `paddingOuter` | `number` | `2` | Padding between a parent rectangle and its children (px) |
 | `labelColorType` | `ColorType` | `'dataContrast'` | Text color of the in-rectangle label |
 | `squarifyRatio` | `number` | `1.618034` | Preferred aspect ratio of rectangles (golden ratio by default) |
 | `sort` | `(a, b) => number` | `(a, b) => b.value - a.value` | Sort function for nodes at the same level (descending by value by default) |
+| `drilldown` | `boolean` | `false` | Enable click-to-drilldown interaction: click a group tile to drill into its children, and click the top breadcrumb bar to return |
+
+### Sunburst
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `outerRadius` | `number` | `0.95` | Outer radius as a ratio (`0`–`1`) of half the shorter plot side |
+| `innerRadius` | `number` | `0.15` | Center inner radius as a ratio (`0`–`1`) of half the shorter plot side |
+| `padAngle` | `number` | `0.005` | Angular padding between adjacent arcs (radians) |
+| `cornerRadius` | `number` | `0` | Corner radius of each arc (px) |
+| `strokeColorType` | `ColorType` | `'background'` | Stroke color of arcs |
+| `strokeWidth` | `number` | `1` | Stroke width of arcs (px) |
+| `labelVisible` | `boolean` | `true` | Whether to display labels inside arcs |
+| `labelColorType` | `ColorType` | `'dataContrast'` | Text color of arc labels |
+| `sort` | `(a, b) => number` | `(a, b) => b.value - a.value` | Sort function for sibling nodes |
+
+### Icicle
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `direction` | `'left-right' \| 'top-bottom'` | `'left-right'` | Hierarchy expansion direction |
+| `padding` | `number` | `1` | Gap between adjacent cells (px) |
+| `cornerRadius` | `number` | `0` | Corner radius of cells (px) |
+| `labelVisible` | `boolean` | `true` | Whether to display labels inside cells |
+| `labelColorType` | `ColorType` | `'dataContrast'` | Text color of cell labels |
+| `sort` | `(a, b) => number` | `(a, b) => b.value - a.value` | Sort function for sibling nodes |
+
+### Tree
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `layout` | `'horizontal' \| 'vertical' \| 'radial'` | `'horizontal'` | Tree layout orientation |
+| `nodeRadius` | `number` | `5` | Radius of node circles (px) |
+| `nodeStrokeColorType` | `ColorType` | `'background'` | Stroke color of node circles |
+| `nodeStrokeWidth` | `number` | `1.5` | Stroke width of node circles (px) |
+| `linkColorType` | `ColorType` | `'primary'` | Stroke color of node links |
+| `linkWidth` | `number` | `1.5` | Stroke width of node links (px) |
+| `linkOpacity` | `number` | `0.28` | Opacity of node links (`0`–`1`) |
+| `labelVisible` | `boolean` | `true` | Whether to display node labels |
+| `labelColorType` | `ColorType` | `'primary'` | Text color of node labels |
+| `labelOffset` | `number` | `8` | Extra spacing between node circle and label (px) |
+| `sort` | `(a, b) => number` | `(a, b) => b.value - a.value` | Sort function for sibling nodes |
+
+### CirclePack
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `padding` | `number` | `4` | Padding between sibling circles (px) |
+| `zoomable` | `boolean` | `false` | Enable click-to-zoom interaction: click a group circle to zoom in, and click the focused circle or top breadcrumb bar to zoom back out |
+| `strokeColorType` | `ColorType` | `'primary'` | Stroke color of circles |
+| `strokeWidth` | `number` | `1` | Stroke width of circles (px) |
+| `labelVisible` | `boolean` | `true` | Whether to display labels inside circles |
+| `labelColorType` | `ColorType` | `'dataContrast'` | Text color of leaf circle labels |
+| `sort` | `(a, b) => number` | `(a, b) => b.value - a.value` | Sort function for sibling nodes |
+
+### ForceTree
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `nodeRadius` | `number` | `6` | Node circle radius (px); collapsed nodes are drawn as hollow circles |
+| `nodeStrokeColorType` | `ColorType` | `'background'` | Node circle stroke color |
+| `nodeStrokeWidth` | `number` | `1.5` | Node circle stroke width (px) |
+| `linkColorType` | `ColorType` | `'primary'` | Link color |
+| `linkWidth` | `number` | `1.5` | Link width (px) |
+| `linkOpacity` | `number` | `0.28` | Link opacity (0 ~ 1) |
+| `labelVisible` | `boolean` | `true` | Whether to show node labels |
+| `labelColorType` | `ColorType` | `'primary'` | Node label color |
+| `labelOffset` | `number` | `4` | Extra spacing between the label and the node center (px) |
+| `collapsible` | `boolean` | `true` | Whether clicking a node with children collapses or expands its children |
+| `expandDepth` | `number \| 'all'` | `'all'` | How deep the tree starts expanded: `'all'` expands everything; `0` shows only the root, `1` shows the first level of children, and deeper parents all start collapsed |
+| `force.linkDistance` | `number` | `60` | Link length (px) |
+| `force.chargeStrength` | `number` | `-240` | Repulsion between nodes (`forceManyBody` strength; negative repels) |
+| `force.velocityDecay` | `number` | `0.4` | Velocity decay |
+| `force.collisionSpacing` | `number` | `4` | Spacing between nodes (px) |
 
 ## Full TypeScript interface
 
@@ -112,6 +261,11 @@ interface HierarchyPlotPluginParams {
 
 interface HierarchyPlotAllLayerParams {
   TreeMap: HierarchyPlotTreeMapParams
+  Sunburst: HierarchyPlotSunburstParams
+  Icicle: HierarchyPlotIcicleParams
+  Tree: HierarchyPlotTreeParams
+  CirclePack: HierarchyPlotCirclePackParams
+  ForceTree: HierarchyPlotForceTreeParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)

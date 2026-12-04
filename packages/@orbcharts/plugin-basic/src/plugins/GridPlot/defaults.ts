@@ -1,4 +1,4 @@
-import type { GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotLineAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
+import type { GridPlotWaterfallBarParams, GridPlotLollipopParams, GridPlotMarimekkoParams, GridPlotStackedLineAreaParams, GridPlotReferenceLineParams, GridPlotReferenceAreaParams, GridPlotValueLabelParams, GridPlotEndLabelParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotLineAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
 import { DEFAULT_CATEGORY_AXIS, DEFAULT_CONTAINER, DEFAULT_VALUE_AXIS } from '../../const/sharedPluginParams'
 
 export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
@@ -19,16 +19,24 @@ export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
   container: { ...DEFAULT_CONTAINER },
   direction: 'bottom-up',
   valueScale: { ...DEFAULT_VALUE_AXIS },
-  categoryScale: { ...DEFAULT_CATEGORY_AXIS},
+  categoryScale: { ...DEFAULT_CATEGORY_AXIS, scaleType: 'band' },
   separateSeries: false,
   datasetIndex: 0,
-  graphicRenderer: 'canvas'
+  categoryLink: 'auto',
+  graphicRenderer: 'canvas',
+  stackNormalize: false,
+  stackOffset: 'none',
+  stackGroups: 'all',
+  mirrorSeries: [],
+  stackCenterSeries: null
 }
 DEFAULT_SERIES_PLOT_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
 export const DEFAULT_LINES_PARAMS: GridPlotLineParams = {
   lineCurve: 'curveLinear',
-  lineWidth: 2
+  lineWidth: 2,
+  lineDashArray: 'none',
+  accumulate: 'none'
 }
 
 export const DEFAULT_LINE_AREAS_PARAMS: GridPlotLineAreaParams = {
@@ -47,39 +55,40 @@ export const DEFAULT_DOTS_PARAMS: GridPlotPointParams = {
 
 export const DEFAULT_CATEGORY_AUX_PARAMS: GridPlotCategoryGuideParams = {
   showLine: true,
-  showLabel: true,
+  showLabel: 'auto',
   lineDashArray: '3, 3',
   lineColorType: 'primary',
   labelColorType: 'primary',
   labelTextColorType: 'background',
-  labelTextFormat: text => text,
+  labelTextFormat: 'auto',
   labelPadding: 20,
   labelRotate: 'auto'
 }
-DEFAULT_CATEGORY_AUX_PARAMS.labelTextFormat.toString = () => `text => text`
 
 export const DEFAULT_BARS_PARAMS: GridPlotBarParams = {
   // barType: 'rect',
   barWidth: 'auto',
   barPadding: 1,
-  barGroupPadding: 40,
+  barGroupPadding: 'auto',
   barRadius: false,
 }
 
+// BarsPN 的預設參數
 export const DEFAULT_BARS_DIVERGING_PARAMS: GridPlotBarParams = {
   ...DEFAULT_BARS_PARAMS
 }
 
 export const DEFAULT_STACKED_BARS_PARAMS: GridPlotStackedBarParams = {
   barWidth: 'auto',
-  barGroupPadding: 10,
+  barGroupPadding: 'auto',
   barRadius: false,
+  barPadding: 1,
 }
 
 export const DEFAULT_BARS_TRIANGLE_PARAMS: GridPlotTriangleBarParams = {
   barWidth: 'auto',
   barPadding: 1,
-  barGroupPadding: 20,
+  barGroupPadding: 'auto',
   linearGradientOpacity: [1, 0]
 }
 
@@ -91,7 +100,7 @@ export const DEFAULT_CATEGORY_AXIS_PARAMS: GridPlotCategoryAxisParams = {
   axisLineVisible: true,
   axisLineColorType: 'primary',
   ticks: 'all',
-  tickFormat: text => text,
+  tickFormat: 'auto',
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: false,
@@ -100,7 +109,6 @@ export const DEFAULT_CATEGORY_AXIS_PARAMS: GridPlotCategoryAxisParams = {
   tickTextRotate: 'auto',
   tickTextColorType: 'primary',
 }
-DEFAULT_CATEGORY_AXIS_PARAMS.tickFormat.toString = () => `text => text`
 
 export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   label: '',
@@ -110,16 +118,7 @@ export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   axisLineVisible: false,
   axisLineColorType: 'primary',
   ticks: 'auto',
-  // tickFormat: ',.0f',
-  // tickFormat: v => v,
-  tickFormat: num => {
-    if (num === null || Number.isNaN(num) == true) {
-      return num || 0
-    }
-    const parts = num.toString().split('.')
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-    return parts.join('.')
-  },
+  tickFormat: 'auto',
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: true,
@@ -129,14 +128,6 @@ export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   tickTextColorType: 'primary',
   opposite: 'auto'
 }
-DEFAULT_VALUE_AXIS_PARAMS.tickFormat.toString = () => `num => {
-  if (num === null || Number.isNaN(num) == true) {
-    return num || 0
-  }
-  const parts = num.toString().split('.')
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-  return parts.join('.')
-}`
 
 export const DEFAULT_STACKED_VALUE_AXIS_PARAMS: GridPlotStackedValueAxisParams = {
   ...DEFAULT_VALUE_AXIS_PARAMS
@@ -145,3 +136,20 @@ export const DEFAULT_STACKED_VALUE_AXIS_PARAMS: GridPlotStackedValueAxisParams =
 export const DEFAULT_CATEGORY_ZOOM_PARAMS: GridPlotCategoryZoomParams = {
 
 }
+
+export const DEFAULT_STACKED_LINE_AREAS_PARAMS: GridPlotStackedLineAreaParams = {
+  lineCurve: 'curveLinear',
+  linearGradientOpacity: [1, 1]
+}
+export const DEFAULT_GRID_REFERENCE_LINE_PARAMS: GridPlotReferenceLineParams = {
+  axis: 'value', value: 'mean', category: 0, label: '', lineColorType: 'primary', lineWidth: 1, lineDashArray: '3, 3'
+}
+export const DEFAULT_GRID_REFERENCE_AREA_PARAMS: GridPlotReferenceAreaParams = {
+  from: 0, to: 'mean', fillColorType: 'primary', fillOpacity: 0.12
+}
+export const DEFAULT_GRID_VALUE_LABEL_PARAMS: GridPlotValueLabelParams = { padding: 8, colorType: 'primary', valueFormat: 'auto' }
+export const DEFAULT_GRID_END_LABEL_PARAMS: GridPlotEndLabelParams = { padding: 8, colorType: 'data' }
+
+export const DEFAULT_WATERFALL_BAR_PARAMS: GridPlotWaterfallBarParams = { subtotalCategories: [] }
+export const DEFAULT_LOLLIPOP_PARAMS: GridPlotLollipopParams = { radius: 4, lineWidth: 2 }
+export const DEFAULT_MARIMEKKO_PARAMS: GridPlotMarimekkoParams = { cellGap: 2 }

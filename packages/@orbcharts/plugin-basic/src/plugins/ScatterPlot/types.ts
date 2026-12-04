@@ -1,3 +1,4 @@
+import type { NumberFormat } from '../../types/PluginParams'
 import type { Padding } from '../../types/PluginParams'
 
 import { Observable, Subject } from 'rxjs'
@@ -14,6 +15,8 @@ export interface ComputedXYDatumMultivariate extends ComputedDatumMultivariate {
 export type ComputedXYDataMultivariate = ComputedXYDatumMultivariate[][]
 
 export interface ScatterPlotExtendContext {
+  /** 切換可見影格；關閉播放器時以 null 還原所有點。 */
+  setFrame: (frame: { index: number, value?: number } | null) => void
   layout$: Observable<Layout>
   computedData$: Observable<ComputedDatumMultivariate[][]>
   fontSizePx$: Observable<number>
@@ -67,9 +70,11 @@ export interface ScatterPlotPluginParams {
   /**
    * 資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 目前支援 canvas 的 Layer：Point、Bubble。
+   * 支援 canvas 的 Layer：Point、Bubble、TrendLine、DensityContour、ConnectedLine。
    */
   graphicRenderer: 'svg' | 'canvas'
+  /** FramePlayer 分幀的維度名稱或從 0 起算的索引；'none' 關閉分幀。 */
+  frameDimension: number | string
 }
 
 // all layer params
@@ -79,6 +84,12 @@ export interface ScatterPlotAllLayerParams {
   XYGuide: ScatterPlotXYGuideParams
   XYAxes: ScatterPlotXYAxesParams
   XZoom: ScatterPlotXZoomParams
+  QuadrantGuide: ScatterPlotQuadrantGuideParams
+  PointLabel: ScatterPlotPointLabelParams
+  TrendLine: ScatterPlotTrendLineParams
+  FramePlayer: ScatterPlotFramePlayerParams
+  DensityContour: ScatterPlotDensityContourParams
+  ConnectedLine: ScatterPlotConnectedLineParams
 }
 
 // -- layer params --
@@ -127,7 +138,7 @@ export interface ScatterPlotXYGuideParams {
     lineColorType: ColorType
     labelColorType: ColorType
     labelTextColorType: ColorType
-    labelTextFormat: string | ((text: any) => string)
+    labelTextFormat: NumberFormat
     labelPadding: number
     // labelRotate: number
   }
@@ -138,7 +149,7 @@ export interface ScatterPlotXYGuideParams {
     lineColorType: ColorType
     labelColorType: ColorType
     labelTextColorType: ColorType
-    labelTextFormat: string | ((text: any) => string)
+    labelTextFormat: NumberFormat
     labelPadding: number
     // labelRotate: number
   }
@@ -153,7 +164,7 @@ export interface ScatterPlotXYAxesParams {
     axisLineColorType: ColorType
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
     ticks: number | 'auto' | null
-    tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue)
+    tickFormat: NumberFormat
     tickLineVisible: boolean
     tickPadding: number
     tickFullLine: boolean
@@ -172,7 +183,7 @@ export interface ScatterPlotXYAxesParams {
     axisLineColorType: ColorType
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
     ticks: number | 'auto' | null
-    tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue)
+    tickFormat: NumberFormat
     tickLineVisible: boolean
     tickPadding: number
     tickFullLine: boolean
@@ -190,3 +201,47 @@ export interface ScatterPlotXZoomParams {
 
 }
 
+
+export interface ScatterPlotQuadrantGuideParams {
+  /** X 分界值。auto 使用面板可見資料 X 範圍的中點。 */
+  xValue: number | 'auto'
+  /** Y 分界值。auto 使用面板可見資料 Y 範圍的中點。 */
+  yValue: number | 'auto'
+  /** 左上、右上、左下、右下的標題。空字串隱藏該標題。 */
+  titles: [string, string, string, string]
+}
+
+export interface ScatterPlotPointLabelParams {
+  /** 由資料點產生標籤文字。回傳空字串可略過該點。 */
+  labelFn: (datum: ComputedDatumMultivariate) => string
+  /** 標籤文字顏色。 */
+  labelColorType: ColorType
+}
+
+export interface ScatterPlotTrendLineParams {
+  /** 迴歸線顏色。 */
+  lineColorType: ColorType
+  /** 迴歸線寬（像素）。 */
+  strokeWidth: number
+}
+
+export interface ScatterPlotFramePlayerParams {
+  /** 自動切到下一幀的間隔（毫秒），預設 1000。 */
+  frameInterval: number
+}
+
+export interface ScatterPlotDensityContourParams {
+  /** 核密度估計的頻寬（像素）；'auto' 使用 D3 預設頻寬。 */
+  bandwidth: number | 'auto'
+  /** 等高線填色，巢狀色帶由疊色呈現密度。 */
+  fillColorType: ColorType
+}
+
+export interface ScatterPlotConnectedLineParams {
+  /** 各系列連線順序的維度名稱或索引；'auto' 沿用系列中的資料順序。 */
+  orderDimension: number | string
+  /** 連線顏色；'data' 使用系列首點的顏色。 */
+  lineColorType: ColorType
+  /** 連線寬度（像素）。 */
+  strokeWidth: number
+}

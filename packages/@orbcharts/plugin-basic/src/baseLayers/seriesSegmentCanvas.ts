@@ -20,7 +20,7 @@ import type {
   GraphicStyles } from '../types'
 import type { ComputedAxesDataGrid, ComputedLayoutDatumGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
 import { getD3TransitionEase } from '../utils/d3Utils'
-import { gridCategoryPositionFnObservable } from '../utils/gridObservables'
+import { gridCategoryPositionFnObservable, gridSeriesPointerEnabledObservable } from '../utils/gridObservables'
 import {
   createCanvasAnimator,
   observeGridCanvasTransform,
@@ -273,8 +273,13 @@ export function createSeriesSegmentCanvas ({
     CategoryDataMap = data
   })
 
+  let pointerEnabled = false
+  gridSeriesPointerEnabledObservable(pluginParams$, computedData$)
+    .pipe(takeUntil(destroy$))
+    .subscribe(enabled => { pointerEnabled = enabled })
+
   const hitTest = (x: number, y: number): SeriesSegment | null => {
-    if (!transform.ready) return null
+    if (!pointerEnabled || !transform.ready) return null
     const ctx = canvas.getContext('2d')
     if (!ctx) return null
     const dpr = window.devicePixelRatio || 1

@@ -1,8 +1,11 @@
 import type {
+  NetworkPlotPluginParams,
   ForceDirectedParams,
   ForceDirectedBubbleParams,
+  NetworkPlotChordParams,
+  NetworkPlotArcDiagramParams,
+  NetworkPlotGroupHullParams
 } from './types'
-import { NetworkPlotPluginParams } from './types'
 
 export const DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS: NetworkPlotPluginParams = {
   styles: {
@@ -24,26 +27,8 @@ export const DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS: NetworkPlotPluginParams = {
 }
 
 export const DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_PARAMS: ForceDirectedParams = {
-  // node: {
-  //   pointRadius: 10,
-  //   pointFillColorType: 'label',
-  //   pointStrokeColorType: 'label',
-  //   pointStrokeWidth: 1,
-  //   pointStyleFn: (node) => '',
-  //   labelColorType: 'primary',
-  //   labelSizeFixed: false,
-  //   labelStyleFn: (node) => 'text-shadow:0 1px 0 #fff, 1px 0 0 #fff, 0 -1px 0 #fff, -1px 0 0 #fff'
-  // },
-  // edge: {
-  //   arrowColorType: 'primary',
-  //   arrowStrokeWidth: 1.5,
-  //   arrowWidth: 5,
-  //   arrowHeight: 5,
-  //   arrowStyleFn: (node) => '',
-  //   labelColorType: 'secondary',
-  //   labelSizeFixed: false,
-  //   labelStyleFn: (node) => ''
-  // },
+  layout: 'force',
+  focusNode: null,
   point: {
     radius: 10,
     fillColorType: 'data',
@@ -54,7 +39,6 @@ export const DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_PARAMS: ForceDirectedParams = {
   pointLabel: {
     colorType: 'primary',
     sizeFixed: false,
-    // styleFn: (node) => 'text-shadow:0 1px 0 #fff, 1px 0 0 #fff, 0 -1px 0 #fff, -1px 0 0 #fff'
     styleFn: (node) => ''
   },
   arrow: {
@@ -74,7 +58,6 @@ export const DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_PARAMS: ForceDirectedParams = {
     linkDistance: 100, // 連結長度
     velocityDecay: 0.1, // 衰減數
     alphaDecay: 0.05
-    // collisionSpacing: 2 // 泡泡間距
   },
   zoomable: true,
   transform: {
@@ -93,6 +76,8 @@ DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_PARAMS.arrow.styleFn.toString = () => `(edge
 DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_PARAMS.arrowLabel.styleFn.toString = () => `(edge) => ''`
 
 export const DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_BUBBLE_PARAMS: ForceDirectedBubbleParams = {
+  layout: 'force',
+  focusNode: null,
   bubble: {
     radiusMin: 15,
     radiusMax: 45,
@@ -128,7 +113,6 @@ export const DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_BUBBLE_PARAMS: ForceDirectedBub
     linkDistance: 130, // 連結長度
     velocityDecay: 0.1, // 衰減數
     alphaDecay: 0.05
-    // collisionSpacing: 2 // 泡泡間距
   },
   zoomable: true,
   transform: {
@@ -146,3 +130,39 @@ DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_BUBBLE_PARAMS.bubbleLabel.styleFn.toString =
 DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_BUBBLE_PARAMS.arrow.styleFn.toString = () => `(edge) => ''`
 DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_BUBBLE_PARAMS.arrowLabel.styleFn.toString = () => `(edge) => ''`
 
+export const DEFAULT_NETWORK_PLOT_CHORD_PARAMS: NetworkPlotChordParams = {
+  outerRadius: 0.78,
+  innerRadius: 0.7,
+  padAngle: 0.04,
+  ribbonOpacity: 0.65,
+  strokeColorType: 'background',
+  strokeWidth: 1,
+  labelVisible: true,
+  labelColorType: 'primary',
+  labelOffset: 10
+}
+
+export const DEFAULT_NETWORK_PLOT_ARC_DIAGRAM_PARAMS: NetworkPlotArcDiagramParams = {
+  direction: 'horizontal',
+  sortBy: 'series',
+  nodeRadius: 6,
+  nodeStrokeColorType: 'background',
+  nodeStrokeWidth: 1.5,
+  arcColorType: 'data',
+  arcWidthMin: 1,
+  arcWidthMax: 4,
+  arcOpacity: 0.45,
+  labelVisible: true,
+  labelColorType: 'primary',
+  labelOffset: 10
+}
+
+export const DEFAULT_NETWORK_PLOT_GROUP_HULL_PARAMS: NetworkPlotGroupHullParams = {
+  padding: 16,
+  fillOpacity: 0.14,
+  strokeWidth: 1.5,
+  strokeDashArray: '4, 3',
+  clusterStrength: 0.32,
+  labelVisible: true,
+  labelColorType: 'data'
+}

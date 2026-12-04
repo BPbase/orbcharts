@@ -1,3 +1,4 @@
+import { withNumberFormats } from '../../../utils/format'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -15,6 +16,12 @@ import type { LegendExtendContext, LegendPluginParams, LegendLegendParams } from
 import { defineSVGLayer } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { createBaseLegend } from "../../../baseLayers/BaseLegend"
+import { createBaseContinuousLegend } from '../../../baseLayers/BaseContinuousLegend'
+import type { ContinuousLegendScale } from '../../../baseLayers/BaseContinuousLegend'
+import type { ModelType } from '@orbcharts/core'
+
+// 連續色條採用哪個資料模型的數值範圍（依序找第一個有值的）；series 放最後，因為 Legend 本身也會使用 series 資料
+const CONTINUOUS_DOMAIN_MODEL_ORDER: ModelType[] = ['grid', 'multivariate', 'tree', 'graph', 'series']
 import { DEFAULT_LEGEND_LEGEND_PARAMS } from "../defaults"
 import { LAYER_INDEX_OF_INFO } from '../../../const/layerIndex'
 
@@ -62,11 +69,20 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
       },
       textColorType: {
         toBeOption: 'ColorType',
+      },
+      legendType: {
+        toBe: '"auto" | "category" | "continuous"',
+        test: (value: any) => value === 'auto' || value === 'category' || value === 'continuous'
+      },
+      valueFormat: {
+        toBeTypes: ['string', 'Function', 'object']
       }
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
+    // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）
+    const layerParams$ = withNumberFormats(rawLayerParams$, context.locale$, ['valueFormat'])
 
     const destroy$ = new Subject()
 
@@ -106,22 +122,72 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
       })
     )
 
-    const unsubscribeBaseLegend = createBaseLegend({
-      pluginName,
-      layerName,
-      selection: d3.select(svgG),
-      legendItems$,
-      baseLegendParams$,
-      layout$: context.layout$,
-      theme$: context.theme$,
-      fontSizePx$: context.fontSizePx$,
-      // 回報 Legend 佔用的空間，圖表 Plugin 會據以加大留白
-      onOccupiedPaddingChange: padding => context.updateOccupiedPadding(padding)
+    // 圖例類型：依數值上色（encoding.color.by: 'value'）時顯示連續色條，否則顯示分類圖例
+    const continuousScale$: Observable<ContinuousLegendScale | null> = combineLatest({
+      colorScale: context.colorScale$,
+      datasetIndex: pluginParams$.pipe(map(params => params.datasetIndex), distinctUntilChanged())
+    }).pipe(
+      takeUntil(destroy$),
+      map(({ colorScale, datasetIndex }) => {
+        if (!colorScale) {
+          return null
+        }
+        // 圖例本身會使用 series 資料，因此優先採用圖表 Plugin 使用的其他資料模型的範圍
+        const modelType = CONTINUOUS_DOMAIN_MODEL_ORDER.find(type => colorScale.domains[type]?.length)
+        const domain = modelType ? colorScale.domains[modelType]![datasetIndex] ?? colorScale.domains[modelType]![0] : null
+        if (!domain) {
+          return null
+        }
+        return { scale: colorScale.scale, colors: colorScale.colors, domain, midpoint: colorScale.midpoint }
+      }),
+      shareReplay(1)
+    )
+
+    const mode$ = combineLatest({
+      legendType: layerParams$.pipe(map(params => params.legendType)),
+      continuousScale: continuousScale$
+    }).pipe(
+      takeUntil(destroy$),
+      map(({ legendType, continuousScale }) => legendType !== 'category' && continuousScale ? 'continuous' : 'category'),
+      distinctUntilChanged()
+    )
+
+    let unsubscribeBaseLegend: () => void = () => {}
+    mode$.subscribe(mode => {
+      unsubscribeBaseLegend()
+      d3.select(svgG).selectAll('*').remove()
+      if (mode === 'continuous') {
+        unsubscribeBaseLegend = createBaseContinuousLegend({
+          pluginName,
+          layerName,
+          selection: d3.select(svgG),
+          scale$: continuousScale$.pipe(filter((scale): scale is ContinuousLegendScale => scale !== null)),
+          params$: layerParams$.pipe(map(params => ({ ...params, barThickness: params.listRectHeight }))),
+          layout$: context.layout$,
+          theme$: context.theme$,
+          fontSizePx$: context.fontSizePx$,
+          onOccupiedPaddingChange: padding => context.updateOccupiedPadding(padding)
+        })
+      } else {
+        unsubscribeBaseLegend = createBaseLegend({
+          pluginName,
+          layerName,
+          selection: d3.select(svgG),
+          legendItems$,
+          baseLegendParams$,
+          layout$: context.layout$,
+          theme$: context.theme$,
+          fontSizePx$: context.fontSizePx$,
+          // 回報 Legend 佔用的空間，圖表 Plugin 會據以加大留白
+          onOccupiedPaddingChange: padding => context.updateOccupiedPadding(padding)
+        })
+      }
     })
 
     return () => {
       destroy$.next(undefined)
       unsubscribeBaseLegend()
+      d3.select(svgG).selectAll('*').remove()
       // layer 關閉時撤回佔用的空間
       context.updateOccupiedPadding(null)
     }

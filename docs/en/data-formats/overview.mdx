@@ -128,6 +128,8 @@ const chart = new OrbCharts(element, {
 
 > **Tip**: `aggregate` defaults to `'none'`, which means **each RawData record becomes its own data point** and values are not summed automatically. To sum values within the same group, set `value: { aggregate: 'sum' }`.
 
+> **Wide tables**: when a record has several value fields (such as `month, revenue, growthRate`), you don't need to convert it to one value per row; use [`value.fold`](/docs/api/encoding#wide-tables-unpivoting-values-into-series) to unpivot those fields into series.
+
 ## Next steps
 
 Each data format has its own dedicated page with full fields, examples, and corresponding Plugins:

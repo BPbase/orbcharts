@@ -1,6 +1,6 @@
 ---
 title: GridPlot
-description: GridPlot is the core Plugin for the grid data format, drawing bar, line, area, stacked bar, and triangle bar charts.
+description: GridPlot is the core Plugin for the grid data format, drawing bar, line, area, stacked bar, stacked area, population pyramid, and triangle bar charts.
 nav:
   group: Plugins
   order: 1
@@ -31,6 +31,11 @@ GridPlot renders different charts through different Layer combinations:
 - [Area Chart](#area-chart) — `LineArea` Layer
 - [Stacked Bar](#stacked-bar) — `StackedBar` Layer
 - [Triangle Bar](#triangle-bar) — `TriangleBar` Layer
+- [Positive / Negative Bar](#positive--negative-bar) — `BarsPN` Layer
+- [Horizontal, 100%, and grouped stacked bars](#stacking-options) — `StackedBar` with `stackNormalize` and `stackGroups`
+- [Population Pyramid](#population-pyramid) — `BarsPN` with `mirrorSeries`
+- [Stacked Area and streamgraph](#stacked-area) — `StackedLineArea` Layer
+- [Step Line](#step-line) — `lineCurve` of `Line`
 
 ## Quick start
 
@@ -121,6 +126,71 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 
 `TriangleBar` renders triangular gradient bars, often used for funnels or to emphasize a descending effect.
 
+### Positive / Negative Bar
+
+```ts
+new GridPlot({ BarsPN: {}, CategoryAxis: {}, ValueAxis: {} })
+```
+
+`BarsPN` draws the bars of all series at the **same position** in each category (not side by side). For example, an "Income" series with positive values and an "Expense" series with negative values sit above and below the same bar, each colored by series.
+
+### Stacking options
+
+`StackedBar`, `StackedLineArea`, and `StackedValueAxis` share one stack computation, controlled by the Plugin parameters `stackNormalize`, `stackOffset`, and `stackGroups`:
+
+```ts
+// Horizontal stacked bar
+new GridPlot({ StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, direction: 'left-right' })
+
+// 100% stacked bar: each category sums to 100%, and StackedValueAxis shows percentages automatically
+new GridPlot({
+  StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {},
+  stackNormalize: true,
+  valueScale: { scaleDomain: ['auto', 'auto'], scaleRange: [0, 1] } // axis ends at 100% (by default 10% space is kept at the top)
+})
+
+// Grouped stacked bar: each group of series is stacked into its own bar, side by side in the category
+new GridPlot({
+  StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {},
+  stackGroups: [['North-Online', 'North-Retail'], ['South-Online', 'South-Retail']]
+})
+```
+
+- Positive values stack upward and negative values stack downward **separately** (`stackOffset: 'none'`).
+- Hidden data (`visibleFilter`) and data without a value take no height; when a whole group of series is hidden with `visibleFilter`, the group takes no position.
+- Tooltip shows the original values (also for 100% stacks).
+
+### Population Pyramid
+
+```ts
+new GridPlot({
+  BarsPN: {}, CategoryAxis: {}, ValueAxis: {},
+  direction: 'left-right',
+  mirrorSeries: ['Male']
+})
+```
+
+`mirrorSeries` draws the listed series in the **opposite direction** (only the position of the graphics changes; the data stays the same and Tooltip still shows the original positive values). With `mirrorSeries`, the value axis is symmetric around 0 with 0 in the center, and tick labels show absolute values. `BarsPN` keeps the bars on both sides at the same position.
+
+### Stacked Area
+
+```ts
+new GridPlot({ StackedLineArea: {}, CategoryAxis: {}, StackedValueAxis: {} })
+
+// Streamgraph: adjust the baseline with stackOffset
+new GridPlot({ StackedLineArea: {}, CategoryAxis: {}, stackOffset: 'wiggle' })
+```
+
+Each series of `StackedLineArea` is one layer, from the stack start (bottom edge) to the stack end (top edge), using the same stacking as `StackedBar` (combine with `stackNormalize` for a 100% stacked area chart). Stacked areas work best with values of the same sign; with mixed positive and negative values the layers cross each other.
+
+### Step Line
+
+```ts
+new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {}, ValueAxis: {} })
+```
+
+`lineCurve` takes a d3 curve name, such as `'curveStepAfter'` (steps) or `'curveMonotoneX'` (smooth).
+
 ## Plugin parameters
 
 These parameters affect the whole GridPlot's behavior, listed alongside Layer names in the same params object:
@@ -130,12 +200,18 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 | `direction` | `'bottom-up' \| 'top-down' \| 'left-right' \| 'right-left'` | `'bottom-up'` | Chart direction (axis origin and growth direction) |
 | `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (bars, lines, points, etc.). Canvas makes zooming and updates much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, guides, labels, Legend, and Tooltip always render with svg and are not affected. Switch at runtime with `updateParams({ graphicRenderer })`. Layers that support canvas: `Bar`, `StackedBar`, `TriangleBar`, `Line`, `LineArea`, `Point` |
+| `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | Which Plugins share the category axis (zoom, guide, plot-area alignment): `'auto'` groups with other `'auto'` category-axis Plugins, `'none'` disables synchronization, any other string is a custom group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)) |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (bars, lines, points, etc.). Canvas makes zooming and updates much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, guides, labels, Legend, and Tooltip always render with svg and are not affected. Switch at runtime with `updateParams({ graphicRenderer })`. Layers that support canvas: `Bar`, `BarsPN`, `StackedBar`, `TriangleBar`, `Line`, `LineArea`, `StackedLineArea`, `Point` |
 | `valueScale` | `ValueAxis` | see below | Value axis settings |
-| `categoryScale` | `ReversibleCategoryAxis` | see below | Category axis settings |
+| `categoryScale` | `GridCategoryScale` | see below | Category axis settings |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
+| `stackNormalize` | `boolean` | `false` | Whether the stacked Layers (`StackedBar`, `StackedLineArea`) and `StackedValueAxis` normalize each category to sum to 100% (100% stack). Negative values count by absolute value; `StackedValueAxis` shows percentages when `tickFormat` is `'auto'` |
+| `stackOffset` | `'none' \| 'expand' \| 'wiggle' \| 'silhouette'` | `'none'` | Stack baseline: `'none'` stacks from 0 (positive values up, negative values down); `'expand'` is `'none'` normalized to 100% (same as `stackNormalize: true`); `'wiggle'` is a streamgraph that minimizes the movement of the layers; `'silhouette'` centers the stack around 0. `'wiggle'` and `'silhouette'` suit non-negative values |
+| `stackGroups` | `'all' \| string[][]` | `'all'` | Which series stack into the same bar: `'all'` stacks every series into one bar; with `string[][]` each array is a group of series names stacked into its own bar, side by side in the category (grouped stack). Series not listed each become their own bar |
+| `mirrorSeries` | `string[]` | `[]` | Names of series drawn in the opposite direction (e.g. one side of a population pyramid). Applies to all data graphics Layers; the value axis is symmetric around 0 and tick labels show absolute values; Tooltip still shows the original values |
+| `stackCenterSeries` | `string \| null` | `null` | Series to center across zero in a diverging stack. null disables centering. |
 
 > **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only GridPlot's default difference is noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`).
 
@@ -154,13 +230,22 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 | `scaleDomain` | `[number \| 'min' \| 'auto', number \| 'max' \| 'auto']` | `['auto', 'auto']` | Value range |
 | `scaleRange` | `[number, number]` | `[0, 0.9]` | Proportional range mapped to the plotting area |
 
-### `categoryScale` (ReversibleCategoryAxis)
+### `categoryScale` (GridCategoryScale)
 
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `reverse` | `boolean` | `false` | Whether to reverse the category order |
 | `scaleDomain` | `[number, number \| 'max']` | `[0, 'max']` | Category index range |
 | `scalePadding` | `number` | `0.5` | Spacing between categories |
+| `scaleType` | `'band' \| 'time'` | `'band'` | Space samples evenly by category (`band`) or proportionally to elapsed time (`time`) |
+
+Time categories use equal spacing by default, skipping weekends between trading days. Set the encoding’s `category.type` to `'time'` and GridPlot’s `categoryScale` to `{ scaleType: 'time' }` to position samples by elapsed time. For 09:00, 09:05 and 10:00 the two distances have a 1:11 ratio.
+
+Continuous mode supports Line, LineArea, Point, CategoryAxis, ValueAxis, CategoryGuide and CategoryZoom. Enabling another layer or using text categories issues a console warning and switches the whole plot to equal spacing until the conflict is removed.
+
+The initial `scaleDomain` selects original category indices and uses their valid time extent. Each unit of `scalePadding` represents the smallest positive time gap. Samples are ordered by time, invalid dates are skipped, and categories with equal timestamps share a position.
+
+Use `ticks: 'all'` for sample times or `'auto'` and `{ every, step }` for calendar ticks across gaps. Zoom and guide positions follow elapsed time. Panels in the same link group synchronize with others using the same scale type. Time zoom events carry `categoryUnit: 'time'` and a domain in epoch milliseconds.
 
 ## Layer parameters
 
@@ -173,8 +258,8 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `barWidth` | `number \| 'auto'` | `'auto'` | Bar width (px); `'auto'` means auto-calculated |
-| `barPadding` | `number` | `1` | Spacing between bars |
-| `barGroupPadding` | `number` | `40` | Spacing between groups |
+| `barPadding` | `number` | `1` | Spacing between bars in a group (px); when `barWidth` and `barGroupPadding` are both `'auto'`, it shrinks with very narrow bars (at most 20% of each bar's available width) |
+| `barGroupPadding` | `number \| 'auto'` | `'auto'` | Spacing between groups: `'auto'` is 30% of the category width, capped at 40px (it shrinks together with the bars when there are many categories, so bars are not squeezed to 1px); a number is fixed pixels (set `40` to keep the look from before 4.1) |
 | `barRadius` | `number \| boolean` | `false` | Corner radius; `false` for none, or a number for the radius |
 
 ### Line
@@ -183,6 +268,8 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 |---|---|---|---|
 | `lineCurve` | `string` | `'curveLinear'` | Curve type (D3 curve name) |
 | `lineWidth` | `number` | `2` | Line width |
+| `lineDashArray` | `string` | `'none'` | Dash and gap lengths in pixels, separated by commas or spaces. The default draws a solid line. |
+| `accumulate` | `'none' \| 'sum' \| 'percent'` | `'none'` | How to draw values in category order. Use sum or percent for a cumulative line. |
 
 ### LineArea
 
@@ -206,16 +293,30 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `barWidth` | `number \| 'auto'` | `'auto'` | Bar width (px); `'auto'` means auto-calculated |
-| `barGroupPadding` | `number` | `10` | Spacing between groups |
+| `barGroupPadding` | `number \| 'auto'` | `'auto'` | Spacing between groups: `'auto'` is 30% of the category width, capped at 10px (it shrinks together with the bars when there are many categories, so bars are not squeezed to 1px); a number is fixed pixels (set `10` to keep the look from before 4.1) |
 | `barRadius` | `number \| boolean` | `false` | Corner radius |
+| `barPadding` | `number` | `1` | Spacing (px) between the stacks placed side by side in one category (`stackGroups`); not used when there is only one stack |
+
+### BarsPN
+
+Draws the bars of all series at the same position in each category (not side by side), for positive / negative bar charts and population pyramids with `mirrorSeries`. Same parameters as [`Bar`](#bar) (`barPadding` only affects the automatically calculated bar width).
+
+### StackedLineArea
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `lineCurve` | `string` | `'curveLinear'` | Curve type (D3 curve name) |
+| `linearGradientOpacity` | `[number, number]` | `[1, 1]` | Gradient opacity of each layer from bottom to top [bottom, top]; no gradient by default |
+
+The stacking is controlled by the Plugin parameters `stackNormalize` and `stackOffset` (see [Stacking options](#stacking-options)); pair it with `StackedValueAxis` for the value axis.
 
 ### TriangleBar
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `barWidth` | `number \| 'auto'` | `'auto'` | Bar width (px); `'auto'` means auto-calculated |
-| `barPadding` | `number` | `1` | Spacing between bars |
-| `barGroupPadding` | `number` | `20` | Spacing between groups |
+| `barPadding` | `number` | `1` | Spacing between bars in a group (px); when `barWidth` and `barGroupPadding` are both `'auto'`, it shrinks with very narrow bars (at most 20% of each bar's available width) |
+| `barGroupPadding` | `number \| 'auto'` | `'auto'` | Spacing between groups: `'auto'` is 30% of the category width, capped at 20px (it shrinks together with the bars when there are many categories, so bars are not squeezed to 1px); a number is fixed pixels (set `20` to keep the look from before 4.1) |
 | `linearGradientOpacity` | `[number, number]` | `[1, 0]` | Gradient opacity (start to end) |
 
 ### CategoryAxis
@@ -227,8 +328,8 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `labelColorType` | `ColorType` | `'primary'` | Axis label color |
 | `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
 | `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
-| `ticks` | `number \| 'auto' \| 'all'` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)) |
-| `tickFormat` | `string \| ((text) => string)` | `text => text` | Tick text formatter |
+| `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)). For time categories, `'auto'` picks ticks by time unit and `{ every: 'month', step?: number }` sets the interval (see [Date formats](/docs/api/format#date-formats)) |
+| `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | Tick text format: `'auto'` shows the text as-is (dates by tick unit and locale for time categories); text categories accept a d3-format string or function; time categories accept a `DateFormat` (see [Date formats](/docs/api/format#date-formats)) |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
 | `tickFullLine` | `boolean` | `false` | Whether to draw full gridlines |
@@ -245,7 +346,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `labelColorType` | `ColorType` | `'primary'` | Axis label color |
 | `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
 | `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
-| `tickFormat` | `string \| ((num) => string)` | thousands-separator formatter | Tick text formatter |
+| `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (see [Locale and Number Formats](/docs/api/format)) |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
 | `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
@@ -255,20 +356,23 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 > **Dual value axes**: when a chart contains multiple GridPlots (each using a different dataset via `datasetIndex`), `opposite: 'auto'` places the value axis of the GridPlot with the largest `datasetIndex` (among GridPlots that show a value axis) on the opposite side, and the others on the default side. With a single GridPlot, or when all GridPlots share the same `datasetIndex`, every value axis stays on the default side. With more than two GridPlots only the largest `datasetIndex` moves to the opposite side and the rest still overlap; set `true` / `false` explicitly when needed.
 
+> **Dual axes from one wide table**: when each row has several values (such as `month, revenue, growthRate`), unpivot them into series with the Encoding's [`value.fold`](/docs/api/encoding#wide-tables-unpivoting-values-into-series), have each of two GridPlots show one of them with `visibleFilter`, and set `opposite: true` on the second ValueAxis (both share the same `datasetIndex`, so `'auto'` won't move it). The value axis is computed only from the visible data, so the two axes have independent ranges.
+
 ### StackedValueAxis
 
-Same parameters as [`ValueAxis`](#valueaxis), used for stacked bar charts.
+Same parameters as [`ValueAxis`](#valueaxis), used with `StackedBar` and `StackedLineArea`: the value range is the stacked range (calculated with `stackNormalize`, `stackOffset`, and `stackGroups`). For 100% stacks, `tickFormat: 'auto'` shows percentages.
 
 ### CategoryGuide
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `showLine` | `boolean` | `true` | Whether to show the guide line |
-| `showLabel` | `boolean` | `true` | Whether to show the label |
+| `showLabel` | `boolean \| 'auto'` | `'auto'` | Whether to show the label; `'auto'` shows it only when this Plugin shows a `CategoryAxis` (with multiple panels, only the panel with the category axis shows it) |
 | `lineDashArray` | `string` | `'3, 3'` | Dash pattern |
 | `lineColorType` | `ColorType` | `'primary'` | Guide line color |
 | `labelColorType` | `ColorType` | `'primary'` | Label background color |
 | `labelTextColorType` | `ColorType` | `'background'` | Label text color |
+| `labelTextFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | Label text format: `'auto'` shows the text as-is (dates by locale for time categories); time categories accept a `DateFormat` |
 | `labelPadding` | `number` | `20` | Distance between the label and the axis (used when `labelRotate` is a number) |
 | `labelRotate` | `number \| 'auto'` | `'auto'` | Label rotation angle (degrees). With `'auto'`, the label uses the same angle, position, and alignment as the `CategoryAxis` tick labels so it covers the matching tick label (positioned by `CategoryAxis`'s `tickPadding` instead of `labelPadding`); treated as `0` when `CategoryAxis` is not shown |
 
@@ -280,6 +384,8 @@ When enabled, allows zooming and panning along the category axis. This Layer has
 new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} })
 ```
 
+Plugins in the same `categoryLink` group zoom together, and zooming works over any plot area in the group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)). The wheel isn't captured outside the plot areas, so the page scrolls normally.
+
 ## Full TypeScript interface
 
 ```ts
@@ -289,10 +395,15 @@ interface GridPlotPluginParams {
   container: Container
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
   valueScale: ValueAxis
-  categoryScale: ReversibleCategoryAxis
+  categoryScale: GridCategoryScale
   separateSeries: boolean
   datasetIndex: number
+  categoryLink: 'auto' | 'none' | string
   graphicRenderer: 'svg' | 'canvas'
+  stackNormalize: boolean
+  stackOffset: 'none' | 'expand' | 'wiggle' | 'silhouette'
+  stackGroups: 'all' | string[][]
+  mirrorSeries: string[]
 }
 
 interface GridPlotAllLayerParams {
@@ -307,11 +418,68 @@ interface GridPlotAllLayerParams {
   StackedValueAxis: GridPlotStackedValueAxisParams
   CategoryGuide: GridPlotCategoryGuideParams
   CategoryZoom: GridPlotCategoryZoomParams
+  BarsPN: GridPlotBarPNParams
+  StackedLineArea: GridPlotStackedLineAreaParams
+  ReferenceLine: GridPlotReferenceLineParams
+  ReferenceArea: GridPlotReferenceAreaParams
+  ValueLabel: GridPlotValueLabelParams
+  EndLabel: GridPlotEndLabelParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)
 new GridPlot(params?: DeepPartial<GridPlotPluginParams & GridPlotAllLayerParams>)
 ```
+
+## Labels and references
+
+Use `ValueLabel` for numbers at bar ends or line points. Grouped labels follow the actual bar widths and spacing. `EndLabel` names each series at its last visible point and separates nearby names. These annotations render in SVG and follow the plot direction, facets and category zoom.
+
+| Layer | Parameters and defaults |
+|---|---|
+| `ValueLabel` | `padding: 8` (px), `colorType: 'primary'`, `valueFormat: 'auto'`. Accepts NumberFormat presets such as `'compact'` or Intl options. |
+| `EndLabel` | `padding: 8` (px), `colorType: 'data'`. |
+| `ReferenceLine` | `axis: 'value'`, `value: 'mean'`. Set a number, `'mean'`, `'median'`, `'min'` or `'max'`. Use `'data'` to draw a short target tick at each observation. Set `axis: 'category'` and pass a name or index to `category` (default 0) for a category reference. |
+| `ReferenceLine` styles | `label: ''`, `lineColorType: 'primary'`, `lineWidth: 1`, `lineDashArray: '3, 3'`. An empty label hides the caption. |
+| `ReferenceArea` | `from: 0`, `to: 'mean'`. Both ends accept numbers or the same statistics. `fillColorType: 'primary'`, `fillOpacity: 0.12`. |
+
+Statistics use the visible observations in each panel and skip missing values. Lines and bands are clipped to the plot. To include a target beyond the data range, set `valueScale.scaleDomain` accordingly.
+
+```ts
+new GridPlot({
+  Bar: {}, CategoryAxis: {}, ValueAxis: {},
+  ValueLabel: { valueFormat: 'integer' },
+  ReferenceLine: { value: 90, label: 'Target 90' },
+})
+```
+
+- **#29 and #30** add formatted values or a fixed target to a bar chart.
+- **#34** draws a sparkline with only `Line` and zero padding. **#35** uses two categories with `Line`, `Point` and `EndLabel` for a slope chart.
+- **#44** uses the date as the category and folds the wide-table columns `actual` and `ideal` with `encoding.value.fold`. Each GridPlot filters one series with `visibleFilter`. The ideal line is dashed, and a category reference marks the reporting date.
+- **#45** uses `item` as the category and folds `value` and `target`. Two GridPlot instances with the same value domain draw the actual bars and per-item ticks (`ReferenceLine: { value: 'data' }`). A `ReferenceArea` marks the threshold band.
+
+## Special bars and cumulative lines
+
+All four layers accept grid data and support SVG, Canvas, highlighting and tooltips.
+
+| Layer | Geometry and options |
+|---|---|
+| `WaterfallBar` | Accumulates visible changes in category order for each series. Gains and losses use the theme's semantic colors. List subtotal categories in `subtotalCategories` (default `[]`) to draw the running balance from zero. A subtotal row needs a numeric value and contributes no additional change. |
+| `Lollipop` | Draws a stem from zero to each value and a dot at its tip. |
+| `Dumbbell` | Connects the first two visible series within each category. An unpaired observation keeps its dot. Both stem-and-dot layers accept `radius` (default 4 px) and `lineWidth` (default 2 px). |
+| `Marimekko` | Column width represents the category total, and each cell's height represents its series share within the category. Area is proportional to value. Only visible positive values contribute. Set `cellGap` (default 2 px) to adjust spacing. The example identifies variable-width columns through tooltips because the standard category axis uses equal spacing. |
+
+`Line.accumulate` defaults to `'none'` for raw values. Use `'sum'` for a running total per series or `'percent'` for the running total divided by the series total. Missing and filtered values are skipped. A zero total yields no percentage line. Zooming retains the contribution from earlier categories. For a Pareto chart, order the categories by descending count and combine two GridPlot instances on the same category axis.
+
+```ts
+const bars = new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })
+const cumulative = new GridPlot({
+  Line: { accumulate: 'percent' },
+  valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] },
+  ValueAxis: { opposite: true, tickFormat: 'percent' }
+})
+```
+
+For a 100% stacked area chart use `StackedLineArea`, `stackNormalize: true` and `StackedValueAxis`. For a streamgraph use `stackOffset: 'wiggle'`. For a Likert chart use a horizontal `StackedBar`, list negative responses in `mirrorSeries`, and set `stackCenterSeries: 'Neutral'` to center that response across zero. The default `null` leaves all series uncentered. Centering applies to the `'none'` and `'expand'` offsets.
 
 ## Related
 

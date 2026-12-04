@@ -1,3 +1,8 @@
+import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
+import type { CategoryListItem } from '../../utils/categoryList'
+import type { BaseCategoryGuideParams } from '../../baseLayers/BaseCategoryGuide'
+import type { BaseCategoryAxisParams } from '../../baseLayers/BaseCategoryAxis'
+import type { NumberFormat } from '../../types/PluginParams'
 import type { Padding } from '../../types/PluginParams'
 import * as d3 from 'd3'
 import { Observable, Subject } from 'rxjs'
@@ -19,6 +24,8 @@ export type CategoricalPlotPosition = 'left' | 'right'
 // ---- context ----
 
 export interface CategoricalPlotExtendContext {
+  // 共用類別軸（縮放、輔助線、繪圖區對齊），見 utils/categoryLink.ts
+  categoryLink: CategoryLinkController
   layout$: Observable<Layout>
   computedData$: Observable<ComputedDatumSeries[][]>
   fontSizePx$: Observable<number>
@@ -26,7 +33,8 @@ export interface CategoricalPlotExtendContext {
   gridHighlight$: Observable<ComputedDatumSeries[]>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   seriesLabels$: Observable<string[]>
-  categoryLabels$: Observable<string[]>  // category names ordered by categoryIndex
+  categoryLabels$: Observable<string[]>  // 類別名稱（依 categoryIndex，所有 series 的類別）
+  categoryList$: Observable<CategoryListItem[]>  // 類別清單（依 categoryIndex，含時間類別的時間）
   SeriesDataMap$: Observable<Map<string, ComputedDatumSeries[]>>
   visibleComputedData$: Observable<ComputedDatumSeries[][]>
   // ordinal (category axis) - maps categoryIndex to X screen position (horizontal)
@@ -59,6 +67,14 @@ export interface CategoricalPlotCategoryAxis {
 // ---- plugin params ----
 
 export interface CategoricalPlotPluginParams {
+  /**
+   * 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：
+   * - 'auto'（預設）：與同一張圖中其他 'auto' 的類別軸 Plugin 同一組
+   * - 'none'：不與其他 Plugin 同步
+   * - 其他字串：自訂群組名稱，相同名稱的 Plugin 同一組
+   * 同一組的 Plugin 應有相同的類別（縮放範圍以類別索引同步）
+   */
+  categoryLink: CategoryLinkParam
   styles: GraphicStyles
   visibleFilter: VisibleFilter<'series'>
   valueAxisPosition: CategoricalPlotPosition
@@ -98,9 +114,13 @@ export interface CategoricalPlotCategoryAxisParams {
   labelColorType: ColorType
   axisLineVisible: boolean
   axisLineColorType: ColorType
-  /** 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'） */
-  ticks: number | 'auto' | 'all' | null
-  tickFormat: string | ((text: any) => string | d3.NumberValue)
+  /**
+   * 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'）。
+   * 類別為時間時，'auto' 依時間單位選擇刻度，也可以用 { every: 'month', step?: number } 指定時間間隔
+   */
+  ticks: BaseCategoryAxisParams['ticks']
+  /** 刻度文字格式：'auto' 文字類別原樣顯示、時間類別依刻度單位與語系顯示日期；時間類別可用 DateFormat */
+  tickFormat: BaseCategoryAxisParams['tickFormat']
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
@@ -119,7 +139,7 @@ export interface CategoricalPlotValueAxisParams {
   axisLineColorType: ColorType
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
   ticks: number | 'auto' | null
-  tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue)
+  tickFormat: NumberFormat
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
@@ -135,12 +155,14 @@ export interface CategoricalPlotCategoryZoomParams {
 
 export interface CategoricalPlotCategoryGuideParams {
   showLine: boolean
-  showLabel: boolean
+  /** 是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上） */
+  showLabel: boolean | 'auto'
   lineDashArray: string
   lineColorType: ColorType
   labelColorType: ColorType
   labelTextColorType: ColorType
-  labelTextFormat: string | ((text: any) => string)
+  /** 標籤文字格式：'auto' 文字類別原樣顯示、時間類別依語系顯示日期；時間類別可用 DateFormat */
+  labelTextFormat: BaseCategoryGuideParams['labelTextFormat']
   labelPadding: number
   /**
    * 標籤的旋轉角度（度）。'auto'（預設）：與 CategoryAxis 的刻度文字使用相同的角度、位置與對齊方式，

@@ -22,6 +22,7 @@ import type { RankedPlotPluginParams } from './types'
 import { createValueToAxisScale, createAxisToLabelIndexScale, createLabelToAxisScale } from '../../utils/d3Scale'
 import { getMinMaxValue } from '../../utils/orbchartsUtils'
 import { d3EventObservable } from '../../utils/observables'
+import { computeCategoryRankMap } from './rankedLayout'
 
 // ---- grid 基礎 ----
 
@@ -478,5 +479,16 @@ export const rankedCategoryPositionObservable = ({
       categoryIndex: data.categoryIndex,
       categoryLabel: data.categoryLabels[data.categoryIndex] ?? ''
     }))
+  )
+}
+
+// 依每個類別各自的數值計算 0-based 排名對照表（供凹凸圖 RankLine / RankedBubble 共用）
+export const categoryRankMapObservable = ({
+  rankedSeriesData$
+}: {
+  rankedSeriesData$: Observable<ComputedDatumGrid[][]>
+}): Observable<Map<string, number>> => {
+  return rankedSeriesData$.pipe(
+    map(rankedSeriesData => computeCategoryRankMap(rankedSeriesData))
   )
 }
