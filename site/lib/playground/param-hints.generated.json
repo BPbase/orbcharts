@@ -226,6 +226,17 @@
       "CategoryZoom": {
         "type": "GridPlotCategoryZoomParams"
       },
+      "Dumbbell": {
+        "type": "GridPlotLollipopParams"
+      },
+      "Dumbbell.lineWidth": {
+        "type": "number",
+        "doc": "連接線的寬度（px）。"
+      },
+      "Dumbbell.radius": {
+        "type": "number",
+        "doc": "端點的半徑（px）。"
+      },
       "EndLabel": {
         "type": "GridPlotEndLabelParams"
       },
@@ -251,6 +262,15 @@
       "Line": {
         "type": "GridPlotLineParams"
       },
+      "Line.accumulate": {
+        "type": "'none' | 'sum' | 'percent'",
+        "doc": "依類別順序逐系列累計可見值：none 使用原值、sum 使用累計總和、percent 除以系列總和（0–1，總和為零時留空）。",
+        "options": [
+          "none",
+          "sum",
+          "percent"
+        ]
+      },
       "Line.lineCurve": {
         "type": "string"
       },
@@ -269,6 +289,24 @@
       },
       "LineArea.linearGradientOpacity": {
         "type": "[number, number]"
+      },
+      "Lollipop": {
+        "type": "GridPlotLollipopParams"
+      },
+      "Lollipop.lineWidth": {
+        "type": "number",
+        "doc": "連接線的寬度（px）。"
+      },
+      "Lollipop.radius": {
+        "type": "number",
+        "doc": "端點的半徑（px）。"
+      },
+      "Marimekko": {
+        "type": "GridPlotMarimekkoParams"
+      },
+      "Marimekko.cellGap": {
+        "type": "number",
+        "doc": "相鄰方格間的距離（px）。"
       },
       "Point": {
         "type": "GridPlotPointParams"
@@ -712,6 +750,13 @@
           "integer"
         ]
       },
+      "WaterfallBar": {
+        "type": "GridPlotWaterfallBarParams"
+      },
+      "WaterfallBar.subtotalCategories": {
+        "type": "string[]",
+        "doc": "從零畫到當前累計值的小計類別名稱。小計列的 value 不再次加總。"
+      },
       "categoryLink": {
         "type": "CategoryLinkParam",
         "doc": "與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：\n- 'auto'（預設）：與同一張圖中其他 'auto' 的類別軸 Plugin 同一組\n- 'none'：不與其他 Plugin 同步\n- 其他字串：自訂群組名稱，相同名稱的 Plugin 同一組\n同一組的 Plugin 應有相同的類別（縮放範圍以類別索引同步）",
@@ -769,7 +814,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Bar、BarsPN、StackedBar、TriangleBar、Line、LineArea、StackedLineArea、Point。",
+        "doc": "資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Bar、BarsPN、StackedBar、TriangleBar、Line、LineArea、StackedLineArea、Point、WaterfallBar、Lollipop、Dumbbell、Marimekko。",
         "options": [
           "svg",
           "canvas"
@@ -781,6 +826,10 @@
       },
       "separateSeries": {
         "type": "boolean"
+      },
+      "stackCenterSeries": {
+        "type": "string | null",
+        "doc": "雙向堆疊中跨越零點的系列名稱，例如李克特量表的中立選項。null 表示不置中；適用 none、expand 基準線。"
       },
       "stackGroups": {
         "type": "StackGroups",

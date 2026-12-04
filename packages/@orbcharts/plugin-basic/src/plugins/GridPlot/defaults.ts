@@ -1,4 +1,4 @@
-import type { GridPlotStackedLineAreaParams, GridPlotReferenceLineParams, GridPlotReferenceAreaParams, GridPlotValueLabelParams, GridPlotEndLabelParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotLineAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
+import type { GridPlotWaterfallBarParams, GridPlotLollipopParams, GridPlotMarimekkoParams, GridPlotStackedLineAreaParams, GridPlotReferenceLineParams, GridPlotReferenceAreaParams, GridPlotValueLabelParams, GridPlotEndLabelParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotLineAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
 import { DEFAULT_CATEGORY_AXIS, DEFAULT_CONTAINER, DEFAULT_VALUE_AXIS } from '../../const/sharedPluginParams'
 
 export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
@@ -27,14 +27,16 @@ export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
   stackNormalize: false,
   stackOffset: 'none',
   stackGroups: 'all',
-  mirrorSeries: []
+  mirrorSeries: [],
+  stackCenterSeries: null
 }
 DEFAULT_SERIES_PLOT_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
 export const DEFAULT_LINES_PARAMS: GridPlotLineParams = {
   lineCurve: 'curveLinear',
   lineWidth: 2,
-  lineDashArray: 'none'
+  lineDashArray: 'none',
+  accumulate: 'none'
 }
 
 export const DEFAULT_LINE_AREAS_PARAMS: GridPlotLineAreaParams = {
@@ -147,3 +149,7 @@ export const DEFAULT_GRID_REFERENCE_AREA_PARAMS: GridPlotReferenceAreaParams = {
 }
 export const DEFAULT_GRID_VALUE_LABEL_PARAMS: GridPlotValueLabelParams = { padding: 8, colorType: 'primary', valueFormat: 'auto' }
 export const DEFAULT_GRID_END_LABEL_PARAMS: GridPlotEndLabelParams = { padding: 8, colorType: 'data' }
+
+export const DEFAULT_WATERFALL_BAR_PARAMS: GridPlotWaterfallBarParams = { subtotalCategories: [] }
+export const DEFAULT_LOLLIPOP_PARAMS: GridPlotLollipopParams = { radius: 4, lineWidth: 2 }
+export const DEFAULT_MARIMEKKO_PARAMS: GridPlotMarimekkoParams = { cellGap: 1 }

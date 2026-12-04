@@ -211,6 +211,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 | `stackOffset` | `'none' \| 'expand' \| 'wiggle' \| 'silhouette'` | `'none'` | 堆疊的基準線：`'none'` 從 0 開始堆疊（正值往上、負值往下）；`'expand'` 同 `'none'` 並正規化為 100%（等同 `stackNormalize: true`）；`'wiggle'` 串流圖，讓各層的起伏最小；`'silhouette'` 以 0 為中心上下對稱。`'wiggle'`、`'silhouette'` 適合非負數值 |
 | `stackGroups` | `'all' \| string[][]` | `'all'` | 哪些 series 堆在同一根：`'all'` 全部堆在同一根；`string[][]` 每個陣列為一組 series 名稱，各自堆成一根並排在同一個類別（分組堆疊），未列出的 series 各自成為一根 |
 | `mirrorSeries` | `string[]` | `[]` | 往反方向繪製的 series 名稱（例如人口金字塔的一側）。套用到所有資料圖形 Layer；數值軸以 0 對稱、刻度顯示絕對值；Tooltip 仍顯示原始數值 |
+| `stackCenterSeries` | `string \| null` | `null` | 雙向堆疊中置於零點兩側的系列名稱。null 表示沒有置中系列。 |
 
 > **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 GridPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`）。
 
@@ -259,6 +260,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 | `lineCurve` | `string` | `'curveLinear'` | 曲線類型（D3 curve 名稱） |
 | `lineWidth` | `number` | `2` | 線寬 |
 | `lineDashArray` | `string` | `'none'` | 線段與間隔長度（px），以逗號或空白分隔；預設實線。 |
+| `accumulate` | `'none' \| 'sum' \| 'percent'` | `'none'` | 依類別順序畫原值、累計總和或累計比例。 |
 
 ### LineArea（區域）
 
@@ -447,6 +449,30 @@ new GridPlot({
 - **#34** 迷你走勢圖只顯示 `Line`，四邊留白設為 0。**#35** 斜率圖用兩個類別搭配 `Line`、`Point` 與 `EndLabel`。
 - **#44** 燃盡圖以日期為類別，將寬表的 `actual` 與 `ideal` 用 `encoding.value.fold` 展開。兩個 GridPlot 以 `visibleFilter` 分別繪製實際線與理想虛線；類別參考線標出指定日期。
 - **#45** 子彈圖以 `item` 為類別，將 `value`、`target` 展開。兩個 GridPlot 使用相同數值範圍，分別繪製實績長條與 `ReferenceLine: { value: 'data' }` 目標刻線，`ReferenceArea` 標出門檻區間。
+
+## 特殊長條與累計折線
+
+以下圖層都使用相同的 grid 資料，支援 SVG、Canvas、反白與 Tooltip。
+
+| 圖層 | 用途與參數 |
+|---|---|
+| `WaterfallBar` | 每個系列依類別順序累計，增加和減少使用語意色。將小計列的名稱放入 `subtotalCategories`（預設 `[]`），該列從零畫到目前累計值。小計列需要有數值，但不會再次加總。 |
+| `Lollipop` | 每筆資料由零畫細線到數值位置，端點顯示圓點。 |
+| `Dumbbell` | 依類別連接前兩個可見系列的端點。缺少配對時只顯示現有端點。兩種點線圖層都可調整 `radius`（預設 4 px）和 `lineWidth`（預設 2 px）。 |
+| `Marimekko` | 每欄的寬度依類別總量分配，每一格的高度依該系列在類別內的占比分配，因此面積代表數值。只計入可見的正值。用 `cellGap`（預設 1 px）設定格距。一般類別軸等距排列，範例使用 Tooltip 辨識不等寬的類別。 |
+
+`Line.accumulate` 預設為 `'none'`，使用原值。`'sum'` 依類別順序累計各系列的可見值，`'percent'` 再除以該系列的總和，總和為零時留空。縮放保留視窗之前的累計。柏拉圖的資料先依數值由大到小排列，兩個 GridPlot 共用類別軸，分別顯示次數與累計百分比。
+
+```ts
+const bars = new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })
+const cumulative = new GridPlot({
+  Line: { accumulate: 'percent' },
+  valueScale: { scaleDomain: [0, 1] },
+  ValueAxis: { opposite: true, tickFormat: 'percent' }
+})
+```
+
+百分比堆疊區域圖使用 `StackedLineArea`、`stackNormalize: true` 與 `StackedValueAxis`。串流圖使用 `stackOffset: 'wiggle'`。李克特量表使用水平 `StackedBar`，以 `mirrorSeries` 指定負向選項，並用 `stackCenterSeries: 'Neutral'` 將中立系列置於零點兩側。`stackCenterSeries` 預設為 `null`，表示沒有置中系列，僅在 `'none'` 與 `'expand'` 堆疊模式下生效。
 
 ## 相關連結
 

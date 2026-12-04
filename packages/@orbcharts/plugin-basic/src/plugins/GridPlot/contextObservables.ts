@@ -1,3 +1,4 @@
+import { centerStackSeries } from './specialLayout'
 import {
   combineLatest,
   distinctUntilChanged,
@@ -388,6 +389,7 @@ export const stackLayoutObservable = ({ computedData$, isSeriesSeprate$, pluginP
   return combineLatest({
     computedData: computedData$,
     isSeriesSeprate: isSeriesSeprate$,
+    center: pluginParams$.pipe(map(p => p.stackCenterSeries), distinctUntilChanged()),
     normalize: pluginParams$.pipe(map(p => p.stackNormalize), distinctUntilChanged()),
     offset: pluginParams$.pipe(map(p => p.stackOffset), distinctUntilChanged()),
     groups: pluginParams$.pipe(map(p => p.stackGroups), distinctUntilChanged(jsonEqual)),
@@ -402,12 +404,16 @@ export const stackLayoutObservable = ({ computedData$, isSeriesSeprate$, pluginP
       if (data.isSeriesSeprate) {
         return calcUnstackedLayout(data.computedData, getValue)
       }
-      return calcStackLayout(data.computedData, {
+      const layout = calcStackLayout(data.computedData, {
         normalize: data.normalize,
         offset: data.offset,
         groups: data.groups,
         getValue
       })
+      if (data.center != null && (data.offset === 'none' || data.offset === 'expand')) {
+        centerStackSeries(layout, data.computedData, data.center)
+      }
+      return layout
     })
   )
 }

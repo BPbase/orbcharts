@@ -20,6 +20,7 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
   initShow: false,
   validator: (params) => {
     const result = validateObject(params, {
+      accumulate: { toBe: 'none | sum | percent', test: value => ['none', 'sum', 'percent'].includes(value) },
       lineCurve: {
         toBeTypes: ['string']
       },
@@ -34,6 +35,7 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
   setup: {
     svg: ({ svgG, pluginParams$, layerParams$, context }) => {
 
+      const accumulate = layerParams$.subscribe(p => context.setLineAccumulate(p.accumulate))
       const destroy$ = new Subject()
 
       context.layout$
@@ -52,7 +54,7 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
         computedData$: context.computedData$,
         // computedAxesData$: context.computedAxesData$,
         // visibleComputedData$: context.visibleComputedData$,
-        visibleComputedAxesData$: context.visibleComputedAxesData$,
+        visibleComputedAxesData$: context.lineAxesData$,
         seriesLabels$: context.seriesLabels$,
         SeriesDataMap$: context.SeriesDataMap$,
         CategoryDataMap$: context.CategoryDataMap$,
@@ -62,7 +64,7 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
           map(params => params.styles),
         ),
         gridAxesTransform$: context.gridAxesTransform$,
-        gridGraphicTransform$: context.gridGraphicTransform$,
+        gridGraphicTransform$: context.lineGraphicTransform$,
         gridAxesSize$: context.gridAxesSize$,
         gridHighlight$: context.gridHighlight$,
         gridContainerPosition$: context.gridContainerPosition$,
@@ -75,17 +77,20 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
       return () => {
         destroy$.next(undefined)
         unsubscribeBaseBars()
+        accumulate.unsubscribe()
+        context.setLineAccumulate('none')
       }
     },
     canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
-      return createBaseLineCanvas({
+      const accumulate = layerParams$.subscribe(p => context.setLineAccumulate(p.accumulate))
+      const cleanup = createBaseLineCanvas({
         canvas,
         pluginName,
         layerName,
         size$: context.size$,
         layout$: context.layout$,
         computedData$: context.computedData$,
-        visibleComputedAxesData$: context.visibleComputedAxesData$,
+        visibleComputedAxesData$: context.lineAxesData$,
         seriesLabels$: context.seriesLabels$,
         CategoryDataMap$: context.CategoryDataMap$,
         pluginParams$,
@@ -94,13 +99,18 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
           map(params => params.styles),
         ),
         gridAxesTransform$: context.gridAxesTransform$,
-        gridGraphicTransform$: context.gridGraphicTransform$,
+        gridGraphicTransform$: context.lineGraphicTransform$,
         gridAxesSize$: context.gridAxesSize$,
         gridHighlight$: context.gridHighlight$,
         gridContainerPosition$: context.gridContainerPosition$,
         allContainerPosition$: context.gridContainerPosition$,
         eventTrigger$: context.eventTrigger$
       })
+      return () => {
+        cleanup()
+        accumulate.unsubscribe()
+        context.setLineAccumulate('none')
+      }
     }
   }
 })

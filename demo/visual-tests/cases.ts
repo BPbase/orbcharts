@@ -1,5 +1,6 @@
 // 視覺回歸測試的圖表案例：固定資料、關閉動畫，讓每次繪製結果相同
 // 由 app/visual/page.tsx 繪製（?case=<id>&renderer=<svg|canvas>），由 visual-tests/charts.spec.ts 截圖比對
+import { cashBridge, defectCounts, channelChange, trafficMix, surveyScores, channelRevenue } from '../../site/lib/examples/data/gridSpecial'
 import type { RawData, DeepPartial, Encoding, Theme } from '@orbcharts/core'
 import {
   DistributionPlot,
@@ -1277,6 +1278,72 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     settleMs: 6000,
     createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), ForceTree: { expandDepth: 1 } } as any)]
+  },
+  {
+    // #31 瀑布圖
+    id: 'grid-waterfall', data: cashBridge, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), WaterfallBar: { subtotalCategories: ['Closing'] }, CategoryAxis: {}, ValueAxis: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    // #32 柏拉圖
+    id: 'grid-pareto', data: defectCounts, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), Line: { accumulate: 'percent' }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 0.9] }, ValueAxis: { opposite: true, tickFormat: 'percent', tickFullLine: false } }),
+      new Tooltip()
+    ]
+  },
+  {
+    // #33 棒棒糖圖
+    id: 'grid-lollipop', data: defectCounts, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), Lollipop: { radius: 6 }, direction: 'left-right', CategoryAxis: {}, ValueAxis: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    // #48 啞鈴圖
+    id: 'grid-dumbbell', data: channelChange, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), Dumbbell: { radius: 6 }, direction: 'left-right', CategoryAxis: {}, ValueAxis: {} }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    // #50 百分比堆疊區域圖
+    id: 'grid-percent-area', data: trafficMix, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), StackedLineArea: {}, stackNormalize: true, CategoryAxis: {}, StackedValueAxis: {} }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    // #51 串流圖
+    id: 'grid-streamgraph', data: trafficMix, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), StackedLineArea: { lineCurve: 'curveBasis' }, stackOffset: 'wiggle', CategoryAxis: {} }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    // #52 李克特量表雙向橫條圖
+    id: 'grid-likert', data: surveyScores, renderers: BOTH,
+    encoding: { color: { assign: { 'Strongly disagree': '#a63e42', Disagree: '#d97c69', Neutral: '#bcbdc1', Agree: '#68a5a0', 'Strongly agree': '#277a76' } } },
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), StackedBar: {}, direction: 'left-right', mirrorSeries: ['Disagree', 'Strongly disagree'], stackCenterSeries: 'Neutral', CategoryAxis: {}, StackedValueAxis: {} }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    // #96 馬賽克圖
+    id: 'grid-marimekko', data: channelRevenue, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), Marimekko: { cellGap: 2 } }),
+      new Tooltip(), new Legend()
+    ]
   }
 ]
 
