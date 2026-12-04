@@ -15,6 +15,7 @@ import {
   MatrixPlot,
   DistributionPlot,
   OrbitPlot,
+  PolarPlot,
 } from '@orbcharts/plugin-basic'
 import { FlowPlot } from '@orbcharts/plugin-flow'
 import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
@@ -40,6 +41,7 @@ export const pluginConstructors: Record<PluginKey, new (params?: never) => unkno
   MatrixPlot,
   DistributionPlot,
   SetPlot,
+  PolarPlot,
   ScatterPlotWithHexbin,
   OrbitPlot,
 } as never

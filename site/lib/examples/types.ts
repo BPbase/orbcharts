@@ -21,6 +21,7 @@ export type PluginKey =
   | 'MatrixPlot'
   | 'DistributionPlot'
   | 'SetPlot'
+  | 'PolarPlot'
   | 'ScatterPlotWithHexbin'
   | 'OrbitPlot'
 
@@ -112,6 +113,7 @@ export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSl
   MatrixPlot: { dataFormat: 'grid', docsSlug: 'matrix-plot' },
   DistributionPlot: { dataFormat: 'multivariate', docsSlug: 'distribution-plot' },
   SetPlot: { dataFormat: 'series', docsSlug: 'set-plot' },
+  PolarPlot: { dataFormat: 'grid', docsSlug: 'polar-plot' },
   ScatterPlotWithHexbin: { dataFormat: 'multivariate', docsSlug: 'scatter-plot' },
   OrbitPlot: { dataFormat: 'series', docsSlug: 'orbit-plot' },
 }

@@ -1272,6 +1272,20 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  // ---- PolarPlot（grid，T-POLAR-1）----
+  {
+    id: 'polar-plot-radar',
+    plugin: 'PolarPlot',
+    titleKey: 'polarRadar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        { type: 'PolarPlot', params: { Radar: {}, PolarAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
   {
     // #79 中心輻射泡泡圖：數值越大越靠近中心（radiusBy: 'value'），軌道標示數值
     id: 'orbit-plot-radial-bubble',
@@ -1281,6 +1295,32 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       plugins: [
         { type: 'OrbitPlot', params: { OrbitRing: {}, OrbitBubble: {}, radiusBy: 'value' } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'polar-plot-radial-bar',
+    plugin: 'PolarPlot',
+    titleKey: 'polarRadialBar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        { type: 'PolarPlot', params: { RadialBar: {}, PolarAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'polar-plot-radial-stacked-bar',
+    plugin: 'PolarPlot',
+    titleKey: 'polarRadialStackedBar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        { type: 'PolarPlot', params: { RadialStackedBar: {}, PolarAxis: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],

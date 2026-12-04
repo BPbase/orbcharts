@@ -119,7 +119,7 @@
 | T-NET-1 | 1 | NetworkPlot 版面 | 64、84–87 | Wave 0 | GPT | 審查中 | [#5](https://github.com/upstairs0102/orbcharts/pull/5) |
 | T-GRID-3 | 2 | GridPlot 特殊長條與堆疊 | 31–33、48、50–52、96 | T-GRID-1、T-GRID-2 | GPT | 待開始 | |
 | T-RANGE-1 | 2 | RangePlot：K 線、範圍面積 | 46、47、49 | INF-4、INF-5、INF-6 | Claude | 審查中 | [#9](https://github.com/upstairs0102/orbcharts/pull/9) |
-| T-POLAR-1 | 2 | PolarPlot（新） | 68、69、95 | T-GRID-1 | Gemini | 待開始 | |
+| T-POLAR-1 | 2 | PolarPlot（新） | 68、69、95 | T-GRID-1 | Gemini | 審查中 | [#19](https://github.com/upstairs0102/orbcharts/pull/19) |
 | T-TIME-1 | 2 | TimelinePlot（新） | 70、71 | INF-4、T-GRID-2 | GPT | 待開始 | |
 | T-RANK-1 | 2 | RankedPlot 凹凸圖 | 53 | Wave 0 | GPT | 審查中 | [#8](https://github.com/upstairs0102/orbcharts/pull/8) |
 | T-FORCE-0 | 2 | 力導向泡泡共用核心 | — | Wave 0 | Claude | 審查中 | [#10](https://github.com/upstairs0102/orbcharts/pull/10) |
