@@ -16,6 +16,7 @@ export type PluginKey =
   | 'RangePlot'
   | 'Legend'
   | 'Tooltip'
+  | 'FlowPlot'
 
 /** 圖表類 Plugin（範例分組用，不含工具類） */
 export type ChartPluginKey = Exclude<PluginKey, 'Legend' | 'Tooltip'>
@@ -77,4 +78,5 @@ export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSl
   RankedPlot: { dataFormat: 'grid', docsSlug: 'ranked-plot' },
   CategoricalPlot: { dataFormat: 'series', docsSlug: 'categorical-plot' },
   RangePlot: { dataFormat: 'multivariate', docsSlug: 'range-plot' },
+  FlowPlot: { dataFormat: 'graph', docsSlug: 'flow-plot' },
 }

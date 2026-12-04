@@ -461,6 +461,31 @@ export const exampleRegistry: ExampleSpec[] = [
       },
     },
   },
+  // ---- FlowPlot（@orbcharts/plugin-flow，graph，T-EX-FLOW）----
+  {
+    id: 'flow-plot-sankey',
+    plugin: 'FlowPlot',
+    titleKey: 'flowSankey',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [
+        { type: 'FlowPlot', params: { Sankey: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'flow-plot-alluvial',
+    plugin: 'FlowPlot',
+    titleKey: 'flowAlluvial',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [
+        { type: 'FlowPlot', params: { Alluvial: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
 ]
 
 /** 以 id 取得範例（找不到回傳 undefined） */
