@@ -517,5 +517,39 @@ export const visualCases: VisualCase[] = [
     data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
     renderers: ['canvas'],
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  // ---- NetworkPlot 版面（T-NET-1）----
+  {
+    id: 'network-chord',
+    data: graphData,
+    renderers: BOTH,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), Chord: {} } as any)]
+  },
+  {
+    id: 'network-radial',
+    data: graphData,
+    renderers: BOTH,
+    settleMs: 8000,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirected: { layout: 'radial' } } as any)]
+  },
+  {
+    id: 'network-ego',
+    data: graphData,
+    renderers: BOTH,
+    settleMs: 8000,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirectedBubble: { focusNode: 'n0' } } as any)]
+  },
+  {
+    id: 'network-circular',
+    data: graphData,
+    renderers: BOTH,
+    settleMs: 8000,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirected: { layout: 'circular' } } as any)]
+  },
+  {
+    id: 'network-arc-diagram',
+    data: graphData,
+    renderers: BOTH,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ArcDiagram: {} } as any)]
   }
 ]

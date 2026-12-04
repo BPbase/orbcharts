@@ -315,6 +315,51 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [{ type: 'NetworkPlot', params: { ForceDirectedBubble: {} } }, { type: 'Tooltip' }],
     },
   },
+  {
+    id: 'network-plot-chord',
+    plugin: 'NetworkPlot',
+    titleKey: 'networkChord',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [{ type: 'NetworkPlot', params: { Chord: { outerRadius: 0.62, innerRadius: 0.56 } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'network-plot-radial',
+    plugin: 'NetworkPlot',
+    titleKey: 'networkRadial',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [{ type: 'NetworkPlot', params: { ForceDirected: { layout: 'radial' } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'network-plot-ego',
+    plugin: 'NetworkPlot',
+    titleKey: 'networkEgo',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [{ type: 'NetworkPlot', params: { ForceDirectedBubble: { focusNode: 'gateway' } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'network-plot-circular',
+    plugin: 'NetworkPlot',
+    titleKey: 'networkCircular',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [{ type: 'NetworkPlot', params: { ForceDirected: { layout: 'circular' } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'network-plot-arc-diagram',
+    plugin: 'NetworkPlot',
+    titleKey: 'networkArcDiagram',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [{ type: 'NetworkPlot', params: { ArcDiagram: {} } }, { type: 'Tooltip' }],
+    },
+  },
 
   // ---- HierarchyPlot（tree）----
   {

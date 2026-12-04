@@ -88,7 +88,12 @@
       "rankedBubble": "Ranked Bubble",
       "categoricalBubble": "Categorical Bubble",
       "rangeBar": "Range Bar",
-      "rangeLinkedPanels": "Linked Panels: Price Range + Volume"
+      "rangeLinkedPanels": "Linked Panels: Price Range + Volume",
+      "networkChord": "Chord Diagram",
+      "networkRadial": "Radial Force Graph",
+      "networkEgo": "Ego Network",
+      "networkCircular": "Circular Network",
+      "networkArcDiagram": "Arc Diagram"
     }
   },
   "Playground": {
