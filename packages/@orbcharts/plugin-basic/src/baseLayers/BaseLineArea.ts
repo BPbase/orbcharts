@@ -49,6 +49,8 @@ interface BaseLineAreaContext {
   allContainerPosition$: Observable<ContainerPositionScaled[]>
   layout$: Observable<Layout>
   eventTrigger$: Subject<EventData<'grid'>>
+  // 面積下緣的座標（StackedLineArea 為堆疊的起點）；未提供時為數值軸的起點
+  getAreaStartY?: (d: ComputedLayoutDatumGrid) => number
 }
 
 type ClipPathDatum = {
@@ -63,10 +65,11 @@ type ClipPathDatum = {
 // const pathClassName = createClassName(pluginName, 'path')
 
 
-export function createAreaPath (lineCurve: string = 'curveLinear', valueAxisStart: number): d3.Line<ComputedLayoutDatumGrid> {
+// getAreaStartY：面積下緣的座標（例如堆疊面積的起點）；未提供時為數值軸的起點
+export function createAreaPath (lineCurve: string = 'curveLinear', valueAxisStart: number, getAreaStartY?: (d: ComputedLayoutDatumGrid) => number): d3.Line<ComputedLayoutDatumGrid> {
   return d3.area<ComputedLayoutDatumGrid>()
     .x((d) => d.axisX)
-    .y0(d => valueAxisStart)
+    .y0(d => getAreaStartY ? getAreaStartY(d) : valueAxisStart)
     .y1((d) => d.axisY)
     .curve(getD3Curve(lineCurve))
 
@@ -270,7 +273,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
   gridHighlight$,
   gridContainerPosition$,
   layout$,
-  eventTrigger$
+  eventTrigger$,
+  getAreaStartY
 }) => {
 
   const destroy$ = new Subject()
@@ -311,7 +315,7 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
       takeUntil(destroy$)
     )
     .subscribe(d => {
-      const areaPath = createAreaPath(d.baseLineAreaParams.lineCurve, d.valueAxisStart)
+      const areaPath = createAreaPath(d.baseLineAreaParams.lineCurve, d.valueAxisStart, getAreaStartY)
       subscriber.next(areaPath)
     })
     return () => {

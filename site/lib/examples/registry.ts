@@ -212,6 +212,149 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  {
+    // #22 正負值長條圖：BarsPN 讓所有 series 畫在類別的同一個位置（收入往上、支出往下）
+    id: 'grid-plot-positive-negative-bar',
+    plugin: 'GridPlot',
+    titleKey: 'gridPositiveNegativeBar',
+    dataKey: 'profitLossData',
+    chart: {
+      plugins: [
+        { type: 'GridPlot', params: { BarsPN: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    // #23 橫向堆疊長條圖
+    id: 'grid-plot-horizontal-stacked-bar',
+    plugin: 'GridPlot',
+    titleKey: 'gridHorizontalStackedBar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: { StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryZoom: {}, direction: 'left-right' },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    // #24 百分比堆疊長條圖：stackNormalize 讓每個類別加總 100%，StackedValueAxis 自動顯示百分比；
+    // valueScale.scaleRange 設為 [0, 1] 讓數值軸剛好到 100%（預設上方保留 10% 留白）
+    id: 'grid-plot-percent-stacked-bar',
+    plugin: 'GridPlot',
+    titleKey: 'gridPercentStackedBar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            StackedBar: {},
+            CategoryAxis: {},
+            StackedValueAxis: {},
+            CategoryZoom: {},
+            stackNormalize: true,
+            valueScale: { scaleDomain: ['auto', 'auto'], scaleRange: [0, 1] },
+          },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    // #25 分組堆疊長條圖：stackGroups 指定哪些 series 堆在同一根
+    id: 'grid-plot-grouped-stacked-bar',
+    plugin: 'GridPlot',
+    titleKey: 'gridGroupedStackedBar',
+    dataKey: 'groupedStackData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            StackedBar: {},
+            CategoryAxis: {},
+            StackedValueAxis: {},
+            CategoryZoom: {},
+            stackGroups: [['North-Online', 'North-Retail'], ['South-Online', 'South-Retail']],
+          },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    // #26 人口金字塔：BarsPN + mirrorSeries（男性往反方向繪製），數值軸以 0 對稱、刻度顯示絕對值
+    id: 'grid-plot-population-pyramid',
+    plugin: 'GridPlot',
+    titleKey: 'gridPopulationPyramid',
+    dataKey: 'populationData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            BarsPN: {},
+            CategoryAxis: {},
+            ValueAxis: {},
+            direction: 'left-right',
+            mirrorSeries: ['Male'],
+          },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    // #27 堆疊區域圖：StackedLineArea 與 StackedBar 共用堆疊計算
+    id: 'grid-plot-stacked-area',
+    plugin: 'GridPlot',
+    titleKey: 'gridStackedArea',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: { StackedLineArea: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    // #28 階梯折線圖：Line 的 lineCurve 使用 d3 的 curveStepAfter
+    id: 'grid-plot-step-line',
+    plugin: 'GridPlot',
+    titleKey: 'gridStepLine',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            Line: { lineCurve: 'curveStepAfter' },
+            Point: {},
+            CategoryAxis: {},
+            ValueAxis: {},
+            CategoryGuide: {},
+            CategoryZoom: {},
+          },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
 
   // ---- PartitionPlot（series）----
   {

@@ -41,6 +41,8 @@ interface BaseLineAreaCanvasContext {
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   allContainerPosition$: Observable<ContainerPositionScaled[]>
   eventTrigger$: Subject<EventData<'grid'>>
+  // 面積下緣的座標（同 SVG 版）
+  getAreaStartY?: (d: ComputedLayoutDatumGrid) => number
 }
 
 // 顏色加上透明度（同 SVG 的 stop-color + stop-opacity）
@@ -51,7 +53,7 @@ function colorWithOpacity (color: string, opacity: number) {
   return c.formatRgb()
 }
 
-export function createBaseLineAreaCanvas ({ baseLineAreaParams$, ...context }: BaseLineAreaCanvasContext) {
+export function createBaseLineAreaCanvas ({ baseLineAreaParams$, getAreaStartY, ...context }: BaseLineAreaCanvasContext) {
   let params: BaseLineAreaParams | null = null
   let areaPath: d3.Area<ComputedLayoutDatumGrid> | null = null
 
@@ -66,7 +68,7 @@ export function createBaseLineAreaCanvas ({ baseLineAreaParams$, ...context }: B
       map(data => {
         params = data.params
         const valueAxisStart = - data.gridGraphicTransform.translate[1] / data.gridGraphicTransform.scale[1]
-        areaPath = createAreaPath(data.params.lineCurve, valueAxisStart) as unknown as d3.Area<ComputedLayoutDatumGrid>
+        areaPath = createAreaPath(data.params.lineCurve, valueAxisStart, getAreaStartY) as unknown as d3.Area<ComputedLayoutDatumGrid>
         return data
       })
     ),

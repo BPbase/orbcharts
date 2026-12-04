@@ -517,5 +517,105 @@ export const visualCases: VisualCase[] = [
     data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
     renderers: ['canvas'],
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  // ---- GridPlot 堆疊與長條變型（T-GRID-1）----
+  // #22 正負值長條：BarsPN 讓所有 series 畫在同一個位置
+  {
+    id: 'grid-bars-pn',
+    data: profitLossData(),
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), BarsPN: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  // #23 橫向堆疊長條
+  {
+    id: 'grid-stacked-bar-horizontal',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, direction: 'left-right' })]
+  },
+  // #24 百分比堆疊長條：每個類別加總 100%，StackedValueAxis 顯示百分比
+  {
+    id: 'grid-stacked-bar-normalize',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, stackNormalize: true, valueScale: { scaleDomain: ['auto', 'auto'], scaleRange: [0, 1] } })]
+  },
+  // #25 分組堆疊長條：stackGroups 分成兩根並排
+  {
+    id: 'grid-stacked-bar-groups',
+    data: groupedStackData(),
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, stackGroups: [['North-Online', 'North-Retail'], ['South-Online', 'South-Retail']] })]
+  },
+  // #26 人口金字塔：BarsPN + mirrorSeries，數值軸以 0 對稱、刻度顯示絕對值
+  {
+    id: 'grid-population-pyramid',
+    data: populationData(),
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), BarsPN: {}, CategoryAxis: {}, ValueAxis: {}, direction: 'left-right', mirrorSeries: ['Male'] })]
+  },
+  // #27 堆疊區域
+  {
+    id: 'grid-stacked-line-area',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedLineArea: {}, CategoryAxis: {}, StackedValueAxis: {} })]
+  },
+  // 串流圖（stackOffset: 'wiggle'），確認堆疊基準線
+  {
+    id: 'grid-stacked-line-area-wiggle',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedLineArea: {}, CategoryAxis: {}, StackedValueAxis: {}, stackOffset: 'wiggle' })]
+  },
+  // 正負值混合的堆疊長條：正值往上、負值往下分開累加
+  {
+    id: 'grid-stacked-bar-negative',
+    data: mixedSignData(),
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {} })]
+  },
+  // #28 階梯折線
+  {
+    id: 'grid-step-line',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {}, ValueAxis: {} })]
   }
 ]
+
+// ---- T-GRID-1 的資料（function 宣告會提升，放在檔案尾端以符合尾端追加的規則）----
+
+function profitLossData (): RawData {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
+  return [
+    ...[420, 380, 460, 510, 490, 560].map((value, i) => ({ series: 'Income', category: months[i], value })),
+    ...[-310, -350, -330, -380, -420, -400].map((value, i) => ({ series: 'Expense', category: months[i], value }))
+  ]
+}
+
+function groupedStackData (): RawData {
+  const quarters = ['Q1', 'Q2', 'Q3', 'Q4']
+  return [
+    ...[620, 680, 720, 790].map((value, i) => ({ series: 'North-Online', category: quarters[i], value })),
+    ...[410, 400, 430, 470].map((value, i) => ({ series: 'North-Retail', category: quarters[i], value })),
+    ...[480, 520, 560, 610].map((value, i) => ({ series: 'South-Online', category: quarters[i], value })),
+    ...[520, 500, 490, 530].map((value, i) => ({ series: 'South-Retail', category: quarters[i], value }))
+  ]
+}
+
+function populationData (): RawData {
+  const ageGroups = ['60+', '40-59', '20-39', '0-19']
+  return [
+    ...[1480, 1920, 1790, 1210].map((value, i) => ({ series: 'Male', category: ageGroups[i], value })),
+    ...[1560, 1930, 1760, 1130].map((value, i) => ({ series: 'Female', category: ageGroups[i], value }))
+  ]
+}
+
+function mixedSignData (): RawData {
+  return [
+    ...[300, 200, -150, 250].map((value, i) => ({ series: 'A', category: categories[i], value })),
+    ...[-120, 180, 220, -200].map((value, i) => ({ series: 'B', category: categories[i], value })),
+    ...[150, null, 180, 160].map((value, i) => ({ series: 'C', category: categories[i], value }))
+  ] as RawData
+}

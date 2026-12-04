@@ -1,4 +1,4 @@
-import type { GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotLineAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
+import type { GridPlotStackedLineAreaParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotLineAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
 import { DEFAULT_CATEGORY_AXIS, DEFAULT_CONTAINER, DEFAULT_VALUE_AXIS } from '../../const/sharedPluginParams'
 
 export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
@@ -23,7 +23,11 @@ export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
   separateSeries: false,
   datasetIndex: 0,
   categoryLink: 'auto',
-  graphicRenderer: 'canvas'
+  graphicRenderer: 'canvas',
+  stackNormalize: false,
+  stackOffset: 'none',
+  stackGroups: 'all',
+  mirrorSeries: []
 }
 DEFAULT_SERIES_PLOT_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
@@ -66,6 +70,7 @@ export const DEFAULT_BARS_PARAMS: GridPlotBarParams = {
   barRadius: false,
 }
 
+// BarsPN 的預設參數
 export const DEFAULT_BARS_DIVERGING_PARAMS: GridPlotBarParams = {
   ...DEFAULT_BARS_PARAMS
 }
@@ -74,6 +79,7 @@ export const DEFAULT_STACKED_BARS_PARAMS: GridPlotStackedBarParams = {
   barWidth: 'auto',
   barGroupPadding: 'auto',
   barRadius: false,
+  barPadding: 1,
 }
 
 export const DEFAULT_BARS_TRIANGLE_PARAMS: GridPlotTriangleBarParams = {
@@ -126,4 +132,9 @@ export const DEFAULT_STACKED_VALUE_AXIS_PARAMS: GridPlotStackedValueAxisParams =
 
 export const DEFAULT_CATEGORY_ZOOM_PARAMS: GridPlotCategoryZoomParams = {
 
+}
+
+export const DEFAULT_STACKED_LINE_AREAS_PARAMS: GridPlotStackedLineAreaParams = {
+  lineCurve: 'curveLinear',
+  linearGradientOpacity: [1, 1]
 }

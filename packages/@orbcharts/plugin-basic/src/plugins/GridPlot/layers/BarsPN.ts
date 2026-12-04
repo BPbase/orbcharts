@@ -8,8 +8,8 @@ import {
   shareReplay,
   takeUntil
 } from 'rxjs'
-import type { GridPlotBarParams, GridPlotPluginParams } from '../types'
-import { DEFAULT_BARS_PARAMS } from '../defaults'
+import type { GridPlotBarPNParams, GridPlotPluginParams } from '../types'
+import { DEFAULT_BARS_DIVERGING_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { createBaseBar } from '../../../baseLayers/BaseBar'
 import { createBaseBarCanvas } from '../../../baseLayers/BaseBarCanvas'
@@ -20,9 +20,14 @@ import { validateObject } from '@orbcharts/core'
 const pluginName = 'GridPlot'
 const layerName = 'BarsPN'
 
-export const Bars = defineLayer<GridPlotExtendContext, GridPlotPluginParams, GridPlotBarParams>({
+/**
+ * 所有 series 的長條畫在類別的同一個位置（不並排）：
+ * - 正負值長條：例如收入（正值）與支出（負值）兩個 series 畫在同一根的上下
+ * - 人口金字塔：搭配 GridPlot 的 mirrorSeries 讓其中一個 series 往反方向繪製
+ */
+export const BarsPN = defineLayer<GridPlotExtendContext, GridPlotPluginParams, GridPlotBarPNParams>({
   name: layerName,
-  defaultParams: DEFAULT_BARS_PARAMS,
+  defaultParams: DEFAULT_BARS_DIVERGING_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
   initShow: false,
   validator: (params) => {

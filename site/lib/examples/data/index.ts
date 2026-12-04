@@ -10,6 +10,7 @@ import { categoricalData } from './categorical'
 import { rangeData } from './range'
 import { wideData } from './wide'
 import { panelData } from './panel'
+import { profitLossData, groupedStackData, populationData } from './gridStack'
 
 /** 共用資料總表 — ExampleSpec.dataKey 由此解析 */
 export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
@@ -24,6 +25,9 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   rangeData,
   wideData,
   panelData,
+  profitLossData,
+  groupedStackData,
+  populationData,
 }
 
 export {
@@ -38,4 +42,7 @@ export {
   rangeData,
   wideData,
   panelData,
+  profitLossData,
+  groupedStackData,
+  populationData,
 }

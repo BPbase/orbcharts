@@ -25,6 +25,30 @@
           "auto"
         ]
       },
+      "BarsPN": {
+        "type": "GridPlotBarPNParams"
+      },
+      "BarsPN.barGroupPadding": {
+        "type": "number | 'auto'",
+        "doc": "群組之間的間距：'auto'（預設）為類別寬度的 30%，但不超過 40px（類別多時與長條同步縮小）；number 為固定像素",
+        "options": [
+          "auto"
+        ]
+      },
+      "BarsPN.barPadding": {
+        "type": "number",
+        "doc": "群組內長條之間的間距（px）；barWidth 與 barGroupPadding 皆為 'auto' 時，長條很窄時會同步縮小"
+      },
+      "BarsPN.barRadius": {
+        "type": "number | boolean"
+      },
+      "BarsPN.barWidth": {
+        "type": "number | 'auto'",
+        "doc": "長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'）",
+        "options": [
+          "auto"
+        ]
+      },
       "CategoryAxis": {
         "type": "GridPlotCategoryAxisParams"
       },
@@ -270,6 +294,10 @@
           "auto"
         ]
       },
+      "StackedBar.barPadding": {
+        "type": "number",
+        "doc": "同一個類別並排的堆疊（GridPlot 的 stackGroups 分組）之間的間距（px）；只有一根堆疊時不使用"
+      },
       "StackedBar.barRadius": {
         "type": "number | boolean"
       },
@@ -279,6 +307,17 @@
         "options": [
           "auto"
         ]
+      },
+      "StackedLineArea": {
+        "type": "GridPlotStackedLineAreaParams"
+      },
+      "StackedLineArea.lineCurve": {
+        "type": "string",
+        "doc": "曲線，d3 的曲線名稱（如 'curveLinear'、'curveMonotoneX'、'curveStepAfter'）"
+      },
+      "StackedLineArea.linearGradientOpacity": {
+        "type": "[number, number]",
+        "doc": "填色的透明度 [底部, 頂部]（每一層各自由下往上漸層）；預設 [1, 1] 為不漸層"
       },
       "StackedValueAxis": {
         "type": "GridPlotStackedValueAxisParams"
@@ -573,14 +612,41 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Bar、StackedBar、TriangleBar、Line、LineArea、Point。",
+        "doc": "資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Bar、BarsPN、StackedBar、TriangleBar、Line、LineArea、StackedLineArea、Point。",
         "options": [
           "svg",
           "canvas"
         ]
       },
+      "mirrorSeries": {
+        "type": "string[]",
+        "doc": "往反方向繪製的 series 名稱（例如人口金字塔的女性）。數值軸以 0 對稱、刻度顯示絕對值；Tooltip 仍顯示原始數值。\n套用到所有資料圖形 Layer；預設 []（不反向）"
+      },
       "separateSeries": {
         "type": "boolean"
+      },
+      "stackGroups": {
+        "type": "StackGroups",
+        "doc": "哪些 series 堆在同一根：'all'（預設）所有 series 堆在同一根；\nstring[][] 每個陣列為一組 series 名稱，各自堆成一根並排在同一個類別（分組堆疊），未列出的 series 各自成為一根",
+        "expanded": "'all' | string[][]",
+        "options": [
+          "all"
+        ]
+      },
+      "stackNormalize": {
+        "type": "boolean",
+        "doc": "堆疊的 Layer（StackedBar、StackedLineArea）與 StackedValueAxis 是否將每個類別正規化為加總 100%（百分比堆疊）。\n負值以絕對值計算比例；StackedValueAxis 的 tickFormat 為 'auto' 時顯示百分比"
+      },
+      "stackOffset": {
+        "type": "StackOffset",
+        "doc": "堆疊的基準線：\n- 'none'（預設）：從 0 開始堆疊，正值往上、負值往下分開堆疊\n- 'expand'：同 'none' 並正規化為 100%（等同 stackNormalize: true）\n- 'wiggle'：串流圖，調整基準線讓各層的起伏最小（適合非負數值）\n- 'silhouette'：以 0 為中心上下對稱（適合非負數值）",
+        "expanded": "'none' | 'expand' | 'wiggle' | 'silhouette'",
+        "options": [
+          "none",
+          "expand",
+          "wiggle",
+          "silhouette"
+        ]
       },
       "styles": {
         "type": "GraphicStyles"

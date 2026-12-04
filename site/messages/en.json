@@ -88,7 +88,14 @@
       "rankedBubble": "Ranked Bubble",
       "categoricalBubble": "Categorical Bubble",
       "rangeBar": "Range Bar",
-      "rangeLinkedPanels": "Linked Panels: Price Range + Volume"
+      "rangeLinkedPanels": "Linked Panels: Price Range + Volume",
+      "gridPositiveNegativeBar": "Positive / Negative Bar Chart",
+      "gridHorizontalStackedBar": "Horizontal Stacked Bar Chart",
+      "gridPercentStackedBar": "100% Stacked Bar Chart",
+      "gridGroupedStackedBar": "Grouped Stacked Bar Chart",
+      "gridPopulationPyramid": "Population Pyramid",
+      "gridStackedArea": "Stacked Area Chart",
+      "gridStepLine": "Step Line Chart"
     }
   },
   "Playground": {

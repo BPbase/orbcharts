@@ -1,4 +1,3 @@
-import { withNumberFormats } from '../../../utils/format'
 import * as d3 from 'd3'
 import {
   Subject,
@@ -21,7 +20,8 @@ import {
   getValueAxisPositionFromDirection,
   gridAxesTransformObservable,
   gridAxesReverseTransformObservable,
-  valueAxisOppositeObservable
+  valueAxisOppositeObservable,
+  valueAxisParamsObservable
 } from '../contextObservables'
 
 const pluginName = 'GridPlot'
@@ -92,8 +92,13 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
     return result
   },
   setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
-    // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）
-    const layerParams$ = withNumberFormats(rawLayerParams$, context.locale$, ['tickFormat'])
+    // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）；有 mirrorSeries 時刻度顯示絕對值
+    const layerParams$ = valueAxisParamsObservable({
+      layerParams$: rawLayerParams$,
+      pluginParams$,
+      locale$: context.locale$,
+      percentWhenNormalized: false
+    })
   
     const destroy$ = new Subject()
 
