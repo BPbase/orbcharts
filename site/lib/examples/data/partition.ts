@@ -13,3 +13,28 @@ export const partitionData: ExampleDatum[] = [
   { series: 'Referral', name: 'Referral', value: 150 },
   { series: 'Email', name: 'Email', value: 90 },
 ]
+
+export const funnelData: ExampleDatum[] = [
+  { series: 'Visitors', name: 'Visitors', value: 1200 },
+  { series: 'Orders', name: 'Orders', value: 240 },
+  { series: 'Carts', name: 'Carts', value: 600 },
+  { series: 'Checkouts', name: 'Checkouts', value: 420 },
+]
+
+export const progressData: ExampleDatum[] = [
+  { series: 'Completed', name: 'Completed', value: 72 },
+]
+
+export const gaugeData: ExampleDatum[] = [
+  { series: 'Low', name: 'Low', value: 35 },
+  { series: 'Normal', name: 'Normal', value: 45 },
+  { series: 'High', name: 'High', value: 20 },
+]
+
+export const ringData: ExampleDatum[][] = [
+  partitionData,
+  [
+    { series: 'Mobile', name: 'Mobile', value: 910 },
+    { series: 'Desktop', name: 'Desktop', value: 600 },
+  ],
+]

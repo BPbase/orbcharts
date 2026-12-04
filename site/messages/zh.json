@@ -93,6 +93,24 @@
       "distributionHistogram": "直方圖",
       "distributionBoxPlot": "箱型圖",
       "distributionStrip": "抖動點圖"
+      "scatterQuadrant": "象限圖",
+      "scatterTrendLine": "趨勢線散佈圖",
+      "scatterPointLabel": "標籤散佈圖"
+      "hierarchySunburst": "旭日圖（Sunburst）",
+      "hierarchyIcicle": "冰柱圖（Icicle）",
+      "hierarchyTree": "樹狀圖（Tree）",
+      "hierarchyRadialTree": "放射樹狀圖（Radial Tree）",
+      "hierarchyTreeMapDrilldown": "可下鑽矩形樹狀圖（Drilldown TreeMap）",
+      "hierarchyCirclePack": "圓形打包圖（Circle Packing）",
+      "hierarchyCirclePackZoomable": "可縮放圓形打包圖（Zoomable Circle Packing）"
+      "partitionWaffle": "鬆餅圖",
+      "partitionFunnel": "轉換漏斗",
+      "partitionProgressRing": "進度環",
+      "partitionHalfDonut": "半圓甜甜圈",
+      "partitionGauge": "指針儀表",
+      "partitionNestedDonut": "多層甜甜圈",
+      "partitionPictogram": "象形圖"
+      "setVenn": "文氏圖（Venn Diagram）"
     }
   },
   "Playground": {

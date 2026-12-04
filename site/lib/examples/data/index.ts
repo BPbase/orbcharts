@@ -1,6 +1,6 @@
 import type { ExampleData, ExampleDataKey } from '../types'
 import { gridData } from './grid'
-import { partitionData } from './partition'
+import { partitionData, funnelData, progressData, gaugeData, ringData } from './partition'
 import { scatterData } from './scatter'
 import { networkData } from './network'
 import { treeData } from './tree'
@@ -11,11 +11,16 @@ import { rangeData } from './range'
 import { wideData } from './wide'
 import { panelData } from './panel'
 import { distributionData } from './distribution'
+import { setData } from './set'
 
 /** 共用資料總表 — ExampleSpec.dataKey 由此解析 */
 export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   gridData,
   partitionData,
+  funnelData,
+  progressData,
+  gaugeData,
+  ringData,
   scatterData,
   networkData,
   treeData,
@@ -26,6 +31,7 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   wideData,
   panelData,
   distributionData,
+  setData,
 }
 
 export {
@@ -41,4 +47,5 @@ export {
   wideData,
   panelData,
   distributionData,
+  setData,
 }

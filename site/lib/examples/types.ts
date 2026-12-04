@@ -17,6 +17,7 @@ export type PluginKey =
   | 'Legend'
   | 'Tooltip'
   | 'DistributionPlot'
+  | 'SetPlot'
 
 /** 圖表類 Plugin（範例分組用，不含工具類） */
 export type ChartPluginKey = Exclude<PluginKey, 'Legend' | 'Tooltip'>
@@ -57,6 +58,10 @@ export interface ExampleSpec {
 export type ExampleDataKey =
   | 'gridData'
   | 'partitionData'
+  | 'funnelData'
+  | 'progressData'
+  | 'gaugeData'
+  | 'ringData'
   | 'scatterData'
   | 'networkData'
   | 'treeData'
@@ -67,6 +72,7 @@ export type ExampleDataKey =
   | 'wideData'
   | 'panelData'
   | 'distributionData'
+  | 'setData'
 
 /** 各圖表 Plugin 的中繼資料（說明 tab 與展示頁 tag 用，文件連結由此推導） */
 export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSlug: string }> = {
@@ -80,4 +86,5 @@ export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSl
   CategoricalPlot: { dataFormat: 'series', docsSlug: 'categorical-plot' },
   RangePlot: { dataFormat: 'multivariate', docsSlug: 'range-plot' },
   DistributionPlot: { dataFormat: 'multivariate', docsSlug: 'distribution-plot' },
+  SetPlot: { dataFormat: 'series', docsSlug: 'set-plot' },
 }
