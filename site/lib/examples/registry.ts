@@ -1,4 +1,4 @@
-import type { ChartPluginKey, ExampleSpec } from './types'
+import { getExampleDataFormat, type ChartPluginKey, type ExampleSpec } from './types'
 
 const stockEncoding = {
   category: { from: 'date', type: 'time', sort: 'time' },
@@ -1303,6 +1303,7 @@ export const exampleRegistry: ExampleSpec[] = [
     id: 'matrix-plot-adjacency',
     plugin: 'MatrixPlot',
     titleKey: 'matrixAdjacency',
+    dataFormat: 'graph',
     dataKey: 'networkData',
     chart: {
       encoding: { color: { by: 'value', domain: [0, 80] } },
@@ -1518,12 +1519,12 @@ export function getExampleById(id: string): ExampleSpec | undefined {
 export const defaultExample = exampleRegistry[0]
 
 /** 依 Plugin 分組（展示頁 section 與切換選單用），保持 registry 順序 */
-export function groupExamplesByPlugin(): { plugin: ChartPluginKey; examples: ExampleSpec[] }[] {
+export function groupExamplesByPlugin() {
   const groups: { plugin: ChartPluginKey; examples: ExampleSpec[] }[] = []
   for (const spec of exampleRegistry) {
     const group = groups.find((g) => g.plugin === spec.plugin)
     if (group) group.examples.push(spec)
     else groups.push({ plugin: spec.plugin, examples: [spec] })
   }
-  return groups
+  return groups.map(group => ({ ...group, dataFormats: [...new Set(group.examples.map(getExampleDataFormat))] }))
 }

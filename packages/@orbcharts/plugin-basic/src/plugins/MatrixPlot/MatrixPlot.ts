@@ -1,10 +1,10 @@
-import { combineLatest, distinctUntilChanged, map, shareReplay, switchMap } from 'rxjs'
+import { type Observable, combineLatest, distinctUntilChanged, map, shareReplay, switchMap } from 'rxjs'
 import { defineSVGPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/categoryLink'
 import { layoutObservable, highlightObservable } from '../../utils/observables'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
-import { adjacencyLayout, matrixLayout } from './layout'
+import { adjacencyLayout, matrixLayout, type MatrixCell } from './layout'
 import { DEFAULT_MATRIX_PLOT_PARAMS } from './defaults'
 import { HeatCell } from './layers/HeatCell'
 import { MatrixBubble } from './layers/MatrixBubble'
@@ -51,7 +51,7 @@ export const MatrixPlot = defineSVGPlugin<MatrixPlotExtendContext, MatrixPlotPlu
         : combineLatest([rows$, pluginParams$, context.locale$, link.zoomScaleDomain$]).pipe(
           map(([rows, params, locale, domain]) => matrixLayout(rows, params, locale, domain)))),
       shareReplay({ bufferSize: 1, refCount: true }))
-    const datumList$ = adjacency$.pipe(switchMap(adjacency => adjacency
+    const datumList$: Observable<MatrixCell['datum'][]> = adjacency$.pipe(switchMap(adjacency => adjacency
       ? graph$.pipe(map(graph => graph?.edges ?? []))
       : rows$.pipe(map(rows => rows.flat()))))
     const highlight$ = highlightObservable({ datumList$,

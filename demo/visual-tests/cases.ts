@@ -1287,7 +1287,7 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     settleMs: 8000,
     createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirectedBubble: {}, GroupHull: {} } as any)]
-  }
+  },
   // ---- RacingPlot 競賽泡泡（T-ORB-RACE）----
   // #80 停在第一幀（autorun: false）
   {

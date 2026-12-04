@@ -53,6 +53,8 @@ export interface ExampleSpec {
   titleKey: string
   /** 指向 data/ 下的共用資料 */
   dataKey: ExampleDataKey
+  /** 此範例使用的模型，預設沿用 Plugin 的主要資料格式。 */
+  dataFormat?: DataFormat
   chart: {
     plugins: PluginSpec[]
     encoding?: Record<string, unknown>
@@ -122,4 +124,8 @@ export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSl
   PolarPlot: { dataFormat: 'grid', docsSlug: 'polar-plot' },
   ScatterPlotWithHexbin: { dataFormat: 'multivariate', docsSlug: 'scatter-plot' },
   OrbitPlot: { dataFormat: 'series', docsSlug: 'orbit-plot' },
+}
+
+export function getExampleDataFormat(spec: ExampleSpec): DataFormat {
+  return spec.dataFormat ?? pluginMeta[spec.plugin].dataFormat
 }
