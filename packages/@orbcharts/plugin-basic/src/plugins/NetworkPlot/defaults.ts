@@ -3,7 +3,8 @@ import type {
   ForceDirectedParams,
   ForceDirectedBubbleParams,
   NetworkPlotChordParams,
-  NetworkPlotArcDiagramParams
+  NetworkPlotArcDiagramParams,
+  NetworkPlotGroupHullParams
 } from './types'
 
 export const DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS: NetworkPlotPluginParams = {
@@ -154,4 +155,14 @@ export const DEFAULT_NETWORK_PLOT_ARC_DIAGRAM_PARAMS: NetworkPlotArcDiagramParam
   labelVisible: true,
   labelColorType: 'primary',
   labelOffset: 10
+}
+
+export const DEFAULT_NETWORK_PLOT_GROUP_HULL_PARAMS: NetworkPlotGroupHullParams = {
+  padding: 16,
+  fillOpacity: 0.14,
+  strokeWidth: 1.5,
+  strokeDashArray: '4, 3',
+  clusterStrength: 0.32,
+  labelVisible: true,
+  labelColorType: 'data'
 }

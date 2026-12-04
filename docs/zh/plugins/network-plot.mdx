@@ -32,6 +32,7 @@ NetworkPlot 透過不同的 Layer 與版面參數呈現多種網路圖：
 - [力導向泡泡圖（Network Bubble）](#力導向泡泡圖) — `ForceDirectedBubble` Layer（支援 `layout` 與 `focusNode` 自我中心網路）
 - [弦圖（Chord Diagram）](#弦圖) — `Chord` Layer
 - [弧線圖（Arc Diagram）](#弧線圖) — `ArcDiagram` Layer
+- [分群力導向（Group Hull）](#分群力導向) — `ForceDirectedBubble`（或 `ForceDirected`）疊合 `GroupHull` Layer
 
 ## 快速開始
 
@@ -127,6 +128,15 @@ new NetworkPlot({ ArcDiagram: { direction: 'vertical', sortBy: 'degree' } })
 ```
 
 `ArcDiagram` 將節點排成一列並以弧線連接關聯節點，適合觀察群組內部與跨群組的連線密度與跨距。
+
+### 分群力導向
+
+```ts
+// 依 series 聚集節點並繪製平滑凸包群組外框
+new NetworkPlot({ ForceDirectedBubble: {}, GroupHull: {} })
+```
+
+`GroupHull` 會為每個 `series` 群組繪製包覆節點半徑與留白的平滑凸包底色外框與群組名稱標籤，同時以 `clusterStrength` 透過 `forceX` / `forceY` 將同群節點聚集在一起，拖曳與縮放時即時跟隨更新。同時支援 `svg` 與 `canvas`。
 
 > **提示**：所有圖表皆可搭配 [Legend](/docs/plugins/legend) 與 [Tooltip](/docs/plugins/tooltip) 增加互動，加入方式與 [GridPlot](/docs/plugins/grid-plot) 相同。
 
@@ -242,6 +252,18 @@ new NetworkPlot({ ArcDiagram: { direction: 'vertical', sortBy: 'degree' } })
 | `labelColorType` | `ColorType` | `'primary'` | 節點標籤文字顏色 |
 | `labelOffset` | `number` | `10` | 標籤與節點圓心之間的額外間距（像素） |
 
+### GroupHull（群組外框）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `padding` | `number` | `16` | 凸包外框距離節點邊緣的額外留白（像素） |
+| `fillOpacity` | `number` | `0.14` | 凸包底色透明度（`0` ~ `1`） |
+| `strokeWidth` | `number` | `1.5` | 凸包外框線寬（像素） |
+| `strokeDashArray` | `string` | `'4, 3'` | 凸包外框虛線樣式，`'none'` 為實線 |
+| `clusterStrength` | `number` | `0.32` | 同群節點向各群中心聚集的力道（`0` ~ `1`）；設為 `0` 則維持原本自由力導向 |
+| `labelVisible` | `boolean` | `true` | 是否在各群組外框上方顯示 `series` 名稱 |
+| `labelColorType` | `ColorType` | `'data'` | 群組標籤文字顏色（`'data'` 採用群組色票） |
+
 ## 完整 TypeScript 介面
 
 ```ts
@@ -257,6 +279,7 @@ interface NetworkPlotAllLayerParams {
   ForceDirectedBubble: ForceDirectedBubbleParams
   Chord: NetworkPlotChordParams
   ArcDiagram: NetworkPlotArcDiagramParams
+  GroupHull: NetworkPlotGroupHullParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）

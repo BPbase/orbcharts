@@ -156,7 +156,8 @@
       "distributionRidgeline": "Ridgeline Plot",
       "orbitBubble": "Orbit Bubble Chart",
       "orbitRadialBubble": "Radial Bubble Chart",
-      "hierarchyForceTree": "Force-Directed Tree"
+      "hierarchyForceTree": "Force-Directed Tree",
+      "networkGroupHull": "Clustered Force Graph (Group Hull)"
     }
   },
   "Playground": {

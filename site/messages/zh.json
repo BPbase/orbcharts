@@ -156,7 +156,8 @@
       "distributionRidgeline": "山脊圖（Ridgeline Plot）",
       "orbitBubble": "軌道泡泡圖（Orbit Bubble）",
       "orbitRadialBubble": "中心輻射泡泡圖（Radial Bubble）",
-      "hierarchyForceTree": "力導向樹（Force Tree）"
+      "hierarchyForceTree": "力導向樹（Force Tree）",
+      "networkGroupHull": "分群力導向（Group Hull）"
     }
   },
   "Playground": {

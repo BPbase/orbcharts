@@ -1277,6 +1277,15 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     settleMs: 6000,
     createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), ForceTree: { expandDepth: 1 } } as any)]
+  },
+  // ---- NetworkPlot 群組外框力導向（T-ORB-NET）----
+  // #83 分群力導向（群組外框）
+  {
+    id: 'network-group-hull',
+    data: graphData,
+    renderers: BOTH,
+    settleMs: 8000,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirectedBubble: {}, GroupHull: {} } as any)]
   }
 ]
 
