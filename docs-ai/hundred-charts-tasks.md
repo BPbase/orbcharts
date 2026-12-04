@@ -111,7 +111,7 @@
 | INF-9 | 0 | 跨 Plugin 共用類別軸：縮放、輔助線、對齊、面板（[提案](proposals/INF-9-category-link.md)） | — | — | Claude | 已完成 | |
 | T-GRID-1 | 1 | GridPlot 堆疊與長條變型 | 22–28 | Wave 0 | Claude | 待開始 | |
 | T-GRID-2 | 1 | GridPlot 標籤與參考線 | 29、30、34、35、44、45 | Wave 0 | Claude | 待開始 | |
-| T-PART-1 | 1 | PartitionPlot 擴充 | 36–39、54–56 | Wave 0 | GPT | 待開始 | |
+| T-PART-1 | 1 | PartitionPlot 擴充 | 36–39、54–56 | Wave 0 | GPT | 審查中 | [#1](https://github.com/upstairs0102/orbcharts/pull/1) |
 | T-SCAT-1 | 1 | ScatterPlot 標註 | 40、41、65 | Wave 0 | GPT | 待開始 | |
 | T-DIST-1 | 1 | DistributionPlot（新） | 42、66、67 | Wave 0 | Claude | 待開始 | |
 | T-MATRIX-1 | 1 | MatrixPlot（新） | 43、57、58 | INF-3、INF-4 | Claude | 待開始 | |
