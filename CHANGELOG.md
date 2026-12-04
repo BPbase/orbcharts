@@ -27,6 +27,35 @@
 - **共用類別軸（多面板）**：GridPlot、CategoricalPlot、RankedPlot、RangePlot 新增 `categoryLink: 'auto' | 'none' | string`（預設 `'auto'`）。同一組的 Plugin 同步縮放（在同組任一面板的繪圖區上都能縮放，之後加入的 Plugin 也套用目前的縮放）、同步 CategoryGuide 輔助線，並對齊繪圖區（不同名的 Plugin 也對齊）；`'none'` 或不同的群組名稱各自獨立。`'zoom'` 事件的 `data` 新增 `categoryLink`、`version`。
 - 所有 Plugin 的 `styles.padding` 支援百分比字串（例如 `'30%'`，左右相對於圖表寬、上下相對於高），可把多個 Plugin 排成不同比例的面板。
 - CategoryGuide 的 `showLabel` 新增 `'auto'`（見 Changed）。
+- GridPlot 新增 `categoryScale.scaleType: 'time'`。Line、LineArea、Point 可依實際經過時間定位，支援日曆刻度、縮放與輔助線。預設 `'band'` 維持等距排列。啟用不相容圖層時，GridPlot 會提示並暫時使用等距排列。
+- GridPlot 新增 `BarsPN`、`StackedLineArea` 與 `mirrorSeries`（預設 `[]`），可繪製正負值長條圖、堆疊區域圖與人口金字塔。鏡射系列的數值軸以零對稱，刻度顯示絕對值，Tooltip 保留原始值。
+- GridPlot 的 `StackedBar`、`StackedLineArea` 與 `StackedValueAxis` 共用堆疊設定。
+  - `stackNormalize` 預設為 `false`，啟用後各類別加總為 100%，數值軸的 `tickFormat: 'auto'` 顯示百分比。
+  - `stackOffset` 可選 `'none'`、`'expand'`、`'wiggle'` 或 `'silhouette'`。`'wiggle'` 適合串流圖。
+  - `stackGroups` 預設為 `'all'`，也可用 `string[][]` 指定並排的堆疊組別。`StackedBar.barPadding`（預設 `1`）控制組間距。`stackCenterSeries` 可將李克特量表的中立系列置於零點中央。
+- GridPlot 新增 `WaterfallBar`、`Lollipop`、`Dumbbell` 與 `Marimekko`，皆支援 SVG、Canvas 與滑鼠互動。`Line.accumulate` 可繪製累計總和或累計百分比，`Line.lineDashArray` 可在兩種繪製模式設定虛線，預設為實線。
+- GridPlot 新增 `ValueLabel`、`EndLabel`、`ReferenceLine` 與 `ReferenceArea`，支援橫向圖、分系列面板與類別縮放。
+- PartitionPlot 新增 `Waffle`（含自訂圖示）、`Funnel`（含逐階轉換率）、`ProgressRing`（相對目標值的完成比例）與 `Indicator`（可疊加在 Pie 上的儀表指針），皆支援 SVG 與 Canvas。
+- PartitionPlot 的 `Bubble.groupBy` 預設為 `'none'`，設為 `'series'` 可依系列聚集並在切換時重新排列。`Bubble.labelOnly`（預設 `false`）以資料色與依數值縮放的文字繪製泡泡標籤雲。`LiquidFill` 可用 SVG 或 Canvas 繪製水球，支援 `targetValue`、`waveAmplitude`、`waveCount`、`waveDuration` 與 `labelVisible`。
+- ScatterPlot 新增 `QuadrantGuide`、`PointLabel` 與線性迴歸 `TrendLine`，支援 XZoom 與分系列面板。新增 `DensityContour` 與 `ConnectedLine` 繪製密度等高線與系列軌跡，並可搭配 `frameDimension`、`FramePlayer` 依數值或時間維度分幀播放。
+- 新增 `DistributionPlot`。相同的 multivariate 樣本可繪製直方圖、箱型圖與抖動點圖，支援動態篩選與五數摘要輸入。另有四個 SVG／Canvas 圖層：
+  - `SwarmBubble` 與 `Beeswarm` 依數值排列並避讓碰撞。前者可用 `sizeDimension` 與 `radiusRange` 縮放泡泡面積，後者使用固定半徑。
+  - `Violin` 以高斯核密度估計繪製對稱輪廓，可與箱型圖疊合，支援 Silverman 頻寬或自訂 `bandwidth`。`Ridgeline` 以 `overlap` 調整各組分布曲線的重疊高度。
+- 新增 `MatrixPlot`。grid 資料可繪製熱力圖、打卡圖與日曆熱力圖，支援 SVG、Canvas、Tooltip 與連續色階。`layout: 'adjacency'` 則以 graph 資料和 `HeatCell` 繪製有向鄰接矩陣。
+- HierarchyPlot 新增 `Sunburst`、`Icicle`、`Tree` 與 `CirclePack`，皆支援 SVG 與 Canvas。`Tree.layout` 支援水平、垂直與放射排列。`TreeMap.drilldown` 與 `CirclePack.zoomable` 支援點擊深入子層並以麵包屑返回。
+- HierarchyPlot 的 `ForceTree` 可用 SVG 與 Canvas 繪製力導向樹。`collapsible` 預設為 `true`，收合節點顯示空心圈。`expandDepth`（預設 `'all'`）控制初始深度。節點、連線與標籤沿用 Tree 的參數，`force` 可設定 `linkDistance`、`chargeStrength`、`velocityDecay` 與 `collisionSpacing`。
+- NetworkPlot 新增 `Chord` 與 `ArcDiagram`，支援 SVG、Canvas、懸停高亮與 Tooltip。`ForceDirected` 與 `ForceDirectedBubble` 新增 `layout: 'force' | 'radial' | 'circular'`（預設 `'force'`）及 `focusNode`（預設 `null`），可繪製放射狀、自我中心與環形網路。`GroupHull` 依 series 繪製群組外框與名稱，支援 `clusterStrength`，拖曳及縮放時會更新。
+- RangePlot 新增 `Candlestick` 與 `RangeArea`。開高低收與區間端點可依維度名稱或索引指定，支援 SVG、Canvas 與依語系決定的漲跌色。
+- 新增 `PolarPlot`，以 grid 資料繪製極座標圖表。`PolarAxis` 支援圓形或多邊形網格、放射軸線、徑向刻度與標籤自動留白。`Radar`、`RadialBar`、`RadialStackedBar` 支援 SVG 與 Canvas，放射堆疊可使用 `stackNormalize`、`stackOffset` 與 `stackGroups`。
+- 新增 `TimelinePlot`。甘特圖與里程碑共用 multivariate 時間維度，支援連續時間軸、今天參考線、語系刻度及 SVG／Canvas 執行期切換。`TimeBubble` 依時間與數值維度排列泡泡，並避讓同列事件。
+- RankedPlot 新增 `RankLine`，在 `RankedBubble` 下方以 `curveBumpX` 連接各類別排名，支援 SVG、Canvas、系列高亮與類別 Tooltip。`rankedScale.rankBy` 新增 `'auto' | 'total' | 'category'`。預設 `'auto'` 在顯示 RankLine 時逐類別排名，其他情況沿用可見範圍總和排名。
+- 新增 `OrbitPlot`，以 series 資料繪製軌道泡泡。`radiusBy: 'series'`（預設）依系列分軌，`'value'` 讓數值越大的泡泡越靠近中心。`OrbitBubble` 支援 SVG、Canvas、`force`（聚集強度、速度衰減、碰撞間距）及 `bubbleLabel`。`OrbitRing` 以 SVG 繪製軌道線、標籤與刻度。
+- RacingPlot 新增 `RacingBubble`，以當幀數值決定面積，全程沿用加總最大幀的比例尺。播放時泡泡會縮放並重新聚集。支援 SVG、Canvas，以及與 OrbitBubble 一致的 `force` 與 `bubbleLabel` 參數。
+- 新增四個獨立擴充套件，皆支援 SVG、Canvas 與 Tooltip。
+  - `@orbcharts/plugin-wordcloud` 提供 `WordCloudPlot` 與 `Words`，以 series 資料繪製可依詞頻縮放及旋轉的文字雲。
+  - `@orbcharts/plugin-flow` 提供 `FlowPlot` 的 `Sankey` 與 `Alluvial`，以 d3-sankey 繪製 graph 資料，自動過濾循環邊，支援節點與流量帶高亮。
+  - `@orbcharts/plugin-density` 提供 ScatterPlot 的 `Hexbin`，依螢幕像素半徑聚合可見資料，依箱內筆數著色。`@orbcharts/plugin-basic` 另匯出 `scatterPlotConfig`、`scatterPlotPanels`，供自訂圖層沿用面板及比例尺。
+  - `@orbcharts/plugin-set` 提供 `SetPlot` 的 `Venn`，以 venn.js 繪製 series 資料。系列名稱以分隔符號（預設 `&`）標示交集，支援單一集合與高階交集的命中及高亮。
 
 ### Changed
 - GridPlot 的 `Bar`、`BarsPN`、`TriangleBar`、`StackedBar` 的 `barGroupPadding` 新增 `'auto'` 並設為預設值（原本為固定的 40、20、10px）：群組間距為類別寬度的 30%，但不超過原本的預設值；`barWidth` 也是 `'auto'` 時，群組內的 `barPadding` 不超過每根長條可用寬度的 20%。修正類別多（或 series 多）時長條被壓到 1px 的問題。對既有使用者的影響：類別寬度夠大時（Bar 約 133px 以上）外觀不變；類別較多的圖表長條變寬、間距變小。要維持原本的外觀，請明確設定 `barGroupPadding: 40`（TriangleBar 為 20、StackedBar 為 10）。
@@ -39,6 +68,7 @@
 - 類別軸與 ScatterPlot X 軸的縮放改以滑鼠所在的繪圖區為準：滑鼠不在繪圖區內時不攔截滾輪（頁面可正常捲動），縮放也改以滑鼠位置為中心（原本有繪圖區左側留白的偏移）。
 - `encoding.color.by: 'series'` 改為依 series 名稱在整張圖共用的 series 顏色順序（每個 dataset 各一份）取色，而不是各資料模型自己的 series 編號。未使用 `value.fold` 時兩者相同，顏色不變；使用 `value.fold` 時，讀 multivariate 資料的 Plugin 的 series 接在 fold 的名稱之後取色，不會撞色。
 - **套件的 ES 版改為保留模組結構並支援 tree-shaking**：`@orbcharts/core`、`@orbcharts/plugin-basic`、`orbcharts` 的 ES 版（`module` / `exports.import`）改為 `dist/es/` 下的多個模組，`d3`、`rxjs`、`@orbcharts/*` 不再打包進套件而改由相依套件提供，並設定 `sideEffects: false`。使用 bundler 時只會打包實際用到的 Plugin（以 esbuild 量測：只用 GridPlot 時由約 757 KB 降至 286 KB，gzip 211 KB → 79 KB；只用 PartitionPlot 時為 183 KB），也不會再出現兩份 rxjs。UMD 版（CDN `<script>` 用法）維持單一檔案、自帶依賴，不受影響。對既有使用者的影響：直接引用舊路徑 `dist/*.es.js` 仍可使用（改為轉出 `dist/es/`）；專案中若同時安裝了其他版本的 d3 或 rxjs，bundler 會依套件管理器的解析結果使用相符版本（`d3@^7.9.0`、`rxjs@^7.8.2`）。
+- PartitionPlot 的 `Bubble` 與 NetworkPlot 的 `ForceDirectedBubble` 共用力導向模擬、拖曳與清理機制。
 
 ### Fixed
 - CategoricalPlot 的類別軸、縮放與類別輔助線只依第一個 series 的資料決定類別，第一個 series 缺少某些類別時，刻度文字錯位、其他類別沒有標籤；現在依所有 series 的 `categoryIndex` 決定。時間類別（`category.type: 'time'`）在 CategoricalPlot 也因此正確顯示日期刻度。
@@ -52,6 +82,10 @@
 - RankedPlot 的預設 `categoryScale` 帶有不支援的 `reverse`（型別與實作都沒有此參數，設定也沒有作用），`getParams()` 會回傳它；已從預設值移除。
 - GridPlot 以 `visibleFilter` 隱藏整個 series 時：`Bar`、`TriangleBar` 仍替隱藏的 series 保留並排位置（長條寬度卻依顯示中的 series 數量計算），長條沒有置中於類別；svg 版 `Point` 拋出錯誤、資料點沒有畫出。現在只依顯示中的 series 並排。
 - `orbcharts` 整合套件沒有 `exports` 欄位，Node.js 以 `import` 載入時讀到 UMD 檔而取不到任何匯出。
+- GridPlot 的 `StackedBar` 現在將正負值分開堆疊，`StackedValueAxis` 依兩側範圍計算刻度。修正負值長條僅有 1px 高，以及分系列時負值繪製錯誤的問題。
+- NetworkPlot 的 `ForceDirected` 與 `ForceDirectedBubble` 在執行期重建版面時會停止舊的力導向模擬。
+- ScatterPlot 清空資料或切換至空資料集時會清空圖層。Tooltip 在 `chart.setData([])` 後重新載入資料可繼續顯示新資料；Legend 在 MatrixPlot 清空並重新載入資料後會更新色階範圍。
+- 修正 demo 視覺回歸案例清單缺少逗號造成的型別檢查與測試啟動失敗。
 
 ## [4.1.1] - 2026-12-03
 
