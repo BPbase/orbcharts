@@ -163,8 +163,10 @@ export interface GridPlotBarParams {
   // barType: BarType
   /** 長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'） */
   barWidth: number | 'auto'
+  /** 群組內長條之間的間距（px）；barWidth 與 barGroupPadding 皆為 'auto' 時，長條很窄時會同步縮小 */
   barPadding: number
-  barGroupPadding: number // 群組和群組間的間隔
+  /** 群組之間的間距：'auto'（預設）為類別寬度的 30%，但不超過 40px（類別多時與長條同步縮小）；number 為固定像素 */
+  barGroupPadding: number | 'auto'
   barRadius: number | boolean
 }
 
@@ -173,15 +175,18 @@ export interface GridPlotBarPNParams extends GridPlotBarParams {}
 export interface GridPlotStackedBarParams {
   /** 長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'） */
   barWidth: number | 'auto'
-  barGroupPadding: number
+  /** 群組之間的間距：'auto'（預設）為類別寬度的 30%，但不超過 10px（類別多時與長條同步縮小）；number 為固定像素 */
+  barGroupPadding: number | 'auto'
   barRadius: number | boolean
 }
 
 export interface GridPlotTriangleBarParams {
   /** 長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'） */
   barWidth: number | 'auto'
+  /** 群組內長條之間的間距（px）；barWidth 與 barGroupPadding 皆為 'auto' 時，長條很窄時會同步縮小 */
   barPadding: number
-  barGroupPadding: number // 群組和群組間的間隔
+  /** 群組之間的間距：'auto'（預設）為類別寬度的 30%，但不超過 20px（類別多時與長條同步縮小）；number 為固定像素 */
+  barGroupPadding: number | 'auto'
   linearGradientOpacity: [number, number]
 }
 

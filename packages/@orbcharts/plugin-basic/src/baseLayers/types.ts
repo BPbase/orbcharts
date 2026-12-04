@@ -8,18 +8,18 @@ import type { ComputedDatum } from '../types';
 export interface BaseBarsParams {
     barWidth: number | 'auto';
     barPadding: number;
-    barGroupPadding: number;
+    barGroupPadding: number | 'auto';
     barRadius: number | boolean;
 }
 export interface BaseStackedBarsParams {
     barWidth: number | 'auto';
-    barGroupPadding: number;
+    barGroupPadding: number | 'auto';
     barRadius: number | boolean;
 }
 export interface BaseBarsTriangleParams {
     barWidth: number | 'auto';
     barPadding: number;
-    barGroupPadding: number;
+    barGroupPadding: number | 'auto';
     linearGradientOpacity: [number, number];
 }
 export interface BaseDotsParams {

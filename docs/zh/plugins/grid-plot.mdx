@@ -173,8 +173,8 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `barWidth` | `number \| 'auto'` | `'auto'` | 長條寬度（像素）；`'auto'` 為自動計算 |
-| `barPadding` | `number` | `1` | 長條之間的間距 |
-| `barGroupPadding` | `number` | `40` | 群組之間的間距 |
+| `barPadding` | `number` | `1` | 群組內長條之間的間距（px）；`barWidth` 與 `barGroupPadding` 皆為 `'auto'` 時，長條很窄會同步縮小（不超過每根長條可用寬度的 20%） |
+| `barGroupPadding` | `number \| 'auto'` | `'auto'` | 群組之間的間距：`'auto'` 為類別寬度的 30%，但不超過 40px（類別多時與長條同步縮小，避免長條被壓到 1px）；number 為固定像素（設定 `40` 可維持 4.1 以前的外觀） |
 | `barRadius` | `number \| boolean` | `false` | 圓角；`false` 為無圓角，或給數字指定半徑 |
 
 ### Line（折線）
@@ -206,7 +206,7 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `barWidth` | `number \| 'auto'` | `'auto'` | 長條寬度（像素）；`'auto'` 為自動計算 |
-| `barGroupPadding` | `number` | `10` | 群組之間的間距 |
+| `barGroupPadding` | `number \| 'auto'` | `'auto'` | 群組之間的間距：`'auto'` 為類別寬度的 30%，但不超過 10px（類別多時與長條同步縮小，避免長條被壓到 1px）；number 為固定像素（設定 `10` 可維持 4.1 以前的外觀） |
 | `barRadius` | `number \| boolean` | `false` | 圓角 |
 
 ### TriangleBar（三角長條）
@@ -214,8 +214,8 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `barWidth` | `number \| 'auto'` | `'auto'` | 長條寬度（像素）；`'auto'` 為自動計算 |
-| `barPadding` | `number` | `1` | 長條之間的間距 |
-| `barGroupPadding` | `number` | `20` | 群組之間的間距 |
+| `barPadding` | `number` | `1` | 群組內長條之間的間距（px）；`barWidth` 與 `barGroupPadding` 皆為 `'auto'` 時，長條很窄會同步縮小（不超過每根長條可用寬度的 20%） |
+| `barGroupPadding` | `number \| 'auto'` | `'auto'` | 群組之間的間距：`'auto'` 為類別寬度的 30%，但不超過 20px（類別多時與長條同步縮小，避免長條被壓到 1px）；number 為固定像素（設定 `20` 可維持 4.1 以前的外觀） |
 | `linearGradientOpacity` | `[number, number]` | `[1, 0]` | 漸層透明度（起點到終點） |
 
 ### CategoryAxis（類別軸）

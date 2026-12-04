@@ -21,6 +21,7 @@
 - Tooltip `renderFn` 的 `utils` 新增 `formatDate(date, format?)`、`formatCategory(datum, format?)`。
 
 ### Changed
+- GridPlot 的 `Bar`、`BarsPN`、`TriangleBar`、`StackedBar` 的 `barGroupPadding` 新增 `'auto'` 並設為預設值（原本為固定的 40、20、10px）：群組間距為類別寬度的 30%，但不超過原本的預設值；`barWidth` 也是 `'auto'` 時，群組內的 `barPadding` 不超過每根長條可用寬度的 20%。修正類別多（或 series 多）時長條被壓到 1px 的問題。對既有使用者的影響：類別寬度夠大時（Bar 約 133px 以上）外觀不變；類別較多的圖表長條變寬、間距變小。要維持原本的外觀，請明確設定 `barGroupPadding: 40`（TriangleBar 為 20、StackedBar 為 10）。
 - GridPlot、CategoricalPlot、RankedPlot 類別軸的 `tickFormat` 與 GridPlot、CategoricalPlot CategoryGuide 的 `labelTextFormat` 預設值由函式 `text => text` 改為 `'auto'`（文字類別同樣原樣顯示，輸出不變）；讀取預設參數的程式會取得字串 `'auto'`。
 - `DateFormat` 的 `'auto'` 在時間不是午夜時加上時、分。
 - **套件的 ES 版改為保留模組結構並支援 tree-shaking**：`@orbcharts/core`、`@orbcharts/plugin-basic`、`orbcharts` 的 ES 版（`module` / `exports.import`）改為 `dist/es/` 下的多個模組，`d3`、`rxjs`、`@orbcharts/*` 不再打包進套件而改由相依套件提供，並設定 `sideEffects: false`。使用 bundler 時只會打包實際用到的 Plugin（以 esbuild 量測：只用 GridPlot 時由約 757 KB 降至 286 KB，gzip 211 KB → 79 KB；只用 PartitionPlot 時為 183 KB），也不會再出現兩份 rxjs。UMD 版（CDN `<script>` 用法）維持單一檔案、自帶依賴，不受影響。對既有使用者的影響：直接引用舊路徑 `dist/*.es.js` 仍可使用（改為轉出 `dist/es/`）；專案中若同時安裝了其他版本的 d3 或 rxjs，bundler 會依套件管理器的解析結果使用相符版本（`d3@^7.9.0`、`rxjs@^7.8.2`）。

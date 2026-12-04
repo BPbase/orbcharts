@@ -34,7 +34,8 @@ export const Bar = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Grid
         toBeTypes: ['number']
       },
       barGroupPadding: {
-        toBeTypes: ['number']
+        toBe: 'number | "auto"',
+        test: (value: any) => typeof value === 'number' || value === 'auto'
       },
       barRadius: {
         toBeTypes: ['number', 'boolean']

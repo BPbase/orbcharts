@@ -61,7 +61,7 @@ export const DEFAULT_BARS_PARAMS: GridPlotBarParams = {
   // barType: 'rect',
   barWidth: 'auto',
   barPadding: 1,
-  barGroupPadding: 40,
+  barGroupPadding: 'auto',
   barRadius: false,
 }
 
@@ -71,14 +71,14 @@ export const DEFAULT_BARS_DIVERGING_PARAMS: GridPlotBarParams = {
 
 export const DEFAULT_STACKED_BARS_PARAMS: GridPlotStackedBarParams = {
   barWidth: 'auto',
-  barGroupPadding: 10,
+  barGroupPadding: 'auto',
   barRadius: false,
 }
 
 export const DEFAULT_BARS_TRIANGLE_PARAMS: GridPlotTriangleBarParams = {
   barWidth: 'auto',
   barPadding: 1,
-  barGroupPadding: 20,
+  barGroupPadding: 'auto',
   linearGradientOpacity: [1, 0]
 }
 

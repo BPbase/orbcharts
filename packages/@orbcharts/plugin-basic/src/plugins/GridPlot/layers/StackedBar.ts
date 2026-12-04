@@ -30,7 +30,8 @@ export const StackedBar = defineLayer<GridPlotExtendContext, GridPlotPluginParam
         test: (value: any) => typeof value === 'number' || value === 'auto'
       },
       barGroupPadding: {
-        toBeTypes: ['number']
+        toBe: 'number | "auto"',
+        test: (value: any) => typeof value === 'number' || value === 'auto'
       },
       barRadius: {
         toBeTypes: ['number', 'boolean']

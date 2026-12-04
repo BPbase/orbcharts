@@ -173,8 +173,8 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `barWidth` | `number \| 'auto'` | `'auto'` | Bar width (px); `'auto'` means auto-calculated |
-| `barPadding` | `number` | `1` | Spacing between bars |
-| `barGroupPadding` | `number` | `40` | Spacing between groups |
+| `barPadding` | `number` | `1` | Spacing between bars in a group (px); when `barWidth` and `barGroupPadding` are both `'auto'`, it shrinks with very narrow bars (at most 20% of each bar's available width) |
+| `barGroupPadding` | `number \| 'auto'` | `'auto'` | Spacing between groups: `'auto'` is 30% of the category width, capped at 40px (it shrinks together with the bars when there are many categories, so bars are not squeezed to 1px); a number is fixed pixels (set `40` to keep the look from before 4.1) |
 | `barRadius` | `number \| boolean` | `false` | Corner radius; `false` for none, or a number for the radius |
 
 ### Line
@@ -206,7 +206,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `barWidth` | `number \| 'auto'` | `'auto'` | Bar width (px); `'auto'` means auto-calculated |
-| `barGroupPadding` | `number` | `10` | Spacing between groups |
+| `barGroupPadding` | `number \| 'auto'` | `'auto'` | Spacing between groups: `'auto'` is 30% of the category width, capped at 10px (it shrinks together with the bars when there are many categories, so bars are not squeezed to 1px); a number is fixed pixels (set `10` to keep the look from before 4.1) |
 | `barRadius` | `number \| boolean` | `false` | Corner radius |
 
 ### TriangleBar
@@ -214,8 +214,8 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `barWidth` | `number \| 'auto'` | `'auto'` | Bar width (px); `'auto'` means auto-calculated |
-| `barPadding` | `number` | `1` | Spacing between bars |
-| `barGroupPadding` | `number` | `20` | Spacing between groups |
+| `barPadding` | `number` | `1` | Spacing between bars in a group (px); when `barWidth` and `barGroupPadding` are both `'auto'`, it shrinks with very narrow bars (at most 20% of each bar's available width) |
+| `barGroupPadding` | `number \| 'auto'` | `'auto'` | Spacing between groups: `'auto'` is 30% of the category width, capped at 20px (it shrinks together with the bars when there are many categories, so bars are not squeezed to 1px); a number is fixed pixels (set `20` to keep the look from before 4.1) |
 | `linearGradientOpacity` | `[number, number]` | `[1, 0]` | Gradient opacity (start to end) |
 
 ### CategoryAxis

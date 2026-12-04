@@ -383,5 +383,29 @@ export const visualCases: VisualCase[] = [
     renderers: ['canvas'],
     encoding: timeEncoding,
     createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {} })]
+  },
+  // ---- 長條寬度與間距（barGroupPadding 'auto'）----
+  {
+    id: 'bar-many-categories',
+    data: ['Revenue', 'Cost'].flatMap((series, si) =>
+      Array.from({ length: 18 }, (_, i) => ({ series, category: `c${i + 1}`, value: Math.round((si ? 60 : 100) + Math.sin(i / 2) * 20 + i * 3) }))
+    ),
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {} })]
+  },
+  {
+    id: 'bar-daily-time',
+    data: dailyTimeData,
+    renderers: ['canvas'],
+    encoding: timeEncoding,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {} })]
+  },
+  {
+    id: 'stacked-bar-many-categories',
+    data: ['A', 'B', 'C'].flatMap((series, si) =>
+      Array.from({ length: 40 }, (_, i) => ({ series, category: `c${i + 1}`, value: 20 + ((i * 7 + si * 13) % 30) }))
+    ),
+    renderers: ['canvas'],
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedBar: {}, CategoryAxis: { ticks: 'auto' }, StackedValueAxis: {} })]
   }
 ]
