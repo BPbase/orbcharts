@@ -92,6 +92,21 @@
       "scatterQuadrant": "Quadrant Chart",
       "scatterTrendLine": "Scatter Plot with Trend Line",
       "scatterPointLabel": "Labeled Scatter Plot"
+      "hierarchySunburst": "Sunburst Chart",
+      "hierarchyIcicle": "Icicle Chart",
+      "hierarchyTree": "Tree Diagram",
+      "hierarchyRadialTree": "Radial Tree Diagram",
+      "hierarchyTreeMapDrilldown": "Drilldown TreeMap",
+      "hierarchyCirclePack": "Circle Packing",
+      "hierarchyCirclePackZoomable": "Zoomable Circle Packing"
+      "partitionWaffle": "Waffle",
+      "partitionFunnel": "Conversion Funnel",
+      "partitionProgressRing": "Progress Ring",
+      "partitionHalfDonut": "Half Donut",
+      "partitionGauge": "Needle Gauge",
+      "partitionNestedDonut": "Nested Donut",
+      "partitionPictogram": "Pictogram"
+      "setVenn": "Venn Diagram"
     }
   },
   "Playground": {
