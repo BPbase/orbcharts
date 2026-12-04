@@ -1426,6 +1426,19 @@ export const visualCases: VisualCase[] = [
       LineArea: {}, Line: {}, Point: {}, CategoryAxis: { ticks: { every: 'minute', step: 15 } },
       ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {}
     }), new Tooltip()]
+  },
+  {
+    id: 'grid-multiple-bar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation, ...withRenderer(r),
+        separateSeries: true, container: { columnAmount: 2, rowAmount: 2 },
+        Bar: {}, CategoryAxis: {}, ValueAxis: {}
+      }),
+      new Tooltip(), new Legend()
+    ]
   }
 ]
 
