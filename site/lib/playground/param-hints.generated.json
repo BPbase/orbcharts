@@ -5675,6 +5675,24 @@
           "auto"
         ]
       },
+      "TimeBubble": {
+        "type": "TimelinePlotTimeBubbleParams"
+      },
+      "TimeBubble.bubbleDimensions": {
+        "type": "'auto' | [string | number, string | number]",
+        "doc": "事件時間與大小維度的名稱或索引。auto 依序使用前兩個維度。",
+        "options": [
+          "auto"
+        ]
+      },
+      "TimeBubble.collisionSpacing": {
+        "type": "number",
+        "doc": "相鄰泡泡邊緣的間距（px），擁擠時隨半徑縮小。"
+      },
+      "TimeBubble.radiusRange": {
+        "type": "[number, number]",
+        "doc": "最小與最大泡泡半徑（px），按數值絕對值以平方根縮放。列高不足時所有泡泡等比例縮小。"
+      },
       "datasetIndex": {
         "type": "number",
         "doc": "資料集索引，從零開始。"

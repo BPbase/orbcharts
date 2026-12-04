@@ -173,7 +173,8 @@
       "scatterConnectedLine": "連線散佈圖",
       "matrixAdjacency": "鄰接矩陣",
       "timelineGantt": "甘特圖",
-      "timelineMilestones": "里程碑時間軸"
+      "timelineMilestones": "里程碑時間軸",
+      "timelineTimeBubble": "數值泡泡時間軸"
     }
   },
   "Playground": {

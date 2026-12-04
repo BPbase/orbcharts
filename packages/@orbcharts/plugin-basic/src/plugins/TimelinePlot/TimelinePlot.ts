@@ -6,6 +6,7 @@ import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import { timelineData, type TimelineDimensions } from './layout'
 import { DEFAULT_TIMELINE_PLOT_PARAMS } from './defaults'
 import { TaskBar, Milestone } from './layers/marks'
+import { TimeBubble } from './layers/TimeBubble'
 import { TimeAxis, ReferenceLine } from './layers/axes'
 import type { TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotAllLayerParams } from './types'
 
@@ -13,7 +14,7 @@ import type { TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotA
 export const TimelinePlot = defineSVGPlugin<TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotAllLayerParams>({
   name: 'TimelinePlot',
   defaultParams: DEFAULT_TIMELINE_PLOT_PARAMS,
-  layers: [TimeAxis, TaskBar, Milestone, ReferenceLine],
+  layers: [TimeAxis, TaskBar, Milestone, ReferenceLine, TimeBubble],
   layerRenderer: p => p.graphicRenderer,
   validator: (p: TimelinePlotPluginParams) => {
     const result = validateObject(p, {

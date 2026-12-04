@@ -48,3 +48,26 @@ plot.showOnly(['Milestone', 'TimeAxis'])
 | `ReferenceLine` | `value: 'today'`, `label: ''` | Mark local midnight today or a fixed epoch timestamp in milliseconds. The line appears within the visible time range. Leave the label empty to hide its text. |
 
 The default layers are `TaskBar` and `TimeAxis`. Set `graphicRenderer` to `'canvas'` (default) or `'svg'` and switch at runtime with `updateParams`. The plugin selects dataset 0 by default through `datasetIndex`. The default `visibleFilter` includes every datum. Visible layers and filtered data determine the time domain. Set `styles` to control padding, highlighting and animation. Padding defaults to 20 px on every side and the transition duration to 300 ms. Declare time dimensions with `type: 'time'` so the encoding converts dates to epoch milliseconds. Marks use the encoded color and retain the datum for Tooltip events.
+
+## Value bubble timeline (#90)
+
+`TimeBubble` places each event at its timestamp and scales its radius by a numeric dimension. Events close together in the same category move apart vertically. Hover over a bubble to inspect the event’s original dimension values in the Tooltip.
+
+```ts
+const data = [
+  { category: 'Web', name: 'Search', date: '2026-11-08', users: 180 },
+  { category: 'Web', name: 'Sharing', date: '2026-11-08', users: 760 },
+  { category: 'Web', name: 'Export', date: '2026-11-14', users: 320 },
+]
+const encoding = { multivariate: [
+  { from: 'date', name: 'date', type: 'time' as const },
+  { from: 'users', name: 'users' },
+] }
+const plot = new TimelinePlot({ TimeBubble: {}, TimeAxis: {} })
+```
+
+| Parameter | Default | Behavior |
+|---|---|---|
+| `bubbleDimensions` | `'auto'` | Use the first two dimensions for time and size, or select a pair by name or index, such as `['date', 'users']`. Events require a valid timestamp and a finite size. |
+| `radiusRange` | `[5, 14]` | Minimum and maximum radii in pixels. A square-root scale maps visible absolute values to this range. Equal values use the midpoint radius. |
+| `collisionSpacing` | `1.5` | Gap between bubble edges in the same row, in pixels. When space is tight, all rows share a reduction in radii and vertical spacing so their sizes remain comparable. |
