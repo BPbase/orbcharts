@@ -99,8 +99,8 @@ export const DEFAULT_HIERARCHY_PLOT_FORCE_TREE_PARAMS: HierarchyPlotForceTreePar
   collapsible: true,
   expandDepth: 'all',
   force: {
-    linkDistance: 40,
-    chargeStrength: -160,
+    linkDistance: 60,
+    chargeStrength: -240,
     velocityDecay: 0.4,
     collisionSpacing: 4
   }
