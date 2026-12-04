@@ -62,6 +62,7 @@ export const RankAxis = defineSVGLayer<RankedPlotExtendContext, RankedPlotPlugin
       styles$: pluginParams$.pipe(map(params => params.styles)),
       rankingAxisLabel$: layerParams$.pipe(map(params => params.label)),
       rankingScaleList$: context.rankedScaleList$,
+      rankMode$: context.rankMode$,
       containerPosition$: context.gridContainerPosition$,
       containerSize$: context.containerSize$,
       theme$: context.theme$,
