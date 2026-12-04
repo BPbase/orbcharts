@@ -184,6 +184,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 |---|---|---|---|
 | `lineCurve` | `string` | `'curveLinear'` | Curve type (D3 curve name) |
 | `lineWidth` | `number` | `2` | Line width |
+| `lineDashArray` | `string` | `'none'` | Dash and gap lengths in pixels, separated by commas or spaces. The default draws a solid line. |
 
 ### LineArea
 
@@ -314,11 +315,42 @@ interface GridPlotAllLayerParams {
   StackedValueAxis: GridPlotStackedValueAxisParams
   CategoryGuide: GridPlotCategoryGuideParams
   CategoryZoom: GridPlotCategoryZoomParams
+  ReferenceLine: GridPlotReferenceLineParams
+  ReferenceArea: GridPlotReferenceAreaParams
+  ValueLabel: GridPlotValueLabelParams
+  EndLabel: GridPlotEndLabelParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)
 new GridPlot(params?: DeepPartial<GridPlotPluginParams & GridPlotAllLayerParams>)
 ```
+
+## Labels and references
+
+Use `ValueLabel` for numbers at bar ends or line points. Grouped labels follow the actual bar widths and spacing. `EndLabel` names each series at its last visible point and separates nearby names. These annotations render in SVG and follow the plot direction, facets and category zoom.
+
+| Layer | Parameters and defaults |
+|---|---|
+| `ValueLabel` | `padding: 8` (px), `colorType: 'primary'`, `valueFormat: 'auto'`. Accepts NumberFormat presets such as `'compact'` or Intl options. |
+| `EndLabel` | `padding: 8` (px), `colorType: 'data'`. |
+| `ReferenceLine` | `axis: 'value'`, `value: 'mean'`. Set a number, `'mean'`, `'median'`, `'min'` or `'max'`. Use `'data'` to draw a short target tick at each observation. Set `axis: 'category'` and pass a name or index to `category` (default 0) for a category reference. |
+| `ReferenceLine` styles | `label: ''`, `lineColorType: 'primary'`, `lineWidth: 1`, `lineDashArray: '3, 3'`. An empty label hides the caption. |
+| `ReferenceArea` | `from: 0`, `to: 'mean'`. Both ends accept numbers or the same statistics. `fillColorType: 'primary'`, `fillOpacity: 0.12`. |
+
+Statistics use the visible observations in each panel and skip missing values. Lines and bands are clipped to the plot. To include a target beyond the data range, set `valueScale.scaleDomain` accordingly.
+
+```ts
+new GridPlot({
+  Bar: {}, CategoryAxis: {}, ValueAxis: {},
+  ValueLabel: { valueFormat: 'integer' },
+  ReferenceLine: { value: 90, label: 'Target 90' },
+})
+```
+
+- **#29 and #30** add formatted values or a fixed target to a bar chart.
+- **#34** draws a sparkline with only `Line` and zero padding. **#35** uses two categories with `Line`, `Point` and `EndLabel` for a slope chart.
+- **#44** uses the date as the category and folds the wide-table columns `actual` and `ideal` with `encoding.value.fold`. Each GridPlot filters one series with `visibleFilter`. The ideal line is dashed, and a category reference marks the reporting date.
+- **#45** uses `item` as the category and folds `value` and `target`. Two GridPlot instances with the same value domain draw the actual bars and per-item ticks (`ReferenceLine: { value: 'data' }`). A `ReferenceArea` marks the threshold band.
 
 ## Related
 

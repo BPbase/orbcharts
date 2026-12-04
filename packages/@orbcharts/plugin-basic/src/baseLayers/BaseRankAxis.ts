@@ -2,6 +2,7 @@ import * as d3 from 'd3'
 import {
   combineLatest,
   map,
+  of,
   switchMap,
   takeUntil,
   distinctUntilChanged,
@@ -37,6 +38,7 @@ export interface BaseRankAxisContext {
   styles$: Observable<GraphicStyles>
   rankingAxisLabel$: Observable<string>
   rankingScaleList$: Observable<d3.ScalePoint<string>[]>
+  rankMode$?: Observable<'total' | 'category'>
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>
   theme$: Observable<Theme>
@@ -113,6 +115,7 @@ function renderSeriesLabels ({
   seriesLabelClassName,
   rankingScale,
   rankedSeriesData,
+  rankMode,
   fullParams,
   transitionDuration,
   transitionEase,
@@ -122,29 +125,39 @@ function renderSeriesLabels ({
   seriesLabelClassName: string
   rankingScale: d3.ScalePoint<string>
   rankedSeriesData: ComputedDatumGrid[][]
+  rankMode: 'total' | 'category'
   fullParams: RankedPlotRankAxisParams
   transitionDuration: number
   transitionEase: string
   theme: Theme
 }) {
-  const labelData = rankedSeriesData.map(categoryArr => categoryArr[0]).filter(Boolean)
   const padding = fullParams.seriesLabelPadding
+  const labelItems = rankedSeriesData
+    .map((categoryArr, idx) => {
+      const first = categoryArr[0]
+      if (!first) return null
+      const y = rankingScale(first.series) ?? 0
+      return rankMode === 'category'
+        ? { key: `rank-${idx + 1}`, text: `#${idx + 1}`, y }
+        : { key: first.series, text: first.series, y }
+    })
+    .filter((d): d is { key: string, text: string, y: number } => d !== null)
 
   labelsSelection
-    .selectAll<SVGTextElement, ComputedDatumGrid>(`text.${seriesLabelClassName}`)
-    .data(labelData, d => d.series)
+    .selectAll<SVGTextElement, { key: string, text: string, y: number }>(`text.${seriesLabelClassName}`)
+    .data(labelItems, d => d.key)
     .join(
       enter => enter
         .append('text')
         .attr('class', seriesLabelClassName)
         .style('pointer-events', 'none')
         .attr('x', -padding)
-        .attr('y', d => rankingScale(d.series) ?? 0),
+        .attr('y', d => d.y),
       update => update
         .transition()
         .duration(transitionDuration)
         .ease(getD3TransitionEase(transitionEase))
-        .attr('y', d => rankingScale(d.series) ?? 0),
+        .attr('y', d => d.y),
       exit => exit.remove()
     )
     .attr('text-anchor', 'end')
@@ -152,7 +165,7 @@ function renderSeriesLabels ({
     .attr('x', -padding)
     .attr('font-size', theme.fontSize)
     .style('fill', () => getColor(fullParams.seriesLabelColorType, theme))
-    .text(d => d.series)
+    .text(d => d.text)
 }
 
 // ---- Main export ----
@@ -166,6 +179,7 @@ export function createBaseRankAxis ({
   styles$,
   rankingAxisLabel$,
   rankingScaleList$,
+  rankMode$,
   containerPosition$,
   containerSize$,
   theme$,
@@ -224,10 +238,13 @@ export function createBaseRankAxis ({
     })
   })
 
+  const effectiveRankMode$ = rankMode$ ?? of<'total' | 'category'>('total')
+
   // ---- series labels ----
   combineLatest({
     rankedSeriesData: rankedSeriesData$,
     rankingScaleList: rankingScaleList$,
+    rankMode: effectiveRankMode$,
     fullParams: fullParams$,
     transitionDuration: styles$.pipe(map(d => d.transitionDuration), distinctUntilChanged()),
     transitionEase: styles$.pipe(map(d => d.transitionEase), distinctUntilChanged()),
@@ -244,6 +261,7 @@ export function createBaseRankAxis ({
       seriesLabelClassName,
       rankingScale,
       rankedSeriesData: data.rankedSeriesData,
+      rankMode: data.rankMode,
       fullParams: data.fullParams,
       transitionDuration: data.transitionDuration,
       transitionEase: data.transitionEase,
@@ -279,16 +297,20 @@ export function createBaseRankAxis ({
   if (onRequiredPaddingChange) {
     const seriesLabelRequiredPadding$ = combineLatest({
       computedData: computedData$,
+      rankMode: effectiveRankMode$,
       fullParams: fullParams$,
       fontSizePx: fontSizePxObservable(theme$)
     }).pipe(
       debounceTime(0),
       map(data => {
         const seriesLabels = Array.from(new Set(data.computedData.flat().map(d => d.series)))
-        const maxWidth = seriesLabels.reduce((max, label) => Math.max(max, measureTextWidth(String(label), data.fontSizePx)), 0)
         if (!seriesLabels.length) {
           return ZERO_PADDING
         }
+        const displayLabels = data.rankMode === 'category'
+          ? seriesLabels.map((_, idx) => `#${idx + 1}`)
+          : seriesLabels
+        const maxWidth = displayLabels.reduce((max, label) => Math.max(max, measureTextWidth(String(label), data.fontSizePx)), 0)
         // 標籤以每列的中線上下置中，第一列與最後一列會往繪圖區外凸出半個字高
         const halfLineHeight = Math.ceil(data.fontSizePx / 2)
         return {

@@ -100,7 +100,7 @@ new ScatterPlot({ Bubble: {}, XYAxes: {}, XYGuide: {}, XZoom: {} })
 | `yScale` | `XYAxis` | 見下表 | Y 軸設定 |
 | `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`Point`、`Bubble`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`Point`、`Bubble`、`TrendLine`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
@@ -174,6 +174,23 @@ X 軸與 Y 軸各使用一組 `XYAxis` 設定，結構相同：
 | `labelTextColorType` | `ColorType` | `'background'` | 標籤文字顏色 |
 | `labelPadding` | `number` | `20` | 標籤內距 |
 
+### QuadrantGuide（象限）
+
+`xValue`、`yValue` 接受數字或預設值 `'auto'`。自動分界取面板內通過篩選的資料最小值與最大值的中點，縮放時分界值固定。`titles` 是依左上、右上、左下、右下排列的四個字串，預設為 `['II', 'I', 'III', 'IV']`。空字串隱藏對應標題。四區底色取自佈景色盤。
+
+### PointLabel（避讓標籤）
+
+`labelFn` 預設回傳資料點的 `name`，回傳空字串可略過該點。`labelColorType` 預設為 `'primary'`。標籤以力導向調整位置，連線指回原始點。縮放時會重新排列視窗內的標籤，空間不足時略過無法放置的標籤。
+
+### TrendLine（線性迴歸）
+
+每個面板依通過篩選的有限 X、Y 數值，以最小平方法擬合一條直線。線段涵蓋觀測到的 X 範圍，隨 XZoom 裁切。至少要有兩個不同的 X 值。`lineColorType` 預設為 `'primary'`，`strokeWidth` 預設為 2 像素。SVG 與 Canvas 均保留原始點的 Tooltip。
+
+```ts
+new ScatterPlot({ Point: {}, QuadrantGuide: { xValue: 100, yValue: 1500 }, PointLabel: {}, XYAxes: {}, XZoom: {} })
+new ScatterPlot({ Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} })
+```
+
 ### XZoom（X 軸縮放）
 
 啟用後可在 X 軸方向進行縮放與平移。此 Layer 無額外參數：
@@ -202,6 +219,9 @@ interface ScatterPlotAllLayerParams {
   XYGuide: ScatterPlotXYGuideParams
   XYAxes: ScatterPlotXYAxesParams
   XZoom: ScatterPlotXZoomParams
+  QuadrantGuide: ScatterPlotQuadrantGuideParams
+  PointLabel: ScatterPlotPointLabelParams
+  TrendLine: ScatterPlotTrendLineParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）

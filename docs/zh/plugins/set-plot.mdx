@@ -1,0 +1,111 @@
+---
+title: SetPlot
+description: SetPlot 是獨立套件 @orbcharts/plugin-set 提供的集合型 Plugin，支援依面積比例繪製的文氏圖（Venn Diagram）。
+nav:
+  group: Plugins
+  order: 11
+charts:
+  - venn
+related:
+  - /docs/data-formats/overview
+  - /docs/plugins/partition-plot
+  - /docs/plugins/legend
+  - /docs/plugins/tooltip
+---
+
+# SetPlot
+
+`SetPlot` 由獨立擴充套件 `@orbcharts/plugin-set` 提供，基於 `venn.js` 處理 `series` 資料格式，依數值面積比例呈現多個集合與交集的重疊關係。
+
+**安裝：**
+
+```bash
+pnpm add @orbcharts/core @orbcharts/plugin-set
+```
+
+**資料格式：** `series`（單一集合以 `series` 名稱表示；交集以 `intersectionSeparator`（預設 `'&'`）串接多個集合名稱，例如 `'Web & Mobile'`）
+
+## 支援的圖表
+
+- [文氏圖（Venn Diagram）](#快速開始) — `Venn` Layer
+
+## 快速開始
+
+`SetPlot` 預設會顯示 `Venn` Layer：
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import { Tooltip } from '@orbcharts/plugin-basic'
+import { SetPlot } from '@orbcharts/plugin-set'
+
+const data = [
+  { series: 'Web', value: 120 },
+  { series: 'Mobile', value: 95 },
+  { series: 'Desktop', value: 70 },
+  { series: 'Web & Mobile', value: 42 },
+  { series: 'Web & Desktop', value: 28 },
+  { series: 'Mobile & Desktop', value: 18 },
+  { series: 'Web & Mobile & Desktop', value: 12 },
+]
+
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  plugins: [
+    new SetPlot({ Venn: {} }),
+    new Tooltip(),
+  ],
+})
+```
+
+> **提示**：滑鼠移至單一集合區域或任一交集區域（兩兩交集或三方交集）時，皆會精準命中該區域並顯示對應的 Tooltip 與高亮效果。
+
+## Plugin 參數
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | 資料圖形的繪製方式（`Venn` 同時支援 `svg` 與 `canvas`，可在執行期切換） |
+| `styles` | `GraphicStyles` | `padding: 24`、`unhighlightedOpacity: 0.25`、`transitionDuration: 300` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的集合或交集資料 |
+
+## Layer 參數
+
+### Venn（文氏圖）
+
+預設顯示。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `intersectionSeparator` | `string` | `'&'` | 解析交集名稱所使用的分隔符號（自動忽略前後空白） |
+| `fillOpacity` | `number` | `0.45` | 集合圓形填色透明度（0–1） |
+| `strokeWidth` | `number` | `2` | 集合圓形外框寬度（px） |
+| `strokeColorType` | `ColorType` | `'data'` | 集合圓形外框顏色類型 |
+| `intersectionHighlightStrokeWidth` | `number` | `2.5` | 交集區塊高亮時的外框寬度（px） |
+| `orientation` | `number` | `Math.PI / 2` | 圖形正規化旋轉角度（弧度） |
+| `labelVisible` | `boolean` | `true` | 是否顯示集合名稱標籤 |
+| `valueLabelVisible` | `boolean` | `true` | 是否顯示集合與交集的數值標籤 |
+| `labelColorType` | `ColorType` | `'primary'` | 標籤文字顏色類型 |
+
+## 完整 TypeScript 介面
+
+```ts
+interface SetPlotPluginParams {
+  styles: GraphicStyles
+  visibleFilter: (datum: ModelDatumSeries) => boolean | null
+  datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
+}
+
+interface SetPlotAllLayerParams {
+  Venn: SetPlotVennParams
+}
+
+new SetPlot(params?: DeepPartial<SetPlotPluginParams & SetPlotAllLayerParams>)
+```
+
+## 相關連結
+
+- [資料格式概述](/docs/data-formats/overview)
+- [PartitionPlot](/docs/plugins/partition-plot) — 同為 `series` 資料格式的占比型 Plugin
+- [Legend](/docs/plugins/legend) — 加入可互動的圖例
+- [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框

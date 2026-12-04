@@ -4,7 +4,9 @@ import type {
   RangePlotCategoryAxisParams,
   RangePlotValueAxisParams,
   RangePlotCategoryZoomParams,
-  RangePlotCategoryGuideParams
+  RangePlotCategoryGuideParams,
+  RangePlotCandlestickParams,
+  RangePlotRangeAreaParams
 } from './types'
 
 export const DEFAULT_RANGE_PLOT_PLUGIN_PARAMS: RangePlotPluginParams = {
@@ -93,3 +95,6 @@ export const DEFAULT_RANGE_PLOT_CATEGORY_AUX_PARAMS: RangePlotCategoryGuideParam
   labelPadding: 20,
   labelRotate: 'auto'
 }
+
+export const DEFAULT_RANGE_PLOT_CANDLESTICK_PARAMS: RangePlotCandlestickParams = { ohlcDimensions: 'auto' }
+export const DEFAULT_RANGE_PLOT_RANGE_AREA_PARAMS: RangePlotRangeAreaParams = { rangeDimensions: 'auto', fillOpacity: 0.35 }

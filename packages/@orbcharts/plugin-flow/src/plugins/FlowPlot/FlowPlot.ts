@@ -1,0 +1,135 @@
+import {
+  combineLatest,
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  shareReplay
+} from 'rxjs'
+import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import type {
+  FlowPlotAllLayerParams,
+  FlowPlotExtendContext,
+  FlowPlotPluginParams
+} from './types'
+import { DEFAULT_FLOW_PLOT_PLUGIN_PARAMS } from './defaults'
+import {
+  PADDING_VALIDATOR_RULES,
+  flowHighlightObservable,
+  flowLayoutObservable,
+  fontSizePxObservable
+} from '../../utils/flowUtils'
+import {
+  flowComputedDataObservable,
+  flowEdgeMapObservable,
+  flowNodeMapObservable,
+  flowVisibleComputedDataObservable
+} from './contextObservables'
+import { Sankey } from './layers/Sankey'
+import { Alluvial } from './layers/Alluvial'
+
+export const FlowPlot = defineSVGPlugin<
+  FlowPlotExtendContext,
+  FlowPlotPluginParams,
+  FlowPlotAllLayerParams
+>({
+  name: 'FlowPlot',
+  defaultParams: DEFAULT_FLOW_PLOT_PLUGIN_PARAMS,
+  layerRenderer: params => params.graphicRenderer,
+  layers: [Sankey, Alluvial],
+  setup: (props) => {
+    const selectedGraphData$ = combineLatest({
+      graphData: props.context.graphData$,
+      datasetIndex: props.pluginParams$.pipe(
+        map(p => p.datasetIndex),
+        distinctUntilChanged()
+      )
+    }).pipe(
+      debounceTime(0),
+      map(({ graphData, datasetIndex }) => graphData[datasetIndex]),
+      distinctUntilChanged(),
+      shareReplay(1)
+    )
+
+    const layout$ = flowLayoutObservable({
+      size$: props.context.size$,
+      padding$: props.pluginParams$.pipe(map(p => p.styles.padding)),
+      plugins$: props.context.plugins$
+    })
+
+    const computedData$ = flowComputedDataObservable({
+      selectedGraphData$,
+      pluginParams$: props.pluginParams$
+    }).pipe(shareReplay(1))
+
+    const NodeMap$ = flowNodeMapObservable(computedData$).pipe(shareReplay(1))
+    const EdgeMap$ = flowEdgeMapObservable(computedData$).pipe(shareReplay(1))
+
+    const visibleComputedData$ = flowVisibleComputedDataObservable({
+      computedData$,
+      NodeMap$
+    }).pipe(shareReplay(1))
+
+    const fontSizePx$ = fontSizePxObservable(props.context.theme$)
+
+    const graphHighlightNodes$ = flowHighlightObservable({
+      datumList$: computedData$.pipe(map(d => d.nodes)),
+      styles$: props.pluginParams$.pipe(map(p => p.styles)),
+      event$: props.context.event$
+    })
+
+    const graphHighlightEdges$ = flowHighlightObservable({
+      datumList$: computedData$.pipe(map(d => d.edges)),
+      styles$: props.pluginParams$.pipe(map(p => p.styles)),
+      event$: props.context.event$
+    })
+
+    const extendContext: FlowPlotExtendContext = {
+      layout$,
+      computedData$,
+      visibleComputedData$,
+      fontSizePx$,
+      graphHighlightNodes$,
+      graphHighlightEdges$,
+      NodeMap$,
+      EdgeMap$
+    }
+
+    props.context = {
+      ...props.context,
+      ...extendContext
+    }
+
+    return () => {}
+  },
+  validator: (params: FlowPlotPluginParams) => {
+    const result = validateObject(params, {
+      styles: { toBeTypes: ['object'] },
+      visibleFilter: { toBeTypes: ['Function'] },
+      datasetIndex: { toBeTypes: ['number'] },
+      graphicRenderer: {
+        toBe: '"svg" | "canvas"',
+        test: (v: any) => v === 'svg' || v === 'canvas'
+      }
+    })
+    if (result.status === 'error') return result
+
+    if (params.styles) {
+      const stylesResult = validateObject(params.styles, {
+        padding: { toBeTypes: ['object'] },
+        highlightTarget: { toBeTypes: ['string'] },
+        highlightDefault: { toBeTypes: ['string', 'null'] },
+        unhighlightedOpacity: { toBeTypes: ['number'] },
+        transitionDuration: { toBeTypes: ['number'] },
+        transitionEase: { toBeTypes: ['string'] }
+      })
+      if (stylesResult.status === 'error') return stylesResult
+
+      if (params.styles.padding) {
+        const paddingResult = validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
+        if (paddingResult.status === 'error') return paddingResult
+      }
+    }
+
+    return result
+  }
+})

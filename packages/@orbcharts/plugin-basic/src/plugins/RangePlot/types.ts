@@ -90,7 +90,7 @@ export interface RangePlotPluginParams {
   /**
    * 資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 目前支援 canvas 的 Layer：RangeBar。
+   * 支援 canvas 的 Layer：RangeBar、Candlestick、RangeArea。
    */
   graphicRenderer: 'svg' | 'canvas'
 }
@@ -103,6 +103,8 @@ export interface RangePlotAllLayerParams {
   CategoryZoom: RangePlotCategoryZoomParams
   ValueAxis: RangePlotValueAxisParams
   CategoryGuide: RangePlotCategoryGuideParams
+  Candlestick: RangePlotCandlestickParams
+  RangeArea: RangePlotRangeAreaParams
 }
 
 // ---- layer params ----
@@ -185,4 +187,16 @@ export interface RangePlotCategoryGuideParams {
    * 未顯示 CategoryAxis 時視為 0
    */
   labelRotate: number | 'auto'
+}
+
+export interface RangePlotCandlestickParams {
+  /** 開、高、低、收四個維度，auto 依 encoding.multivariate 的前四維，也可依序指定名稱或索引。 */
+  ohlcDimensions: 'auto' | [string | number, string | number, string | number, string | number]
+}
+
+export interface RangePlotRangeAreaParams {
+  /** 區間兩端的維度，auto 取前兩維，也可指定兩個名稱或索引；兩端大小順序不限。 */
+  rangeDimensions: 'auto' | [string | number, string | number]
+  /** 範圍面積的填色不透明度，範圍為 0 到 1。 */
+  fillOpacity: number
 }
