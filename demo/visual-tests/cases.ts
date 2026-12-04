@@ -26,6 +26,7 @@ export interface VisualCase {
   settleMs?: number
   encoding?: DeepPartial<Encoding>
   theme?: DeepPartial<Theme>
+  locale?: string
 }
 
 // 關閉動畫
@@ -277,5 +278,26 @@ export const visualCases: VisualCase[] = [
       new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: {} } as any),
       new Legend({ Legend: { placement: 'right' } } as any)
     ]
+  },
+  // ---- 數字格式與語系（INF-8）----
+  {
+    id: 'format-compact-zh-tw',
+    data: gridData.map((d: any) => ({ ...d, value: d.value * 123456 })),
+    renderers: ['canvas'],
+    locale: 'zh-TW',
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: {}, ValueAxis: { tickFormat: 'compact' } })]
+  },
+  {
+    id: 'format-percent',
+    data: gridData.map((d: any) => ({ ...d, value: d.value / 100 })),
+    renderers: ['canvas'],
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, Point: {}, CategoryAxis: {}, ValueAxis: { tickFormat: 'percent' } })]
+  },
+  {
+    id: 'format-locale-de-de',
+    data: gridData.map((d: any) => ({ ...d, value: d.value * 123.45 })),
+    renderers: ['canvas'],
+    locale: 'de-DE',
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: {}, ValueAxis: {} })]
   }
 ]

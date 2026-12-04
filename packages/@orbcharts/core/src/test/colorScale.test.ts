@@ -4,7 +4,9 @@ import {
   createColorScale,
   parseColor,
   resolveColorScheme,
-  resolveThemeColors
+  resolveThemeColors,
+  resolveTrendColor,
+  resolveLocale
 } from '../utils/colorScale'
 import { createGridData } from '../chart/createGridData'
 import { createMultivariateData } from '../chart/createMultivariateData'
@@ -164,5 +166,19 @@ describe("encoding.color.by: 'value'", () => {
   it('分類上色時不受影響', () => {
     const [dataset] = createGridData([{ series: 'A', category: 'c1', value: 3 }], createEncoding(), blackWhite)
     expect(dataset[0][0].color).toBe(blackWhite.colors.light.data[0])
+  })
+})
+
+describe('語系', () => {
+  it("resolveLocale：'auto' 在沒有 navigator 語系時為 en-US；無效的語系標籤視為 en-US", () => {
+    expect(resolveLocale('zh-tw')).toBe('zh-TW')
+    expect(resolveLocale('not a locale!')).toBe('en-US')
+  })
+
+  it("resolveTrendColor：'auto' 依語系判斷（台灣、中國為紅漲綠跌）", () => {
+    expect(resolveTrendColor('auto', 'zh-TW')).toBe('redUp')
+    expect(resolveTrendColor('auto', 'zh-CN')).toBe('redUp')
+    expect(resolveTrendColor('auto', 'en-US')).toBe('greenUp')
+    expect(resolveTrendColor('greenUp', 'zh-TW')).toBe('greenUp')
   })
 })

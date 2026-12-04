@@ -9,7 +9,8 @@ import {
   takeUntil,
   Subject, 
   Observable,
-  distinctUntilChanged } from 'rxjs'
+  distinctUntilChanged,
+  of } from 'rxjs'
 import type { ColorType, EventData, RenderDatumBase, Theme } from '@orbcharts/core'
 import type { BaseLayerFn } from '../types/BaseLayer'
 import type { Layout } from '../types/PluginParams'
@@ -18,6 +19,8 @@ import { fontSizePxObservable } from '../utils/observables'
 import { getSvgGElementSize, appendSvg } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { measureTextWidth, toCurrency } from '../utils/commonUtils'
+import { createNumberFormatter } from '../utils/format'
+import type { NumberFormat } from '../types/PluginParams'
 
 export interface BaseTooltipStyle {
     backgroundColor: string;
@@ -31,7 +34,10 @@ export interface BaseTooltipStyle {
     // seriesColors: string[];
 }
 export interface BaseTooltipUtils {
+    /** @deprecated 請改用 formatNumber（依圖表語系格式化） */
     toCurrency: (num: number | null) => string;
+    /** 依圖表語系格式化數字，format 預設 'auto'（寫法同各 Plugin 的數字格式參數） */
+    formatNumber: (value: number | null, format?: NumberFormat) => string;
     measureTextWidth(text: string, size?: number): number;
 }
 export type BaseTooltipParams = {
@@ -59,6 +65,8 @@ interface BaseTooltipContext {
   event$: Observable<EventData<any>>
   SeriesDataMap$: Observable<Map<string, ComputedDatum<any>[]>>
   CategoryDataMap$: Observable<Map<string, ComputedDatum<any>[]>>
+  // 圖表語系（utils.formatNumber 使用），未提供時為 'en-US'
+  locale$?: Observable<string>
 }
 
 function textToSvg (_textArr: string[] | string | null | undefined, textStyle: BaseTooltipStyle) {
@@ -243,7 +251,8 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
   layout$,
   event$,
   SeriesDataMap$,
-  CategoryDataMap$
+  CategoryDataMap$,
+  locale$
 }) => {
 
   const destroy$ = new Subject()
@@ -293,7 +302,8 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
     baseTooltipParams: baseTooltipParams$,
     tooltipStyle: tooltipStyle$,
     SeriesDataMap: SeriesDataMap$,
-    CategoryDataMap: CategoryDataMap$
+    CategoryDataMap: CategoryDataMap$,
+    locale: locale$ ?? of('en-US')
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
@@ -316,6 +326,9 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
           {
             utils: {
               toCurrency,
+              formatNumber: (value: number | null, format: NumberFormat = 'auto') => value == null
+                ? ''
+                : createNumberFormatter(format, data.locale)(value),
               measureTextWidth
             },
             styles: data.tooltipStyle,

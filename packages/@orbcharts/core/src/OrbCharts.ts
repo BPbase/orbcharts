@@ -26,6 +26,8 @@ export class OrbCharts implements ChartEntity {
   updateTheme: (patch: DeepPartial<Theme>) => void
   forceReplaceTheme: (full: Theme) => void
   getTheme: () => Readonly<Theme>
+  updateLocale: (locale: 'auto' | string) => void
+  getLocale: () => string
   destroy: () => void;
   context: ChartContext<unknown>
 

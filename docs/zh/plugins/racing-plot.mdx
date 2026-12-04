@@ -109,7 +109,7 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 |---|---|---|---|
 | `padding` | `number` | `8` | 標籤與長條末端的間距 |
 | `colorType` | `ColorType` | `'primary'` | 標籤文字顏色 |
-| `valueFormat` | `string \| ((text) => string)` | `text => text` | 數值文字格式化 |
+| `valueFormat` | `NumberFormat` | `'auto'` | 數值文字格式（見[語系與數字格式](/docs/api/format)） |
 
 ### SeriesLabel（項目標籤）
 
@@ -143,7 +143,7 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
-| `tickFormat` | `string \| ((text) => string)` | `text => text` | 刻度文字格式化 |
+| `tickFormat` | `NumberFormat` | `'auto'` | 刻度數字格式（見[語系與數字格式](/docs/api/format)） |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `true` | 是否畫滿格線 |

@@ -13,6 +13,9 @@
 - **依數值上色**：`encoding.color.by` 新增 `'value'`，搭配 `scale`（`'sequential'` / `'diverging'`）、`domain`（`'auto'` 或 `[min, max]`）、`midpoint`、`dimension`（multivariate 使用的維度）。core 依數值算出每筆資料的顏色，既有以 `'data'` 取色的 Layer 不需修改即可套用，可用於熱力圖、依數值深淺上色的 TreeMap、泡泡等。色票之間在 OKLab 色彩空間插值。
 - Theme 的 `colors` 新增選填的 `sequential`、`diverging`（連續色階）與 `positive`、`negative`（漲跌、正負的語意色），light / dark 各有預設值；Theme 新增 `trendColor: 'auto' | 'redUp' | 'greenUp'`（紅漲綠跌或綠漲紅跌，決定語意色的預設值）。`ColorType` 新增 `'positive'`、`'negative'`。
 - Legend 新增連續色條：`legendType: 'auto' | 'category' | 'continuous'`（預設 `'auto'`，依數值上色時自動顯示色條）、`valueFormat`（色條的數值格式）。
+- **語系**：`new OrbCharts(el, { locale })`（預設 `'auto'`，使用瀏覽器語系）、`chart.updateLocale()`、`chart.getLocale()`，以及 `ChartContext.locale$`。語系決定數字的預設格式，並讓 Theme 的 `trendColor: 'auto'` 在台灣、中國語系使用紅漲綠跌。
+- **數字格式**：數值類格式參數（數值軸的 `tickFormat`、RacingPlot `ValueLabel` 與 Legend 的 `valueFormat`、ScatterPlot `XYGuide` 的 `labelTextFormat`）新增預設格式 `'auto'`、`'compact'`（依語系縮寫，如「1234.6萬」、「12.3M」）、`'percent'`、`'integer'`，以及 `Intl.NumberFormatOptions` 物件寫法；字串與物件寫法可序列化。新增型別 `NumberFormat`、`DateFormat`。
+- Tooltip `renderFn` 的 `utils` 新增 `formatNumber(value, format?)`，依圖表語系格式化數字。
 - core 新增 `ChartContext.colorScale$`（依數值上色的色階資訊）與色彩工具 `createColorScale`、`createColorInterpolator`、`resolveThemeColors`、`resolveColorScheme`。
 
 ### Changed
@@ -57,6 +60,7 @@
 - **圖表 Plugin 的 `styles.padding` 預設值縮小**：自動留白已涵蓋軸、標籤與 Legend，不再預先保留空間。GridPlot、CategoricalPlot、ScatterPlot 由 `{ 20, 60, 80, 60 }`、PartitionPlot、HierarchyPlot 由 `{ 20, 20, 60, 20 }`、RankedPlot 由 `{ 60, 60, 60, 200 }` 改為 `{ 20, 20, 20, 20 }`；RacingPlot 由 `{ 60, 60, 60, 60 }` 改為 `{ 20, 60, 20, 20 }`（右側保留給隨數值增長的刻度與數值標籤）。對既有使用者的影響：未設定 `padding` 的圖表繪圖區會變大、周圍留白變少；資料位於邊界的大型圖形（如 `Bubble`）不在自動留白計算範圍內，必要時請自行加大 `padding`。
 - **數值軸 `ticks` 預設值由 `null` 改為 `'auto'`**：刻度過密時會自動減少數量。對既有使用者的影響：原本刻度文字重疊的圖表，刻度會變少；有指定數字的 `ticks` 不受影響。
 - **類別軸 `tickTextRotate` 預設值由 `0` 改為 `'auto'`**：類別標籤放不下時會自動旋轉。對既有使用者的影響：原本類別標籤重疊的圖表，標籤會改為斜向或直向顯示（下方留白隨之加大）；有指定角度的不受影響。`ticks` 預設仍為 `'all'`，不會隱藏任何類別。
+- **數值類格式參數的預設值改為 `'auto'`**（依語系格式化）：GridPlot `ValueAxis` / `StackedValueAxis`、CategoricalPlot `ValueAxis`、ScatterPlot `XYAxes` / `XYGuide`、RacingPlot `ValueAxis` / `ValueLabel`、Legend `valueFormat`，Tooltip 預設內容改用 `utils.formatNumber`。對既有使用者的影響：中文、英文語系下輸出與原本相同（千分位逗號），但小數最多顯示 2 位（小於 1 的小數保留 3 位有效數字）；RacingPlot 的數值標籤與刻度原本原樣輸出，現在會加上千分位；瀏覽器為德文、法文等語系時，千分位與小數點依語系改變，可設定 `locale: 'en-US'` 維持原本格式。`getParams()` 回傳的預設值由函式改為 `'auto'`。
 - RacingPlot `RacingBar.barWidth` 預設值由 `null` 改為 `'auto'`（行為相同）。
 - GridPlot 長條類 Layer 的 `barWidth` 預設值由 `0` 改為 `'auto'`（行為相同）。
 - **GridPlot、CategoricalPlot `CategoryGuide` 的 `labelRotate` 預設值由 `0` 改為 `'auto'`**：對既有使用者的影響：有顯示 `CategoryAxis` 時，輔助線的標籤改為與軸上的刻度文字重疊（位置依 `CategoryAxis` 的 `tickPadding`，不再使用 `labelPadding`），刻度文字旋轉時標籤也會跟著旋轉；有指定數字的 `labelRotate` 不受影響。
@@ -64,6 +68,7 @@
 - 建構 Plugin 時傳入的 Layer 參數現在會經過該 Layer 的 validator 檢查，型別錯誤時 console 會出現錯誤或警告訊息。
 
 ### Deprecated
+- Tooltip `renderFn` 的 `utils.toCurrency`：請改用 `utils.formatNumber`（依圖表語系格式化）。
 - `ChartContext.canvas`：不再建立根 canvas，固定為 `null`；Canvas Layer 請使用 setup 傳入的 `canvas`。
 - `LayerEnableProps.initLayerParams`：已不再使用，改為選填。
 - 以 `null` 表示「自動」的參數值：各軸的 `ticks: null`、RacingPlot `barWidth: null`。目前仍視同 `'auto'` 並在 console 提示，將於下一個 major 版本移除，請改用 `'auto'`。

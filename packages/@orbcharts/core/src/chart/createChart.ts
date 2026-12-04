@@ -52,7 +52,9 @@ import {
   createSVGGroup,
   computeColorDomains,
   getColorDomainDatums,
-  resolveThemeColors
+  resolveThemeColors,
+  resolveLocale,
+  resolveTrendColor
 } from '../utils'
 import { DEFAULT_DATA_ENCODING, DEFAULT_THEME, DEFAULT_SIZE_CONFIG } from './defaults'
 import { createSeriesData } from './createSeriesData'
@@ -385,6 +387,9 @@ function chartOptionsValidator (chartOptionsPartial: PartialChartOptions): Valid
     encoding: {
       toBeTypes: ['object']
     },
+    locale: {
+      toBeTypes: ['string']
+    },
     plugins: {
       toBe: `PluginEntity[]`,
       test: (value: PluginEntity<any, any, any>[]) => {
@@ -627,6 +632,8 @@ export const createChart: CreateChart = (element, options) => {
   // const defaultTheme$ = new BehaviorSubject<Theme>(defaultTheme)
   // const previousTheme$ = new BehaviorSubject<Theme>(defaultTheme)
   const currentTheme$ = new BehaviorSubject<Theme>(defaultTheme)
+  // locale（'auto' 或 BCP 47 語系標籤）
+  const currentLocale$ = new BehaviorSubject<string>(options?.locale ?? 'auto')
   // plugins
   const pluginsInstance$ = new BehaviorSubject<PluginEntity<'svg' | 'canvas', unknown, unknown>[]>(options?.plugins || [])
   // size
@@ -878,11 +885,18 @@ export const createChart: CreateChart = (element, options) => {
     //     subscriber.next(data)
     //   })
     // })
-    const theme$ = currentTheme$
-      .asObservable()
-      .pipe(
-        shareReplay(1)
-      )
+    const locale$ = currentLocale$.pipe(
+      map(locale => resolveLocale(locale)),
+      distinctUntilChanged(),
+      shareReplay(1)
+    )
+    // Plugin 取得的 theme：trendColor 為 'auto' 時依語系解析，讓所有 Plugin 的漲跌語意色一致
+    const theme$ = combineLatest([currentTheme$, locale$]).pipe(
+      map(([theme, locale]) => (theme.trendColor ?? 'auto') === 'auto'
+        ? { ...theme, trendColor: resolveTrendColor(theme.trendColor, locale) }
+        : theme),
+      shareReplay(1)
+    )
     const eventTrigger$ = new Subject<EventData>()
 
     // const event$ = new Observable<EventData>(subscriber => {
@@ -908,6 +922,7 @@ export const createChart: CreateChart = (element, options) => {
       treeData$,
       plugins$,
       theme$,
+      locale$,
       colorScale$,
       event$,
       eventTrigger$,
@@ -1154,6 +1169,20 @@ export const createChart: CreateChart = (element, options) => {
     function getTheme () {
       return currentTheme$.getValue()
     }
+    function updateLocale (locale: 'auto' | string) {
+      if (typeof locale !== 'string') {
+        console.error(createOrbChartsErrorMessage(new Error(createValidatorErrorMessage({
+          columnName: 'locale',
+          expectToBe: "'auto' | string",
+          from: 'Chart.updateLocale'
+        }))))
+        return
+      }
+      currentLocale$.next(locale)
+    }
+    function getLocale () {
+      return resolveLocale(currentLocale$.getValue())
+    }
     function destroy() {
       // context.svgSelection.remove()
       // context.canvasSelection.remove()
@@ -1185,6 +1214,8 @@ export const createChart: CreateChart = (element, options) => {
       updateTheme,
       forceReplaceTheme,
       getTheme,
+      updateLocale,
+      getLocale,
       destroy,
       context
     }

@@ -89,7 +89,7 @@ Legend has a single Layer, also named `Legend`:
 | `listRectRadius` | `number` | `0` | Color swatch corner radius |
 | `textColorType` | `ColorType` | `'primary'` | Text color |
 | `legendType` | `'auto' \| 'category' \| 'continuous'` | `'auto'` | Legend type. `'auto'` shows a continuous color bar when `encoding.color.by` is `'value'` and a categorical legend otherwise; `'category'` always shows the categorical legend; `'continuous'` shows the color bar (falls back to categorical when not coloring by value) |
-| `valueFormat` | `string \| ((value: number) => string)` | `',~f'` | Number format of the color bar labels (d3-format string or function) |
+| `valueFormat` | `NumberFormat` | `'auto'` | Number format of the color bar labels (see [Locale and Number Formats](/docs/api/format)) |
 
 The color bar shows the data's min and max (plus the midpoint for `diverging`). Its thickness uses `listRectHeight` and its length is 30% of that chart edge (120–240px).
 

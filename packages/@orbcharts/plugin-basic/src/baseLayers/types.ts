@@ -1,3 +1,4 @@
+import type { NumberFormat } from '../types/PluginParams'
 import type { ColorType, EventData } from '@orbcharts/core'
 import type { Placement } from '../types/Common'
 import type { ComputedDatum } from '../types';
@@ -115,7 +116,10 @@ export interface BaseTooltipStyle {
     // seriesColors: string[];
 }
 export interface BaseTooltipUtils {
+    /** @deprecated 請改用 formatNumber（依圖表語系格式化） */
     toCurrency: (num: number | null) => string;
+    /** 依圖表語系格式化數字，format 預設 'auto'（寫法同各 Plugin 的數字格式參數） */
+    formatNumber: (value: number | null, format?: NumberFormat) => string;
     measureTextWidth(text: string, size?: number): number;
 }
 export type BaseTooltipParams = {
@@ -140,7 +144,7 @@ export interface BaseValueAxisParams {
     axisLineColorType: ColorType;
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
     ticks: number | 'auto' | null;
-    tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue);
+    tickFormat: NumberFormat;
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
@@ -157,7 +161,7 @@ export interface BaseXAxisParams {
     axisLineColorType: ColorType;
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
     ticks: number | 'auto' | null;
-    tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue);
+    tickFormat: NumberFormat;
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
@@ -173,7 +177,7 @@ export interface BaseYAxisParams {
     axisLineColorType: ColorType;
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
     ticks: number | 'auto' | null;
-    tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue);
+    tickFormat: NumberFormat;
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;

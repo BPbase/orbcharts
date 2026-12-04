@@ -1,3 +1,4 @@
+import type { NumberFormat } from '../../types/PluginParams'
 
 import { Observable } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
@@ -57,5 +58,5 @@ export interface LegendLegendParams {
    */
   legendType: 'auto' | 'category' | 'continuous'
   /** 連續色條的數值格式：d3-format 格式字串或函式 */
-  valueFormat: string | ((value: number) => string)
+  valueFormat: NumberFormat
 }

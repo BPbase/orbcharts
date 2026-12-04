@@ -1,3 +1,4 @@
+import type { NumberFormat } from '../types/PluginParams'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -30,7 +31,7 @@ export interface BaseContinuousLegendParams {
   gap: number
   // 色條的粗細
   barThickness: number
-  valueFormat: string | ((value: number) => string)
+  valueFormat: NumberFormat
 }
 
 export interface ContinuousLegendScale {

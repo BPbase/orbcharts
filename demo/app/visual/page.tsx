@@ -41,6 +41,7 @@ export default function VisualPage () {
       data: visualCase.data,
       encoding: visualCase.encoding,
       theme: visualCase.theme,
+      locale: visualCase.locale,
       plugins: visualCase.createPlugins(visualCase.renderers ? (renderer ?? 'canvas') : null)
     })
     const timer = window.setTimeout(() => {

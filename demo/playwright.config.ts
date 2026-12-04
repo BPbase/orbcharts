@@ -22,7 +22,9 @@ export default defineConfig({
     channel: 'chrome',
     viewport: { width: 900, height: 600 },
     deviceScaleFactor: 1,
-    colorScheme: 'light'
+    colorScheme: 'light',
+    // 固定瀏覽器語系，讓 locale: 'auto' 的數字格式在每台電腦上相同
+    locale: 'en-US'
   },
   webServer: {
     command: 'pnpm dev',

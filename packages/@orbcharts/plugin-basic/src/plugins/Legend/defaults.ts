@@ -35,5 +35,5 @@ export const DEFAULT_LEGEND_LEGEND_PARAMS: LegendLegendParams = {
   // highlightEvent: false
   textColorType: 'primary',
   legendType: 'auto',
-  valueFormat: ',~f'
+  valueFormat: 'auto'
 }

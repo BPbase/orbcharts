@@ -40,6 +40,7 @@ interface PartialChartOptions {
   data?:     RawData
   encoding?: DeepPartial<Encoding>
   plugins?:  PluginEntity[]
+  locale?:   'auto' | string
 }
 ```
 
@@ -50,6 +51,7 @@ interface PartialChartOptions {
 | `data` | The raw data `RawData` | [`setData`](#setdata) |
 | `encoding` | Field mapping, sorting, aggregation | [Encoding](/docs/api/encoding) |
 | `plugins` | The array of Plugins to apply | [`setPlugins`](#setplugins) |
+| `locale` | Locale, defaults to `'auto'` (browser locale) | [`updateLocale`](#updatelocale), [Locale and Number Formats](/docs/api/format) |
 
 ```ts
 import { OrbCharts } from '@orbcharts/core'
@@ -193,6 +195,24 @@ getTheme(): Readonly<Theme>
 ```
 
 Returns the currently effective theme (read-only).
+
+## Locale
+
+### `updateLocale`
+
+```ts
+updateLocale(locale: 'auto' | string): void
+```
+
+Switches the locale (`'auto'` or a BCP 47 language tag such as `'zh-TW'`); number and date formats update accordingly. See [Locale and Number Formats](/docs/api/format).
+
+### `getLocale`
+
+```ts
+getLocale(): string
+```
+
+Returns the resolved locale (`'auto'` is resolved to the actual locale).
 
 ## Sizing
 

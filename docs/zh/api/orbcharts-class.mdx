@@ -40,6 +40,7 @@ interface PartialChartOptions {
   data?:     RawData
   encoding?: DeepPartial<Encoding>
   plugins?:  PluginEntity[]
+  locale?:   'auto' | string
 }
 ```
 
@@ -50,6 +51,7 @@ interface PartialChartOptions {
 | `data` | 原始資料 `RawData` | [`setData`](#setdata) |
 | `encoding` | 欄位對應、排序、聚合 | [Encoding](/docs/api/encoding) |
 | `plugins` | 要套用的 Plugin 陣列 | [`setPlugins`](#setplugins) |
+| `locale` | 語系，預設 `'auto'`（瀏覽器語系） | [`updateLocale`](#updatelocale)、[語系與數字格式](/docs/api/format) |
 
 ```ts
 import { OrbCharts } from '@orbcharts/core'
@@ -193,6 +195,24 @@ getTheme(): Readonly<Theme>
 ```
 
 回傳目前生效的主題(唯讀)。
+
+## 語系
+
+### `updateLocale`
+
+```ts
+updateLocale(locale: 'auto' | string): void
+```
+
+切換語系（`'auto'` 或 BCP 47 語系標籤，如 `'zh-TW'`），數字與日期的格式隨之更新。見 [語系與數字格式](/docs/api/format)。
+
+### `getLocale`
+
+```ts
+getLocale(): string
+```
+
+回傳解析後的語系（`'auto'` 會解析為實際的語系）。
 
 ## 尺寸
 

@@ -85,3 +85,35 @@ export interface GraphicStyles {
   transitionEase: string
 }
 
+
+/**
+ * 數字格式：
+ * - 'auto'：依圖表語系的千分位與小數點，最多 2 位小數（小於 1 的小數保留 3 位有效數字）
+ * - 'compact'：依語系的縮寫（zh-TW：1234.6萬；en-US：12.3M）
+ * - 'percent'：百分比（0.256 → 25.6%）
+ * - 'integer'：依語系的千分位，不顯示小數
+ * - 其他字串：d3-format 格式字串（例如 ',.2f'，維持英文格式，不受語系影響）
+ * - Intl.NumberFormatOptions：傳給 Intl.NumberFormat（依圖表語系），例如 { style: 'currency', currency: 'TWD' }
+ * - 函式：自訂格式
+ */
+export type NumberFormat =
+  | 'auto'
+  | 'compact'
+  | 'percent'
+  | 'integer'
+  | (string & {})
+  | Intl.NumberFormatOptions
+  | ((value: number) => string | number)
+
+/**
+ * 日期格式：
+ * - 'auto'：依語系輸出日期（年、月、日）
+ * - 其他字串：d3-time-format 格式字串（例如 '%Y-%m-%d'）
+ * - Intl.DateTimeFormatOptions：傳給 Intl.DateTimeFormat（依圖表語系）
+ * - 函式：自訂格式
+ */
+export type DateFormat =
+  | 'auto'
+  | (string & {})
+  | Intl.DateTimeFormatOptions
+  | ((date: Date) => string)

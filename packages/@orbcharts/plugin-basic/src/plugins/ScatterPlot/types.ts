@@ -1,3 +1,4 @@
+import type { NumberFormat } from '../../types/PluginParams'
 import type { Padding } from '../../types/PluginParams'
 
 import { Observable, Subject } from 'rxjs'
@@ -127,7 +128,7 @@ export interface ScatterPlotXYGuideParams {
     lineColorType: ColorType
     labelColorType: ColorType
     labelTextColorType: ColorType
-    labelTextFormat: string | ((text: any) => string)
+    labelTextFormat: NumberFormat
     labelPadding: number
     // labelRotate: number
   }
@@ -138,7 +139,7 @@ export interface ScatterPlotXYGuideParams {
     lineColorType: ColorType
     labelColorType: ColorType
     labelTextColorType: ColorType
-    labelTextFormat: string | ((text: any) => string)
+    labelTextFormat: NumberFormat
     labelPadding: number
     // labelRotate: number
   }
@@ -153,7 +154,7 @@ export interface ScatterPlotXYAxesParams {
     axisLineColorType: ColorType
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
     ticks: number | 'auto' | null
-    tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue)
+    tickFormat: NumberFormat
     tickLineVisible: boolean
     tickPadding: number
     tickFullLine: boolean
@@ -172,7 +173,7 @@ export interface ScatterPlotXYAxesParams {
     axisLineColorType: ColorType
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
     ticks: number | 'auto' | null
-    tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue)
+    tickFormat: NumberFormat
     tickLineVisible: boolean
     tickPadding: number
     tickFullLine: boolean

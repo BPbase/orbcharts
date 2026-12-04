@@ -110,16 +110,7 @@ export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   axisLineVisible: false,
   axisLineColorType: 'primary',
   ticks: 'auto',
-  // tickFormat: ',.0f',
-  // tickFormat: v => v,
-  tickFormat: num => {
-    if (num === null || Number.isNaN(num) == true) {
-      return num || 0
-    }
-    const parts = num.toString().split('.')
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-    return parts.join('.')
-  },
+  tickFormat: 'auto',
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: true,
@@ -129,14 +120,6 @@ export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   tickTextColorType: 'primary',
   opposite: 'auto'
 }
-DEFAULT_VALUE_AXIS_PARAMS.tickFormat.toString = () => `num => {
-  if (num === null || Number.isNaN(num) == true) {
-    return num || 0
-  }
-  const parts = num.toString().split('.')
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-  return parts.join('.')
-}`
 
 export const DEFAULT_STACKED_VALUE_AXIS_PARAMS: GridPlotStackedValueAxisParams = {
   ...DEFAULT_VALUE_AXIS_PARAMS

@@ -1,3 +1,4 @@
+import type { NumberFormat } from '../../types/PluginParams'
 
 import { Observable, Subject } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
@@ -212,7 +213,7 @@ export interface GridPlotValueAxisParams {
   axisLineColorType: ColorType
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
   ticks: number | 'auto' | null
-  tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue)
+  tickFormat: NumberFormat
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean

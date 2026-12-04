@@ -1,3 +1,4 @@
+import type { NumberFormat } from '../../types/PluginParams'
 import type { Padding } from '../../types/PluginParams'
 import * as d3 from 'd3'
 import { Observable, Subject } from 'rxjs'
@@ -119,7 +120,7 @@ export interface CategoricalPlotValueAxisParams {
   axisLineColorType: ColorType
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
   ticks: number | 'auto' | null
-  tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue)
+  tickFormat: NumberFormat
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean

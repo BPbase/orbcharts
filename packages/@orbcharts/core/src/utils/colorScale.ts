@@ -35,14 +35,34 @@ const TREND_COLORS: Record<ColorScheme, { red: string, green: string }> = {
   dark: { red: '#FF7A7A', green: '#7ED97A' }
 }
 
+// 預設紅漲綠跌的語系（其他語系為綠漲紅跌）；無法確認習慣的語系不列入，使用者可明確設定 trendColor
+const RED_UP_LOCALES = ['zh-TW', 'zh-Hant-TW', 'zh-CN', 'zh-Hans-CN']
+
 /**
- * 解析漲跌色的習慣：'auto' 依語系判斷（語系設定完成前視為 'greenUp'）
+ * 解析漲跌色的習慣：'auto' 依語系判斷（台灣、中國為紅漲綠跌，其餘為綠漲紅跌）
  */
-export function resolveTrendColor (trendColor: TrendColor | undefined): 'redUp' | 'greenUp' {
+export function resolveTrendColor (trendColor: TrendColor | undefined, locale: string = 'en-US'): 'redUp' | 'greenUp' {
   if (trendColor === 'redUp' || trendColor === 'greenUp') {
     return trendColor
   }
-  return 'greenUp'
+  const normalized = locale.toLowerCase()
+  return RED_UP_LOCALES.some(item => item.toLowerCase() === normalized) ? 'redUp' : 'greenUp'
+}
+
+/**
+ * 解析語系：'auto' 使用瀏覽器語系（navigator.language），沒有 navigator 的環境視為 'en-US'；
+ * 無效的語系標籤也視為 'en-US'
+ */
+export function resolveLocale (locale: 'auto' | string | undefined): string {
+  let candidate = locale && locale !== 'auto'
+    ? locale
+    : (typeof navigator !== 'undefined' && navigator.language) || 'en-US'
+  try {
+    candidate = Intl.getCanonicalLocales(candidate)[0] ?? 'en-US'
+  } catch (e) {
+    candidate = 'en-US'
+  }
+  return candidate
 }
 
 /**

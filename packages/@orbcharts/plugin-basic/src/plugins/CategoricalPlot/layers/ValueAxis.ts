@@ -1,3 +1,4 @@
+import { withNumberFormats } from '../../../utils/format'
 import * as d3 from 'd3'
 import {
   Subject,
@@ -36,7 +37,7 @@ export const ValueAxis = defineSVGLayer<CategoricalPlotExtendContext, Categorica
         // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
         test: (value: any) => typeof value === 'number' || value === 'auto' || value === null
       },
-      tickFormat: { toBeTypes: ['string', 'Function'] },
+      tickFormat: { toBeTypes: ['string', 'Function', 'object'] },
       tickLineVisible: { toBeTypes: ['boolean'] },
       tickPadding: { toBeTypes: ['number'] },
       tickFullLine: { toBeTypes: ['boolean'] },
@@ -47,7 +48,9 @@ export const ValueAxis = defineSVGLayer<CategoricalPlotExtendContext, Categorica
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
+    // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）
+    const layerParams$ = withNumberFormats(rawLayerParams$, context.locale$, ['tickFormat'])
     const destroy$ = new Subject()
 
     context.layout$.pipe(takeUntil(destroy$)).subscribe(layout => {

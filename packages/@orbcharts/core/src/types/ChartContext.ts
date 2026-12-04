@@ -52,6 +52,8 @@ export type ChartContext<ExtendContext extends ExtendableContext> = {
   treeData$: Observable<ModelData<'tree'>[]>
   plugins$: Observable<readonly PluginInfo[]>
   theme$: Observable<Theme>
+  /** 解析後的語系（BCP 47 語系標籤；'auto' 已解析為實際語系） */
+  locale$: Observable<string>
   /** encoding.color.by 為 'value' 時的色階資訊，其他情況為 null */
   colorScale$: Observable<ColorScaleInfo | null>
   event$: Observable<EventData>

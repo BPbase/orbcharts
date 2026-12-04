@@ -1,0 +1,88 @@
+---
+title: Locale and Number Formats
+description: Set the chart locale and how numbers in ticks, value labels, and tooltips are formatted.
+nav:
+  group: API Reference
+  order: 5
+related:
+  - /docs/api/orbcharts-class
+  - /docs/api/theme
+---
+
+# Locale and Number Formats
+
+## Locale
+
+The locale is a chart-level setting. It determines the default number and date formats (grouping, decimal separator, compact units, month names) and whether the theme's `trendColor: 'auto'` uses red-for-up or green-for-up.
+
+```ts
+const chart = new OrbCharts(el, {
+  locale: 'zh-TW', // defaults to 'auto'
+  data,
+  plugins
+})
+
+chart.updateLocale('en-US') // switch at runtime; all formats update
+chart.getLocale()           // 'en-US'
+```
+
+| Value | Description |
+|---|---|
+| `'auto'` (default) | Uses the browser locale (`navigator.language`); environments without `navigator` (SSR, tests) use `'en-US'` |
+| BCP 47 language tag | e.g. `'zh-TW'`, `'zh-CN'`, `'en-US'`, `'ja-JP'`, `'de-DE'`; invalid tags fall back to `'en-US'` |
+
+Plugins can read the resolved locale from `context.locale$`.
+
+## Number formats (NumberFormat)
+
+All numeric format parameters accept the same forms:
+
+| Parameter | Used by |
+|---|---|
+| `tickFormat` | Value axes: GridPlot `ValueAxis` / `StackedValueAxis`, CategoricalPlot `ValueAxis`, ScatterPlot `XYAxes`, RacingPlot `ValueAxis` |
+| `valueFormat` | RacingPlot `ValueLabel`, Legend color bar |
+| `labelTextFormat` | ScatterPlot `XYGuide` |
+
+They all default to `'auto'`. Available forms:
+
+| Form | Description | Example (value 12345678.9) |
+|---|---|---|
+| `'auto'` | Locale grouping and decimal separator, up to 2 decimals; fractions below 1 keep 3 significant digits | zh-TW: `12,345,678.9`; de-DE: `12.345.678,9` |
+| `'compact'` | Locale-aware compact notation | zh-TW: `1234.6萬`; en-US: `12.3M` |
+| `'percent'` | Percentage | `0.256` → `25.6%` |
+| `'integer'` | Locale grouping without decimals | `12,345,679` |
+| d3-format string | e.g. `',.2f'`, `'~s'`; stays in English format regardless of locale | `',.2f'` → `12,345,678.90` |
+| `Intl.NumberFormatOptions` | Passed to `Intl.NumberFormat` (with the chart locale) | `{ style: 'currency', currency: 'USD' }` |
+| Function | `(value: number) => string` | `v => v + ' USD'` |
+
+```ts
+new GridPlot({
+  ValueAxis: { tickFormat: 'compact' },
+  Bar: {}
+})
+```
+
+> **Tip**: string and object forms are serializable, so they work in config files and the site playground; functions are more flexible.
+
+The category axis `tickFormat` and CategoryGuide `labelTextFormat` format category text, so they still take a string or function and output the text as-is by default.
+
+## Formatting numbers in Tooltip
+
+The `utils` in the second argument of Tooltip's `renderFn` provides `formatNumber`, which formats with the chart locale:
+
+```ts
+new Tooltip({
+  Tooltip: {
+    renderFn: (eventData, { utils }) => {
+      return `${eventData.target.name}: ${utils.formatNumber(eventData.target.value, 'compact')}`
+    }
+  }
+})
+```
+
+`format` in `utils.formatNumber(value, format?)` defaults to `'auto'` and accepts the forms above. The previous `utils.toCurrency` still works but is not recommended.
+
+## Related
+
+- [OrbCharts class](/docs/api/orbcharts-class)
+- [Theme](/docs/api/theme)
