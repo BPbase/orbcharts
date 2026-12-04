@@ -1,0 +1,121 @@
+---
+title: PolarPlot
+description: Render polar charts from grid data, including radar charts, radial bar charts, and radial stacked bar charts.
+nav:
+  group: Plugins
+  order: 13
+related:
+  - /docs/data-formats/grid
+  - /docs/plugins/grid-plot
+  - /docs/plugins/legend
+  - /docs/plugins/tooltip
+---
+
+# PolarPlot
+
+`PolarPlot` consumes the same `grid` data format as `GridPlot`, mapping categories (`category`) around the angle axis, values (`value`) along the radius, and grouping by `series`. Switch between Radar, Radial Bar, and Radial Stacked Bar charts at runtime without reshaping your data.
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import { PolarPlot, Legend, Tooltip } from '@orbcharts/plugin-basic'
+
+const polar = new PolarPlot({
+  Radar: {},
+  PolarAxis: {},
+})
+
+const chart = new OrbCharts(element, {
+  data: [
+    { series: 'Online', category: 'Q1', value: 1250 },
+    { series: 'Online', category: 'Q2', value: 1380 },
+    { series: 'Online', category: 'Q3', value: 1520 },
+    { series: 'Online', category: 'Q4', value: 1610 },
+    { series: 'Retail', category: 'Q1', value: 860 },
+    { series: 'Retail', category: 'Q2', value: 820 },
+    { series: 'Retail', category: 'Q3', value: 790 },
+    { series: 'Retail', category: 'Q4', value: 850 },
+  ],
+  plugins: [polar, new Tooltip(), new Legend()],
+})
+
+// Switch to radial stacked bars dynamically without touching data
+polar.showOnly(['RadialStackedBar', 'PolarAxis'])
+```
+
+## Supported Chart Combinations
+
+| Chart | Layers | Notes |
+|---|---|---|
+| Radar Chart (#68) | `Radar` + `PolarAxis` | Renders each series as a closed polygon or radial curve, with configurable area fill (`fillVisible`, `fillOpacity`) and vertex dots (`pointVisible`). |
+| Radial Bar Chart (#69) | `RadialBar` + `PolarAxis` | Allocates an angular sector per category and arranges series side-by-side as radial arcs; `innerRadius: 'auto'` opens a clean center hole. |
+| Radial Stacked Bar Chart (#95) | `RadialStackedBar` + `PolarAxis` | Stacks series radially per category; supports `stackNormalize` (100% stacked), `stackOffset`, and `stackGroups` matching `GridPlot`. |
+
+## Plugin Params
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for graphic layers (`Radar`, `RadialBar`, `RadialStackedBar`). `PolarAxis` is always SVG. |
+| `datasetIndex` | `number` | `0` | Index of the `grid` dataset to render. |
+| `visibleFilter` | `(datum) => boolean` | all visible | Filter function for grid datums. |
+| `startAngle` | `number` | `0` | Start angle in radians (`0` points to 12 o'clock, increasing clockwise). |
+| `endAngle` | `number` | `Math.PI * 2` | End angle in radians (full circle by default). |
+| `innerRadius` | `number \| 'auto'` | `'auto'` | Inner radius ratio (`0`–`0.95`) of half the shorter container side. `'auto'` resolves to `0` when `Radar` is shown and `0.22` for bar-only charts. |
+| `outerRadius` | `number` | `0.8` | Outer radius ratio (`0.1`–`1`) of half the shorter container side. |
+| `valueScale` | `{ scaleDomain }` | `{ scaleDomain: ['auto', 'auto'] }` | Radial domain `[min, max]` accepting `'auto'`, `'min'`, `'max'`, or fixed numbers. |
+| `stackNormalize` | `boolean` | `false` | Normalizes each category stack to 100% for `RadialStackedBar` and `PolarAxis` (`tickFormat: 'auto'` automatically formats ticks as percentages). |
+| `stackOffset` | `'none' \| 'expand' \| 'wiggle' \| 'silhouette'` | `'none'` | Stack baseline offset (same semantics as `GridPlot`). |
+| `stackGroups` | `'all' \| string[][]` | `'all'` | Groups series into side-by-side stacks per category sector. |
+| `styles` | `GraphicStyles` | 24px padding | Padding, highlight target, unhighlighted opacity, and transition timing. `PolarAxis` automatically reports required padding for perimeter labels. |
+
+## Layers
+
+### `PolarAxis` (SVG only, shown by default)
+
+Draws concentric grid rings/polygons, radial spokes, value tick labels, and perimeter category labels.
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `gridShape` | `'auto' \| 'circle' \| 'polygon'` | `'auto'` | Shape of grid rings (`'auto'` uses `'polygon'` for `Radar` and `'circle'` otherwise). |
+| `gridLineVisible` | `boolean` | `true` | Show concentric grid rings. |
+| `spokeLineVisible` | `boolean` | `true` | Show radial spoke lines. |
+| `gridLineColorType` | `ColorType` | `'secondary'` | Color type for grid rings and spokes. |
+| `gridLineDashArray` | `string` | `'none'` | SVG dash array (e.g. `'3, 3'`); `'none'` draws solid lines. |
+| `ticks` | `number \| 'auto'` | `5` | Target number of radial value ticks. |
+| `tickVisible` | `boolean` | `true` | Show radial tick value labels. |
+| `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (`'auto'` switches to percentages when normalized stacking is active). |
+| `tickColorType` | `ColorType` | `'primary'` | Color type for radial tick labels. |
+| `tickAngle` | `number` | `0` | Angle (radians) along which radial tick labels are placed. |
+| `categoryLabelVisible` | `boolean` | `true` | Show perimeter category labels. |
+| `categoryLabelColorType` | `ColorType` | `'primary'` | Color type for category labels. |
+| `categoryLabelPadding` | `number` | `14` | Distance (px) between outer ring and category labels. |
+
+### `Radar` (SVG + Canvas, shown by default)
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `lineCurve` | `string` | `'curveLinearClosed'` | D3 curve name (e.g. `'curveLinearClosed'`, `'curveCardinalClosed'`). |
+| `lineWidth` | `number` | `2` | Stroke width in pixels. |
+| `fillVisible` | `boolean` | `true` | Fill polygon interior. |
+| `fillOpacity` | `number` | `0.2` | Polygon fill opacity (`0`–`1`). |
+| `pointVisible` | `boolean` | `true` | Show vertex dots. |
+| `pointRadius` | `number` | `4` | Vertex dot radius in pixels. |
+
+### `RadialBar` (SVG + Canvas, hidden by default)
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `padAngle` | `number` | `0.06` | Angular gap (radians) between category sectors. |
+| `barPadding` | `number` | `0.015` | Angular gap (radians) between bars within the same category. |
+| `cornerRadius` | `number` | `3` | Arc corner radius in pixels. |
+| `strokeColorType` | `ColorType` | `'none'` | Bar stroke color type. |
+| `strokeWidth` | `number` | `0` | Bar stroke width in pixels. |
+
+### `RadialStackedBar` (SVG + Canvas, hidden by default)
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `padAngle` | `number` | `0.08` | Angular gap (radians) between category sectors. |
+| `barPadding` | `number` | `0.02` | Angular gap (radians) between side-by-side stacks when `stackGroups` is set. |
+| `cornerRadius` | `number` | `2` | Arc corner radius in pixels. |
+| `strokeColorType` | `ColorType` | `'background'` | Segment stroke color type. |
+| `strokeWidth` | `number` | `1` | Segment stroke width in pixels. |

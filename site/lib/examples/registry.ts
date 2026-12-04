@@ -1272,6 +1272,21 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  // ---- OrbitPlot（series，T-ORB-ORBIT）----
+  {
+    // #78 軌道泡泡圖：每個 series 一個同心軌道（radiusBy: 'series'）
+    id: 'orbit-plot-orbit-bubble',
+    plugin: 'OrbitPlot',
+    titleKey: 'orbitBubble',
+    dataKey: 'orbitData',
+    chart: {
+      plugins: [
+        { type: 'OrbitPlot', params: { OrbitRing: {}, OrbitBubble: {}, radiusBy: 'series' } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
   {
     id: 'distribution-plot-beeswarm',
     plugin: 'DistributionPlot',
@@ -1281,6 +1296,20 @@ export const exampleRegistry: ExampleSpec[] = [
       encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
       plugins: [
         { type: 'DistributionPlot', params: { Beeswarm: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  // ---- PolarPlot（grid，T-POLAR-1）----
+  {
+    id: 'polar-plot-radar',
+    plugin: 'PolarPlot',
+    titleKey: 'polarRadar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        { type: 'PolarPlot', params: { Radar: {}, PolarAxis: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
@@ -1301,6 +1330,20 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
+    // #79 中心輻射泡泡圖：數值越大越靠近中心（radiusBy: 'value'），軌道標示數值
+    id: 'orbit-plot-radial-bubble',
+    plugin: 'OrbitPlot',
+    titleKey: 'orbitRadialBubble',
+    dataKey: 'radialData',
+    chart: {
+      plugins: [
+        { type: 'OrbitPlot', params: { OrbitRing: {}, OrbitBubble: {}, radiusBy: 'value' } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
     id: 'distribution-plot-ridgeline',
     plugin: 'DistributionPlot',
     titleKey: 'distributionRidgeline',
@@ -1309,6 +1352,32 @@ export const exampleRegistry: ExampleSpec[] = [
       encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
       plugins: [
         { type: 'DistributionPlot', params: { Ridgeline: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'polar-plot-radial-bar',
+    plugin: 'PolarPlot',
+    titleKey: 'polarRadialBar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        { type: 'PolarPlot', params: { RadialBar: {}, PolarAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'polar-plot-radial-stacked-bar',
+    plugin: 'PolarPlot',
+    titleKey: 'polarRadialStackedBar',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        { type: 'PolarPlot', params: { RadialStackedBar: {}, PolarAxis: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
