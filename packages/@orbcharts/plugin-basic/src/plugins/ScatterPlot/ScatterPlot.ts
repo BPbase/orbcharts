@@ -58,6 +58,9 @@ import { Point } from './layers/Point'
 import { Bubble } from './layers/Bubble'
 import { XYGuide } from './layers/XYGuide'
 import { XYAxes } from './layers/XYAxes'
+import { QuadrantGuide } from './layers/QuadrantGuide'
+import { PointLabel } from './layers/PointLabel'
+import { TrendLine } from './layers/TrendLine'
 import { XZoom } from './layers/XZoom'
 import { createAutoPadding } from '../../utils/autoPadding'
 export const ScatterPlot = defineSVGPlugin<
@@ -69,7 +72,7 @@ export const ScatterPlot = defineSVGPlugin<
   defaultParams: DEFAULT_SCATTER_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（Point、Bubble）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [Point, Bubble, XYGuide, XYAxes, XZoom],
+  layers: [Point, Bubble, XYGuide, XYAxes, XZoom, QuadrantGuide, PointLabel, TrendLine],
   setup: (props) => {
     
     const zoomedScaleDomain$ = new BehaviorSubject<[number, number | "max"] | undefined>(undefined)

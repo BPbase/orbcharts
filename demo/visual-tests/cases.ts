@@ -6,6 +6,7 @@ import {
   PartitionPlot,
   Tooltip,
   ScatterPlot,
+  Tooltip,
   NetworkPlot,
   HierarchyPlot,
   Legend,
@@ -546,6 +547,12 @@ export const visualCases: VisualCase[] = [
     renderers: ['canvas'],
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
   },
+  {
+    id: 'scatter-quadrant',
+    data: multivariateData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, QuadrantGuide: {}, PointLabel: {}, XYAxes: {}, XZoom: {} }),
   // ---- HierarchyPlot 版面（T-HIER-1）----
   {
     id: 'hierarchy-sunburst',
@@ -691,6 +698,11 @@ export const visualCases: VisualCase[] = [
     ]
   },
   {
+    id: 'scatter-trend-line',
+    data: multivariateData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} }),
     id: 'partition-progress-ring',
     data: progressData,
     renderers: BOTH,
@@ -700,6 +712,14 @@ export const visualCases: VisualCase[] = [
     ]
   },
   {
+    id: 'scatter-point-label',
+    data: multivariateData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, PointLabel: {}, XYAxes: {}, XZoom: {} }),
+      new Tooltip()
+    ]
+  },
     id: 'partition-half-donut',
     data: seriesData,
     renderers: null,

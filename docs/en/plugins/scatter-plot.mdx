@@ -100,7 +100,7 @@ These parameters affect the whole ScatterPlot's behavior, listed alongside Layer
 | `yScale` | `XYAxis` | see below | Y axis settings |
 | `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `Point`, `Bubble`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `Point`, `Bubble`, `TrendLine`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
@@ -174,6 +174,23 @@ Contains an `xAxis` and a `yAxis` config with the same structure; shows the corr
 | `labelTextColorType` | `ColorType` | `'background'` | Label text color |
 | `labelPadding` | `number` | `20` | Label padding |
 
+### QuadrantGuide
+
+Set `xValue` and `yValue` to numeric thresholds or the default `'auto'`. Automatic thresholds are halfway between the minimum and maximum filtered data values in each panel and stay fixed in data units during zoom. The four `titles` run from top left to bottom right in row order and default to `['II', 'I', 'III', 'IV']`. An empty string hides that title. The backgrounds use the theme palette.
+
+### PointLabel
+
+`labelFn` returns the datum's `name` by default. Return an empty string to skip a point. The default `labelColorType` is `'primary'`. A force simulation adjusts positions, and leaders connect labels to their points. Zooming lays out the visible labels again. Labels without enough space are omitted.
+
+### TrendLine
+
+Each panel fits a least-squares line to finite X/Y pairs that pass the visibility filter. The segment spans the observed X values and is clipped when zooming. At least two distinct X values are required. The default `lineColorType` is `'primary'` and `strokeWidth` defaults to 2 pixels. Point tooltips remain available in SVG and Canvas.
+
+```ts
+new ScatterPlot({ Point: {}, QuadrantGuide: { xValue: 100, yValue: 1500 }, PointLabel: {}, XYAxes: {}, XZoom: {} })
+new ScatterPlot({ Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} })
+```
+
 ### XZoom
 
 When enabled, allows zooming and panning along the X axis. This Layer has no extra parameters:
@@ -202,6 +219,9 @@ interface ScatterPlotAllLayerParams {
   XYGuide: ScatterPlotXYGuideParams
   XYAxes: ScatterPlotXYAxesParams
   XZoom: ScatterPlotXZoomParams
+  QuadrantGuide: ScatterPlotQuadrantGuideParams
+  PointLabel: ScatterPlotPointLabelParams
+  TrendLine: ScatterPlotTrendLineParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)

@@ -89,6 +89,9 @@
       "categoricalBubble": "Categorical Bubble",
       "rangeBar": "Range Bar",
       "rangeLinkedPanels": "Linked Panels: Price Range + Volume",
+      "scatterQuadrant": "Quadrant Chart",
+      "scatterTrendLine": "Scatter Plot with Trend Line",
+      "scatterPointLabel": "Labeled Scatter Plot"
       "hierarchySunburst": "Sunburst Chart",
       "hierarchyIcicle": "Icicle Chart",
       "hierarchyTree": "Tree Diagram",

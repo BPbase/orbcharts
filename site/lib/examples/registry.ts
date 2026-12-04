@@ -380,6 +380,45 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  {
+    id: 'scatter-plot-quadrant',
+    plugin: 'ScatterPlot',
+    titleKey: 'scatterQuadrant',
+    dataKey: 'scatterData',
+    chart: {
+      plugins: [
+        { type: 'ScatterPlot', params: { Point: {}, QuadrantGuide: {}, PointLabel: {}, XYAxes: {}, XZoom: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'scatter-plot-trend-line',
+    plugin: 'ScatterPlot',
+    titleKey: 'scatterTrendLine',
+    dataKey: 'scatterData',
+    chart: {
+      plugins: [
+        { type: 'ScatterPlot', params: { Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'scatter-plot-point-label',
+    plugin: 'ScatterPlot',
+    titleKey: 'scatterPointLabel',
+    dataKey: 'scatterData',
+    chart: {
+      plugins: [
+        { type: 'ScatterPlot', params: { Point: {}, PointLabel: {}, XYAxes: {}, XZoom: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
 
   // ---- NetworkPlot（graph）----
   {
