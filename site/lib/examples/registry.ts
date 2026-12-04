@@ -267,6 +267,91 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  {
+    id: 'partition-plot-waffle',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionWaffle',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Waffle: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-funnel',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionFunnel',
+    dataKey: 'funnelData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Funnel: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-progress-ring',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionProgressRing',
+    dataKey: 'progressData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { ProgressRing: { targetValue: 100 } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-half-donut',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionHalfDonut',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-gauge',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionGauge',
+    dataKey: 'gaugeData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-nested-donut',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionNestedDonut',
+    dataKey: 'ringData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 } } },
+        { type: 'PartitionPlot', params: { datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-pictogram',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionPictogram',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Waffle: { iconPath: 'M0.5,0.02L0.63,0.34L0.98,0.38L0.71,0.61L0.8,0.96L0.5,0.77L0.2,0.96L0.29,0.61L0.02,0.38L0.37,0.34Z' } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
 
   // ---- ScatterPlot（multivariate）----
   {
@@ -295,6 +380,45 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  {
+    id: 'scatter-plot-quadrant',
+    plugin: 'ScatterPlot',
+    titleKey: 'scatterQuadrant',
+    dataKey: 'scatterData',
+    chart: {
+      plugins: [
+        { type: 'ScatterPlot', params: { Point: {}, QuadrantGuide: {}, PointLabel: {}, XYAxes: {}, XZoom: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'scatter-plot-trend-line',
+    plugin: 'ScatterPlot',
+    titleKey: 'scatterTrendLine',
+    dataKey: 'scatterData',
+    chart: {
+      plugins: [
+        { type: 'ScatterPlot', params: { Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'scatter-plot-point-label',
+    plugin: 'ScatterPlot',
+    titleKey: 'scatterPointLabel',
+    dataKey: 'scatterData',
+    chart: {
+      plugins: [
+        { type: 'ScatterPlot', params: { Point: {}, PointLabel: {}, XYAxes: {}, XZoom: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
 
   // ---- NetworkPlot（graph）----
   {
@@ -315,6 +439,51 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [{ type: 'NetworkPlot', params: { ForceDirectedBubble: {} } }, { type: 'Tooltip' }],
     },
   },
+  {
+    id: 'network-plot-chord',
+    plugin: 'NetworkPlot',
+    titleKey: 'networkChord',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [{ type: 'NetworkPlot', params: { Chord: { outerRadius: 0.62, innerRadius: 0.56 } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'network-plot-radial',
+    plugin: 'NetworkPlot',
+    titleKey: 'networkRadial',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [{ type: 'NetworkPlot', params: { ForceDirected: { layout: 'radial' } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'network-plot-ego',
+    plugin: 'NetworkPlot',
+    titleKey: 'networkEgo',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [{ type: 'NetworkPlot', params: { ForceDirectedBubble: { focusNode: 'gateway' } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'network-plot-circular',
+    plugin: 'NetworkPlot',
+    titleKey: 'networkCircular',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [{ type: 'NetworkPlot', params: { ForceDirected: { layout: 'circular' } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'network-plot-arc-diagram',
+    plugin: 'NetworkPlot',
+    titleKey: 'networkArcDiagram',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [{ type: 'NetworkPlot', params: { ArcDiagram: {} } }, { type: 'Tooltip' }],
+    },
+  },
 
   // ---- HierarchyPlot（tree）----
   {
@@ -324,6 +493,69 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'treeData',
     chart: {
       plugins: [{ type: 'HierarchyPlot', params: { TreeMap: {} } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-sunburst',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchySunburst',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { Sunburst: {} } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-icicle',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyIcicle',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { Icicle: {} } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-tree',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyTree',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { Tree: {} } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-radial-tree',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyRadialTree',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { Tree: { layout: 'radial' } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-treemap-drilldown',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyTreeMapDrilldown',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { TreeMap: { drilldown: true } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-circle-pack',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyCirclePack',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { CirclePack: {} } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-circle-pack-zoomable',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyCirclePackZoomable',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { CirclePack: { zoomable: true } } }, { type: 'Tooltip' }],
     },
   },
 
@@ -497,6 +729,61 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [
         { type: 'MatrixPlot', params: { layout: 'calendar', HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} } },
         { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'distribution-plot-histogram',
+    plugin: 'DistributionPlot',
+    titleKey: 'distributionHistogram',
+    dataKey: 'distributionData',
+    chart: {
+      encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+      plugins: [
+        { type: 'DistributionPlot', params: { Histogram: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'distribution-plot-box-plot',
+    plugin: 'DistributionPlot',
+    titleKey: 'distributionBoxPlot',
+    dataKey: 'distributionData',
+    chart: {
+      encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+      plugins: [
+        { type: 'DistributionPlot', params: { BoxPlot: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'distribution-plot-strip',
+    plugin: 'DistributionPlot',
+    titleKey: 'distributionStrip',
+    dataKey: 'distributionData',
+    chart: {
+      encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+      plugins: [
+        { type: 'DistributionPlot', params: { Strip: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  // ---- SetPlot（@orbcharts/plugin-set，series，T-EX-SET）----
+  {
+    id: 'set-plot-venn',
+    plugin: 'SetPlot',
+    titleKey: 'setVenn',
+    dataKey: 'setData',
+    chart: {
+      plugins: [
+        { type: 'SetPlot', params: { Venn: {} } },
+        { type: 'Tooltip' },
       ],
     },
   },

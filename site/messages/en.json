@@ -64,6 +64,7 @@
       "CategoricalPlot": "Bubble distribution across category × series.",
       "RangePlot": "Value ranges on a category axis: floating bars (low to high), later candlesticks and range areas.",
       "MatrixPlot": "Explore values by series and category, weekday and hour, or calendar date."
+      "DistributionPlot": "Compare sample distributions across series with histograms, box plots and strip plots."
     },
     "Examples": {
       "gridBar": "Bar Chart",
@@ -93,6 +94,32 @@
       "matrixHeatmap": "Heatmap",
       "matrixPunchCard": "Punch Card",
       "matrixCalendar": "Calendar Heatmap"
+      "networkChord": "Chord Diagram",
+      "networkRadial": "Radial Force Graph",
+      "networkEgo": "Ego Network",
+      "networkCircular": "Circular Network",
+      "networkArcDiagram": "Arc Diagram"
+      "distributionHistogram": "Histogram",
+      "distributionBoxPlot": "Box Plot",
+      "distributionStrip": "Strip Plot"
+      "scatterQuadrant": "Quadrant Chart",
+      "scatterTrendLine": "Scatter Plot with Trend Line",
+      "scatterPointLabel": "Labeled Scatter Plot"
+      "hierarchySunburst": "Sunburst Chart",
+      "hierarchyIcicle": "Icicle Chart",
+      "hierarchyTree": "Tree Diagram",
+      "hierarchyRadialTree": "Radial Tree Diagram",
+      "hierarchyTreeMapDrilldown": "Drilldown TreeMap",
+      "hierarchyCirclePack": "Circle Packing",
+      "hierarchyCirclePackZoomable": "Zoomable Circle Packing"
+      "partitionWaffle": "Waffle",
+      "partitionFunnel": "Conversion Funnel",
+      "partitionProgressRing": "Progress Ring",
+      "partitionHalfDonut": "Half Donut",
+      "partitionGauge": "Needle Gauge",
+      "partitionNestedDonut": "Nested Donut",
+      "partitionPictogram": "Pictogram"
+      "setVenn": "Venn Diagram"
     }
   },
   "Playground": {

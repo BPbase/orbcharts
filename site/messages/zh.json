@@ -64,6 +64,7 @@
       "CategoricalPlot": "類別 × 系列的泡泡分布。",
       "RangePlot": "類別軸上的數值範圍：浮動長條（最低～最高），日後的 K 線、範圍面積。",
       "MatrixPlot": "以顏色或泡泡大小呈現系列與類別的交叉分布，也可依日曆排列。"
+      "DistributionPlot": "依系列比較樣本分布，支援直方圖、箱型圖與抖動點圖。"
     },
     "Examples": {
       "gridBar": "長條圖（Bar Chart）",
@@ -92,7 +93,33 @@
       "rangeLinkedPanels": "多面板：價格範圍 + 成交量（共用類別軸）",
       "matrixHeatmap": "熱力圖",
       "matrixPunchCard": "打卡圖",
-      "matrixCalendar": "日曆熱力圖"
+      "matrixCalendar": "日曆熱力圖",
+      "networkChord": "弦圖（Chord Diagram）",
+      "networkRadial": "放射狀力導向圖（Radial Force）",
+      "networkEgo": "自我中心網路圖（Ego Network）",
+      "networkCircular": "環形網路圖（Circular Network）",
+      "networkArcDiagram": "弧線圖（Arc Diagram）"
+      "distributionHistogram": "直方圖",
+      "distributionBoxPlot": "箱型圖",
+      "distributionStrip": "抖動點圖"
+      "scatterQuadrant": "象限圖",
+      "scatterTrendLine": "趨勢線散佈圖",
+      "scatterPointLabel": "標籤散佈圖"
+      "hierarchySunburst": "旭日圖（Sunburst）",
+      "hierarchyIcicle": "冰柱圖（Icicle）",
+      "hierarchyTree": "樹狀圖（Tree）",
+      "hierarchyRadialTree": "放射樹狀圖（Radial Tree）",
+      "hierarchyTreeMapDrilldown": "可下鑽矩形樹狀圖（Drilldown TreeMap）",
+      "hierarchyCirclePack": "圓形打包圖（Circle Packing）",
+      "hierarchyCirclePackZoomable": "可縮放圓形打包圖（Zoomable Circle Packing）"
+      "partitionWaffle": "鬆餅圖",
+      "partitionFunnel": "轉換漏斗",
+      "partitionProgressRing": "進度環",
+      "partitionHalfDonut": "半圓甜甜圈",
+      "partitionGauge": "指針儀表",
+      "partitionNestedDonut": "多層甜甜圈",
+      "partitionPictogram": "象形圖"
+      "setVenn": "文氏圖（Venn Diagram）"
     }
   },
   "Playground": {
