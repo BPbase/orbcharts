@@ -184,6 +184,7 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 |---|---|---|---|
 | `lineCurve` | `string` | `'curveLinear'` | 曲線類型（D3 curve 名稱） |
 | `lineWidth` | `number` | `2` | 線寬 |
+| `lineDashArray` | `string` | `'none'` | 線段與間隔長度（px），以逗號或空白分隔；預設實線。 |
 
 ### LineArea（區域）
 
@@ -314,11 +315,44 @@ interface GridPlotAllLayerParams {
   StackedValueAxis: GridPlotStackedValueAxisParams
   CategoryGuide: GridPlotCategoryGuideParams
   CategoryZoom: GridPlotCategoryZoomParams
+  ReferenceLine: GridPlotReferenceLineParams
+  ReferenceArea: GridPlotReferenceAreaParams
+  ValueLabel: GridPlotValueLabelParams
+  EndLabel: GridPlotEndLabelParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）
 new GridPlot(params?: DeepPartial<GridPlotPluginParams & GridPlotAllLayerParams>)
 ```
+
+## 標籤與參考線
+
+`ValueLabel` 在長條端點或折線資料點顯示數值。並排長條會依實際條寬與間距定位。`EndLabel` 在每個系列最後一個可見端點顯示名稱，相近的線尾文字會依序錯開。標籤、參考線與底色區間均以 SVG 繪製，會跟隨方向、分面及縮放更新。
+
+| Layer | 參數與預設值 |
+|---|---|
+| `ValueLabel` | `padding: 8`（px）、`colorType: 'primary'`、`valueFormat: 'auto'`。格式支援 NumberFormat，例如 `'compact'` 或 Intl 選項。 |
+| `EndLabel` | `padding: 8`（px）、`colorType: 'data'`。 |
+| `ReferenceLine` | `axis: 'value'`、`value: 'mean'`。可用固定數值、`'mean'`、`'median'`、`'min'`、`'max'`；`'data'` 在每筆數值的位置畫短目標線。`axis: 'category'` 時用 `category` 指定名稱或索引（預設 0）。 |
+| `ReferenceLine` 樣式 | `label: ''`、`lineColorType: 'primary'`、`lineWidth: 1`、`lineDashArray: '3, 3'`。空標籤只顯示線。 |
+| `ReferenceArea` | `from: 0`、`to: 'mean'`，兩端都接受固定數值或上述統計值。`fillColorType: 'primary'`、`fillOpacity: 0.12`。 |
+
+統計值依各面板目前可見的資料計算，排除缺值。只有落在繪圖範圍內的線與底色會顯示。若目標超出資料範圍，可用 `valueScale.scaleDomain` 納入該數值。
+
+```ts
+new GridPlot({
+  Bar: {}, CategoryAxis: {}, ValueAxis: {},
+  ValueLabel: { valueFormat: 'integer' },
+  ReferenceLine: { value: 90, label: '目標 90' },
+})
+```
+
+六個範例提供以下組合。
+
+- **#29、#30** 在長條加上數值標籤或固定目標線。
+- **#34** 迷你走勢圖只顯示 `Line`，四邊留白設為 0。**#35** 斜率圖用兩個類別搭配 `Line`、`Point` 與 `EndLabel`。
+- **#44** 燃盡圖以日期為類別，將寬表的 `actual` 與 `ideal` 用 `encoding.value.fold` 展開。兩個 GridPlot 以 `visibleFilter` 分別繪製實際線與理想虛線；類別參考線標出指定日期。
+- **#45** 子彈圖以 `item` 為類別，將 `value`、`target` 展開。兩個 GridPlot 使用相同數值範圍，分別繪製實績長條與 `ReferenceLine: { value: 'data' }` 目標刻線，`ReferenceArea` 標出門檻區間。
 
 ## 相關連結
 

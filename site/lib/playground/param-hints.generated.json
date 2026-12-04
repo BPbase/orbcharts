@@ -202,11 +202,37 @@
       "CategoryZoom": {
         "type": "GridPlotCategoryZoomParams"
       },
+      "EndLabel": {
+        "type": "GridPlotEndLabelParams"
+      },
+      "EndLabel.colorType": {
+        "type": "ColorType",
+        "doc": "文字顏色；data 使用該資料點的顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "EndLabel.padding": {
+        "type": "number",
+        "doc": "文字與端點間的距離（px）。"
+      },
       "Line": {
         "type": "GridPlotLineParams"
       },
       "Line.lineCurve": {
         "type": "string"
+      },
+      "Line.lineDashArray": {
+        "type": "string",
+        "doc": "折線虛線的實線與間隔長度（px），可用逗號或空白分隔；none 為實線。"
       },
       "Line.lineWidth": {
         "type": "number"
@@ -259,6 +285,104 @@
       },
       "Point.strokeWidth": {
         "type": "number"
+      },
+      "ReferenceArea": {
+        "type": "GridPlotReferenceAreaParams"
+      },
+      "ReferenceArea.fillColorType": {
+        "type": "ColorType",
+        "doc": "區間底色的主題顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ReferenceArea.fillOpacity": {
+        "type": "number",
+        "doc": "區間底色的不透明度，範圍 0 至 1。"
+      },
+      "ReferenceArea.from": {
+        "type": "ReferenceValue",
+        "doc": "底色區間起點，可為固定數值、mean、median、min 或 max。",
+        "expanded": "number | 'mean' | 'median' | 'min' | 'max'",
+        "options": [
+          "mean",
+          "median",
+          "min",
+          "max"
+        ]
+      },
+      "ReferenceArea.to": {
+        "type": "ReferenceValue",
+        "doc": "底色區間終點，使用與起點相同的數值或統計規則。",
+        "expanded": "number | 'mean' | 'median' | 'min' | 'max'",
+        "options": [
+          "mean",
+          "median",
+          "min",
+          "max"
+        ]
+      },
+      "ReferenceLine": {
+        "type": "GridPlotReferenceLineParams"
+      },
+      "ReferenceLine.axis": {
+        "type": "'value' | 'category'",
+        "doc": "value 沿數值軸定位，category 沿類別軸定位。",
+        "options": [
+          "value",
+          "category"
+        ]
+      },
+      "ReferenceLine.category": {
+        "type": "string | number",
+        "doc": "類別名稱或從零開始的類別索引，axis 為 category 時使用。"
+      },
+      "ReferenceLine.label": {
+        "type": "string",
+        "doc": "參考線旁的文字，空字串隱藏標籤。"
+      },
+      "ReferenceLine.lineColorType": {
+        "type": "ColorType",
+        "doc": "線條與文字的主題顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ReferenceLine.lineDashArray": {
+        "type": "string",
+        "doc": "虛線線段與間隔長度（px）；none 為實線。"
+      },
+      "ReferenceLine.lineWidth": {
+        "type": "number",
+        "doc": "線寬（px）。"
+      },
+      "ReferenceLine.value": {
+        "type": "ReferenceValue | 'data'",
+        "doc": "固定數值或可見資料的統計值。data 為每筆資料畫一條短目標線。",
+        "expanded": "number | 'min' | 'max' | 'data' | 'mean' | 'median'",
+        "options": [
+          "mean",
+          "median",
+          "min",
+          "max",
+          "data"
+        ]
       },
       "StackedBar": {
         "type": "GridPlotStackedBarParams"
@@ -514,6 +638,39 @@
         "doc": "刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'）",
         "options": [
           "auto"
+        ]
+      },
+      "ValueLabel": {
+        "type": "GridPlotValueLabelParams"
+      },
+      "ValueLabel.colorType": {
+        "type": "ColorType",
+        "doc": "文字顏色；data 使用該資料點的顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueLabel.padding": {
+        "type": "number",
+        "doc": "文字與端點間的距離（px）。"
+      },
+      "ValueLabel.valueFormat": {
+        "type": "NumberFormat",
+        "doc": "數值格式，auto 依圖表語系顯示。",
+        "expanded": "'auto' | 'compact' | 'percent' | 'integer' | (string & {}) | Intl.NumberFormatOptions | ((value: number) => string | number)",
+        "options": [
+          "auto",
+          "compact",
+          "percent",
+          "integer"
         ]
       },
       "categoryLink": {

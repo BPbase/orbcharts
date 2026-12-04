@@ -215,6 +215,20 @@ const rangeEncoding = {
   multivariate: [{ from: 'low', name: 'low' }, { from: 'high', name: 'high' }]
 } as DeepPartial<Encoding>
 
+const weeklyOrders = [74, 83, 69, 105, 98, 117, 92].map((value, i) => ({ series: 'Orders', category: 'Day ' + (i + 1), value }))
+const slopeData = ['Direct', 'Search', 'Referral', 'Social'].flatMap((series, i) => [
+  { series, category: '2024', value: [38, 54, 63, 32][i] },
+  { series, category: '2025', value: [56, 55, 42, 54][i] }
+])
+// 寬表欄位由 encoding 指定，target 在此代表數值目標。
+type WideGridRow = Record<string, string | number | null>
+const sprintData: WideGridRow[] = [40, 39, 32, 32, 24, 21, null, null, null].map((actual, i) => ({
+  date: '2026-03-' + String(2 + i).padStart(2, '0'), actual, ideal: 40 - 5 * i
+}))
+const goalData: WideGridRow[] = ['Online', 'Retail', 'Wholesale', 'Partner'].map((item, i) => ({
+  item, value: [83, 76, 65, 91][i], target: [90, 70, 80, 85][i]
+}))
+
 export const visualCases: VisualCase[] = [
   {
     id: 'grid-bar',
@@ -558,6 +572,19 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
   },
   {
+    id: 'grid-value-label', data: weeklyOrders, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        Bar: {},
+        ValueLabel: { valueFormat: 'integer' },
+        CategoryAxis: {},
+        ValueAxis: {},
+      }),
+    ]
+  },
+  {
     id: 'matrix-heatmap',
     data: gridData,
     renderers: BOTH,
@@ -784,11 +811,39 @@ export const visualCases: VisualCase[] = [
     ]
   },
   {
+    id: 'grid-target-line', data: weeklyOrders, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        Bar: {},
+        ReferenceLine: { value: 90, label: 'Target 90' },
+        CategoryAxis: {},
+        ValueAxis: {},
+      }),
+      new Tooltip()
+    ]
+  },
+  {
     id: 'partition-funnel',
     data: funnelData,
     renderers: BOTH,
     createPlugins: r => [
       new PartitionPlot({ ...noAnimation, ...withRenderer(r), Funnel: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'grid-sparkline', data: weeklyOrders, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        styles: { transitionDuration: 0, padding: { top: 0, right: 0, bottom: 0, left: 0 } },
+        categoryScale: { scalePadding: 0 },
+        valueScale: { scaleDomain: ['min', 'max'], scaleRange: [0.05, 0.95] },
+        Line: {},
+      }),
       new Tooltip()
     ]
   },
@@ -807,6 +862,22 @@ export const visualCases: VisualCase[] = [
     ]
   },
   {
+    id: 'grid-slope', data: slopeData, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        Line: {},
+        Point: {},
+        EndLabel: {},
+        CategoryAxis: {},
+        valueScale: { scaleDomain: [25, 70] },
+        categoryScale: { scalePadding: 0.1 },
+      }),
+      new Tooltip()
+    ]
+  },
+  {
     id: 'scatter-point-label',
     data: multivariateData,
     renderers: BOTH,
@@ -820,6 +891,58 @@ export const visualCases: VisualCase[] = [
     renderers: null,
     createPlugins: () => [
       new PartitionPlot({ ...noAnimation, Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 } }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'grid-burndown', data: sprintData, renderers: BOTH,
+    encoding: { category: { from: 'date', type: 'time' }, value: { fold: [{ from: 'actual', name: 'Actual' }, { from: 'ideal', name: 'Ideal' }] } },
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
+        visibleFilter: (d: { series: string, value: number | null }) => d.series === 'Actual' && d.value != null,
+        Line: {},
+        Point: {},
+        CategoryAxis: {},
+        ValueAxis: {},
+        CategoryZoom: {},
+        ReferenceLine: { axis: 'category', category: '2026-03-07', label: 'Today' },
+      }),
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
+        visibleFilter: (d: { series: string }) => d.series === 'Ideal',
+        Line: { lineDashArray: '6, 4' },
+      }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    id: 'grid-bullet', data: goalData, renderers: BOTH,
+    encoding: { category: { from: 'item' }, value: { fold: [{ from: 'value', name: 'Value' }, { from: 'target', name: 'Target' }] } },
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        direction: 'left-right',
+        valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
+        visibleFilter: (d: { series: string }) => d.series === 'Value',
+        Bar: { barWidth: 20 },
+        ReferenceArea: { from: 70, to: 90 },
+        CategoryAxis: {},
+        ValueAxis: {},
+      }),
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        direction: 'left-right',
+        valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
+        visibleFilter: (d: { series: string }) => d.series === 'Target',
+        ReferenceLine: { value: 'data', lineWidth: 3, lineDashArray: 'none' },
+      }),
       new Tooltip()
     ]
   },
