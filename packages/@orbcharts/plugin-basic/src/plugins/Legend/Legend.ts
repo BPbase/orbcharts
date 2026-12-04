@@ -39,7 +39,7 @@ export const Legend = defineSVGPlugin<
       )
     }).pipe(
       debounceTime(0),
-      map(({ seriesData, datasetIndex }) => seriesData[datasetIndex]),
+      map(({ seriesData, datasetIndex }) => seriesData[datasetIndex] ?? []),
       shareReplay(1)
     )
 
