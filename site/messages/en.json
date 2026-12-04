@@ -90,6 +90,11 @@
       "categoricalBubble": "Categorical Bubble",
       "rangeBar": "Range Bar",
       "rangeLinkedPanels": "Linked Panels: Price Range + Volume",
+      "networkChord": "Chord Diagram",
+      "networkRadial": "Radial Force Graph",
+      "networkEgo": "Ego Network",
+      "networkCircular": "Circular Network",
+      "networkArcDiagram": "Arc Diagram"
       "distributionHistogram": "Histogram",
       "distributionBoxPlot": "Box Plot",
       "distributionStrip": "Strip Plot"

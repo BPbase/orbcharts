@@ -90,6 +90,11 @@
       "categoricalBubble": "類別泡泡圖（Categorical Bubble）",
       "rangeBar": "浮動長條圖（Range Bar）",
       "rangeLinkedPanels": "多面板：價格範圍 + 成交量（共用類別軸）",
+      "networkChord": "弦圖（Chord Diagram）",
+      "networkRadial": "放射狀力導向圖（Radial Force）",
+      "networkEgo": "自我中心網路圖（Ego Network）",
+      "networkCircular": "環形網路圖（Circular Network）",
+      "networkArcDiagram": "弧線圖（Arc Diagram）"
       "distributionHistogram": "直方圖",
       "distributionBoxPlot": "箱型圖",
       "distributionStrip": "抖動點圖"
