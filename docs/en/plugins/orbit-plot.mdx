@@ -1,0 +1,133 @@
+---
+title: OrbitPlot
+description: OrbitPlot places the bubbles of series data on concentric orbits, one orbit per series (orbit bubble chart) or with larger values closer to the center (radial bubble chart).
+nav:
+  group: Plugins
+  order: 13
+related:
+  - /docs/data-formats/overview
+  - /docs/plugins/partition-plot
+  - /docs/plugins/tooltip
+---
+
+# OrbitPlot
+
+`OrbitPlot` draws bubbles from `series` data. Bubble size follows the value (by area), and a force layout (`forceRadial`) pulls each bubble to its concentric orbit while collision keeps them from overlapping. `radiusBy` decides which orbit each bubble sits on.
+
+**Data format:** `series`
+
+## Supported charts
+
+- [Orbit Bubble Chart](#orbit-bubble-chart) — `radiusBy: 'series'`, one orbit per series
+- [Radial Bubble Chart](#radial-bubble-chart) — `radiusBy: 'value'`, larger values closer to the center
+
+## Quick start
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import type { RawData } from '@orbcharts/core'
+import { OrbitPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
+
+const data: RawData = [
+  { series: 'Core', name: 'CoreTeam', value: 12 },
+  { series: 'Core', name: 'Architecture', value: 8 },
+  { series: 'Product', name: 'App', value: 14 },
+  { series: 'Product', name: 'Website', value: 9 },
+  { series: 'External', name: 'Partners', value: 4 },
+]
+
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  plugins: [
+    new OrbitPlot({ OrbitRing: {}, OrbitBubble: {} }),
+    new Tooltip(),
+    new Legend(),
+  ],
+})
+```
+
+OrbitPlot shows `OrbitRing` (orbit lines) and `OrbitBubble` (bubbles) by default.
+
+## Chart examples
+
+### Orbit Bubble Chart
+
+```ts
+new OrbitPlot({ OrbitRing: {}, OrbitBubble: {}, radiusBy: 'series' })
+```
+
+Each series gets one concentric orbit, the first series on the innermost one. Orbit positions follow the bubble sizes: each orbit's circumference fits all of its bubbles, and the bubbles of neighboring orbits do not overlap. Orbits and bubbles are then scaled together so the outer edge of the outermost bubbles touches the circle inscribed in the plot area. `OrbitRing` labels show the series names.
+
+### Radial Bubble Chart
+
+```ts
+new OrbitPlot({ OrbitRing: {}, OrbitBubble: {}, radiusBy: 'value' })
+```
+
+Larger values sit closer to the center: the largest value at the center, the smallest on the outermost orbit. `OrbitRing` draws rings at round values within the data range (see `ticks`), labeled with the values. Large bubbles crowd around the center and collision pushes some of them away from their targets, so positions on the orbits are approximate.
+
+When `radiusBy` is switched at runtime with `updateParams({ radiusBy })`, the bubbles animate from their current positions to the new orbits.
+
+## Plugin parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `radiusBy` | `'series' \| 'value'` | `'series'` | Which orbit the bubbles sit on: `'series'` gives one concentric orbit per series (the first innermost); `'value'` puts larger values closer to the center |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for `OrbitBubble`, switchable at runtime; `OrbitRing` always renders with svg |
+| `datasetIndex` | `number` | `0` | Which dataset to use when the data has multiple datasets |
+| `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)); data without a positive value is not shown |
+| `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)); avoids the sides taken by Legend |
+
+## Layer parameters
+
+### OrbitBubble
+
+Data graphics with svg and canvas renderers (by `graphicRenderer`); both share the same force simulation, label sizing and events.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `force.strength` | `number` | `0.3` | Strength of the pull to the orbit (`forceRadial`) |
+| `force.velocityDecay` | `number` | `0.3` | Velocity decay |
+| `force.collisionSpacing` | `number` | `2` | Spacing between bubbles (px) |
+| `bubbleLabel.labelFn` | `(datum) => string` | shows `name` | Text inside the bubble |
+| `bubbleLabel.colorType` | `ColorType` | `'dataContrast'` | Text color |
+| `bubbleLabel.fillRate` | `number` | `0.8` | Text width as a ratio of the bubble diameter; text smaller than 6px is hidden |
+
+### OrbitRing
+
+Guide lines, svg only.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `lineColorType` | `ColorType` | `'secondary'` | Orbit line color |
+| `lineWidth` | `number` | `1` | Orbit line width (px) |
+| `lineDashArray` | `string` | `'4, 4'` | Dash pattern (SVG `stroke-dasharray`), `'none'` for a solid line |
+| `labelVisible` | `boolean` | `true` | Whether to show orbit labels (series names with `radiusBy: 'series'`, values with `'value'`) |
+| `labelColorType` | `ColorType` | `'primary'` | Orbit label color |
+| `ticks` | `number \| 'auto'` | `'auto'` | Number of orbits with `radiusBy: 'value'`; `'auto'` picks about 4 round values in the data range |
+| `labelFormat` | `NumberFormat` | `'auto'` | Value format with `radiusBy: 'value'` (see [Locale and number format](/docs/api/format)) |
+
+## Full TypeScript interface
+
+```ts
+interface OrbitPlotPluginParams {
+  graphicRenderer: 'svg' | 'canvas'
+  radiusBy: 'series' | 'value'
+  styles: GraphicStyles
+  visibleFilter: (datum: ModelDatumSeries) => boolean | null
+  datasetIndex: number
+}
+
+interface OrbitPlotAllLayerParams {
+  OrbitBubble: OrbitPlotOrbitBubbleParams
+  OrbitRing: OrbitPlotOrbitRingParams
+}
+
+new OrbitPlot(params?: DeepPartial<OrbitPlotPluginParams & OrbitPlotAllLayerParams>)
+```
+
+## Related
+
+- [Data formats overview](/docs/data-formats/overview)
+- [PartitionPlot](/docs/plugins/partition-plot) — bubble and grouped bubble charts from the same series data
+- [Tooltip](/docs/plugins/tooltip) — add a mouse tooltip

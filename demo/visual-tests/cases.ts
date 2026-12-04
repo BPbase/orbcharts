@@ -14,6 +14,7 @@ import {
   CategoricalPlot,
   RangePlot,
   MatrixPlot,
+  OrbitPlot
   PolarPlot,
   Tooltip
 } from '@orbcharts/plugin-basic'
@@ -1209,6 +1210,23 @@ export const visualCases: VisualCase[] = [
       new ScatterPlotWithHexbin({ ...noAnimation, ...withRenderer(r), Hexbin: { radius: 14 }, XYAxes: {}, XZoom: {} }),
       new Tooltip()
     ]
+  },
+  // ---- OrbitPlot（T-ORB-ORBIT）----
+  // #78 軌道泡泡：每個 series 一個軌道
+  {
+    id: 'orbit-series',
+    data: orbitCaseData(),
+    renderers: BOTH,
+    settleMs: 6000,
+    createPlugins: r => [new OrbitPlot({ ...noAnimation, ...withRenderer(r), OrbitRing: {}, OrbitBubble: {}, radiusBy: 'series' })]
+  },
+  // #79 中心輻射泡泡：數值越大越靠近中心
+  {
+    id: 'orbit-value',
+    data: orbitCaseData(),
+    renderers: BOTH,
+    settleMs: 6000,
+    createPlugins: r => [new OrbitPlot({ ...noAnimation, ...withRenderer(r), OrbitRing: {}, OrbitBubble: {}, radiusBy: 'value' })]
   }
 ]
 
@@ -1261,4 +1279,14 @@ function bubbleGroupData (): RawData {
 function tagCloudData (): RawData {
   return ([['Chart', 120], ['D3', 88], ['RxJS', 55], ['Canvas', 46], ['SVG', 52], ['Plugin', 64], ['Layer', 40], ['Zoom', 24], ['Color', 30], ['Legend', 26]] as const)
     .map(([name, value]) => ({ series: 'Tags', category: name, name, value }))
+}
+
+// ---- T-ORB-ORBIT 的資料（function 宣告會提升，放在檔案尾端）----
+
+function orbitCaseData (): RawData {
+  return [
+    ...([['Core', 12], ['Arch', 8], ['UI', 6]] as const).map(([name, value]) => ({ series: 'Inner', name, value })),
+    ...([['Web', 9], ['App', 14], ['Admin', 7], ['Data', 10]] as const).map(([name, value]) => ({ series: 'Middle', name, value })),
+    ...([['Ads', 4], ['Talks', 3], ['Media', 2], ['Vendors', 8], ['Labs', 5]] as const).map(([name, value]) => ({ series: 'Outer', name, value }))
+  ]
 }

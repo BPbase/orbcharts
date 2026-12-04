@@ -14,6 +14,7 @@ import {
   Tooltip,
   MatrixPlot,
   DistributionPlot,
+  OrbitPlot,
   PolarPlot,
 } from '@orbcharts/plugin-basic'
 import { FlowPlot } from '@orbcharts/plugin-flow'
@@ -42,6 +43,7 @@ export const pluginConstructors: Record<PluginKey, new (params?: never) => unkno
   SetPlot,
   PolarPlot,
   ScatterPlotWithHexbin,
+  OrbitPlot,
 } as never
 
 export interface CreateChartOptions {
