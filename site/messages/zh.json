@@ -67,7 +67,8 @@
       "MatrixPlot": "以顏色或泡泡大小呈現系列與類別的交叉分布，也可依日曆排列。",
       "DistributionPlot": "依系列比較樣本分布，支援直方圖、箱型圖與抖動點圖。",
       "OrbitPlot": "泡泡排在同心軌道上：依系列分圈，或數值越大越靠近中心。",
-      "PolarPlot": "以極座標呈現 grid 資料：雷達圖、放射長條圖與放射堆疊長條圖。"
+      "PolarPlot": "以極座標呈現 grid 資料：雷達圖、放射長條圖與放射堆疊長條圖。",
+      "TimelinePlot": "以連續時間軸排列任務區間與里程碑。"
     },
     "Examples": {
       "gridBar": "長條圖（Bar Chart）",
@@ -167,7 +168,9 @@
       "gridStreamgraph": "串流圖",
       "gridLikert": "李克特量表雙向橫條圖",
       "gridMarimekko": "馬賽克圖",
-      "matrixAdjacency": "鄰接矩陣"
+      "matrixAdjacency": "鄰接矩陣",
+      "timelineGantt": "甘特圖",
+      "timelineMilestones": "里程碑時間軸"
     }
   },
   "Playground": {

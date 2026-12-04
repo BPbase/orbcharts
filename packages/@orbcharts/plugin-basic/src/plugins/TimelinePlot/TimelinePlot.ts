@@ -1,0 +1,50 @@
+import { BehaviorSubject, combineLatest, distinctUntilChanged, map, shareReplay } from 'rxjs'
+import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { createAutoPadding } from '../../utils/autoPadding'
+import { layoutObservable, highlightObservable } from '../../utils/observables'
+import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
+import { timelineData, type TimelineDimensions } from './layout'
+import { DEFAULT_TIMELINE_PLOT_PARAMS } from './defaults'
+import { TaskBar, Milestone } from './layers/marks'
+import { TimeAxis, ReferenceLine } from './layers/axes'
+import type { TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotAllLayerParams } from './types'
+
+/** 依連續時間與類別排列任務區間及里程碑。 */
+export const TimelinePlot = defineSVGPlugin<TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotAllLayerParams>({
+  name: 'TimelinePlot',
+  defaultParams: DEFAULT_TIMELINE_PLOT_PARAMS,
+  layers: [TimeAxis, TaskBar, Milestone, ReferenceLine],
+  layerRenderer: p => p.graphicRenderer,
+  validator: (p: TimelinePlotPluginParams) => {
+    const result = validateObject(p, {
+      graphicRenderer: { toBe: 'svg | canvas', test: v => v === 'svg' || v === 'canvas' },
+      datasetIndex: { toBe: 'non-negative integer', test: v => Number.isInteger(v) && v >= 0 },
+      styles: { toBeTypes: ['object'] }, visibleFilter: { toBeTypes: ['Function'] }
+    })
+    if (result.status === 'error' || !p.styles) return result
+    const styles = validateObject(p.styles, {
+      padding: { toBeTypes: ['object'] }, highlightTarget: { toBeTypes: ['string'] },
+      highlightDefault: { toBeTypes: ['string', 'null'] }, unhighlightedOpacity: { toBeTypes: ['number'] },
+      transitionDuration: { toBeTypes: ['number'] }, transitionEase: { toBeTypes: ['string'] }
+    })
+    return styles.status === 'error' || !p.styles.padding ? styles : validateObject(p.styles.padding, PADDING_VALIDATOR_RULES)
+  },
+  setup: props => {
+    const { context, pluginParams$, updateShared } = props
+    const dimensions$ = new BehaviorSubject<TimelineDimensions>({})
+    const padding = createAutoPadding({ pluginName: 'TimelinePlot', size$: context.size$, plugins$: context.plugins$, updateShared,
+      padding$: pluginParams$.pipe(map(p => p.styles.padding)) })
+    const layout$ = layoutObservable({ size$: context.size$, padding$: padding.padding$ })
+    const rows$ = combineLatest([context.multivariateData$, pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())])
+      .pipe(map(([data, i]) => data[i] ?? []))
+    const timeline$ = combineLatest([rows$, dimensions$, pluginParams$]).pipe(
+      map(([rows, dimensions, p]) => timelineData(rows, dimensions, p.visibleFilter)),
+      shareReplay({ bufferSize: 1, refCount: true }))
+    const highlight$ = highlightObservable({ datumList$: rows$.pipe(map(rows => rows.flat())),
+      styles$: pluginParams$.pipe(map(p => p.styles)), event$: context.event$ })
+    props.context = { ...context, timeline$, layout$, highlight$,
+      updateDimensions: patch => dimensions$.next({ ...dimensions$.value, ...patch }),
+      updateAxisRequiredPadding: padding.updateRequiredPadding }
+    return () => { dimensions$.complete(); padding.destroy() }
+  }
+})
