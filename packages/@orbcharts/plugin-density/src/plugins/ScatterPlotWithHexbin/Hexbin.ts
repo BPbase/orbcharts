@@ -1,0 +1,78 @@
+import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
+import { defineLayer, validateObject } from '@orbcharts/core'
+import type { EventType, LayerSetupProps } from '@orbcharts/core'
+import { DEFAULT_SCATTER_PLOT_PARAMS, scatterPlotPanels } from '@orbcharts/plugin-basic'
+import type { ScatterPlotExtendContext, ScatterPlotPluginParams } from '@orbcharts/plugin-basic'
+import { DEFAULT_HEXBIN_PARAMS } from './defaults'
+import { buildHexPanels, type HexCell } from './scene'
+import { svgRenderer, canvasRenderer } from './renderers'
+import type { HexbinParams } from './types'
+
+type Props = LayerSetupProps<'svg' | 'canvas', ScatterPlotExtendContext, ScatterPlotPluginParams, HexbinParams>
+
+function setup (props: Props) {
+  const { context } = props
+  const destroy$ = new Subject<void>()
+  let hover: { cell: HexCell, event: MouseEvent } | undefined
+  let highlighted = new Set<string>()
+  let styles = DEFAULT_SCATTER_PLOT_PARAMS.styles
+  let progress = 1
+  let frame = 0
+
+  function draw () {
+    renderer.draw(cell => {
+      const binHover = hover && styles.highlightTarget === 'datum'
+      const dimmed = binHover ? hover.cell !== cell
+        : highlighted.size > 0 && !cell.members.some(d => highlighted.has(d.id))
+      return progress * (dimmed ? styles.unhighlightedOpacity : 1)
+    })
+  }
+  function emit (eventName: EventType, cell: HexCell, event: MouseEvent) {
+    if (eventName === 'mouseover') hover = { cell, event }
+    if (eventName === 'mouseout') hover = undefined
+    context.eventTrigger$.next({ pluginName: 'ScatterPlot', layerName: 'Hexbin', eventName, target: cell.target, event })
+    if (eventName === 'mouseover' || eventName === 'mouseout') draw()
+  }
+  function clearHover () {
+    if (hover) emit('mouseout', hover.cell, hover.event)
+  }
+  const renderer = 'canvas' in props ? canvasRenderer(props.canvas, emit) : svgRenderer(props.svgG, emit)
+  combineLatest([context.highlight$, props.pluginParams$]).pipe(takeUntil(destroy$)).subscribe(([rows, params]) => {
+    styles = params.styles
+    highlighted = new Set(rows.map(d => d.id))
+    draw()
+  })
+
+  combineLatest({
+    panels: scatterPlotPanels(context), params: props.layerParams$, theme: context.theme$,
+    size: context.size$, locale: context.locale$
+  }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(({ panels, params, theme, size, locale }) => {
+    cancelAnimationFrame(frame)
+    clearHover()
+    const scene = buildHexPanels(panels, params.radius, theme, locale)
+    renderer.update(scene, size, params.radius)
+    const duration = styles.transitionDuration
+    const start = performance.now()
+    function paint (now: number) {
+      progress = duration > 0 ? Math.min(1, (now - start) / duration) : 1
+      draw()
+      if (progress < 1) frame = requestAnimationFrame(paint)
+    }
+    paint(start)
+  })
+  return () => {
+    destroy$.next()
+    cancelAnimationFrame(frame)
+    clearHover()
+    renderer.destroy()
+  }
+}
+
+/** 以可見觀測值的筆數繪製六角箱；使用 ScatterPlot 的座標、分面與縮放。 */
+export const Hexbin = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginParams, HexbinParams>({
+  name: 'Hexbin', layerIndex: 3, initShow: false, defaultParams: DEFAULT_HEXBIN_PARAMS,
+  validator: p => validateObject(p, {
+    radius: { toBe: '有限正數', test: value => Number.isFinite(value) && value > 0 }
+  }),
+  setup: { svg: setup, canvas: setup }
+})

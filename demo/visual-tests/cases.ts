@@ -16,6 +16,7 @@ import {
   MatrixPlot,
   Tooltip
 } from '@orbcharts/plugin-basic'
+import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
 import { FlowPlot } from '@orbcharts/plugin-flow'
 import { SetPlot } from '@orbcharts/plugin-set'
 import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'
@@ -1146,6 +1147,20 @@ export const visualCases: VisualCase[] = [
     ],
     renderers: BOTH,
     createPlugins: r => [new SetPlot({ ...noAnimation, ...withRenderer(r), Venn: {} } as any)]
+  },
+  {
+    id: 'scatter-hexbin',
+    data: Array.from({ length: 420 }, (_, i) => {
+      const cluster = i % 3
+      const x = (i * 19 % 31) - 15
+      const y = (i * 13 % 23) - 11
+      return { name: String(i), series: String(cluster), x: 28 + 18 * cluster + x, y: 32 + 12 * cluster + x / 2 + y }
+    }),
+    renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlotWithHexbin({ ...noAnimation, ...withRenderer(r), Hexbin: { radius: 14 }, XYAxes: {}, XZoom: {} }),
+      new Tooltip()
+    ]
   }
 ]
 
