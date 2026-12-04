@@ -4,7 +4,8 @@ import type {
   RacingPlotValueLabelParams,
   RacingPlotSeriesLabelParams,
   RacingPlotCounterTextParams,
-  RacingPlotValueAxisParams
+  RacingPlotValueAxisParams,
+  RacingPlotRacingBubbleParams
 } from './types'
 
 export const DEFAULT_RACING_PLOT_PLUGIN_PARAMS: RacingPlotPluginParams = {
@@ -82,3 +83,17 @@ export const DEFAULT_RACING_PLOT_VALUE_AXIS_PARAMS: RacingPlotValueAxisParams = 
   tickTextColorType: 'primary',
   placement: 'top'
 }
+
+export const DEFAULT_RACING_PLOT_RACING_BUBBLE_PARAMS: RacingPlotRacingBubbleParams = {
+  force: {
+    strength: 0.08,
+    velocityDecay: 0.3,
+    collisionSpacing: 2
+  },
+  bubbleLabel: {
+    labelFn: d => d.series,
+    colorType: 'dataContrast',
+    fillRate: 0.8
+  }
+}
+DEFAULT_RACING_PLOT_RACING_BUBBLE_PARAMS.bubbleLabel.labelFn.toString = () => 'd => d.series'

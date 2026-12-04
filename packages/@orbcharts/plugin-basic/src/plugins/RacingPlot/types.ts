@@ -54,9 +54,9 @@ export interface RacingPlotPluginParams {
   loop: boolean
   frameInterval: number
   /**
-   * 資料圖形（長條）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
+   * 資料圖形（長條、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、標籤（SeriesLabel、ValueLabel、CounterText）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 目前支援 canvas 的 Layer：RacingBar。
+   * 目前支援 canvas 的 Layer：RacingBar、RacingBubble。
    */
   graphicRenderer: 'svg' | 'canvas'
 }
@@ -69,6 +69,7 @@ export interface RacingPlotAllLayerParams {
   SeriesLabel: RacingPlotSeriesLabelParams
   CounterText: RacingPlotCounterTextParams
   ValueAxis: RacingPlotValueAxisParams
+  RacingBubble: RacingPlotRacingBubbleParams
 }
 
 // ---- layer params ----
@@ -122,4 +123,23 @@ export interface RacingPlotValueAxisParams {
   tickColorType: ColorType
   tickTextColorType: ColorType
   placement: 'top' | 'bottom'
+}
+
+export interface RacingPlotRacingBubbleParams {
+  force: {
+    /** 拉向繪圖區中心的強度 */
+    strength: number
+    /** 速度衰減 */
+    velocityDecay: number
+    /** 泡泡之間的間距（像素） */
+    collisionSpacing: number
+  }
+  bubbleLabel: {
+    /** 泡泡中的文字（預設為 series 名稱） */
+    labelFn: (d: ComputedDatumGrid) => string
+    /** 文字顏色 */
+    colorType: ColorType
+    /** 文字寬度占泡泡直徑的比例；文字小於 6px 時不顯示 */
+    fillRate: number
+  }
 }
