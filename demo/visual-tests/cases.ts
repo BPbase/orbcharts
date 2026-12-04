@@ -2,18 +2,25 @@
 // 由 app/visual/page.tsx 繪製（?case=<id>&renderer=<svg|canvas>），由 visual-tests/charts.spec.ts 截圖比對
 import type { RawData, DeepPartial, Encoding, Theme } from '@orbcharts/core'
 import {
+  DistributionPlot,
+  Tooltip,
   GridPlot,
   PartitionPlot,
+  Tooltip,
   ScatterPlot,
+  Tooltip,
   NetworkPlot,
   HierarchyPlot,
   Legend,
   RacingPlot,
   RankedPlot,
   CategoricalPlot,
-  RangePlot
+  RangePlot,
+  MatrixPlot,
+  Tooltip
 } from '@orbcharts/plugin-basic'
 import { FlowPlot } from '@orbcharts/plugin-flow'
+import { SetPlot } from '@orbcharts/plugin-set'
 
 export type Renderer = 'svg' | 'canvas'
 
@@ -56,6 +63,38 @@ const seriesData: RawData = ['Search', 'Direct', 'Ads', 'Social', 'Referral'].ma
   name: s,
   value: [480, 320, 260, 210, 150][i]
 }))
+
+const distributionData: RawData = [
+  [2, 3, 4, 4, 5, 5, 6, 6, 7, 15],
+  [3, 4, 5, 6, 7, 7, 8, 8, 9, 12]
+].flatMap((values, i) => values.map((seconds, j) => ({
+  id: `line-${i}-${j}`, series: i ? 'Line B' : 'Line A', name: `Sample ${j + 1}`, seconds
+})))
+
+const funnelData: RawData = [
+  { series: 'Visitors', name: 'Visitors', value: 1200 },
+  { series: 'Orders', name: 'Orders', value: 240 },
+  { series: 'Carts', name: 'Carts', value: 600 },
+  { series: 'Checkouts', name: 'Checkouts', value: 420 },
+]
+
+const progressData: RawData = [
+  { series: 'Completed', name: 'Completed', value: 72 },
+]
+
+const gaugeData: RawData = [
+  { series: 'Low', name: 'Low', value: 35 },
+  { series: 'Normal', name: 'Normal', value: 45 },
+  { series: 'High', name: 'High', value: 20 },
+]
+
+const ringData: RawData = [
+  seriesData,
+  [
+    { series: 'Mobile', name: 'Mobile', value: 910 },
+    { series: 'Desktop', name: 'Desktop', value: 600 },
+  ],
+]
 
 const categoricalData: RawData = series.flatMap((s, si) => categories.map((c, ci) => ({
   id: `${s}-${c}`,
@@ -176,6 +215,32 @@ const wideFoldEncoding: DeepPartial<Encoding> = {
 const rangeEncoding = {
   multivariate: [{ from: 'low', name: 'low' }, { from: 'high', name: 'high' }]
 } as DeepPartial<Encoding>
+
+const stockData: Record<string, string | number>[] = Array.from({ length: 30 }, (_, i) => {
+  const day = new Date(2026, 2, 2 + Math.floor(i / 5) * 7 + i % 5)
+  const center = 100 + Math.round(Math.sin(i / 3) * 10)
+  const open = center - 2 + i % 4
+  return { date: toDateKey(day), open, high: center + 6, low: center - 5,
+    close: i % 9 === 0 ? open : i % 3 === 0 ? center - 4 : center + 4, volume: 1000 + i * 137 % 700 }
+})
+const stockEncoding: DeepPartial<Encoding> = {
+  category: { from: 'date', type: 'time', sort: 'time' },
+  multivariate: ['open', 'high', 'low', 'close'].map(from => ({ from, name: from }))
+}
+const temperatureScale = { scaleDomain: [0, 40] as [number, number], scaleRange: [0, 1] as [number, number] }
+const weeklyOrders = [74, 83, 69, 105, 98, 117, 92].map((value, i) => ({ series: 'Orders', category: 'Day ' + (i + 1), value }))
+const slopeData = ['Direct', 'Search', 'Referral', 'Social'].flatMap((series, i) => [
+  { series, category: '2024', value: [38, 54, 63, 32][i] },
+  { series, category: '2025', value: [56, 55, 42, 54][i] }
+])
+// 寬表欄位由 encoding 指定，target 在此代表數值目標。
+type WideGridRow = Record<string, string | number | null>
+const sprintData: WideGridRow[] = [40, 39, 32, 32, 24, 21, null, null, null].map((actual, i) => ({
+  date: '2026-03-' + String(2 + i).padStart(2, '0'), actual, ideal: 40 - 5 * i
+}))
+const goalData: WideGridRow[] = ['Online', 'Retail', 'Wholesale', 'Partner'].map((item, i) => ({
+  item, value: [83, 76, 65, 91][i], target: [90, 70, 80, 85][i]
+}))
 
 export const visualCases: VisualCase[] = [
   {
@@ -531,5 +596,461 @@ export const visualCases: VisualCase[] = [
     data: graphData,
     renderers: BOTH,
     createPlugins: r => [new FlowPlot({ ...noAnimation, ...withRenderer(r), Alluvial: {} } as any)]
+  {
+    id: 'range-candlestick',
+    data: stockData,
+    renderers: BOTH,
+    encoding: stockEncoding,
+    createPlugins: r => [new RangePlot({ ...noAnimation, ...withRenderer(r), Candlestick: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} }), new Tooltip()]
+  },
+  {
+    id: 'range-candlestick-volume',
+    data: stockData,
+    renderers: BOTH,
+    encoding: { ...stockEncoding, value: { fold: [{ from: 'volume', name: 'Volume' }] } },
+    createPlugins: r => [
+      new RangePlot({ ...withRenderer(r), styles: { transitionDuration: 0, padding: { top: 20, right: 20, bottom: '36%', left: 20 } },
+        Candlestick: {}, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} }),
+      new GridPlot({ ...withRenderer(r), styles: { transitionDuration: 0, padding: { top: '68%', right: 20, bottom: 20, left: 20 } },
+        Bar: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+  // ---- RankedPlot 凹凸圖（T-RANK-1）----
+  {
+    id: 'ranked-bump',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankedBubble: { sizeAdjust: 0.65 }, CategoryAxis: {}, RankAxis: {} } as any)]
+  },
+  {
+    id: 'grid-value-label', data: weeklyOrders, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        Bar: {},
+        ValueLabel: { valueFormat: 'integer' },
+        CategoryAxis: {},
+        ValueAxis: {},
+      }),
+    ]
+  },
+  {
+    id: 'matrix-heatmap',
+    data: gridData,
+    renderers: BOTH,
+    theme: { colorScheme: 'dark' },
+    encoding: { color: { by: 'value' } },
+    createPlugins: r => [
+      new MatrixPlot({ ...noAnimation, ...withRenderer(r), HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    id: 'matrix-punch-card',
+    data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].flatMap((series, d) =>
+      Array.from({ length: 12 }, (_, i) => ({ series, category: pad2(i * 2) + ':00', value: (i * 5 + d * 13) % 37 }))),
+    renderers: BOTH,
+    encoding: { color: { by: 'value' } },
+    createPlugins: r => [
+      new MatrixPlot({ ...noAnimation, ...withRenderer(r), MatrixBubble: {}, SeriesAxis: {}, CategoryAxis: {} }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    id: 'matrix-calendar',
+    data: dailyTimeData.slice(0, 85),
+    renderers: BOTH,
+    encoding: { color: { by: 'value' }, category: { type: 'time' } },
+    createPlugins: r => [
+      new MatrixPlot({ ...noAnimation, ...withRenderer(r), layout: 'calendar', HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  // ---- NetworkPlot 版面（T-NET-1）----
+  {
+    id: 'network-chord',
+    data: graphData,
+    renderers: BOTH,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), Chord: {} } as any)]
+  },
+  {
+    id: 'network-radial',
+    data: graphData,
+    renderers: BOTH,
+    settleMs: 8000,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirected: { layout: 'radial' } } as any)]
+  },
+  {
+    id: 'network-ego',
+    data: graphData,
+    renderers: BOTH,
+    settleMs: 8000,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirectedBubble: { focusNode: 'n0' } } as any)]
+  },
+  {
+    id: 'network-circular',
+    data: graphData,
+    renderers: BOTH,
+    settleMs: 8000,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirected: { layout: 'circular' } } as any)]
+  },
+  {
+    id: 'network-arc-diagram',
+    data: graphData,
+    renderers: BOTH,
+    createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ArcDiagram: {} } as any)]
+  {
+    id: 'distribution-histogram',
+    data: distributionData,
+    encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+    renderers: BOTH,
+    createPlugins: r => [new DistributionPlot({ ...noAnimation, ...withRenderer(r), Histogram: {}, ValueAxis: {} }), new Tooltip()]
+  },
+  {
+    id: 'distribution-box-plot',
+    data: distributionData,
+    encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+    renderers: BOTH,
+    createPlugins: r => [new DistributionPlot({ ...noAnimation, ...withRenderer(r), BoxPlot: {}, ValueAxis: {} }), new Tooltip()]
+  },
+  {
+    id: 'distribution-strip',
+    data: distributionData,
+    encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+    renderers: BOTH,
+    createPlugins: r => [new DistributionPlot({ ...noAnimation, ...withRenderer(r), Strip: {}, ValueAxis: {} }), new Tooltip()]
+  },
+    id: 'scatter-quadrant',
+    data: multivariateData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, QuadrantGuide: {}, PointLabel: {}, XYAxes: {}, XZoom: {} }),
+  // ---- HierarchyPlot 版面（T-HIER-1）----
+  {
+    id: 'hierarchy-sunburst',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Sunburst: {} } as any)]
+  },
+  {
+    id: 'hierarchy-icicle',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Icicle: {} } as any)]
+  },
+  {
+    id: 'hierarchy-tree',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Tree: {} } as any)]
+  },
+  {
+    id: 'hierarchy-radial-tree',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Tree: { layout: 'radial' } } as any)]
+  },
+  {
+    id: 'hierarchy-treemap-drilldown',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: { drilldown: true } } as any)]
+  },
+  {
+    id: 'hierarchy-circle-pack',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: {} } as any)]
+  },
+  {
+    id: 'hierarchy-circle-pack-zoomable',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: { zoomable: true } } as any)]
+  {
+    id: 'partition-waffle',
+    data: seriesData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Waffle: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'grid-target-line', data: weeklyOrders, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        Bar: {},
+        ReferenceLine: { value: 90, label: 'Target 90' },
+        CategoryAxis: {},
+        ValueAxis: {},
+      }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-funnel',
+    data: funnelData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Funnel: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'grid-sparkline', data: weeklyOrders, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        styles: { transitionDuration: 0, padding: { top: 0, right: 0, bottom: 0, left: 0 } },
+        categoryScale: { scalePadding: 0 },
+        valueScale: { scaleDomain: ['min', 'max'], scaleRange: [0.05, 0.95] },
+        Line: {},
+      }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'scatter-trend-line',
+    data: multivariateData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} }),
+    id: 'partition-progress-ring',
+    data: progressData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), ProgressRing: { targetValue: 100 } }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'grid-slope', data: slopeData, renderers: BOTH,
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        Line: {},
+        Point: {},
+        EndLabel: {},
+        CategoryAxis: {},
+        valueScale: { scaleDomain: [25, 70] },
+        categoryScale: { scalePadding: 0.1 },
+      }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'range-area',
+    data: wideData,
+    renderers: BOTH,
+    encoding: { ...rangeEncoding, category: { type: 'time' }, value: { fold: [{ from: 'mean', name: 'Mean' }] } },
+    createPlugins: r => [
+      new RangePlot({ ...noAnimation, ...withRenderer(r), RangeArea: { rangeDimensions: ['low', 'high'] }, valueScale: temperatureScale,
+        CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, valueScale: temperatureScale }),
+      new Tooltip()
+    ]
+    id: 'scatter-point-label',
+    data: multivariateData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, PointLabel: {}, XYAxes: {}, XZoom: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-half-donut',
+    data: seriesData,
+    renderers: null,
+    createPlugins: () => [
+      new PartitionPlot({ ...noAnimation, Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 } }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'grid-burndown', data: sprintData, renderers: BOTH,
+    encoding: { category: { from: 'date', type: 'time' }, value: { fold: [{ from: 'actual', name: 'Actual' }, { from: 'ideal', name: 'Ideal' }] } },
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
+        visibleFilter: (d: { series: string, value: number | null }) => d.series === 'Actual' && d.value != null,
+        Line: {},
+        Point: {},
+        CategoryAxis: {},
+        ValueAxis: {},
+        CategoryZoom: {},
+        ReferenceLine: { axis: 'category', category: '2026-03-07', label: 'Today' },
+      }),
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
+        visibleFilter: (d: { series: string }) => d.series === 'Ideal',
+        Line: { lineDashArray: '6, 4' },
+      }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    id: 'grid-bullet', data: goalData, renderers: BOTH,
+    encoding: { category: { from: 'item' }, value: { fold: [{ from: 'value', name: 'Value' }, { from: 'target', name: 'Target' }] } },
+    createPlugins: r => [
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        direction: 'left-right',
+        valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
+        visibleFilter: (d: { series: string }) => d.series === 'Value',
+        Bar: { barWidth: 20 },
+        ReferenceArea: { from: 70, to: 90 },
+        CategoryAxis: {},
+        ValueAxis: {},
+      }),
+      new GridPlot({
+        ...noAnimation,
+        ...withRenderer(r),
+        direction: 'left-right',
+        valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
+        visibleFilter: (d: { series: string }) => d.series === 'Target',
+        ReferenceLine: { value: 'data', lineWidth: 3, lineDashArray: 'none' },
+      }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-gauge',
+    data: gaugeData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-nested-donut',
+    data: ringData,
+    renderers: null,
+    createPlugins: () => [
+      new PartitionPlot({ ...noAnimation, datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 } }),
+      new PartitionPlot({ ...noAnimation, datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 } }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-pictogram',
+    data: seriesData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Waffle: { iconPath: 'M0.5,0.02L0.63,0.34L0.98,0.38L0.71,0.61L0.8,0.96L0.5,0.77L0.2,0.96L0.29,0.61L0.02,0.38L0.37,0.34Z' } }),
+      new Tooltip()
+    ]
+  },
+  // ---- SetPlot 文氏圖（@orbcharts/plugin-set，T-EX-SET）----
+  {
+    id: 'set-venn',
+    data: [
+      { id: 'web', name: 'Web', series: 'Web', value: 120 },
+      { id: 'mobile', name: 'Mobile', series: 'Mobile', value: 95 },
+      { id: 'desktop', name: 'Desktop', series: 'Desktop', value: 70 },
+      { id: 'web-mobile', name: 'Web & Mobile', series: 'Web & Mobile', value: 42 },
+      { id: 'web-desktop', name: 'Web & Desktop', series: 'Web & Desktop', value: 28 },
+      { id: 'mobile-desktop', name: 'Mobile & Desktop', series: 'Mobile & Desktop', value: 18 },
+      { id: 'all', name: 'Web & Mobile & Desktop', series: 'Web & Mobile & Desktop', value: 12 }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new SetPlot({ ...noAnimation, ...withRenderer(r), Venn: {} } as any)]
   }
 ]

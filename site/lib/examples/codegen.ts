@@ -129,6 +129,10 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
     const externalPluginPackages: Partial<Record<string, string>> = {
       FlowPlot: '@orbcharts/plugin-flow',
     }
+    // 獨立模組（如 @orbcharts/plugin-set）分開 import，其餘由 orbcharts 統包匯出
+    const externalPluginPackages: Partial<Record<string, string>> = {
+      SetPlot: '@orbcharts/plugin-set',
+    }
     const pluginTypes = [...new Set(spec.chart.plugins.map((p) => p.type))]
     const basicPlugins = pluginTypes.filter((t) => !externalPluginPackages[t])
     const externalByPkg = new Map<string, string[]>()

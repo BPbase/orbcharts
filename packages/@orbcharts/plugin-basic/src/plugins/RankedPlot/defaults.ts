@@ -4,7 +4,8 @@ import type {
   RankedPlotRankAxisParams,
   RankedPlotCategoryGuideParams,
   RankedPlotCategoryAxisParams,
-  RankedPlotCategoryZoomParams
+  RankedPlotCategoryZoomParams,
+  RankedPlotRankLineParams
 } from './types'
 import { DEFAULT_CATEGORY_AXIS } from '../../const/sharedPluginParams'
 
@@ -29,7 +30,8 @@ export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
     scalePadding: DEFAULT_CATEGORY_AXIS.scalePadding,
   },
   rankedScale: {
-    limit: 10
+    limit: 10,
+    rankBy: 'auto'
   },
   datasetIndex: 0,
   categoryLink: 'auto',
@@ -83,3 +85,10 @@ export const DEFAULT_RANKED_PLOT_CATEGORY_AXIS_PARAMS: RankedPlotCategoryAxisPar
 }
 
 export const DEFAULT_RANKED_PLOT_CATEGORY_ZOOM_PARAMS: RankedPlotCategoryZoomParams = {}
+
+export const DEFAULT_RANKED_PLOT_RANK_LINE_PARAMS: RankedPlotRankLineParams = {
+  lineCurve: 'curveBumpX',
+  lineWidth: 3,
+  opacity: 0.85,
+  showZeroValue: false
+}

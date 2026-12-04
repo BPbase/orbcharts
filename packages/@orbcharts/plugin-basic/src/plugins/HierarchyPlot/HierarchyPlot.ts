@@ -32,6 +32,10 @@ import {
   treeVisibleComputedDataObservable
 } from './contextObservables'
 import { TreeMap } from './layers/TreeMap'
+import { Sunburst } from './layers/Sunburst'
+import { Icicle } from './layers/Icicle'
+import { Tree } from './layers/Tree'
+import { CirclePack } from './layers/CirclePack'
 import { createAutoPadding } from '../../utils/autoPadding'
 export const HierarchyPlot = defineSVGPlugin<
   HierarchyPlotExtendContext,
@@ -40,9 +44,9 @@ export const HierarchyPlot = defineSVGPlugin<
 >({
   name: 'HierarchyPlot',
   defaultParams: DEFAULT_HIERARCHY_PLOT_PLUGIN_PARAMS,
-  // 同時支援 svg 與 canvas 的資料圖形 Layer（如 TreeMap）依 graphicRenderer 選擇繪製方式
+  // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [TreeMap],
+  layers: [TreeMap, Sunburst, Icicle, Tree, CirclePack],
   setup: (props) => {
 
     const selectedTreeData$ = combineLatest({

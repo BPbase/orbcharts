@@ -1,3 +1,4 @@
+import { isLineDashArray } from '../../../utils/referenceValues'
 import * as d3 from 'd3'
 import { map, Subject, takeUntil } from 'rxjs'
 import type { GridPlotLineParams, GridPlotPluginParams } from '../types'
@@ -22,6 +23,7 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
       lineCurve: {
         toBeTypes: ['string']
       },
+      lineDashArray: { toBe: 'none | dash lengths', test: isLineDashArray },
       lineWidth: {
         toBeTypes: ['number']
       },

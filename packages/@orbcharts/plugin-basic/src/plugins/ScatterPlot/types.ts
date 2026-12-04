@@ -68,7 +68,7 @@ export interface ScatterPlotPluginParams {
   /**
    * 資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 目前支援 canvas 的 Layer：Point、Bubble。
+   * 支援 canvas 的 Layer：Point、Bubble、TrendLine。
    */
   graphicRenderer: 'svg' | 'canvas'
 }
@@ -80,6 +80,9 @@ export interface ScatterPlotAllLayerParams {
   XYGuide: ScatterPlotXYGuideParams
   XYAxes: ScatterPlotXYAxesParams
   XZoom: ScatterPlotXZoomParams
+  QuadrantGuide: ScatterPlotQuadrantGuideParams
+  PointLabel: ScatterPlotPointLabelParams
+  TrendLine: ScatterPlotTrendLineParams
 }
 
 // -- layer params --
@@ -191,3 +194,26 @@ export interface ScatterPlotXZoomParams {
 
 }
 
+
+export interface ScatterPlotQuadrantGuideParams {
+  /** X 分界值。auto 使用面板可見資料 X 範圍的中點。 */
+  xValue: number | 'auto'
+  /** Y 分界值。auto 使用面板可見資料 Y 範圍的中點。 */
+  yValue: number | 'auto'
+  /** 左上、右上、左下、右下的標題。空字串隱藏該標題。 */
+  titles: [string, string, string, string]
+}
+
+export interface ScatterPlotPointLabelParams {
+  /** 由資料點產生標籤文字。回傳空字串可略過該點。 */
+  labelFn: (datum: ComputedDatumMultivariate) => string
+  /** 標籤文字顏色。 */
+  labelColorType: ColorType
+}
+
+export interface ScatterPlotTrendLineParams {
+  /** 迴歸線顏色。 */
+  lineColorType: ColorType
+  /** 迴歸線寬（像素）。 */
+  strokeWidth: number
+}

@@ -28,3 +28,10 @@ export const panelData: ExampleDatum[] = tradingDays(new Date(2025, 2, 3), 40).m
     volume: 1200 + ((i * 173) % 900),
   }
 })
+
+/** 模擬交易日 K 線與成交量，一筆寬表格資料同時供兩個面板使用。 */
+export const stockData: ExampleDatum[] = panelData.map(({ category, low, high, volume }, i) => {
+  const open = Number(low) + 2 + i % 5
+  const close = i % 9 === 0 ? open : i % 3 === 0 ? Number(low) + 1 : Number(high) - 2
+  return { date: category, open, high, low, close, volume }
+})

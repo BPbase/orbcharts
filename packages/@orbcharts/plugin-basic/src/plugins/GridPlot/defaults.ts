@@ -1,4 +1,4 @@
-import type { GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotLineAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
+import type { GridPlotReferenceLineParams, GridPlotReferenceAreaParams, GridPlotValueLabelParams, GridPlotEndLabelParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotLineAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
 import { DEFAULT_CATEGORY_AXIS, DEFAULT_CONTAINER, DEFAULT_VALUE_AXIS } from '../../const/sharedPluginParams'
 
 export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
@@ -29,7 +29,8 @@ DEFAULT_SERIES_PLOT_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
 export const DEFAULT_LINES_PARAMS: GridPlotLineParams = {
   lineCurve: 'curveLinear',
-  lineWidth: 2
+  lineWidth: 2,
+  lineDashArray: 'none'
 }
 
 export const DEFAULT_LINE_AREAS_PARAMS: GridPlotLineAreaParams = {
@@ -127,3 +128,12 @@ export const DEFAULT_STACKED_VALUE_AXIS_PARAMS: GridPlotStackedValueAxisParams =
 export const DEFAULT_CATEGORY_ZOOM_PARAMS: GridPlotCategoryZoomParams = {
 
 }
+
+export const DEFAULT_GRID_REFERENCE_LINE_PARAMS: GridPlotReferenceLineParams = {
+  axis: 'value', value: 'mean', category: 0, label: '', lineColorType: 'primary', lineWidth: 1, lineDashArray: '3, 3'
+}
+export const DEFAULT_GRID_REFERENCE_AREA_PARAMS: GridPlotReferenceAreaParams = {
+  from: 0, to: 'mean', fillColorType: 'primary', fillOpacity: 0.12
+}
+export const DEFAULT_GRID_VALUE_LABEL_PARAMS: GridPlotValueLabelParams = { padding: 8, colorType: 'primary', valueFormat: 'auto' }
+export const DEFAULT_GRID_END_LABEL_PARAMS: GridPlotEndLabelParams = { padding: 8, colorType: 'data' }

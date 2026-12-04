@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { createForceBubbles } from '../../../utils/createForceBubbles'
 import { bindCanvasHoverEvents } from '../../../utils/canvasHoverEvents'
 import {
   combineLatest,
@@ -18,8 +19,9 @@ import type { Theme, EventData, Size } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
 import type { ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../../../types/ComputedData'
 import type { GraphicStyles, Layout } from '../../../types/PluginParams'
-import type { NetworkPlotExtendContext, NetworkPlotPluginParams } from '../types'
+import type { NetworkPlotExtendContext, NetworkPlotPluginParams, NetworkForceLayout } from '../types'
 import type { ChartContext } from '@orbcharts/core'
+import { applyForceLayoutForces } from '../networkLayout'
 
 /**
  * NetworkPlot 力導向圖的 canvas 繪製引擎（ForceDirected、ForceDirectedBubble 共用）
@@ -76,6 +78,8 @@ export interface ForceNetworkPainter<N extends ForceNetworkNode, E extends Force
 }
 
 interface ForceNetworkLayerParamsBase {
+  layout?: NetworkForceLayout
+  focusNode?: string | null
   zoomable: boolean
   transform: {
     x: number
@@ -205,7 +209,7 @@ export function createForceNetworkCanvas<
   let zoomTransform: d3.ZoomTransform = d3.zoomIdentity
   let renderData: ForceNetworkRenderData<N, E> = { nodes: [], edges: [] }
   let painter: ForceNetworkPainter<N, E> | null = null
-  let simulation: d3.Simulation<d3.SimulationNodeDatum, undefined> | null = null
+  const bubbles = createForceBubbles<N>('hold')
 
   const getFontFamily = () => {
     try {
@@ -448,6 +452,8 @@ export function createForceNetworkCanvas<
 
   // -- 模擬 --
 
+  let simLayout: Layout | null = null
+
   const simulation$ = combineLatest({
     layout: context.layout$.pipe(
       first() // 只使用第一次的尺寸（置中），同 svg 版
@@ -457,6 +463,7 @@ export function createForceNetworkCanvas<
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
+      simLayout = data.layout
       // 參數改變時重建模擬，並停止前一個模擬（避免兩個模擬同時移動節點）
       if (simulation) {
         simulation.on('tick', null)
@@ -485,11 +492,26 @@ export function createForceNetworkCanvas<
       fontSizePx: data.fontSizePx,
       fontFamily: getFontFamily()
     })
+    bubbles.update(renderData.nodes, drawNow, 0.3, simulation => {
+      simulation.force<d3.ForceLink<N, d3.SimulationLinkDatum<N>>>('link').links(renderData.edges)
+    })
     data.simulation.nodes(data.renderData.nodes)
       .on('tick', drawNow)
     ;(data.simulation.force('link') as any).links(data.renderData.edges)
 
-    data.simulation.alpha(0.3).restart()
+    if (simLayout) {
+      applyForceLayoutForces(data.simulation, {
+        nodes: data.renderData.nodes,
+        edges: data.renderData.edges,
+        layout: simLayout,
+        layoutMode: data.layerParams.layout ?? 'force',
+        focusNode: data.layerParams.focusNode ?? null
+      })
+    }
+
+    const layoutMode = data.layerParams.layout ?? 'force'
+    const initAlpha = layoutMode !== 'force' || data.layerParams.focusNode ? 0.8 : 0.3
+    data.simulation.alpha(initAlpha).restart()
     scheduleDraw()
   })
 
@@ -529,22 +551,17 @@ export function createForceNetworkCanvas<
       return { node, x, y }
     })
     .on('start', (event) => {
-      if (!event.active && simulation) simulation.alphaTarget(0.3).restart()
       const [x, y] = toSimPoint(event.x, event.y)
-      event.subject.node.fx = x
-      event.subject.node.fy = y
+      bubbles.drag('start', event.subject.node, event.active, x, y)
       dragStatus$.next('start')
     })
     .on('drag', (event) => {
       const [x, y] = toSimPoint(event.x, event.y)
-      event.subject.node.fx = x
-      event.subject.node.fy = y
+      bubbles.drag('drag', event.subject.node, event.active, x, y)
       dragStatus$.next('drag')
     })
     .on('end', (event) => {
-      if (!event.active && simulation) simulation.alphaTarget(0)
-      event.subject.node.fx = null
-      event.subject.node.fy = null
+      bubbles.drag('end', event.subject.node, event.active, event.x, event.y)
       dragStatus$.next('end')
     })
   d3.select(canvas).call(drag)
@@ -630,10 +647,7 @@ export function createForceNetworkCanvas<
   return () => {
     destroyed = true
     destroy$.next()
-    if (simulation) {
-      simulation.on('tick', null)
-      simulation.stop()
-    }
+    bubbles.destroy()
     if (rafId != null) {
       cancelAnimationFrame(rafId)
       rafId = null
