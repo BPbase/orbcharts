@@ -89,6 +89,13 @@
       "categoricalBubble": "Categorical Bubble",
       "rangeBar": "Range Bar",
       "rangeLinkedPanels": "Linked Panels: Price Range + Volume",
+      "partitionWaffle": "Waffle",
+      "partitionFunnel": "Conversion Funnel",
+      "partitionProgressRing": "Progress Ring",
+      "partitionHalfDonut": "Half Donut",
+      "partitionGauge": "Needle Gauge",
+      "partitionNestedDonut": "Nested Donut",
+      "partitionPictogram": "Pictogram"
       "setVenn": "Venn Diagram"
     }
   },

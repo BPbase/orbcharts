@@ -89,6 +89,13 @@
       "categoricalBubble": "類別泡泡圖（Categorical Bubble）",
       "rangeBar": "浮動長條圖（Range Bar）",
       "rangeLinkedPanels": "多面板：價格範圍 + 成交量（共用類別軸）",
+      "partitionWaffle": "鬆餅圖",
+      "partitionFunnel": "轉換漏斗",
+      "partitionProgressRing": "進度環",
+      "partitionHalfDonut": "半圓甜甜圈",
+      "partitionGauge": "指針儀表",
+      "partitionNestedDonut": "多層甜甜圈",
+      "partitionPictogram": "象形圖"
       "setVenn": "文氏圖（Venn Diagram）"
     }
   },

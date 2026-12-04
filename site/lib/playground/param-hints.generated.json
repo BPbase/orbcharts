@@ -697,11 +697,19 @@
       "Bubble.force.velocityDecay": {
         "type": "number"
       },
+      "Funnel": {
+        "type": "PartitionPlotFunnelParams"
+      },
+      "Funnel.labelVisible": {
+        "type": "boolean",
+        "doc": "是否顯示階段名稱與相對於上一階段的轉換率。"
+      },
       "Indicator": {
         "type": "PartitionPlotIndicatorParams"
       },
       "Indicator.colorType": {
         "type": "ColorType",
+        "doc": "指針顏色，data 使用所在區段的資料色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -715,10 +723,12 @@
         ]
       },
       "Indicator.endAngle": {
-        "type": "number"
+        "type": "number",
+        "doc": "結束角度（弧度）。"
       },
       "Indicator.indicatorType": {
         "type": "'line' | 'needle' | 'pin' | 'triangle'",
+        "doc": "指針形狀，可選線、針、圖釘或三角形。",
         "options": [
           "line",
           "needle",
@@ -727,16 +737,20 @@
         ]
       },
       "Indicator.radius": {
-        "type": "number"
+        "type": "number",
+        "doc": "指針長度占容器半徑的比例。"
       },
       "Indicator.size": {
-        "type": "number"
+        "type": "number",
+        "doc": "指針寬度（像素）。"
       },
       "Indicator.startAngle": {
-        "type": "number"
+        "type": "number",
+        "doc": "起始角度（弧度），零朝正上方。"
       },
       "Indicator.value": {
-        "type": "number"
+        "type": "number",
+        "doc": "以可見正數總和為滿刻度的讀值。"
       },
       "Pie": {
         "type": "PartitionPlotPieParams"
@@ -828,6 +842,13 @@
       "PieLabel.startAngle": {
         "type": "number"
       },
+      "ProgressRing": {
+        "type": "PartitionPlotProgressRingParams"
+      },
+      "ProgressRing.targetValue": {
+        "type": "number",
+        "doc": "完整一圈所代表的目標數值，須大於零。"
+      },
       "Rose": {
         "type": "PartitionPlotRoseParams"
       },
@@ -902,6 +923,13 @@
       "RoseLabel.outerRadius": {
         "type": "number"
       },
+      "Waffle": {
+        "type": "PartitionPlotWaffleParams"
+      },
+      "Waffle.iconPath": {
+        "type": "string",
+        "doc": "每格的 SVG 路徑，座標範圍為 0 至 1。auto 使用方格。"
+      },
       "container": {
         "type": "Container"
       },
@@ -925,6 +953,14 @@
       },
       "datasetIndex": {
         "type": "number"
+      },
+      "graphicRenderer": {
+        "type": "'svg' | 'canvas'",
+        "doc": "Waffle、Funnel、ProgressRing 與 Indicator 的繪製方式，預設 canvas。",
+        "options": [
+          "svg",
+          "canvas"
+        ]
       },
       "separateName": {
         "type": "boolean"
