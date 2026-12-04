@@ -65,7 +65,8 @@
       "RangePlot": "Value ranges on a category axis: floating bars (low to high), later candlesticks and range areas.",
       "WordCloudPlot": "Word clouds sized by the weights in a series dataset.",
       "MatrixPlot": "Explore values by series and category, weekday and hour, or calendar date.",
-      "DistributionPlot": "Compare sample distributions across series with histograms, box plots and strip plots."
+      "DistributionPlot": "Compare sample distributions across series with histograms, box plots and strip plots.",
+      "OrbitPlot": "Bubbles on concentric orbits: one orbit per series, or larger values closer to the center."
     },
     "Examples": {
       "gridBar": "Bar Chart",
@@ -144,7 +145,9 @@
       "partitionGroupedBubble": "Grouped Bubble Chart",
       "partitionLiquidFill": "Liquid Fill Chart",
       "partitionTagCloud": "Bubble Tag Cloud",
-      "scatterHexbin": "Hexbin Density Plot"
+      "scatterHexbin": "Hexbin Density Plot",
+      "orbitBubble": "Orbit Bubble Chart",
+      "orbitRadialBubble": "Radial Bubble Chart"
     }
   },
   "Playground": {

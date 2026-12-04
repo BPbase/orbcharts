@@ -1257,6 +1257,35 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  // ---- OrbitPlot（series，T-ORB-ORBIT）----
+  {
+    // #78 軌道泡泡圖：每個 series 一個同心軌道（radiusBy: 'series'）
+    id: 'orbit-plot-orbit-bubble',
+    plugin: 'OrbitPlot',
+    titleKey: 'orbitBubble',
+    dataKey: 'orbitData',
+    chart: {
+      plugins: [
+        { type: 'OrbitPlot', params: { OrbitRing: {}, OrbitBubble: {}, radiusBy: 'series' } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    // #79 中心輻射泡泡圖：數值越大越靠近中心（radiusBy: 'value'），軌道標示數值
+    id: 'orbit-plot-radial-bubble',
+    plugin: 'OrbitPlot',
+    titleKey: 'orbitRadialBubble',
+    dataKey: 'radialData',
+    chart: {
+      plugins: [
+        { type: 'OrbitPlot', params: { OrbitRing: {}, OrbitBubble: {}, radiusBy: 'value' } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
 ]
 
 /** 以 id 取得範例（找不到回傳 undefined） */
