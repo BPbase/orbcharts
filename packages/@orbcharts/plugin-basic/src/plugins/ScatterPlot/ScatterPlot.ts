@@ -61,6 +61,10 @@ import { XYAxes } from './layers/XYAxes'
 import { QuadrantGuide } from './layers/QuadrantGuide'
 import { PointLabel } from './layers/PointLabel'
 import { TrendLine } from './layers/TrendLine'
+import { FramePlayer } from './layers/FramePlayer'
+import { DensityContour } from './layers/DensityContour'
+import { ConnectedLine } from './layers/ConnectedLine'
+import { isDimension } from './scatterSequence'
 import { XZoom } from './layers/XZoom'
 import { createAutoPadding } from '../../utils/autoPadding'
 /** ScatterPlot 的共用設定。外部圖層可複製此設定與 layers 陣列，沿用同一套座標與互動。 */
@@ -73,7 +77,7 @@ export const scatterPlotConfig: DefinePluginConfig<
   defaultParams: DEFAULT_SCATTER_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（Point、Bubble）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [Point, Bubble, XYGuide, XYAxes, XZoom, QuadrantGuide, PointLabel, TrendLine],
+  layers: [Point, Bubble, XYGuide, XYAxes, XZoom, QuadrantGuide, PointLabel, TrendLine, FramePlayer, DensityContour, ConnectedLine],
   setup: (props) => {
     
     const zoomedScaleDomain$ = new BehaviorSubject<[number, number | "max"] | undefined>(undefined)
@@ -413,6 +417,14 @@ export const scatterPlotConfig: DefinePluginConfig<
     //   shareReplay(1)
     // )
 
+    // 軸域與泡泡大小以跨影格資料計算，播放只更新圖上的資料點。
+    const frame$ = new BehaviorSubject<{ index: number, value?: number } | null>(null)
+    const framePoints$ = combineLatest([visibleComputedXYData$, frame$]).pipe(
+      map(([groups, frame]) => frame == null ? groups : groups.map(series =>
+        series.filter(d => frame.value != null && d.multivariate[frame.index]?.value === frame.value)
+      )),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
     const extendsContext: ScatterPlotExtendContext = {
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
@@ -430,7 +442,8 @@ export const scatterPlotConfig: DefinePluginConfig<
       filteredXYMinMaxData$,
       visibleComputedData$,
       visibleComputedRankingByIndexData$,
-      visibleComputedXYData$,
+      visibleComputedXYData$: framePoints$,
+      setFrame: frame => frame$.next(frame),
       graphicTransform$,
       graphicReverseScale$,
       xScale$,
@@ -473,6 +486,7 @@ export const scatterPlotConfig: DefinePluginConfig<
       datasetIndex: {
         toBeTypes: ['number']
       },
+      frameDimension: { toBe: 'dimension name or index', test: isDimension },
       graphicRenderer: {
         toBe: '"svg" | "canvas"',
         test: (value: any) => value === 'svg' || value === 'canvas'

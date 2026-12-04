@@ -166,7 +166,10 @@
       "gridPercentArea": "百分比堆疊區域圖",
       "gridStreamgraph": "串流圖",
       "gridLikert": "李克特量表雙向橫條圖",
-      "gridMarimekko": "馬賽克圖"
+      "gridMarimekko": "馬賽克圖",
+      "scatterFramePlayer": "動態氣泡圖",
+      "scatterDensityContour": "等高線密度圖",
+      "scatterConnectedLine": "連線散佈圖"
     }
   },
   "Playground": {

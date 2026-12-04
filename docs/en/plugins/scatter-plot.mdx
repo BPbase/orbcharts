@@ -100,7 +100,8 @@ These parameters affect the whole ScatterPlot's behavior, listed alongside Layer
 | `yScale` | `XYAxis` | see below | Y axis settings |
 | `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `Point`, `Bubble`, `TrendLine`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `frameDimension` | `string \| number` | `'none'` | Dimension name or zero-based index used by FramePlayer. |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `Point`, `Bubble`, `TrendLine`, `DensityContour`, `ConnectedLine`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
@@ -191,6 +192,28 @@ new ScatterPlot({ Point: {}, QuadrantGuide: { xValue: 100, yValue: 1500 }, Point
 new ScatterPlot({ Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} })
 ```
 
+### FramePlayer
+
+Enable `FramePlayer` and set `frameDimension` to the name or index of a numeric or time dimension. Playback starts paused on the earliest frame. Press play to advance, pause to hold a frame, or play again at the end to restart. The default `frameInterval` is 1000 milliseconds. Axes and bubble sizes use data across frames so successive observations remain comparable. Observations with missing frame values are skipped. Hiding the player or setting the dimension to `'none'` restores all observations.
+
+```ts
+// encoding.multivariate = ['income', 'health', 'population', 'year'].map(from => ({ from, name: from }))
+new ScatterPlot({ frameDimension: 'year', FramePlayer: { frameInterval: 1000 }, Bubble: {}, XYAxes: {} })
+```
+
+### DensityContour
+
+Each panel estimates two-dimensional kernel density in pixel coordinates. Overlapping bands show increasing density. The default `bandwidth` is `'auto'`. A smaller positive pixel value reveals finer clusters. The default `fillColorType` is `'data'`. Pair with `Point` for tooltips on individual observations.
+
+### ConnectedLine
+
+Each series forms its own trajectory. The default `orderDimension` of `'auto'` preserves series input order. Specify a dimension name or index for ascending order. Missing values are skipped and ties retain their input order. Use an index to select a dimension named `auto`. The default `lineColorType` of `'data'` uses the first point’s color. The default `strokeWidth` is 2 pixels.
+
+```ts
+new ScatterPlot({ DensityContour: {}, Point: { radius: 2 }, XYAxes: {}, XZoom: {} })
+new ScatterPlot({ ConnectedLine: { orderDimension: 'year' }, Point: {}, XYAxes: {} })
+```
+
 ### XZoom
 
 When enabled, allows zooming and panning along the X axis. This Layer has no extra parameters:
@@ -211,6 +234,7 @@ interface ScatterPlotPluginParams {
   separateSeries: boolean
   datasetIndex: number
   graphicRenderer: 'svg' | 'canvas'
+  frameDimension: string | number
 }
 
 interface ScatterPlotAllLayerParams {
@@ -222,6 +246,9 @@ interface ScatterPlotAllLayerParams {
   QuadrantGuide: ScatterPlotQuadrantGuideParams
   PointLabel: ScatterPlotPointLabelParams
   TrendLine: ScatterPlotTrendLineParams
+  FramePlayer: ScatterPlotFramePlayerParams
+  DensityContour: ScatterPlotDensityContourParams
+  ConnectedLine: ScatterPlotConnectedLineParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)

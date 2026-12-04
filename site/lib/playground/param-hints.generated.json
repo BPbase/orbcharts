@@ -1377,6 +1377,64 @@
       "Bubble.valueLinearOpacity": {
         "type": "[number, number]"
       },
+      "ConnectedLine": {
+        "type": "ScatterPlotConnectedLineParams"
+      },
+      "ConnectedLine.lineColorType": {
+        "type": "ColorType",
+        "doc": "連線顏色；'data' 使用系列首點的顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ConnectedLine.orderDimension": {
+        "type": "number | string",
+        "doc": "各系列連線順序的維度名稱或索引；'auto' 沿用系列中的資料順序。"
+      },
+      "ConnectedLine.strokeWidth": {
+        "type": "number",
+        "doc": "連線寬度（像素）。"
+      },
+      "DensityContour": {
+        "type": "ScatterPlotDensityContourParams"
+      },
+      "DensityContour.bandwidth": {
+        "type": "number | 'auto'",
+        "doc": "核密度估計的頻寬（像素）；'auto' 使用 D3 預設頻寬。",
+        "options": [
+          "auto"
+        ]
+      },
+      "DensityContour.fillColorType": {
+        "type": "ColorType",
+        "doc": "等高線填色，巢狀色帶由疊色呈現密度。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "FramePlayer": {
+        "type": "ScatterPlotFramePlayerParams"
+      },
+      "FramePlayer.frameInterval": {
+        "type": "number",
+        "doc": "自動切到下一幀的間隔（毫秒），預設 1000。"
+      },
       "Point": {
         "type": "ScatterPlotPointParams"
       },
@@ -1840,9 +1898,13 @@
       "datasetIndex": {
         "type": "number"
       },
+      "frameDimension": {
+        "type": "number | string",
+        "doc": "FramePlayer 分幀的維度名稱或從 0 起算的索引；'none' 關閉分幀。"
+      },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Point、Bubble、TrendLine。",
+        "doc": "資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Point、Bubble、TrendLine、DensityContour、ConnectedLine。",
         "options": [
           "svg",
           "canvas"
@@ -6077,6 +6139,64 @@
       "Bubble.valueLinearOpacity": {
         "type": "[number, number]"
       },
+      "ConnectedLine": {
+        "type": "ScatterPlotConnectedLineParams"
+      },
+      "ConnectedLine.lineColorType": {
+        "type": "ColorType",
+        "doc": "連線顏色；'data' 使用系列首點的顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ConnectedLine.orderDimension": {
+        "type": "number | string",
+        "doc": "各系列連線順序的維度名稱或索引；'auto' 沿用系列中的資料順序。"
+      },
+      "ConnectedLine.strokeWidth": {
+        "type": "number",
+        "doc": "連線寬度（像素）。"
+      },
+      "DensityContour": {
+        "type": "ScatterPlotDensityContourParams"
+      },
+      "DensityContour.bandwidth": {
+        "type": "number | 'auto'",
+        "doc": "核密度估計的頻寬（像素）；'auto' 使用 D3 預設頻寬。",
+        "options": [
+          "auto"
+        ]
+      },
+      "DensityContour.fillColorType": {
+        "type": "ColorType",
+        "doc": "等高線填色，巢狀色帶由疊色呈現密度。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "FramePlayer": {
+        "type": "ScatterPlotFramePlayerParams"
+      },
+      "FramePlayer.frameInterval": {
+        "type": "number",
+        "doc": "自動切到下一幀的間隔（毫秒），預設 1000。"
+      },
       "Hexbin": {
         "type": "HexbinParams"
       },
@@ -6547,9 +6667,13 @@
       "datasetIndex": {
         "type": "number"
       },
+      "frameDimension": {
+        "type": "number | string",
+        "doc": "FramePlayer 分幀的維度名稱或從 0 起算的索引；'none' 關閉分幀。"
+      },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Point、Bubble、TrendLine。",
+        "doc": "資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Point、Bubble、TrendLine、DensityContour、ConnectedLine。",
         "options": [
           "svg",
           "canvas"

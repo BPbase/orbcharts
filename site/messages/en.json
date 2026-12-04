@@ -166,7 +166,10 @@
       "gridPercentArea": "100% stacked area chart",
       "gridStreamgraph": "Streamgraph",
       "gridLikert": "Diverging Likert chart",
-      "gridMarimekko": "Marimekko chart"
+      "gridMarimekko": "Marimekko chart",
+      "scatterFramePlayer": "Animated Bubble Chart",
+      "scatterDensityContour": "Density Contours",
+      "scatterConnectedLine": "Connected Scatterplot"
     }
   },
   "Playground": {
