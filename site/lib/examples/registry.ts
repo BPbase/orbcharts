@@ -461,6 +461,19 @@ export const exampleRegistry: ExampleSpec[] = [
       },
     },
   },
+  // ---- SetPlot（@orbcharts/plugin-set，series，T-EX-SET）----
+  {
+    id: 'set-plot-venn',
+    plugin: 'SetPlot',
+    titleKey: 'setVenn',
+    dataKey: 'setData',
+    chart: {
+      plugins: [
+        { type: 'SetPlot', params: { Venn: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
 ]
 
 /** 以 id 取得範例（找不到回傳 undefined） */
