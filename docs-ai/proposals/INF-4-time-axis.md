@@ -1,6 +1,6 @@
 # INF-4 時間軸設計提案
 
-> 狀態：**第一階段已實作**（依資料點排列）。第二階段（連續時間）尚未實作。
+> 狀態：**第一階段已實作**（依資料點排列）。第二階段已在 GridPlot 實作，支援範圍與相容行為見 [GridPlot 文件](../../docs/zh/plugins/grid-plot.mdx)。
 > 相關：[chart-roadmap.md](../chart-roadmap.md) 第八、九節、[INF-8 語系與格式](INF-8-format-locale.md)（`DateFormat`）、INF-6（類別軸 + multivariate）、未來的股票 module
 
 ## 1. 目標
@@ -56,11 +56,11 @@ encoding: {
 - 類別軸參數 `tickFormat` 在 `type: 'time'` 時接受 `DateFormat`（預設 `'auto'`）；`ticks` 的 `'all'`、數字、`'auto'` 維持既有意義，另新增時間單位寫法（`{ every: 'month' }`）讓使用者指定刻度間隔。
 - CategoryGuide 的 `labelTextFormat`、Tooltip 預設標題：類別為日期時以 `DateFormat` 格式化（Tooltip `utils` 新增 `formatDate(date, format?)`）。
 
-### 3.3 連續時間（第二階段，本次先不實作）
+### 3.3 連續時間（第二階段）
 
 - 類別軸參數 `scaleType: 'band' | 'time'`（預設 `'band'`，即依資料點排列）；`'time'` 時位置依 `categoryTime` 的時間比例。
-- 影響：GridPlot 的 `axisX` 改由時間比例尺計算；長條寬度需改依最小時間間隔計算；CategoryZoom 改以時間範圍縮放；canvas 版的命中判斷與動畫也要跟著改。
-- 建議先只支援 Line、LineArea、Point（不規則取樣多為折線），長條類保持依資料點排列。
+- GridPlot 的 `axisX` 依時間定位。CategoryZoom 使用時間範圍，CategoryGuide 與命中判斷使用最近的可見資料時間。
+- 首版資料圖層支援 Line、LineArea、Point。啟用其他圖層時提示名稱，整個 GridPlot 暫時回到等距排列；隱藏不相容圖層後恢復連續時間。
 - 第一階段的資料模型（`categoryTime`）、刻度與格式工具都可沿用，因此先完成第一階段不會造成重工。
 
 ### 3.4 共用與擴充
@@ -118,6 +118,5 @@ core 日期解析與模型 1 天、時間刻度與日期格式 1.5 天、Categor
 
 ## 10. 後續可擴充（本次不做）
 
-- 連續時間（第 3.3 節）。
 - 時區設定（例如 `timeZone: 'Asia/Taipei'`，讓不同時區的使用者看到交易所當地時間），股票 module 會需要。
 - 交易時段設定（例如午休、盤前盤後），讓日內刻度依交易時段排列。

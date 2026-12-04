@@ -1,8 +1,10 @@
 import * as d3 from 'd3'
 import {
+  filter,
   iif,
   combineLatest,
   switchMap,
+  shareReplay,
   map,
   debounceTime,
   takeUntil,
@@ -96,7 +98,7 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       computedData$: context.computedData$,
       gridContainerPosition$: context.gridContainerPosition$,
       layout$: context.layout$
-    }).pipe(takeUntil(destroy$))
+    }).pipe(takeUntil(destroy$), shareReplay({ bufferSize: 1, refCount: true }))
 
     // Zoom-aware scale: category index -> X/Y pixel position on axes
     const groupScale$ = combineLatest({
@@ -123,13 +125,15 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
     const categoryPosition$ = combineLatest({
       gridGroupPosition: gridGroupPosition$,
       groupScale: groupScale$,
+      axis: context.zoomedCategoryAxis$,
       categoryTimes: categoryTimes$
     }).pipe(
+      filter(data => data.gridGroupPosition.categoryIndex >= 0),
       map(data => ({
         categoryIndex: data.gridGroupPosition.categoryIndex,
         categoryLabel: data.gridGroupPosition.categoryLabel,
         categoryTime: data.categoryTimes[data.gridGroupPosition.categoryIndex] ?? null,
-        axisX: data.groupScale(data.gridGroupPosition.categoryIndex) ?? 0
+        axisX: data.groupScale(data.axis.scaleType === 'time' ? data.categoryTimes[data.gridGroupPosition.categoryIndex]! : data.gridGroupPosition.categoryIndex) ?? 0
       }))
     )
 
@@ -166,6 +170,7 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
     // Use mouseleave (not mouseout) so moving over graphic elements inside doesn't clear the guide
     const clearTrigger$ = merge(
       d3EventObservable(rootSelection, 'mouseleave'),
+      gridGroupPosition$.pipe(filter(position => position.categoryIndex < 0)),
       guideLink.clear$
     ).pipe(
       takeUntil(destroy$)

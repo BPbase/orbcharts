@@ -203,7 +203,7 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | Which Plugins share the category axis (zoom, guide, plot-area alignment): `'auto'` groups with other `'auto'` category-axis Plugins, `'none'` disables synchronization, any other string is a custom group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)) |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (bars, lines, points, etc.). Canvas makes zooming and updates much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, guides, labels, Legend, and Tooltip always render with svg and are not affected. Switch at runtime with `updateParams({ graphicRenderer })`. Layers that support canvas: `Bar`, `BarsPN`, `StackedBar`, `TriangleBar`, `Line`, `LineArea`, `StackedLineArea`, `Point` |
 | `valueScale` | `ValueAxis` | see below | Value axis settings |
-| `categoryScale` | `ReversibleCategoryAxis` | see below | Category axis settings |
+| `categoryScale` | `GridCategoryScale` | see below | Category axis settings |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
@@ -230,13 +230,22 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 | `scaleDomain` | `[number \| 'min' \| 'auto', number \| 'max' \| 'auto']` | `['auto', 'auto']` | Value range |
 | `scaleRange` | `[number, number]` | `[0, 0.9]` | Proportional range mapped to the plotting area |
 
-### `categoryScale` (ReversibleCategoryAxis)
+### `categoryScale` (GridCategoryScale)
 
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `reverse` | `boolean` | `false` | Whether to reverse the category order |
 | `scaleDomain` | `[number, number \| 'max']` | `[0, 'max']` | Category index range |
 | `scalePadding` | `number` | `0.5` | Spacing between categories |
+| `scaleType` | `'band' \| 'time'` | `'band'` | Space samples evenly by category (`band`) or proportionally to elapsed time (`time`) |
+
+Time categories use equal spacing by default, skipping weekends between trading days. Set the encoding’s `category.type` to `'time'` and GridPlot’s `categoryScale` to `{ scaleType: 'time' }` to position samples by elapsed time. For 09:00, 09:05 and 10:00 the two distances have a 1:11 ratio.
+
+Continuous mode supports Line, LineArea, Point, CategoryAxis, ValueAxis, CategoryGuide and CategoryZoom. Enabling another layer or using text categories issues a console warning and switches the whole plot to equal spacing until the conflict is removed.
+
+The initial `scaleDomain` selects original category indices and uses their valid time extent. Each unit of `scalePadding` represents the smallest positive time gap. Samples are ordered by time, invalid dates are skipped, and categories with equal timestamps share a position.
+
+Use `ticks: 'all'` for sample times or `'auto'` and `{ every, step }` for calendar ticks across gaps. Zoom and guide positions follow elapsed time. Panels in the same link group synchronize with others using the same scale type. Time zoom events carry `categoryUnit: 'time'` and a domain in epoch milliseconds.
 
 ## Layer parameters
 
@@ -386,7 +395,7 @@ interface GridPlotPluginParams {
   container: Container
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
   valueScale: ValueAxis
-  categoryScale: ReversibleCategoryAxis
+  categoryScale: GridCategoryScale
   separateSeries: boolean
   datasetIndex: number
   categoryLink: 'auto' | 'none' | string

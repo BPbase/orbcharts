@@ -19,7 +19,7 @@ export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
   container: { ...DEFAULT_CONTAINER },
   direction: 'bottom-up',
   valueScale: { ...DEFAULT_VALUE_AXIS },
-  categoryScale: { ...DEFAULT_CATEGORY_AXIS},
+  categoryScale: { ...DEFAULT_CATEGORY_AXIS, scaleType: 'band' },
   separateSeries: false,
   datasetIndex: 0,
   categoryLink: 'auto',

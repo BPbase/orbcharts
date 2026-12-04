@@ -30,7 +30,8 @@ import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
 import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
 import { resolveCategoryTicks, resolveDeprecatedNull } from '../utils/autoTicks'
-import { resolveTimeCategoryTicks } from '../utils/timeTicks'
+import type { GridCategoryScale } from '../utils/continuousTime'
+import { continuousTimeTicks, resolveTimeCategoryTicks } from '../utils/timeTicks'
 import type { TimeTicksEvery } from '../utils/timeTicks'
 import type { DateFormat } from '../types/PluginParams'
 
@@ -68,6 +69,7 @@ interface ResolvedCategoryAxisParams extends Omit<BaseCategoryAxisParams, 'tickT
   // 實際顯示的刻度（類別索引）
   tickValues: number[]
   // 時間類別：每個類別索引的刻度文字（不是刻度的為空字串）；文字類別為 null
+  continuousLabels?: Map<number, string>
   timeTickLabels: string[] | null
 }
 
@@ -87,7 +89,7 @@ interface BaseCategoryAxisContext {
   layerName: string
   computedData$: Observable<ComputedData<'grid'>>
   baseCategoryAxisParams$: Observable<BaseCategoryAxisParams>
-  categoryAxis$: Observable<ReversibleCategoryAxis>
+  categoryAxis$: Observable<GridCategoryScale>
   valueAxis$: Observable<ValueAxis>
   theme$: Observable<Theme>
   styles$: Observable<GraphicStyles>
@@ -303,7 +305,7 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
       // 用index對應到categoryLabel
       // const categoryLabel = categoryLabels[categoryIndex] ?? '' // 非整數index不顯示
       // return parseTickFormatValue(categoryLabel, baseCategoryAxisParams.tickFormat)
-      return categoryLabelData[categoryIndex]?.text ?? ''
+      return baseCategoryAxisParams.continuousLabels?.get(categoryIndex) ?? categoryLabelData[categoryIndex]?.text ?? ''
     })
     .tickPadding(tickPadding)
 
@@ -320,7 +322,7 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
         .each((categoryIndex: number, i, n) => {
           // const categoryLabel = categoryLabels[categoryIndex] ?? '' // 非整數index不顯示
           // const categoryLabelText = parseTickFormatValue(categoryLabel, baseCategoryAxisParams.tickFormat)
-          const textArr = categoryLabelData[categoryIndex]?.textArr ?? []
+          const textArr = baseCategoryAxisParams.continuousLabels?.get(categoryIndex)?.split('\n') ?? categoryLabelData[categoryIndex]?.textArr ?? []
 
           // 將原本單行文字改為多行文字
           renderTspansOnAxis(d3.select(n[i]), {
@@ -428,6 +430,12 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       // 時間類別（encoding.category.type 'time'）：依時間單位選擇刻度，標籤依刻度單位與語系格式化
       const firstSeries = data.computedData[0] ?? []
       const times = firstSeries.map(d => (d as any).categoryTime ?? null) as (number | null)[]
+      if (data.categoryAxis.scaleType === 'time') {
+        const { values, labels } = continuousTimeTicks(times, getCategoryScaleDomain(data.categoryAxis, data.computedData),
+          ticks, axisLength, data.params.tickFormat as DateFormat, data.locale)
+        return { ...data.params, tickValues: values, timeTickLabels: labels,
+          continuousLabels: new Map(values.map((t, i) => [t, labels[i]])), tickTextRotate: data.params.tickTextRotate === 'auto' ? 0 : data.params.tickTextRotate }
+      }
       if (times.some(time => time !== null)) {
         const result = resolveTimeCategoryTicks({
           ticks,

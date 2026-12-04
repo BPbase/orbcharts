@@ -1412,6 +1412,20 @@ export const visualCases: VisualCase[] = [
     id: 'timeline-time-bubble', data: releaseEventData(), renderers: BOTH,
     encoding: { multivariate: [{ from: 'date', name: 'date', type: 'time' }, { from: 'users', name: 'users' }] },
     createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), TimeBubble: { radiusRange: [6, 24] }, TimeAxis: {} }), new Tooltip()]
+  },
+  {
+    id: 'grid-continuous-time',
+    data: [
+      { category: '2026-03-05T10:00', value: 19 },
+      { category: '2026-03-05T09:00', value: 11 },
+      { category: '2026-03-05T09:05', value: 16 }
+    ],
+    renderers: BOTH, encoding: timeEncoding,
+    createPlugins: r => [new GridPlot({
+      ...noAnimation, ...withRenderer(r), categoryScale: { scaleType: 'time' },
+      LineArea: {}, Line: {}, Point: {}, CategoryAxis: { ticks: { every: 'minute', step: 15 } },
+      ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {}
+    }), new Tooltip()]
   }
 ]
 

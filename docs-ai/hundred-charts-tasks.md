@@ -34,7 +34,7 @@
 |---|---|---|
 | 依數值上色、連續色階、語意色 | `encoding.color.by: 'value'`（Layer 以 `'data'` 取色即可套用，不在 Layer 自訂色階）；漲跌、正負用 `ColorType` 的 `'positive'`、`'negative'`；Legend 自動顯示連續色條 | [INF-3](proposals/INF-3-color-system.md)、`docs/zh/api/encoding.mdx` |
 | 數字與日期格式、語系 | 數值類格式參數一律用 `NumberFormat`（`'auto' \| 'compact' \| 'percent' \| 'integer'`、d3-format 字串、`Intl.NumberFormatOptions` 或函式），日期用 `DateFormat`；工具在 `plugin-basic/src/utils/format.ts`（`createNumberFormatter`、`withNumberFormats`），語系由 `context.locale$` 取得 | [INF-8](proposals/INF-8-format-locale.md)、`docs/zh/api/format.mdx` |
-| 時間類別 | `encoding.category.type: 'time'`，資料的 `categoryTime`（epoch 毫秒）；類別軸依時間單位選刻度（`utils/timeTicks.ts`）；依資料點等距排列、跳過沒有資料的時間。**連續時間比例尺尚未提供**（INF-4 第二階段） | [INF-4](proposals/INF-4-time-axis.md) |
+| 時間類別 | `encoding.category.type: 'time'`，資料的 `categoryTime`（epoch 毫秒）；類別軸依時間單位選刻度（`utils/timeTicks.ts`）；依資料點等距排列、跳過沒有資料的時間。GridPlot 可選用 `categoryScale.scaleType: 'time'` 依實際時間排列 | [INF-4](proposals/INF-4-time-axis.md) |
 | multivariate + 類別軸 | RangePlot 骨架（類別軸、數值軸、輔助線、縮放）；維度參數 `xxxDimensions`（`'auto'` 或維度名稱／索引，`utils/dimensions.ts`）；類別清單 `utils/categoryList.ts`；multivariate 維度可為時間（`type: 'time'`） | [INF-6](proposals/INF-6-category-multivariate.md)、`docs/zh/plugins/range-plot.mdx` |
 | 寬表格多數值 | `encoding.value.fold` 把多個數值欄位展開成 series（只影響 series、grid 資料），搭配 `visibleFilter` 讓不同 Plugin 畫不同數值；`encoding.color.assign` 指定名稱的顏色；series 顏色依名稱在整張圖共用（fold 與 multivariate 並存不撞色） | [INF-7](proposals/INF-7-value-fold.md)、`docs/zh/api/encoding.mdx` |
 | 多面板、共用類別軸 | `styles.padding` 支援百分比（排列面板）；類別軸 Plugin 的 `categoryLink`（同組同步縮放、輔助線、對齊繪圖區）；縮放手勢一律透過 `utils/zoomDispatcher.ts` 的 `registerZoomTarget`（**不要**直接在根 svg 掛 `d3.zoom`），新的類別軸 Plugin 以 `utils/categoryLink.ts` 接上 | [INF-9](proposals/INF-9-category-link.md)、`docs/zh/api/plugin-api.mdx` |
@@ -105,7 +105,7 @@
 | INF-5 | 0 | multivariate 類別對齊 | — | — | Claude | 已完成 | |
 | INF-3 | 0 | 色彩系統（[提案](proposals/INF-3-color-system.md)） | — | — | Claude | 已完成 | |
 | INF-8 | 0 | 數字與日期格式、語系（[提案](proposals/INF-8-format-locale.md)） | — | — | Claude | 已完成 | |
-| INF-4 | 0 | 時間軸（[提案](proposals/INF-4-time-axis.md)） | — | — | Claude | 第一階段已完成（依資料點排列）；連續時間待排 | |
+| INF-4 | 0 | 時間軸（[提案](proposals/INF-4-time-axis.md)） | — | — | Claude | 已完成 | [#34](https://github.com/upstairs0102/orbcharts/pull/34) |
 | INF-6 | 0 | 類別軸 + multivariate：RangePlot 骨架（[提案](proposals/INF-6-category-multivariate.md)） | — | — | Claude | 已完成 | |
 | INF-7 | 0 | 寬表格多數值展開（fold）與依名稱上色（[提案](proposals/INF-7-value-fold.md)） | — | — | Claude | 已完成 | |
 | INF-9 | 0 | 跨 Plugin 共用類別軸：縮放、輔助線、對齊、面板（[提案](proposals/INF-9-category-link.md)） | — | — | Claude | 已完成 | |
@@ -143,14 +143,14 @@
 
 ## Wave 0：基礎架構（INF）
 
-> **已全部完成**（INF-4 的連續時間為第二階段，尚未排定）。由本專案的主要開發 session 完成，完成前不分派 Wave 1 以後的任務。各項會修改 core，依 AGENTS.md 先提方案、確認後實作。背景與現況見 [chart-roadmap.md](chart-roadmap.md) 第八節。
+> **第一階段已完成**，INF-4 第二階段進度見上方任務總表。第一階段由本專案的主要開發 session 完成，完成前不分派 Wave 1 以後的任務。各項會修改 core，依 AGENTS.md 先提方案、確認後實作。背景與現況見 [chart-roadmap.md](chart-roadmap.md) 第八節。
 
 | ID | 內容 | 交付物 |
 |---|---|---|
 | INF-1 | 自動化測試 | 單元測試框架與指令（core 資料模型、plugin-basic 計算函式）；demo 頁面的視覺回歸測試（截圖比對）與指令；在本文件補上「測試指令」 |
 | INF-2 | 套件體積 | d3 改為子模組引入、設定 `sideEffects`，評估各 Plugin 的獨立入口；量測前後體積 |
 | INF-3 | 色彩系統 | Theme 新增連續色盤（sequential、diverging）與語意色（positive、negative，依地區預設）；`Encoding.color.by` 支援 `'value'` 與數值範圍；Legend 支援連續色條 |
-| INF-4 | 時間軸 | 類別可為日期；支援連續時間與「依資料點排列、跳過空檔」兩種模式；時間刻度格式與縮放。第一階段（依資料點排列）已完成：`encoding.category.type: 'time'`、`categoryTime`、類別軸時間刻度；連續時間為第二階段 |
+| INF-4 | 時間軸 | 類別可為日期；支援連續時間與「依資料點排列、跳過空檔」兩種模式；時間刻度格式與縮放。第一階段（依資料點排列）已完成：`encoding.category.type: 'time'`、`categoryTime`、類別軸時間刻度；第二階段在 GridPlot 以 scaleType 選用連續時間 |
 | INF-5 | multivariate 類別對齊 | 跨 series 共用類別順序（同 grid）；series 沒有的類別不補空資料（避免散佈圖出現無效的點），需要時由 Layer 依 `categoryIndex` 處理 |
 | INF-6 | 類別軸 + multivariate | 決定新 Plugin（暫稱 RangePlot）或共用 GridPlot 的軸與縮放 Layer，建立骨架與範例 |
 | INF-7 | 寬表格多數值 | 評估後改為 encoding 層的 `value.fold`（多個數值欄位展開成 series），並加入依名稱共用色階、`color.assign`、20 色預設色票 |
@@ -283,7 +283,7 @@ cd demo && pnpm test:visual:update
 - **資料格式**：multivariate（維度 start、end；category 為任務）。
 - **依賴**：INF-4、T-GRID-2（ReferenceLine 的「今天」線）
 - **工作內容**：Layer `TimeAxis`、`TaskBar`（`intervalDimensions`）、`Milestone`（標籤避免重疊）。
-- **注意**：開始、結束為 multivariate 的時間維度（`type: 'time'`，值為 epoch 毫秒）；時間軸是**連續時間比例尺**（INF-4 第二階段尚未提供），在 TimelinePlot 內以 `d3.scaleTime` 實作 `TimeAxis`，日期格式用 `DateFormat` 與 `createDateFormatter`。若發現需要 core 的支援，在 PR 說明中提出。
+- **注意**：開始、結束為 multivariate 的時間維度（`type: 'time'`，值為 epoch 毫秒）；時間軸是**連續時間比例尺**，在 TimelinePlot 內以 `d3.scaleTime` 實作 `TimeAxis`，日期格式用 `DateFormat` 與 `createDateFormatter`。若發現需要 core 的支援，在 PR 說明中提出。
 
 ### T-RANK-1：RankedPlot 凹凸圖
 

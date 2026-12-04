@@ -174,7 +174,8 @@
       "matrixAdjacency": "Adjacency matrix",
       "timelineGantt": "Gantt chart",
       "timelineMilestones": "Milestone timeline",
-      "timelineTimeBubble": "Value bubble timeline"
+      "timelineTimeBubble": "Value bubble timeline",
+      "gridContinuousTime": "Continuous time line chart"
     }
   },
   "Playground": {

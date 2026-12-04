@@ -26,6 +26,8 @@ export interface BaseCategoryZoomContext {
   // Must NOT use zoomedCategoryAxis$ here — the shadow scale is the reference for rescaling.
   initCategoryAxis$: Observable<{
     scaleDomain: [number, number | 'max']
+    scaleType?: 'band' | 'time'
+    reverse?: boolean
     scalePadding: number
   }>
   categoryMaxIndex$: Observable<number>
@@ -75,6 +77,10 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
           ? data.categoryMaxIndex + data.initCategoryAxis.scalePadding
           : (data.initCategoryAxis.scaleDomain[1] as number) + data.initCategoryAxis.scalePadding
 
+      if (data.initCategoryAxis.scaleType === 'time') {
+        return d3.scaleLinear().domain([categoryScaleDomainMin, categoryScaleDomainMax])
+          .range(data.initCategoryAxis.reverse ? [data.axisWidth, 0] : [0, data.axisWidth])
+      }
       return createValueToAxisScale({
         maxValue: data.categoryMaxIndex,
         minValue: 0,
@@ -87,6 +93,7 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
 
   // 縮放計算所需的最新狀態（資料或尺寸改變時更新，手勢處理時讀取）
   let zoomState: {
+    continuous: boolean
     shadowScale: d3.ScaleLinear<number, number>
     categoryMaxIndex: number
     isHorizontal: boolean
@@ -94,6 +101,7 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
 
   combineLatest({
     initGroupScale: initGroupScale$,
+    axis: initCategoryAxis$,
     categoryMaxIndex: categoryMaxIndex$,
     isHorizontal: isHorizontal$,
     plotArea: categoryLink.plotArea$
@@ -106,6 +114,7 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
     const shadowScale = data.initGroupScale.copy()
     shadowScale.range(shadowScale.range().map(r => r + offset))
     zoomState = {
+      continuous: data.axis.scaleType === 'time',
       shadowScale,
       categoryMaxIndex: data.categoryMaxIndex,
       isHorizontal: data.isHorizontal
@@ -121,6 +130,18 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
         const { shadowScale, categoryMaxIndex, isHorizontal } = zoomState
         const categoryMinIndex = 0
         const t = event.transform
+
+        if (zoomState.continuous) {
+          const [lo, hi] = shadowScale.domain()
+          const [from, to] = (isHorizontal ? t.rescaleX(shadowScale) : t.rescaleY(shadowScale)).domain()
+          const span = Math.max(1, Math.min(hi - lo, to - from))
+          const left = Math.max(lo, Math.min(hi - span, from))
+          // 回寫限制後的變換，讓到達邊界時可立即反向平移或縮放。
+          const k = (hi - lo) / span
+          Object.assign(t, { k, [isHorizontal ? 'x' : 'y']: shadowScale.range()[0] - k * shadowScale(left) })
+          categoryLink.zoom([left, left + span], layerName)
+          return
+        }
 
         const mapGroupIndex = (d: number) => {
           const n = Math.round(d)

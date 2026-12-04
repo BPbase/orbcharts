@@ -72,10 +72,10 @@ function createFakeChart () {
 
 const layout = (top: number, height: number): Layout => ({ top, left: 40, right: 20, bottom: 500 - top - height, width: 740, height, rootWidth: 800, rootHeight: 500 })
 
-function createLink (chart: ReturnType<typeof createFakeChart>, categoryLink: string, top: number, height: number, shownLayers: string[] = []) {
+function createLink (chart: ReturnType<typeof createFakeChart>, categoryLink: string, top: number, height: number, shownLayers: string[] = [], unit$?: BehaviorSubject<'time' | 'band'>) {
   const { updateShared } = chart.addPlugin(shownLayers)
   return createCategoryLink({
-    pluginName: 'GridPlot',
+    pluginName: 'GridPlot', unit$,
     categoryLink$: new BehaviorSubject(categoryLink),
     layout$: new BehaviorSubject(layout(top, height)),
     plugins$: chart.plugins$,
@@ -86,6 +86,23 @@ function createLink (chart: ReturnType<typeof createFakeChart>, categoryLink: st
 }
 
 describe('createCategoryLink', () => {
+  it('同組時間面板同步毫秒範圍，索引面板保持獨立，切換尺度時清除舊範圍', async () => {
+    const chart = createFakeChart()
+    const mode = new BehaviorSubject<'time' | 'band'>('time')
+    const a = createLink(chart, 'auto', 0, 140, [], mode)
+    const b = createLink(chart, 'auto', 160, 140, [], new BehaviorSubject<'time' | 'band'>('time'))
+    const c = createLink(chart, 'auto', 320, 140)
+    a.zoom([1700000000000, 1700000000100], 'CategoryZoom')
+    expect(await firstValueFrom(b.zoomScaleDomain$)).toEqual([1700000000000, 1700000000100])
+    expect(await firstValueFrom(c.zoomScaleDomain$)).toBeNull()
+    mode.next('band')
+    expect(await firstValueFrom(a.zoomScaleDomain$)).toBeNull()
+    c.zoom([2, 7], 'CategoryZoom')
+    expect(await firstValueFrom(a.zoomScaleDomain$)).toEqual([2, 7])
+    expect(await firstValueFrom(b.zoomScaleDomain$)).toEqual([1700000000000, 1700000000100])
+    for (const link of [a, b, c]) link.destroy()
+  })
+
   it('同組的縮放即時同步；不同組、none 不同步', async () => {
     const chart = createFakeChart()
     const a = createLink(chart, 'auto', 0, 300)

@@ -1,3 +1,5 @@
+import { scaleLinear } from 'd3'
+import type { GridCategoryScale } from '../../utils/continuousTime'
 import { centerStackSeries } from './specialLayout'
 import {
   combineLatest,
@@ -211,7 +213,7 @@ export const gridComputedAxesDataObservable = ({ computedData$, signedComputedDa
   computedData$: Observable<ComputedDatumGrid[][]>
   // 計算座標用的數值（mirrorSeries 的 series 為負值）；未提供時使用 computedData$
   signedComputedData$?: Observable<ComputedDatumGrid[][]>
-  categoryAxis$: Observable<ReversibleCategoryAxis>
+  categoryAxis$: Observable<GridCategoryScale>
   valueAxis$: Observable<ValueAxis>
   direction$: Observable<AxisDirection>
   layout$: Observable<Layout>
@@ -229,12 +231,16 @@ export const gridComputedAxesDataObservable = ({ computedData$, signedComputedDa
     map(data => {
       const categoryScale = createOriginCategoryScale(data.computedData[0] ? data.computedData[0].length : 0, data.direction, data.layout)
       const valueScale = createOriginValueScale(getMinMaxValue(data.signedComputedData.flat()), data.direction, data.layout)
+      const width = isDirectionHorizontal(data.direction) ? data.layout.height : data.layout.width
+      const timeScale = data.categoryAxis.scaleType === 'time' ? scaleLinear().domain(data.categoryAxis.scaleDomain as [number, number])
+        .range(data.categoryAxis.reverse ? [width, 0] : [0, width]) : null
       const zeroY = valueScale(0)
 
       return data.computedData.map((seriesData, seriesIndex) => {
         return seriesData.map((categoryDatum, categoryIndex) => {
           const signedValue = data.signedComputedData[seriesIndex]?.[categoryIndex]?.value ?? categoryDatum.value
-          const axisX = categoryScale(categoryIndex)
+          const axisX = timeScale
+            ? timeScale(categoryDatum.categoryTime!) : categoryScale(categoryIndex)
           const axisY = valueScale(signedValue ?? 0)
           return {
             ...categoryDatum,
@@ -525,7 +531,7 @@ export const stackedGraphicTransformObservable = ({ computedData$, stackLayout$,
   stackLayout$: Observable<StackLayout>
   categoryScaleDomainValue$: Observable<[number, number]>
   filteredStackedMinMaxValue$: Observable<[number, number]>
-  categoryAxis$: Observable<ReversibleCategoryAxis>
+  categoryAxis$: Observable<GridCategoryScale>
   valueAxis$: Observable<ValueAxis>
   direction$: Observable<AxisDirection>
   layout$: Observable<Layout>
@@ -557,7 +563,7 @@ export const stackedGraphicTransformObservable = ({ computedData$, stackLayout$,
 
 export const categoryScaleDomainValueObservable = ({ selectedGridData$, categoryAxis$ }: {
   selectedGridData$: Observable<ModelDataGrid>
-  categoryAxis$: Observable<ReversibleCategoryAxis>
+  categoryAxis$: Observable<GridCategoryScale>
 }): Observable<[number, number]> => {
   return combineLatest({
     selectedGridData: selectedGridData$,
@@ -581,7 +587,8 @@ export const categoryScaleDomainValueObservable = ({ selectedGridData$, category
   )
 }
 
-export const filteredMinMaxValueObservable = ({ computedData$, categoryScaleDomainValue$, symmetric$, valueAxis$ }: {
+export const filteredMinMaxValueObservable = ({ computedData$, categoryScaleDomainValue$, symmetric$, valueAxis$, timeMode$ = of(false) }: {
+  timeMode$?: Observable<boolean>
   computedData$: Observable<ComputedData<'grid'>>
   // fullDataFormatter$: Observable<DataFormatterTypeMap<'grid'>>
   categoryScaleDomainValue$: Observable<[number, number]>
@@ -594,17 +601,21 @@ export const filteredMinMaxValueObservable = ({ computedData$, categoryScaleDoma
     computedData: computedData$,
     // fullDataFormatter: fullDataFormatter$,
     categoryScaleDomainValue: categoryScaleDomainValue$,
+    timeMode: timeMode$,
     symmetric: symmetric$ ?? of(false),
     valueAxis: valueAxis$ ?? of(null)
   }).pipe(
     map(data => {
       const filteredData = data.computedData.map((d, i) => {
         return d.filter((_d, _i) => {
-          return _i >= data.categoryScaleDomainValue[0] && _i <= data.categoryScaleDomainValue[1] && _d.visible == true
+          const coordinate = data.timeMode ? _d.categoryTime! : _i
+          return coordinate >= data.categoryScaleDomainValue[0] && coordinate <= data.categoryScaleDomainValue[1] && _d.visible == true
         })
       })
     
-      const filteredMinMax = getMinMaxValue(filteredData.flat())
+      const visible = filteredData.flat()
+      // 視窗落在兩個樣本之間時仍要看得到穿越空檔的折線。
+      const filteredMinMax = getMinMaxValue(data.timeMode && !visible.length ? data.computedData.flat() : visible)
       // if (filteredMinMax[0] === filteredMinMax[1]) {
       //   filteredMinMax[0] = filteredMinMax[1] - 1 // 避免最大及最小值相同造成無法計算scale
       // }
@@ -726,7 +737,7 @@ export const gridAxesReverseTransformObservable = ({ gridAxesTransform$ }: {
 function calcGridDataAreaTransform ({ categoryAmount, originMinMax, categoryAxis, valueAxis, direction, categoryScaleDomainValue, filteredMinMaxValue, width, height }: {
   categoryAmount: number
   originMinMax: [number, number]
-  categoryAxis: ReversibleCategoryAxis
+  categoryAxis: GridCategoryScale
   valueAxis: ValueAxis
   direction: AxisDirection
   categoryScaleDomainValue: [number, number],
@@ -768,6 +779,10 @@ function calcGridDataAreaTransform ({ categoryAmount, originMinMax, categoryAxis
     scaleX = gWidth / categoryAxisWidth
   }
 
+  if (categoryAxis.scaleType === 'time') {
+    translateX = 0
+    scaleX = 1
+  }
   // -- valueScale --
   const filteredMin = filteredMinMaxValue[0]
   let filteredMax = filteredMinMaxValue[1]
@@ -793,7 +808,7 @@ function calcGridDataAreaTransform ({ categoryAmount, originMinMax, categoryAxis
     max = 1 // 避免最大及最小值同等於 0 造成無法計算scale
   }
   const rangeMinY = valueScale(minMax[0] > 0 ? 0 : minMax[0])
-  const rangeMaxY = valueScale(minMax[1] < 0 ? 0 : minMax[1])
+  const rangeMaxY = valueScale(Math.max(0, max))
   translateY = rangeMinY
   const gHeight = rangeMaxY - rangeMinY
   scaleY = gHeight / valueAxisWidth
@@ -812,7 +827,7 @@ export const gridGraphicTransformObservable = ({ computedData$, categoryScaleDom
   computedData$: Observable<ComputedData<'grid'>>
   categoryScaleDomainValue$: Observable<[number, number]>
   filteredMinMaxValue$: Observable<[number, number]>
-  categoryAxis$: Observable<ReversibleCategoryAxis>
+  categoryAxis$: Observable<GridCategoryScale>
   valueAxis$: Observable<ValueAxis>
   direction$: Observable<AxisDirection>
   layout$: Observable<Layout>

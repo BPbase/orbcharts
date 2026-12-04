@@ -226,7 +226,7 @@ new OrbCharts(el, {
 - Category values can be `Date`, epoch milliseconds, or ISO 8601 strings (`'2026-12-03'`, `'2026-12'`, `'2026-12-03T14:30'`, `'2026-12-03T14:30:00+08:00'`). Date-only strings and strings without a time zone are treated as **local time** (JavaScript's `new Date('2026-12-03')` treats them as UTC, which shows the previous day west of UTC). Other strings (such as `'2024Q1'`) are not treated as time.
 - The parsed time is written to each datum's `categoryTime` (epoch milliseconds, `null` when it cannot be parsed); `category` keeps the original string, and `Date` or number values become names like `'2026-12-03'` or `'2026-12-03T14:30'`.
 - Data is laid out **evenly by category index**, so times without data (weekends, holidays, market closures) take no space. The category axis picks ticks by time unit (year, quarter, month, week, day, hour, minute), places each tick on the first datum after the unit starts, and formats labels by locale (see [Locale and number formats](/docs/api/format#date-formats)). CategoryGuide labels and the Tooltip title also show dates.
-- The default is `type: 'text'`, so nothing changes unless you set it. A continuous time axis (positions proportional to actual time) is not supported yet.
+- The default is `type: 'text'`, so nothing changes unless you set it. GridPlot can position categories by elapsed time with `categoryScale.scaleType: 'time'`.
 
 ## Aggregation
 

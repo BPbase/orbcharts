@@ -31,3 +31,31 @@ for (const example of [
     expect(errors).toEqual([])
   })
 }
+
+for (const renderer of ['svg', 'canvas']) {
+  test(`連續時間軸縮放至資料空檔時清除 Tooltip（${renderer}）`, async ({ page }) => {
+    await page.goto(`/visual?case=grid-continuous-time&renderer=${renderer}`)
+    await page.waitForFunction(() => (window as any).__visualReady === true)
+    const chart = await page.locator('[data-visual-chart]').boundingBox()
+    if (!chart) throw new Error('找不到繪圖區')
+    const x = chart.x + chart.width * 0.55
+    const y = chart.y + chart.height * 0.55
+    const tooltip = page.locator('.orbcharts-Tooltip-Tooltip__content')
+    const hoverArea = async () => {
+      await page.mouse.move(x - 2, y)
+      await page.mouse.move(x, y)
+    }
+    await expect(async () => {
+      await hoverArea()
+      await expect(tooltip).toBeVisible({ timeout: 300 })
+    }).toPass()
+    await page.mouse.wheel(0, -1600)
+    // 原圖有跨越多個 15 分鐘的刻度，放大到兩個樣本之間後只剩一個。
+    const ticks = page.locator('.orbcharts-GridPlot-CategoryAxis .tick')
+    await expect(ticks).toHaveCount(1)
+    await expect(async () => {
+      await hoverArea()
+      await expect(tooltip).toBeHidden({ timeout: 300 })
+    }).toPass()
+  })
+}

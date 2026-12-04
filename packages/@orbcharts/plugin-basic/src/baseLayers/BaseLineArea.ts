@@ -17,7 +17,7 @@ import type { TransformData, Layout, ComputedData, ComputedDatumGrid, ContainerP
 import type { ComputedLayoutDatumGrid, ComputedAxesDataGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { createClassName, createUniID, getMinMaxValue } from '../utils/orbchartsUtils'
-import { gridCategoryPositionFnObservable, gridSelectionsObservable } from '../utils/gridObservables'
+import { gridCategoryPositionFnObservable, gridSelectionsObservable, gridSeriesPointerEnabledObservable } from '../utils/gridObservables'
 
 export interface BaseLineAreaParams {
     lineCurve: string;
@@ -476,6 +476,7 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
   combineLatest({
     pathSelectionArr: pathSelectionArr$,
+    pointerEnabled: gridSeriesPointerEnabledObservable(pluginParams$, computedData$),
     computedData: computedData$,
     SeriesDataMap: SeriesDataMap$,
     CategoryDataMap: CategoryDataMap$,
@@ -487,13 +488,14 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
   ).subscribe(data => {
     data.pathSelectionArr.forEach(pathSelection => {
       pathSelection
+        .style('pointer-events', () => data.pointerEnabled ? null : 'none')
         .on('mouseover', (event, datum) => {
           // event.stopPropagation()
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -523,8 +525,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -554,8 +556,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -585,8 +587,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
