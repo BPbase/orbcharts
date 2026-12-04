@@ -51,6 +51,9 @@ import {
   getCategoryAxisPositionFromDirection,
   getValueAxisPositionFromDirection,
 } from './contextObservables'
+import { accumulateSeries, waterfallSteps } from './specialLayout'
+import { WaterfallBar, Lollipop, Dumbbell, Marimekko } from './layers/specialBars'
+import type { GridPlotLineParams } from './types'
 import { Bar } from './layers/Bar'
 import { TriangleBar } from './layers/TriangleBar'
 import { CategoryGuide } from './layers/CategoryGuide'
@@ -79,7 +82,7 @@ export const GridPlot = defineSVGPlugin<
   defaultParams: DEFAULT_SERIES_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（如 Bar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, LineArea, Line, StackedBar, StackedValueAxis, ValueAxis, BarsPN, StackedLineArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel],
+  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, LineArea, Line, StackedBar, StackedValueAxis, ValueAxis, BarsPN, StackedLineArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel, WaterfallBar, Lollipop, Dumbbell, Marimekko],
   setup: (props) => {
     
     // 縮放範圍：由 categoryLink 同步（同組任一 Plugin 的縮放手勢），見 utils/categoryLink.ts
@@ -142,7 +145,7 @@ export const GridPlot = defineSVGPlugin<
       )
     }).pipe(
       debounceTime(0),
-      map(({ gridData, datasetIndex }) => gridData[datasetIndex]),
+      map(({ gridData, datasetIndex }) => gridData[datasetIndex] ?? []),
       distinctUntilChanged(),
       shareReplay(1)
     )
@@ -350,7 +353,15 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
-    const filteredMinMaxValue$ = filteredMinMaxValueObservable({
+    const activeBarParams$ = new BehaviorSubject<GridPlotBarParams | null>(null)
+    const lineMode$ = new BehaviorSubject<NonNullable<GridPlotLineParams['accumulate']>>('none')
+    const waterfallCategories$ = new BehaviorSubject<string[] | null>(null)
+    const lineValues$ = combineLatest([signedComputedData$, lineMode$]).pipe(
+      map(([rows, mode]) => mode === 'none' ? rows : rows.map(row => accumulateSeries(row, mode))),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+
+    const rawLimits$ = filteredMinMaxValueObservable({
       computedData$: signedComputedData$,
       categoryScaleDomainValue$: categoryScaleDomainValue$,
       symmetric$: isMirrored$,
@@ -358,6 +369,32 @@ export const GridPlot = defineSVGPlugin<
     }).pipe(
       shareReplay(1)
     )
+
+    // 累計從全系列起算，縮放時才依視窗內的起訖值決定數值軸。
+    const filteredMinMaxValue$ = combineLatest({
+      raw: rawLimits$, rows: signedComputedData$, line: lineValues$, mode: lineMode$,
+      subtotals: waterfallCategories$, domain: categoryScaleDomainValue$, bar: activeBarParams$
+    }).pipe(map(({ raw, rows, line, mode, subtotals, domain, bar }): [number, number] => {
+      if (!subtotals && mode === 'none') return raw
+      let [min, max] = bar ? raw : [0, 0]
+      const visible = (index: number) => index >= domain[0] && index <= domain[1]
+      if (subtotals) {
+        const names = new Set(subtotals)
+        for (const row of rows) waterfallSteps(row, names).forEach((step, i) => {
+          if (!step || !visible(i)) return
+          min = Math.min(min, step.start, step.end)
+          max = Math.max(max, step.start, step.end)
+        })
+      }
+      if (mode !== 'none') {
+        for (const datum of line.flat()) {
+          if (!datum.visible || datum.value == null || !visible(datum.categoryIndex)) continue
+          min = Math.min(min, datum.value)
+          max = Math.max(max, datum.value)
+        }
+      }
+      return [min, max]
+    }), shareReplay({ bufferSize: 1, refCount: true }))
 
     const filteredStackedMinMaxValue$ = filteredStackedMinMaxValueObservable({
       computedData$,
@@ -440,9 +477,22 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
-    const activeBarParams$ = new BehaviorSubject<GridPlotBarParams | null>(null)
+    const lineAxesData$ = lineMode$.pipe(switchMap(mode => mode === 'none' ? visibleComputedAxesData$ :
+      gridVisibleComputedAxesDataObservable({ computedAxesData$: gridComputedAxesDataObservable({
+        computedData$: lineValues$, categoryAxis$: zoomedCategoryAxis$, valueAxis$, direction$, layout$
+      }) })))
+    const lineGraphicTransform$ = lineMode$.pipe(switchMap(mode => mode === 'none' ? gridGraphicTransform$ :
+      gridGraphicTransformObservable({ computedData$: lineValues$, categoryScaleDomainValue$, filteredMinMaxValue$,
+        categoryAxis$: zoomedCategoryAxis$, valueAxis$, direction$, layout$ })))
     const extendsContext: GridPlotExtendContext = {
       categoryLink,
+      lineAxesData$, lineGraphicTransform$,
+      lineCategoryDataMap$: lineMode$.pipe(switchMap(mode => mode === 'none' ? CategoryDataMap$ :
+        categoryDataMapObservable({ datumList$: lineValues$.pipe(map(rows => rows.flat())) }))),
+      setLineAccumulate: (mode = 'none') => {
+        if (lineMode$.value !== mode) lineMode$.next(mode)
+      },
+      setWaterfallSubtotals: categories => waterfallCategories$.next(categories),
       activeBarParams$,
       setActiveBarParams: params => activeBarParams$.next(params),
       layout$,
@@ -546,6 +596,7 @@ export const GridPlot = defineSVGPlugin<
         test: (value: any) => value === 'all'
           || (Array.isArray(value) && value.every((group: any) => Array.isArray(group) && group.every((label: any) => typeof label === 'string')))
       },
+      stackCenterSeries: { toBeTypes: ['string', 'null'] },
       mirrorSeries: {
         toBeTypes: ['string[]']
       }
