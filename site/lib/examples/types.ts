@@ -24,6 +24,7 @@ export type PluginKey =
   | 'PolarPlot'
   | 'ScatterPlotWithHexbin'
   | 'OrbitPlot'
+  | 'TimelinePlot'
 
 /** 圖表類 Plugin（範例分組用，不含工具類） */
 export type ChartPluginKey = Exclude<PluginKey, 'Legend' | 'Tooltip'>
@@ -53,6 +54,8 @@ export interface ExampleSpec {
   titleKey: string
   /** 指向 data/ 下的共用資料 */
   dataKey: ExampleDataKey
+  /** 此範例使用的模型，預設沿用 Plugin 的主要資料格式。 */
+  dataFormat?: DataFormat
   chart: {
     plugins: PluginSpec[]
     encoding?: Record<string, unknown>
@@ -103,9 +106,11 @@ export type ExampleDataKey =
   | 'surveyScores'
   | 'channelRevenue'
   | 'regionalHistory'
+  | 'timelineData'
 
 /** 各圖表 Plugin 的中繼資料（說明 tab 與展示頁 tag 用，文件連結由此推導） */
 export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSlug: string }> = {
+  TimelinePlot: { dataFormat: 'multivariate', docsSlug: 'timeline-plot' },
   GridPlot: { dataFormat: 'grid', docsSlug: 'grid-plot' },
   PartitionPlot: { dataFormat: 'series', docsSlug: 'partition-plot' },
   ScatterPlot: { dataFormat: 'multivariate', docsSlug: 'scatter-plot' },
@@ -123,4 +128,8 @@ export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSl
   PolarPlot: { dataFormat: 'grid', docsSlug: 'polar-plot' },
   ScatterPlotWithHexbin: { dataFormat: 'multivariate', docsSlug: 'scatter-plot' },
   OrbitPlot: { dataFormat: 'series', docsSlug: 'orbit-plot' },
+}
+
+export function getExampleDataFormat(spec: ExampleSpec): DataFormat {
+  return spec.dataFormat ?? pluginMeta[spec.plugin].dataFormat
 }

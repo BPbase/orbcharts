@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { groupExamplesByPlugin } from '@/lib/examples/registry'
-import { pluginMeta } from '@/lib/examples/types'
 import { ExampleCard } from '@/components/examples/ExampleCard'
 
 interface Props {
@@ -30,14 +29,14 @@ export default async function DemoPage({ params }: Props) {
       </div>
 
       <div className="mt-12 space-y-16">
-        {groups.map(({ plugin, examples }) => (
+        {groups.map(({ plugin, examples, dataFormats }) => (
           <section key={plugin} aria-labelledby={`plugin-${plugin}`}>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2 id={`plugin-${plugin}`} className="text-2xl font-bold tracking-tight">
                 {plugin}
               </h2>
               <span className="rounded-full border bg-muted/50 px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
-                {pluginMeta[plugin].dataFormat}
+                {dataFormats.join(' / ')}
               </span>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">{t(`Plugins.${plugin}`)}</p>

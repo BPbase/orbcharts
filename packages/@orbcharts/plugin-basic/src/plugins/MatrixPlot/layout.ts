@@ -1,12 +1,12 @@
 import { extent, timeMonday, timeMonth } from 'd3'
-import type { ModelDatumGrid } from '@orbcharts/core'
+import type { ModelDataGraph, ModelDatumGraphEdge, ModelDatumGrid } from '@orbcharts/core'
 import type { Layout } from '../../types/PluginParams'
 import { createCategoryList } from '../../utils/categoryList'
 import { createDateFormatter } from '../../utils/format'
 import type { MatrixPlotPluginParams } from './types'
 
 export interface MatrixCell {
-  datum: ModelDatumGrid
+  datum: ModelDatumGrid | ModelDatumGraphEdge
   column: number
   row: number
   fraction: number
@@ -22,8 +22,8 @@ export interface MatrixLayout {
   categoryTimes: (number | null)[]
 }
 
-// 同一系列在同一天（或同一類別）有多筆時，並排在同一格內，保留各自的事件。
-function appendRow(cells: MatrixCell[], groups: Map<number, ModelDatumGrid[]>, columns: number) {
+// 同格的觀測或連線並排，保留各自的事件。
+function appendCells(cells: MatrixCell[], groups: Map<number, MatrixCell['datum'][]>, columns: number) {
   for (const [position, members] of groups) {
     const column = position % columns
     const row = Math.floor(position / columns)
@@ -80,9 +80,33 @@ export function matrixLayout(data: ModelDatumGrid[][], params: MatrixPlotPluginP
       if (members) members.push(d)
       else groups.set(position, [d])
     }
-    appendRow(matrix.cells, groups, matrix.columns)
+    appendCells(matrix.cells, groups, matrix.columns)
   }
   return matrix
+}
+
+/** graph 模型的節點順序決定兩軸。只配置有連線的格子，孤立節點仍保留刻度。 */
+export function adjacencyLayout(graph: ModelDataGraph | undefined, visibleFilter: MatrixPlotPluginParams['visibleFilter']): MatrixLayout {
+  const nodes = graph?.nodes ?? []
+  const ticks = nodes.map((node, index) => ({ index, label: node.name || node.id }))
+  const cells: MatrixCell[] = []
+  const positions = new Map(nodes.map((node, index) => [node.index, index]))
+  const ids = new Map(nodes.map((node, index) => [node.id, index]))
+  const groups = new Map<number, ModelDatumGraphEdge[]>()
+  for (const edge of graph?.edges ?? []) {
+    if (!visibleFilter(edge)) continue
+    // 優先依 id 定位同名節點。以名稱連接時，使用 core 解析的節點索引。
+    const row = ids.get(edge.source) ?? positions.get(edge.sourceIndex)
+    const column = ids.get(edge.target) ?? positions.get(edge.targetIndex)
+    if (row === undefined || column === undefined) continue
+    const position = row * nodes.length + column
+    const edges = groups.get(position)
+    if (edges) edges.push(edge)
+    else groups.set(position, [edge])
+  }
+  appendCells(cells, groups, nodes.length)
+  return { columns: nodes.length, rows: nodes.length, xTicks: ticks, yTicks: ticks,
+    cells, categoryTimes: [], calendar: false }
 }
 
 // 日曆維持正方形，以繪圖區中央對齊。軸與兩種繪製器共用相同座標。

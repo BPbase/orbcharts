@@ -67,7 +67,8 @@
       "MatrixPlot": "Explore values by series and category, weekday and hour, or calendar date.",
       "DistributionPlot": "Compare sample distributions across series with histograms, box plots and strip plots.",
       "OrbitPlot": "Bubbles on concentric orbits: one orbit per series, or larger values closer to the center.",
-      "PolarPlot": "Render grid data in polar coordinates: radar charts, radial bar charts, and radial stacked bar charts."
+      "PolarPlot": "Render grid data in polar coordinates: radar charts, radial bar charts, and radial stacked bar charts.",
+      "TimelinePlot": "Compare task intervals and milestones on a continuous time axis."
     },
     "Examples": {
       "gridBar": "Bar Chart",
@@ -169,7 +170,10 @@
       "gridMarimekko": "Marimekko chart",
       "scatterFramePlayer": "Animated Bubble Chart",
       "scatterDensityContour": "Density Contours",
-      "scatterConnectedLine": "Connected Scatterplot"
+      "scatterConnectedLine": "Connected Scatterplot",
+      "matrixAdjacency": "Adjacency matrix",
+      "timelineGantt": "Gantt chart",
+      "timelineMilestones": "Milestone timeline"
     }
   },
   "Playground": {

@@ -1,4 +1,4 @@
-import type { ChartPluginKey, ExampleSpec } from './types'
+import { getExampleDataFormat, type ChartPluginKey, type ExampleSpec } from './types'
 
 import { regionalEncoding } from './data/scatterSequence'
 
@@ -8,6 +8,10 @@ const stockEncoding = {
 }
 
 const temperatureScale = { scaleDomain: [0, 40], scaleRange: [0, 1] }
+
+const timelineEncoding = {
+  multivariate: ['start', 'end'].map(from => ({ from, name: from, type: 'time' })),
+}
 
 /**
  * 範例總表 — 展示頁卡片與遊樂場的單一事實來源。
@@ -1342,6 +1346,20 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
+    id: 'matrix-plot-adjacency',
+    plugin: 'MatrixPlot',
+    titleKey: 'matrixAdjacency',
+    dataFormat: 'graph',
+    dataKey: 'networkData',
+    chart: {
+      encoding: { color: { by: 'value', domain: [0, 80] } },
+      plugins: [
+        { type: 'MatrixPlot', params: { layout: 'adjacency', HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
     id: 'distribution-plot-histogram',
     plugin: 'DistributionPlot',
     titleKey: 'distributionHistogram',
@@ -1536,6 +1554,26 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  {
+    id: 'timeline-plot-gantt', plugin: 'TimelinePlot', titleKey: 'timelineGantt', dataKey: 'timelineData',
+    chart: {
+      encoding: timelineEncoding,
+      plugins: [
+        { type: 'TimelinePlot', params: { TaskBar: { intervalDimensions: ['start', 'end'] }, TimeAxis: {}, ReferenceLine: { label: 'Today' } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'timeline-plot-milestones', plugin: 'TimelinePlot', titleKey: 'timelineMilestones', dataKey: 'timelineData',
+    chart: {
+      encoding: timelineEncoding,
+      plugins: [
+        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
 ]
 
 /** 以 id 取得範例（找不到回傳 undefined） */
@@ -1547,12 +1585,12 @@ export function getExampleById(id: string): ExampleSpec | undefined {
 export const defaultExample = exampleRegistry[0]
 
 /** 依 Plugin 分組（展示頁 section 與切換選單用），保持 registry 順序 */
-export function groupExamplesByPlugin(): { plugin: ChartPluginKey; examples: ExampleSpec[] }[] {
+export function groupExamplesByPlugin() {
   const groups: { plugin: ChartPluginKey; examples: ExampleSpec[] }[] = []
   for (const spec of exampleRegistry) {
     const group = groups.find((g) => g.plugin === spec.plugin)
     if (group) group.examples.push(spec)
     else groups.push({ plugin: spec.plugin, examples: [spec] })
   }
-  return groups
+  return groups.map(group => ({ ...group, dataFormats: [...new Set(group.examples.map(getExampleDataFormat))] }))
 }

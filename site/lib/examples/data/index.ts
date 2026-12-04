@@ -22,6 +22,7 @@ import { orbitData, radialData } from './orbit'
 import { cashBridge, defectCounts, channelChange, trafficMix, surveyScores, channelRevenue } from './gridSpecial'
 
 import { regionalHistory } from './scatterSequence'
+import { timelineData } from './timeline'
 
 /** 共用資料總表 — ExampleSpec.dataKey 由此解析 */
 export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
@@ -66,6 +67,7 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   surveyScores,
   channelRevenue,
   regionalHistory,
+  timelineData,
 }
 
 export {

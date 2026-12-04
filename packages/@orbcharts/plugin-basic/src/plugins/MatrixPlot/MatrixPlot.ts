@@ -1,17 +1,17 @@
-import { combineLatest, distinctUntilChanged, map, shareReplay } from 'rxjs'
+import { type Observable, combineLatest, distinctUntilChanged, map, shareReplay, switchMap } from 'rxjs'
 import { defineSVGPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/categoryLink'
 import { layoutObservable, highlightObservable } from '../../utils/observables'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
-import { matrixLayout } from './layout'
+import { adjacencyLayout, matrixLayout, type MatrixCell } from './layout'
 import { DEFAULT_MATRIX_PLOT_PARAMS } from './defaults'
 import { HeatCell } from './layers/HeatCell'
 import { MatrixBubble } from './layers/MatrixBubble'
 import { CategoryAxis, SeriesAxis } from './layers/axes'
 import type { MatrixPlotExtendContext, MatrixPlotPluginParams, MatrixPlotAllLayerParams } from './types'
 
-/** 以同一份 grid 資料建立系列 × 類別矩陣或日曆。 */
+/** 以 grid 資料繪製系列 × 類別矩陣或日曆，以 graph 資料繪製鄰接矩陣。 */
 export const MatrixPlot = defineSVGPlugin<MatrixPlotExtendContext, MatrixPlotPluginParams, MatrixPlotAllLayerParams>({
   name: 'MatrixPlot',
   defaultParams: DEFAULT_MATRIX_PLOT_PARAMS,
@@ -19,7 +19,7 @@ export const MatrixPlot = defineSVGPlugin<MatrixPlotExtendContext, MatrixPlotPlu
   layerRenderer: p => p.graphicRenderer,
   validator: (p: MatrixPlotPluginParams) => {
     const result = validateObject(p, {
-      layout: { toBe: 'grid | calendar', test: v => v === 'grid' || v === 'calendar' },
+      layout: { toBe: 'grid | calendar | adjacency', test: v => v === 'grid' || v === 'calendar' || v === 'adjacency' },
       categoryLink: { toBeTypes: ['string'] },
       graphicRenderer: { toBe: 'svg | canvas', test: v => v === 'svg' || v === 'canvas' },
       datasetIndex: { toBe: 'non-negative integer', test: v => Number.isInteger(v) && v >= 0 },
@@ -41,12 +41,20 @@ export const MatrixPlot = defineSVGPlugin<MatrixPlotExtendContext, MatrixPlotPlu
     const layout$ = layoutObservable({ size$: context.size$, padding$: padding.padding$ })
     const link = createCategoryLink({ pluginName: 'MatrixPlot', categoryLink$, layout$, plugins$: context.plugins$,
       event$: context.event$, eventTrigger$: context.eventTrigger$, updateShared })
-    const rows$ = combineLatest([context.gridData$, pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())])
-      .pipe(map(([data, i]) => data[i] ?? []))
-    const matrix$ = combineLatest([rows$, pluginParams$, context.locale$, link.zoomScaleDomain$]).pipe(
-      map(([rows, params, locale, domain]) => matrixLayout(rows, params, locale, domain)),
+    const adjacency$ = pluginParams$.pipe(map(p => p.layout === 'adjacency'), distinctUntilChanged())
+    const datasetIndex$ = pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())
+    const rows$ = combineLatest([context.gridData$, datasetIndex$]).pipe(map(([data, i]) => data[i] ?? []))
+    const graph$ = combineLatest([context.graphData$, datasetIndex$]).pipe(map(([data, i]) => data[i]))
+    const matrix$ = adjacency$.pipe(
+      switchMap(adjacency => adjacency
+        ? combineLatest([graph$, pluginParams$]).pipe(map(([graph, p]) => adjacencyLayout(graph, p.visibleFilter)))
+        : combineLatest([rows$, pluginParams$, context.locale$, link.zoomScaleDomain$]).pipe(
+          map(([rows, params, locale, domain]) => matrixLayout(rows, params, locale, domain)))),
       shareReplay({ bufferSize: 1, refCount: true }))
-    const highlight$ = highlightObservable({ datumList$: rows$.pipe(map(rows => rows.flat())),
+    const datumList$: Observable<MatrixCell['datum'][]> = adjacency$.pipe(switchMap(adjacency => adjacency
+      ? graph$.pipe(map(graph => graph?.edges ?? []))
+      : rows$.pipe(map(rows => rows.flat()))))
+    const highlight$ = highlightObservable({ datumList$,
       styles$: pluginParams$.pipe(map(p => p.styles)), event$: context.event$ })
     props.context = { ...context, matrix$, layout$, highlight$, updateAxisRequiredPadding: padding.updateRequiredPadding }
     return () => { link.destroy(); padding.destroy() }

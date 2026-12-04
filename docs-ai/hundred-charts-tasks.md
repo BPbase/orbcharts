@@ -120,7 +120,7 @@
 | T-GRID-3 | 2 | GridPlot 特殊長條與堆疊 | 31–33、48、50–52、96 | T-GRID-1、T-GRID-2 | GPT | 審查中 | [#25](https://github.com/upstairs0102/orbcharts/pull/25) |
 | T-RANGE-1 | 2 | RangePlot：K 線、範圍面積 | 46、47、49 | INF-4、INF-5、INF-6 | Claude | 審查中 | [#9](https://github.com/upstairs0102/orbcharts/pull/9) |
 | T-POLAR-1 | 2 | PolarPlot（新） | 68、69、95 | T-GRID-1 | Gemini | 審查中 | [#19](https://github.com/upstairs0102/orbcharts/pull/19) |
-| T-TIME-1 | 2 | TimelinePlot（新） | 70、71 | INF-4、T-GRID-2 | GPT | 待開始 | |
+| T-TIME-1 | 2 | TimelinePlot（新） | 70、71 | INF-4、T-GRID-2 | GPT | 審查中 | [#28](https://github.com/upstairs0102/orbcharts/pull/28) |
 | T-RANK-1 | 2 | RankedPlot 凹凸圖 | 53 | Wave 0 | GPT | 審查中 | [#8](https://github.com/upstairs0102/orbcharts/pull/8) |
 | T-FORCE-0 | 2 | 力導向泡泡共用核心 | — | Wave 0 | Claude | 審查中 | [#10](https://github.com/upstairs0102/orbcharts/pull/10) |
 | T-ORB-PART | 3 | 分群泡泡、水球、泡泡標籤雲 | 72、82、89 | T-FORCE-0、T-PART-1 | Claude | 已完成 | [#18](https://github.com/upstairs0102/orbcharts/pull/18) |
@@ -131,7 +131,7 @@
 | T-ORB-SCAT | 3 | 動態氣泡、等高線、連線散佈 | 81、93、94 | T-SCAT-1 | GPT | 審查中 | [#30](https://github.com/upstairs0102/orbcharts/pull/30) |
 | T-ORB-RACE | 3 | 競賽泡泡 | 80 | T-FORCE-0 | Claude | 審查中 | [#26](https://github.com/upstairs0102/orbcharts/pull/26) |
 | T-ORB-TIME | 3 | 數值泡泡時間軸 | 90 | T-FORCE-0、T-TIME-1 | Gemini | 待開始 | |
-| T-MATRIX-2 | 3 | 鄰接矩陣 | 88 | T-MATRIX-1 | GPT | 待開始 | |
+| T-MATRIX-2 | 3 | 鄰接矩陣 | 88 | T-MATRIX-1 | GPT | 審查中 | [#29](https://github.com/upstairs0102/orbcharts/pull/29) |
 | T-EX-WORDCLOUD | 4 | `@orbcharts/plugin-wordcloud` | 97 | Wave 0 | GPT | 審查中 | [#12](https://github.com/upstairs0102/orbcharts/pull/12) |
 | T-EX-FLOW | 4 | `@orbcharts/plugin-flow`（桑基） | 98 | Wave 0 | GPT | 審查中 | [#11](https://github.com/upstairs0102/orbcharts/pull/11) |
 | T-EX-DENSITY | 4 | `@orbcharts/plugin-density`（六角箱） | 99 | T-SCAT-1 | Gemini | 審查中 | [#17](https://github.com/upstairs0102/orbcharts/pull/17) |

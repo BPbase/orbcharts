@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { ExternalLink } from 'lucide-react'
 import { Link } from '@/lib/i18n/navigation'
 import { generateExampleCode } from '@/lib/examples/codegen'
-import { pluginMeta } from '@/lib/examples/types'
+import { getExampleDataFormat, pluginMeta } from '@/lib/examples/types'
 import type { ExampleSpec } from '@/lib/examples/types'
 
 interface Props {
@@ -21,6 +21,7 @@ interface Props {
 export function InfoPanel({ spec, exampleTitle }: Props) {
   const t = useTranslations('Playground.Info')
   const meta = pluginMeta[spec.plugin]
+  const dataFormat = getExampleDataFormat(spec)
 
   const standaloneCode = useMemo(
     () => generateExampleCode(spec, { mode: 'standalone' }),
@@ -35,7 +36,7 @@ export function InfoPanel({ spec, exampleTitle }: Props) {
         <dt className="font-medium text-muted-foreground">{t('plugin')}</dt>
         <dd className="font-mono">{spec.plugin}</dd>
         <dt className="font-medium text-muted-foreground">{t('dataFormat')}</dt>
-        <dd className="font-mono">{meta.dataFormat}</dd>
+        <dd className="font-mono">{dataFormat}</dd>
       </dl>
 
       <div>
@@ -52,10 +53,10 @@ export function InfoPanel({ spec, exampleTitle }: Props) {
           </li>
           <li>
             <Link
-              href={`/docs/data-formats/${meta.dataFormat}`}
+              href={`/docs/data-formats/${dataFormat}`}
               className="inline-flex items-center gap-1.5 text-brand hover:underline"
             >
-              {t('dataFormatDocs', { format: meta.dataFormat })}
+              {t('dataFormatDocs', { format: dataFormat })}
               <ExternalLink className="size-3.5" aria-hidden="true" />
             </Link>
           </li>
