@@ -1,4 +1,4 @@
-import type { ScatterPlotPluginParams, ScatterPlotXZoomParams, ScatterPlotXYAxesParams, ScatterPlotXYGuideParams, ScatterPlotBubbleParams, ScatterPlotPointParams } from './types'
+import type { ScatterPlotQuadrantGuideParams, ScatterPlotPointLabelParams, ScatterPlotTrendLineParams, ScatterPlotPluginParams, ScatterPlotXZoomParams, ScatterPlotXYAxesParams, ScatterPlotXYGuideParams, ScatterPlotBubbleParams, ScatterPlotPointParams } from './types'
 import { DEFAULT_X_Y_AXIS, DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 
 export const DEFAULT_SCATTER_PLOT_PARAMS: ScatterPlotPluginParams = {
@@ -104,4 +104,21 @@ export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
 
 export const DEFAULT_SCATTER_PLOT_X_ZOOM_PARAMS: ScatterPlotXZoomParams = {
 
+}
+
+export const DEFAULT_QUADRANT_GUIDE_PARAMS: ScatterPlotQuadrantGuideParams = {
+  xValue: 'auto',
+  yValue: 'auto',
+  titles: ['II', 'I', 'III', 'IV']
+}
+
+export const DEFAULT_POINT_LABEL_PARAMS: ScatterPlotPointLabelParams = {
+  labelFn: d => d.name,
+  labelColorType: 'primary'
+}
+DEFAULT_POINT_LABEL_PARAMS.labelFn.toString = () => 'd => d.name'
+
+export const DEFAULT_TREND_LINE_PARAMS: ScatterPlotTrendLineParams = {
+  lineColorType: 'primary',
+  strokeWidth: 2
 }

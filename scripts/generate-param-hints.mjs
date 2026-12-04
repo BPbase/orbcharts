@@ -23,7 +23,11 @@ const PLUGIN_DIR = join(ROOT, 'packages/@orbcharts/plugin-basic')
 const OUTPUT = join(ROOT, 'site/lib/playground/param-hints.generated.json')
 const PLUGIN_NAMES = [
   'GridPlot', 'PartitionPlot', 'ScatterPlot', 'NetworkPlot', 'HierarchyPlot', 'RacingPlot',
-  'RankedPlot', 'CategoricalPlot', 'RangePlot', 'Legend', 'Tooltip'
+  'RankedPlot', 'CategoricalPlot', 'RangePlot', 'Legend', 'Tooltip', 'DistributionPlot'
+]
+// 獨立 plugin module 的額外 Plugin 來源
+const EXTRA_PLUGINS = [
+  { name: 'SetPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-set') }
 ]
 
 const require = createRequire(join(PLUGIN_DIR, 'package.json'))
@@ -33,17 +37,21 @@ const isCheck = process.argv.includes('--check')
 
 // ---- 讀取型別 ----
 
-const pluginTypesFile = name => join(PLUGIN_DIR, `dist/src/plugins/${name}/types.d.ts`)
+const pluginEntries = [
+  ...PLUGIN_NAMES.map(name => ({ name, packageDir: PLUGIN_DIR })),
+  ...EXTRA_PLUGINS
+]
+const pluginTypesFile = ({ name, packageDir }) => join(packageDir, `dist/src/plugins/${name}/types.d.ts`)
 const coreTypesFile = name => join(CORE_DIR, `dist/src/types/${name}.d.ts`)
 
 const entryFiles = [
-  ...PLUGIN_NAMES.map(pluginTypesFile),
+  ...pluginEntries.map(pluginTypesFile),
   coreTypesFile('Encoding'),
   coreTypesFile('Theme')
 ]
 for (const file of entryFiles) {
   if (!existsSync(file)) {
-    console.error(`[param-hints] 找不到 ${file}，請先建置 @orbcharts/core 與 @orbcharts/plugin-basic`)
+    console.error(`[param-hints] 找不到 ${file}，請先建置 @orbcharts/core 與各 plugin 套件`)
     process.exit(1)
   }
 }
@@ -228,10 +236,12 @@ function sortObject (object) {
 
 function generate () {
   const plugins = {}
-  for (const name of PLUGIN_NAMES) {
+  for (const entry of pluginEntries) {
+    const { name } = entry
+    const typesFile = pluginTypesFile(entry)
     const hints = {}
-    walk(findInterface(pluginTypesFile(name), `${name}PluginParams`), '', hints)
-    const layers = findInterface(pluginTypesFile(name), `${name}AllLayerParams`)
+    walk(findInterface(typesFile, `${name}PluginParams`), '', hints)
+    const layers = findInterface(typesFile, `${name}AllLayerParams`)
     for (const layer of checker.getPropertiesOfType(layers)) {
       const declaration = layer.valueDeclaration ?? layer.declarations?.[0]
       const layerType = checker.getTypeOfSymbolAtLocation(layer, declaration)
@@ -302,9 +312,14 @@ function checkDefaults (section, defaults, hints) {
   }
 }
 
-const pluginModule = await import(pathToFileURL(join(PLUGIN_DIR, 'dist/es/index.js')).href)
-for (const name of PLUGIN_NAMES) {
-  const instance = new pluginModule[name]()
+const loadedModules = new Map()
+for (const entry of pluginEntries) {
+  const { name, packageDir } = entry
+  if (!loadedModules.has(packageDir)) {
+    loadedModules.set(packageDir, await import(pathToFileURL(join(packageDir, 'dist/es/index.js')).href))
+  }
+  const mod = loadedModules.get(packageDir)
+  const instance = new mod[name]()
   checkDefaults(name, instance.getParams(), result.plugins[name])
 }
 const coreDefaults = await import(pathToFileURL(join(CORE_DIR, 'dist/es/chart/defaults.js')).href)
