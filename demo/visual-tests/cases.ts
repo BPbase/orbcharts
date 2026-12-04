@@ -11,8 +11,10 @@ import {
   RacingPlot,
   RankedPlot,
   CategoricalPlot,
-  RangePlot
+  RangePlot,
+  Tooltip
 } from '@orbcharts/plugin-basic'
+import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'
 
 export type Renderer = 'svg' | 'canvas'
 
@@ -517,5 +519,25 @@ export const visualCases: VisualCase[] = [
     data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
     renderers: ['canvas'],
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  {
+    id: 'wordcloud-words',
+    data: [
+      { series: 'Design', name: 'Typography', value: 68 },
+      { series: 'Data', name: 'Analysis', value: 54 },
+      { series: 'Design', name: '色彩', value: 41 },
+      { series: 'Code', name: 'TypeScript', value: 36 },
+      { series: 'Data', name: 'Samples', value: 27 },
+      { series: 'Code', name: 'Canvas', value: 23 },
+      { series: 'Design', name: 'Layout', value: 18 },
+      { series: 'Data', name: 'Scale', value: 14 },
+      { series: 'Code', name: 'SVG', value: 10 },
+      { series: 'Code', name: 'Ignored', value: 0 },
+    ],
+    renderers: BOTH,
+    createPlugins: r => [
+      new WordCloudPlot({ ...noAnimation, ...withRenderer(r), Words: { rotationAngles: [0, 0, 0, 90] } }),
+      new Tooltip()
+    ]
   }
 ]

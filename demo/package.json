@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@orbcharts/core": "workspace:*",
+    "@orbcharts/plugin-wordcloud": "workspace:*",
     "@orbcharts/plugin-basic": "workspace:*",
     "next": "16.1.1",
     "orbcharts": "workspace:*",
