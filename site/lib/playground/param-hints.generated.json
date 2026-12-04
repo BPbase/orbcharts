@@ -2510,6 +2510,37 @@
       "RankAxis.seriesLabelPadding": {
         "type": "number"
       },
+      "RankLine": {
+        "type": "RankedPlotRankLineParams"
+      },
+      "RankLine.lineCurve": {
+        "type": "RankLineCurve",
+        "doc": "曲線類型，預設 `'curveBumpX'`（凹凸圖專用的水平切線 S 型曲線）",
+        "expanded": "'curveBumpX' | 'curveLinear' | 'curveMonotoneX' | 'curveCatmullRom' | 'curveBasis' | 'curveNatural' | 'curveStep' | 'curveStepAfter' | 'curveStepBefore'",
+        "options": [
+          "curveBumpX",
+          "curveLinear",
+          "curveMonotoneX",
+          "curveCatmullRom",
+          "curveBasis",
+          "curveNatural",
+          "curveStep",
+          "curveStepAfter",
+          "curveStepBefore"
+        ]
+      },
+      "RankLine.lineWidth": {
+        "type": "number",
+        "doc": "線條寬度（px），預設 `3`"
+      },
+      "RankLine.opacity": {
+        "type": "number",
+        "doc": "線條透明度（0–1），預設 `0.85`"
+      },
+      "RankLine.showZeroValue": {
+        "type": "boolean",
+        "doc": "是否連接數值為 0 的資料點（與 `RankedBubble.showZeroValue` 一致），預設 `false`"
+      },
       "RankedBubble": {
         "type": "RankedPlotRankedBubbleParams"
       },
@@ -2553,7 +2584,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RankedBubble。",
+        "doc": "資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RankedBubble、RankLine。",
         "options": [
           "svg",
           "canvas"
@@ -2564,8 +2595,18 @@
       },
       "rankedScale.limit": {
         "type": "number | 'auto'",
+        "doc": "顯示的排名數量上限；`'auto'` 依容器高度自動決定",
         "options": [
           "auto"
+        ]
+      },
+      "rankedScale.rankBy": {
+        "type": "'auto' | 'total' | 'category'",
+        "doc": "排名計算方式：\n- `'auto'`（預設）：顯示 `RankLine` 時依各類別各自排名（凹凸圖），否則依顯示範圍內總和排名（固定列）\n- `'total'`：依顯示範圍內的數值總和排名，同一 series 固定在同一列\n- `'category'`：依每個類別各自的數值排名，同一 series 的 Y 位置會隨類別排名起伏",
+        "options": [
+          "auto",
+          "total",
+          "category"
         ]
       },
       "styles": {

@@ -461,6 +461,31 @@ export const exampleRegistry: ExampleSpec[] = [
       },
     },
   },
+  // ---- RankedPlot 凹凸圖（T-RANK-1）----
+  {
+    id: 'ranked-plot-bump',
+    plugin: 'RankedPlot',
+    titleKey: 'rankedBump',
+    dataKey: 'rankedData',
+    chart: {
+      plugins: [
+        {
+          type: 'RankedPlot',
+          params: {
+            styles: { highlightTarget: 'series' },
+            RankLine: {},
+            RankedBubble: { sizeAdjust: 0.65 },
+            RankAxis: {},
+            CategoryAxis: {},
+            CategoryGuide: {},
+            CategoryZoom: {},
+          },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
 ]
 
 /** 以 id 取得範例（找不到回傳 undefined） */

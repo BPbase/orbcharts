@@ -517,5 +517,12 @@ export const visualCases: VisualCase[] = [
     data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
     renderers: ['canvas'],
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  // ---- RankedPlot 凹凸圖（T-RANK-1）----
+  {
+    id: 'ranked-bump',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankedBubble: { sizeAdjust: 0.65 }, CategoryAxis: {}, RankAxis: {} } as any)]
   }
 ]

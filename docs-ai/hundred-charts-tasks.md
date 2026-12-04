@@ -121,7 +121,7 @@
 | T-RANGE-1 | 2 | RangePlot：K 線、範圍面積 | 46、47、49 | INF-4、INF-5、INF-6 | Claude | 待開始 | |
 | T-POLAR-1 | 2 | PolarPlot（新） | 68、69、95 | T-GRID-1 | Gemini | 待開始 | |
 | T-TIME-1 | 2 | TimelinePlot（新） | 70、71 | INF-4、T-GRID-2 | GPT | 待開始 | |
-| T-RANK-1 | 2 | RankedPlot 凹凸圖 | 53 | Wave 0 | GPT | 待開始 | |
+| T-RANK-1 | 2 | RankedPlot 凹凸圖 | 53 | Wave 0 | GPT | 審查中 | |
 | T-FORCE-0 | 2 | 力導向泡泡共用核心 | — | Wave 0 | Claude | 待開始 | |
 | T-ORB-PART | 3 | 分群泡泡、水球、泡泡標籤雲 | 72、82、89 | T-FORCE-0、T-PART-1 | Claude | 待開始 | |
 | T-ORB-DIST | 3 | 蜂群、數值軸泡泡、小提琴、山脊 | 73、74、91、92 | T-FORCE-0、T-DIST-1 | Gemini | 待開始 | |
