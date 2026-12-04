@@ -65,7 +65,9 @@
       "RangePlot": "類別軸上的數值範圍：浮動長條（最低～最高），日後的 K 線、範圍面積。",
       "WordCloudPlot": "依 series 資料的權重調整字級，將文字排成詞雲。",
       "MatrixPlot": "以顏色或泡泡大小呈現系列與類別的交叉分布，也可依日曆排列。",
-      "DistributionPlot": "依系列比較樣本分布，支援直方圖、箱型圖與抖動點圖。"
+      "DistributionPlot": "依系列比較樣本分布，支援直方圖、箱型圖與抖動點圖。",
+      "OrbitPlot": "泡泡排在同心軌道上：依系列分圈，或數值越大越靠近中心。",
+      "PolarPlot": "以極座標呈現 grid 資料：雷達圖、放射長條圖與放射堆疊長條圖。"
     },
     "Examples": {
       "gridBar": "長條圖（Bar Chart）",
@@ -141,10 +143,15 @@
       "partitionNestedDonut": "多層甜甜圈",
       "partitionPictogram": "象形圖",
       "setVenn": "文氏圖（Venn Diagram）",
+      "polarRadar": "雷達圖（Radar Chart）",
+      "polarRadialBar": "放射長條圖（Radial Bar）",
+      "polarRadialStackedBar": "放射堆疊長條圖（Radial Stacked Bar）",
       "partitionGroupedBubble": "分群泡泡圖（Grouped Bubble）",
       "partitionLiquidFill": "水球圖（Liquid Fill）",
       "partitionTagCloud": "泡泡標籤雲（Tag Cloud）",
       "scatterHexbin": "六角箱密度圖",
+      "orbitBubble": "軌道泡泡圖（Orbit Bubble）",
+      "orbitRadialBubble": "中心輻射泡泡圖（Radial Bubble）",
       "hierarchyForceTree": "力導向樹（Force Tree）"
     }
   },

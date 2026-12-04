@@ -65,7 +65,9 @@
       "RangePlot": "Value ranges on a category axis: floating bars (low to high), later candlesticks and range areas.",
       "WordCloudPlot": "Word clouds sized by the weights in a series dataset.",
       "MatrixPlot": "Explore values by series and category, weekday and hour, or calendar date.",
-      "DistributionPlot": "Compare sample distributions across series with histograms, box plots and strip plots."
+      "DistributionPlot": "Compare sample distributions across series with histograms, box plots and strip plots.",
+      "OrbitPlot": "Bubbles on concentric orbits: one orbit per series, or larger values closer to the center.",
+      "PolarPlot": "Render grid data in polar coordinates: radar charts, radial bar charts, and radial stacked bar charts."
     },
     "Examples": {
       "gridBar": "Bar Chart",
@@ -141,10 +143,15 @@
       "partitionNestedDonut": "Nested Donut",
       "partitionPictogram": "Pictogram",
       "setVenn": "Venn Diagram",
+      "polarRadar": "Radar Chart",
+      "polarRadialBar": "Radial Bar Chart",
+      "polarRadialStackedBar": "Radial Stacked Bar Chart",
       "partitionGroupedBubble": "Grouped Bubble Chart",
       "partitionLiquidFill": "Liquid Fill Chart",
       "partitionTagCloud": "Bubble Tag Cloud",
       "scatterHexbin": "Hexbin Density Plot",
+      "orbitBubble": "Orbit Bubble Chart",
+      "orbitRadialBubble": "Radial Bubble Chart",
       "hierarchyForceTree": "Force-Directed Tree"
     }
   },

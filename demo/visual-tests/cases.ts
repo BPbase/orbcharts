@@ -14,6 +14,8 @@ import {
   CategoricalPlot,
   RangePlot,
   MatrixPlot,
+  OrbitPlot,
+  PolarPlot,
   Tooltip
 } from '@orbcharts/plugin-basic'
 import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
@@ -1148,6 +1150,28 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     createPlugins: r => [new SetPlot({ ...noAnimation, ...withRenderer(r), Venn: {} } as any)]
   },
+  // ---- PolarPlot（T-POLAR-1）----
+  // #68 雷達圖
+  {
+    id: 'polar-radar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new PolarPlot({ ...noAnimation, ...withRenderer(r), Radar: {}, PolarAxis: {} })]
+  },
+  // #69 放射長條圖
+  {
+    id: 'polar-radial-bar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new PolarPlot({ ...noAnimation, ...withRenderer(r), RadialBar: {}, PolarAxis: {} })]
+  },
+  // #95 放射堆疊長條圖
+  {
+    id: 'polar-radial-stacked-bar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new PolarPlot({ ...noAnimation, ...withRenderer(r), RadialStackedBar: {}, PolarAxis: {} })]
+  },
   // ---- PartitionPlot 的 Orb 特色（T-ORB-PART）----
   // #72 分群泡泡：groupBy 依 series 分群（Bubble 只有 svg 版）
   {
@@ -1186,6 +1210,23 @@ export const visualCases: VisualCase[] = [
       new ScatterPlotWithHexbin({ ...noAnimation, ...withRenderer(r), Hexbin: { radius: 14 }, XYAxes: {}, XZoom: {} }),
       new Tooltip()
     ]
+  },
+  // ---- OrbitPlot（T-ORB-ORBIT）----
+  // #78 軌道泡泡：每個 series 一個軌道
+  {
+    id: 'orbit-series',
+    data: orbitCaseData(),
+    renderers: BOTH,
+    settleMs: 6000,
+    createPlugins: r => [new OrbitPlot({ ...noAnimation, ...withRenderer(r), OrbitRing: {}, OrbitBubble: {}, radiusBy: 'series' })]
+  },
+  // #79 中心輻射泡泡：數值越大越靠近中心
+  {
+    id: 'orbit-value',
+    data: orbitCaseData(),
+    renderers: BOTH,
+    settleMs: 6000,
+    createPlugins: r => [new OrbitPlot({ ...noAnimation, ...withRenderer(r), OrbitRing: {}, OrbitBubble: {}, radiusBy: 'value' })]
   },
   // ---- HierarchyPlot 力導向樹（T-ORB-HIER）----
   // #77 全部展開
@@ -1255,4 +1296,14 @@ function bubbleGroupData (): RawData {
 function tagCloudData (): RawData {
   return ([['Chart', 120], ['D3', 88], ['RxJS', 55], ['Canvas', 46], ['SVG', 52], ['Plugin', 64], ['Layer', 40], ['Zoom', 24], ['Color', 30], ['Legend', 26]] as const)
     .map(([name, value]) => ({ series: 'Tags', category: name, name, value }))
+}
+
+// ---- T-ORB-ORBIT 的資料（function 宣告會提升，放在檔案尾端）----
+
+function orbitCaseData (): RawData {
+  return [
+    ...([['Core', 12], ['Arch', 8], ['UI', 6]] as const).map(([name, value]) => ({ series: 'Inner', name, value })),
+    ...([['Web', 9], ['App', 14], ['Admin', 7], ['Data', 10]] as const).map(([name, value]) => ({ series: 'Middle', name, value })),
+    ...([['Ads', 4], ['Talks', 3], ['Media', 2], ['Vendors', 8], ['Labs', 5]] as const).map(([name, value]) => ({ series: 'Outer', name, value }))
+  ]
 }

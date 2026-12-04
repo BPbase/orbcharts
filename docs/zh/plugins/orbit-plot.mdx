@@ -1,0 +1,133 @@
+---
+title: OrbitPlot
+description: OrbitPlot 把 series 資料的泡泡排在同心軌道上，可依系列分圈（軌道泡泡圖），或讓數值越大越靠近中心（中心輻射泡泡圖）。
+nav:
+  group: Plugins
+  order: 13
+related:
+  - /docs/data-formats/overview
+  - /docs/plugins/partition-plot
+  - /docs/plugins/tooltip
+---
+
+# OrbitPlot
+
+`OrbitPlot` 以 `series` 資料繪製泡泡，泡泡大小依數值（面積），並以力導向（`forceRadial`）拉向所在的同心軌道、以碰撞避免重疊。`radiusBy` 決定泡泡排在哪個軌道。
+
+**資料格式：** `series`
+
+## 支援的圖表
+
+- [軌道泡泡圖](#軌道泡泡圖) — `radiusBy: 'series'`，每個系列一個軌道
+- [中心輻射泡泡圖](#中心輻射泡泡圖) — `radiusBy: 'value'`，數值越大越靠近中心
+
+## 快速開始
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import type { RawData } from '@orbcharts/core'
+import { OrbitPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
+
+const data: RawData = [
+  { series: 'Core', name: 'CoreTeam', value: 12 },
+  { series: 'Core', name: 'Architecture', value: 8 },
+  { series: 'Product', name: 'App', value: 14 },
+  { series: 'Product', name: 'Website', value: 9 },
+  { series: 'External', name: 'Partners', value: 4 },
+]
+
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  plugins: [
+    new OrbitPlot({ OrbitRing: {}, OrbitBubble: {} }),
+    new Tooltip(),
+    new Legend(),
+  ],
+})
+```
+
+OrbitPlot 預設顯示 `OrbitRing`（軌道線）與 `OrbitBubble`（泡泡）。
+
+## 圖表範例
+
+### 軌道泡泡圖
+
+```ts
+new OrbitPlot({ OrbitRing: {}, OrbitBubble: {}, radiusBy: 'series' })
+```
+
+每個系列一個同心軌道，第一個系列在最內圈。軌道的位置依各圈泡泡的大小決定：每圈的周長放得下該圈所有泡泡，相鄰兩圈的泡泡不會重疊；軌道與泡泡再一起縮放，讓最外圈泡泡的外緣剛好在繪圖區的內切圓上。`OrbitRing` 的標籤為系列名稱。
+
+### 中心輻射泡泡圖
+
+```ts
+new OrbitPlot({ OrbitRing: {}, OrbitBubble: {}, radiusBy: 'value' })
+```
+
+數值越大越靠近中心：最大值在中心、最小值在最外圈。`OrbitRing` 依數值範圍畫出整齊的刻度（數量見 `ticks`），標籤為數值。數值大的泡泡集中在中心，碰撞會把部分泡泡推離目標位置，因此軌道上的位置是近似值。
+
+在執行期以 `updateParams({ radiusBy })` 切換時，泡泡從目前的位置以動畫移動到新的軌道。
+
+## Plugin 參數
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `radiusBy` | `'series' \| 'value'` | `'series'` | 泡泡排在哪個軌道：`'series'` 每個系列一個同心軌道（第一個在最內圈）；`'value'` 數值越大越靠近中心 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | `OrbitBubble` 的繪製方式，可在執行期切換；`OrbitRing` 一律以 svg 繪製 |
+| `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)）；沒有正值的資料不顯示 |
+| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)）；會避開 Legend 佔用的邊 |
+
+## Layer 參數
+
+### OrbitBubble（軌道泡泡）
+
+資料圖形，支援 svg 與 canvas（依 `graphicRenderer`），兩版共用同一個力導向模擬、文字大小與事件。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `force.strength` | `number` | `0.3` | 拉向所在軌道（`forceRadial`）的強度 |
+| `force.velocityDecay` | `number` | `0.3` | 速度衰減 |
+| `force.collisionSpacing` | `number` | `2` | 泡泡之間的間距（像素） |
+| `bubbleLabel.labelFn` | `(datum) => string` | 顯示 `name` | 泡泡中的文字 |
+| `bubbleLabel.colorType` | `ColorType` | `'dataContrast'` | 文字顏色 |
+| `bubbleLabel.fillRate` | `number` | `0.8` | 文字寬度占泡泡直徑的比例；文字小於 6px 時不顯示 |
+
+### OrbitRing（軌道線）
+
+輔助線，僅支援 svg。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `lineColorType` | `ColorType` | `'secondary'` | 軌道線顏色 |
+| `lineWidth` | `number` | `1` | 軌道線寬（像素） |
+| `lineDashArray` | `string` | `'4, 4'` | 虛線樣式（SVG `stroke-dasharray`），`'none'` 為實線 |
+| `labelVisible` | `boolean` | `true` | 是否顯示軌道標籤（`radiusBy: 'series'` 為系列名稱，`'value'` 為數值） |
+| `labelColorType` | `ColorType` | `'primary'` | 軌道標籤顏色 |
+| `ticks` | `number \| 'auto'` | `'auto'` | `radiusBy: 'value'` 時的軌道數量；`'auto'` 依數值範圍取約 4 個整齊的數值 |
+| `labelFormat` | `NumberFormat` | `'auto'` | `radiusBy: 'value'` 時的數值格式（見[語系與數字格式](/docs/api/format)） |
+
+## 完整 TypeScript 介面
+
+```ts
+interface OrbitPlotPluginParams {
+  graphicRenderer: 'svg' | 'canvas'
+  radiusBy: 'series' | 'value'
+  styles: GraphicStyles
+  visibleFilter: (datum: ModelDatumSeries) => boolean | null
+  datasetIndex: number
+}
+
+interface OrbitPlotAllLayerParams {
+  OrbitBubble: OrbitPlotOrbitBubbleParams
+  OrbitRing: OrbitPlotOrbitRingParams
+}
+
+new OrbitPlot(params?: DeepPartial<OrbitPlotPluginParams & OrbitPlotAllLayerParams>)
+```
+
+## 相關連結
+
+- [資料格式概述](/docs/data-formats/overview)
+- [PartitionPlot](/docs/plugins/partition-plot) — 同樣使用 series 資料的泡泡圖、分群泡泡圖
+- [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框

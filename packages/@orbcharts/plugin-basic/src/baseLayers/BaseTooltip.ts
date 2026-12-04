@@ -345,8 +345,8 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
               measureTextWidth
             },
             styles: data.tooltipStyle,
-            seriesData: eventData.target.series ? data.SeriesDataMap.get(eventData.target.series) : [],
-            categoryData: (eventData.target as RenderDatumBase<'grid'>).category ? data.CategoryDataMap.get((eventData.target as RenderDatumBase<'grid'>).category) : []
+            seriesData: eventData.target.series ? (data.SeriesDataMap.get(eventData.target.series) ?? []) : [],
+            categoryData: (eventData.target as RenderDatumBase<'grid'>).category ? (data.CategoryDataMap.get((eventData.target as RenderDatumBase<'grid'>).category) ?? []) : []
           }
         )
         // string

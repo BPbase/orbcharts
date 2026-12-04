@@ -18,6 +18,12 @@ function createSeededRandom (seed: number) {
   }
 }
 
+declare global {
+  interface Window {
+    __visualSetData?: OrbCharts['setData']
+  }
+}
+
 export default function VisualPage () {
   const domRef = useRef<HTMLDivElement | null>(null)
   const [message, setMessage] = useState('')
@@ -44,11 +50,13 @@ export default function VisualPage () {
       locale: visualCase.locale,
       plugins: visualCase.createPlugins(visualCase.renderers ? (renderer ?? 'canvas') : null)
     })
+    window.__visualSetData = chart.setData
     const timer = window.setTimeout(() => {
       (window as any).__visualReady = true
     }, visualCase.settleMs ?? 1500)
     return () => {
       window.clearTimeout(timer)
+      delete window.__visualSetData
       chart.destroy()
       Math.random = originalRandom
     }

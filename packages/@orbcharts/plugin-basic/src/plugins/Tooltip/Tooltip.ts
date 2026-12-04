@@ -37,7 +37,7 @@ export const Tooltip = defineSVGPlugin<
       )
     }).pipe(
       debounceTime(0),
-      map(({ gridData, datasetIndex }) => gridData[datasetIndex]),
+      map(({ gridData, datasetIndex }) => gridData[datasetIndex] ?? []),
       shareReplay(1)
     )
 
