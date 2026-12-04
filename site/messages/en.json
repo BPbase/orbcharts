@@ -91,6 +91,8 @@
       "categoricalBubble": "Categorical Bubble",
       "rangeBar": "Range Bar",
       "rangeLinkedPanels": "Linked Panels: Price Range + Volume",
+      "flowSankey": "Sankey Diagram",
+      "flowAlluvial": "Alluvial Diagram",
       "rangeCandlestick": "Candlestick",
       "rangeCandlestickVolume": "Candlestick and Volume",
       "rangeArea": "Monthly Temperature Range and Mean"

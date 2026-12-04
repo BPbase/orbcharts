@@ -38,6 +38,7 @@ jobs:
         run: |
           pnpm --dir packages/@orbcharts/core build
           pnpm --dir packages/@orbcharts/plugin-basic build
+          pnpm --dir packages/@orbcharts/plugin-flow build
           pnpm --dir packages/@orbcharts/plugin-set build
           pnpm --dir packages/orbcharts build
 
@@ -45,6 +46,7 @@ jobs:
         run: |
           (cd packages/@orbcharts/core && node ../../../scripts/check-package-dist.mjs)
           (cd packages/@orbcharts/plugin-basic && node ../../../scripts/check-package-dist.mjs)
+          (cd packages/@orbcharts/plugin-flow && node ../../../scripts/check-package-dist.mjs)
           (cd packages/@orbcharts/plugin-set && node ../../../scripts/check-package-dist.mjs)
           (cd packages/orbcharts && node ../../scripts/check-package-dist.mjs)
 

@@ -29,6 +29,10 @@ const PLUGIN_NAMES = [
 const EXTRA_PLUGINS = [
   { name: 'SetPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-set') }
 ]
+// 獨立 plugin module 的額外 Plugin 來源
+const EXTRA_PLUGINS = [
+  { name: 'FlowPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-flow') }
+]
 
 const require = createRequire(join(PLUGIN_DIR, 'package.json'))
 const ts = require('typescript')

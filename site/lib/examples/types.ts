@@ -16,6 +16,7 @@ export type PluginKey =
   | 'RangePlot'
   | 'Legend'
   | 'Tooltip'
+  | 'FlowPlot'
   | 'MatrixPlot'
   | 'DistributionPlot'
   | 'SetPlot'
@@ -94,6 +95,7 @@ export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSl
   RankedPlot: { dataFormat: 'grid', docsSlug: 'ranked-plot' },
   CategoricalPlot: { dataFormat: 'series', docsSlug: 'categorical-plot' },
   RangePlot: { dataFormat: 'multivariate', docsSlug: 'range-plot' },
+  FlowPlot: { dataFormat: 'graph', docsSlug: 'flow-plot' },
   MatrixPlot: { dataFormat: 'grid', docsSlug: 'matrix-plot' },
   DistributionPlot: { dataFormat: 'multivariate', docsSlug: 'distribution-plot' },
   SetPlot: { dataFormat: 'series', docsSlug: 'set-plot' },

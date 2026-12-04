@@ -19,6 +19,7 @@ import {
   MatrixPlot,
   Tooltip
 } from '@orbcharts/plugin-basic'
+import { FlowPlot } from '@orbcharts/plugin-flow'
 import { SetPlot } from '@orbcharts/plugin-set'
 
 export type Renderer = 'svg' | 'canvas'
@@ -583,6 +584,18 @@ export const visualCases: VisualCase[] = [
     renderers: ['canvas'],
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
   },
+  // ---- FlowPlot（@orbcharts/plugin-flow，T-EX-FLOW）----
+  {
+    id: 'flow-sankey',
+    data: graphData,
+    renderers: BOTH,
+    createPlugins: r => [new FlowPlot({ ...noAnimation, ...withRenderer(r), Sankey: {} } as any)]
+  },
+  {
+    id: 'flow-alluvial',
+    data: graphData,
+    renderers: BOTH,
+    createPlugins: r => [new FlowPlot({ ...noAnimation, ...withRenderer(r), Alluvial: {} } as any)]
   {
     id: 'range-candlestick',
     data: stockData,

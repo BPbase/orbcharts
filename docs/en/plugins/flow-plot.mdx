@@ -1,0 +1,157 @@
+---
+title: FlowPlot
+description: FlowPlot is provided by the standalone @orbcharts/plugin-flow package for drawing Sankey and Alluvial diagrams from graph data.
+nav:
+  group: Plugins
+  order: 10
+charts:
+  - sankey
+  - alluvial
+related:
+  - /docs/data-formats/overview
+  - /docs/plugins/network-plot
+  - /docs/plugins/legend
+  - /docs/plugins/tooltip
+---
+
+# FlowPlot
+
+`FlowPlot` is provided by the standalone extension package `@orbcharts/plugin-flow` powered by `d3-sankey`. It consumes OrbCharts' standard `graph` data format to visualize flows, conversions, and multi-stage distributions.
+
+**Installation:**
+
+```bash
+pnpm add @orbcharts/core @orbcharts/plugin-flow
+```
+
+**Data format:** `graph` (nodes with `id`, `name`, `series`, `value`; edges with `source`, `target`, `value`)
+
+## Supported charts
+
+- [Sankey Diagram](#quick-start) — `Sankey` Layer
+- [Alluvial Diagram](#alluvial-diagram) — `Alluvial` Layer
+
+## Quick start
+
+`FlowPlot` enables the `Sankey` Layer by default. Pass any `graph` dataset to render a Sankey diagram:
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import { Tooltip } from '@orbcharts/plugin-basic'
+import { FlowPlot } from '@orbcharts/plugin-flow'
+
+const data = [
+  { id: 'a', name: 'Entry A', series: 'Source', value: 100 },
+  { id: 'b', name: 'Entry B', series: 'Source', value: 60 },
+  { id: 'c', name: 'In Progress', series: 'Middle', value: 110 },
+  { id: 'd', name: 'Direct Done', series: 'End', value: 50 },
+  { id: 'e', name: 'Final Done', series: 'End', value: 110 },
+  { id: 'e1', source: 'a', target: 'c', value: 70 },
+  { id: 'e2', source: 'a', target: 'd', value: 30 },
+  { id: 'e3', source: 'b', target: 'c', value: 40 },
+  { id: 'e4', source: 'b', target: 'd', value: 20 },
+  { id: 'e5', source: 'c', target: 'e', value: 110 },
+]
+
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  plugins: [
+    new FlowPlot({ Sankey: {} }),
+    new Tooltip(),
+  ],
+})
+```
+
+> **Tip**: If the input `graph` data contains self-loops or cycles, `FlowPlot` automatically filters out back-edges so `d3-sankey` lays out cleanly without throwing.
+
+## Alluvial diagram
+
+List the `Alluvial` Layer to render a stage-aligned alluvial stream diagram sorted descending by flow volume within each column and colored by source cohort:
+
+```ts
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  plugins: [
+    new FlowPlot({ Alluvial: {} }),
+    new Tooltip(),
+  ],
+})
+```
+
+## Plugin parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `datasetIndex` | `number` | `0` | Dataset index when using multi-dataset input |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering mode (`Sankey` and `Alluvial` support both `'svg'` and `'canvas'`, switchable at runtime) |
+| `styles` | `GraphicStyles` | `padding: 24`, `unhighlightedOpacity: 0.25`, `transitionDuration: 300` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter visible nodes or edges |
+
+## Layer parameters
+
+### Sankey
+
+Shown by default.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `nodeAlign` | `'justify' \| 'left' \| 'right' \| 'center'` | `'justify'` | Horizontal column alignment |
+| `nodeSort` | `'none' \| 'value' \| 'series'` | `'none'` | Node sorting within each column (`'none'` keeps d3-sankey automatic relaxation order) |
+| `nodeWidth` | `number` | `16` | Node rectangle width (px) |
+| `nodePadding` | `number` | `14` | Vertical gap between nodes in the same column (px) |
+| `nodeBorderRadius` | `number` | `2` | Node corner radius (px) |
+| `nodeColorType` | `ColorType` | `'data'` | Node fill color source |
+| `linkColorMode` | `'source' \| 'target' \| 'gradient' \| 'data'` | `'gradient'` | Flow link coloring (`'gradient'` blends from source to target node color) |
+| `linkOpacity` | `number` | `0.45` | Default link opacity (0–1) |
+| `linkHighlightOpacity` | `number` | `0.8` | Highlighted link opacity (0–1) |
+| `labelVisible` | `boolean` | `true` | Whether to display node labels |
+| `labelOffset` | `number` | `6` | Distance between label and node edge (px) |
+| `labelColorType` | `ColorType` | `'primary'` | Label text color type |
+| `labelPosition` | `'auto' \| 'inside' \| 'outside'` | `'auto'` | Label placement (`'auto'` places labels inward on both halves to avoid edge clipping) |
+| `iterations` | `number` | `6` | `d3-sankey` relaxation iterations |
+
+### Alluvial
+
+Hidden by default; enabled when listed. Shares the same options as `Sankey`, with defaults tuned for multi-stage alluvial flows:
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `nodeAlign` | `'justify' \| 'left' \| 'right' \| 'center'` | `'left'` | Left-aligned stage columns |
+| `nodeSort` | `'none' \| 'value' \| 'series'` | `'none'` | Node sorting within each column (minimizes crossings by default; set `'value'` or `'series'` to sort explicitly) |
+| `nodeWidth` | `number` | `12` | Node bar width (px) |
+| `nodePadding` | `number` | `14` | Vertical gap between nodes (px) |
+| `nodeBorderRadius` | `number` | `1` | Node corner radius (px) |
+| `nodeColorType` | `ColorType` | `'data'` | Node fill color source |
+| `linkColorMode` | `'source' \| 'target' \| 'gradient' \| 'data'` | `'source'` | Stream coloring (follows source node color by default) |
+| `linkOpacity` | `number` | `0.55` | Default stream opacity (0–1) |
+| `linkHighlightOpacity` | `number` | `0.85` | Highlighted stream opacity (0–1) |
+| `labelVisible` | `boolean` | `true` | Whether to display node labels |
+| `labelOffset` | `number` | `6` | Label distance from node edge (px) |
+| `labelColorType` | `ColorType` | `'primary'` | Label text color type |
+| `labelPosition` | `'auto' \| 'inside' \| 'outside'` | `'auto'` | Label placement |
+| `iterations` | `number` | `6` | `d3-sankey` relaxation iterations |
+
+## Full TypeScript interface
+
+```ts
+interface FlowPlotPluginParams {
+  styles: GraphicStyles
+  visibleFilter: (datum: ModelDatumGraphNode | ModelDatumGraphEdge) => boolean | null
+  datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
+}
+
+interface FlowPlotAllLayerParams {
+  Sankey: FlowPlotSankeyParams
+  Alluvial: FlowPlotAlluvialParams
+}
+
+new FlowPlot(params?: DeepPartial<FlowPlotPluginParams & FlowPlotAllLayerParams>)
+```
+
+## Related
+
+- [Data Formats Overview](/docs/data-formats/overview)
+- [NetworkPlot](/docs/plugins/network-plot) — Network graph Plugin for the same `graph` data format
+- [Legend](/docs/plugins/legend) — Add an interactive legend
+- [Tooltip](/docs/plugins/tooltip) — Add a hover tooltip

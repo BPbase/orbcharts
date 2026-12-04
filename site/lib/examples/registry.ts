@@ -849,6 +849,19 @@ export const exampleRegistry: ExampleSpec[] = [
       },
     },
   },
+  // ---- FlowPlot（@orbcharts/plugin-flow，graph，T-EX-FLOW）----
+  {
+    id: 'flow-plot-sankey',
+    plugin: 'FlowPlot',
+    titleKey: 'flowSankey',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [
+        { type: 'FlowPlot', params: { Sankey: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
   {
     id: 'range-plot-candlestick',
     plugin: 'RangePlot',
@@ -858,6 +871,18 @@ export const exampleRegistry: ExampleSpec[] = [
       encoding: stockEncoding,
       plugins: [
         { type: 'RangePlot', params: { Candlestick: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'flow-plot-alluvial',
+    plugin: 'FlowPlot',
+    titleKey: 'flowAlluvial',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [
+        { type: 'FlowPlot', params: { Alluvial: {} } },
         { type: 'Tooltip' },
       ],
     },

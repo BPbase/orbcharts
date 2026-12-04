@@ -4444,6 +4444,126 @@
         "type": "VisibleFilter<'series'>"
       }
     },
+    "FlowPlot": {
+      "Alluvial": {
+        "type": "FlowPlotAlluvialParams"
+      },
+      "Alluvial.iterations": {
+        "type": "number",
+        "doc": "d3-sankey 鬆弛迭代次數"
+      },
+      "Alluvial.labelColorType": {
+        "type": "ColorType",
+        "doc": "標籤文字顏色類型",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Alluvial.labelOffset": {
+        "type": "number",
+        "doc": "標籤與節點邊緣的距離（px）"
+      },
+      "Alluvial.labelPosition": {
+        "type": "FlowLabelPosition",
+        "doc": "標籤位置：`'auto'`（預設）、`'outside'`、`'inside'`",
+        "expanded": "'auto' | 'inside' | 'outside'",
+        "options": [
+          "auto",
+          "inside",
+          "outside"
+        ]
+      },
+      "Alluvial.labelVisible": {
+        "type": "boolean",
+        "doc": "是否顯示節點名稱標籤"
+      },
+      "Alluvial.linkColorMode": {
+        "type": "FlowLinkColorMode",
+        "doc": "沖積帶（stream）著色方式：`'source'`（預設，維持來源群組色流）、`'target'`、`'gradient'`、`'data'`",
+        "expanded": "'source' | 'target' | 'gradient' | 'data'",
+        "options": [
+          "source",
+          "target",
+          "gradient",
+          "data"
+        ]
+      },
+      "Alluvial.linkHighlightOpacity": {
+        "type": "number",
+        "doc": "沖積帶高亮時的透明度（0–1）"
+      },
+      "Alluvial.linkOpacity": {
+        "type": "number",
+        "doc": "沖積帶預設透明度（0–1）"
+      },
+      "Alluvial.nodeAlign": {
+        "type": "FlowNodeAlign",
+        "doc": "階段欄對齊方式：`'left'`（依階段由左至右對齊，預設）、`'justify'`、`'right'`、`'center'`",
+        "expanded": "'justify' | 'left' | 'right' | 'center'",
+        "options": [
+          "justify",
+          "left",
+          "right",
+          "center"
+        ]
+      },
+      "Alluvial.nodeBorderRadius": {
+        "type": "number",
+        "doc": "節點柱體圓角半徑（px）"
+      },
+      "Alluvial.nodeColorType": {
+        "type": "ColorType",
+        "doc": "節點填色來源",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Alluvial.nodePadding": {
+        "type": "number",
+        "doc": "同欄節點之間的垂直間距（px）"
+      },
+      "Alluvial.nodeSort": {
+        "type": "FlowNodeSort",
+        "doc": "同欄節點排序方式：`'value'`（依流量由大到小，預設）、`'series'`、`'none'`",
+        "expanded": "'none' | 'value' | 'series'",
+        "options": [
+          "none",
+          "value",
+          "series"
+        ]
+      },
+      "Alluvial.nodeWidth": {
+        "type": "number",
+        "doc": "節點柱體寬度（px）"
+      },
+      "Sankey": {
+        "type": "FlowPlotSankeyParams"
+      },
+      "Sankey.iterations": {
+        "type": "number",
+        "doc": "d3-sankey 鬆弛迭代次數（越大重疊越少）"
+      },
+      "Sankey.labelColorType": {
+        "type": "ColorType",
+        "doc": "標籤文字顏色類型",
+      }
+    }
     "MatrixPlot": {
       "CategoryAxis": {
         "type": "{}"
@@ -4584,6 +4704,73 @@
           "negative"
         ]
       },
+      "Sankey.labelOffset": {
+        "type": "number",
+        "doc": "標籤與節點邊緣的距離（px）"
+      },
+      "Sankey.labelPosition": {
+        "type": "FlowLabelPosition",
+        "doc": "標籤位置：`'auto'`（左半靠右、右半靠左，避免裁切）、`'outside'`（外側）、`'inside'`（內側）",
+        "expanded": "'auto' | 'inside' | 'outside'",
+        "options": [
+          "auto",
+          "inside",
+          "outside"
+        ]
+      },
+      "Sankey.labelVisible": {
+        "type": "boolean",
+        "doc": "是否顯示節點名稱標籤"
+      },
+      "Sankey.linkColorMode": {
+        "type": "FlowLinkColorMode",
+        "doc": "流量帶（link）著色方式：`'gradient'`（來源至目標漸層）、`'source'`（跟隨來源節點）、`'target'`（跟隨目標節點）、`'data'`（跟隨邊自身顏色）",
+        "expanded": "'source' | 'target' | 'gradient' | 'data'",
+        "options": [
+          "source",
+          "target",
+          "gradient",
+          "data"
+        ]
+      },
+      "Sankey.linkHighlightOpacity": {
+        "type": "number",
+        "doc": "流量帶高亮時的透明度（0–1）"
+      },
+      "Sankey.linkOpacity": {
+        "type": "number",
+        "doc": "流量帶預設透明度（0–1）"
+      },
+      "Sankey.nodeAlign": {
+        "type": "FlowNodeAlign",
+        "doc": "節點水平對齊方式：`'justify'`（左右對齊，預設）、`'left'`、`'right'`、`'center'`",
+        "expanded": "'justify' | 'left' | 'right' | 'center'",
+        "options": [
+          "justify",
+          "left",
+          "right",
+          "center"
+        ]
+      },
+      "Sankey.nodeBorderRadius": {
+        "type": "number",
+        "doc": "節點矩形圓角半徑（px）"
+      },
+      "Sankey.nodeColorType": {
+        "type": "ColorType",
+        "doc": "節點填色來源（`'data'` 依資料顏色，或 Theme 語意色）",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
       "Venn.labelVisible": {
         "type": "boolean",
         "doc": "是否顯示集合名稱標籤，預設 `true`"
@@ -4607,6 +4794,24 @@
           "negative"
         ]
       },
+      "Sankey.nodePadding": {
+        "type": "number",
+        "doc": "同欄節點之間的垂直間距（px）"
+      },
+      "Sankey.nodeSort": {
+        "type": "FlowNodeSort",
+        "doc": "同欄節點排序方式：`'none'`（維持 d3-sankey 自動最佳化）、`'value'`（依流量由大到小）、`'series'`（依系列分組）",
+        "expanded": "'none' | 'value' | 'series'",
+        "options": [
+          "none",
+          "value",
+          "series"
+        ]
+      },
+      "Sankey.nodeWidth": {
+        "type": "number",
+        "doc": "節點矩形寬度（px）"
+      },
       "Venn.strokeWidth": {
         "type": "number",
         "doc": "集合圓形外框寬度（px），預設 `2`"
@@ -4621,7 +4826,8 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形的繪製方式：`'canvas'`（預設）或 `'svg'`。\n支援 canvas 的 Layer：`Venn`。",
+        "doc": "資料圖形的繪製方式：`'canvas'`（預設）或 `'svg'`。\n支援 canvas 的 Layer：`Sankey`、`Alluvial``Venn`。",
+        "doc": "資料圖形的繪製方式：`'canvas'`（預設）或 `'svg'`。\n支援 canvas 的 Layer：`Sankey`、`Alluvial``Venn`。",
         "options": [
           "svg",
           "canvas"
