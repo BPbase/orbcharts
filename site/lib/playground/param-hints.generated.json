@@ -1071,6 +1071,71 @@
       "Point.strokeWidth": {
         "type": "number"
       },
+      "PointLabel": {
+        "type": "ScatterPlotPointLabelParams"
+      },
+      "PointLabel.labelColorType": {
+        "type": "ColorType",
+        "doc": "標籤文字顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "PointLabel.labelFn": {
+        "type": "(datum: ComputedDatumMultivariate) => string",
+        "doc": "由資料點產生標籤文字。回傳空字串可略過該點。"
+      },
+      "QuadrantGuide": {
+        "type": "ScatterPlotQuadrantGuideParams"
+      },
+      "QuadrantGuide.titles": {
+        "type": "[string, string, string, string]",
+        "doc": "左上、右上、左下、右下的標題。空字串隱藏該標題。"
+      },
+      "QuadrantGuide.xValue": {
+        "type": "number | 'auto'",
+        "doc": "X 分界值。auto 使用面板可見資料 X 範圍的中點。",
+        "options": [
+          "auto"
+        ]
+      },
+      "QuadrantGuide.yValue": {
+        "type": "number | 'auto'",
+        "doc": "Y 分界值。auto 使用面板可見資料 Y 範圍的中點。",
+        "options": [
+          "auto"
+        ]
+      },
+      "TrendLine": {
+        "type": "ScatterPlotTrendLineParams"
+      },
+      "TrendLine.lineColorType": {
+        "type": "ColorType",
+        "doc": "迴歸線顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TrendLine.strokeWidth": {
+        "type": "number",
+        "doc": "迴歸線寬（像素）。"
+      },
       "XYAxes": {
         "type": "ScatterPlotXYAxesParams"
       },
@@ -1434,7 +1499,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：Point、Bubble。",
+        "doc": "資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Point、Bubble、TrendLine。",
         "options": [
           "svg",
           "canvas"

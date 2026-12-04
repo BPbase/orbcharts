@@ -5,6 +5,7 @@ import {
   GridPlot,
   PartitionPlot,
   ScatterPlot,
+  Tooltip,
   NetworkPlot,
   HierarchyPlot,
   Legend,
@@ -517,5 +518,32 @@ export const visualCases: VisualCase[] = [
     data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
     renderers: ['canvas'],
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
-  }
+  },
+  {
+    id: 'scatter-quadrant',
+    data: multivariateData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, QuadrantGuide: {}, PointLabel: {}, XYAxes: {}, XZoom: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'scatter-trend-line',
+    data: multivariateData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'scatter-point-label',
+    data: multivariateData,
+    renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, PointLabel: {}, XYAxes: {}, XZoom: {} }),
+      new Tooltip()
+    ]
+  },
 ]
