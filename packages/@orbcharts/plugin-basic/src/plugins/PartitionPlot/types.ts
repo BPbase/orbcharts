@@ -25,7 +25,7 @@ export interface PartitionPlotExtendContext {
 
 // plugin params
 export interface PartitionPlotPluginParams {
-  /** Waffle、Funnel、ProgressRing 與 Indicator 的繪製方式，預設 canvas。 */
+  /** Waffle、Funnel、ProgressRing、LiquidFill 與 Indicator 的繪製方式，預設 canvas。 */
   graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
@@ -50,6 +50,7 @@ export interface PartitionPlotAllLayerParams {
   Waffle: PartitionPlotWaffleParams
   Funnel: PartitionPlotFunnelParams
   ProgressRing: PartitionPlotProgressRingParams
+  LiquidFill: PartitionPlotLiquidFillParams
 }
 
 // -- layer params --
@@ -69,6 +70,17 @@ export interface PartitionPlotBubbleParams {
   }
   // highlightRIncrease: number
   arcScaleType: ArcScaleType
+  /**
+   * 泡泡的分群方式（切換時以力導向動畫重新排列）：
+   * - 'none'（預設）：所有泡泡聚集成一團
+   * - 'series'：依 series 分群，每群聚集在各自的群中心（群的大小依泡泡面積總和）。separateSeries 時每個 series 已有各自的容器，效果同 'none'
+   */
+  groupBy: 'none' | 'series'
+  /**
+   * 是否只顯示文字（泡泡標籤雲）：true 時不填滿泡泡，文字大小依泡泡大小（數值）、以資料色顯示，泡泡之間不重疊。
+   * 此時 bubbleLabel.colorType 不使用，文字不逐字斷行（只在空白處換行）
+   */
+  labelOnly: boolean
 }
 
 export interface PartitionPlotPieParams {
@@ -153,4 +165,17 @@ export interface PartitionPlotFunnelParams {
 export interface PartitionPlotProgressRingParams {
   /** 完整一圈所代表的目標數值，須大於零。 */
   targetValue: number
+}
+
+export interface PartitionPlotLiquidFillParams {
+  /** 滿水位所代表的目標數值，須大於零（同 ProgressRing）；水位為顯示中的正數總和 / targetValue */
+  targetValue: number
+  /** 波高占液體圓半徑的比例；0 為平靜的水面 */
+  waveAmplitude: number
+  /** 液體圓的直徑內有幾個完整的波，須大於零 */
+  waveCount: number
+  /** 波浪移動一個波長所需的時間（毫秒）；0 為不播放波浪動畫 */
+  waveDuration: number
+  /** 是否在中央顯示百分比 */
+  labelVisible: boolean
 }

@@ -1,6 +1,6 @@
 ---
 title: PartitionPlot
-description: PartitionPlot 是 series 資料格式的核心 Plugin，可繪製圓餅圖、玫瑰圖與泡泡圖。
+description: PartitionPlot 是 series 資料格式的核心 Plugin，可繪製圓餅圖、玫瑰圖、泡泡圖、分群泡泡圖、泡泡標籤雲與水球圖。
 nav:
   group: Plugins
   order: 2
@@ -27,6 +27,9 @@ PartitionPlot 透過不同的 Layer 組合呈現不同圖表：
 - [圓餅圖（Pie Chart）](#圓餅圖) — `Pie` Layer
 - [玫瑰圖（Rose Chart）](#玫瑰圖) — `Rose` Layer
 - [泡泡圖（Bubble Chart）](#泡泡圖) — `Bubble` Layer
+- [分群泡泡圖](#分群泡泡圖) — `Bubble` 的 `groupBy`
+- [泡泡標籤雲](#泡泡標籤雲) — `Bubble` 的 `labelOnly`
+- [水球圖](#水球圖) — `LiquidFill` Layer
 
 ## 快速開始
 
@@ -103,6 +106,30 @@ new PartitionPlot({ Bubble: {} })
 
 `Bubble` 以力導向（force）排列的圓形泡泡呈現，泡泡大小對應數值。此為 PartitionPlot 的預設圖表。
 
+### 分群泡泡圖
+
+```ts
+new PartitionPlot({ Bubble: { groupBy: 'series' } })
+```
+
+`groupBy: 'series'` 讓泡泡依 series 聚集成不同的群，群的大小依泡泡面積的總和；泡泡在群內無法完全密合，因此分群時泡泡會略為縮小，讓每群都放得進繪圖區。在執行期以 `updateParams({ Bubble: { groupBy } })` 切換 `'none'`、`'series'` 時，泡泡以力導向動畫重新排列。`separateSeries` 時每個 series 已經有各自的容器，`groupBy` 沒有差別。
+
+### 泡泡標籤雲
+
+```ts
+new PartitionPlot({ Bubble: { labelOnly: true } })
+```
+
+`labelOnly: true` 只顯示文字：文字大小依泡泡大小（數值），以力導向排列、彼此不重疊，不需要額外的文字雲函式庫。文字使用資料色（`bubbleLabel.colorType` 不使用），也不逐字斷行。只有一個 series 時，可把每個關鍵字設為一個 `category`，並以 `encoding: { color: { by: 'category' } }` 讓每個關鍵字不同色。
+
+### 水球圖
+
+```ts
+new PartitionPlot({ LiquidFill: { targetValue: 100 } })
+```
+
+`LiquidFill` 以圓形容器與持續移動的波浪呈現單一百分比：水位為顯示中的正數總和 ÷ `targetValue`（同 `ProgressRing`），超過 100% 時維持滿水位、文字顯示實際百分比。中央的百分比在水面上下以不同顏色顯示。資料更新時水位以補間動畫變化。`separateSeries` 時每個 series 一個水球。
+
 > **提示**：可搭配 [Legend](/docs/plugins/legend) 與 [Tooltip](/docs/plugins/tooltip) 增加互動，加入方式與 [GridPlot](/docs/plugins/grid-plot) 相同。
 
 ## Plugin 參數
@@ -111,7 +138,7 @@ new PartitionPlot({ Bubble: {} })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Waffle、Funnel、ProgressRing 與 Indicator 的繪製方式，可在執行期切換。 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Waffle、Funnel、ProgressRing、LiquidFill 與 Indicator 的繪製方式，可在執行期切換。Bubble、Pie、Rose 僅支援 svg。 |
 | `sort` | `((a, b) => number) \| null` | `null` | 資料排序函式；`null` 為不排序 |
 | `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
 | `separateName` | `boolean` | `false` | 是否依名稱分開繪製 |
@@ -168,6 +195,8 @@ new PartitionPlot({ Bubble: {} })
 | `bubbleLabel.maxLineLength` | `number` | `6` | 單行最大字數 |
 | `bubbleLabel.wordBreakAll` | `boolean` | `true` | 是否允許任意斷行 |
 | `arcScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
+| `groupBy` | `'none' \| 'series'` | `'none'` | 分群方式：`'none'` 聚集成一團；`'series'` 依 series 分群（見[分群泡泡圖](#分群泡泡圖)），切換時以動畫重新排列 |
+| `labelOnly` | `boolean` | `false` | 是否只顯示文字（見[泡泡標籤雲](#泡泡標籤雲)）；`true` 時文字使用資料色、不逐字斷行 |
 
 ### PieLabel（圓餅標籤）
 
@@ -212,6 +241,16 @@ new PartitionPlot({ Bubble: {} })
 ### ProgressRing
 
 `targetValue` 是完整一圈代表的正數，預設為 `100`。各筆可見正值依序填滿圓環，中央顯示合計占目標的百分比。超過目標時維持滿圈，文字顯示實際百分比。
+
+### LiquidFill（水球）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `targetValue` | `number` | `100` | 滿水位代表的目標數值，須大於零；水位為顯示中的正數總和 ÷ `targetValue` |
+| `waveAmplitude` | `number` | `0.06` | 波高占液體圓半徑的比例；`0` 為平靜的水面 |
+| `waveCount` | `number` | `2` | 液體圓的直徑內有幾個完整的波，須大於零 |
+| `waveDuration` | `number` | `2000` | 波浪移動一個波長所需的時間（毫秒）；`0` 為不播放波浪動畫 |
+| `labelVisible` | `boolean` | `true` | 是否在中央顯示百分比 |
 
 ```ts
 new PartitionPlot({ Waffle: { iconPath: 'M0.5,0L1,0.5L0.5,1L0,0.5Z' } })
@@ -260,6 +299,7 @@ interface PartitionPlotAllLayerParams {
   Waffle: PartitionPlotWaffleParams
   Funnel: PartitionPlotFunnelParams
   ProgressRing: PartitionPlotProgressRingParams
+  LiquidFill: PartitionPlotLiquidFillParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）

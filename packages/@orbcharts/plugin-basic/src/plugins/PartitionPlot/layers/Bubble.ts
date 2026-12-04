@@ -26,6 +26,7 @@ import type { ComputedDatumSeries } from '../../../types/ComputedData'
 import type { ContainerPosition } from '../../../types/PluginParams'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { renderCircleText } from '../../../utils/d3Graphics'
+import { calcBubbleGroupCenters, calcBubbleGroupRadiusScale } from '../bubbleGroups'
 
 interface BubblesDatum extends ComputedDatumSeries {
   x: number
@@ -40,6 +41,7 @@ type BubblesSimulationDatum = BubblesDatum & d3.SimulationNodeDatum
 const pluginName = 'PartitionPlot'
 const layerName = 'Bubble'
 const baseLineHeight = 12 // 未變形前的字體大小（代入計算用而已，數字多少都不會有影響）
+const groupPadding = 12 // groupBy: 'series' 時群之間的間距（像素）
 
 function createSimulation (params: PartitionPlotBubbleParams) {
   const { velocityDecay, collisionSpacing, strength } = params.force
@@ -99,64 +101,97 @@ function renderBubbles ({ selection, bubblesData, fullParams, theme }: {
     .transition()
     .duration(200)
     // .ease(d3.easeLinear)
-    .attr('fill', (d) => d.color)
+    // labelOnly（泡泡標籤雲）不填滿泡泡；以透明填色保留滑鼠事件的範圍
+    .attr('fill', (d) => fullParams.labelOnly ? 'transparent' : d.color)
   bubblesSelection
     .each((d,i,g) => {
       const gSelection = d3.select(g[i])
       const text = d.renderLabel
-      
+
       gSelection.call(renderCircleText, {
         text,
         radius: d.r * fullParams.bubbleLabel.fillRate,
         lineHeight: baseLineHeight * fullParams.bubbleLabel.lineHeight,
-        isBreakAll: text.length <= fullParams.bubbleLabel.maxLineLength
+        // labelOnly（標籤雲）不逐字斷行，文字保持完整
+        isBreakAll: fullParams.labelOnly || text.length <= fullParams.bubbleLabel.maxLineLength
           ? false
           : fullParams.bubbleLabel.wordBreakAll
       })
 
-      // -- text color --
-      gSelection.select('text').attr('fill', _ => getDatumColor({
-        datum: d,
-        colorType: fullParams.bubbleLabel.colorType,
-        theme
-      }))
+      // -- text color --（labelOnly 時沒有泡泡底色，文字使用資料色）
+      gSelection.select('text')
+        .style('opacity', fullParams.labelOnly ? 1 : 0.8)
+        .attr('fill', _ => fullParams.labelOnly
+          ? d.color
+          : getDatumColor({
+            datum: d,
+            colorType: fullParams.bubbleLabel.colorType,
+            theme
+          }))
 
     })
 
   return bubblesSelection
 }
 
-function groupBubbles ({ _simulation, fullParams, DatumContainerPositionMap }: {
+// 每筆資料的聚集中心：groupBy 'none' 為所在容器的中心；'series' 為所在容器中該 series 的群中心
+function calcBubbleTargets ({ bubblesData, fullParams, DatumContainerPositionMap }: {
+  bubblesData: BubblesDatum[]
+  fullParams: PartitionPlotBubbleParams
+  DatumContainerPositionMap: Map<string, ContainerPosition>
+}): { targets: Map<string, { x: number, y: number }>, radiusScale: number } {
+  const targets = new Map<string, { x: number, y: number }>()
+  const fallback = DatumContainerPositionMap.get(Array.from(DatumContainerPositionMap.keys())[0])
+  // 有時候可能會因為時間差而找不到，這時候取第一筆
+  const positionOf = (d: BubblesDatum) => DatumContainerPositionMap.get(d.id) ?? fallback
+  if (fullParams.groupBy !== 'series') {
+    bubblesData.forEach(d => {
+      const position = positionOf(d)
+      if (position) targets.set(d.id, { x: position.centerX, y: position.centerY })
+    })
+    return { targets, radiusScale: 1 }
+  }
+  const groupSizes: { radii: number[], groupRadius: number }[] = []
+  // 依容器分組，各容器內再依 series 計算群中心（群的大小依泡泡面積總和）
+  const containers = new Map<ContainerPosition, Map<string, BubblesDatum[]>>()
+  bubblesData.forEach(d => {
+    const position = positionOf(d)
+    if (!position) return
+    const seriesMap = containers.get(position) ?? new Map<string, BubblesDatum[]>()
+    containers.set(position, seriesMap)
+    const list = seriesMap.get(d.series) ?? []
+    list.push(d)
+    seriesMap.set(d.series, list)
+  })
+  containers.forEach((seriesMap, position) => {
+    const centers = calcBubbleGroupCenters(
+      Array.from(seriesMap, ([series, list]) => ({ series, area: d3.sum(list, d => Math.PI * d._originR * d._originR) })),
+      position,
+      groupPadding
+    )
+    seriesMap.forEach((list, series) => {
+      const center = centers.get(series) ?? { x: position.centerX, y: position.centerY, r: 0 }
+      list.forEach(d => targets.set(d.id, { x: center.x, y: center.y }))
+      groupSizes.push({ radii: list.map(d => d._originR), groupRadius: center.r })
+    })
+  })
+  // 泡泡在群內無法完全密合，依群的大小縮小泡泡，讓每群都放得進自己的範圍
+  const radiusScale = calcBubbleGroupRadiusScale(groupSizes, fullParams.force.collisionSpacing)
+  return { targets, radiusScale }
+}
+
+function groupBubbles ({ _simulation, fullParams, targets }: {
   _simulation: d3.Simulation<d3.SimulationNodeDatum, undefined>
   fullParams: PartitionPlotBubbleParams
-  // graphicWidth: number
-  // graphicHeight: number
-  DatumContainerPositionMap: Map<string, ContainerPosition>
+  targets: Map<string, { x: number, y: number }>
 }) {
-  // console.log('groupBubbles')
-  
   _simulation!
-    // .force('x', d3.forceX().strength(fullParams.force.strength).x(graphicWidth / 2))
-    // .force('y', d3.forceY().strength(fullParams.force.strength).y(graphicHeight / 2))
     .force('x', d3.forceX().strength(fullParams.force.strength).x((data: BubblesSimulationDatum) => {
-      let position = DatumContainerPositionMap.get(data.id)!
-      if (!position) {
-        // 有時候可能會因為時間差而找不到，這時候取第一筆
-        position = DatumContainerPositionMap.get(Array.from(DatumContainerPositionMap.keys())[0])
-      }
-      
-      return position?.centerX ?? null
+      return targets.get(data.id)?.x ?? null
     }))
     .force('y', d3.forceY().strength(fullParams.force.strength).y((data: BubblesSimulationDatum) => {
-      let position = DatumContainerPositionMap.get(data.id)!
-      if (!position) {
-        position = DatumContainerPositionMap.get(Array.from(DatumContainerPositionMap.keys())[0])
-      }
-      
-      return position?.centerY ?? null
+      return targets.get(data.id)?.y ?? null
     }))
-
-  // force!.alpha(1).restart()
 }
 
 function highlight ({ bubblesSelection, highlightIds, pluginParams }: {
@@ -208,6 +243,13 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
       arcScaleType: {
         toBe: '"area" | "radius"',
         test: (value) => value === 'area' || value === 'radius'
+      },
+      groupBy: {
+        toBe: '"none" | "series"',
+        test: (value) => value === 'none' || value === 'series'
+      },
+      labelOnly: {
+        toBeTypes: ['boolean']
       }
     })
     if (params.force) {
@@ -414,6 +456,16 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
       takeUntil(destroy$),
       switchMap(async (d) => d),
       map(data => {
+        // 聚集中心與分群時的半徑縮放（groupBy 切換時半徑也以動畫變化）
+        const bubbleLayout = calcBubbleTargets({
+          bubblesData: data.bubblesData,
+          fullParams: data.fullParams,
+          DatumContainerPositionMap: data.DatumContainerPositionMap
+        })
+        data.bubblesData.forEach(d => {
+          d.r = d._originR * bubbleLayout.radiusScale
+        })
+
         const bubblesSelection = renderBubbles({
           selection: d3.select(svgG),
           bubblesData: data.bubblesData,
@@ -432,7 +484,7 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
         }, 1, simulation => groupBubbles({
           _simulation: simulation,
           fullParams: data.fullParams,
-          DatumContainerPositionMap: data.DatumContainerPositionMap
+          targets: bubbleLayout.targets
         }))
 
         return bubblesSelection

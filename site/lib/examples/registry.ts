@@ -651,6 +651,48 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  {
+    // #72 分群泡泡圖：Bubble 的 groupBy 依 series 分群（在遊樂場把 groupBy 改為 'none' 可看到重新排列的動畫）
+    id: 'partition-plot-grouped-bubble',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionGroupedBubble',
+    dataKey: 'bubbleGroupData',
+    chart: {
+      plugins: [
+        // 英文名稱只在空白處斷行（wordBreakAll: false）
+        { type: 'PartitionPlot', params: { Bubble: { groupBy: 'series', bubbleLabel: { wordBreakAll: false } } } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    // #82 水球圖：LiquidFill 的水位為數值 / targetValue
+    id: 'partition-plot-liquid-fill',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionLiquidFill',
+    dataKey: 'progressData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { LiquidFill: { targetValue: 100 } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    // #89 泡泡標籤雲：Bubble 的 labelOnly 只顯示文字，以力導向排列、不重疊；依 category 上色讓每個關鍵字不同色
+    id: 'partition-plot-tag-cloud',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionTagCloud',
+    dataKey: 'tagCloudData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Bubble: { labelOnly: true } } },
+        { type: 'Tooltip' },
+      ],
+      encoding: { color: { by: 'category' } },
+    },
+  },
 
   // ---- ScatterPlot（multivariate）----
   {

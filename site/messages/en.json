@@ -141,6 +141,9 @@
       "partitionNestedDonut": "Nested Donut",
       "partitionPictogram": "Pictogram",
       "setVenn": "Venn Diagram",
+      "partitionGroupedBubble": "Grouped Bubble Chart",
+      "partitionLiquidFill": "Liquid Fill Chart",
+      "partitionTagCloud": "Bubble Tag Cloud",
       "scatterHexbin": "Hexbin Density Plot"
     }
   },

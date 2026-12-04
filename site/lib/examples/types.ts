@@ -89,6 +89,8 @@ export type ExampleDataKey =
   | 'calendarData'
   | 'distributionData'
   | 'setData'
+  | 'bubbleGroupData'
+  | 'tagCloudData'
   | 'densityData'
 
 /** 各圖表 Plugin 的中繼資料（說明 tab 與展示頁 tag 用，文件連結由此推導） */
