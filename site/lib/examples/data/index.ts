@@ -7,9 +7,9 @@ import { treeData } from './tree'
 import { racingData } from './racing'
 import { rankedData } from './ranked'
 import { categoricalData } from './categorical'
-import { rangeData } from './range'
+import { rangeData, temperatureData } from './range'
 import { wideData } from './wide'
-import { panelData } from './panel'
+import { panelData, stockData } from './panel'
 
 /** 共用資料總表 — ExampleSpec.dataKey 由此解析 */
 export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
@@ -24,6 +24,8 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   rangeData,
   wideData,
   panelData,
+  stockData,
+  temperatureData,
 }
 
 export {
@@ -38,4 +40,6 @@ export {
   rangeData,
   wideData,
   panelData,
+  stockData,
+  temperatureData,
 }

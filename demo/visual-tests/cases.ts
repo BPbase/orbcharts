@@ -11,7 +11,8 @@ import {
   RacingPlot,
   RankedPlot,
   CategoricalPlot,
-  RangePlot
+  RangePlot,
+  Tooltip
 } from '@orbcharts/plugin-basic'
 
 export type Renderer = 'svg' | 'canvas'
@@ -175,6 +176,19 @@ const wideFoldEncoding: DeepPartial<Encoding> = {
 const rangeEncoding = {
   multivariate: [{ from: 'low', name: 'low' }, { from: 'high', name: 'high' }]
 } as DeepPartial<Encoding>
+
+const stockData: Record<string, string | number>[] = Array.from({ length: 30 }, (_, i) => {
+  const day = new Date(2026, 2, 2 + Math.floor(i / 5) * 7 + i % 5)
+  const center = 100 + Math.round(Math.sin(i / 3) * 10)
+  const open = center - 2 + i % 4
+  return { date: toDateKey(day), open, high: center + 6, low: center - 5,
+    close: i % 9 === 0 ? open : i % 3 === 0 ? center - 4 : center + 4, volume: 1000 + i * 137 % 700 }
+})
+const stockEncoding: DeepPartial<Encoding> = {
+  category: { from: 'date', type: 'time', sort: 'time' },
+  multivariate: ['open', 'high', 'low', 'close'].map(from => ({ from, name: from }))
+}
+const temperatureScale = { scaleDomain: [0, 40] as [number, number], scaleRange: [0, 1] as [number, number] }
 
 export const visualCases: VisualCase[] = [
   {
@@ -517,5 +531,37 @@ export const visualCases: VisualCase[] = [
     data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
     renderers: ['canvas'],
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  {
+    id: 'range-candlestick',
+    data: stockData,
+    renderers: BOTH,
+    encoding: stockEncoding,
+    createPlugins: r => [new RangePlot({ ...noAnimation, ...withRenderer(r), Candlestick: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} }), new Tooltip()]
+  },
+  {
+    id: 'range-candlestick-volume',
+    data: stockData,
+    renderers: BOTH,
+    encoding: { ...stockEncoding, value: { fold: [{ from: 'volume', name: 'Volume' }] } },
+    createPlugins: r => [
+      new RangePlot({ ...withRenderer(r), styles: { transitionDuration: 0, padding: { top: 20, right: 20, bottom: '36%', left: 20 } },
+        Candlestick: {}, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} }),
+      new GridPlot({ ...withRenderer(r), styles: { transitionDuration: 0, padding: { top: '68%', right: 20, bottom: 20, left: 20 } },
+        Bar: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'range-area',
+    data: wideData,
+    renderers: BOTH,
+    encoding: { ...rangeEncoding, category: { type: 'time' }, value: { fold: [{ from: 'mean', name: 'Mean' }] } },
+    createPlugins: r => [
+      new RangePlot({ ...noAnimation, ...withRenderer(r), RangeArea: { rangeDimensions: ['low', 'high'] }, valueScale: temperatureScale,
+        CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, valueScale: temperatureScale }),
+      new Tooltip()
+    ]
   }
 ]

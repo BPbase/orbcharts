@@ -65,6 +65,8 @@ export type ExampleDataKey =
   | 'rangeData'
   | 'wideData'
   | 'panelData'
+  | 'stockData'
+  | 'temperatureData'
 
 /** 各圖表 Plugin 的中繼資料（說明 tab 與展示頁 tag 用，文件連結由此推導） */
 export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSlug: string }> = {

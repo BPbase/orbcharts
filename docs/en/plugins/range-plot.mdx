@@ -6,6 +6,9 @@ nav:
   order: 9
 charts:
   - range-bar
+  - range-candlestick
+  - range-candlestick-volume
+  - range-area
 related:
   - /docs/data-formats/multivariate
   - /docs/api/encoding
@@ -19,11 +22,12 @@ related:
 
 **Data format:** `multivariate`
 
-> **Note**: RangePlot is the base for "multi-value ranges on a category axis" such as candlestick and range area charts. It currently provides `RangeBar` (floating bars); more Layers will follow.
-
 ## Supported charts
 
 - Range bar — `RangeBar` Layer
+- Candlestick — `Candlestick`
+- Candlestick with volume — `Candlestick` and `GridPlot.Bar` in linked panels
+- Temperature range with mean — `RangeArea` and `GridPlot.Line`
 
 ## Quick start
 
@@ -80,7 +84,7 @@ The Layers you list in the parameters are the ones shown. With no Layers (`new R
 | `valueScale` | `ValueAxis` | See below | Value axis settings |
 | `datasetIndex` | `number` | `0` | Which dataset to use when there are several |
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | Which Plugins share the category axis (zoom, guide, plot-area alignment): `'auto'` groups with other `'auto'` category-axis Plugins, `'none'` disables synchronization, any other string is a custom group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)) |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | How **data graphics** are drawn (canvas-capable Layer: `RangeBar`). Axes, labels, Legend, and Tooltip are always svg |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | How **data graphics** are drawn (canvas-capable Layers: `RangeBar`, `Candlestick`, `RangeArea`). Axes, labels, Legend, and Tooltip are always svg |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `VisibleFilter<'multivariate'>` | `() => true` | Filters the data to show |
 
@@ -109,6 +113,25 @@ The Layers you list in the parameters are the ones shown. With no Layers (`new R
 | `barPadding` | `number` | `1` | Spacing between the series bars in one category (px) |
 | `barGroupPadding` | `number \| 'auto'` | `'auto'` | Spacing between categories: `'auto'` is 30% of the category width, capped at 40px; a number is fixed pixels (same as GridPlot `Bar`) |
 | `barRadius` | `number \| boolean` | `false` | Corner radius: `true` is half the bar width, `false` is none, a number is the radius (px) |
+
+### Candlestick
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `ohlcDimensions` | `'auto' \| [Dim, Dim, Dim, Dim]` | `'auto'` | Open, high, low and close, in that order. Each `Dim` is a dimension name or numeric index. Auto selects the first four dimensions. |
+
+The wick spans the low and high. The body spans open and close. Rising and falling candles use the theme’s `positive` and `negative` colors, which follow the locale when `trendColor` is automatic. An unchanged close draws a one-pixel body in the primary color. Missing or non-finite OHLC values and prices outside the reported low–high interval skip that candle.
+
+For a volume panel, pass one row per trading day with `date, open, high, low, close, volume`. Map `category.from` to `date` with `type: 'time'`, map OHLC with `encoding.multivariate`, and use `encoding.value.fold: [{ from: 'volume', name: 'Volume' }]` for a second `GridPlot` with `Bar`. Separate the panels with percentage padding. With the default `categoryLink: 'auto'`, a `CategoryGuide` on each panel and one `CategoryZoom` share the cursor position and zoom. Dates absent from the data occupy no category slots.
+
+### RangeArea
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `rangeDimensions` | `'auto' \| [Dim, Dim]` | `'auto'` | Same as RangeBar. Select both ends by name or index in either order. Auto selects the first two dimensions. |
+| `fillOpacity` | `number` | `0.35` | Band opacity, from 0 to 1. |
+
+Each series connects consecutive category indexes with a linear band. Missing endpoints or categories leave a gap. A single observation draws a narrow strip. Hover selects the nearest category inside the band. To overlay a mean, map a mean column with `encoding.value.fold`, add `GridPlot.Line`, and give both Plugins the same numeric domain and range.
 
 ### CategoryAxis
 
@@ -180,6 +203,8 @@ interface RangePlotPluginParams {
 
 interface RangePlotAllLayerParams {
   RangeBar: RangePlotRangeBarParams
+  Candlestick: RangePlotCandlestickParams
+  RangeArea: RangePlotRangeAreaParams
   CategoryAxis: RangePlotCategoryAxisParams
   CategoryZoom: RangePlotCategoryZoomParams
   ValueAxis: RangePlotValueAxisParams

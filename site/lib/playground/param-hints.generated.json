@@ -3012,6 +3012,16 @@
       }
     },
     "RangePlot": {
+      "Candlestick": {
+        "type": "RangePlotCandlestickParams"
+      },
+      "Candlestick.ohlcDimensions": {
+        "type": "'auto' | [string | number, string | number, string | number, string | number]",
+        "doc": "開、高、低、收四個維度，auto 依 encoding.multivariate 的前四維，也可依序指定名稱或索引。",
+        "options": [
+          "auto"
+        ]
+      },
       "CategoryAxis": {
         "type": "RangePlotCategoryAxisParams"
       },
@@ -3189,6 +3199,20 @@
       "CategoryZoom": {
         "type": "RangePlotCategoryZoomParams"
       },
+      "RangeArea": {
+        "type": "RangePlotRangeAreaParams"
+      },
+      "RangeArea.fillOpacity": {
+        "type": "number",
+        "doc": "範圍面積的填色不透明度，範圍為 0 到 1。"
+      },
+      "RangeArea.rangeDimensions": {
+        "type": "'auto' | [string | number, string | number]",
+        "doc": "區間兩端的維度，auto 取前兩維，也可指定兩個名稱或索引；兩端大小順序不限。",
+        "options": [
+          "auto"
+        ]
+      },
       "RangeBar": {
         "type": "RangePlotRangeBarParams"
       },
@@ -3346,7 +3370,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RangeBar。",
+        "doc": "資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：RangeBar、Candlestick、RangeArea。",
         "options": [
           "svg",
           "canvas"

@@ -1,5 +1,12 @@
 import type { ChartPluginKey, ExampleSpec } from './types'
 
+const stockEncoding = {
+  category: { from: 'date', type: 'time', sort: 'time' },
+  multivariate: ['open', 'high', 'low', 'close'].map(from => ({ from, name: from })),
+}
+
+const temperatureScale = { scaleDomain: [0, 40], scaleRange: [0, 1] }
+
 /**
  * 範例總表 — 展示頁卡片與遊樂場的單一事實來源。
  * 規則提醒：Plugin 建構子參數的 key 同時決定初始顯示的 Layer
@@ -459,6 +466,60 @@ export const exampleRegistry: ExampleSpec[] = [
         ],
         value: { fold: [{ from: 'volume', name: 'Volume' }] },
       },
+    },
+  },
+  {
+    id: 'range-plot-candlestick',
+    plugin: 'RangePlot',
+    titleKey: 'rangeCandlestick',
+    dataKey: 'stockData',
+    chart: {
+      encoding: stockEncoding,
+      plugins: [
+        { type: 'RangePlot', params: { Candlestick: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'range-plot-candlestick-volume',
+    plugin: 'RangePlot',
+    titleKey: 'rangeCandlestickVolume',
+    dataKey: 'stockData',
+    chart: {
+      encoding: { ...stockEncoding, value: { fold: [{ from: 'volume', name: 'Volume' }] } },
+      plugins: [
+        { type: 'RangePlot', params: {
+          styles: { padding: { top: 20, right: 20, bottom: '36%', left: 20 } },
+          Candlestick: {}, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {},
+        } },
+        { type: 'GridPlot', params: {
+          styles: { padding: { top: '68%', right: 20, bottom: 20, left: 20 } },
+          Bar: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {},
+        } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'range-plot-area',
+    plugin: 'RangePlot',
+    titleKey: 'rangeArea',
+    dataKey: 'temperatureData',
+    chart: {
+      encoding: {
+        category: { type: 'time' },
+        multivariate: [{ from: 'low', name: 'low' }, { from: 'high', name: 'high' }],
+        value: { fold: [{ from: 'mean', name: 'Mean' }] },
+      },
+      plugins: [
+        { type: 'RangePlot', params: {
+          RangeArea: { rangeDimensions: ['low', 'high'] }, valueScale: temperatureScale,
+          CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {},
+        } },
+        { type: 'GridPlot', params: { Line: {}, valueScale: temperatureScale } },
+        { type: 'Tooltip' },
+      ],
     },
   },
 ]
