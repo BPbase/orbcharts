@@ -13,6 +13,7 @@ import type { BaseLayerFn } from '../types/BaseLayer'
 import type { Layout, GraphicStyles, ContainerPositionScaled, XYAxis } from '../types/PluginParams'
 import { ColorType, EventData, Theme } from '@orbcharts/core'
 import { createValueToAxisScale } from '../utils/d3Scale'
+import { registerZoomTarget } from '../utils/zoomDispatcher'
 
 interface BaseXZoomContext {
   rootSelection: d3.Selection<any, unknown, any, unknown>
@@ -143,67 +144,68 @@ export const createBaseXZoom: BaseLayerFn<BaseXZoomContext> = ({
     }),
   )
 
+  // 縮放計算所需的最新狀態（資料或尺寸改變時更新，手勢處理時讀取）
+  let zoomState: {
+    shadowScale: d3.ScaleLinear<number, number>
+    minMaxScaleDomain: { minX: number, maxX: number }
+  } | null = null
+
   combineLatest({
     initXScale: initXScale$,
-    // fullDataFormatter: fullDataFormatter$,
     minMaxScaleDomain: minMaxScaleDomain$,
+    layout: layout$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
   ).subscribe(data => {
-    // const groupMin = 0
-
+    // 縮放手勢的座標相對於根 svg，比例尺的範圍平移到繪圖區的位置，縮放才會以滑鼠位置為中心
     const shadowScale = data.initXScale.copy()
+    shadowScale.range(shadowScale.range().map((r: number) => r + data.layout.left))
+    zoomState = {
+      shadowScale,
+      minMaxScaleDomain: data.minMaxScaleDomain
+    }
+  })
 
-    const zoom = d3.zoom()
-      // .scaleExtent([1, data.groupMaxIndex])
-      // .translateExtent([[0, 0], [data.layout.rootWidth, data.layout.rootWidth]])
-      .on("zoom", function zoomed(event) {
-        // debugger
-        // console.log('event', event)
-        const t = event.transform;
+  // 手勢範圍：自己的繪圖區
+  let plotLayout: Layout | null = null
+  layout$.pipe(takeUntil(destroy$)).subscribe(layout => {
+    plotLayout = layout
+  })
 
-        // if (event.sourceEvent.type === 'mousemove') {
-        //   // 當進行平移時，反向計算 x 軸
-        //   const dx = event.transform.x - currentTransform.x; // 本次平移增量
-        //   const reversedX = currentTransform.x - dx;         // 反向累積平移
-        //   // 更新變換狀態
-        //   currentTransform = d3.zoomIdentity
-        //     .translate(reversedX, event.transform.y)
-        //     .scale(event.transform.k);
-        // } else {
-        //   // 縮放操作：只更新縮放比例
-        //   currentTransform = d3.zoomIdentity
-        //     .translate(currentTransform.x, currentTransform.y)
-        //     .scale(event.transform.k);
-        // }
-        // console.log('currentTransform', currentTransform)
+  // 根 svg 共用的縮放分派（見 utils/zoomDispatcher.ts），避免與其他 Plugin 的縮放互相覆蓋
+  const rootNode = rootSelection.node() as Element | null
+  const unregister = rootNode
+    ? registerZoomTarget(rootNode, {
+      hitTest: (x, y) => !!plotLayout
+        && x >= plotLayout.left && x <= plotLayout.left + plotLayout.width
+        && y >= plotLayout.top && y <= plotLayout.top + plotLayout.height,
+      onZoom: event => {
+        if (!zoomState) return
+        const { shadowScale, minMaxScaleDomain } = zoomState
+        const t = event.transform as any
 
-        // console.log('t.x', t.x)
         const mapGroupindex = (d: number) => {
           const n = Math.round(d)
-          return Math.min(data.minMaxScaleDomain.maxX, Math.max(data.minMaxScaleDomain.minX, n));
+          return Math.min(minMaxScaleDomain.maxX, Math.max(minMaxScaleDomain.minX, n))
         }
-        
+
         const zoomedDomain = t.rescaleX(shadowScale)
           .domain()
           .map(mapGroupindex)
 
-
         // domain超過極限值
-        if (zoomedDomain[0] <= data.minMaxScaleDomain.minX && zoomedDomain[1] >= data.minMaxScaleDomain.maxX) {
-          // 繼續縮小
+        if (zoomedDomain[0] <= minMaxScaleDomain.minX && zoomedDomain[1] >= minMaxScaleDomain.maxX) {
+          // 繼續縮小：維持前一次的transform
           if (t.k < lastTransform.k) {
-            // 維持前一次的transform
             t.k = lastTransform.k
             t.x = lastTransform.x
             t.y = lastTransform.y
           }
         // domain間距小於1
         } else if ((zoomedDomain[1] - zoomedDomain[0]) <= 1) {
-          // 繼續放大
+          // 繼續放大：維持前一次的transform
           if (t.k > lastTransform.k) {
-            // 維持前一次的transform
             t.k = lastTransform.k
             t.x = lastTransform.x
             t.y = lastTransform.y
@@ -215,15 +217,6 @@ export const createBaseXZoom: BaseLayerFn<BaseXZoomContext> = ({
         lastTransform.x = t.x
         lastTransform.y = t.y
 
-        // console.log(zoomedDomain)
-        // const newDataFormatter: DataFormatterMultiValue = {
-        //   ...data.fullDataFormatter,
-        //   xAxis: {
-        //     ...data.fullDataFormatter.xAxis,
-        //     scaleDomain: zoomedDomain
-        //   }
-        // }
-        // dataFormatter$.next(newDataFormatter)
         eventTrigger$.next({
           eventName: 'zoom',
           pluginName,
@@ -233,18 +226,12 @@ export const createBaseXZoom: BaseLayerFn<BaseXZoomContext> = ({
             scaleDomain: zoomedDomain
           }
         })
-      })
+      }
+    })
+    : () => {}
 
-    // 傳入外層selection
-    // subject.selection.call(zoom as any)
-    rootSelection.call(zoom)
-
-  })
-  
   return () => {
     destroy$.next(undefined)
-    // rootRectSelection.remove()
-    
-    rootSelection.call(d3.zoom().on('zoom', null))
+    unregister()
   }
 }

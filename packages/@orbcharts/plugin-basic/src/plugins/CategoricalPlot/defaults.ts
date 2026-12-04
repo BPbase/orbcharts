@@ -30,6 +30,7 @@ export const DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS: CategoricalPlotPluginParams
   },
   valueScale: { ...DEFAULT_VALUE_AXIS },
   datasetIndex: 0,
+  categoryLink: 'auto',
   graphicRenderer: 'canvas'
 }
 DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
@@ -79,7 +80,7 @@ export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_ZOOM_PARAMS: CategoricalPlotCateg
 
 export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_AUX_PARAMS: CategoricalPlotCategoryGuideParams = {
   showLine: true,
-  showLabel: true,
+  showLabel: 'auto',
   lineDashArray: '3, 3',
   lineColorType: 'primary',
   labelColorType: 'primary',

@@ -55,7 +55,7 @@ export const CategoryZoom = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
       categoryMaxIndex$,
       axisWidth$,
       isHorizontal$,
-      eventTrigger$: context.eventTrigger$
+      categoryLink: context.categoryLink
     })
 
     return () => {

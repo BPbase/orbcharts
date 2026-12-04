@@ -1,3 +1,4 @@
+import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
 import type { DimensionsParam } from '../../utils/dimensions'
 import type { CategoryListItem } from '../../utils/categoryList'
 import type { BaseCategoryGuideParams } from '../../baseLayers/BaseCategoryGuide'
@@ -24,6 +25,8 @@ export type RangePlotPosition = 'left' | 'right'
 // ---- context ----
 
 export interface RangePlotExtendContext {
+  // 共用類別軸（縮放、輔助線、繪圖區對齊），見 utils/categoryLink.ts
+  categoryLink: CategoryLinkController
   layout$: Observable<Layout>
   computedData$: Observable<ComputedDatumMultivariate[][]>
   fontSizePx$: Observable<number>
@@ -70,6 +73,14 @@ export interface RangePlotCategoryAxis {
 // ---- plugin params ----
 
 export interface RangePlotPluginParams {
+  /**
+   * 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：
+   * - 'auto'（預設）：與同一張圖中其他 'auto' 的類別軸 Plugin 同一組
+   * - 'none'：不與其他 Plugin 同步
+   * - 其他字串：自訂群組名稱，相同名稱的 Plugin 同一組
+   * 同一組的 Plugin 應有相同的類別（縮放範圍以類別索引同步）
+   */
+  categoryLink: CategoryLinkParam
   styles: GraphicStyles
   visibleFilter: VisibleFilter<'multivariate'>
   valueAxisPosition: RangePlotPosition
@@ -159,7 +170,8 @@ export interface RangePlotCategoryZoomParams {
 
 export interface RangePlotCategoryGuideParams {
   showLine: boolean
-  showLabel: boolean
+  /** 是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上） */
+  showLabel: boolean | 'auto'
   lineDashArray: string
   lineColorType: ColorType
   labelColorType: ColorType

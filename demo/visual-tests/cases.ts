@@ -146,6 +146,22 @@ const wideData: RawData = wideMonths.map((month, i) => ({
   high: [20, 22, 25, 28, 31, 33][i],
   mean: [16, 18, 20.5, 23.5, 26.5, 29][i]
 }))
+// 上下兩面板（INF-9）：價格範圍（multivariate）+ 成交量（fold），共用類別軸
+const panelData: RawData = Array.from({ length: 30 }, (_, i) => {
+  const mid = 100 + Math.round(Math.sin(i / 3) * 10)
+  return {
+    category: `2026-01-${String(i + 1).padStart(2, '0')}`,
+    low: mid - 5,
+    high: mid + 8,
+    volume: 1000 + ((i * 137) % 700)
+  }
+})
+const panelEncoding: DeepPartial<Encoding> = {
+  category: { type: 'time' },
+  multivariate: [{ from: 'low', name: 'low' }, { from: 'high', name: 'high' }],
+  value: { fold: [{ from: 'volume', name: 'Volume' }] }
+}
+
 const wideFoldEncoding: DeepPartial<Encoding> = {
   value: {
     fold: [
@@ -481,6 +497,18 @@ export const visualCases: VisualCase[] = [
       new RangePlot({ ...noAnimation, ...withRenderer(r), RangeBar: { rangeDimensions: ['low', 'high'] }, CategoryAxis: {}, ValueAxis: {} } as any),
       // 數值軸與 RangePlot 各自計算（共用數值軸屬 INF-9），置於對側
       new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, Point: {}, ValueAxis: { opposite: true } })
+    ]
+  },
+  // ---- 共用類別軸與面板（INF-9）----
+  // 百分比留白排成上下兩面板；兩個不同的 Plugin 繪圖區左右對齊
+  {
+    id: 'linked-panels',
+    data: panelData,
+    renderers: ['canvas'],
+    encoding: panelEncoding,
+    createPlugins: r => [
+      new RangePlot({ ...withRenderer(r), styles: { transitionDuration: 0, padding: { top: 20, right: 20, bottom: '38%', left: 20 } }, RangeBar: { rangeDimensions: ['low', 'high'] }, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} } as any),
+      new GridPlot({ ...withRenderer(r), styles: { transitionDuration: 0, padding: { top: '66%', right: 20, bottom: 20, left: 20 } }, Bar: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {} } as any)
     ]
   },
   // 第一個 series 缺少部分類別時，類別軸仍依 categoryIndex 顯示所有類別

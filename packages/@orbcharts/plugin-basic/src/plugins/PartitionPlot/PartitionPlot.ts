@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
   shareReplay,
   map,
@@ -66,6 +67,7 @@ export const PartitionPlot = defineSVGPlugin<
     // 避開 Legend 等佔用的邊
     const autoPadding = createAutoPadding({
       pluginName: 'PartitionPlot',
+      size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
       plugins$: props.context.plugins$,
       updateShared: props.updateShared
@@ -267,20 +269,7 @@ export const PartitionPlot = defineSVGPlugin<
         return stylesResult
       }
       if (params.styles.padding) {
-        const paddingResult = validateObject(params.styles.padding, {
-          top: {
-            toBeTypes: ['number']
-          },
-          right: {
-            toBeTypes: ['number']
-          },
-          bottom: {
-            toBeTypes: ['number']
-          },
-          left: {
-            toBeTypes: ['number']
-          }
-        })
+        const paddingResult = validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
         if (paddingResult.status === 'error') {
           return paddingResult
         }

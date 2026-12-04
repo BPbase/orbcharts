@@ -87,7 +87,8 @@
       "racingBar": "Racing Bar Chart",
       "rankedBubble": "Ranked Bubble",
       "categoricalBubble": "Categorical Bubble",
-      "rangeBar": "Range Bar"
+      "rangeBar": "Range Bar",
+      "rangeLinkedPanels": "Linked Panels: Price Range + Volume"
     }
   },
   "Playground": {

@@ -8,6 +8,7 @@ import {
   takeUntil,
   distinctUntilChanged,
   of,
+  merge,
   Subject
 } from 'rxjs'
 import type { GridPlotCategoryGuideParams, GridPlotPluginParams } from '../types'
@@ -19,6 +20,7 @@ import { gridSelectionsObservable, gridCategoryPositionObservable } from '../../
 import { createClassName } from '../../../utils/orbchartsUtils'
 import { d3EventObservable } from '../../../utils/observables'
 import { createBaseCategoryGuide } from '../../../baseLayers/BaseCategoryGuide'
+import { categoryGuideLinkObservables, isCategoryGuideShowLabel } from '../../../utils/categoryLink'
 
 const pluginName = 'GridPlot'
 const layerName = 'CategoryGuide'
@@ -31,7 +33,7 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
   validator: (params) => {
     return validateObject(params, {
       showLine: { toBeTypes: ['boolean'] },
-      showLabel: { toBeTypes: ['boolean'] },
+      showLabel: { toBe: "boolean | 'auto'", test: isCategoryGuideShowLabel },
       lineDashArray: { toBeTypes: ['string'] },
       lineColorType: { toBeOption: 'ColorType' },
       labelColorType: { toBeOption: 'ColorType' },
@@ -44,8 +46,16 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       }
     })
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
     const destroy$ = new Subject()
+
+    // 共用類別軸：滑鼠在同組任一繪圖區內才顯示；showLabel 'auto' 依是否顯示 CategoryAxis
+    const guideLink = categoryGuideLinkObservables({
+      rootNode: context.svg,
+      categoryLink: context.categoryLink,
+      layerParams$: rawLayerParams$
+    })
+    const layerParams$ = guideLink.layerParams$
 
     context.layout$.pipe(takeUntil(destroy$)).subscribe(layout => {
       d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
@@ -154,7 +164,10 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
     )
 
     // Use mouseleave (not mouseout) so moving over graphic elements inside doesn't clear the guide
-    const clearTrigger$ = d3EventObservable(rootSelection, 'mouseleave').pipe(
+    const clearTrigger$ = merge(
+      d3EventObservable(rootSelection, 'mouseleave'),
+      guideLink.clear$
+    ).pipe(
       takeUntil(destroy$)
     )
 
@@ -162,7 +175,7 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       selection$: axesSelection$,
       pluginName,
       layerName,
-      categoryPosition$,
+      categoryPosition$: guideLink.gate(categoryPosition$),
       clearTrigger$,
       gridAxesSize$: context.gridAxesSize$,
       layerParams$,

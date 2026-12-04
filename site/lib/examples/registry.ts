@@ -420,6 +420,47 @@ export const exampleRegistry: ExampleSpec[] = [
       },
     },
   },
+  {
+    // 多面板：百分比留白把 RangePlot（價格範圍）與 GridPlot（成交量）排成上下兩塊，
+    // categoryLink 預設 'auto'：兩者共用類別軸（縮放、輔助線、繪圖區對齊）；在任一面板滾輪都能縮放
+    id: 'range-plot-linked-panels',
+    plugin: 'RangePlot',
+    titleKey: 'rangeLinkedPanels',
+    dataKey: 'panelData',
+    chart: {
+      plugins: [
+        {
+          type: 'RangePlot',
+          params: {
+            styles: { padding: { top: 20, right: 20, bottom: '36%', left: 20 } },
+            RangeBar: { rangeDimensions: ['low', 'high'] },
+            ValueAxis: {},
+            CategoryGuide: {},
+            CategoryZoom: {},
+          },
+        },
+        {
+          type: 'GridPlot',
+          params: {
+            styles: { padding: { top: '68%', right: 20, bottom: 20, left: 20 } },
+            Bar: {},
+            CategoryAxis: { ticks: 'auto' },
+            ValueAxis: {},
+            CategoryGuide: {},
+          },
+        },
+        { type: 'Tooltip' },
+      ],
+      encoding: {
+        category: { type: 'time' },
+        multivariate: [
+          { from: 'low', name: 'low' },
+          { from: 'high', name: 'high' },
+        ],
+        value: { fold: [{ from: 'volume', name: 'Volume' }] },
+      },
+    },
+  },
 ]
 
 /** 以 id 取得範例（找不到回傳 undefined） */

@@ -8,12 +8,15 @@ import {
   Observable,
   Subject
 } from 'rxjs'
-import type { EventData } from '@orbcharts/core'
 import type { BaseLayerFn } from '../types/BaseLayer'
 import { createValueToAxisScale } from '../utils/d3Scale'
+import type { CategoryLinkController, PlotArea } from '../utils/categoryLink'
+import { isPointInPlotAreas } from '../utils/categoryLink'
+import { registerZoomTarget } from '../utils/zoomDispatcher'
 
-// Shared zoom logic for category-index based zoom.
-// Used by GridPlot/CategoryZoom, CategoricalPlot/CategoryZoom, and RankedPlot/CategoryZoom.
+// 類別索引的縮放（GridPlot、CategoricalPlot、RankedPlot、RangePlot 的 CategoryZoom 共用）
+// 手勢由根 svg 共用的縮放分派處理（見 utils/zoomDispatcher.ts）：滑鼠在同一個 categoryLink 群組的任一繪圖區時
+// 由此 Layer 處理，縮放結果透過 categoryLink 同步給同組的 Plugin
 
 export interface BaseCategoryZoomContext {
   rootSelection: d3.Selection<any, unknown, any, unknown>
@@ -33,23 +36,29 @@ export interface BaseCategoryZoomContext {
   // false = rescaleY (category on vertical Y axis, e.g. 'left-right'/'right-left')
   // Defaults to true (most plugins have a horizontal category axis).
   isHorizontal$?: Observable<boolean>
-  eventTrigger$: Subject<EventData>
+  // 共用類別軸：決定手勢範圍（同組的繪圖區），並把縮放結果同步給同組的 Plugin
+  categoryLink: CategoryLinkController
 }
 
 export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
   rootSelection,
-  pluginName,
   layerName,
   initCategoryAxis$,
   categoryMaxIndex$,
   axisWidth$,
   isHorizontal$ = of(true),
-  eventTrigger$
+  categoryLink
 }) => {
   const destroy$ = new Subject<void>()
 
   // Track last transform to prevent zooming beyond domain limits
-  let lastTransform = { k: 1, x: 0, y: 0 }
+  const lastTransform = { k: 1, x: 0, y: 0 }
+
+  // 手勢的範圍：同組所有 Plugin 的繪圖區
+  let linkedPlotAreas: PlotArea[] = []
+  categoryLink.linkedPlotAreas$.pipe(takeUntil(destroy$)).subscribe(areas => {
+    linkedPlotAreas = areas
+  })
 
   const initGroupScale$ = combineLatest({
     initCategoryAxis: initCategoryAxis$,
@@ -76,59 +85,75 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
     })
   )
 
+  // 縮放計算所需的最新狀態（資料或尺寸改變時更新，手勢處理時讀取）
+  let zoomState: {
+    shadowScale: d3.ScaleLinear<number, number>
+    categoryMaxIndex: number
+    isHorizontal: boolean
+  } | null = null
+
   combineLatest({
     initGroupScale: initGroupScale$,
     categoryMaxIndex: categoryMaxIndex$,
-    isHorizontal: isHorizontal$
+    isHorizontal: isHorizontal$,
+    plotArea: categoryLink.plotArea$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    const categoryMinIndex = 0
+    // 縮放手勢的座標相對於根 svg，比例尺的範圍也平移到繪圖區的位置，縮放才會以滑鼠位置為中心
+    const offset = data.isHorizontal ? data.plotArea.x : data.plotArea.y
     const shadowScale = data.initGroupScale.copy()
-
-    const zoom = d3.zoom().on('zoom', function zoomed(event) {
-      const t = event.transform
-
-      const mapGroupIndex = (d: number) => {
-        const n = Math.round(d)
-        return Math.min(data.categoryMaxIndex, Math.max(categoryMinIndex, n))
-      }
-
-      const zoomedDomain = (
-        data.isHorizontal
-          ? t.rescaleX(shadowScale)
-          : t.rescaleY(shadowScale)
-      ).domain().map(mapGroupIndex)
-
-      // Prevent zooming out beyond full extent
-      if (zoomedDomain[0] <= categoryMinIndex && zoomedDomain[1] >= data.categoryMaxIndex) {
-        if (t.k < lastTransform.k) {
-          t.k = lastTransform.k; t.x = lastTransform.x; t.y = lastTransform.y
-        }
-      // Prevent zooming in until only 1 category remains
-      } else if ((zoomedDomain[1] - zoomedDomain[0]) <= 1) {
-        if (t.k > lastTransform.k) {
-          t.k = lastTransform.k; t.x = lastTransform.x; t.y = lastTransform.y
-        }
-      }
-
-      lastTransform.k = t.k; lastTransform.x = t.x; lastTransform.y = t.y
-
-      eventTrigger$.next({
-        eventName: 'zoom',
-        pluginName,
-        layerName,
-        target: null,
-        data: { scaleDomain: zoomedDomain }
-      })
-    })
-
-    rootSelection.call(zoom)
+    shadowScale.range(shadowScale.range().map(r => r + offset))
+    zoomState = {
+      shadowScale,
+      categoryMaxIndex: data.categoryMaxIndex,
+      isHorizontal: data.isHorizontal
+    }
   })
+
+  const rootNode = rootSelection.node() as Element | null
+  const unregister = rootNode
+    ? registerZoomTarget(rootNode, {
+      hitTest: (x, y) => isPointInPlotAreas(x, y, linkedPlotAreas),
+      onZoom: event => {
+        if (!zoomState) return
+        const { shadowScale, categoryMaxIndex, isHorizontal } = zoomState
+        const categoryMinIndex = 0
+        const t = event.transform
+
+        const mapGroupIndex = (d: number) => {
+          const n = Math.round(d)
+          return Math.min(categoryMaxIndex, Math.max(categoryMinIndex, n))
+        }
+
+        const zoomedDomain = (
+          isHorizontal
+            ? t.rescaleX(shadowScale)
+            : t.rescaleY(shadowScale)
+        ).domain().map(mapGroupIndex) as [number, number]
+
+        // Prevent zooming out beyond full extent
+        if (zoomedDomain[0] <= categoryMinIndex && zoomedDomain[1] >= categoryMaxIndex) {
+          if (t.k < lastTransform.k) {
+            ;(t as any).k = lastTransform.k; (t as any).x = lastTransform.x; (t as any).y = lastTransform.y
+          }
+        // Prevent zooming in until only 1 category remains
+        } else if ((zoomedDomain[1] - zoomedDomain[0]) <= 1) {
+          if (t.k > lastTransform.k) {
+            ;(t as any).k = lastTransform.k; (t as any).x = lastTransform.x; (t as any).y = lastTransform.y
+          }
+        }
+
+        lastTransform.k = t.k; lastTransform.x = t.x; lastTransform.y = t.y
+
+        categoryLink.zoom(zoomedDomain, layerName)
+      }
+    })
+    : () => {}
 
   return () => {
     destroy$.next()
-    rootSelection.call(d3.zoom().on('zoom', null))
+    unregister()
   }
 }

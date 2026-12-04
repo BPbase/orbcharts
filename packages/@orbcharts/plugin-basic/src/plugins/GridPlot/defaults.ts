@@ -22,6 +22,7 @@ export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
   categoryScale: { ...DEFAULT_CATEGORY_AXIS},
   separateSeries: false,
   datasetIndex: 0,
+  categoryLink: 'auto',
   graphicRenderer: 'canvas'
 }
 DEFAULT_SERIES_PLOT_PARAMS.visibleFilter.toString = () => '(datum) => true'
@@ -47,7 +48,7 @@ export const DEFAULT_DOTS_PARAMS: GridPlotPointParams = {
 
 export const DEFAULT_CATEGORY_AUX_PARAMS: GridPlotCategoryGuideParams = {
   showLine: true,
-  showLabel: true,
+  showLabel: 'auto',
   lineDashArray: '3, 3',
   lineColorType: 'primary',
   labelColorType: 'primary',

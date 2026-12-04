@@ -33,6 +33,7 @@ export const DEFAULT_RANGE_PLOT_PLUGIN_PARAMS: RangePlotPluginParams = {
     scaleRange: [0.05, 0.95]
   },
   datasetIndex: 0,
+  categoryLink: 'auto',
   graphicRenderer: 'canvas'
 }
 DEFAULT_RANGE_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
@@ -83,7 +84,7 @@ export const DEFAULT_RANGE_PLOT_CATEGORY_ZOOM_PARAMS: RangePlotCategoryZoomParam
 
 export const DEFAULT_RANGE_PLOT_CATEGORY_AUX_PARAMS: RangePlotCategoryGuideParams = {
   showLine: true,
-  showLabel: true,
+  showLabel: 'auto',
   lineDashArray: '3, 3',
   lineColorType: 'primary',
   labelColorType: 'primary',

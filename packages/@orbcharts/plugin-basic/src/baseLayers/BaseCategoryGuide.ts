@@ -25,7 +25,8 @@ import { renderTspansOnAxis } from '../utils/d3Graphics'
 
 export interface BaseCategoryGuideParams {
   showLine: boolean
-  showLabel: boolean
+  // 'auto'：此 Plugin 顯示 CategoryAxis 時才顯示標籤（由各 Plugin 的 CategoryGuide 依 categoryLink 解析後傳入）
+  showLabel: boolean | 'auto'
   lineDashArray: string
   lineColorType: ColorType
   labelColorType: ColorType

@@ -31,6 +31,7 @@ export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
     limit: 10
   },
   datasetIndex: 0,
+  categoryLink: 'auto',
   graphicRenderer: 'canvas'
 }
 DEFAULT_RANKED_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
@@ -52,7 +53,7 @@ export const DEFAULT_RANKED_PLOT_RANK_AXIS_PARAMS: RankedPlotRankAxisParams = {
 
 export const DEFAULT_RANKED_PLOT_CATEGORY_GUIDE_PARAMS: RankedPlotCategoryGuideParams = {
   showLine: true,
-  showLabel: true,
+  showLabel: 'auto',
   lineDashArray: '3, 3',
   lineColorType: 'primary',
   labelColorType: 'primary',

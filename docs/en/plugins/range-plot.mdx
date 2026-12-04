@@ -79,6 +79,7 @@ The Layers you list in the parameters are the ones shown. With no Layers (`new R
 | `categoryScale` | `CategoryAxis` | See below | Category axis settings |
 | `valueScale` | `ValueAxis` | See below | Value axis settings |
 | `datasetIndex` | `number` | `0` | Which dataset to use when there are several |
+| `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | Which Plugins share the category axis (zoom, guide, plot-area alignment): `'auto'` groups with other `'auto'` category-axis Plugins, `'none'` disables synchronization, any other string is a custom group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)) |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | How **data graphics** are drawn (canvas-capable Layer: `RangeBar`). Axes, labels, Legend, and Tooltip are always svg |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `VisibleFilter<'multivariate'>` | `() => true` | Filters the data to show |
@@ -148,7 +149,7 @@ The Layers you list in the parameters are the ones shown. With no Layers (`new R
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `showLine` | `boolean` | `true` | Whether to show the guide line |
-| `showLabel` | `boolean` | `true` | Whether to show the label |
+| `showLabel` | `boolean \| 'auto'` | `'auto'` | Whether to show the label; `'auto'` shows it only when this Plugin shows a `CategoryAxis` (with multiple panels, only the panel with the category axis shows it) |
 | `lineDashArray` | `string` | `'3, 3'` | Dash pattern |
 | `lineColorType` | `ColorType` | `'primary'` | Guide line color |
 | `labelColorType` | `ColorType` | `'primary'` | Label background color |
@@ -161,6 +162,8 @@ The Layers you list in the parameters are the ones shown. With no Layers (`new R
 
 Enables zooming and panning along the category axis. This Layer has no parameters.
 
+Plugins in the same `categoryLink` group zoom together, and zooming works over any plot area in the group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)). The wheel isn't captured outside the plot areas, so the page scrolls normally.
+
 ## Full TypeScript interfaces
 
 ```ts
@@ -171,6 +174,7 @@ interface RangePlotPluginParams {
   categoryScale: CategoryAxis
   valueScale: ValueAxis
   datasetIndex: number
+  categoryLink: 'auto' | 'none' | string
   graphicRenderer: 'svg' | 'canvas'
 }
 

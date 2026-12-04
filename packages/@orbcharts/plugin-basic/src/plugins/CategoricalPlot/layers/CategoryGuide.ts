@@ -43,6 +43,7 @@ interface LabelDatum {
   y: number
 }
 
+import { categoryGuideLinkObservables, isCategoryGuideShowLabel, rootPointerMoveObservable } from '../../../utils/categoryLink'
 const pluginName = 'CategoricalPlot'
 const layerName = 'CategoryGuide'
 
@@ -227,7 +228,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
   validator: (params) => {
     return validateObject(params, {
       showLine: { toBeTypes: ['boolean'] },
-      showLabel: { toBeTypes: ['boolean'] },
+      showLabel: { toBe: "boolean | 'auto'", test: isCategoryGuideShowLabel },
       lineDashArray: { toBeTypes: ['string'] },
       lineColorType: { toBeOption: 'ColorType' },
       labelColorType: { toBeOption: 'ColorType' },
@@ -240,8 +241,16 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
       }
     })
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
     const destroy$ = new Subject()
+
+    // 共用類別軸：滑鼠在同組任一繪圖區內才顯示；showLabel 'auto' 依是否顯示 CategoryAxis
+    const guideLink = categoryGuideLinkObservables({
+      rootNode: context.svg,
+      categoryLink: context.categoryLink,
+      layerParams$: rawLayerParams$
+    })
+    const layerParams$ = guideLink.layerParams$
 
     context.layout$.pipe(takeUntil(destroy$)).subscribe(layout => {
       d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
@@ -272,7 +281,8 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
       rootRectSelection.attr('width', d.rootWidth).attr('height', d.rootHeight)
     })
 
-    const rootMousemove$: Observable<MouseEvent> = d3EventObservable(rootSelection, 'mousemove').pipe(
+    // 滑鼠位置：在 document 監聽，滑鼠在同組其他 Plugin 的圖形上時也能取得
+    const rootMousemove$ = rootPointerMoveObservable(context.svg).pipe(
       takeUntil(destroy$)
     )
 
@@ -289,7 +299,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
       takeUntil(destroy$),
       switchMap(async d => d),
       map(data => {
-        const relativeX = (data.rootMousemove as any).offsetX - data.layout.left
+        const relativeX = data.rootMousemove.x - data.layout.left
         // invert the ordinal scale to get the nearest categoryIndex
         const rawIndex = data.ordinalScale.invert(relativeX)
         const categoryCount = data.categoryLabels.length
@@ -349,7 +359,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
     combineLatest({
       axesSelection: axesSelection$,
       rowAmount: rowAmount$,
-      hoveredSeriesInfo: hoveredSeriesInfo$,
+      hoveredSeriesInfo: guideLink.gate(hoveredSeriesInfo$),
       gridAxesSize: context.gridAxesSize$,
       layerParams: layerParams$,
       theme: context.theme$,
@@ -447,6 +457,17 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
         removeLine(data.axesSelection)
         removeLabel(data.axesSelection)
       })
+    })
+
+    // 滑鼠離開同組的繪圖區時清除
+    combineLatest({
+      clear: guideLink.clear$,
+      axesSelection: axesSelection$
+    }).pipe(
+      takeUntil(destroy$)
+    ).subscribe(data => {
+      removeLine(data.axesSelection)
+      removeLabel(data.axesSelection)
     })
 
     return () => {

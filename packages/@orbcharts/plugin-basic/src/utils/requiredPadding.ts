@@ -8,13 +8,50 @@ import {
   startWith,
   distinctUntilChanged
 } from 'rxjs'
-import type { AxisPosition, Layout, Padding } from '../types/PluginParams'
+import type { AxisPosition, Layout, Padding, PaddingParam, PaddingValue } from '../types/PluginParams'
 import { measureTextWidth } from './commonUtils'
 
 // 軸刻度線的預設長度（與 BaseValueAxis / BaseCategoryAxis 的 defaultTickSize 一致）
 const DEFAULT_TICK_SIZE = 6
 
 export const ZERO_PADDING: Padding = { top: 0, right: 0, bottom: 0, left: 0 }
+
+const PERCENT_PATTERN = /^-?\d+(\.\d+)?%$/
+
+/** 留白的值是否合法：數字或百分比字串（例如 '30%'） */
+export function isPaddingValue (value: unknown): value is PaddingValue {
+  return (typeof value === 'number' && Number.isFinite(value))
+    || (typeof value === 'string' && PERCENT_PATTERN.test(value))
+}
+
+/** 換算單邊的留白：百分比相對於 base（左右為圖表寬、上下為圖表高） */
+export function resolvePaddingValue (value: PaddingValue | undefined, base: number): number {
+  if (typeof value === 'number') {
+    return value
+  }
+  if (typeof value === 'string' && PERCENT_PATTERN.test(value)) {
+    return base * parseFloat(value) / 100
+  }
+  return 0
+}
+
+/** 換算留白參數（styles.padding）為像素 */
+export function resolvePadding (padding: PaddingParam | Padding, size: { width: number, height: number }): Padding {
+  return {
+    top: resolvePaddingValue(padding.top, size.height),
+    right: resolvePaddingValue(padding.right, size.width),
+    bottom: resolvePaddingValue(padding.bottom, size.height),
+    left: resolvePaddingValue(padding.left, size.width)
+  }
+}
+
+/** styles.padding 的 validator 規則（各邊為數字或百分比字串） */
+export const PADDING_VALIDATOR_RULES = {
+  top: { toBe: "number | '<number>%'", test: isPaddingValue },
+  right: { toBe: "number | '<number>%'", test: isPaddingValue },
+  bottom: { toBe: "number | '<number>%'", test: isPaddingValue },
+  left: { toBe: "number | '<number>%'", test: isPaddingValue }
+}
 
 export function isSamePadding (a: Padding, b: Padding) {
   return a.top === b.top && a.right === b.right && a.bottom === b.bottom && a.left === b.left

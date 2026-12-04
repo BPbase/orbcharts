@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
   shareReplay,
   map,
@@ -72,11 +73,11 @@ export const ScatterPlot = defineSVGPlugin<
   setup: (props) => {
     
     const zoomedScaleDomain$ = new BehaviorSubject<[number, number | "max"] | undefined>(undefined)
-    props.context.event$.subscribe(event => {
-      if (event.eventName === 'zoom' && event.data) {
-        if (event.data.scaleDomain) {
-          zoomedScaleDomain$.next(event.data.scaleDomain)
-        }
+    // 只套用 ScatterPlot 的 XZoom 產生的縮放（類別軸 Plugin 的縮放是類別索引，不適用於 X 軸）
+    const zoomSubscription = props.context.event$.subscribe(event => {
+      if (event.eventName === 'zoom' && event.pluginName === 'ScatterPlot' && event.layerName === 'XZoom'
+        && event.data && event.data.scaleDomain) {
+        zoomedScaleDomain$.next(event.data.scaleDomain)
       }
     })
 
@@ -131,6 +132,7 @@ export const ScatterPlot = defineSVGPlugin<
     // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
     const autoPadding = createAutoPadding({
       pluginName: 'ScatterPlot',
+      size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
       plugins$: props.context.plugins$,
       updateShared: props.updateShared
@@ -440,6 +442,7 @@ export const ScatterPlot = defineSVGPlugin<
     
     return () => {
       autoPadding.destroy()
+      zoomSubscription.unsubscribe()
       // layoutSubscription.unsubscribe()
     }
   },
@@ -499,20 +502,7 @@ export const ScatterPlot = defineSVGPlugin<
         return stylesResult
       }
       if (params.styles.padding) {
-        const paddingResult = validateObject(params.styles.padding, {
-          top: {
-            toBeTypes: ['number']
-          },
-          right: {
-            toBeTypes: ['number']
-          },
-          bottom: {
-            toBeTypes: ['number']
-          },
-          left: {
-            toBeTypes: ['number']
-          }
-        })
+        const paddingResult = validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
         if (paddingResult.status === 'error') {
           return paddingResult
         }

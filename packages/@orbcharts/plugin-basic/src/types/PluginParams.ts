@@ -67,6 +67,17 @@ export interface Padding {
   left: number
 }
 
+/** 留白的值：像素數值，或相對於圖表寬（左右）、高（上下）的百分比字串（例如 '30%'） */
+export type PaddingValue = number | `${number}%`
+
+/** 參數中的留白（styles.padding）：各邊可為像素或百分比，計算版面時換算為像素（Padding） */
+export interface PaddingParam {
+  top: PaddingValue
+  right: PaddingValue
+  bottom: PaddingValue
+  left: PaddingValue
+}
+
 export interface Layout extends Padding {
   width: number;
   height: number;
@@ -77,7 +88,8 @@ export interface Layout extends Padding {
 export type HighlightTarget = 'series' | 'category' | 'datum' | 'none'
 
 export interface GraphicStyles {
-  padding: Padding,
+  /** 留白：像素或百分比（例如 '30%'，相對於圖表的寬或高），可用來把多個 Plugin 排成不同的面板 */
+  padding: PaddingParam,
   highlightTarget: HighlightTarget
   highlightDefault: string | null
   unhighlightedOpacity: number

@@ -74,6 +74,7 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 | `rankedScale` | `{ limit: number \| 'auto' }` | `{ limit: 10 }` | 排名軸設定；`limit` 為顯示的排名數量上限 |
 | `categoryScale` | `CategoryAxis` | 見 [CategoryAxis](#categoryaxis類別軸) | 類別軸設定 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：`'auto'` 與其他 `'auto'` 的類別軸 Plugin 同一組、`'none'` 不同步、其他字串為自訂群組（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)） |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RankedBubble`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }`，`transitionDuration` 為 `100` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
@@ -137,7 +138,7 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `showLine` | `boolean` | `true` | 是否顯示輔助線 |
-| `showLabel` | `boolean` | `true` | 是否顯示標籤 |
+| `showLabel` | `boolean \| 'auto'` | `'auto'` | 是否顯示標籤；`'auto'` 為此 Plugin 有顯示 `CategoryAxis` 時才顯示（多面板時只在有類別軸的面板顯示） |
 | `lineDashArray` | `string` | `'3, 3'` | 虛線樣式 |
 | `lineColorType` | `ColorType` | `'primary'` | 輔助線顏色 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤背景顏色 |
@@ -153,6 +154,8 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // 額外啟用縮
 new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })
 ```
 
+同一個 `categoryLink` 群組的 Plugin 一起縮放，在同組任一面板的繪圖區上都能縮放（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)）。滑鼠不在繪圖區內時不攔截滾輪，頁面可正常捲動。
+
 ## 完整 TypeScript 介面
 
 ```ts
@@ -162,6 +165,7 @@ interface RankedPlotPluginParams {
   categoryScale: CategoryAxis
   rankedScale: { limit: number | 'auto' }
   datasetIndex: number
+  categoryLink: 'auto' | 'none' | string
   graphicRenderer: 'svg' | 'canvas'
 }
 

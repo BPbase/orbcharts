@@ -8,6 +8,7 @@ import {
   takeUntil,
   distinctUntilChanged,
   shareReplay,
+  merge,
   Subject
 } from 'rxjs'
 import type { RankedPlotCategoryGuideParams, RankedPlotPluginParams } from '../types'
@@ -20,6 +21,7 @@ import { parseTickFormatValue } from '../../../utils/d3Utils'
 import { d3EventObservable } from '../../../utils/observables'
 import { rankedCategoryPositionObservable } from '../contextObservables'
 
+import { categoryGuideLinkObservables, isCategoryGuideShowLabel } from '../../../utils/categoryLink'
 const pluginName = 'RankedPlot'
 const layerName = 'CategoryGuide'
 
@@ -37,7 +39,8 @@ export const CategoryGuide = defineSVGLayer<RankedPlotExtendContext, RankedPlotP
         toBeTypes: ['boolean']
       },
       showLabel: {
-        toBeTypes: ['boolean']
+        toBe: "boolean | 'auto'",
+        test: isCategoryGuideShowLabel
       },
       lineDashArray: {
         toBeTypes: ['string']
@@ -60,8 +63,16 @@ export const CategoryGuide = defineSVGLayer<RankedPlotExtendContext, RankedPlotP
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
     const destroy$ = new Subject()
+
+    // 共用類別軸：滑鼠在同組任一繪圖區內才顯示；showLabel 'auto' 依是否顯示 CategoryAxis
+    const guideLink = categoryGuideLinkObservables({
+      rootNode: context.svg,
+      categoryLink: context.categoryLink,
+      layerParams$: rawLayerParams$
+    })
+    const layerParams$ = guideLink.layerParams$
 
     const auxSelection = d3.select(svgG)
 
@@ -98,8 +109,11 @@ export const CategoryGuide = defineSVGLayer<RankedPlotExtendContext, RankedPlotP
       shareReplay(1)
     )
 
-    // Mouseout → clear
-    d3EventObservable(d3.select(context.svg), 'mouseleave').pipe(
+    // Mouseout（或滑鼠離開同組的繪圖區）→ clear
+    merge(
+      d3EventObservable(d3.select(context.svg), 'mouseleave'),
+      guideLink.clear$
+    ).pipe(
       takeUntil(destroy$)
     ).subscribe(() => {
       containerG.selectAll(`line.${lineClassName}`).remove()
@@ -108,7 +122,7 @@ export const CategoryGuide = defineSVGLayer<RankedPlotExtendContext, RankedPlotP
 
     // ---- render aux ----
     combineLatest({
-      categoryPosition: categoryPosition$,
+      categoryPosition: guideLink.gate(categoryPosition$),
       layerParams: layerParams$,
       gridAxesSize: context.gridAxesSize$,
       ordinalScale: context.ordinalScale$,

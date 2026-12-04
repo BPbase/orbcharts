@@ -96,7 +96,7 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 
 | 屬性 | 型別 | 說明 |
 |---|---|---|
-| `padding` | `{ top, right, bottom, left }` | 繪圖區內距（像素）；為最小值，不足時會自動加大（見下方「自動留白」） |
+| `padding` | `{ top, right, bottom, left }` | 繪圖區內距：像素，或相對於圖表寬（左右）、高（上下）的百分比字串（如 `'30%'`，可用來排列多個面板，見[多面板與共用類別軸](#多面板與共用類別軸categorylink)）；為最小值，不足時會自動加大（見下方「自動留白」） |
 | `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | highlight 的觸發單位 |
 | `highlightDefault` | `string \| null` | 預設 highlight 的目標 id |
 | `unhighlightedOpacity` | `number` | 未被 highlight 時的透明度 |
@@ -115,7 +115,7 @@ plugin.destroy()  // 釋放資源、移除事件監聽
   - ScatterPlot：`XYAxes` 的 X、Y 軸
   - RankedPlot：`RankAxis` 的 series 標籤、`CategoryAxis`
   - RacingPlot：`ValueAxis`，以及 `seriesLabelPosition: 'outside'` 時的 `SeriesLabel`
-- **對齊**：同一張圖有多個同類 Plugin（例如兩個 GridPlot）時，各側取最大值，讓繪圖區保持對齊。
+- **對齊**：同一張圖有多個同類 Plugin（例如兩個 GridPlot），或同一個 `categoryLink` 群組的類別軸 Plugin（例如 RangePlot 與 GridPlot）時，各側取最大值，讓繪圖區保持對齊。
 
 數值刻度依目前顯示的刻度計算；類別、series 標籤依所有標籤計算，縮放或排名變動時不會跳動。
 
@@ -159,6 +159,53 @@ new GridPlot({
 ### `datasetIndex`
 
 當資料為多資料集（二維 `RawData`）時，指定使用第幾個資料集，預設 `0`。
+
+## 多面板與共用類別軸（categoryLink）
+
+同一張圖可以放多個 Plugin，以 `styles.padding` 的百分比把它們排成不同的面板，例如上方 70% 是價格、下方 30% 是成交量。有類別軸的 Plugin（GridPlot、CategoricalPlot、RankedPlot、RangePlot）可以共用同一條類別軸：
+
+```ts
+const chart = new OrbCharts(el, {
+  data,   // [{ date, low, high, volume }, ...]
+  encoding: {
+    category: { from: 'date', type: 'time' },
+    multivariate: [{ from: 'low', name: 'low' }, { from: 'high', name: 'high' }],
+    value: { fold: [{ from: 'volume', name: '成交量' }] }
+  },
+  plugins: [
+    // 上方：價格範圍（沒有類別軸）
+    new RangePlot({
+      styles: { padding: { top: 20, right: 20, bottom: '38%', left: 20 } },
+      RangeBar: {}, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {}
+    }),
+    // 下方：成交量
+    new GridPlot({
+      styles: { padding: { top: '66%', right: 20, bottom: 20, left: 20 } },
+      Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryGuide: {}
+    })
+  ]
+})
+```
+
+`categoryLink` 參數決定哪些 Plugin 共用類別軸：
+
+| 值 | 說明 |
+|---|---|
+| `'auto'`（預設） | 與同一張圖中其他 `'auto'` 的類別軸 Plugin 同一組 |
+| `'none'` | 不與其他 Plugin 同步 |
+| 其他字串 | 自訂群組名稱，相同名稱的 Plugin 同一組（例如左右並排、彼此無關的兩組圖） |
+
+同一組的 Plugin：
+
+- **縮放同步**：在同組**任一面板**上滾輪或拖曳都能縮放（同組中需要至少一個 Plugin 顯示 `CategoryZoom`），所有面板一起縮放。之後才加入或重新顯示的 Plugin 會套用目前的縮放。不同組各自縮放。
+- **輔助線同步**：滑鼠在同組任一面板的繪圖區內時，所有面板的 `CategoryGuide` 在同一個類別顯示輔助線；滑鼠在繪圖區外（留白、Legend 上）時不顯示。`CategoryGuide` 的 `showLabel` 預設 `'auto'`，只在有顯示 `CategoryAxis` 的面板顯示標籤。
+- **繪圖區對齊**：軸需要的留白取各邊最大值（同名 Plugin 原本就會對齊），類別位置在各面板一致。
+
+注意事項：
+
+- 同一組的 Plugin 應有相同的類別（同一份資料、同一個 dataset，或類別相同的不同 dataset）；縮放範圍以類別索引同步。
+- 百分比留白要留出軸的空間：例如右側面板的 `left: '52%'` 只留了 4% 給數值軸時，刻度文字會畫到左側面板上。
+- `'zoom'` 事件（`chart.event$`）的 `data` 包含 `scaleDomain`、`categoryLink`（群組）與 `version`。
 
 ## 顏色設定
 

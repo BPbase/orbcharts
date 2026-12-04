@@ -1,3 +1,4 @@
+import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
 import type { BaseCategoryGuideParams } from '../../baseLayers/BaseCategoryGuide'
 import type { BaseCategoryAxisParams } from '../../baseLayers/BaseCategoryAxis'
 import type { NumberFormat } from '../../types/PluginParams'
@@ -25,6 +26,8 @@ export interface ComputedLayoutDatumGrid extends ComputedDatumGrid {
 export type ComputedAxesDataGrid = ComputedLayoutDatumGrid[][]
 
 export interface GridPlotExtendContext {
+  // 共用類別軸（縮放、輔助線、繪圖區對齊），見 utils/categoryLink.ts
+  categoryLink: CategoryLinkController
   layout$: Observable<Layout>
   computedData$: Observable<ComputedDatumGrid[][]>
   fontSizePx$: Observable<number>
@@ -82,6 +85,14 @@ export interface GridPlotExtendContext {
 // }
 
 export interface GridPlotPluginParams {
+  /**
+   * 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：
+   * - 'auto'（預設）：與同一張圖中其他 'auto' 的類別軸 Plugin 同一組
+   * - 'none'：不與其他 Plugin 同步
+   * - 其他字串：自訂群組名稱，相同名稱的 Plugin 同一組
+   * 同一組的 Plugin 應有相同的類別（縮放範圍以類別索引同步）
+   */
+  categoryLink: CategoryLinkParam
   styles: GraphicStyles
   visibleFilter: VisibleFilter<'grid'>
   container: Container
@@ -143,7 +154,8 @@ export interface GridPlotPointParams {
 
 export interface GridPlotCategoryGuideParams {
   showLine: boolean
-  showLabel: boolean
+  /** 是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上） */
+  showLabel: boolean | 'auto'
   lineDashArray: string
   lineColorType: ColorType
   labelColorType: ColorType

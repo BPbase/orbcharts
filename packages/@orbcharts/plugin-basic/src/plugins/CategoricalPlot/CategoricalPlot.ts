@@ -43,6 +43,7 @@ import { CategoryAxis } from './layers/CategoryAxis'
 import { CategoryZoom } from './layers/CategoryZoom'
 import { ValueAxis } from './layers/ValueAxis'
 import { createAutoPadding } from '../../utils/autoPadding'
+import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/categoryLink'
 import { categoryListObservable } from '../../utils/categoryList'
 
 export const CategoricalPlot = defineSVGPlugin<
@@ -64,12 +65,14 @@ export const CategoricalPlot = defineSVGPlugin<
     )
 
     // ---- zoom ----
+    // 縮放範圍：由 categoryLink 同步（同組任一 Plugin 的縮放手勢），見 utils/categoryLink.ts
     const zoomedScaleDomain$ = new BehaviorSubject<[number, number | 'max'] | undefined>(undefined)
-    props.context.event$.subscribe(event => {
-      if (event.eventName === 'zoom' && event.data && event.data.scaleDomain) {
-        zoomedScaleDomain$.next(event.data.scaleDomain)
-      }
-    })
+    // 共用類別軸的群組參數（留白對齊、縮放、輔助線）
+    const categoryLinkParam$ = props.pluginParams$.pipe(
+      map(params => params.categoryLink),
+      distinctUntilChanged(),
+      shareReplay(1)
+    )
 
     const zoomedCategoryAxis$ = combineLatest({
       params: props.pluginParams$
@@ -100,6 +103,8 @@ export const CategoricalPlot = defineSVGPlugin<
     // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
     const autoPadding = createAutoPadding({
       pluginName: 'CategoricalPlot',
+      categoryLink$: categoryLinkParam$.pipe(map(resolveCategoryLinkGroup)),
+      size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
       plugins$: props.context.plugins$,
       updateShared: props.updateShared
@@ -109,6 +114,20 @@ export const CategoricalPlot = defineSVGPlugin<
       size$: props.context.size$,
       padding$: autoPadding.padding$
     }).pipe(shareReplay(1))
+
+    // 共用類別軸：公開繪圖區與縮放狀態，同組的 Plugin 同步縮放與輔助線
+    const categoryLink = createCategoryLink({
+      pluginName: 'CategoricalPlot',
+      categoryLink$: categoryLinkParam$,
+      layout$,
+      plugins$: props.context.plugins$,
+      event$: props.context.event$,
+      eventTrigger$: props.context.eventTrigger$,
+      updateShared: props.updateShared
+    })
+    const categoryLinkZoomSubscription = categoryLink.zoomScaleDomain$.subscribe(scaleDomain => {
+      zoomedScaleDomain$.next(scaleDomain ?? undefined)
+    })
 
     const computedData$ = seriesComputedDataObservable({
       selectedSeriesData$,
@@ -191,6 +210,7 @@ export const CategoricalPlot = defineSVGPlugin<
     const categoryAxisTickLabelLayout$ = new BehaviorSubject<CategoryAxisTickLabelLayout | null>(null)
 
     const extendsContext: CategoricalPlotExtendContext = {
+      categoryLink,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       categoryAxisTickLabelLayout$: categoryAxisTickLabelLayout$.asObservable(),
       updateCategoryAxisTickLabelLayout: layout => categoryAxisTickLabelLayout$.next(layout),
@@ -223,10 +243,13 @@ export const CategoricalPlot = defineSVGPlugin<
 
     return () => {
       autoPadding.destroy()
+      categoryLinkZoomSubscription.unsubscribe()
+      categoryLink.destroy()
     }
   },
   validator: (params: CategoricalPlotPluginParams) => {
     const result = validateObject(params, {
+      categoryLink: { toBeTypes: ['string'] },
       styles: { toBeTypes: ['object'] },
       visibleFilter: { toBeTypes: ['Function'] },
       categoryScale: { toBeTypes: ['object'] },
