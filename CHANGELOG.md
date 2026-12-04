@@ -9,6 +9,14 @@
 
 ## [Unreleased]
 
+### 從 4.x 升級
+
+從 4.1.1 升級至 5.0.0 時，請檢查以下用法。
+
+- **自行呼叫格式函式**：類別軸的 `tickFormat` 與輔助線的 `labelTextFormat` 預設為 `'auto'`。若從 `getParams()` 取出 formatter，請先用 `typeof formatter === 'function'` 判斷再呼叫；若只需顯示圖表標籤，可直接交由圖層格式化。
+- **隱藏類別軸但保留游標標籤**：在該 Plugin 明確設定 `CategoryGuide: { showLabel: true }`。預設的 `'auto'` 會跟隨 CategoryAxis 的顯示狀態。
+- **直接在瀏覽器載入 ES 模組**：若原本只複製單一 `dist/*.es.js`，請改用 bundler 從套件名稱匯入，或改載入自帶相依套件的 UMD 檔。新的 ES 入口會引用 `dist/es/` 下的模組與外部套件。
+
 ### Added
 - **依數值上色**：`encoding.color.by` 新增 `'value'`，搭配 `scale`（`'sequential'` / `'diverging'`）、`domain`（`'auto'` 或 `[min, max]`）、`midpoint`、`dimension`（multivariate 使用的維度）。core 依數值算出每筆資料的顏色，既有以 `'data'` 取色的 Layer 不需修改即可套用，可用於熱力圖、依數值深淺上色的 TreeMap、泡泡等。色票之間在 OKLab 色彩空間插值。
 - Theme 的 `colors` 新增選填的 `sequential`、`diverging`（連續色階）與 `positive`、`negative`（漲跌、正負的語意色），light / dark 各有預設值；Theme 新增 `trendColor: 'auto' | 'redUp' | 'greenUp'`（紅漲綠跌或綠漲紅跌，決定語意色的預設值）。`ColorType` 新增 `'positive'`、`'negative'`。
