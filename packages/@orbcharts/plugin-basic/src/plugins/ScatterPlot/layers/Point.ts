@@ -55,7 +55,7 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, vis
     .each((categoryData, categoryIndex, g) => {
       d3.select(g[categoryIndex])
         .selectAll<SVGGElement, ComputedDatumMultivariate>('g')
-        .data(visibleComputedXYData[categoryIndex], d => d.id)
+        .data(visibleComputedXYData[categoryIndex] ?? [], d => d.id)
         .join(
           enter => {
             // enterDuration
@@ -101,7 +101,7 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, vis
             .attr('fill', (d, i) => getDatumColor({ datum: d, colorType: layerParams.fillColorType, theme }))
             .attr('stroke', (d, i) => getDatumColor({ datum: d, colorType: layerParams.strokeColorType, theme }))
             .attr('stroke-width', layerParams.strokeWidth)
-            .attr('transform', `scale(${graphicReverseScale[categoryIndex][0] ?? 1}, ${graphicReverseScale[categoryIndex][1] ?? 1})`)
+            .attr('transform', `scale(${graphicReverseScale[categoryIndex]?.[0] ?? 1}, ${graphicReverseScale[categoryIndex]?.[1] ?? 1})`)
         })
     })
 
