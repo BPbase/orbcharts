@@ -1,0 +1,111 @@
+---
+title: SetPlot
+description: SetPlot is provided by the standalone @orbcharts/plugin-set package for drawing area-proportional Venn diagrams from series data.
+nav:
+  group: Plugins
+  order: 11
+charts:
+  - venn
+related:
+  - /docs/data-formats/overview
+  - /docs/plugins/partition-plot
+  - /docs/plugins/legend
+  - /docs/plugins/tooltip
+---
+
+# SetPlot
+
+`SetPlot` is provided by the standalone extension package `@orbcharts/plugin-set` powered by `venn.js`. It consumes OrbCharts' standard `series` data format to render area-proportional Venn and Euler diagrams.
+
+**Installation:**
+
+```bash
+pnpm add @orbcharts/core @orbcharts/plugin-set
+```
+
+**Data format:** `series` (single sets use a set name in `series`; intersections combine set names with `intersectionSeparator`, defaulting to `'&'`, e.g. `'Web & Mobile'`)
+
+## Supported charts
+
+- [Venn Diagram](#quick-start) — `Venn` Layer
+
+## Quick start
+
+`SetPlot` enables the `Venn` Layer by default:
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import { Tooltip } from '@orbcharts/plugin-basic'
+import { SetPlot } from '@orbcharts/plugin-set'
+
+const data = [
+  { series: 'Web', value: 120 },
+  { series: 'Mobile', value: 95 },
+  { series: 'Desktop', value: 70 },
+  { series: 'Web & Mobile', value: 42 },
+  { series: 'Web & Desktop', value: 28 },
+  { series: 'Mobile & Desktop', value: 18 },
+  { series: 'Web & Mobile & Desktop', value: 12 },
+]
+
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  plugins: [
+    new SetPlot({ Venn: {} }),
+    new Tooltip(),
+  ],
+})
+```
+
+> **Tip**: Hovering either an individual set circle or any overlapping intersection region (2-way or 3-way) accurately hits that exact region, highlights it, and shows its Tooltip.
+
+## Plugin parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `datasetIndex` | `number` | `0` | Dataset index when using multi-dataset input |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering mode (`Venn` supports both `'svg'` and `'canvas'`, switchable at runtime) |
+| `styles` | `GraphicStyles` | `padding: 24`, `unhighlightedOpacity: 0.25`, `transitionDuration: 300` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter visible set or intersection records |
+
+## Layer parameters
+
+### Venn
+
+Shown by default.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `intersectionSeparator` | `string` | `'&'` | Delimiter used to split combined set names (surrounding whitespace is trimmed) |
+| `fillOpacity` | `number` | `0.45` | Circle fill opacity (0–1) |
+| `strokeWidth` | `number` | `2` | Circle stroke width (px) |
+| `strokeColorType` | `ColorType` | `'data'` | Circle stroke color type |
+| `intersectionHighlightStrokeWidth` | `number` | `2.5` | Highlighted intersection outline width (px) |
+| `orientation` | `number` | `Math.PI / 2` | Normalized diagram rotation angle in radians |
+| `labelVisible` | `boolean` | `true` | Whether to display set name labels |
+| `valueLabelVisible` | `boolean` | `true` | Whether to display numeric value labels on sets and intersections |
+| `labelColorType` | `ColorType` | `'primary'` | Label text color type |
+
+## Full TypeScript interface
+
+```ts
+interface SetPlotPluginParams {
+  styles: GraphicStyles
+  visibleFilter: (datum: ModelDatumSeries) => boolean | null
+  datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
+}
+
+interface SetPlotAllLayerParams {
+  Venn: SetPlotVennParams
+}
+
+new SetPlot(params?: DeepPartial<SetPlotPluginParams & SetPlotAllLayerParams>)
+```
+
+## Related
+
+- [Data Formats Overview](/docs/data-formats/overview)
+- [PartitionPlot](/docs/plugins/partition-plot) — Proportional charts for the same `series` data format
+- [Legend](/docs/plugins/legend) — Add an interactive legend
+- [Tooltip](/docs/plugins/tooltip) — Add a hover tooltip

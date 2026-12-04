@@ -111,6 +111,7 @@ new PartitionPlot({ Bubble: {} })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Waffle、Funnel、ProgressRing 與 Indicator 的繪製方式，可在執行期切換。 |
 | `sort` | `((a, b) => number) \| null` | `null` | 資料排序函式；`null` 為不排序 |
 | `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
 | `separateName` | `boolean` | `false` | 是否依名稱分開繪製 |
@@ -200,6 +201,24 @@ new PartitionPlot({ Bubble: {} })
 | `textAttrs` | `Array<{ [key: string]: string \| number }>` | — | 各行文字的 SVG 屬性 |
 | `textStyles` | `Array<{ [key: string]: string \| number }>` | — | 各行文字的 CSS 樣式 |
 
+### Waffle
+
+每個面板以 10 × 10 格顯示可見正值的占比，從左下角開始排列。格數依累計占比四捨五入。設定 `iconPath` 可將方格換成圖示，預設值 `'auto'` 使用方格。自訂值是 SVG 路徑字串，座標範圍為 0 到 1。
+
+### Funnel
+
+每個面板依數值從大到小排列正值階段。第一階段標示 100%，後續依「本階段 ÷ 上一階段」顯示轉換率。`labelVisible` 為布林值，預設為 `true`。
+
+### ProgressRing
+
+`targetValue` 是完整一圈代表的正數，預設為 `100`。各筆可見正值依序填滿圓環，中央顯示合計占目標的百分比。超過目標時維持滿圈，文字顯示實際百分比。
+
+```ts
+new PartitionPlot({ Waffle: { iconPath: 'M0.5,0L1,0.5L0.5,1L0,0.5Z' } })
+new PartitionPlot({ Funnel: {} })
+new PartitionPlot({ ProgressRing: { targetValue: 250 } })
+```
+
 ### Indicator（指針）
 
 以儀表般的指針呈現單一數值，常搭配環圈圖使用。
@@ -209,15 +228,18 @@ new PartitionPlot({ Bubble: {} })
 | `startAngle` | `number` | `-1.5707963267948966` | 起始角度（弧度，預設 -π/2） |
 | `endAngle` | `number` | `1.5707963267948966` | 結束角度（弧度，預設 π/2） |
 | `radius` | `number` | `0.6` | 指針半徑（相對比例） |
-| `indicatorType` | `string` | `'needle'` | 指針類型 |
+| `indicatorType` | `'line' \| 'needle' \| 'pin' \| 'triangle'` | `'needle'` | 指針類型 |
 | `size` | `number` | `10` | 指針大小 |
 | `colorType` | `ColorType` | `'data'` | 指針顏色 |
 | `value` | `number` | `0` | 指針指向的數值 |
+
+將 Pie 與 Indicator 的起訖角設為相同值，兩者會共用刻度方向。讀值限制在零與面板可見正值總和之間。半圓環使用 −π/2 到 π/2。多層甜甜圈可疊合兩個 PartitionPlot，分別指定 datasetIndex 與不重疊的 Pie 半徑。
 
 ## 完整 TypeScript 介面
 
 ```ts
 interface PartitionPlotPluginParams {
+  graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   container: Container
@@ -235,6 +257,9 @@ interface PartitionPlotAllLayerParams {
   Rose: PartitionPlotRoseParams
   RoseLabel: PartitionPlotRoseLabelParams
   Indicator: PartitionPlotIndicatorParams
+  Waffle: PartitionPlotWaffleParams
+  Funnel: PartitionPlotFunnelParams
+  ProgressRing: PartitionPlotProgressRingParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）
