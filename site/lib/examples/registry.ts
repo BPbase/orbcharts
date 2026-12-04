@@ -648,6 +648,48 @@ export const exampleRegistry: ExampleSpec[] = [
       },
     },
   },
+  {
+    id: 'distribution-plot-histogram',
+    plugin: 'DistributionPlot',
+    titleKey: 'distributionHistogram',
+    dataKey: 'distributionData',
+    chart: {
+      encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+      plugins: [
+        { type: 'DistributionPlot', params: { Histogram: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'distribution-plot-box-plot',
+    plugin: 'DistributionPlot',
+    titleKey: 'distributionBoxPlot',
+    dataKey: 'distributionData',
+    chart: {
+      encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+      plugins: [
+        { type: 'DistributionPlot', params: { BoxPlot: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'distribution-plot-strip',
+    plugin: 'DistributionPlot',
+    titleKey: 'distributionStrip',
+    dataKey: 'distributionData',
+    chart: {
+      encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+      plugins: [
+        { type: 'DistributionPlot', params: { Strip: {}, ValueAxis: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
   // ---- SetPlot（@orbcharts/plugin-set，series，T-EX-SET）----
   {
     id: 'set-plot-venn',

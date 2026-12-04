@@ -10,6 +10,7 @@ import { categoricalData } from './categorical'
 import { rangeData } from './range'
 import { wideData } from './wide'
 import { panelData } from './panel'
+import { distributionData } from './distribution'
 import { setData } from './set'
 
 /** 共用資料總表 — ExampleSpec.dataKey 由此解析 */
@@ -29,6 +30,7 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   rangeData,
   wideData,
   panelData,
+  distributionData,
   setData,
 }
 
@@ -44,5 +46,6 @@ export {
   rangeData,
   wideData,
   panelData,
+  distributionData,
   setData,
 }

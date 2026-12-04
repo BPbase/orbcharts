@@ -62,7 +62,8 @@
       "RacingPlot": "Animated ranking race over time.",
       "RankedPlot": "Bubble matrix ranked by value.",
       "CategoricalPlot": "Bubble distribution across category × series.",
-      "RangePlot": "Value ranges on a category axis: floating bars (low to high), later candlesticks and range areas."
+      "RangePlot": "Value ranges on a category axis: floating bars (low to high), later candlesticks and range areas.",
+      "DistributionPlot": "Compare sample distributions across series with histograms, box plots and strip plots."
     },
     "Examples": {
       "gridBar": "Bar Chart",
@@ -89,6 +90,9 @@
       "categoricalBubble": "Categorical Bubble",
       "rangeBar": "Range Bar",
       "rangeLinkedPanels": "Linked Panels: Price Range + Volume",
+      "distributionHistogram": "Histogram",
+      "distributionBoxPlot": "Box Plot",
+      "distributionStrip": "Strip Plot"
       "scatterQuadrant": "Quadrant Chart",
       "scatterTrendLine": "Scatter Plot with Trend Line",
       "scatterPointLabel": "Labeled Scatter Plot"

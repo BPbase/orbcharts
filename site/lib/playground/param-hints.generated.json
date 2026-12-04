@@ -4039,6 +4039,61 @@
         "type": "VisibleFilter<'series'>"
       }
     },
+    "DistributionPlot": {
+      "BoxPlot": {
+        "type": "DistributionPlotBoxPlotParams"
+      },
+      "BoxPlot.boxDimensions": {
+        "type": "'auto' | [string | number, string | number, string | number, string | number, string | number]",
+        "doc": "auto 由樣本計算。五個維度依序為下鬚、Q1、中位數、Q3、上鬚，每列提供一個箱體。",
+        "options": [
+          "auto"
+        ]
+      },
+      "Histogram": {
+        "type": "DistributionPlotHistogramParams"
+      },
+      "Histogram.binCount": {
+        "type": "number | 'auto'",
+        "doc": "d3.bin 的分箱數量提示。auto 依所有可見樣本使用 Sturges 法則。",
+        "options": [
+          "auto"
+        ]
+      },
+      "Strip": {
+        "type": "DistributionPlotStripParams"
+      },
+      "Strip.radius": {
+        "type": "number",
+        "doc": "抖動點半徑，單位為像素。"
+      },
+      "ValueAxis": {
+        "type": "DistributionPlotValueAxisParams"
+      },
+      "ValueAxis.tickFormat": {
+        "type": "NumberFormat",
+        "doc": "水平數值軸的刻度文字格式，auto 依圖表語系。",
+        "expanded": "'auto' | 'compact' | 'percent' | 'integer' | (string & {}) | Intl.NumberFormatOptions | ((value: number) => string | number)",
+        "options": [
+          "auto",
+          "compact",
+          "percent",
+          "integer"
+        ]
+      },
+      "datasetIndex": {
+        "type": "number",
+        "doc": "資料集索引，從零開始。"
+      },
+      "graphicRenderer": {
+        "type": "'svg' | 'canvas'",
+        "doc": "圖形的繪製方式，預設 canvas。",
+        "options": [
+          "svg",
+          "canvas"
+        ]
+      },
+    },
     "SetPlot": {
       "Venn": {
         "type": "SetPlotVennParams"
@@ -4111,6 +4166,13 @@
         "options": [
           "svg",
           "canvas"
+        ]
+      },
+      "sampleDimensions": {
+        "type": "'auto' | [string | number]",
+        "doc": "使用的樣本維度。auto 取第一維，也可指定一個維度名稱或索引。",
+        "options": [
+          "auto"
         ]
       },
       "styles": {
