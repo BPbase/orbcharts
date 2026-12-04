@@ -14,6 +14,7 @@ import {
   CategoricalPlot,
   RangePlot,
   MatrixPlot,
+  PolarPlot,
   Tooltip
 } from '@orbcharts/plugin-basic'
 import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
@@ -1147,6 +1148,28 @@ export const visualCases: VisualCase[] = [
     ],
     renderers: BOTH,
     createPlugins: r => [new SetPlot({ ...noAnimation, ...withRenderer(r), Venn: {} } as any)]
+  },
+  // ---- PolarPlot（T-POLAR-1）----
+  // #68 雷達圖
+  {
+    id: 'polar-radar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new PolarPlot({ ...noAnimation, ...withRenderer(r), Radar: {}, PolarAxis: {} })]
+  },
+  // #69 放射長條圖
+  {
+    id: 'polar-radial-bar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new PolarPlot({ ...noAnimation, ...withRenderer(r), RadialBar: {}, PolarAxis: {} })]
+  },
+  // #95 放射堆疊長條圖
+  {
+    id: 'polar-radial-stacked-bar',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new PolarPlot({ ...noAnimation, ...withRenderer(r), RadialStackedBar: {}, PolarAxis: {} })]
   },
   // ---- PartitionPlot 的 Orb 特色（T-ORB-PART）----
   // #72 分群泡泡：groupBy 依 series 分群（Bubble 只有 svg 版）
