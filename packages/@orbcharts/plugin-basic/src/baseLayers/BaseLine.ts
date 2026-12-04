@@ -28,6 +28,7 @@ import { gridCategoryPositionFnObservable, gridSelectionsObservable } from '../u
 export interface BaseLineParams {
     lineCurve: string;
     lineWidth: number;
+    lineDashArray?: string;
 }
 
 interface BaseLineContext {
@@ -126,6 +127,7 @@ function renderLine ({ selection, pathClassName, segmentData, linePath, params }
       exit => exit.remove()
     )
     .attr("stroke-width", params.lineWidth)
+    .attr("stroke-dasharray", params.lineDashArray ?? 'none')
     .attr("stroke", (d, i) => d[0] && d[0].color)
     .attr("d", (d) => {
       return linePath(d)

@@ -1,6 +1,6 @@
 import type { ExampleData, ExampleDataKey } from '../types'
 import { gridData } from './grid'
-import { partitionData } from './partition'
+import { partitionData, funnelData, progressData, gaugeData, ringData } from './partition'
 import { scatterData } from './scatter'
 import { networkData } from './network'
 import { treeData } from './tree'
@@ -10,11 +10,19 @@ import { categoricalData } from './categorical'
 import { rangeData, temperatureData } from './range'
 import { wideData } from './wide'
 import { panelData, stockData } from './panel'
+import { weeklyOrders, slopeData, sprintData, goalData } from './gridAnnotations'
+import { punchCardData, calendarData } from './matrix'
+import { distributionData } from './distribution'
+import { setData } from './set'
 
 /** 共用資料總表 — ExampleSpec.dataKey 由此解析 */
 export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   gridData,
   partitionData,
+  funnelData,
+  progressData,
+  gaugeData,
+  ringData,
   scatterData,
   networkData,
   treeData,
@@ -26,6 +34,14 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   panelData,
   stockData,
   temperatureData,
+  weeklyOrders,
+  slopeData,
+  sprintData,
+  goalData,
+  punchCardData,
+  calendarData,
+  distributionData,
+  setData,
 }
 
 export {
@@ -42,4 +58,12 @@ export {
   panelData,
   stockData,
   temperatureData,
+  weeklyOrders,
+  slopeData,
+  sprintData,
+  goalData,
+  punchCardData,
+  calendarData,
+  distributionData,
+  setData,
 }

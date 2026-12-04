@@ -1,12 +1,16 @@
 import * as d3 from 'd3'
 import { bindCanvasHoverEvents } from '../../../utils/canvasHoverEvents'
+import { createCanvasTransition } from '../../../utils/canvasTransition'
+import { getD3TransitionEase } from '../../../utils/d3Utils'
 import {
   combineLatest,
   map,
   debounceTime,
   takeUntil,
   Observable,
-  Subject } from 'rxjs'
+  Subject,
+  BehaviorSubject
+} from 'rxjs'
 import type { EventData, Size, Theme } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
 import type { HierarchyPlotTreeMapParams } from '../types'
@@ -14,16 +18,17 @@ import type { ComputedData, ComputedDatumTree } from '../../../types/ComputedDat
 import type { GraphicStyles, Layout } from '../../../types/PluginParams'
 import { getDatumColor } from '../../../utils/orbchartsUtils'
 import { computeTreeMapLeaves, wrapTreeMapLabel, getTreeMapCellTranslate } from './TreeMap'
+import {
+  computeDrilldownTreeMap,
+  computeBreadcrumbLayout,
+  type BreadcrumbItem
+} from '../hierarchyLayout'
+import { drawBreadcrumbCanvas, hitTestBreadcrumb } from '../breadcrumbUtils'
 
 /**
- * TreeMap 的 canvas 版本：資料計算、幾何、文字斷行與 highlight 規則皆與 SVG 版相同
- * - 方塊：位置與尺寸同 d3.treemap 計算結果（同 SVG 版，無圓角、無外框）
- * - 文字：字級為 theme.fontSize，位置為方塊左上角往內 fontSizePx / 2，
- *   基線為 hanging，行高 fontSizePx，以 wrapTreeMapLabel 斷行（與 SVG 版共用），超出方塊不裁切
- * - 動畫：SVG 版無 transition（資料更新時立即改變），canvas 版同樣立即重繪
- * - highlight：套用時立即改變透明度，清除時以 200ms（easeCubic，同 d3 transition 預設）淡回；
- *   透明度套用在「方塊 + 文字」整組上（同 SVG 群組 opacity），以離屏 canvas 合成
- * - 事件：以座標判斷命中的方塊或文字，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click
+ * TreeMap 的 canvas 版本：資料計算、幾何、文字斷行、下鑽與 highlight 規則皆與 SVG 版相同
+ * - 非下鑽模式（drilldown: false）：外觀、座標與事件與原版完全一致
+ * - 下鑽模式（drilldown: true）：顯示麵包屑導覽列、點擊群組方塊下鑽並平滑轉場、點擊麵包屑返回上層
  */
 interface TreeMapCanvasContext {
   canvas: HTMLCanvasElement
@@ -42,10 +47,10 @@ interface TreeMapCanvasContext {
 
 interface LabelLine {
   text: string
-  y: number // hanging 基線位置（方塊座標）
+  y: number
   width: number
-  top: number // 文字框上緣（命中判斷用）
-  bottom: number // 文字框下緣（命中判斷用）
+  top: number
+  bottom: number
 }
 
 // 每個方塊在「layer 群組座標」中的狀態
@@ -55,19 +60,23 @@ interface CellState {
   ty: number
   width: number
   height: number
+  alpha: number
   color: string
   labelColor: string
   labelX: number
   lines: LabelLine[]
-  // 方塊 + 文字的範圍（方塊座標），離屏合成時使用
+  hasChildren: boolean
+  showBadge: boolean
   bounds: { x0: number, y0: number, x1: number, y1: number }
   datum: ComputedDatumTree
 }
 
-// 清除 highlight 時淡回的時間（同 SVG 版）
+type HitTarget =
+  | { kind: 'cell', id: string, cell: CellState }
+  | { kind: 'breadcrumb', id: string, item: BreadcrumbItem }
+
 const HIGHLIGHT_CLEAR_DURATION = 200
 
-// 取得與 SVG 文字相同的字型（canvas 元素與 SVG 文字繼承相同的 CSS 字型設定）
 function getFont (canvas: HTMLCanvasElement, fontSizePx: number) {
   const style = getComputedStyle(canvas)
   return `${style.fontStyle || 'normal'} ${style.fontWeight || 'normal'} ${fontSizePx}px ${style.fontFamily || 'sans-serif'}`
@@ -88,20 +97,24 @@ export function createTreeMapCanvas ({
   eventTrigger$
 }: TreeMapCanvasContext) {
   const destroy$ = new Subject<void>()
+  const focusId$ = new BehaviorSubject<string | null>(null)
 
   let size: Size = { width: 0, height: 0 }
   let layout: Layout | null = null
-  let cells: CellState[] = []
+  let currentTheme: Theme | null = null
+  let currentFontSizePx = 14
+  let currentDrilldown = false
+  let currentRootId: string | null = null
+  let breadcrumbItems: BreadcrumbItem[] = []
   let font = ''
 
   // 離屏 canvas：透明度小於 1 時，先把「方塊 + 文字」畫在這裡再整組以透明度合成（同 SVG 群組 opacity）
   const scratch = document.createElement('canvas')
 
   // -- highlight --
-
   let highlightIds = new Set<string>()
   let unhighlightedOpacity = 1
-  let fadeFrom: Map<string, number> | null = null // 清除 highlight 時各方塊的起始透明度
+  let fadeFrom: Map<string, number> | null = null
   let fadeT = 1
   let highlightTimer: d3.Timer | null = null
 
@@ -117,7 +130,6 @@ export function createTreeMapCanvas ({
   }
 
   // -- 繪製 --
-
   const drawCell = (ctx: CanvasRenderingContext2D, cell: CellState) => {
     ctx.fillStyle = cell.color
     ctx.fillRect(0, 0, cell.width, cell.height)
@@ -125,7 +137,7 @@ export function createTreeMapCanvas ({
       ctx.font = font
       ctx.textBaseline = 'hanging'
       ctx.textAlign = 'left'
-      ctx.fontKerning = 'normal' // 同 SVG 文字套用字距調整（canvas 預設 'auto' 在小字級時不套用，寬度會與 SVG 不同）
+      ctx.fontKerning = 'normal'
       ctx.fillStyle = cell.labelColor
       for (const line of cell.lines) {
         if (line.text) {
@@ -133,16 +145,26 @@ export function createTreeMapCanvas ({
         }
       }
     }
+    if (cell.showBadge) {
+      ctx.save()
+      ctx.font = font
+      ctx.textBaseline = 'hanging'
+      ctx.textAlign = 'right'
+      ctx.fillStyle = cell.labelColor
+      ctx.globalAlpha = 0.75
+      ctx.fillText('›', cell.width - cell.labelX, cell.labelX)
+      ctx.restore()
+    }
   }
 
-  const draw = () => {
+  const drawItems = (cells: CellState[]) => {
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !layout) return
     const dpr = window.devicePixelRatio || 1
     let scratchCtx: CanvasRenderingContext2D | null = null
 
     for (const cell of cells) {
-      const opacity = getOpacity(cell.id)
+      const opacity = getOpacity(cell.id) * cell.alpha
       if (opacity <= 0) continue
       const cellMatrix = new DOMMatrix()
         .scale(dpr, dpr)
@@ -152,7 +174,6 @@ export function createTreeMapCanvas ({
         drawCell(ctx, cell)
         continue
       }
-      // 整組透明度：在離屏 canvas 上不透明地繪製，再以 globalAlpha 合成這個區域
       if (!scratchCtx) {
         if (scratch.width !== canvas.width || scratch.height !== canvas.height) {
           scratch.width = canvas.width
@@ -161,7 +182,6 @@ export function createTreeMapCanvas ({
         scratchCtx = scratch.getContext('2d')
         if (!scratchCtx) return
       }
-      // 區域換算為裝置像素（外擴 2px 包含反鋸齒）
       const sx = Math.max(0, Math.floor((layout.left + cell.tx + cell.bounds.x0) * dpr) - 2)
       const sy = Math.max(0, Math.floor((layout.top + cell.ty + cell.bounds.y0) * dpr) - 2)
       const ex = Math.min(canvas.width, Math.ceil((layout.left + cell.tx + cell.bounds.x1) * dpr) + 2)
@@ -184,27 +204,69 @@ export function createTreeMapCanvas ({
       ctx.drawImage(scratch, sx, sy, sw, sh, sx, sy, sw, sh)
       ctx.globalAlpha = 1
     }
+
+    // 繪製麵包屑導覽列（下鑽模式）
+    if (currentDrilldown && currentTheme && breadcrumbItems.length) {
+      ctx.setTransform(new DOMMatrix().scale(dpr, dpr).translate(layout.left, layout.top))
+      drawBreadcrumbCanvas({
+        ctx,
+        canvas,
+        items: breadcrumbItems,
+        theme: currentTheme,
+        fontSizePx: currentFontSizePx
+      })
+    }
   }
 
-  // -- 資料：計算方塊與文字（斷行規則同 SVG 版） --
+  const transition = createCanvasTransition<CellState>({
+    key: cell => cell.id,
+    enter: target => ({
+      ...target,
+      alpha: 0
+    }),
+    interpolate: (from, to, t) => ({
+      ...to,
+      tx: from.tx + (to.tx - from.tx) * t,
+      ty: from.ty + (to.ty - from.ty) * t,
+      width: from.width + (to.width - from.width) * t,
+      height: from.height + (to.height - from.height) * t,
+      alpha: from.alpha + (to.alpha - from.alpha) * t
+    }),
+    draw: drawItems
+  })
 
+  // drilldown 關閉時重設焦點
+  layerParams$
+    .pipe(takeUntil(destroy$))
+    .subscribe(params => {
+      if (!params.drilldown && focusId$.getValue() !== null) {
+        focusId$.next(null)
+      }
+    })
+
+  // -- 資料：計算方塊與文字（斷行規則同 SVG 版） --
   combineLatest({
     size: size$,
     layout: layout$,
     visibleComputedData: visibleComputedData$,
     layerParams: layerParams$,
     theme: theme$,
-    fontSizePx: fontSizePx$
+    fontSizePx: fontSizePx$,
+    styles: styles$,
+    focusId: focusId$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
     size = data.size
     layout = data.layout
+    currentTheme = data.theme
+    currentFontSizePx = data.fontSizePx
+    currentDrilldown = data.layerParams.drilldown
     font = getFont(canvas, data.fontSizePx)
 
     const padding = data.fontSizePx / 2
-    const lineHeight = data.fontSizePx // 行高
+    const lineHeight = data.fontSizePx
 
     const measureCtx = canvas.getContext('2d')
     if (!measureCtx) return
@@ -213,19 +275,23 @@ export function createTreeMapCanvas ({
     measureCtx.textBaseline = 'hanging'
     measureCtx.fontKerning = 'normal'
 
-    const leaves = computeTreeMapLeaves({
-      layout: data.layout,
-      visibleComputedData: data.visibleComputedData,
-      layerParams: data.layerParams
-    })
+    const buildCellState = (item: {
+      id: string
+      tx: number
+      ty: number
+      width: number
+      height: number
+      hasChildren: boolean
+      datum: ComputedDatumTree
+    }): CellState => {
+      const showBadge = data.layerParams.drilldown && item.hasChildren && item.width >= data.fontSizePx * 2.5 && item.height >= data.fontSizePx * 1.8
+      const maxTextWidth = item.hasChildren && data.layerParams.drilldown
+        ? Math.max(0, item.width - padding * 2 - data.fontSizePx)
+        : item.width - padding
 
-    cells = leaves.map(d => {
-      const [tx, ty] = getTreeMapCellTranslate(d)
-      const width = d.x1 - d.x0
-      const height = d.y1 - d.y0
       const lines: LabelLine[] = wrapTreeMapLabel(
-        d.data.name,
-        width - padding,
+        item.datum.name,
+        maxTextWidth,
         (str: string) => measureCtx.measureText(str).width
       ).map((text, lineIndex) => {
         const y = padding + lineIndex * lineHeight
@@ -238,7 +304,7 @@ export function createTreeMapCanvas ({
           bottom: y + (metrics.fontBoundingBoxDescent ?? lineHeight)
         }
       })
-      const bounds = { x0: 0, y0: 0, x1: width, y1: height }
+      const bounds = { x0: 0, y0: 0, x1: item.width, y1: item.height }
       for (const line of lines) {
         if (!line.text) continue
         bounds.x0 = Math.min(bounds.x0, padding)
@@ -247,26 +313,85 @@ export function createTreeMapCanvas ({
         bounds.y1 = Math.max(bounds.y1, line.bottom)
       }
       return {
-        id: d.data.id,
-        tx,
-        ty,
-        width,
-        height,
-        color: d.data.color,
+        id: item.id,
+        tx: item.tx,
+        ty: item.ty,
+        width: item.width,
+        height: item.height,
+        alpha: 1,
+        color: item.datum.color,
         labelColor: getDatumColor({
           colorType: data.layerParams.labelColorType,
-          datum: d.data,
+          datum: item.datum,
           theme: data.theme
         }),
         labelX: padding,
         lines,
+        hasChildren: item.hasChildren,
+        showBadge,
         bounds,
-        datum: d.data
+        datum: item.datum
       }
-    })
+    }
+
+    let nextCells: CellState[] = []
+
+    if (!data.layerParams.drilldown) {
+      breadcrumbItems = []
+      currentRootId = null
+      const leaves = computeTreeMapLeaves({
+        layout: data.layout,
+        visibleComputedData: data.visibleComputedData,
+        layerParams: data.layerParams
+      })
+      nextCells = leaves.map(d => {
+        const [tx, ty] = getTreeMapCellTranslate(d)
+        return buildCellState({
+          id: d.data.id,
+          tx,
+          ty,
+          width: d.x1 - d.x0,
+          height: d.y1 - d.y0,
+          hasChildren: false,
+          datum: d.data
+        })
+      })
+    } else {
+      const headerGap = 6
+      const breadcrumbHeight = Math.round(data.fontSizePx + 14)
+      const headerHeight = breadcrumbHeight + headerGap
+
+      const drill = computeDrilldownTreeMap({
+        layout: data.layout,
+        visibleComputedData: data.visibleComputedData,
+        layerParams: data.layerParams,
+        focusId: data.focusId,
+        headerHeight
+      })
+      currentRootId = drill.ancestors[0]?.data.id ?? null
+      const { items } = computeBreadcrumbLayout({
+        ancestors: drill.ancestors,
+        width: data.layout.width,
+        fontSizePx: data.fontSizePx
+      })
+      breadcrumbItems = items
+      nextCells = drill.cells.map(c => buildCellState({
+        id: c.id,
+        tx: c.x,
+        ty: c.y,
+        width: c.width,
+        height: c.height,
+        hasChildren: c.hasChildren,
+        datum: c.datum
+      }))
+    }
+
     measureCtx.restore()
 
-    draw()
+    transition.update(nextCells, {
+      duration: data.layerParams.drilldown ? data.styles.transitionDuration : 0,
+      ease: getD3TransitionEase(data.styles.transitionEase)
+    })
   })
 
   // highlight
@@ -284,23 +409,23 @@ export function createTreeMapCanvas ({
       highlightIds = new Set(data.highlight)
       fadeFrom = null
       fadeT = 1
-      draw()
+      transition.redraw()
       return
     }
-    // 清除 highlight：各方塊從目前的透明度以 200ms 淡回 1（同 SVG 版 transition('highlight')）
-    fadeFrom = new Map(cells.map(cell => [cell.id, getOpacity(cell.id)]))
+    const currentCells = transition.getCurrent()
+    fadeFrom = new Map(currentCells.map(cell => [cell.id, getOpacity(cell.id)]))
     highlightIds = new Set()
     unhighlightedOpacity = data.styles.unhighlightedOpacity
     if (!Array.from(fadeFrom.values()).some(v => v < 1)) {
       fadeFrom = null
       fadeT = 1
-      draw()
+      transition.redraw()
       return
     }
     fadeT = 0
     highlightTimer = d3.timer(elapsed => {
       fadeT = Math.min(1, elapsed / HIGHLIGHT_CLEAR_DURATION)
-      draw()
+      transition.redraw()
       if (fadeT >= 1) {
         highlightTimer?.stop()
         highlightTimer = null
@@ -309,33 +434,48 @@ export function createTreeMapCanvas ({
     })
   })
 
-  // -- 事件：以座標判斷命中的方塊或文字（同 SVG 版事件綁在包含方塊與文字的群組上） --
-
-  const hitTest = (mouseX: number, mouseY: number): CellState | null => {
+  // -- 事件：以座標判斷命中的麵包屑或方塊 --
+  const hitTest = (mouseX: number, mouseY: number): HitTarget | null => {
     if (!layout) return null
-    // 由後往前找（後畫的在上層）
-    for (let i = cells.length - 1; i >= 0; i--) {
-      const cell = cells[i]
-      const x = mouseX - layout.left - cell.tx
-      const y = mouseY - layout.top - cell.ty
+    const localX = mouseX - layout.left
+    const localY = mouseY - layout.top
+
+    if (currentDrilldown && breadcrumbItems.length) {
+      const crumb = hitTestBreadcrumb(breadcrumbItems, localX, localY)
+      if (crumb) {
+        return { kind: 'breadcrumb', id: `crumb:${crumb.id}`, item: crumb }
+      }
+    }
+
+    const currentCells = transition.getCurrent()
+    for (let i = currentCells.length - 1; i >= 0; i--) {
+      const cell = currentCells[i]
+      const x = localX - cell.tx
+      const y = localY - cell.ty
       if (x >= 0 && x <= cell.width && y >= 0 && y <= cell.height) {
-        return cell
+        return { kind: 'cell', id: `cell:${cell.id}`, cell }
       }
       for (const line of cell.lines) {
         if (line.text && x >= cell.labelX && x <= cell.labelX + line.width && y >= line.top && y <= line.bottom) {
-          return cell
+          return { kind: 'cell', id: `cell:${cell.id}`, cell }
         }
       }
     }
     return null
   }
 
-  // 滑鼠事件由 core 統一分派（canvas 不直接接收，多個 canvas layer 不互相遮擋）
-  const events = bindCanvasHoverEvents<CellState>({
+  const events = bindCanvasHoverEvents<HitTarget>({
     canvas,
     hitTest,
     isSameTarget: (a, b) => a.id === b.id,
-    emit: (eventName, cell, event) => {
+    emit: (eventName, target, event) => {
+      if (target.kind === 'breadcrumb') {
+        if (eventName === 'click') {
+          focusId$.next(target.item.id === currentRootId ? null : target.item.id)
+        }
+        return
+      }
+      const cell = target.cell
       eventTrigger$.next({
         eventName,
         pluginName,
@@ -343,12 +483,24 @@ export function createTreeMapCanvas ({
         target: cell.datum,
         event
       } as EventData<'tree'>)
+      if (eventName === 'click' && currentDrilldown && cell.hasChildren) {
+        eventTrigger$.next({
+          eventName: 'mouseout',
+          pluginName,
+          layerName,
+          target: cell.datum,
+          event
+        } as EventData<'tree'>)
+        focusId$.next(cell.id)
+      }
     },
-    stopPropagation: true // 同 SVG 版：命中方塊時不往上傳遞
+    stopPropagation: true
   })
 
   return () => {
     destroy$.next()
+    focusId$.complete()
+    transition.stop()
     highlightTimer?.stop()
     events.destroy()
   }
