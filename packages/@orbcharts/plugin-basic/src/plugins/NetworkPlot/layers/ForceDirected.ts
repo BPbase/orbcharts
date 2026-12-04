@@ -768,6 +768,24 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
 
     const dragStatus$ = new BehaviorSubject<DragStatus>('end') // start, drag, end
     const mouseEvent$ = new Subject<EventData>()
+    let currentNodes: RenderNode[] = []
+    let currentNodeRadius = 10
+    let currentZoomTransform = { x: 0, y: 0, k: 1 }
+
+    const publishScene = () => {
+      if (!currentNodes.length) return
+      context.publishForceScene({
+        nodes: currentNodes.map(n => ({
+          id: n.id,
+          series: n.series,
+          color: n.color,
+          x: n.x ?? 0,
+          y: n.y ?? 0,
+          radius: currentNodeRadius
+        })),
+        transform: currentZoomTransform
+      })
+    }
 
     context.layout$
       .pipe(
@@ -812,6 +830,8 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
             ) scale(
               ${event.transform.k}
             )`)
+            currentZoomTransform = { x: event.transform.x, y: event.transform.y, k: event.transform.k }
+            publishScene()
 
             if (data.pointLabel.sizeFixed && nodeLabelSelection) {
               // 反向 scale 抵消掉放大縮小
@@ -887,11 +907,14 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
       layout: simLayout$,
       simulation: simulation$,
       layerParams: layerParams$,
-      theme: context.theme$
+      theme: context.theme$,
+      clusterStrength: context.groupClusterStrength$
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
     ).subscribe(data => {
+      currentNodes = data.renderData.nodes
+      currentNodeRadius = data.layerParams.point.radius
 
       nodeGSelection = renderNodeG({
         nodeListGSelection: nodeListGSelection,
@@ -942,6 +965,7 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
           edgeArrowSelection.attr('d', linkArcFn)
           nodeGSelection.attr('transform', translateFn)
           edgeLabelGSelection.attr('transform', d => translateCenterFn(d))
+          publishScene()
         })
       ;(data.simulation.force("link") as any).links(data.renderData.edges)
 
@@ -950,10 +974,11 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
         edges: data.renderData.edges,
         layout: data.layout,
         layoutMode: data.layerParams.layout,
-        focusNode: data.layerParams.focusNode
+        focusNode: data.layerParams.focusNode,
+        clusterStrength: data.clusterStrength
       })
 
-      const initAlpha = data.layerParams.layout !== 'force' || data.layerParams.focusNode ? 0.8 : 0.3
+      const initAlpha = data.layerParams.layout !== 'force' || data.layerParams.focusNode || data.clusterStrength > 0 ? 0.8 : 0.3
       data.simulation.alpha(initAlpha).restart()
 
       nodeCircleSelection

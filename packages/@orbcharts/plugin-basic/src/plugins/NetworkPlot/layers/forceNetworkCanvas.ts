@@ -271,6 +271,20 @@ export function createForceNetworkCanvas<
     if (destroyed) return
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !painter || !layout) return
+    // 同步節點座標與縮放狀態供 GroupHull 繪製
+    if (renderData.nodes.length > 0) {
+      context.publishForceScene({
+        nodes: renderData.nodes.map(n => ({
+          id: n.id,
+          series: n.series,
+          color: n.color,
+          x: n.x ?? 0,
+          y: n.y ?? 0,
+          radius: painter!.hitRadius(n)
+        })),
+        transform: { x: zoomTransform.x, y: zoomTransform.y, k: zoomTransform.k }
+      })
+    }
     const dpr = window.devicePixelRatio || 1
     const k = zoomTransform.k
     ctx.setTransform(
@@ -474,7 +488,8 @@ export function createForceNetworkCanvas<
     simulation: simulation$,
     layerParams: layerParams$,
     theme: context.theme$,
-    fontSizePx: context.fontSizePx$
+    fontSizePx: context.fontSizePx$,
+    clusterStrength: context.groupClusterStrength$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0)
@@ -488,18 +503,19 @@ export function createForceNetworkCanvas<
       fontFamily: getFontFamily()
     })
     const layoutMode = data.layerParams.layout ?? 'force'
-    // 放射／環形版面或聚焦節點需要較高的初始溫度，才能讓節點移到目標位置
-    const initAlpha = layoutMode !== 'force' || data.layerParams.focusNode ? 0.8 : 0.3
+    // 放射／環形版面、聚焦節點或群組聚集需要較高的初始溫度，才能讓節點移到目標位置
+    const initAlpha = layoutMode !== 'force' || data.layerParams.focusNode || data.clusterStrength > 0 ? 0.8 : 0.3
     bubbles.update(renderData.nodes, drawNow, initAlpha, simulation => {
       simulation.force<d3.ForceLink<N, d3.SimulationLinkDatum<N>>>('link').links(renderData.edges)
-      // 依 layout（force / radial / circular）與 focusNode 加上額外的定位力
+      // 依 layout（force / radial / circular）、focusNode 與 clusterStrength 加上額外的定位力
       if (simLayout) {
         applyForceLayoutForces(simulation, {
           nodes: renderData.nodes,
           edges: renderData.edges,
           layout: simLayout,
           layoutMode,
-          focusNode: data.layerParams.focusNode ?? null
+          focusNode: data.layerParams.focusNode ?? null,
+          clusterStrength: data.clusterStrength
         })
       }
     })

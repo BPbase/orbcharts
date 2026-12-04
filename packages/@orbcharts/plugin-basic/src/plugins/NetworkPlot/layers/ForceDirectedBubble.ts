@@ -876,6 +876,23 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
 
     const dragStatus$ = new BehaviorSubject<DragStatus>('end') // start, drag, end
     const mouseEvent$ = new Subject<EventData>()
+    let currentNodes: RenderNode[] = []
+    let currentZoomTransform = { x: 0, y: 0, k: 1 }
+
+    const publishScene = () => {
+      if (!currentNodes.length) return
+      context.publishForceScene({
+        nodes: currentNodes.map(n => ({
+          id: n.id,
+          series: n.series,
+          color: n.color,
+          x: n.x ?? 0,
+          y: n.y ?? 0,
+          radius: n.r ?? 15
+        })),
+        transform: currentZoomTransform
+      })
+    }
 
     context.layout$
       .pipe(
@@ -908,6 +925,8 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
             ) scale(
               ${event.transform.k}
             )`)
+            currentZoomTransform = { x: event.transform.x, y: event.transform.y, k: event.transform.k }
+            publishScene()
 
             // if (data.node.labelSizeFixed && nodeLabelSelection) {
             //   // 反向 scale 抵消掉放大縮小
@@ -1038,11 +1057,13 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
       layout: simLayout$,
       simulation: simulation$,
       layerParams: layerParams$,
-      theme: context.theme$
+      theme: context.theme$,
+      clusterStrength: context.groupClusterStrength$
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
     ).subscribe(data => {
+      currentNodes = data.renderData.nodes
 
       nodeGSelection = renderNodeG({
         nodeListGSelection: nodeListGSelection,
@@ -1087,21 +1108,23 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
         theme: data.theme
       })
 
-      // 放射／環形版面或聚焦節點需要較高的初始溫度，才能讓節點移到目標位置
-      const initAlpha = data.layerParams.layout !== 'force' || data.layerParams.focusNode ? 0.8 : 0.3
+      // 放射／環形版面、聚焦節點或群組聚集需要較高的初始溫度，才能讓節點移到目標位置
+      const initAlpha = data.layerParams.layout !== 'force' || data.layerParams.focusNode || data.clusterStrength > 0 ? 0.8 : 0.3
       bubbles.update(data.renderData.nodes, () => {
         edgeArrowSelection.attr('d', linkArcFn)
         nodeGSelection.attr('transform', translateFn)
         edgeLabelGSelection.attr('transform', d => translateCenterFn(d))
+        publishScene()
       }, initAlpha, simulation => {
         simulation.force<d3.ForceLink<RenderNode, d3.SimulationLinkDatum<RenderNode>>>('link').links(data.renderData.edges)
-        // 依 layout（force / radial / circular）與 focusNode 加上額外的定位力
+        // 依 layout（force / radial / circular）、focusNode 與 clusterStrength 加上額外的定位力
         applyForceLayoutForces(simulation, {
           nodes: data.renderData.nodes as ComputedDatumGraphNode[],
           edges: data.renderData.edges,
           layout: data.layout,
           layoutMode: data.layerParams.layout,
-          focusNode: data.layerParams.focusNode
+          focusNode: data.layerParams.focusNode,
+          clusterStrength: data.clusterStrength
         })
       })
 

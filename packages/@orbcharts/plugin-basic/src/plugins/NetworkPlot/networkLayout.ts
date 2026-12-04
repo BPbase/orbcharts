@@ -7,6 +7,7 @@ import type {
   NetworkPlotArcDiagramParams
 } from './types'
 import { getEdgeNodeId } from './layers/forceNetworkCanvas'
+import { computeSeriesClusterCenters } from './hullLayout'
 
 /**
  * NetworkPlot 共用版面計算模組（純函式，供 SVG / Canvas 版共用並支援單元測試）
@@ -289,13 +290,15 @@ export function applyForceLayoutForces (
     edges,
     layout,
     layoutMode,
-    focusNode
+    focusNode,
+    clusterStrength = 0
   }: {
     nodes: ComputedDatumGraphNode[]
     edges: ComputedDatumGraphEdge[]
     layout: Layout
     layoutMode: NetworkForceLayout
     focusNode: string | null
+    clusterStrength?: number
   }
 ) {
   const cx = layout.width / 2
@@ -305,8 +308,35 @@ export function applyForceLayoutForces (
   simulation.force('radial', null)
   simulation.force('layoutX', null)
   simulation.force('layoutY', null)
+  simulation.force('clusterX', null)
+  simulation.force('clusterY', null)
 
   if (layoutMode === 'force' && !focusNode) {
+    if (clusterStrength > 0) {
+      const centers = computeSeriesClusterCenters(nodes, layout)
+      if (centers.size > 1) {
+        simulation.force('center', null)
+        simulation.force(
+          'clusterX',
+          d3.forceX<any>(d => centers.get(d.series)?.x ?? cx).strength(clusterStrength)
+        )
+        simulation.force(
+          'clusterY',
+          d3.forceY<any>(d => centers.get(d.series)?.y ?? cy).strength(clusterStrength)
+        )
+        const linkForce = simulation.force<d3.ForceLink<any, any>>('link')
+        if (linkForce) {
+          const seriesById = new Map(nodes.map(n => [n.id, n.series]))
+          linkForce.strength((link: any) => {
+            const s = typeof link.source === 'object' ? link.source.series : seriesById.get(String(link.source))
+            const t = typeof link.target === 'object' ? link.target.series : seriesById.get(String(link.target))
+            return s && t && s === t ? 0.55 : 0.08
+          })
+        }
+      }
+    } else if (!simulation.force('center')) {
+      simulation.force('center', d3.forceCenter(cx, cy))
+    }
     return
   }
 

@@ -36,7 +36,9 @@ import { ForceDirected } from './layers/ForceDirected'
 import { ForceDirectedBubble } from './layers/ForceDirectedBubble'
 import { Chord } from './layers/Chord'
 import { ArcDiagram } from './layers/ArcDiagram'
+import { GroupHull } from './layers/GroupHull'
 import { createAutoPadding } from '../../utils/autoPadding'
+import type { ForceSceneState } from './types'
 export const NetworkPlot = defineSVGPlugin<
   NetworkPlotExtendContext,
   NetworkPlotPluginParams,
@@ -46,7 +48,7 @@ export const NetworkPlot = defineSVGPlugin<
   defaultParams: DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [ForceDirected, ForceDirectedBubble, Chord, ArcDiagram],
+  layers: [ForceDirected, ForceDirectedBubble, Chord, ArcDiagram, GroupHull],
   setup: (props) => {
 
     const selectedGraphData$ = combineLatest({
@@ -153,6 +155,12 @@ export const NetworkPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    const forceSceneSubject$ = new BehaviorSubject<ForceSceneState>({
+      nodes: [],
+      transform: { x: 0, y: 0, k: 1 }
+    })
+    const groupClusterStrengthSubject$ = new BehaviorSubject<number>(0)
+
     const extendsContext: NetworkPlotExtendContext = {
       layout$,
       computedData$,
@@ -164,7 +172,15 @@ export const NetworkPlot = defineSVGPlugin<
       CategoryEdgeMap$,
       NodeMap$,
       EdgeMap$,
-      visibleComputedData$
+      visibleComputedData$,
+      forceScene$: forceSceneSubject$.asObservable(),
+      publishForceScene: (scene: ForceSceneState) => forceSceneSubject$.next(scene),
+      groupClusterStrength$: groupClusterStrengthSubject$.asObservable().pipe(distinctUntilChanged()),
+      setGroupClusterStrength: (strength: number) => {
+        if (groupClusterStrengthSubject$.value !== strength) {
+          groupClusterStrengthSubject$.next(strength)
+        }
+      }
     }
 
     props.context = {

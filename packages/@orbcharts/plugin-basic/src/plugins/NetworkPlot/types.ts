@@ -4,6 +4,20 @@ import type { ColorType } from '@orbcharts/core'
 import type { GraphicStyles, Layout, VisibleFilter } from '../../types/PluginParams'
 import type { ComputedData, ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../../types'
 
+export interface ForceNodeSnapshot {
+  id: string
+  series: string
+  color: string
+  x: number
+  y: number
+  radius: number
+}
+
+export interface ForceSceneState {
+  nodes: ForceNodeSnapshot[]
+  transform: { x: number; y: number; k: number }
+}
+
 export interface NetworkPlotExtendContext {
   layout$: Observable<Layout>
   computedData$: Observable<ComputedData<'graph'>>
@@ -16,6 +30,12 @@ export interface NetworkPlotExtendContext {
   NodeMap$: Observable<Map<string, ComputedDatumGraphNode>>
   EdgeMap$: Observable<Map<string, ComputedDatumGraphEdge>>
   visibleComputedData$: Observable<ComputedData<'graph'>>
+  /** 力導向圖層發布的即時節點座標與縮放變形，供 GroupHull 同步繪製 */
+  forceScene$: Observable<ForceSceneState>
+  publishForceScene: (scene: ForceSceneState) => void
+  /** 同群節點聚集力道（0 表示關閉；由 GroupHull 依參數回報） */
+  groupClusterStrength$: Observable<number>
+  setGroupClusterStrength: (strength: number) => void
 }
 
 // plugin params
@@ -38,6 +58,7 @@ export interface NetworkPlotAllLayerParams {
   ForceDirectedBubble: ForceDirectedBubbleParams
   Chord: NetworkPlotChordParams
   ArcDiagram: NetworkPlotArcDiagramParams
+  GroupHull: NetworkPlotGroupHullParams
 }
 
 /** 力導向網路的版面模式：'force'（一般力導向）、'radial'（放射分層）或 'circular'（環形排列） */
@@ -190,4 +211,21 @@ export interface NetworkPlotArcDiagramParams {
   labelColorType: ColorType
   /** 節點標籤與圓心之間的額外間距（像素） */
   labelOffset: number
+}
+
+export interface NetworkPlotGroupHullParams {
+  /** 凸包外框距離節點邊緣的額外留白（像素），預設 16。 */
+  padding: number
+  /** 凸包區域填色透明度（0 至 1），預設 0.14。 */
+  fillOpacity: number
+  /** 凸包外框線寬（像素），預設 1.5。 */
+  strokeWidth: number
+  /** 凸包外框虛線樣式（如 `'4, 3'`），`'none'` 為實線，預設 `'4, 3'`。 */
+  strokeDashArray: string
+  /** 同群節點向群組中心聚集的力道（0 至 1），0 表示不額外施加分群力；預設 0.32。 */
+  clusterStrength: number
+  /** 是否在各群組外框上方顯示 series 名稱，預設 true。 */
+  labelVisible: boolean
+  /** 群組標籤文字顏色類型（`'data'` 採用該群組色票），預設 `'data'`。 */
+  labelColorType: ColorType
 }

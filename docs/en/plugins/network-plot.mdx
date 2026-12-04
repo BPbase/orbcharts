@@ -242,6 +242,24 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `labelColorType` | `ColorType` | `'primary'` | Text color of node labels |
 | `labelOffset` | `number` | `10` | Extra spacing between node dot and label (px) |
 
+### GroupHull
+
+Overlay `GroupHull` with `ForceDirectedBubble` or `ForceDirected` to cluster nodes by `series` (`forceX` / `forceY`) and draw smooth expanded convex hulls around each group. Supports both `svg` and `canvas` and updates live during drag and pan/zoom.
+
+```ts
+new NetworkPlot({ ForceDirectedBubble: {}, GroupHull: {} })
+```
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `padding` | `number` | `16` | Extra margin (px) between node boundaries and the hull outline |
+| `fillOpacity` | `number` | `0.14` | Hull interior fill opacity (`0`–`1`) |
+| `strokeWidth` | `number` | `1.5` | Hull outline stroke width (px) |
+| `strokeDashArray` | `string` | `'4, 3'` | Dash pattern for hull outlines; `'none'` draws solid lines |
+| `clusterStrength` | `number` | `0.32` | Strength (`0`–`1`) pulling nodes toward their `series` cluster center (`0` disables clustering force) |
+| `labelVisible` | `boolean` | `true` | Show the `series` label above each group hull |
+| `labelColorType` | `ColorType` | `'data'` | Color type for group labels (`'data'` uses the group palette color) |
+
 ## Full TypeScript interface
 
 ```ts
@@ -257,6 +275,7 @@ interface NetworkPlotAllLayerParams {
   ForceDirectedBubble: ForceDirectedBubbleParams
   Chord: NetworkPlotChordParams
   ArcDiagram: NetworkPlotArcDiagramParams
+  GroupHull: NetworkPlotGroupHullParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)

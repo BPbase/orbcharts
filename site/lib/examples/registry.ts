@@ -1480,6 +1480,20 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  // ---- NetworkPlot 群組外框力導向（T-ORB-NET）----
+  {
+    id: 'network-plot-group-hull',
+    plugin: 'NetworkPlot',
+    titleKey: 'networkGroupHull',
+    dataKey: 'networkData',
+    chart: {
+      plugins: [
+        { type: 'NetworkPlot', params: { ForceDirectedBubble: {}, GroupHull: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
 ]
 
 /** 以 id 取得範例（找不到回傳 undefined） */
