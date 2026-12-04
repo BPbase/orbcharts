@@ -1,6 +1,6 @@
 ---
 title: HierarchyPlot
-description: HierarchyPlot 是 tree 資料格式的核心 Plugin，支援矩形樹狀圖（TreeMap）、旭日圖（Sunburst）、冰柱圖（Icicle）、樹狀圖（Tree）與圓形打包圖（CirclePack）。
+description: HierarchyPlot 是 tree 資料格式的核心 Plugin，支援矩形樹狀圖（TreeMap）、旭日圖（Sunburst）、冰柱圖（Icicle）、樹狀圖（Tree）、圓形打包圖（CirclePack）與力導向樹（ForceTree）。
 nav:
   group: Plugins
   order: 5
@@ -30,6 +30,7 @@ related:
 - [冰柱圖（Icicle）](#冰柱圖) — `Icicle` Layer
 - [樹狀圖 / 放射樹狀圖（Tree）](#樹狀圖) — `Tree` Layer（支援 `horizontal` / `vertical` / `radial`）
 - [圓形打包圖（CirclePack）](#圓形打包圖) — `CirclePack` Layer（支援 `zoomable` 點擊縮放）
+- [力導向樹（ForceTree）](#力導向樹) — `ForceTree` Layer（點擊節點收合或展開子節點）
 
 ## 快速開始
 
@@ -125,6 +126,18 @@ new HierarchyPlot({ CirclePack: { zoomable: true } })
 
 `CirclePack` 以巢狀圓形呈現階層與數值占比。啟用 `zoomable: true` 後，點擊群組圓可平滑放大至該子樹，點擊目前焦點圓或上方麵包屑即可縮放返回上層。
 
+### 力導向樹
+
+```ts
+// 全部展開
+new HierarchyPlot({ ForceTree: {} })
+
+// 一開始只展開到第一層，點擊節點再展開
+new HierarchyPlot({ ForceTree: { expandDepth: 1 } })
+```
+
+`ForceTree` 把階層資料轉為節點與連線，以力導向排列（`forceLink`、`forceManyBody`、`forceCollide`）。點擊有子節點的節點可收合或展開子節點，收合中的節點畫成空心圈；展開時新的子節點從父節點附近長出來。`expandDepth` 決定一開始展開到第幾層，資料更新或改變 `expandDepth` 時收合狀態會重設。點擊時也會發出 `click` 事件。
+
 > **提示**：所有圖表皆可搭配 [Legend](/docs/plugins/legend) 與 [Tooltip](/docs/plugins/tooltip) 增加互動，加入方式與 [GridPlot](/docs/plugins/grid-plot) 相同。
 
 ## Layer 顯示機制
@@ -140,7 +153,7 @@ HierarchyPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名�
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`TreeMap`、`Sunburst`、`Icicle`、`Tree`、`CirclePack`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`TreeMap`、`Sunburst`、`Icicle`、`Tree`、`CirclePack`、`ForceTree`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
@@ -216,6 +229,26 @@ HierarchyPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名�
 | `labelColorType` | `ColorType` | `'dataContrast'` | 葉節點圓內標籤文字顏色 |
 | `sort` | `(a, b) => number` | `(a, b) => b.value - a.value` | 同層節點的排序函式 |
 
+### ForceTree（力導向樹）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `nodeRadius` | `number` | `6` | 節點圓點半徑（像素）；收合中的節點畫成空心圈 |
+| `nodeStrokeColorType` | `ColorType` | `'background'` | 節點圓點外框顏色 |
+| `nodeStrokeWidth` | `number` | `1.5` | 節點圓點外框寬度（像素） |
+| `linkColorType` | `ColorType` | `'primary'` | 節點連線顏色 |
+| `linkWidth` | `number` | `1.5` | 節點連線寬度（像素） |
+| `linkOpacity` | `number` | `0.28` | 節點連線透明度（0 ~ 1） |
+| `labelVisible` | `boolean` | `true` | 是否顯示節點標籤文字 |
+| `labelColorType` | `ColorType` | `'primary'` | 節點標籤文字顏色 |
+| `labelOffset` | `number` | `4` | 標籤與節點圓心之間的額外間距（像素） |
+| `collapsible` | `boolean` | `true` | 是否可以點擊有子節點的節點收合或展開子節點 |
+| `expandDepth` | `number \| 'all'` | `'all'` | 一開始展開到第幾層：`'all'` 全部展開；`0` 只顯示根節點、`1` 顯示到第一層子節點，更深的父節點都先收合 |
+| `force.linkDistance` | `number` | `60` | 連線的長度（像素） |
+| `force.chargeStrength` | `number` | `-240` | 節點之間的斥力（`forceManyBody` 的強度，負值為互斥） |
+| `force.velocityDecay` | `number` | `0.4` | 速度衰減 |
+| `force.collisionSpacing` | `number` | `4` | 節點之間的間距（像素） |
+
 ## 完整 TypeScript 介面
 
 ```ts
@@ -232,6 +265,7 @@ interface HierarchyPlotAllLayerParams {
   Icicle: HierarchyPlotIcicleParams
   Tree: HierarchyPlotTreeParams
   CirclePack: HierarchyPlotCirclePackParams
+  ForceTree: HierarchyPlotForceTreeParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）

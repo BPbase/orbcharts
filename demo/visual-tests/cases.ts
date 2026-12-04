@@ -14,7 +14,7 @@ import {
   CategoricalPlot,
   RangePlot,
   MatrixPlot,
-  OrbitPlot
+  OrbitPlot,
   PolarPlot,
   Tooltip
 } from '@orbcharts/plugin-basic'
@@ -1260,6 +1260,23 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     settleMs: 6000,
     createPlugins: r => [new OrbitPlot({ ...noAnimation, ...withRenderer(r), OrbitRing: {}, OrbitBubble: {}, radiusBy: 'value' })]
+  },
+  // ---- HierarchyPlot 力導向樹（T-ORB-HIER）----
+  // #77 全部展開
+  {
+    id: 'hierarchy-force-tree',
+    data: treeData,
+    renderers: BOTH,
+    settleMs: 6000,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), ForceTree: {} } as any)]
+  },
+  // expandDepth: 1：第一層之下的父節點收合（空心圈）
+  {
+    id: 'hierarchy-force-tree-collapsed',
+    data: treeData,
+    renderers: BOTH,
+    settleMs: 6000,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), ForceTree: { expandDepth: 1 } } as any)]
   }
 ]
 

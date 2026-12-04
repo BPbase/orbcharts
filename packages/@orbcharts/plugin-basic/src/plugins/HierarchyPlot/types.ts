@@ -20,9 +20,9 @@ export interface HierarchyPlotPluginParams {
   visibleFilter: VisibleFilter<'grid'>
   datasetIndex: number
   /**
-   * 資料圖形（TreeMap、Sunburst、Icicle、Tree、CirclePack）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
+   * 資料圖形（TreeMap、Sunburst、Icicle、Tree、CirclePack、ForceTree）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 目前支援 canvas 的 Layer：TreeMap、Sunburst、Icicle、Tree、CirclePack。
+   * 目前支援 canvas 的 Layer：TreeMap、Sunburst、Icicle、Tree、CirclePack、ForceTree。
    */
   graphicRenderer: 'svg' | 'canvas'
 }
@@ -34,6 +34,7 @@ export interface HierarchyPlotAllLayerParams {
   Icicle: HierarchyPlotIcicleParams
   Tree: HierarchyPlotTreeParams
   CirclePack: HierarchyPlotCirclePackParams
+  ForceTree: HierarchyPlotForceTreeParams
 }
 
 // -- layer params --
@@ -128,4 +129,39 @@ export interface HierarchyPlotCirclePackParams {
   labelColorType: ColorType
   /** 同層節點的排序函式（預設依數值由大到小） */
   sort: (a: ComputedDatumTree, b: ComputedDatumTree) => number
+}
+
+export interface HierarchyPlotForceTreeParams {
+  /** 節點圓點半徑（像素）；收合中的節點畫成空心圈 */
+  nodeRadius: number
+  /** 節點圓點外框顏色 */
+  nodeStrokeColorType: ColorType
+  /** 節點圓點外框寬度（像素） */
+  nodeStrokeWidth: number
+  /** 節點連線顏色 */
+  linkColorType: ColorType
+  /** 節點連線寬度（像素） */
+  linkWidth: number
+  /** 節點連線透明度（0 ~ 1） */
+  linkOpacity: number
+  /** 是否顯示節點標籤文字 */
+  labelVisible: boolean
+  /** 節點標籤文字顏色 */
+  labelColorType: ColorType
+  /** 標籤與節點圓心之間的額外間距（像素） */
+  labelOffset: number
+  /** 是否可以點擊有子節點的節點收合或展開子節點 */
+  collapsible: boolean
+  /** 一開始展開到第幾層：'all'（預設）全部展開；0 只顯示根節點、1 顯示到第一層子節點，更深的父節點都先收合 */
+  expandDepth: number | 'all'
+  force: {
+    /** 連線的長度（像素） */
+    linkDistance: number
+    /** 節點之間的斥力（forceManyBody 的強度，負值為互斥） */
+    chargeStrength: number
+    /** 速度衰減 */
+    velocityDecay: number
+    /** 節點之間的間距（像素） */
+    collisionSpacing: number
+  }
 }

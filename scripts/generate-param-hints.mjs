@@ -23,7 +23,7 @@ const PLUGIN_DIR = join(ROOT, 'packages/@orbcharts/plugin-basic')
 const OUTPUT = join(ROOT, 'site/lib/playground/param-hints.generated.json')
 const PLUGIN_NAMES = [
   'GridPlot', 'PartitionPlot', 'ScatterPlot', 'NetworkPlot', 'HierarchyPlot', 'RacingPlot',
-  'RankedPlot', 'CategoricalPlot', 'RangePlot', 'Legend', 'Tooltip', 'MatrixPlot', 'DistributionPlot', 'OrbitPlot'
+  'RankedPlot', 'CategoricalPlot', 'RangePlot', 'Legend', 'Tooltip', 'MatrixPlot', 'DistributionPlot', 'OrbitPlot',
   'PolarPlot'
 ]
 // 獨立 plugin module 的額外 Plugin 來源

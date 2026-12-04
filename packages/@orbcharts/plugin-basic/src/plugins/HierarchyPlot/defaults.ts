@@ -4,7 +4,8 @@ import type {
   HierarchyPlotSunburstParams,
   HierarchyPlotIcicleParams,
   HierarchyPlotTreeParams,
-  HierarchyPlotCirclePackParams
+  HierarchyPlotCirclePackParams,
+  HierarchyPlotForceTreeParams
 } from './types'
 
 export const DEFAULT_HIERARCHY_PLOT_PLUGIN_PARAMS: HierarchyPlotPluginParams = {
@@ -84,3 +85,23 @@ export const DEFAULT_HIERARCHY_PLOT_CIRCLE_PACK_PARAMS: HierarchyPlotCirclePackP
   sort: (a, b) => b.value - a.value
 }
 DEFAULT_HIERARCHY_PLOT_CIRCLE_PACK_PARAMS.sort.toString = () => `(a, b) => b.value - a.value`
+
+export const DEFAULT_HIERARCHY_PLOT_FORCE_TREE_PARAMS: HierarchyPlotForceTreeParams = {
+  nodeRadius: 6,
+  nodeStrokeColorType: 'background',
+  nodeStrokeWidth: 1.5,
+  linkColorType: 'primary',
+  linkWidth: 1.5,
+  linkOpacity: 0.28,
+  labelVisible: true,
+  labelColorType: 'primary',
+  labelOffset: 4,
+  collapsible: true,
+  expandDepth: 'all',
+  force: {
+    linkDistance: 60,
+    chargeStrength: -240,
+    velocityDecay: 0.4,
+    collisionSpacing: 4
+  }
+}

@@ -155,7 +155,8 @@
       "distributionViolin": "Violin Plot",
       "distributionRidgeline": "Ridgeline Plot",
       "orbitBubble": "Orbit Bubble Chart",
-      "orbitRadialBubble": "Radial Bubble Chart"
+      "orbitRadialBubble": "Radial Bubble Chart",
+      "hierarchyForceTree": "Force-Directed Tree"
     }
   },
   "Playground": {

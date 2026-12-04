@@ -1,6 +1,6 @@
 ---
 title: HierarchyPlot
-description: HierarchyPlot is the core Plugin for the tree data format, supporting TreeMap, Sunburst, Icicle, Tree, and CirclePack layouts.
+description: HierarchyPlot is the core Plugin for the tree data format, supporting TreeMap, Sunburst, Icicle, Tree, CirclePack, and ForceTree layouts.
 nav:
   group: Plugins
   order: 5
@@ -30,6 +30,7 @@ related:
 - [Icicle](#icicle) — `Icicle` Layer
 - [Tree / Radial Tree](#tree) — `Tree` Layer (`horizontal` / `vertical` / `radial`)
 - [Circle Packing](#circlepack) — `CirclePack` Layer (supports `zoomable` click-to-zoom)
+- [Force-Directed Tree](#force-directed-tree) — `ForceTree` Layer (click a node to collapse or expand its children)
 
 ## Quick start
 
@@ -125,6 +126,18 @@ new HierarchyPlot({ CirclePack: { zoomable: true } })
 
 `CirclePack` displays nested circles proportional to node values. With `zoomable: true`, clicking a group circle smoothly zooms into that subtree, and clicking the focused circle or top breadcrumb bar zooms back up.
 
+### Force-Directed Tree
+
+```ts
+// Fully expanded
+new HierarchyPlot({ ForceTree: {} })
+
+// Start expanded to the first level only; click nodes to expand further
+new HierarchyPlot({ ForceTree: { expandDepth: 1 } })
+```
+
+`ForceTree` turns the hierarchy into nodes and links arranged by a force layout (`forceLink`, `forceManyBody`, `forceCollide`). Clicking a node with children collapses or expands them; collapsed nodes are drawn as hollow circles, and expanded children grow out from near their parent. `expandDepth` sets how deep the tree starts expanded; the collapse state resets when the data or `expandDepth` changes. Clicking also emits the `click` event.
+
 > **Tip**: Pair any layout with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity—added the same way as in [GridPlot](/docs/plugins/grid-plot).
 
 ## How layer visibility works
@@ -140,7 +153,7 @@ These parameters affect the whole HierarchyPlot's behavior, listed alongside Lay
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `TreeMap`, `Sunburst`, `Icicle`, `Tree`, `CirclePack`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Legend and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `TreeMap`, `Sunburst`, `Icicle`, `Tree`, `CirclePack`, `ForceTree`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Legend and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
@@ -216,6 +229,26 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `labelColorType` | `ColorType` | `'dataContrast'` | Text color of leaf circle labels |
 | `sort` | `(a, b) => number` | `(a, b) => b.value - a.value` | Sort function for sibling nodes |
 
+### ForceTree
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `nodeRadius` | `number` | `6` | Node circle radius (px); collapsed nodes are drawn as hollow circles |
+| `nodeStrokeColorType` | `ColorType` | `'background'` | Node circle stroke color |
+| `nodeStrokeWidth` | `number` | `1.5` | Node circle stroke width (px) |
+| `linkColorType` | `ColorType` | `'primary'` | Link color |
+| `linkWidth` | `number` | `1.5` | Link width (px) |
+| `linkOpacity` | `number` | `0.28` | Link opacity (0 ~ 1) |
+| `labelVisible` | `boolean` | `true` | Whether to show node labels |
+| `labelColorType` | `ColorType` | `'primary'` | Node label color |
+| `labelOffset` | `number` | `4` | Extra spacing between the label and the node center (px) |
+| `collapsible` | `boolean` | `true` | Whether clicking a node with children collapses or expands its children |
+| `expandDepth` | `number \| 'all'` | `'all'` | How deep the tree starts expanded: `'all'` expands everything; `0` shows only the root, `1` shows the first level of children, and deeper parents all start collapsed |
+| `force.linkDistance` | `number` | `60` | Link length (px) |
+| `force.chargeStrength` | `number` | `-240` | Repulsion between nodes (`forceManyBody` strength; negative repels) |
+| `force.velocityDecay` | `number` | `0.4` | Velocity decay |
+| `force.collisionSpacing` | `number` | `4` | Spacing between nodes (px) |
+
 ## Full TypeScript interface
 
 ```ts
@@ -232,6 +265,7 @@ interface HierarchyPlotAllLayerParams {
   Icicle: HierarchyPlotIcicleParams
   Tree: HierarchyPlotTreeParams
   CirclePack: HierarchyPlotCirclePackParams
+  ForceTree: HierarchyPlotForceTreeParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)
