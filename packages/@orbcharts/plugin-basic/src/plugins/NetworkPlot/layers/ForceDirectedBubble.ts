@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { createForceBubbles, bubbleSimulation } from '../../../utils/createForceBubbles'
 import {
   combineLatest,
   map,
@@ -61,21 +62,8 @@ export interface RenderEdge extends ComputedDatumGraphEdge {
 
 // d3 forceSimulation使用的資料
 type RenderData = {
-  nodes: (ComputedDatumGraphNode | RenderNode)[] // 經過d3 forceSimulation計算後的node才有座標資訊
+  nodes: RenderNode[]
   edges: RenderEdge[]
-}
-
-interface D3DragEvent {
-  active: number
-  dx: number
-  dy: number
-  identifier: string
-  sourceEvent: MouseEvent
-  subject: RenderNode
-  target: any
-  type: string
-  x: number
-  y: number
 }
 
 type DragStatus = 'start' | 'drag' | 'end'
@@ -122,27 +110,14 @@ const nodeLabelClassName = createClassName(pluginName, layerName, 'node-label')
 
 // svg 與 canvas 版共用的模擬設定
 export function createSimulation (layout: Layout, layerParams: ForceDirectedBubbleParams) {
-  return d3.forceSimulation()
-    .velocityDecay(layerParams.force.velocityDecay)
-    .alphaDecay(layerParams.force.alphaDecay)
-    .force(
-      "link",
-      d3.forceLink()
-        .id((d: d3.SimulationNodeDatum & ComputedDatumGraphNode) => d.id)
-        .strength(1)
-        .distance((d: d3.SimulationLinkDatum<d3.SimulationNodeDatum & ComputedDatumGraphNode>) => {
-          // if (d.direction === 'top') {
-          //   return 200
-          // } else {
-          //   return 250
-          // }
-          return layerParams.force.linkDistance
-        })
-    )
-    .force("charge", d3.forceManyBody().strength(layerParams.force.nodeStrength))
-    .force("collision", d3.forceCollide(layerParams.bubble.radiusMax).strength(1)) // 先以最大值設定
-    .force("center", d3.forceCenter(layout.width / 2, layout.height / 2))
-
+  const { velocityDecay, alphaDecay, linkDistance, nodeStrength } = layerParams.force
+  return bubbleSimulation(velocityDecay, {
+    link: d3.forceLink<RenderNode, d3.SimulationLinkDatum<RenderNode>>()
+      .id(node => node.id).strength(1).distance(linkDistance),
+    charge: d3.forceManyBody().strength(nodeStrength),
+    collision: d3.forceCollide(layerParams.bubble.radiusMax).strength(1),
+    center: d3.forceCenter(layout.width / 2, layout.height / 2)
+  }, alphaDecay)
 }
 
 function translateFn (d: any): string {
@@ -210,98 +185,6 @@ function renderArrowMarker ({ defsSelection, markerParams, markerData, layerPara
     .attr("refY", 0)
     
 
-}
-
-// function drag (): d3.DragBehavior<Element, unknown, unknown> {
-//   let originHighlightLockMode: boolean // 拖拽前的highlightLockMode
-
-//   return d3.drag()
-//     .on("start", (event: D3DragEvent) => {
-//       console.log('start', event.sourceEvent)
-//       // if (this.params.lockMode) {
-//       //   return
-//       // }
-//       // if (!d3.event.active) {
-//       //   this.forceRestart()
-//       // }
-//       // d.fx = d.x
-//       // d.fy = d.y
-
-//       // // 鎖定模式才不會在拖拽過程式觸發到其他事件造成衝突
-//       // originHighlightLockMode = this.highlightLockMode
-//       // this.highlightLockMode = true
-//       // this.noneStopMode = true
-//       // // 動畫會有點卡住所以乾脆拿掉
-//       // if(this.tooltip != null) {
-//       //   this.tooltip.remove()
-//       // }
-//     })
-//     .on("drag", function (event: D3DragEvent) {
-//       console.log('drag', event)
-//       // if (this.params.lockMode) {
-//       //   return
-//       // }
-//       // if (!d3.event.active) {
-//       //   this.force.alphaTarget(0)
-//       // }
-//       // d.fx = d3.event.x
-//       // d.fy = d3.event.y
-//       // d3.select(this).attr({
-//       //   'cx': event.x,
-//       //   'cy': event.y,
-//       // })
-//       d3.select(this)
-//         .attr('fx', event.x)
-//         .attr('fy', event.y)
-//     })
-//     .on("end", (event: D3DragEvent) => {
-//       console.log('end', event)
-//       // if (this.params.lockMode) {
-//       //   return
-//       // }
-//       // d.fx = null
-//       // d.fy = null
-
-//       // this.highlightLockMode = originHighlightLockMode // 還原拖拽前的highlightLockMode
-//       // this.noneStopMode = false
-//       // if (this.highlightLockMode) {
-//       //   this.forceStop()
-//       // }
-//     })
-// }
-
-function drag (simulation: d3.Simulation<d3.SimulationNodeDatum, undefined>, dragStatus$: BehaviorSubject<DragStatus>) {    
-  function dragstarted (event: D3DragEvent, node: RenderNode) {
-    if (!event.active) {
-      simulation.alphaTarget(0.3).restart()
-    }
-    event.subject.fx = event.subject.x
-    event.subject.fy = event.subject.y
-    
-    dragStatus$.next('start')
-  }
-  
-  function dragged (event: D3DragEvent, node: RenderNode) {
-    event.subject.fx = event.x
-    event.subject.fy = event.y
-
-    dragStatus$.next('drag')
-  }
-  
-  function dragended (event: D3DragEvent, node: RenderNode) {
-    if (!event.active) {
-      simulation.alphaTarget(0)
-    }
-    event.subject.fx = null
-    event.subject.fy = null
-
-    dragStatus$.next('end')
-  }
-  
-  return d3.drag()
-    .on("start", dragstarted)
-    .on("drag", dragged)
-    .on("end", dragended)
 }
 
 function renderNodeG ({ nodeListGSelection, nodes }: {
@@ -965,7 +848,7 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
   svg: ({ svgG, pluginParams$, layerParams$, context }) => {
 
     const destroy$ = new Subject()
-    let currentSimulation: d3.Simulation<d3.SimulationNodeDatum, undefined> | null = null
+    const bubbles = createForceBubbles<RenderNode>('hold')
 
     const rootSelection = d3.select(context.svg)
     const selection = d3.select(svgG)
@@ -1066,10 +949,7 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
-      map(data => {
-        currentSimulation = createSimulation(data.layout, data.layerParams)
-        return currentSimulation
-      }),
+      map(data => bubbles.rebuild(() => createSimulation(data.layout, data.layerParams))),
       shareReplay(1)
     )
 
@@ -1155,7 +1035,7 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
 
       nodeGSelection = renderNodeG({
         nodeListGSelection: nodeListGSelection,
-        nodes: data.renderData.nodes as RenderNode[],
+        nodes: data.renderData.nodes,
       })
 
       nodeCircleSelection = renderNodeCircle({
@@ -1163,7 +1043,7 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
         layerParams: data.layerParams,
         theme: data.theme
       })
-      nodeGSelection.call(drag(data.simulation, dragStatus$))
+      nodeGSelection.call(bubbles.svgDrag(phase => dragStatus$.next(phase)))
 
       // nodeLabelGSelection = renderNodeLabelG({
       //   nodeGSelection: nodeGSelection,
@@ -1196,19 +1076,13 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
         theme: data.theme
       })
 
-      data.simulation.nodes(data.renderData.nodes)
-        .on('tick', () => {
-          edgeArrowSelection.attr('d', linkArcFn)
-          nodeGSelection.attr('transform', translateFn)
-          // nodeLabelGSelection.attr('transform', d => translateFn({
-          //   x: d.x,
-          //   y: d.y - d.r - 10
-          // }))
-          edgeLabelGSelection.attr('transform', d => translateCenterFn(d))
-        })
-      ;(data.simulation.force("link") as any).links(data.renderData.edges)
-
-      data.simulation.alpha(0.3).restart()
+      bubbles.update(data.renderData.nodes, () => {
+        edgeArrowSelection.attr('d', linkArcFn)
+        nodeGSelection.attr('transform', translateFn)
+        edgeLabelGSelection.attr('transform', d => translateCenterFn(d))
+      }, 0.3, simulation => {
+        simulation.force<d3.ForceLink<RenderNode, d3.SimulationLinkDatum<RenderNode>>>('link').links(data.renderData.edges)
+      })
 
       nodeCircleSelection
         .on('mouseover', (event, datum) => {
@@ -1342,10 +1216,7 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
     return () => {
       destroy$.next(undefined)
       // 移除 layer（例如切換 graphicRenderer）時停止模擬，避免與新的模擬同時移動節點
-      if (currentSimulation) {
-        currentSimulation.on('tick', null)
-        currentSimulation.stop()
-      }
+      bubbles.destroy()
       // layer 參數改變時 core 會重新執行 setup，移除本次加入的元素避免重複
       gSelection.remove()
     }
