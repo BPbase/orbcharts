@@ -1,3 +1,4 @@
+import { nearestTimeIndex, type GridCategoryScale } from './continuousTime'
 import * as d3 from 'd3'
 import {
   Observable,
@@ -226,7 +227,6 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   layout$: Observable<Layout>
 }): Observable<(event: any) => { categoryIndex: number; categoryLabel: string }> => {
-  const destroy$ = new Subject()
 
   // 顯示範圍內的category labels
   // const scaleRangeCategoryLabels$: Observable<string[]> = new Observable(subscriber => {
@@ -338,8 +338,9 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
   )
 
   return new Observable<(event: any) => { categoryIndex: number; categoryLabel: string }>(subscriber => {
-    combineLatest({
+    const subscription = combineLatest({
       pluginParams: pluginParams$,
+      rows: computedData$, containers: gridContainerPosition$,
       axisSize: gridAxesSize$,
       scaleRangeCategoryLabels: scaleRangeCategoryLabels$,
       categoryLabels: categoryLabels$,
@@ -348,7 +349,6 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
       rowAmount: rowAmount$,
       layout: layout$
     }).pipe(
-      takeUntil(destroy$),
       switchMap(async (d) => d),
     ).subscribe(data => {
       
@@ -379,6 +379,19 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
         }
         // console.log('data.columnAmount', data.columnAmount, 'data.rowAmount', data.rowAmount, 'data.layout.rootWidth', data.layout.rootWidth, 'data.layout.rootHeight', data.layout.rootHeight)
         const axisValue = axisValuePredicate(eventData)
+        if (data.pluginParams.categoryScale.scaleType === 'time') {
+          const svg = (event.target as Element)?.closest?.('svg')
+          const bounds = svg?.getBoundingClientRect()
+          const px = bounds ? event.clientX - bounds.left : event.offsetX
+          const py = bounds ? event.clientY - bounds.top : event.offsetY
+          const point = isHorizontalCategory ? px - data.layout.left : py - data.layout.top
+          const dim = isHorizontalCategory ? 0 : 1
+          const cell = data.containers.find(c => point >= c.translate[dim] && point <= c.translate[dim] + data.axisSize.width * c.scale[dim])
+          const fraction = (point - (cell?.translate[dim] ?? 0)) / (data.axisSize.width * (cell?.scale[dim] ?? 1))
+          const [lo, hi] = data.categoryScaleDomain
+          const index = nearestTimeIndex(data.rows[0] ?? [], lo + (hi - lo) * (reverse ? 1 - fraction : fraction), [lo, hi])
+          return { categoryIndex: index, categoryLabel: data.categoryLabels[index] ?? '' }
+        }
         const xIndex = xIndexScale(axisValue)
         const currentxIndexStart = Math.ceil(data.categoryScaleDomain[0]) // 因為有padding所以會有小數點，所以要無條件進位
         const categoryIndex =  xIndex + currentxIndexStart
@@ -391,10 +404,8 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
 
       subscriber.next(createEventCategoryData)
 
-      return function unsubscribe () {
-        destroy$.next(undefined)
-      }
     })
+    return () => subscription.unsubscribe()
   })
 }
 
@@ -402,7 +413,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
   rootSelection: d3.Selection<any, unknown, any, unknown>
   pluginParams$: Observable<GridPlotPluginParams>
   // zoomedCategoryAxis$: use the zoom-aware axis so the guide stays in sync after zooming
-  zoomedCategoryAxis$: Observable<ReversibleCategoryAxis>
+  zoomedCategoryAxis$: Observable<GridCategoryScale>
   gridAxesContainerSize$: Observable<ContainerSize>
   computedData$: Observable<ComputedData<'grid'>>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
@@ -547,11 +558,17 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
 
   const categoryIndex$ = combineLatest({
     xIndexScale: xIndexScale$,
+    axis: zoomedCategoryAxis$, rows: computedData$, size: gridAxesContainerSize$,
     axisValue: axisValue$,
     categoryScaleDomain: categoryScaleDomain$
   }).pipe(
     switchMap(async d => d),
     map(data => {
+      if (data.axis.scaleType === 'time') {
+        const [lo, hi] = data.categoryScaleDomain
+        const fraction = data.axisValue / data.size.width
+        return nearestTimeIndex(data.rows[0] ?? [], lo + (hi - lo) * (data.axis.reverse ? 1 - fraction : fraction), [lo, hi])
+      }
       const xIndex = data.xIndexScale(data.axisValue)
       const currentxIndexStart = Math.ceil(data.categoryScaleDomain[0]) // 因為有padding所以會有小數點，所以要無條件進位
       return xIndex + currentxIndexStart

@@ -174,7 +174,8 @@
       "matrixAdjacency": "鄰接矩陣",
       "timelineGantt": "甘特圖",
       "timelineMilestones": "里程碑時間軸",
-      "timelineTimeBubble": "數值泡泡時間軸"
+      "timelineTimeBubble": "數值泡泡時間軸",
+      "gridContinuousTime": "連續時間折線圖"
     }
   },
   "Playground": {

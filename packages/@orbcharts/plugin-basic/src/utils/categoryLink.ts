@@ -1,5 +1,5 @@
 import {
-  Observable,
+  Observable, of,
   Subject,
   combineLatest,
   merge,
@@ -37,14 +37,16 @@ export interface PlotArea {
   height: number
 }
 
-/** 縮放狀態：類別索引範圍；version 越大越新 */
+/** 縮放狀態：等距軸用類別索引，連續時間軸用 epoch 毫秒；version 越大越新 */
 export interface CategoryZoomState {
+  unit?: 'time' | 'band'
   scaleDomain: [number, number]
   version: number
 }
 
 /** 透過 updateShared() 公開、出現在 context.plugins$ 的 shared 內容 */
 export interface CategoryLinkShared {
+  categoryUnit?: 'time' | 'band'
   /** 用來在 plugins$ 中找到自己的識別字 */
   categoryLinkId: string
   /** 解析後的群組名稱（'none' 時為 null） */
@@ -62,7 +64,7 @@ export interface CategoryLinkController {
   plotArea$: Observable<PlotArea>
   /** 同組所有 Plugin 的繪圖區（含自己；不同步時只有自己） */
   linkedPlotAreas$: Observable<PlotArea[]>
-  /** 目前的縮放範圍（類別索引）；null 為沒有縮放，使用參數的 categoryScale */
+  /** 目前的縮放範圍（類別索引或 epoch 毫秒）；null 為沒有縮放，使用參數的 categoryScale */
   zoomScaleDomain$: Observable<[number, number] | null>
   /** 此 Plugin 是否顯示 CategoryAxis（CategoryGuide 的 showLabel: 'auto' 使用） */
   categoryAxisShown$: Observable<boolean>
@@ -105,8 +107,9 @@ const isSameDomain = (a: [number, number] | null, b: [number, number] | null) =>
 let zoomVersion = 0
 let linkIdSeq = 0
 
-export function createCategoryLink ({ pluginName, categoryLink$, layout$, plugins$, event$, eventTrigger$, updateShared }: {
+export function createCategoryLink ({ pluginName, categoryLink$, unit$ = of('band'), layout$, plugins$, event$, eventTrigger$, updateShared }: {
   pluginName: string
+  unit$?: Observable<'time' | 'band'>
   categoryLink$: Observable<CategoryLinkParam>
   layout$: Observable<Layout>
   plugins$: Observable<readonly PluginInfo[]>
@@ -127,6 +130,13 @@ export function createCategoryLink ({ pluginName, categoryLink$, layout$, plugin
     currentGroup = group
   })
 
+  let currentUnit: 'time' | 'band' = 'band'
+  unit$.pipe(distinctUntilChanged(), takeUntil(destroy$)).subscribe(unit => {
+    if (unit === currentUnit) return
+    currentUnit = unit
+    updateShared({ categoryZoom: undefined })
+  })
+
   const plotArea$ = layout$.pipe(
     map(layout => ({ x: layout.left, y: layout.top, width: layout.width, height: layout.height })),
     distinctUntilChanged(isSamePlotArea),
@@ -134,10 +144,10 @@ export function createCategoryLink ({ pluginName, categoryLink$, layout$, plugin
   )
 
   // 公開群組與繪圖區（plotArea 由留白決定，但沒有 Plugin 以 plotArea 計算留白，不會互相觸發）
-  combineLatest({ group: group$, plotArea: plotArea$ }).pipe(
+  combineLatest({ group: group$, plotArea: plotArea$, unit: unit$ }).pipe(
     takeUntil(destroy$)
-  ).subscribe(({ group, plotArea }) => {
-    updateShared({ categoryLinkId: linkId, categoryLink: group, plotArea })
+  ).subscribe(({ group, plotArea, unit }) => {
+    updateShared({ categoryLinkId: linkId, categoryLink: group, plotArea, categoryUnit: unit })
   })
 
   const linkSharedList$ = plugins$.pipe(
@@ -160,15 +170,16 @@ export function createCategoryLink ({ pluginName, categoryLink$, layout$, plugin
 
   const linkedPlotAreas$ = combineLatest({
     group: group$,
+    unit: unit$,
     list: linkSharedList$,
     plotArea: plotArea$
   }).pipe(
-    map(({ group, list, plotArea }) => {
+    map(({ group, list, plotArea, unit }) => {
       if (group === null) {
         return [plotArea]
       }
       const areas = list
-        .filter(d => d.shared.categoryLink === group && d.shared.categoryLinkId !== linkId && d.shared.plotArea)
+        .filter(d => (d.shared.categoryUnit ?? 'band') === unit && d.shared.categoryLink === group && d.shared.categoryLinkId !== linkId && d.shared.plotArea)
         .map(d => d.shared.plotArea as PlotArea)
       return [plotArea, ...areas]
     }),
@@ -179,14 +190,15 @@ export function createCategoryLink ({ pluginName, categoryLink$, layout$, plugin
   // ---- 縮放 ----
   const localZoom$ = new Subject<CategoryZoomState>()
 
-  const zoomState$ = group$.pipe(
-    switchMap(group => {
+  const zoomState$ = combineLatest([group$, unit$]).pipe(
+    switchMap(([group, unit]) => {
       // 同組其他 Plugin 的縮放：縮放過程以事件即時同步，之後加入的 Plugin 由 shared 取得目前的狀態
       const groupEvents$ = group === null
         ? EMPTY
         : event$.pipe(
           filter(event => event.eventName === 'zoom'
             && !!event.data
+            && (event.data.categoryUnit ?? 'band') === unit
             && event.data.categoryLink === group
             && typeof event.data.version === 'number'
             && Array.isArray(event.data.scaleDomain)),
@@ -196,8 +208,8 @@ export function createCategoryLink ({ pluginName, categoryLink$, layout$, plugin
         ? EMPTY
         : linkSharedList$.pipe(
           map(list => pickLatestZoomState(list
-            .filter(d => d.shared.categoryLink === group)
-            .map(d => d.shared.categoryZoom))),
+            .filter(d => d.shared.categoryLink === group && d.shared.categoryLinkId !== linkId)
+            .map(d => d.shared.categoryZoom).filter(z => z && (z.unit ?? 'band') === unit))),
           filter((state): state is CategoryZoomState => !!state)
         )
       return merge(localZoom$, groupEvents$, groupShared$).pipe(
@@ -222,18 +234,18 @@ export function createCategoryLink ({ pluginName, categoryLink$, layout$, plugin
     debounceTime(100),
     takeUntil(destroy$)
   ).subscribe(state => {
-    updateShared({ categoryZoom: state })
+    if ((state.unit ?? 'band') === currentUnit) updateShared({ categoryZoom: state })
   })
 
   const zoom = (scaleDomain: [number, number], layerName: string) => {
-    const state: CategoryZoomState = { scaleDomain: [scaleDomain[0], scaleDomain[1]], version: ++zoomVersion }
+    const state: CategoryZoomState = { ...(currentUnit === 'time' ? { unit: currentUnit } : {}), scaleDomain: [scaleDomain[0], scaleDomain[1]], version: ++zoomVersion }
     localZoom$.next(state)
     eventTrigger$.next({
       eventName: 'zoom',
       pluginName,
       layerName,
       target: null,
-      data: { scaleDomain: state.scaleDomain, categoryLink: currentGroup, version: state.version }
+      data: { ...(state.unit ? { categoryUnit: state.unit } : {}), scaleDomain: state.scaleDomain, categoryLink: currentGroup, version: state.version }
     })
   }
 

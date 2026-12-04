@@ -583,6 +583,18 @@ export const exampleRegistry: ExampleSpec[] = [
       { type: 'Tooltip' }, { type: 'Legend' },
     ] }
   },
+  {
+    id: 'grid-plot-continuous-time', plugin: 'GridPlot', titleKey: 'gridContinuousTime', dataKey: 'panelData',
+    chart: {
+      encoding: { category: { type: 'time' }, value: { from: 'volume' } },
+      plugins: [
+        { type: 'GridPlot', params: { categoryScale: { scaleType: 'time' }, Line: {}, Point: {},
+          CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+
   // ---- PartitionPlot（series）----
   {
     id: 'partition-plot-pie',

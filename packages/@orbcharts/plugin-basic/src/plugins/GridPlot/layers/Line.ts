@@ -59,7 +59,7 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
         SeriesDataMap$: context.SeriesDataMap$,
         CategoryDataMap$: context.lineCategoryDataMap$,
         baseLineParams$: layerParams$,
-        pluginParams$,
+        pluginParams$: context.hitPluginParams$,
         styles$: pluginParams$.pipe(
           map(params => params.styles),
         ),
@@ -93,7 +93,7 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
         visibleComputedAxesData$: context.lineAxesData$,
         seriesLabels$: context.seriesLabels$,
         CategoryDataMap$: context.lineCategoryDataMap$,
-        pluginParams$,
+        pluginParams$: context.hitPluginParams$,
         baseLineParams$: layerParams$,
         styles$: pluginParams$.pipe(
           map(params => params.styles),

@@ -492,8 +492,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -523,8 +523,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -554,8 +554,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -585,8 +585,8 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridCategoryPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({

@@ -767,7 +767,7 @@
         ]
       },
       "categoryScale": {
-        "type": "ReversibleCategoryAxis"
+        "type": "GridCategoryScale"
       },
       "categoryScale.reverse": {
         "type": "boolean"
@@ -778,6 +778,14 @@
       },
       "categoryScale.scalePadding": {
         "type": "number"
+      },
+      "categoryScale.scaleType": {
+        "type": "'band' | 'time'",
+        "doc": "band 依資料點等距排列；time 依經過時間排列，適用於時間類別的 Line、LineArea、Point。",
+        "options": [
+          "band",
+          "time"
+        ]
       },
       "container": {
         "type": "Container"

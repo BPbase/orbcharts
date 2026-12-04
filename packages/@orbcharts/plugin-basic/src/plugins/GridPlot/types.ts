@@ -6,12 +6,15 @@ import type { NumberFormat } from '../../types/PluginParams'
 
 import { Observable, Subject } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
-import type { ContainerPosition, ContainerPositionScaled, Container, GraphicStyles, Layout, Padding, VisibleFilter, ValueAxis, ReversibleCategoryAxis, AxisPosition } from '../../types/PluginParams'
+import type { ContainerPosition, ContainerPositionScaled, Container, GraphicStyles, Layout, Padding, VisibleFilter, ValueAxis, AxisPosition } from '../../types/PluginParams'
 import { ComputedDatumGrid,  } from '../../types/ComputedData'
 import type { ContainerSize, TransformData } from '../../types/Common'
 import { BaseTooltipStyle, BaseTooltipUtils } from '../../baseLayers/types'
 import type { CategoryAxisTickLabelLayout } from '../../baseLayers/BaseCategoryAxis'
 import type { StackOffset, StackGroups } from '../../utils/stackLayout'
+
+export type { GridCategoryScale } from '../../utils/continuousTime'
+import type { GridCategoryScale } from '../../utils/continuousTime'
 
 // GridPlot 透過 updateShared() 公開、出現在 context.plugins$ 的 shared 內容
 export interface GridPlotShared {
@@ -67,7 +70,9 @@ export interface GridPlotExtendContext {
   gridAxesReverseTransform$: Observable<TransformData>
   gridGraphicTransform$: Observable<TransformData>
   gridGraphicReverseScale$: Observable<[number, number][]>
-  zoomedCategoryAxis$: Observable<ReversibleCategoryAxis>
+  hitPluginParams$: Observable<GridPlotPluginParams>
+  initialCategoryAxis$: Observable<GridCategoryScale>
+  zoomedCategoryAxis$: Observable<GridCategoryScale>
   categoryAxisPosition$: Observable<AxisPosition>
   // 軸 layer 回報自己需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
   updateAxisRequiredPadding: (layerName: string, padding: Padding | null) => void
@@ -129,7 +134,7 @@ export interface GridPlotPluginParams {
   // direction: 'vertical' | 'horizontal'
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
   valueScale: ValueAxis
-  categoryScale: ReversibleCategoryAxis
+  categoryScale: GridCategoryScale
   separateSeries: boolean
   datasetIndex: number
   /**

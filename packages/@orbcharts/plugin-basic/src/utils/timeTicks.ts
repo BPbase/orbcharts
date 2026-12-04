@@ -286,3 +286,30 @@ export function resolveTimeCategoryTicks ({ ticks, rotate, scaleDomain, times, a
     labels: last.labels.filter((_, i) => keep[i])
   }
 }
+
+/** 連續軸使用實際時間邊界；只有 all 與指定數量的資料刻度需要取樣本時間。 */
+export function continuousTimeTicks(times: (number | null)[], domain: [number, number],
+  ticks: 'auto' | 'all' | number | TimeTicksEvery, axisLength: number, format: DateFormat, locale: string) {
+  const scale = d3.scaleTime().domain(domain)
+  const samples = Array.from(new Set(times.filter((t): t is number => t != null && t >= domain[0] && t <= domain[1]))).sort((a, b) => a - b)
+  let values: number[]
+  if (!times.some(t => t != null)) values = []
+  else if (ticks === 'all') values = samples
+  else if (typeof ticks === 'number') {
+    const count = Math.min(samples.length, Math.max(0, Math.floor(ticks)))
+    values = Array.from({ length: count }, (_, i) => samples[Math.round(i * (samples.length - 1) / Math.max(1, count - 1))])
+  } else {
+    const count = Math.max(1, Math.floor(axisLength / 100))
+    // 手動指定極細間隔時限制刻度數量，避免跨多年逐秒列舉。
+    const requested = typeof ticks === 'object' ? ticks : null
+    const baseSteps = requested ? (domain[1] - domain[0]) / UNIT_DURATION[requested.every] : Infinity
+    values = requested && baseSteps <= 10000
+      ? scale.ticks(unitInterval(requested.every, requested.step ?? 1)).map(Number)
+      : scale.ticks(count).map(Number)
+  }
+  const gap = minTimeGap(values) ?? domain[1] - domain[0]
+  const unit = typeof ticks === 'object' ? ticks.every : granularityUnit(gap)
+  const labelFormat = format === 'auto' && gap < 1000
+    ? { hour: 'numeric', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3 } as const : format
+  return { values, labels: formatLabels(values, unit, labelFormat, locale) }
+}

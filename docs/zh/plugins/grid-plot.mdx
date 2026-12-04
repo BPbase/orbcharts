@@ -203,7 +203,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：`'auto'` 與其他 `'auto'` 的類別軸 Plugin 同一組、`'none'` 不同步、其他字串為自訂群組（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)） |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**（長條、線、點等）的繪製方式。canvas 在資料量大時縮放與更新明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、輔助線、標籤、Legend、Tooltip 一律以 svg 繪製，不受此參數影響。可在執行期以 `updateParams({ graphicRenderer })` 切換。支援 canvas 的 Layer：`Bar`、`BarsPN`、`StackedBar`、`TriangleBar`、`Line`、`LineArea`、`StackedLineArea`、`Point` |
 | `valueScale` | `ValueAxis` | 見下表 | 數值軸設定 |
-| `categoryScale` | `ReversibleCategoryAxis` | 見下表 | 類別軸設定 |
+| `categoryScale` | `GridCategoryScale` | 見下表 | 類別軸設定 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
@@ -230,13 +230,22 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 | `scaleDomain` | `[number \| 'min' \| 'auto', number \| 'max' \| 'auto']` | `['auto', 'auto']` | 數值範圍 |
 | `scaleRange` | `[number, number]` | `[0, 0.9]` | 對應到繪圖區的比例範圍 |
 
-### `categoryScale`（ReversibleCategoryAxis）
+### `categoryScale`（GridCategoryScale）
 
 | 屬性 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `reverse` | `boolean` | `false` | 是否反轉類別順序 |
 | `scaleDomain` | `[number, number \| 'max']` | `[0, 'max']` | 類別索引範圍 |
 | `scalePadding` | `number` | `0.5` | 類別間距 |
+| `scaleType` | `'band' \| 'time'` | `'band'` | 資料點依類別等距排列（`band`），或依實際經過時間排列（`time`） |
+
+時間類別預設依資料點等距排列，交易日之間的週末不佔空間。將 Encoding 的 `category.type` 設為 `'time'`，並在 GridPlot 設定 `categoryScale: { scaleType: 'time' }`，即可用實際經過時間定位。例如 09:00、09:05、10:00 的兩段距離比例為 1:11。
+
+連續模式可搭配 Line、LineArea、Point、CategoryAxis、ValueAxis、CategoryGuide 與 CategoryZoom。啟用其他圖層或使用文字類別時，主控台會提示，整個 GridPlot 暫時回到等距；移除衝突後自動恢復。
+
+初始 `scaleDomain` 選取原始類別索引，取其中有效時間的範圍；`scalePadding` 的單位為最小正時間差。資料依時間排序，無效日期略過。同時間的類別共用位置。
+
+`ticks: 'all'` 顯示資料時間，`'auto'` 及 `{ every, step }` 可以在空檔顯示日曆刻度。縮放與輔助線依時間運作，同組同尺度的面板可同步；連續模式的 zoom 事件以 `categoryUnit: 'time'` 標示毫秒範圍。
 
 ## Layer 參數
 
@@ -386,7 +395,7 @@ interface GridPlotPluginParams {
   container: Container
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
   valueScale: ValueAxis
-  categoryScale: ReversibleCategoryAxis
+  categoryScale: GridCategoryScale
   separateSeries: boolean
   datasetIndex: number
   categoryLink: 'auto' | 'none' | string
