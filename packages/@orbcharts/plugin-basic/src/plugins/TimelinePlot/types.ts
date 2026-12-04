@@ -33,11 +33,20 @@ export interface TimelinePlotReferenceLineParams {
   /** 參考線文字；空字串隱藏標籤。 */
   label: string
 }
+export interface TimelinePlotTimeBubbleParams {
+  /** 事件時間與大小維度的名稱或索引。auto 依序使用前兩個維度。 */
+  bubbleDimensions: 'auto' | [string | number, string | number]
+  /** 最小與最大泡泡半徑（px），按數值絕對值以平方根縮放。列高不足時所有泡泡等比例縮小。 */
+  radiusRange: [number, number]
+  /** 相鄰泡泡邊緣的間距（px），擁擠時隨半徑縮小。 */
+  collisionSpacing: number
+}
 export interface TimelinePlotAllLayerParams {
   TimeAxis: TimelinePlotTimeAxisParams
   TaskBar: TimelinePlotTaskBarParams
   Milestone: TimelinePlotMilestoneParams
   ReferenceLine: TimelinePlotReferenceLineParams
+  TimeBubble: TimelinePlotTimeBubbleParams
 }
 export interface TimelinePlotExtendContext {
   timeline$: Observable<TimelineData>

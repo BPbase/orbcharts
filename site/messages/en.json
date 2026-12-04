@@ -173,7 +173,8 @@
       "scatterConnectedLine": "Connected Scatterplot",
       "matrixAdjacency": "Adjacency matrix",
       "timelineGantt": "Gantt chart",
-      "timelineMilestones": "Milestone timeline"
+      "timelineMilestones": "Milestone timeline",
+      "timelineTimeBubble": "Value bubble timeline"
     }
   },
   "Playground": {

@@ -1406,6 +1406,12 @@ export const visualCases: VisualCase[] = [
   {
     id: 'timeline-milestones', data: timelineCaseData(), renderers: BOTH, encoding: timelineEncoding(),
     createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: {} }), new Tooltip()]
+  },
+  {
+    // #90 泡泡大小表示使用人數，同一天的事件沿垂直方向避讓。
+    id: 'timeline-time-bubble', data: releaseEventData(), renderers: BOTH,
+    encoding: { multivariate: [{ from: 'date', name: 'date', type: 'time' }, { from: 'users', name: 'users' }] },
+    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), TimeBubble: { radiusRange: [6, 24] }, TimeAxis: {} }), new Tooltip()]
   }
 ]
 
@@ -1482,5 +1488,18 @@ function timelineCaseData () {
     { series: 'Engineering', category: 'Implementation', name: 'Feature freeze', start: day(-2), end: day(6) },
     { series: 'Engineering', category: 'Validation', name: 'Sign-off', start: day(4), end: day(8) },
     { series: 'Delivery', category: 'Launch', name: 'Release', start: day(8), end: day(10) },
+  ]
+}
+
+function releaseEventData () {
+  return [
+    { series: 'Web', category: 'Web', name: 'Search', date: '2026-11-02', users: 420 },
+    { series: 'Web', category: 'Web', name: 'Export', date: '2026-11-08', users: 180 },
+    { series: 'Web', category: 'Web', name: 'Sharing', date: '2026-11-08', users: 760 },
+    { series: 'Web', category: 'Web', name: 'Dashboard', date: '2026-11-16', users: 940 },
+    { series: 'Mobile', category: 'Mobile', name: 'Offline mode', date: '2026-11-04', users: 650 },
+    { series: 'Mobile', category: 'Mobile', name: 'Widgets', date: '2026-11-11', users: 320 },
+    { series: 'Mobile', category: 'Mobile', name: 'Shortcuts', date: '2026-11-11', users: 120 },
+    { series: 'Mobile', category: 'Mobile', name: 'Notifications', date: '2026-11-15', users: 830 },
   ]
 }

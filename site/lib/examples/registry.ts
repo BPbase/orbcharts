@@ -1574,6 +1574,18 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  {
+    id: 'timeline-plot-time-bubble', plugin: 'TimelinePlot', titleKey: 'timelineTimeBubble', dataKey: 'releaseEvents',
+    chart: {
+      encoding: { multivariate: [
+        { from: 'date', name: 'date', type: 'time' }, { from: 'users', name: 'users' },
+      ] },
+      plugins: [
+        { type: 'TimelinePlot', params: { TimeBubble: { radiusRange: [6, 24] }, TimeAxis: {} } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
 ]
 
 /** 以 id 取得範例（找不到回傳 undefined） */
