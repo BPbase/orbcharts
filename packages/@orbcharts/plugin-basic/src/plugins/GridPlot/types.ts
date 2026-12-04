@@ -82,6 +82,11 @@ export interface GridPlotExtendContext {
   // 堆疊圖形群組的變形（依堆疊後的數值範圍，與 StackedValueAxis 一致）
   stackedGraphicTransform$: Observable<TransformData>
   stackedGraphicReverseScale$: Observable<[number, number][]>
+  lineCategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
+  lineAxesData$: Observable<ComputedAxesDataGrid>
+  lineGraphicTransform$: Observable<TransformData>
+  setLineAccumulate: (mode: GridPlotLineParams['accumulate']) => void
+  setWaterfallSubtotals: (categories: string[] | null) => void
   activeBarParams$: Observable<GridPlotBarParams | null>
   setActiveBarParams: (params: GridPlotBarParams | null) => void
   // valueAxisPosition$: Observable<AxisPosition>
@@ -130,7 +135,7 @@ export interface GridPlotPluginParams {
   /**
    * 資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 支援 canvas 的 Layer：Bar、BarsPN、StackedBar、TriangleBar、Line、LineArea、StackedLineArea、Point。
+   * 支援 canvas 的 Layer：Bar、BarsPN、StackedBar、TriangleBar、Line、LineArea、StackedLineArea、Point、WaterfallBar、Lollipop、Dumbbell、Marimekko。
    */
   graphicRenderer: 'svg' | 'canvas'
   /**
@@ -156,6 +161,8 @@ export interface GridPlotPluginParams {
    * 套用到所有資料圖形 Layer；預設 []（不反向）
    */
   mirrorSeries: string[]
+  /** 雙向堆疊中跨越零點的系列名稱，例如李克特量表的中立選項。null 表示不置中；適用 none、expand 基準線。 */
+  stackCenterSeries?: string | null
 }
 
 // all layer params
@@ -177,10 +184,30 @@ export interface GridPlotAllLayerParams {
   ReferenceArea: GridPlotReferenceAreaParams
   ValueLabel: GridPlotValueLabelParams
   EndLabel: GridPlotEndLabelParams
+  WaterfallBar: GridPlotWaterfallBarParams
+  Lollipop: GridPlotLollipopParams
+  Dumbbell: GridPlotLollipopParams
+  Marimekko: GridPlotMarimekkoParams
 }
 
 // -- layer params --
+export interface GridPlotWaterfallBarParams {
+  /** 從零畫到當前累計值的小計類別名稱。小計列的 value 不再次加總。 */
+  subtotalCategories: string[]
+}
+export interface GridPlotLollipopParams {
+  /** 端點的半徑（px）。 */
+  radius: number
+  /** 連接線的寬度（px）。 */
+  lineWidth: number
+}
+export interface GridPlotMarimekkoParams {
+  /** 相鄰方格間的距離（px）。 */
+  cellGap: number
+}
 export interface GridPlotLineParams {
+  /** 依類別順序逐系列累計可見值：none 使用原值、sum 使用累計總和、percent 除以系列總和（0–1，總和為零時留空）。 */
+  accumulate?: 'none' | 'sum' | 'percent'
   lineCurve: string
   lineWidth: number
   /** 折線虛線的實線與間隔長度（px），可用逗號或空白分隔；none 為實線。 */

@@ -10,11 +10,10 @@ import { createForceBubbles, bubbleSimulation } from '../../../utils/createForce
 import { bindCanvasHoverEvents, type CanvasHoverEventName } from '../../../utils/canvasHoverEvents'
 import { getDatumColor, createClassName } from '../../../utils/orbchartsUtils'
 import type { OrbitLayout } from '../orbitLayout'
+import { fitLabelFontSize } from '../../../utils/bubbleLabel'
 
 const pluginName = 'OrbitPlot'
 const layerName = 'OrbitBubble'
-// 文字小於此大小（像素）時不顯示
-const MIN_LABEL_FONT_SIZE = 6
 // 泡泡進場、大小改變的動畫時間（同 PartitionPlot 的 Bubble）
 const RADIUS_DURATION = 200
 
@@ -30,25 +29,6 @@ interface OrbitNode extends d3.SimulationNodeDatum {
   opacity: number
 }
 
-// 量測文字寬度用的 canvas（第一次使用時才建立，避免模組載入時的副作用）
-let measureContext: CanvasRenderingContext2D | null = null
-function measureTextWidth (text: string, fontSize: number): number {
-  if (!measureContext && typeof document !== 'undefined') {
-    measureContext = document.createElement('canvas').getContext('2d')
-  }
-  if (!measureContext) return text.length * fontSize * 0.6
-  measureContext.font = `${fontSize}px sans-serif`
-  return measureContext.measureText(text).width
-}
-
-/** 單行文字放進泡泡的字體大小：寬度為直徑的 fillRate、高度不超過半徑；svg 與 canvas 版共用 */
-export function fitLabelFontSize (text: string, radius: number, fillRate: number): number {
-  if (!text || radius <= 0) return 0
-  const widthAt100 = measureTextWidth(text, 100)
-  const byWidth = widthAt100 > 0 ? (2 * radius * fillRate) / widthAt100 * 100 : Infinity
-  const size = Math.min(byWidth, radius * fillRate)
-  return size >= MIN_LABEL_FONT_SIZE ? size : 0
-}
 
 function createSimulation (params: OrbitPlotOrbitBubbleParams, layout: OrbitLayout) {
   const { velocityDecay, collisionSpacing, strength } = params.force

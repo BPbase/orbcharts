@@ -157,7 +157,16 @@
       "orbitBubble": "Orbit Bubble Chart",
       "orbitRadialBubble": "Radial Bubble Chart",
       "hierarchyForceTree": "Force-Directed Tree",
-      "networkGroupHull": "Clustered Force Graph (Group Hull)"
+      "networkGroupHull": "Clustered Force Graph (Group Hull)",
+      "racingBubble": "Racing Bubble Chart",
+      "gridWaterfall": "Waterfall chart",
+      "gridPareto": "Pareto chart",
+      "gridLollipop": "Lollipop chart",
+      "gridDumbbell": "Dumbbell chart",
+      "gridPercentArea": "100% stacked area chart",
+      "gridStreamgraph": "Streamgraph",
+      "gridLikert": "Diverging Likert chart",
+      "gridMarimekko": "Marimekko chart"
     }
   },
   "Playground": {

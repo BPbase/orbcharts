@@ -512,6 +512,71 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  {
+    // #31 瀑布圖
+    id: 'grid-plot-waterfall', plugin: 'GridPlot', titleKey: 'gridWaterfall', dataKey: 'cashBridge',
+    chart: { plugins: [
+      { type: 'GridPlot', params: { WaterfallBar: { subtotalCategories: ['Closing'] }, CategoryAxis: {}, ValueAxis: {} } },
+      { type: 'Tooltip' },
+    ] }
+  },
+  {
+    // #32 柏拉圖
+    id: 'grid-plot-pareto', plugin: 'GridPlot', titleKey: 'gridPareto', dataKey: 'defectCounts',
+    chart: { encoding: { value: { fold: [{ from: 'value', name: 'Cases' }, { from: 'value', name: 'Cumulative' }] } }, plugins: [
+      { type: 'GridPlot', params: { visibleFilter: (d: { series: string }) => d.series === 'Cases', Bar: {}, CategoryAxis: {}, ValueAxis: {} } },
+      { type: 'GridPlot', params: { visibleFilter: (d: { series: string }) => d.series === 'Cumulative', Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', tickFullLine: false } } },
+      { type: 'Tooltip' },
+    ] }
+  },
+  {
+    // #33 棒棒糖圖
+    id: 'grid-plot-lollipop', plugin: 'GridPlot', titleKey: 'gridLollipop', dataKey: 'defectCounts',
+    chart: { plugins: [
+      { type: 'GridPlot', params: { Lollipop: { radius: 6 }, direction: 'left-right', CategoryAxis: {}, ValueAxis: {} } },
+      { type: 'Tooltip' },
+    ] }
+  },
+  {
+    // #48 啞鈴圖
+    id: 'grid-plot-dumbbell', plugin: 'GridPlot', titleKey: 'gridDumbbell', dataKey: 'channelChange',
+    chart: { plugins: [
+      { type: 'GridPlot', params: { Dumbbell: { radius: 6 }, direction: 'left-right', CategoryAxis: {}, ValueAxis: {} } },
+      { type: 'Tooltip' }, { type: 'Legend' },
+    ] }
+  },
+  {
+    // #50 百分比堆疊區域圖
+    id: 'grid-plot-percent-area', plugin: 'GridPlot', titleKey: 'gridPercentArea', dataKey: 'trafficMix',
+    chart: { plugins: [
+      { type: 'GridPlot', params: { StackedLineArea: {}, stackNormalize: true, valueScale: { scaleRange: [0, 1] }, CategoryAxis: {}, StackedValueAxis: {} } },
+      { type: 'Tooltip' }, { type: 'Legend' },
+    ] }
+  },
+  {
+    // #51 串流圖
+    id: 'grid-plot-streamgraph', plugin: 'GridPlot', titleKey: 'gridStreamgraph', dataKey: 'trafficMix',
+    chart: { plugins: [
+      { type: 'GridPlot', params: { StackedLineArea: { lineCurve: 'curveBasis' }, stackOffset: 'wiggle', CategoryAxis: {} } },
+      { type: 'Tooltip' }, { type: 'Legend' },
+    ] }
+  },
+  {
+    // #52 李克特量表雙向橫條圖
+    id: 'grid-plot-likert', plugin: 'GridPlot', titleKey: 'gridLikert', dataKey: 'surveyScores',
+    chart: { encoding: { color: { assign: { 'Strongly disagree': '#a63e42', Disagree: '#d97c69', Neutral: '#bcbdc1', Agree: '#68a5a0', 'Strongly agree': '#277a76' } } }, plugins: [
+      { type: 'GridPlot', params: { StackedBar: {}, direction: 'left-right', mirrorSeries: ['Disagree', 'Strongly disagree'], stackCenterSeries: 'Neutral', CategoryAxis: {}, StackedValueAxis: {} } },
+      { type: 'Tooltip' }, { type: 'Legend' },
+    ] }
+  },
+  {
+    // #96 馬賽克圖
+    id: 'grid-plot-marimekko', plugin: 'GridPlot', titleKey: 'gridMarimekko', dataKey: 'channelRevenue',
+    chart: { plugins: [
+      { type: 'GridPlot', params: { Marimekko: { cellGap: 2 } } },
+      { type: 'Tooltip' }, { type: 'Legend' },
+    ] }
+  },
   // ---- PartitionPlot（series）----
   {
     id: 'partition-plot-pie',
@@ -939,6 +1004,28 @@ export const exampleRegistry: ExampleSpec[] = [
             SeriesLabel: {},
             CounterText: {},
             ValueAxis: {},
+            autorun: true,
+            loop: true,
+            frameInterval: 600,
+          },
+        },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    // #80 競賽泡泡圖：每個 series 一個泡泡，逐幀變大並以力導向重新聚集
+    id: 'racing-plot-bubble',
+    plugin: 'RacingPlot',
+    titleKey: 'racingBubble',
+    dataKey: 'racingData',
+    chart: {
+      plugins: [
+        {
+          type: 'RacingPlot',
+          params: {
+            RacingBubble: {},
+            CounterText: {},
             autorun: true,
             loop: true,
             frameInterval: 600,
