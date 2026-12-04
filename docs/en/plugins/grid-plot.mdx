@@ -211,6 +211,7 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 | `stackOffset` | `'none' \| 'expand' \| 'wiggle' \| 'silhouette'` | `'none'` | Stack baseline: `'none'` stacks from 0 (positive values up, negative values down); `'expand'` is `'none'` normalized to 100% (same as `stackNormalize: true`); `'wiggle'` is a streamgraph that minimizes the movement of the layers; `'silhouette'` centers the stack around 0. `'wiggle'` and `'silhouette'` suit non-negative values |
 | `stackGroups` | `'all' \| string[][]` | `'all'` | Which series stack into the same bar: `'all'` stacks every series into one bar; with `string[][]` each array is a group of series names stacked into its own bar, side by side in the category (grouped stack). Series not listed each become their own bar |
 | `mirrorSeries` | `string[]` | `[]` | Names of series drawn in the opposite direction (e.g. one side of a population pyramid). Applies to all data graphics Layers; the value axis is symmetric around 0 and tick labels show absolute values; Tooltip still shows the original values |
+| `stackCenterSeries` | `string \| null` | `null` | Series to center across zero in a diverging stack. null disables centering. |
 
 > **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only GridPlot's default difference is noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`).
 
@@ -259,6 +260,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `lineCurve` | `string` | `'curveLinear'` | Curve type (D3 curve name) |
 | `lineWidth` | `number` | `2` | Line width |
 | `lineDashArray` | `string` | `'none'` | Dash and gap lengths in pixels, separated by commas or spaces. The default draws a solid line. |
+| `accumulate` | `'none' \| 'sum' \| 'percent'` | `'none'` | How to draw values in category order. Use sum or percent for a cumulative line. |
 
 ### LineArea
 
@@ -445,6 +447,30 @@ new GridPlot({
 - **#34** draws a sparkline with only `Line` and zero padding. **#35** uses two categories with `Line`, `Point` and `EndLabel` for a slope chart.
 - **#44** uses the date as the category and folds the wide-table columns `actual` and `ideal` with `encoding.value.fold`. Each GridPlot filters one series with `visibleFilter`. The ideal line is dashed, and a category reference marks the reporting date.
 - **#45** uses `item` as the category and folds `value` and `target`. Two GridPlot instances with the same value domain draw the actual bars and per-item ticks (`ReferenceLine: { value: 'data' }`). A `ReferenceArea` marks the threshold band.
+
+## Special bars and cumulative lines
+
+All four layers accept grid data and support SVG, Canvas, highlighting and tooltips.
+
+| Layer | Geometry and options |
+|---|---|
+| `WaterfallBar` | Accumulates visible changes in category order for each series. Gains and losses use the theme's semantic colors. List subtotal categories in `subtotalCategories` (default `[]`) to draw the running balance from zero. A subtotal row needs a numeric value and contributes no additional change. |
+| `Lollipop` | Draws a stem from zero to each value and a dot at its tip. |
+| `Dumbbell` | Connects the first two visible series within each category. An unpaired observation keeps its dot. Both stem-and-dot layers accept `radius` (default 4 px) and `lineWidth` (default 2 px). |
+| `Marimekko` | Column width represents the category total, and each cell's height represents its series share within the category. Area is proportional to value. Only visible positive values contribute. Set `cellGap` (default 2 px) to adjust spacing. The example identifies variable-width columns through tooltips because the standard category axis uses equal spacing. |
+
+`Line.accumulate` defaults to `'none'` for raw values. Use `'sum'` for a running total per series or `'percent'` for the running total divided by the series total. Missing and filtered values are skipped. A zero total yields no percentage line. Zooming retains the contribution from earlier categories. For a Pareto chart, order the categories by descending count and combine two GridPlot instances on the same category axis.
+
+```ts
+const bars = new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })
+const cumulative = new GridPlot({
+  Line: { accumulate: 'percent' },
+  valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] },
+  ValueAxis: { opposite: true, tickFormat: 'percent' }
+})
+```
+
+For a 100% stacked area chart use `StackedLineArea`, `stackNormalize: true` and `StackedValueAxis`. For a streamgraph use `stackOffset: 'wiggle'`. For a Likert chart use a horizontal `StackedBar`, list negative responses in `mirrorSeries`, and set `stackCenterSeries: 'Neutral'` to center that response across zero. The default `null` leaves all series uncentered. Centering applies to the `'none'` and `'expand'` offsets.
 
 ## Related
 
