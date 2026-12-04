@@ -14,7 +14,7 @@ import {
 } from 'rxjs'
 
 import type { ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotAllLayerParams } from './types'
-import { defineSVGPlugin } from '@orbcharts/core'
+import { defineSVGPlugin, type DefinePluginConfig } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_SCATTER_PLOT_PARAMS } from './defaults'
 import {
@@ -63,11 +63,12 @@ import { PointLabel } from './layers/PointLabel'
 import { TrendLine } from './layers/TrendLine'
 import { XZoom } from './layers/XZoom'
 import { createAutoPadding } from '../../utils/autoPadding'
-export const ScatterPlot = defineSVGPlugin<
+/** ScatterPlot 的共用設定。外部圖層可複製此設定與 layers 陣列，沿用同一套座標與互動。 */
+export const scatterPlotConfig: DefinePluginConfig<
   ScatterPlotExtendContext,
   ScatterPlotPluginParams,
   ScatterPlotAllLayerParams
->({
+> = {
   name: 'ScatterPlot',
   defaultParams: DEFAULT_SCATTER_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（Point、Bubble）依 graphicRenderer 選擇繪製方式
@@ -126,7 +127,7 @@ export const ScatterPlot = defineSVGPlugin<
       )
     }).pipe(
       debounceTime(0),
-      map(({ multivariateData, datasetIndex }) => multivariateData[datasetIndex]),
+      map(({ multivariateData, datasetIndex }) => multivariateData[datasetIndex] ?? []),
       distinctUntilChanged(),
       shareReplay(1)
     )
@@ -565,4 +566,6 @@ export const ScatterPlot = defineSVGPlugin<
     
     return result
   },
-})
+}
+
+export const ScatterPlot = defineSVGPlugin(scatterPlotConfig)

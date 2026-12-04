@@ -140,7 +140,8 @@
       "partitionGauge": "Needle Gauge",
       "partitionNestedDonut": "Nested Donut",
       "partitionPictogram": "Pictogram",
-      "setVenn": "Venn Diagram"
+      "setVenn": "Venn Diagram",
+      "scatterHexbin": "Hexbin Density Plot"
     }
   },
   "Playground": {

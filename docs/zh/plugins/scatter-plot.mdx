@@ -233,3 +233,24 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 - [資料格式概述](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
+
+## 獨立圖層 Hexbin（六角箱密度圖）
+
+`@orbcharts/plugin-density` 的 `Hexbin` 圖層使用 ScatterPlot 原有的 multivariate 資料與 X、Y 軸。每筆可見且座標有效的資料計入一格，同座標的多筆觀測會分別計數。開啟 `separateSeries` 時，各面板獨立分箱，箱內筆數相同的格子在各面板顯示同一顏色。
+
+| 參數 | 預設值 | 用途 |
+|---|---|---|
+| `Hexbin.radius` | `12` | 中心到頂點的距離，以 CSS 像素為單位，接受有限正數。 |
+
+縮放、調整尺寸或篩選後會重新分箱。顏色依目前可見箱的筆數套用佈景的 `sequential` 色票。Tooltip 顯示筆數，事件的 `target.value` 是該箱筆數，`target.data.members` 保留箱內每一筆模型資料。
+
+```ts
+import { OrbCharts, Tooltip } from 'orbcharts'
+import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
+
+const plot = new ScatterPlotWithHexbin({ Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} })
+const chart = new OrbCharts(el, { data, plugins: [plot, new Tooltip()] })
+plot.updateParams({ Hexbin: { radius: 16 } })
+```
+
+自訂圖層可從 `@orbcharts/plugin-basic` 匯入 `scatterPlotConfig` 與 `scatterPlotPanels(context)`。複製設定與 `layers` 陣列後加入圖層，即可沿用座標軸、各面板的位置與比例尺。

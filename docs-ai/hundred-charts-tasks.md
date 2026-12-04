@@ -134,7 +134,7 @@
 | T-MATRIX-2 | 3 | 鄰接矩陣 | 88 | T-MATRIX-1 | GPT | 待開始 | |
 | T-EX-WORDCLOUD | 4 | `@orbcharts/plugin-wordcloud` | 97 | Wave 0 | GPT | 審查中 | [#12](https://github.com/upstairs0102/orbcharts/pull/12) |
 | T-EX-FLOW | 4 | `@orbcharts/plugin-flow`（桑基） | 98 | Wave 0 | GPT | 審查中 | [#11](https://github.com/upstairs0102/orbcharts/pull/11) |
-| T-EX-DENSITY | 4 | `@orbcharts/plugin-density`（六角箱） | 99 | T-SCAT-1 | Gemini | 待開始 | |
+| T-EX-DENSITY | 4 | `@orbcharts/plugin-density`（六角箱） | 99 | T-SCAT-1 | Gemini | 審查中 | [#17](https://github.com/upstairs0102/orbcharts/pull/17) |
 | T-EX-SET | 4 | `@orbcharts/plugin-set`（文氏圖） | 100 | Wave 0 | GPT | 審查中 | [#13](https://github.com/upstairs0102/orbcharts/pull/13) |
 
 同一個 Wave 內，修改同一個 Plugin 目錄的任務（例如 T-GRID-1 與 T-GRID-2）可以並行，但只能依「共同規則 3」在熱點檔案尾端追加；新增的 Layer 與 base 一律放在新檔案。

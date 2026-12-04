@@ -140,7 +140,8 @@
       "partitionGauge": "指針儀表",
       "partitionNestedDonut": "多層甜甜圈",
       "partitionPictogram": "象形圖",
-      "setVenn": "文氏圖（Venn Diagram）"
+      "setVenn": "文氏圖（Venn Diagram）",
+      "scatterHexbin": "六角箱密度圖"
     }
   },
   "Playground": {
