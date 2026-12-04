@@ -33,6 +33,10 @@ const EXTRA_PLUGINS = [
 const EXTRA_PLUGINS = [
   { name: 'FlowPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-flow') }
 ]
+// 獨立 plugin module 的額外 Plugin 來源
+const EXTRA_PLUGINS = [
+  { name: 'WordCloudPlot', packageDir: join(ROOT, 'packages/@orbcharts/plugin-wordcloud') }
+]
 
 const require = createRequire(join(PLUGIN_DIR, 'package.json'))
 const ts = require('typescript')

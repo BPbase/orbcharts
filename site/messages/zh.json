@@ -63,6 +63,7 @@
       "RankedPlot": "依數值排名的泡泡矩陣。",
       "CategoricalPlot": "類別 × 系列的泡泡分布。",
       "RangePlot": "類別軸上的數值範圍：浮動長條（最低～最高），日後的 K 線、範圍面積。",
+      "WordCloudPlot": "依 series 資料的權重調整字級，將文字排成詞雲。"
       "MatrixPlot": "以顏色或泡泡大小呈現系列與類別的交叉分布，也可依日曆排列。"
       "DistributionPlot": "依系列比較樣本分布，支援直方圖、箱型圖與抖動點圖。"
     },
@@ -91,6 +92,7 @@
       "categoricalBubble": "類別泡泡圖（Categorical Bubble）",
       "rangeBar": "浮動長條圖（Range Bar）",
       "rangeLinkedPanels": "多面板：價格範圍 + 成交量（共用類別軸）",
+      "wordCloud": "文字雲",
       "flowSankey": "桑基圖（Sankey Diagram）",
       "flowAlluvial": "沖積圖（Alluvial Diagram）",
       "rangeCandlestick": "K 線圖",

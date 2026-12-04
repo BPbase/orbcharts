@@ -125,6 +125,10 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
   const blocks: string[] = []
 
   if (options.mode === 'standalone') {
+    // 獨立模組（如 @orbcharts/plugin-wordcloud）分開 import，其餘由 orbcharts 統包匯出
+    const externalPluginPackages: Partial<Record<string, string>> = {
+      WordCloudPlot: '@orbcharts/plugin-wordcloud',
+    }
     // 獨立模組（如 @orbcharts/plugin-flow）分開 import，其餘由 orbcharts 統包匯出
     const externalPluginPackages: Partial<Record<string, string>> = {
       FlowPlot: '@orbcharts/plugin-flow',

@@ -1,3 +1,4 @@
+import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'
 import { OrbCharts } from '@orbcharts/core'
 import {
   GridPlot,
@@ -32,6 +33,7 @@ export const pluginConstructors: Record<PluginKey, new (params?: never) => unkno
   RangePlot,
   Legend,
   Tooltip,
+  WordCloudPlot,
   FlowPlot,
   MatrixPlot,
   DistributionPlot,

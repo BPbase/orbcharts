@@ -10,6 +10,7 @@ import { categoricalData } from './categorical'
 import { rangeData, temperatureData } from './range'
 import { wideData } from './wide'
 import { panelData, stockData } from './panel'
+import { wordCloudData } from './wordcloud'
 import { weeklyOrders, slopeData, sprintData, goalData } from './gridAnnotations'
 import { punchCardData, calendarData } from './matrix'
 import { distributionData } from './distribution'
@@ -42,6 +43,7 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   calendarData,
   distributionData,
   setData,
+  wordCloudData,
 }
 
 export {
@@ -66,4 +68,5 @@ export {
   calendarData,
   distributionData,
   setData,
+  wordCloudData,
 }

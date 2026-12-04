@@ -132,7 +132,7 @@
 | T-ORB-RACE | 3 | 競賽泡泡 | 80 | T-FORCE-0 | Claude | 待開始 | |
 | T-ORB-TIME | 3 | 數值泡泡時間軸 | 90 | T-FORCE-0、T-TIME-1 | Gemini | 待開始 | |
 | T-MATRIX-2 | 3 | 鄰接矩陣 | 88 | T-MATRIX-1 | GPT | 待開始 | |
-| T-EX-WORDCLOUD | 4 | `@orbcharts/plugin-wordcloud` | 97 | Wave 0 | GPT | 待開始 | |
+| T-EX-WORDCLOUD | 4 | `@orbcharts/plugin-wordcloud` | 97 | Wave 0 | GPT | 審查中 | [#12](https://github.com/upstairs0102/orbcharts/pull/12) |
 | T-EX-FLOW | 4 | `@orbcharts/plugin-flow`（桑基） | 98 | Wave 0 | GPT | 審查中 | [#11](https://github.com/upstairs0102/orbcharts/pull/11) |
 | T-EX-DENSITY | 4 | `@orbcharts/plugin-density`（六角箱） | 99 | T-SCAT-1 | Gemini | 待開始 | |
 | T-EX-SET | 4 | `@orbcharts/plugin-set`（文氏圖） | 100 | Wave 0 | GPT | 審查中 | [#13](https://github.com/upstairs0102/orbcharts/pull/13) |

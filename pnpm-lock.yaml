@@ -16,6 +16,9 @@ importers:
       '@orbcharts/plugin-basic':
         specifier: workspace:*
         version: link:../packages/@orbcharts/plugin-basic
+      '@orbcharts/plugin-wordcloud':
+        specifier: workspace:*
+        version: link:../packages/@orbcharts/plugin-wordcloud
       '@orbcharts/plugin-flow':
         specifier: workspace:*
         version: link:../packages/@orbcharts/plugin-flow
@@ -178,6 +181,34 @@ importers:
         specifier: 3.2.4
         version: 3.2.4(@types/debug@4.1.13)(@types/node@26.6.11)(lightningcss@1.32.0)(supports-color@8.1.1)(terser@5.44.1)
 
+  packages/@orbcharts/plugin-wordcloud:
+    dependencies:
+      '@orbcharts/core':
+        specifier: workspace:*
+        version: link:../core
+      d3-cloud:
+        specifier: ^1.2.7
+        version: 1.2.9
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+    devDependencies:
+      '@types/d3-cloud':
+        specifier: ^1.2.9
+        version: 1.2.9
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vite:
+        specifier: ^5.3.5
+        version: 5.4.21(@types/node@26.6.11)(lightningcss@1.32.0)(terser@5.44.1)
+      vite-plugin-dts:
+        specifier: ^3.7.3
+        version: 3.9.1(@types/node@26.6.11)(rollup@4.54.0)(supports-color@8.1.1)(typescript@5.9.3)(vite@5.4.21(@types/node@26.6.11)(lightningcss@1.32.0)(terser@5.44.1))
+      vitest:
+        specifier: 3.2.4
+        version: 3.2.4(@types/debug@4.1.13)(@types/node@26.6.11)(lightningcss@1.32.0)(supports-color@8.1.1)(terser@5.44.1)
+
   packages/orbcharts:
     dependencies:
       '@orbcharts/core':
@@ -235,6 +266,9 @@ importers:
       '@orbcharts/plugin-basic':
         specifier: workspace:*
         version: link:../packages/@orbcharts/plugin-basic
+      '@orbcharts/plugin-wordcloud':
+        specifier: workspace:*
+        version: link:../packages/@orbcharts/plugin-wordcloud
       '@orbcharts/plugin-flow':
         specifier: workspace:*
         version: link:../packages/@orbcharts/plugin-flow
@@ -2244,6 +2278,9 @@ packages:
   '@types/d3-chord@3.0.6':
     resolution: {integrity: sha512-LFYWWd8nwfwEmTZG9PfQxd17HbNPksHBiJHaKuY1XeqscXacsS2tyoo6OdRsjf+NQYeB6XrNL3a25E3gH69lcg==}
 
+  '@types/d3-cloud@1.2.9':
+    resolution: {integrity: sha512-5EWJvnlCrqTThGp8lYHx+DL00sOjx2HTlXH1WRe93k5pfOIhPQaL63NttaKYIbT7bTXp/USiunjNS/N4ipttIQ==}
+
   '@types/d3-color@3.1.3':
     resolution: {integrity: sha512-iO90scth9WAbmgv7ogoq57O9YpKmFBbmoEoCHDB2xMBY0+/KVrqAaCDyCE16dUspeOvIxFFRI+0sEtqDqy2b4A==}
 
@@ -2330,6 +2367,9 @@ packages:
 
   '@types/d3-zoom@3.0.8':
     resolution: {integrity: sha512-iqMC4/YlFCSlO8+2Ii1GGGliCAY4XdeG748w5vQUbevlbDu0zSjH/+jojorQVBK/se0j6DUFNPBGSqD3YWYnDw==}
+
+  '@types/d3@3.5.53':
+    resolution: {integrity: sha512-8yKQA9cAS6+wGsJpBysmnhlaaxlN42Qizqkw+h2nILSlS+MAG2z4JdO6p+PJrJ+ACvimkmLJL281h157e52psQ==}
 
   '@types/d3@7.4.3':
     resolution: {integrity: sha512-lZXZ9ckh5R8uiFVt8ogUNf+pIrK4EsWrx2Np75WvF/eTpJ0FMHNhjXk8CKEx/+gpHbNQyJWehbFaTvqmHWB3ww==}
@@ -3012,6 +3052,8 @@ packages:
     resolution: {integrity: sha512-VE5S6TNa+j8msksl7HwjxMHDM2yNK3XCkusIlpX5kwauBfXuyLAtNg9jCp/iHH61tgI4sb6R/EIMWCqEIdjT/g==}
     engines: {node: '>=12'}
 
+  d3-cloud@1.2.9:
+    resolution: {integrity: sha512-leL1GLneC9ZQtnV+6TGWrNlGfI1WX7S2arcTv2vae12DaXo5wjm6GBCkskXbrDlyOymd/A75Pyj1H37MW4BZ/Q==}
   d3-color@1.4.1:
     resolution: {integrity: sha512-p2sTHSLCJI2QKunbGb7ocOh7DgTAn8IrLx21QRc/BSnodXM4sv6aLQlnfpvehFMLZEfBc6g9pH9SWQccFYfJ9Q==}
 
@@ -7223,6 +7265,10 @@ snapshots:
 
   '@types/d3-chord@3.0.6': {}
 
+  '@types/d3-cloud@1.2.9':
+    dependencies:
+      '@types/d3': 3.5.53
+
   '@types/d3-color@3.1.3': {}
 
   '@types/d3-contour@3.0.6':
@@ -7304,6 +7350,8 @@ snapshots:
     dependencies:
       '@types/d3-interpolate': 3.0.4
       '@types/d3-selection': 3.0.11
+
+  '@types/d3@3.5.53': {}
 
   '@types/d3@7.4.3':
     dependencies:
@@ -8066,8 +8114,6 @@ snapshots:
   d3-chord@3.0.1:
     dependencies:
       d3-path: 3.1.0
-
-  d3-color@1.4.1: {}
 
   d3-color@3.1.0: {}
 

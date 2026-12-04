@@ -16,6 +16,7 @@
     "@mdx-js/react": "^3.1.1",
     "@next/mdx": "^16.2.7",
     "@orbcharts/core": "workspace:*",
+    "@orbcharts/plugin-wordcloud": "workspace:*",
     "@orbcharts/plugin-basic": "workspace:*",
     "@orbcharts/plugin-flow": "workspace:*",
     "@orbcharts/plugin-set": "workspace:*",

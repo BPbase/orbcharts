@@ -63,6 +63,7 @@
       "RankedPlot": "Bubble matrix ranked by value.",
       "CategoricalPlot": "Bubble distribution across category × series.",
       "RangePlot": "Value ranges on a category axis: floating bars (low to high), later candlesticks and range areas.",
+      "WordCloudPlot": "Word clouds sized by the weights in a series dataset."
       "MatrixPlot": "Explore values by series and category, weekday and hour, or calendar date."
       "DistributionPlot": "Compare sample distributions across series with histograms, box plots and strip plots."
     },
@@ -91,6 +92,7 @@
       "categoricalBubble": "Categorical Bubble",
       "rangeBar": "Range Bar",
       "rangeLinkedPanels": "Linked Panels: Price Range + Volume",
+      "wordCloud": "Word Cloud",
       "flowSankey": "Sankey Diagram",
       "flowAlluvial": "Alluvial Diagram",
       "rangeCandlestick": "Candlestick",

@@ -849,6 +849,18 @@ export const exampleRegistry: ExampleSpec[] = [
       },
     },
   },
+  {
+    id: 'word-cloud-plot-words',
+    plugin: 'WordCloudPlot',
+    titleKey: 'wordCloud',
+    dataKey: 'wordCloudData',
+    chart: {
+      plugins: [
+        { type: 'WordCloudPlot', params: { Words: { rotationAngles: [0, 0, 0, 90] } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
   // ---- FlowPlot（@orbcharts/plugin-flow，graph，T-EX-FLOW）----
   {
     id: 'flow-plot-sankey',
