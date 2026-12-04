@@ -298,14 +298,22 @@ export function continuousTimeTicks(times: (number | null)[], domain: [number, n
   else if (typeof ticks === 'number') {
     const count = Math.min(samples.length, Math.max(0, Math.floor(ticks)))
     values = Array.from({ length: count }, (_, i) => samples[Math.round(i * (samples.length - 1) / Math.max(1, count - 1))])
+  } else if (typeof ticks === 'object') {
+    // 以實際刻度數為限，長時間範圍仍可指定較大的 step。
+    const interval = unitInterval(ticks.every, ticks.step ?? 1)
+    values = []
+    let tick = interval.ceil(new Date(domain[0]))
+    if (+tick < domain[0]) tick = interval.offset(tick, 1)
+    while (+tick <= domain[1] && values.length <= 10000) {
+      values.push(+tick)
+      tick = interval.offset(tick, 1)
+    }
+    if (values.length > 10000) {
+      const candidates = scale.ticks(Math.max(1, Math.floor(axisLength / 100)))
+      values = Array.from(new Set(candidates.map(d => +interval.floor(d)))).filter(t => t >= domain[0])
+    }
   } else {
-    const count = Math.max(1, Math.floor(axisLength / 100))
-    // 手動指定極細間隔時限制刻度數量，避免跨多年逐秒列舉。
-    const requested = typeof ticks === 'object' ? ticks : null
-    const baseSteps = requested ? (domain[1] - domain[0]) / UNIT_DURATION[requested.every] : Infinity
-    values = requested && baseSteps <= 10000
-      ? scale.ticks(unitInterval(requested.every, requested.step ?? 1)).map(Number)
-      : scale.ticks(count).map(Number)
+    values = scale.ticks(Math.max(1, Math.floor(axisLength / 100))).map(Number)
   }
   const gap = minTimeGap(values) ?? domain[1] - domain[0]
   const unit = typeof ticks === 'object' ? ticks.every : granularityUnit(gap)

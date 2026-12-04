@@ -17,6 +17,13 @@ describe('GridPlot 連續時間', () => {
     expect(nearestTimeIndex(rows, 38, [0, 60])).toBe(0)
     expect(nearestTimeIndex(rows, 15, [10, 20])).toBe(-1)
   })
+  it('跨週範圍仍依指定的半小時刻度排列', () => {
+    const start = new Date(2026, 0, 10, 9).getTime()
+    const end = start + 8 * 24 * 3600000
+    const ticks = continuousTimeTicks([start, end], [start, end], { every: 'minute', step: 30 }, 500, '%H:%M', 'zh-TW')
+    expect(ticks.values).toHaveLength(8 * 48 + 1)
+    expect(ticks.values[1]).toBe(start + 1800000)
+  })
   it('固定刻度可以落在資料空檔，all 去除重複時間', () => {
     const hour = 3600000
     const start = new Date(2026, 2, 1, 9).getTime()
