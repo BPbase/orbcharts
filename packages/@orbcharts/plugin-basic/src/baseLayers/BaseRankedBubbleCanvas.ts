@@ -40,6 +40,8 @@ export interface BaseRankedBubbleCanvasContext {
   gridHighlight$: Observable<ComputedDatumGrid[]>
   rankingItemHeight$: Observable<number>
   rankingScaleList$: Observable<d3.ScalePoint<string>[]>
+  rankMode$?: Observable<'total' | 'category'>
+  categoryRankMap$?: Observable<Map<string, number>>
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>
   layout$: Observable<Layout>
@@ -58,6 +60,7 @@ interface BubbleState {
   key: string
   series: string
   x: number
+  dy: number
   r: number
   opacity: number
   color: string
@@ -75,6 +78,8 @@ export function createBaseRankedBubbleCanvas ({
   gridHighlight$,
   rankingItemHeight$,
   rankingScaleList$,
+  rankMode$,
+  categoryRankMap$,
   containerPosition$,
   containerSize$,
   layout$,
@@ -89,6 +94,8 @@ export function createBaseRankedBubbleCanvas ({
     fullParams$,
     rankingItemHeight$,
     rankingScaleList$,
+    rankMode$,
+    categoryRankMap$,
     ordinalScale$,
     destroy$
   })
@@ -119,8 +126,9 @@ export function createBaseRankedBubbleCanvas ({
     ctx.clip()
     // 逐一填色以保留與 SVG 相同的疊加順序與半透明混色
     for (const bubble of bubbles) {
-      const y = yMap.get(bubble.series)
-      if (y === undefined || !(bubble.r > 0)) continue
+      const seriesY = yMap.get(bubble.series)
+      if (seriesY === undefined || !(bubble.r > 0)) continue
+      const y = seriesY + bubble.dy
       ctx.globalAlpha = highlight.getOpacity(bubble.valueDatum._refDatum.id, bubble.opacity)
       ctx.fillStyle = bubble.color
       ctx.beginPath()
@@ -143,10 +151,11 @@ export function createBaseRankedBubbleCanvas ({
   // 泡泡的 cx、r（SVG：新增的 circle 沒有屬性，d3 從 0 開始補間）
   const bubbleTransition = createCanvasTransition<BubbleState>({
     key: d => d.key,
-    enter: target => ({ ...target, x: 0, r: 0 }),
+    enter: target => ({ ...target, x: 0, dy: target.dy, r: 0 }),
     interpolate: (from, to, t) => ({
       ...to,
       x: from.x + (to.x - from.x) * t,
+      dy: from.dy + (to.dy - from.dy) * t,
       r: from.r + (to.r - from.r) * t
     }),
     draw: scheduler.request
@@ -166,7 +175,7 @@ export function createBaseRankedBubbleCanvas ({
     data.bubbleData.forEach(seriesDatum => {
       seriesStates.push({
         series: seriesDatum.series,
-        y: seriesDatum.graphicValue[0]?.y ?? 0
+        y: seriesDatum.seriesY
       })
       seriesDatum.graphicValue.forEach(valueDatum => {
         bubbleStates.push({
@@ -174,6 +183,7 @@ export function createBaseRankedBubbleCanvas ({
           key: `${seriesDatum.series}\u0000${valueDatum.categoryIndex}`,
           series: seriesDatum.series,
           x: valueDatum.x,
+          dy: valueDatum.dy,
           r: valueDatum.r,
           opacity: valueDatum.opacity,
           color: seriesDatum.color,
@@ -233,8 +243,9 @@ export function createBaseRankedBubbleCanvas ({
     // 由後往前找（後畫的在上層）
     for (let i = bubbles.length - 1; i >= 0; i--) {
       const bubble = bubbles[i]
-      const by = yMap.get(bubble.series)
-      if (by === undefined || !(bubble.r > 0)) continue
+      const seriesY = yMap.get(bubble.series)
+      if (seriesY === undefined || !(bubble.r > 0)) continue
+      const by = seriesY + bubble.dy
       const dx = x - bubble.x
       const dy = y - by
       if (dx * dx + dy * dy <= bubble.r * bubble.r) {

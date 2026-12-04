@@ -19,8 +19,9 @@ import type { Theme, EventData, Size } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
 import type { ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../../../types/ComputedData'
 import type { GraphicStyles, Layout } from '../../../types/PluginParams'
-import type { NetworkPlotExtendContext, NetworkPlotPluginParams } from '../types'
+import type { NetworkPlotExtendContext, NetworkPlotPluginParams, NetworkForceLayout } from '../types'
 import type { ChartContext } from '@orbcharts/core'
+import { applyForceLayoutForces } from '../networkLayout'
 
 /**
  * NetworkPlot 力導向圖的 canvas 繪製引擎（ForceDirected、ForceDirectedBubble 共用）
@@ -77,6 +78,8 @@ export interface ForceNetworkPainter<N extends ForceNetworkNode, E extends Force
 }
 
 interface ForceNetworkLayerParamsBase {
+  layout?: NetworkForceLayout
+  focusNode?: string | null
   zoomable: boolean
   transform: {
     x: number
@@ -449,6 +452,8 @@ export function createForceNetworkCanvas<
 
   // -- 模擬 --
 
+  let simLayout: Layout | null = null
+
   const simulation$ = combineLatest({
     layout: context.layout$.pipe(
       first() // 只使用第一次的尺寸（置中），同 svg 版
@@ -457,7 +462,16 @@ export function createForceNetworkCanvas<
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
-    map(data => bubbles.rebuild(() => createSimulation(data.layout, data.layerParams)))
+    map(data => {
+      simLayout = data.layout
+      // 參數改變時重建模擬，並停止前一個模擬（避免兩個模擬同時移動節點）
+      if (simulation) {
+        simulation.on('tick', null)
+        simulation.stop()
+      }
+      simulation = createSimulation(data.layout, data.layerParams)
+      return simulation
+    })
   )
 
   combineLatest({
@@ -481,6 +495,23 @@ export function createForceNetworkCanvas<
     bubbles.update(renderData.nodes, drawNow, 0.3, simulation => {
       simulation.force<d3.ForceLink<N, d3.SimulationLinkDatum<N>>>('link').links(renderData.edges)
     })
+    data.simulation.nodes(data.renderData.nodes)
+      .on('tick', drawNow)
+    ;(data.simulation.force('link') as any).links(data.renderData.edges)
+
+    if (simLayout) {
+      applyForceLayoutForces(data.simulation, {
+        nodes: data.renderData.nodes,
+        edges: data.renderData.edges,
+        layout: simLayout,
+        layoutMode: data.layerParams.layout ?? 'force',
+        focusNode: data.layerParams.focusNode ?? null
+      })
+    }
+
+    const layoutMode = data.layerParams.layout ?? 'force'
+    const initAlpha = layoutMode !== 'force' || data.layerParams.focusNode ? 0.8 : 0.3
+    data.simulation.alpha(initAlpha).restart()
     scheduleDraw()
   })
 

@@ -30,6 +30,7 @@ import { renderCircleText } from '../../../utils/d3Graphics'
 import { getMinMax } from '../../../utils/commonUtils'
 import { createForceDirectedBubbleCanvas } from './ForceDirectedBubbleCanvas'
 import { getEdgeNodeId } from './forceNetworkCanvas'
+import { applyForceLayoutForces } from '../networkLayout'
 
 // interface BubblesDatum extends ComputedDatumGraphNode {
 //   x: number
@@ -676,6 +677,13 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
   initShow: false,
   validator: (params) => {
     const result = validateObject(params, {
+      layout: {
+        toBe: '"force" | "radial" | "circular"',
+        test: (value: any) => value === 'force' || value === 'radial' || value === 'circular'
+      },
+      focusNode: {
+        toBeTypes: ['string', 'null']
+      },
       bubble: {
         toBeTypes: ['object']
       },
@@ -941,15 +949,26 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
     })
 
     
+    const simLayout$ = context.layout$.pipe(
+      first(), // 只使用第一次的尺寸（置中）
+      shareReplay(1)
+    )
+
     const simulation$: Observable<d3.Simulation<d3.SimulationNodeDatum, undefined>> = combineLatest({
-      layout: context.layout$.pipe(
-        first() // 只使用第一次的尺寸（置中）
-      ),
+      layout: simLayout$,
       layerParams: layerParams$
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
-      map(data => bubbles.rebuild(() => createSimulation(data.layout, data.layerParams))),
+      map(data => {
+        // 參數或 layout 改變時先停止舊模擬，避免多個模擬同時移動節點
+        if (currentSimulation) {
+          currentSimulation.on('tick', null)
+          currentSimulation.stop()
+        }
+        currentSimulation = createSimulation(data.layout, data.layerParams)
+        return currentSimulation
+      }),
       shareReplay(1)
     )
 
@@ -1023,8 +1042,7 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
 
     combineLatest({
       renderData: renderData$,
-      // computedData: context.computedData$,
-      // CategoryNodeMap: context.CategoryNodeMap$,
+      layout: simLayout$,
       simulation: simulation$,
       layerParams: layerParams$,
       theme: context.theme$
@@ -1083,6 +1101,24 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
       }, 0.3, simulation => {
         simulation.force<d3.ForceLink<RenderNode, d3.SimulationLinkDatum<RenderNode>>>('link').links(data.renderData.edges)
       })
+      data.simulation.nodes(data.renderData.nodes)
+        .on('tick', () => {
+          edgeArrowSelection.attr('d', linkArcFn)
+          nodeGSelection.attr('transform', translateFn)
+          edgeLabelGSelection.attr('transform', d => translateCenterFn(d))
+        })
+      ;(data.simulation.force("link") as any).links(data.renderData.edges)
+
+      applyForceLayoutForces(data.simulation, {
+        nodes: data.renderData.nodes as ComputedDatumGraphNode[],
+        edges: data.renderData.edges,
+        layout: data.layout,
+        layoutMode: data.layerParams.layout,
+        focusNode: data.layerParams.focusNode
+      })
+
+      const initAlpha = data.layerParams.layout !== 'force' || data.layerParams.focusNode ? 0.8 : 0.3
+      data.simulation.alpha(initAlpha).restart()
 
       nodeCircleSelection
         .on('mouseover', (event, datum) => {

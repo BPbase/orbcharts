@@ -1,0 +1,58 @@
+---
+title: DistributionPlot
+description: 比較不同系列的樣本頻數、四分位距與個別觀測值。
+nav:
+  group: Plugins
+  order: 10
+related:
+  - /docs/data-formats/multivariate
+  - /docs/api/encoding
+  - /docs/plugins/tooltip
+---
+
+# DistributionPlot
+
+每列是一筆樣本，`series` 決定組別。各組占一列，共用水平數值軸。以下三個圖可以使用同一份資料與 Encoding。
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import { DistributionPlot, Tooltip } from '@orbcharts/plugin-basic'
+
+const plot = new DistributionPlot({ Histogram: {}, ValueAxis: {} })
+const chart = new OrbCharts(element, {
+  data: [
+    { id: 'a1', series: 'A', seconds: 16 },
+    { id: 'a2', series: 'A', seconds: 20 },
+    { id: 'b1', series: 'B', seconds: 18 },
+  ],
+  encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+  plugins: [plot, new Tooltip()],
+})
+plot.showOnly(['BoxPlot', 'Strip', 'ValueAxis'])
+```
+
+| Plugin 參數 | 預設 | 用途 |
+|---|---|---|
+| `sampleDimensions` | `'auto'` | 取第一維，可用單元素陣列指定維度名稱或零起算索引。僅有限數值參與統計。 |
+| `datasetIndex` | `0` | 選用的資料集索引。 |
+| `visibleFilter` | `() => true` | 決定哪些樣本參與統計、繪圖與數值軸範圍計算。 |
+| `graphicRenderer` | `'canvas'` | 可於執行期間切換至 `'svg'`。 |
+| `styles` | 四邊留白 20、轉場 300 ms | 共用留白與反白設定，數值軸回報文字所需空間，並避開 Legend。 |
+
+## Histogram
+
+預設顯示 `Histogram` 與 `ValueAxis`。`binCount` 可設為正整數或預設的 `'auto'`。自動模式以 Sturges 法則決定箱數提示，再由 d3.bin 決定實際邊界。所有系列共用分箱邊界及頻數比例。滑鼠移至長條會顯示區間與筆數。
+
+## BoxPlot
+
+`boxDimensions: 'auto'` 由各系列樣本計算 Q1、中位數與 Q3，採 d3 線性插值。鬚端落在距箱體 1.5 倍四分位距內最外側的樣本，超出圍籬的觀測值以點標示。
+
+若每列已包含五數摘要，將五個欄位加入 `encoding.multivariate`，再設定 `BoxPlot: { boxDimensions: ['Low', 'Q1', 'Median', 'Q3', 'High'] }`。陣列也可使用維度索引；依序傳入下鬚、Q1、中位數、Q3、上鬚。每筆有效摘要繪成一個箱體，缺值或次序錯誤的列會略過。
+
+## Strip
+
+每個有效樣本繪成一點，`radius` 預設為 4 像素。沿垂直方向的偏移由樣本 ID 決定，因此切換 renderer 或重新繪圖時保有相同位置。可在箱型圖上疊加 Strip，以查看組內的個別樣本。
+
+## ValueAxis
+
+水平軸顯示樣本數值，每列標示系列名稱。開啟 Histogram 時，左側的小刻度標示頻數。此輔助層使用 SVG。`tickFormat` 採用共用的 `NumberFormat`，預設 `'auto'` 依圖表語系格式化。

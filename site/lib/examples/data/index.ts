@@ -1,20 +1,28 @@
 import type { ExampleData, ExampleDataKey } from '../types'
 import { gridData } from './grid'
-import { partitionData } from './partition'
+import { partitionData, funnelData, progressData, gaugeData, ringData } from './partition'
 import { scatterData } from './scatter'
 import { networkData } from './network'
 import { treeData } from './tree'
 import { racingData } from './racing'
 import { rankedData } from './ranked'
 import { categoricalData } from './categorical'
-import { rangeData } from './range'
+import { rangeData, temperatureData } from './range'
 import { wideData } from './wide'
-import { panelData } from './panel'
+import { panelData, stockData } from './panel'
+import { weeklyOrders, slopeData, sprintData, goalData } from './gridAnnotations'
+import { punchCardData, calendarData } from './matrix'
+import { distributionData } from './distribution'
+import { setData } from './set'
 
 /** 共用資料總表 — ExampleSpec.dataKey 由此解析 */
 export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   gridData,
   partitionData,
+  funnelData,
+  progressData,
+  gaugeData,
+  ringData,
   scatterData,
   networkData,
   treeData,
@@ -24,6 +32,16 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   rangeData,
   wideData,
   panelData,
+  stockData,
+  temperatureData,
+  weeklyOrders,
+  slopeData,
+  sprintData,
+  goalData,
+  punchCardData,
+  calendarData,
+  distributionData,
+  setData,
 }
 
 export {
@@ -38,4 +56,14 @@ export {
   rangeData,
   wideData,
   panelData,
+  stockData,
+  temperatureData,
+  weeklyOrders,
+  slopeData,
+  sprintData,
+  goalData,
+  punchCardData,
+  calendarData,
+  distributionData,
+  setData,
 }

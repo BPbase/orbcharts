@@ -2,6 +2,7 @@ import * as d3 from 'd3'
 import {
   combineLatest,
   map,
+  of,
   switchMap,
   takeUntil,
   distinctUntilChanged,
@@ -15,19 +16,22 @@ import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout } fr
 import type { RankedPlotRankedBubbleParams } from '../plugins/RankedPlot/types'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../utils/d3Utils'
+import { getRankSlotY, makeCategoryRankKey } from '../plugins/RankedPlot/rankedLayout'
 
 // ---- Internal types ----
 
 export interface RankedBubbleValueDatum {
   categoryIndex: number
   x: number       // ordinalScale(categoryIndex) + ordinalPadding
-  y: number       // rankingScale(seriesLabel)
+  y: number       // rankingScale(seriesLabel) 或當期排名槽位 Y
+  dy: number      // 相對於 seriesY 的 Y 偏移（'total' 模式為 0、'category' 模式為 y）
   r: number
   opacity: number
   _refDatum: ComputedDatumGrid
 }
 
 export interface RankedBubbleSeriesDatum extends ComputedDatumGrid {
+  seriesY: number
   graphicValue: RankedBubbleValueDatum[]
 }
 
@@ -49,6 +53,8 @@ export interface BaseRankedBubbleContext {
   gridHighlight$: Observable<ComputedDatumGrid[]>
   rankingItemHeight$: Observable<number>
   rankingScaleList$: Observable<d3.ScalePoint<string>[]>
+  rankMode$?: Observable<'total' | 'category'>
+  categoryRankMap$?: Observable<Map<string, number>>
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>
   layout$: Observable<Layout>
@@ -66,6 +72,8 @@ export function rankedBubbleDataObservable ({
   fullParams$,
   rankingItemHeight$,
   rankingScaleList$,
+  rankMode$,
+  categoryRankMap$,
   ordinalScale$,
   destroy$
 }: {
@@ -73,6 +81,8 @@ export function rankedBubbleDataObservable ({
   fullParams$: Observable<RankedPlotRankedBubbleParams>
   rankingItemHeight$: Observable<number>
   rankingScaleList$: Observable<d3.ScalePoint<string>[]>
+  rankMode$?: Observable<'total' | 'category'>
+  categoryRankMap$?: Observable<Map<string, number>>
   ordinalScale$: Observable<d3.ScaleLinear<number, number>>
   destroy$: Observable<void>
 }): Observable<RankedBubbleSeriesDatum[]> {
@@ -132,6 +142,9 @@ export function rankedBubbleDataObservable ({
     rankedSeriesData: rankedSeriesData$,
     radiusScale: radiusScale$,
     rankingScaleList: rankingScaleList$,
+    rankingItemHeight: rankingItemHeight$,
+    rankMode: rankMode$ ?? of<'total' | 'category'>('total'),
+    categoryRankMap: categoryRankMap$ ?? of(new Map<string, number>()),
     ordinalScale: ordinalScale$,
     opacityScale: opacityScale$,
     showZeroValue: fullParams$.pipe(map(p => p.showZeroValue), distinctUntilChanged())
@@ -142,25 +155,39 @@ export function rankedBubbleDataObservable ({
       const rankingScale = data.rankingScaleList[0]
       if (!rankingScale) return []
 
+      const isCategoryMode = data.rankMode === 'category'
+
       return data.rankedSeriesData.map((seriesCategoryData) => {
         const firstDatum = seriesCategoryData[0]
         if (!firstDatum) return null as any
 
-        const yPos = rankingScale(firstDatum.series) ?? 0
+        const totalYPos = rankingScale(firstDatum.series) ?? 0
+        const seriesY = isCategoryMode ? 0 : totalYPos
 
         const graphicValue: RankedBubbleValueDatum[] = seriesCategoryData
           .filter(categoryDatum => data.showZeroValue || (categoryDatum.value !== null && categoryDatum.value !== 0))
-          .map((categoryDatum) => ({
-            categoryIndex: categoryDatum.categoryIndex,
-            x: data.ordinalScale(categoryDatum.categoryIndex),
-            y: yPos,
-            r: data.radiusScale(categoryDatum.value ?? 0),
-            opacity: data.opacityScale(categoryDatum.value ?? 0),
-            _refDatum: categoryDatum
-          }))
+          .map((categoryDatum) => {
+            let yPos = totalYPos
+            if (isCategoryMode) {
+              const rank = data.categoryRankMap.get(makeCategoryRankKey(categoryDatum.series, categoryDatum.categoryIndex))
+              if (rank === undefined) return null
+              yPos = getRankSlotY(rank, data.rankingItemHeight)
+            }
+            return {
+              categoryIndex: categoryDatum.categoryIndex,
+              x: data.ordinalScale(categoryDatum.categoryIndex),
+              y: yPos,
+              dy: isCategoryMode ? yPos : 0,
+              r: data.radiusScale(categoryDatum.value ?? 0),
+              opacity: data.opacityScale(categoryDatum.value ?? 0),
+              _refDatum: categoryDatum
+            }
+          })
+          .filter((d): d is RankedBubbleValueDatum => d !== null)
 
         const bubbleSeriesDatum: RankedBubbleSeriesDatum = {
           ...firstDatum,
+          seriesY,
           graphicValue
         }
 
@@ -230,12 +257,12 @@ function renderGraphicG ({
         .append('g')
         .attr('class', itemGClassName)
         .attr('cursor', 'pointer')
-        .attr('transform', d => `translate(0, ${d.graphicValue[0]?.y ?? 0})`),
+        .attr('transform', d => `translate(0, ${d.seriesY})`),
       update => update
         .transition()
         .duration(transitionDuration)
         .ease(getD3TransitionEase(transitionEase))
-        .attr('transform', d => `translate(0, ${d.graphicValue[0]?.y ?? 0})`),
+        .attr('transform', d => `translate(0, ${d.seriesY})`),
       exit => exit.remove()
     )
 
@@ -266,6 +293,7 @@ function renderBubbles ({
       .duration(transitionDuration)
       .ease(d3.easeLinear)
       .attr('cx', d => d.x)
+      .attr('cy', d => d.dy)
       .attr('r', d => d.r)
   })
 
@@ -310,6 +338,8 @@ export function createBaseRankedBubble ({
   gridHighlight$,
   rankingItemHeight$,
   rankingScaleList$,
+  rankMode$,
+  categoryRankMap$,
   containerPosition$,
   containerSize$,
   layout$,
@@ -358,6 +388,8 @@ export function createBaseRankedBubble ({
     fullParams$,
     rankingItemHeight$,
     rankingScaleList$,
+    rankMode$,
+    categoryRankMap$,
     ordinalScale$,
     destroy$
   })
