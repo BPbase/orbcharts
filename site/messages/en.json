@@ -71,6 +71,7 @@
       "gridStackedBar": "Stacked Bar",
       "gridTriangleBar": "Triangle Bar",
       "gridBarLine": "Bar + Line Combo",
+      "gridFoldDualAxis": "Dual Axes from a Wide Table (fold)",
       "gridHorizontalBar": "Horizontal Bar Chart",
       "gridMultipleBar": "Multiple Bar Chart",
       "gridMultipleLine": "Multiple Line Chart",

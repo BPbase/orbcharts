@@ -128,6 +128,8 @@ const chart = new OrbCharts(element, {
 
 > **提示**：`aggregate` 預設為 `'none'`，代表**每一筆 RawData 都會獨立成為一個資料點**，不會自動加總。若要把相同分組的數值加總，可設定 `value: { aggregate: 'sum' }`。
 
+> **寬表格**：一筆資料有多個數值欄位（例如 `month, revenue, growthRate`）時，不需要轉成一列一個數值，可用 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 把這些欄位展開成 series。
+
 ## 接下來
 
 每一種資料格式都有獨立的說明頁，包含完整欄位、範例與對應 Plugin：

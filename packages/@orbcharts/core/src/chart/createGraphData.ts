@@ -2,7 +2,7 @@ import type { RawData, RawDataColumn, Encoding, ModelDataGraph, ModelDatumGraphN
 import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
-import { getColorByFrom } from '../utils/colorUtils'
+import { getDatumColor } from '../utils/colorUtils'
 import { resolveGroupKey } from '../utils/encodingUtils'
 
 export const createGraphData = (rawData: RawData, encoding: Encoding, theme: Theme): ModelDataGraph[] => {
@@ -177,11 +177,14 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
               name: d.name || '',
               data: d.data,
               value: typeof value === 'number' ? value : null,
-              color: getColorByFrom(encoding.color.by, { 
+              color: getDatumColor(encoding, { 
                 index: categoryIndex, 
                 seriesIndex,
                 categoryIndex,
-                datasetIndex
+                datasetIndex,
+                series: seriesName,
+                category: categoryName,
+                dataset: datasetName
               }, theme),
               series: seriesName,
               seriesIndex,
@@ -229,11 +232,14 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
             name: firstItem.name || categoryName,
             data: firstItem.data,
             value: aggregatedValue,
-            color: getColorByFrom(encoding.color.by, { 
+            color: getDatumColor(encoding, { 
               index: categoryIndex, 
               seriesIndex,
               categoryIndex,
-              datasetIndex
+              datasetIndex,
+              series: seriesName,
+              category: categoryName,
+              dataset: datasetName
             }, theme),
             series: seriesName,
             seriesIndex,
@@ -340,11 +346,14 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
               name: d.name || '',
               data: d.data,
               value: typeof value === 'number' ? value : null,
-              color: getColorByFrom(encoding.color.by, { 
+              color: getDatumColor(encoding, { 
                 index: edges.length,
                 seriesIndex: edgeSeriesIndex,
                 categoryIndex: edgeCategoryIndex,
-                datasetIndex
+                datasetIndex,
+                series: edgeSeries,
+                category: edgeCategory,
+                dataset: datasetName
               }, theme),
               series: edgeSeries,
               seriesIndex: edgeSeriesIndex,
@@ -381,11 +390,14 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
             name: firstEdge.name || '',
             data: firstEdge.data,
             value: aggregatedValue,
-            color: getColorByFrom(encoding.color.by, { 
+            color: getDatumColor(encoding, { 
               index: edges.length,
               seriesIndex: edgeSeriesIndex,
               categoryIndex: edgeCategoryIndex,
-              datasetIndex
+              datasetIndex,
+              series: edgeSeries,
+              category: edgeCategory,
+              dataset: datasetName
             }, theme),
             series: edgeSeries,
             seriesIndex: edgeSeriesIndex,

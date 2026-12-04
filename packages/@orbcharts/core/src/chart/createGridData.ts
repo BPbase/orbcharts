@@ -2,11 +2,22 @@ import type { RawData, RawDataColumn, Encoding, ModelDataGrid, ModelDatumGrid, T
 import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
-import { getColorByFrom } from '../utils/colorUtils'
-import { resolveGroupKey } from '../utils/encodingUtils'
+import { getDatumColor } from '../utils/colorUtils'
+import { resolveGroupKey, applyValueFold, resolveSeriesColorKeys } from '../utils/encodingUtils'
+import type { SeriesColorKeys } from '../utils/encodingUtils'
 import { applyCategoryTime, isTimeCategory, sortNamesByTime } from '../utils/time'
 
-export const createGridData = (rawData: RawData, encoding: Encoding, theme: Theme): ModelDataGrid[] => {
+/**
+ * seriesColorKeys：整張圖共用的 series 顏色順序（見 resolveSeriesColorKeys），由 createChart 傳入；未提供時自行計算
+ */
+export const createGridData = (sourceRawData: RawData, sourceEncoding: Encoding, theme: Theme, seriesColorKeys?: SeriesColorKeys): ModelDataGrid[] => {
+  // encoding.color.by 為 'series' 時依 series 名稱在整張圖的顏色順序中的位置取色
+  const colorKeys = sourceEncoding.color.by === 'series'
+    ? (seriesColorKeys ?? resolveSeriesColorKeys(sourceRawData, sourceEncoding))
+    : null
+  // encoding.value.fold：多個數值欄位展開成 series
+  const { rawData, encoding } = applyValueFold(sourceRawData, sourceEncoding)
+
   // 依據 dataset 欄位將資料分組
   const datasetMap = new Map<string, RawDataColumn[]>()
   
@@ -157,12 +168,15 @@ export const createGridData = (rawData: RawData, encoding: Encoding, theme: Them
             name: categoryName,
             data: undefined,
             value: null,
-            color: getColorByFrom(encoding.color.by, {
+            color: getDatumColor(encoding, {
               index: categoryIndex,
               seriesIndex,
               categoryIndex,
-              datasetIndex
-            }, theme),
+              datasetIndex,
+              series: seriesName,
+              category: categoryName,
+              dataset: datasetName
+            }, theme, colorKeys?.get(datasetName)),
             series: seriesName,
             seriesIndex,
             category: categoryName,
@@ -179,12 +193,15 @@ export const createGridData = (rawData: RawData, encoding: Encoding, theme: Them
               name: d.name || '',
               data: d.data,
               value: typeof value === 'number' ? value : null,
-              color: getColorByFrom(encoding.color.by, { 
+              color: getDatumColor(encoding, { 
                 index: categoryIndex, 
                 seriesIndex,
                 categoryIndex,
-                datasetIndex
-              }, theme),
+                datasetIndex,
+                series: seriesName,
+                category: categoryName,
+                dataset: datasetName
+              }, theme, colorKeys?.get(datasetName)),
               series: seriesName,
               seriesIndex,
               category: categoryName,
@@ -232,12 +249,15 @@ export const createGridData = (rawData: RawData, encoding: Encoding, theme: Them
             name: firstItem.name || categoryName,
             data: firstItem.data,
             value: aggregatedValue,
-            color: getColorByFrom(encoding.color.by, { 
+            color: getDatumColor(encoding, { 
               index: categoryIndex, 
               seriesIndex,
               categoryIndex,
-              datasetIndex
-            }, theme),
+              datasetIndex,
+              series: seriesName,
+              category: categoryName,
+              dataset: datasetName
+            }, theme, colorKeys?.get(datasetName)),
             series: seriesName,
             seriesIndex,
             category: categoryName,

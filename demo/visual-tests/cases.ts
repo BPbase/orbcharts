@@ -136,6 +136,26 @@ const rangeData: RawData = [
   { city: 'Taipei', low: [13, 14, 15, 19, 22, 25, 26, 26, 25, 21, 18, 14], high: [19, 20, 22, 26, 29, 32, 34, 34, 32, 28, 24, 21] },
   { city: 'Taichung', low: [12, 13, 15, 19, 22, 24, 25, 25, 24, 21, 17, 13], high: [22, 23, 25, 28, 30, 32, 33, 33, 32, 30, 27, 23] }
 ].flatMap(row => rangeMonths.map((month, i) => ({ series: row.city, category: month, low: row.low[i], high: row.high[i] })))
+// 寬表格（INF-7）：一列有多個數值，以 encoding.value.fold 展開成 series
+const wideMonths = ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06']
+const wideData: RawData = wideMonths.map((month, i) => ({
+  category: month,
+  revenue: [120, 135, 128, 150, 162, 158][i],
+  growthRate: [5.2, 12.5, -5.2, 17.2, 8, -2.5][i],
+  low: [12, 14, 16, 19, 22, 25][i],
+  high: [20, 22, 25, 28, 31, 33][i],
+  mean: [16, 18, 20.5, 23.5, 26.5, 29][i]
+}))
+const wideFoldEncoding: DeepPartial<Encoding> = {
+  value: {
+    fold: [
+      { from: 'revenue', name: 'Revenue' },
+      { from: 'growthRate', name: 'Growth' }
+    ]
+  },
+  color: { assign: { Growth: 2 } }
+}
+
 const rangeEncoding = {
   multivariate: [{ from: 'low', name: 'low' }, { from: 'high', name: 'high' }]
 } as DeepPartial<Encoding>
@@ -434,6 +454,34 @@ export const visualCases: VisualCase[] = [
     locale: 'zh-TW',
     encoding: { ...rangeEncoding, category: { type: 'time' } } as DeepPartial<Encoding>,
     createPlugins: r => [new RangePlot({ ...noAnimation, ...withRenderer(r), RangeBar: { rangeDimensions: ['low', 'high'], barRadius: true }, CategoryAxis: {}, ValueAxis: {} } as any)]
+  },
+  // ---- 寬表格 fold 與依名稱上色（INF-7）----
+  // 同一份寬表格的雙軸圖：兩個 GridPlot 以 visibleFilter 各顯示一個數值；assign 指定 Growth 用第 3 個色票
+  {
+    id: 'grid-fold-dual-axis',
+    data: wideData,
+    renderers: BOTH,
+    encoding: wideFoldEncoding,
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: any) => d.series === 'Revenue', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: any) => d.series === 'Growth', Line: {}, Point: {}, ValueAxis: { opposite: true } }),
+      new Legend({ ...noAnimation } as any)
+    ]
+  },
+  // fold 與 multivariate 並存：範圍長條（multivariate）與平均線（fold）不撞色
+  {
+    id: 'fold-with-multivariate',
+    data: wideData,
+    renderers: ['canvas'],
+    encoding: {
+      multivariate: [{ from: 'low', name: 'low' }, { from: 'high', name: 'high' }],
+      value: { fold: [{ from: 'mean', name: 'Mean' }] }
+    },
+    createPlugins: r => [
+      new RangePlot({ ...noAnimation, ...withRenderer(r), RangeBar: { rangeDimensions: ['low', 'high'] }, CategoryAxis: {}, ValueAxis: {} } as any),
+      // 數值軸與 RangePlot 各自計算（共用數值軸屬 INF-9），置於對側
+      new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, Point: {}, ValueAxis: { opposite: true } })
+    ]
   },
   // 第一個 series 缺少部分類別時，類別軸仍依 categoryIndex 顯示所有類別
   {

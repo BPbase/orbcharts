@@ -23,7 +23,7 @@ import { getD3TransitionEase } from '../utils/d3Utils'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { gridSelectionsObservable } from '../utils/gridObservables'
 import { resolveDeprecatedZero } from '../utils/autoTicks'
-import { calcAutoBarWidth, resolveBarPadding, AUTO_BAR_GROUP_PADDING_MAX } from '../utils/barLayout'
+import { calcAutoBarWidth, resolveBarPadding, AUTO_BAR_GROUP_PADDING_MAX, getVisibleSeriesLabels } from '../utils/barLayout'
 
 export interface BaseBarParams {
     barWidth: number | 'auto';
@@ -554,13 +554,14 @@ export const createBaseBar: BaseLayerFn<BaseBarContext> = ({
 
   const barScale$ = combineLatest({
     seriesLabels: seriesLabels$,
+    visibleComputedData: visibleComputedData$,
     barWidth: barWidth$,
     params: baseBarParams$,
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
-      return makeBarScale(data.barWidth, data.seriesLabels, data.params)
+      return makeBarScale(data.barWidth, getVisibleSeriesLabels(data.seriesLabels, data.visibleComputedData), data.params)
     })
   )
   

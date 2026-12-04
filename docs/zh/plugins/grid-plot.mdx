@@ -255,6 +255,8 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 
 > **雙數值軸**：同一張圖中使用多個 GridPlot（以 `datasetIndex` 指定不同資料集）時，`opposite: 'auto'` 會讓「有顯示數值軸的 GridPlot 中 `datasetIndex` 最大者」的數值軸自動置於對側，其餘置於原側。只有一個 GridPlot、或各 GridPlot 的 `datasetIndex` 相同時，數值軸皆置於原側。超過兩個 GridPlot 時，只有 `datasetIndex` 最大者會置於對側，其餘仍會重疊；需要時可直接指定 `true` / `false`。
 
+> **同一份寬表格的雙軸圖**：資料是一列多個數值（例如 `month, revenue, growthRate`）時，用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 把數值展開成 series，兩個 GridPlot 各以 `visibleFilter` 顯示其中一個，第二個的 ValueAxis 設 `opposite: true`（兩者的 `datasetIndex` 相同，`'auto'` 不會自動置於對側）。數值軸只依顯示中的資料計算，所以兩軸的範圍各自獨立。
+
 ### StackedValueAxis（堆疊數值軸）
 
 參數與 [`ValueAxis`](#valueaxis數值軸) 相同，用於堆疊長條圖。

@@ -284,7 +284,7 @@
 | INF-4 | 時間軸 | 類別軸只有等距排列，程式中沒有時間比例尺 | 日期折線、K 線、燃盡圖、甘特圖、日曆熱力圖；需支援「連續時間」與「依資料點排列、跳過空檔（休市）」兩種模式 |
 | INF-5 ✅ | multivariate 類別對齊 | 已完成：各 series 共用全域類別順序（同 grid），series 沒有的類別不補空資料 | multivariate 搭配類別軸或時間軸時才不會錯位 |
 | INF-6 | 類別軸 + multivariate 的繪圖方式 | GridPlot 只吃 grid、ScatterPlot 沒有類別軸 | K 線、範圍面積、甘特圖的基礎；評估新 Plugin（暫稱 RangePlot）或讓 GridPlot 的軸與縮放 Layer 共用 |
-| INF-7 | Plugin 層級的 encoding 覆寫（評估） | encoding 整張圖共用一組，`value` 只能指定一個欄位 | 同一份資料，成交量長條取 `volume`、均線取 `close` |
+| INF-7 | Plugin 層級的 encoding 覆寫（評估；已改為 `encoding.value.fold`，見 [提案](proposals/INF-7-value-fold.md)） | encoding 整張圖共用一組，`value` 只能指定一個欄位 | 同一份資料，成交量長條取 `volume`、均線取 `close` |
 | INF-8 | 數字與日期格式、語系 | `tickFormat` 為字串或函式，沒有 Intl | 千分位、百分比、日期、萬/億等縮寫 |
 | INF-9 | 跨 Plugin 互動狀態（評估） | 已有 highlight 與 `shared` | 多圖共用縮放與十字線、選取、刷選、下鑽 |
 
@@ -322,4 +322,4 @@
 - `RangePlot` 的命名，以及是新 Plugin 還是讓 GridPlot 的軸、縮放 Layer 也能吃 multivariate（INF-6）。
 - `DistributionPlot` 使用 multivariate（每筆一個樣本）是否足夠；箱型圖若要直接輸入統計值，以 `boxDimensions` 支援。
 - `MatrixPlot` 是否支援 graph 資料，或鄰接矩陣放在 NetworkPlot。
-- Plugin 層級 encoding 覆寫（INF-7）是否採用，或股票相關圖表一律使用 multivariate。
+- ~~Plugin 層級 encoding 覆寫（INF-7）是否採用~~：改為 encoding 層的 `value.fold`，K 線用 multivariate、成交量與均線用 fold（INF-7 已完成）。

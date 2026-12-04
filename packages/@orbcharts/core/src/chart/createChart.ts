@@ -54,7 +54,8 @@ import {
   getColorDomainDatums,
   resolveThemeColors,
   resolveLocale,
-  resolveTrendColor
+  resolveTrendColor,
+  resolveSeriesColorKeys
 } from '../utils'
 import { DEFAULT_DATA_ENCODING, DEFAULT_THEME, DEFAULT_SIZE_CONFIG } from './defaults'
 import { createSeriesData } from './createSeriesData'
@@ -301,6 +302,14 @@ function encodingOptionsValidator (encodingConfig: DeepPartial<Encoding>): Valid
       aggregate: {
         toBe: '"sum" | "mean" | "median" | "min" | "max" | "count" | "none"',
         test: (value: any) => ['sum', 'mean', 'median', 'min', 'max', 'count', 'none'].includes(value)
+      },
+      fold: {
+        toBe: '"none" | Array<{ from: string, name: string }>（name 不可重複）',
+        test: (value: any) => value === 'none'
+          || (Array.isArray(value)
+            && value.length > 0
+            && value.every((v: any) => v && typeof v.from === 'string' && typeof v.name === 'string')
+            && new Set(value.map((v: any) => v.name)).size === value.length)
       }
     })
     if (valueResult.status === 'error') {
@@ -339,6 +348,12 @@ function encodingOptionsValidator (encodingConfig: DeepPartial<Encoding>): Valid
       },
       dimension: {
         toBeTypes: ['string', 'number']
+      },
+      assign: {
+        toBe: '"auto" | Record<string, number | string>（number 為非負整數的色票索引，string 為色碼）',
+        test: (value: any) => value === 'auto'
+          || (isPlainObject(value)
+            && Object.values(value).every((v: any) => typeof v === 'string' || (typeof v === 'number' && Number.isInteger(v) && v >= 0)))
       }
     })
     if (colorResult.status === 'error') {
@@ -728,15 +743,27 @@ export const createChart: CreateChart = (element, options) => {
       distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
       shareReplay(1)
     )
+    // 整張圖共用的 series 顏色順序（encoding.color.by 為 'series' 時才計算；各資料模型依 series 名稱取色，fold 與 multivariate 的 series 不會撞色）
+    const seriesColorKeys$ = combineLatest([
+      rawData$,
+      currentEncoding$
+    ]).pipe(
+      debounceTime(0),
+      map(([rawData, encoding]) => encoding.color.by === 'series'
+        ? resolveSeriesColorKeys(rawData, encoding)
+        : undefined),
+      shareReplay(1)
+    )
     const seriesData$ = combineLatest([
       rawData$,
       currentEncoding$,
-      currentTheme$
+      currentTheme$,
+      seriesColorKeys$
     ]).pipe(
       debounceTime(0),
-      map(([rawData, encoding, theme]) => {
+      map(([rawData, encoding, theme, seriesColorKeys]) => {
         try {
-          const data = createSeriesData(rawData, encoding, theme)
+          const data = createSeriesData(rawData, encoding, theme, seriesColorKeys)
           updateColorDomains('series', data, encoding)
           return data
         } catch (e) {
@@ -755,12 +782,13 @@ export const createChart: CreateChart = (element, options) => {
     const gridData$ = combineLatest([
       rawData$,
       currentEncoding$,
-      currentTheme$
+      currentTheme$,
+      seriesColorKeys$
     ]).pipe(
       debounceTime(0),
-      map(([rawData, encoding, theme]) => {
+      map(([rawData, encoding, theme, seriesColorKeys]) => {
         try {
-          const data = createGridData(rawData, encoding, theme)
+          const data = createGridData(rawData, encoding, theme, seriesColorKeys)
           updateColorDomains('grid', data, encoding)
           return data
         } catch (e) {
@@ -779,12 +807,13 @@ export const createChart: CreateChart = (element, options) => {
     const multivariateData$ = combineLatest([
       rawData$,
       currentEncoding$,
-      currentTheme$
+      currentTheme$,
+      seriesColorKeys$
     ]).pipe(
       debounceTime(0),
-      map(([rawData, encoding, theme]) => {
+      map(([rawData, encoding, theme, seriesColorKeys]) => {
         try {
-          const data = createMultivariateData(rawData, encoding, theme)
+          const data = createMultivariateData(rawData, encoding, theme, seriesColorKeys)
           updateColorDomains('multivariate', data, encoding)
           return data
         } catch (e) {
@@ -1078,6 +1107,10 @@ export const createChart: CreateChart = (element, options) => {
       }
       // deep-merge with previous
       const newEncoding = deepOverwrite(currentEncoding$.getValue(), patch)
+      // color.assign 是以名稱為 key 的物件，整個取代而不是合併（deepOverwrite 會略過原本不存在的 key）
+      if (patch && patch.color && patch.color.assign !== undefined) {
+        newEncoding.color = { ...newEncoding.color, assign: patch.color.assign as Encoding['color']['assign'] }
+      }
       currentEncoding$.next(newEncoding)
     }
     function forceReplaceEncoding (full: Encoding) {

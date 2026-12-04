@@ -255,6 +255,8 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 > **Dual value axes**: when a chart contains multiple GridPlots (each using a different dataset via `datasetIndex`), `opposite: 'auto'` places the value axis of the GridPlot with the largest `datasetIndex` (among GridPlots that show a value axis) on the opposite side, and the others on the default side. With a single GridPlot, or when all GridPlots share the same `datasetIndex`, every value axis stays on the default side. With more than two GridPlots only the largest `datasetIndex` moves to the opposite side and the rest still overlap; set `true` / `false` explicitly when needed.
 
+> **Dual axes from one wide table**: when each row has several values (such as `month, revenue, growthRate`), unpivot them into series with the Encoding's [`value.fold`](/docs/api/encoding#wide-tables-unpivoting-values-into-series), have each of two GridPlots show one of them with `visibleFilter`, and set `opposite: true` on the second ValueAxis (both share the same `datasetIndex`, so `'auto'` won't move it). The value axis is computed only from the visible data, so the two axes have independent ranges.
+
 ### StackedValueAxis
 
 Same parameters as [`ValueAxis`](#valueaxis), used for stacked bar charts.

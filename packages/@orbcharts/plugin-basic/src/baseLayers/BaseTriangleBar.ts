@@ -24,7 +24,7 @@ import { getD3TransitionEase } from '../utils/d3Utils'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { gridSelectionsObservable } from '../utils/gridObservables'
 import { resolveDeprecatedZero } from '../utils/autoTicks'
-import { calcAutoBarWidth, resolveBarPadding, AUTO_BAR_GROUP_PADDING_MAX } from '../utils/barLayout'
+import { calcAutoBarWidth, resolveBarPadding, AUTO_BAR_GROUP_PADDING_MAX, getVisibleSeriesLabels } from '../utils/barLayout'
 
 export interface BaseTriangleBarParams {
     barWidth: number | 'auto';
@@ -431,13 +431,14 @@ export const createBaseTriangleBar: BaseLayerFn<BaseTriangleBarContext> = ({
   const barScale$: Observable<d3.ScalePoint<string>> = new Observable(subscriber => {
     combineLatest({
       seriesLabels: seriesLabels$,
+      visibleComputedData: visibleComputedData$,
       barWidth: barWidth$,
       params: baseBarsTriangleParams$,
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0)
     ).subscribe(data => {
-      const barScale = makeBarScale(data.barWidth, data.seriesLabels, data.params)
+      const barScale = makeBarScale(data.barWidth, getVisibleSeriesLabels(data.seriesLabels, data.visibleComputedData), data.params)
       subscriber.next(barScale)
     })
   })

@@ -69,6 +69,8 @@ These parameters affect the whole Legend's behavior, listed alongside Layer name
 
 > **Note**: `styles` and `visibleFilter` are shared by all Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only Legend's default difference is noted here (`styles.padding` defaults to `{ top: 60, right: 60, bottom: 60, left: 60 }`).
 
+> **Legend items come from series data**: with the Encoding's [`value.fold`](/docs/api/encoding#wide-tables-unpivoting-values-into-series), the legend lists the unpivoted kinds of values (such as "Revenue" and "Growth rate"). Plugins that read multivariate data (such as RangePlot's candlesticks) keep the original series and aren't listed.
+
 ## Layer parameters
 
 Legend has a single Layer, also named `Legend`:

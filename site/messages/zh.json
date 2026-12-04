@@ -71,6 +71,7 @@
       "gridStackedBar": "堆疊長條圖（Stacked Bar）",
       "gridTriangleBar": "三角長條圖（Triangle Bar）",
       "gridBarLine": "長條及折線圖（Bar + Line）",
+      "gridFoldDualAxis": "寬表格雙軸圖（fold）",
       "gridHorizontalBar": "橫向長條圖（Horizontal Bar）",
       "gridMultipleBar": "多組長條圖（Multiple Bar）",
       "gridMultipleLine": "多組折線圖（Multiple Line）",

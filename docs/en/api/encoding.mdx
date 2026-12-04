@@ -22,7 +22,12 @@ interface Encoding {
   dataset:  { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
   series:   { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
   category: { from: string; sort: 'original' | 'alphabetical' | 'time' | string[]; ignore?: boolean; type?: 'text' | 'time' }
-  value:    { from: string; sort: 'original' | 'asc' | 'desc'; aggregate: 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count' | 'none' }
+  value:    {
+    from: string
+    sort: 'original' | 'asc' | 'desc'
+    aggregate: 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count' | 'none'
+    fold?: 'none' | Array<{ from: string; name: string }>   // unpivot several value fields of a wide table into series
+  }
   multivariate: Array<{ from: string; name: string; type?: 'number' | 'time' }>
   color:    {
     by: 'index' | 'series' | 'category' | 'dataset' | 'value'
@@ -30,6 +35,7 @@ interface Encoding {
     domain?: 'auto' | [number, number]
     midpoint?: number
     dimension?: 'auto' | string | number
+    assign?: 'auto' | Record<string, number | string>   // assign colors by name
   }
 }
 ```
@@ -48,11 +54,11 @@ interface Encoding {
 - Each dimension's `from` defaults to the **same name** as the dimension (e.g. `series.from` defaults to `'series'`).
 - Each dimension's `sort` defaults to `'original'` (keep the original order).
 - `dataset`/`series`/`category`'s `ignore` defaults to `false` (not ignored, see [Ignoring a dimension](#ignoring-a-dimension) below).
-- `value.aggregate` defaults to `'none'` (no aggregation).
+- `value.aggregate` defaults to `'none'` (no aggregation), and `value.fold` to `'none'` (no unpivoting, see [Wide tables: unpivoting values into series](#wide-tables-unpivoting-values-into-series)).
 - `multivariate` defaults to `[{ from: 'x', name: 'x' }, { from: 'y', name: 'y' }, { from: 'z', name: 'z' }]`.
-- `color.by` defaults to `'series'` (color by series). `color.scale` defaults to `'sequential'`, `color.domain` to `'auto'`, `color.midpoint` to `0`, and `color.dimension` to `'auto'`.
+- `color.by` defaults to `'series'` (color by series). `color.scale` defaults to `'sequential'`, `color.domain` to `'auto'`, `color.midpoint` to `0`, `color.dimension` to `'auto'`, and `color.assign` to `'auto'` (see [Assigning colors](#assigning-colors)).
 
-> **Tip**: Encoding is **deep-merged**. With `updateEncoding`, you only write the fields you want to change; every other dimension and setting keeps its default.
+> **Tip**: Encoding is **deep-merged**. With `updateEncoding`, you only write the fields you want to change; every other dimension and setting keeps its default. Exception: `color.assign` is an object keyed by name, so an update replaces it as a whole instead of merging it.
 
 ## Coloring by value
 
@@ -77,6 +83,83 @@ const chart = new OrbCharts(el, {
   plugins: [new GridPlot({ Bar: {} }), new Legend()]
 })
 ```
+
+## Assigning colors
+
+When `color.by` is `'series'`, `'category'`, or `'dataset'`, colors are taken from the [Theme](/docs/api/theme)'s `data` palette in order by default. Use `color.assign` to set the color of a specific name (a series, category, or dataset name, depending on `by`):
+
+```ts
+encoding: {
+  color: {
+    by: 'series',
+    assign: {
+      MA20: 2,          // palette index (0-based): follows the Theme when switching light/dark
+      MA60: '#7F99EF'   // color code: a fixed color
+    }
+  }
+}
+```
+
+| Value | Description |
+|---|---|
+| `'auto'` (default) | Colors in order |
+| `{ name: paletteIndex }` | The nth color of the Theme's `data` palette (wraps around past the end) |
+| `{ name: colorCode }` | A fixed color that doesn't change with the Theme |
+
+- Names that aren't listed take colors by their original position, **skipping palette indexes already assigned**, so they don't repeat an assigned color (color codes can't be mapped to a palette position and aren't skipped).
+- Names that don't exist in the data don't cause errors (the data may be updated at runtime).
+- `assign` is ignored when `by` is `'index'` or `'value'`.
+- [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) take colors from the data, so they stay consistent.
+
+### One series color order for the whole chart
+
+When `by` is `'series'`, a color is determined by the series **name**'s position in the chart's series color order (one per dataset), not by each data model's own series index. Normally the two are the same. With [`value.fold`](#wide-tables-unpivoting-values-into-series), Plugins that read values (such as GridPlot) and Plugins that read multivariate data (such as ScatterPlot and RangePlot) have different series, and this rule keeps them from sharing colors: fold names come first, and multivariate series follow.
+
+## Wide tables: unpivoting values into series
+
+When a record has several value fields (a wide table, such as `month, revenue, growthRate`), use `value.fold` to unpivot those fields into series without converting the data:
+
+```ts
+const chart = new OrbCharts(el, {
+  data: [
+    { month: '2026-01', revenue: 120, growthRate: 0.05 },
+    { month: '2026-02', revenue: 135, growthRate: 0.12 }
+  ],
+  encoding: {
+    category: { from: 'month' },
+    value: {
+      fold: [
+        { from: 'revenue', name: 'Revenue' },
+        { from: 'growthRate', name: 'Growth rate' }
+      ]
+    }
+  },
+  plugins: [
+    // Left axis: revenue bars
+    new GridPlot({ visibleFilter: d => d.series === 'Revenue', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+    // Right axis: growth-rate line
+    new GridPlot({ visibleFilter: d => d.series === 'Growth rate', Line: {}, ValueAxis: { opposite: true } }),
+    new Legend()
+  ]
+})
+```
+
+The data Plugins receive after unpivoting:
+
+| category | series | value |
+|---|---|---|
+| 2026-01 | Revenue | 120 |
+| 2026-01 | Growth rate | 0.05 |
+| 2026-02 | Revenue | 135 |
+| 2026-02 | Growth rate | 0.12 |
+
+- Each row expands into one record per `fold` item, in order: the series is the `name` and the value is the `from` field's value (`null` if not a number). `value.from` is ignored. Colors, [Legend](/docs/plugins/legend), and [Tooltip](/docs/plugins/tooltip) all distinguish the kinds of values.
+- Use `visibleFilter` to have different Plugins draw different values. GridPlot's value axis is computed only from the visible data, so this makes a dual-axis chart (set `opposite: true` on the second ValueAxis).
+- Only series and grid data are affected (GridPlot, CategoricalPlot, PartitionPlot, RacingPlot, RankedPlot, etc.); multivariate (ScatterPlot, RangePlot), graph, and tree data are not. For example, a stock chart can declare open/high/low/close in `multivariate` for the candlesticks and unpivot volume and moving averages with `fold`.
+- When the data also has a series field (for example several stocks in one table), the series name is "original series + space + name", such as `'2330 MA20'`. With `series.ignore: true`, only `name` is used.
+- With `series.sort: 'original'`, series follow the `fold` order; to specify an order, use the unpivoted names. `value.aggregate` and `value.sort` apply within each series as usual.
+- When the raw data has an `id`, the unpivoted id is `` `${id}-${name}` ``. As a result, id-based highlighting across Plugins (`highlightTarget: 'datum'`) doesn't match multivariate data; use `'category'` for stock charts.
+- When values with different units share a chart, coloring by value (`color.by: 'value'`) isn't recommended (the scale mixes all values), and Tooltip uses one number format for all of them.
 
 ## Renaming fields
 

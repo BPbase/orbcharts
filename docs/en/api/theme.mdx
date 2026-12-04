@@ -51,13 +51,15 @@ When `colorScheme` is `'auto'`, colors follow the system dark-mode setting (`pre
 
 ## Default palette
 
-OrbCharts uses an understated, Tableau-style palette by default, so the colors don't overpower the data.
+OrbCharts uses an understated, Tableau-style palette by default, so the colors don't overpower the data. The `data` palette has 20 colors and repeats beyond 20 series (or categories, datasets). To give a name a fixed color, use the Encoding's [`color.assign`](/docs/api/encoding#assigning-colors).
+
+> 20 colors can't guarantee that people with color vision deficiency can tell them all apart. With many series, consider `color.assign`, data labels, or splitting into several charts.
 
 **Light**
 
 | Role | Value |
 |---|---|
-| `data` | `#4E79A7` `#F28E2B` `#E15759` `#76B7B2` `#59A14F` `#EDC948` `#B07AA1` `#FF9DA7` `#9C755F` `#BAB0AC` |
+| `data` | `#4E79A7` `#F28E2B` `#E15759` `#76B7B2` `#59A14F` `#EDC948` `#B07AA1` `#FF9DA7` `#9C755F` `#BAB0AC` `#28744A` `#7F99EF` `#834D7E` `#9C470D` `#B79C51` `#5957AA` `#4999C3` `#239382` `#888500` `#C68E85` |
 | `primary` | `#000000` |
 | `secondary` | `#e0e0e0` |
 | `dataContrast` | `['#ffffff', '#000000']` |
@@ -67,7 +69,7 @@ OrbCharts uses an understated, Tableau-style palette by default, so the colors d
 
 | Role | Value |
 |---|---|
-| `data` | `#7EA6E0` `#FFB86B` `#FF7A7A` `#6ED0CC` `#7ED97A` `#FFE06E` `#D4A5D8` `#FFB3BA` `#C89F7A` `#D3D3D3` |
+| `data` | `#7EA6E0` `#FFB86B` `#FF7A7A` `#6ED0CC` `#7ED97A` `#FFE06E` `#D4A5D8` `#FFB3BA` `#C89F7A` `#D3D3D3` `#239E60` `#7E74E1` `#C25AA5` `#CF6305` `#C1B508` `#A588F7` `#1892C1` `#79A394` `#8FA348` `#BE8171` |
 | `primary` | `#FFFFFF` |
 | `secondary` | `#e0e0e0` |
 | `dataContrast` | `['#ffffff', '#000000']` |

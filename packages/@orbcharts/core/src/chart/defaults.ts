@@ -30,7 +30,8 @@ export const DEFAULT_DATA_ENCODING: Encoding = {
   value: {
     from: 'value',
     sort: 'original',
-    aggregate: 'none'
+    aggregate: 'none',
+    fold: 'none'
   },
   multivariate: [
     { from: 'x', name: 'x' },
@@ -42,7 +43,8 @@ export const DEFAULT_DATA_ENCODING: Encoding = {
     scale: 'sequential',
     domain: 'auto',
     midpoint: 0,
-    dimension: 'auto'
+    dimension: 'auto',
+    assign: 'auto'
   }
 }
 
@@ -89,6 +91,17 @@ export const DEFAULT_THEME: Theme = {
         '#FF9DA7', // pink
         '#9C755F', // brown
         '#BAB0AC', // gray
+        // 11 ~ 20（INF-7 新增，與上方 10 色的 OKLab 色差相當）
+        '#28744A', // deep green
+        '#7F99EF', // periwinkle
+        '#834D7E', // plum
+        '#9C470D', // rust
+        '#B79C51', // khaki
+        '#5957AA', // indigo
+        '#4999C3', // sky
+        '#239382', // jade
+        '#888500', // olive
+        '#C68E85', // rosy brown
       ],
       primary: '#000000',
       secondary: '#e0e0e0',
@@ -122,6 +135,17 @@ export const DEFAULT_THEME: Theme = {
         '#FFB3BA', // pink
         '#C89F7A', // brown
         '#D3D3D3', // gray
+        // 11 ~ 20（INF-7 新增，與淺色版的色相對應）
+        '#239E60', // deep green
+        '#7E74E1', // periwinkle
+        '#C25AA5', // plum
+        '#CF6305', // rust
+        '#C1B508', // khaki
+        '#A588F7', // indigo
+        '#1892C1', // sky
+        '#79A394', // jade
+        '#8FA348', // olive
+        '#BE8171', // rosy brown
       ],
       primary: '#FFFFFF',
       secondary: '#e0e0e0',

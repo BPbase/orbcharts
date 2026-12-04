@@ -77,6 +77,8 @@ new Tooltip({
 
 > **提示**：`styles`、`visibleFilter` 為所有 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。
 
+> **不同單位的數值**：用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 把金額、百分比等不同單位的數值展開成 series 時，Tooltip 的數值格式是共用的；需要依 series 使用不同格式時，請用 `renderFn` 自訂內容。
+
 ## Layer 參數
 
 Tooltip 只有一個 Layer，名稱同樣為 `Tooltip`：

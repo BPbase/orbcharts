@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcAutoBarWidth, resolveBarPadding, AUTO_BAR_GROUP_PADDING_MAX } from '../utils/barLayout'
+import { calcAutoBarWidth, resolveBarPadding, AUTO_BAR_GROUP_PADDING_MAX, getVisibleSeriesLabels } from '../utils/barLayout'
 
 // 軸長 730px，類別寬度 = 730 / (類別數 - 1)（縮放前的座標）
 const AXIS = 730
@@ -57,5 +57,16 @@ describe('resolveBarPadding', () => {
   it('指定數字時維持原本的 barPadding', () => {
     expect(resolveBarPadding({ barPadding: 1, barWidthParam: 2, barGroupPadding: 'auto', barWidth: 2 })).toBe(1)
     expect(resolveBarPadding({ barPadding: 1, barWidthParam: 'auto', barGroupPadding: 40, barWidth: 2 })).toBe(1)
+  })
+})
+
+describe('getVisibleSeriesLabels', () => {
+  it('只保留有顯示中資料的 series，依原本的順序', () => {
+    const visible = [[{ series: 'Growth' }], [], [{ series: 'A' }]]
+    expect(getVisibleSeriesLabels(['A', 'Revenue', 'Growth'], visible)).toEqual(['A', 'Growth'])
+  })
+
+  it('全部顯示時與原本相同', () => {
+    expect(getVisibleSeriesLabels(['A', 'B'], [[{ series: 'A' }], [{ series: 'B' }]])).toEqual(['A', 'B'])
   })
 })

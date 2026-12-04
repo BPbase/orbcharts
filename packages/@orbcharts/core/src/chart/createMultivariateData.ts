@@ -1,11 +1,20 @@
 import type { RawData, RawDataColumn, Encoding, ModelDataMultivariate, ModelDatumMultivariate, Theme } from '../types'
 import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
-import { getColorByFrom } from '../utils/colorUtils'
-import { resolveGroupKey } from '../utils/encodingUtils'
+import { getDatumColor } from '../utils/colorUtils'
+import { resolveGroupKey, resolveSeriesColorKeys } from '../utils/encodingUtils'
+import type { SeriesColorKeys } from '../utils/encodingUtils'
 import { applyCategoryTime, isTimeCategory, parseTimeValue, sortNamesByTime } from '../utils/time'
 
-export const createMultivariateData = (rawData: RawData, encoding: Encoding, theme: Theme): ModelDataMultivariate[] => {
+/**
+ * seriesColorKeys：整張圖共用的 series 顏色順序（見 resolveSeriesColorKeys），由 createChart 傳入；未提供時自行計算
+ */
+export const createMultivariateData = (rawData: RawData, encoding: Encoding, theme: Theme, seriesColorKeys?: SeriesColorKeys): ModelDataMultivariate[] => {
+  // encoding.color.by 為 'series' 時依 series 名稱在整張圖的顏色順序中的位置取色（使用 fold 時 multivariate 的 series 接在 fold 的名稱之後）
+  const colorKeys = encoding.color.by === 'series'
+    ? (seriesColorKeys ?? resolveSeriesColorKeys(rawData, encoding))
+    : null
+
   // 依據 dataset 欄位將資料分組
   const datasetMap = new Map<string, RawDataColumn[]>()
   
@@ -171,12 +180,15 @@ export const createMultivariateData = (rawData: RawData, encoding: Encoding, the
             name: d.name || '',
             data: d.data,
             value: null, // MultivariateData 的主要值在 values 陣列中，這裡設為 null
-            color: getColorByFrom(encoding.color.by, { 
+            color: getDatumColor(encoding, { 
               index, 
               seriesIndex,
               categoryIndex,
-              datasetIndex
-            }, theme),
+              datasetIndex,
+              series: seriesName,
+              category: categoryName,
+              dataset: datasetName
+            }, theme, colorKeys?.get(datasetName)),
             multivariate,
             series: seriesName,
             seriesIndex: seriesIndex,

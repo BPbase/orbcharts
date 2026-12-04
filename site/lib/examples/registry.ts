@@ -105,6 +105,49 @@ export const exampleRegistry: ExampleSpec[] = [
   },
 
   {
+    // 寬表格雙軸圖：encoding.value.fold 把 revenue、growthRate 展開成 series，
+    // 兩個 GridPlot 以 visibleFilter 各畫一個數值；color.assign 指定成長率的顏色
+    id: 'grid-plot-fold-dual-axis',
+    plugin: 'GridPlot',
+    titleKey: 'gridFoldDualAxis',
+    dataKey: 'wideData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: {
+            visibleFilter: (d: { series: string }) => d.series === 'Revenue',
+            Bar: {},
+            CategoryAxis: {},
+            ValueAxis: {},
+            CategoryZoom: {},
+          },
+        },
+        {
+          type: 'GridPlot',
+          params: {
+            visibleFilter: (d: { series: string }) => d.series === 'Growth rate',
+            Line: {},
+            Point: {},
+            ValueAxis: { opposite: true },
+          },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+      encoding: {
+        category: { type: 'time' },
+        value: {
+          fold: [
+            { from: 'revenue', name: 'Revenue' },
+            { from: 'growthRate', name: 'Growth rate' },
+          ],
+        },
+        color: { assign: { 'Growth rate': 2 } },
+      },
+    },
+  },
+  {
     // 橫向長條圖：direction 'left-right' 讓類別軸改為縱向、數值軸改為橫向
     id: 'grid-plot-horizontal-bar',
     plugin: 'GridPlot',

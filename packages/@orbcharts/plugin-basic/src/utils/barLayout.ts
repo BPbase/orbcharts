@@ -90,3 +90,18 @@ export function resolveBarPadding ({ barPadding, barWidthParam, barGroupPadding,
   }
   return barPadding
 }
+
+/**
+ * 並排長條使用的 series 名稱：只保留有顯示中資料的 series（依 seriesLabels 的順序）
+ * 以 visibleFilter 隱藏整個 series 時（例如 encoding.value.fold 搭配兩個 GridPlot 各顯示一個數值），
+ * 隱藏的 series 不佔並排的位置，長條置中於類別；長條寬度也依顯示中的 series 數量計算，兩者一致
+ */
+export function getVisibleSeriesLabels (seriesLabels: string[], visibleData: { series: string }[][]): string[] {
+  const visibleSet = new Set<string>()
+  visibleData.forEach(series => {
+    if (series.length) {
+      visibleSet.add(series[0].series)
+    }
+  })
+  return seriesLabels.filter(label => visibleSet.has(label))
+}

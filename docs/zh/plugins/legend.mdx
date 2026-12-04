@@ -69,6 +69,8 @@ new Legend({ Legend: { placement: 'top' } })   // 置於上方
 
 > **提示**：`styles`、`visibleFilter` 為所有 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 Legend 的預設值差異（`styles.padding` 預設為 `{ top: 60, right: 60, bottom: 60, left: 60 }`）。
 
+> **圖例項目來自 series 資料**：使用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 時，圖例列出展開後的數值種類（如「營收」「成長率」）；讀 multivariate 資料的 Plugin（如 RangePlot 的 K 線）沿用原本的 series，不會列入圖例。
+
 ## Layer 參數
 
 Legend 只有一個 Layer，名稱同樣為 `Legend`：

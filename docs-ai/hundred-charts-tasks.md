@@ -86,7 +86,8 @@
 | INF-8 | 0 | 數字與日期格式、語系（[提案](proposals/INF-8-format-locale.md)） | — | — | Claude | 已完成 | |
 | INF-4 | 0 | 時間軸（[提案](proposals/INF-4-time-axis.md)） | — | — | Claude | 第一階段已完成（依資料點排列）；連續時間待排 | |
 | INF-6 | 0 | 類別軸 + multivariate：RangePlot 骨架（[提案](proposals/INF-6-category-multivariate.md)） | — | — | Claude | 已完成 | |
-| INF-7、INF-9 | 0 | 基礎架構（見下方） | — | — | Claude | 待開始 | |
+| INF-7 | 0 | 寬表格多數值展開（fold）與依名稱上色（[提案](proposals/INF-7-value-fold.md)） | — | — | Claude | 已完成 | |
+| INF-9 | 0 | 基礎架構（見下方） | — | — | Claude | 待開始 | |
 | T-GRID-1 | 1 | GridPlot 堆疊與長條變型 | 22–28 | Wave 0 | Claude | 待開始 | |
 | T-GRID-2 | 1 | GridPlot 標籤與參考線 | 29、30、34、35、44、45 | Wave 0 | Claude | 待開始 | |
 | T-PART-1 | 1 | PartitionPlot 擴充 | 36–39、54–56 | Wave 0 | GPT | 待開始 | |
@@ -131,7 +132,7 @@
 | INF-4 | 時間軸 | 類別可為日期；支援連續時間與「依資料點排列、跳過空檔」兩種模式；時間刻度格式與縮放。第一階段（依資料點排列）已完成：`encoding.category.type: 'time'`、`categoryTime`、類別軸時間刻度；連續時間為第二階段 |
 | INF-5 | multivariate 類別對齊 | 跨 series 共用類別順序（同 grid）；series 沒有的類別不補空資料（避免散佈圖出現無效的點），需要時由 Layer 依 `categoryIndex` 處理 |
 | INF-6 | 類別軸 + multivariate | 決定新 Plugin（暫稱 RangePlot）或共用 GridPlot 的軸與縮放 Layer，建立骨架與範例 |
-| INF-7 | Plugin 層級 encoding 覆寫（評估） | 評估結論；採用時實作 |
+| INF-7 | 寬表格多數值 | 評估後改為 encoding 層的 `value.fold`（多個數值欄位展開成 series），並加入依名稱共用色階、`color.assign`、20 色預設色票 |
 | INF-8 | 數字與日期格式、語系 | 以 Intl 為基礎的格式化工具與參數（千分位、百分比、日期、縮寫） |
 | INF-9 | 跨 Plugin 互動狀態（評估） | 多 Plugin 共用縮放與十字線的機制（可基於 `shared`） |
 

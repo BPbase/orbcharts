@@ -51,13 +51,15 @@ interface Colors {
 
 ## 預設色盤
 
-OrbCharts 預設採用低調的 Tableau 風格色彩，避免過度鮮豔搶走資料焦點。
+OrbCharts 預設採用低調的 Tableau 風格色彩，避免過度鮮豔搶走資料焦點。`data` 色票有 20 色，超過 20 個 series（或類別、dataset）時循環使用；要讓某個名稱固定使用某個顏色，請用 Encoding 的 [`color.assign`](/docs/api/encoding#指定顏色)。
+
+> 20 色無法保證色覺障礙者都能區分，series 很多時建議搭配 `color.assign`、資料標籤，或拆成多張圖。
 
 **Light（淺色）**
 
 | 用途 | 值 |
 |---|---|
-| `data` | `#4E79A7` `#F28E2B` `#E15759` `#76B7B2` `#59A14F` `#EDC948` `#B07AA1` `#FF9DA7` `#9C755F` `#BAB0AC` |
+| `data` | `#4E79A7` `#F28E2B` `#E15759` `#76B7B2` `#59A14F` `#EDC948` `#B07AA1` `#FF9DA7` `#9C755F` `#BAB0AC` `#28744A` `#7F99EF` `#834D7E` `#9C470D` `#B79C51` `#5957AA` `#4999C3` `#239382` `#888500` `#C68E85` |
 | `primary` | `#000000` |
 | `secondary` | `#e0e0e0` |
 | `dataContrast` | `['#ffffff', '#000000']` |
@@ -67,7 +69,7 @@ OrbCharts 預設採用低調的 Tableau 風格色彩，避免過度鮮豔搶走�
 
 | 用途 | 值 |
 |---|---|
-| `data` | `#7EA6E0` `#FFB86B` `#FF7A7A` `#6ED0CC` `#7ED97A` `#FFE06E` `#D4A5D8` `#FFB3BA` `#C89F7A` `#D3D3D3` |
+| `data` | `#7EA6E0` `#FFB86B` `#FF7A7A` `#6ED0CC` `#7ED97A` `#FFE06E` `#D4A5D8` `#FFB3BA` `#C89F7A` `#D3D3D3` `#239E60` `#7E74E1` `#C25AA5` `#CF6305` `#C1B508` `#A588F7` `#1892C1` `#79A394` `#8FA348` `#BE8171` |
 | `primary` | `#FFFFFF` |
 | `secondary` | `#e0e0e0` |
 | `dataContrast` | `['#ffffff', '#000000']` |

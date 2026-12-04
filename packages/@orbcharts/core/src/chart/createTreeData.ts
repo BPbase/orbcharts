@@ -2,7 +2,7 @@ import type { RawData, RawDataColumn, Encoding, ModelDataTree, ModelDatumTree, T
 import { applyValueColors, flattenTreeNodes } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
-import { getColorByFrom } from '../utils/colorUtils'
+import { getDatumColor } from '../utils/colorUtils'
 import { resolveGroupKey } from '../utils/encodingUtils'
 
 export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Theme): ModelDataTree[] => {
@@ -158,11 +158,14 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
           name: firstItem.name || nodeId,
           data: firstItem.data,
           value: typeof value === 'number' ? value : null,
-          color: getColorByFrom(encoding.color.by, {
+          color: getDatumColor(encoding, {
             index: globalNodeIndex - 1,
             seriesIndex,
             categoryIndex,
-            datasetIndex
+            datasetIndex,
+            series: seriesName,
+            category: categoryName,
+            dataset: datasetName
           }, theme),
           parent: firstItem.parent || null,
           parentIndex: null, // 稍後設定
@@ -194,11 +197,14 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
           name: firstItem.name || nodeId,
           data: firstItem.data,
           value: aggregatedValue,
-          color: getColorByFrom(encoding.color.by, {
+          color: getDatumColor(encoding, {
             index: globalNodeIndex - 1,
             seriesIndex,
             categoryIndex,
-            datasetIndex
+            datasetIndex,
+            series: seriesName,
+            category: categoryName,
+            dataset: datasetName
           }, theme),
           parent: firstItem.parent || null,
           parentIndex: null, // 稍後設定
@@ -290,11 +296,13 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
         name: 'Empty Tree',
         data: {},
         value: null,
-        color: getColorByFrom(encoding.color.by, {
+        color: getDatumColor(encoding, {
           index: globalNodeIndex - 1,
           seriesIndex: defaultSeriesIndex < 0 ? 0 : defaultSeriesIndex,
           categoryIndex: 0,
-          datasetIndex
+          datasetIndex,
+          series: defaultSeriesName,
+          dataset: datasetName
         }, theme),
         parent: null,
         parentIndex: null,
@@ -317,11 +325,13 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
         name: `Virtual Root (${datasetName})`,
         data: {},
         value: null,
-        color: getColorByFrom(encoding.color.by, {
+        color: getDatumColor(encoding, {
           index: globalNodeIndex - 1,
           seriesIndex: defaultSeriesIndex < 0 ? 0 : defaultSeriesIndex,
           categoryIndex: 0,
-          datasetIndex
+          datasetIndex,
+          series: defaultSeriesName,
+          dataset: datasetName
         }, theme),
         parent: null,
         parentIndex: null,

@@ -25,10 +25,25 @@ export interface EncodingCategory {
   type?: 'text' | 'time'
 }
 
+export interface EncodingValueFoldItem {
+  /** 資料的欄位 */
+  from: string
+  /** 展開後的 series 名稱 */
+  name: string
+}
+
 export interface EncodingValue {
   from: string
   sort: 'original' | 'asc' | 'desc'
   aggregate: 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count' | 'none'
+  /**
+   * 把多個數值欄位展開成 series（寬表格 → 長表格）：
+   * - 'none'（預設）：不展開，value 取自 from
+   * - 陣列：每一列依序展開成多筆，series 為各項的 name、value 為各項 from 欄位的值，此時忽略 from。
+   *   資料本身也有 series 欄位時，series 名稱為「原本的 series + 空白 + name」（例如 '2330 MA20'）
+   * 只影響 series、grid 資料；multivariate、graph、tree 資料不受影響
+   */
+  fold?: 'none' | EncodingValueFoldItem[]
 }
 
 export interface EncodingMultivariateItem {
@@ -63,6 +78,13 @@ export interface EncodingColor {
    * 'auto'（預設）為最後一個維度（若有維度名稱剛好是 'auto'，請改用索引指定）
    */
   dimension?: 'auto' | string | number
+  /**
+   * 指定名稱的顏色（by 為 'series'、'category'、'dataset' 時有效，名稱為對應的 series、類別或 dataset 名稱）：
+   * - 'auto'（預設）：依順序取 theme 的 data 色票
+   * - 物件：{ 名稱: 色票索引 | 色碼 }。色票索引（0 起算）會隨 theme 的淺色、深色切換；色碼為固定的顏色。
+   *   未列出的名稱依原本的位置取色，並略過已被指定的色票索引
+   */
+  assign?: 'auto' | Record<string, number | string>
 }
 
 export interface Encoding {
