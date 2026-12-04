@@ -130,7 +130,7 @@
 | T-ORB-NET | 3 | 群組外框力導向 | 83 | T-NET-1 | Gemini | 審查中 | [#27](https://github.com/upstairs0102/orbcharts/pull/27) |
 | T-ORB-SCAT | 3 | 動態氣泡、等高線、連線散佈 | 81、93、94 | T-SCAT-1 | GPT | 審查中 | [#30](https://github.com/upstairs0102/orbcharts/pull/30) |
 | T-ORB-RACE | 3 | 競賽泡泡 | 80 | T-FORCE-0 | Claude | 審查中 | [#26](https://github.com/upstairs0102/orbcharts/pull/26) |
-| T-ORB-TIME | 3 | 數值泡泡時間軸 | 90 | T-FORCE-0、T-TIME-1 | Gemini | 審查中 | [#31](https://github.com/upstairs0102/orbcharts/pull/31) |
+| T-ORB-TIME | 3 | 數值泡泡時間軸 | 90 | T-FORCE-0、T-TIME-1 | Gemini | 已完成 | [#31](https://github.com/upstairs0102/orbcharts/pull/31) |
 | T-MATRIX-2 | 3 | 鄰接矩陣 | 88 | T-MATRIX-1 | GPT | 審查中 | [#29](https://github.com/upstairs0102/orbcharts/pull/29) |
 | T-EX-WORDCLOUD | 4 | `@orbcharts/plugin-wordcloud` | 97 | Wave 0 | GPT | 審查中 | [#12](https://github.com/upstairs0102/orbcharts/pull/12) |
 | T-EX-FLOW | 4 | `@orbcharts/plugin-flow`（桑基） | 98 | Wave 0 | GPT | 審查中 | [#11](https://github.com/upstairs0102/orbcharts/pull/11) |
