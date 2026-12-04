@@ -12,7 +12,6 @@ import {
 } from '@/components/ui/dialog'
 import { ExampleCard } from '@/components/examples/ExampleCard'
 import { groupExamplesByPlugin } from '@/lib/examples/registry'
-import { pluginMeta } from '@/lib/examples/types'
 
 interface Props {
   currentId: string
@@ -44,12 +43,12 @@ export function ExampleSwitcher({ currentId, currentTitle }: Props) {
           <DialogTitle>{t('selectExampleTitle')}</DialogTitle>
         </DialogHeader>
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5">
-          {groups.map(({ plugin, examples }) => (
+          {groups.map(({ plugin, examples, dataFormats }) => (
             <section key={plugin} aria-label={plugin}>
               <div className="mb-2 flex items-baseline gap-2">
                 <h3 className="text-sm font-bold">{plugin}</h3>
                 <span className="font-mono text-xs text-muted-foreground">
-                  {pluginMeta[plugin].dataFormat}
+                  {dataFormats.join(' / ')}
                 </span>
               </div>
               {/* 點擊卡片（Link 導航）後關閉 Dialog */}

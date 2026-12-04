@@ -168,6 +168,7 @@
       "gridStreamgraph": "Streamgraph",
       "gridLikert": "Diverging Likert chart",
       "gridMarimekko": "Marimekko chart",
+      "matrixAdjacency": "Adjacency matrix",
       "timelineGantt": "Gantt chart",
       "timelineMilestones": "Milestone timeline"
     }

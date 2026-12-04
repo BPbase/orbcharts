@@ -1366,6 +1366,16 @@ export const visualCases: VisualCase[] = [
     ]
   },
   {
+    id: 'matrix-adjacency',
+    data: graphData,
+    renderers: BOTH,
+    encoding: { color: { by: 'value', domain: [0, 3] } },
+    createPlugins: r => [
+      new MatrixPlot({ ...noAnimation, ...withRenderer(r), layout: 'adjacency', HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
     id: 'timeline-gantt', data: timelineCaseData(), renderers: BOTH, encoding: timelineEncoding(),
     createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), TaskBar: { intervalDimensions: ['start', 'end'] },
       TimeAxis: {}, ReferenceLine: { value: new Date(2026, 10, 12).getTime(), label: 'Today' } }), new Tooltip()]

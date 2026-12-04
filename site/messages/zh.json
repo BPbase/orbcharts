@@ -168,6 +168,7 @@
       "gridStreamgraph": "串流圖",
       "gridLikert": "李克特量表雙向橫條圖",
       "gridMarimekko": "馬賽克圖",
+      "matrixAdjacency": "鄰接矩陣",
       "timelineGantt": "甘特圖",
       "timelineMilestones": "里程碑時間軸"
     }
