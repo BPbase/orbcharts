@@ -1300,6 +1300,19 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
+    id: 'matrix-plot-adjacency',
+    plugin: 'MatrixPlot',
+    titleKey: 'matrixAdjacency',
+    dataKey: 'networkData',
+    chart: {
+      encoding: { color: { by: 'value', domain: [0, 80] } },
+      plugins: [
+        { type: 'MatrixPlot', params: { layout: 'adjacency', HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
     id: 'distribution-plot-histogram',
     plugin: 'DistributionPlot',
     titleKey: 'distributionHistogram',

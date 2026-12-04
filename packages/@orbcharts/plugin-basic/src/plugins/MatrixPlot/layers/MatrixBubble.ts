@@ -17,7 +17,7 @@ export const MatrixBubble = matrixLayer({
   const size = scalePow().domain([0, Math.max(1, Math.abs(low), Math.abs(high))])
     .exponent(params.arcScaleType === 'area' ? 0.5 : 1)
   const opacity = scaleLinear().domain([Math.min(low, 0), Math.max(high, 0)]).range(params.valueLinearOpacity)
-  return data.cells.filter(c => params.showZeroValue || c.datum.value !== 0).map(({ datum, column, row, fraction }) => {
+  return data.cells.filter(c => c.datum.value != null && (params.showZeroValue || c.datum.value !== 0)).map(({ datum, column, row, fraction }) => {
     const maxRadius = Math.min(bounds.width * fraction, bounds.height) * params.sizeAdjust / 2
     const minRadius = Math.min(2, maxRadius)
     const radius = minRadius + (maxRadius - minRadius) * size(Math.abs(datum.value!))

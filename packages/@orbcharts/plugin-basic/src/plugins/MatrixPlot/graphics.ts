@@ -1,15 +1,15 @@
 import { select } from 'd3'
 import { combineLatest, debounceTime, map, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
-import type { DefineMultiRendererLayerConfig, LayerSetupProps, ModelDatumGrid } from '@orbcharts/core'
+import type { DefineMultiRendererLayerConfig, LayerSetupProps } from '@orbcharts/core'
 import { bindCanvasHoverEvents, type CanvasHoverEventName } from '../../utils/canvasHoverEvents'
 import { createCanvasTransition } from '../../utils/canvasTransition'
 import { getD3TransitionEase } from '../../utils/d3Utils'
-import { matrixBounds, type MatrixLayout } from './layout'
+import { matrixBounds, type MatrixCell, type MatrixLayout } from './layout'
 import type { MatrixPlotExtendContext as Context, MatrixPlotPluginParams as Plugin } from './types'
 
 export interface Mark {
-  datum: ModelDatumGrid
+  datum: MatrixCell['datum']
   x: number
   y: number
   width: number

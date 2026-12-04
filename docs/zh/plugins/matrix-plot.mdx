@@ -1,10 +1,11 @@
 ---
 title: MatrixPlot
-description: 從 grid 資料繪製系列 × 類別熱力圖、打卡圖或日曆熱力圖。
+description: 從 grid 資料繪製熱力圖、打卡圖或日曆，從 graph 資料繪製鄰接矩陣。
 nav:
   group: Plugins
   order: 11
 related:
+  - /docs/data-formats/graph
   - /docs/data-formats/grid
   - /docs/api/encoding
   - /docs/plugins/legend
@@ -37,17 +38,24 @@ plot.updateParams({ layout: 'calendar' })
 | #43 熱力圖 | `HeatCell` 以資料顏色填滿系列與類別交叉的格子。 |
 | #57 打卡圖 | 使用 `MatrixBubble`，以星期作為系列、時段作為類別。泡泡大小依數值的絕對值計算。 |
 | #58 日曆熱力圖 | 指定 `layout: 'calendar'`、`encoding.category.type: 'time'`，以當地日期排列。每欄從週一至週日，多系列各占七列。 |
+| #88 鄰接矩陣 | 使用 graph 資料與 `layout: 'adjacency'`。來源節點在左軸，目標節點在底軸。 |
 
 兩個資料圖層都使用 Encoding 提供的顏色。設定 `encoding.color.by: 'value'` 時，`Legend` 自動顯示連續色條，切換深淺主題時色階隨之更新。缺值與缺少觀測的日期留白，零是有效的熱力圖數值。同一格內有多筆觀測時會並排，各自保留 Tooltip。若要合成一格，可依資料需求設定 `encoding.value.aggregate`。
+
+## 鄰接矩陣
+
+將 NetworkPlot 使用的節點與連線資料直接交給 `new MatrixPlot({ layout: 'adjacency' })`。兩軸都依 graph 模型的節點順序排列，顯示節點名稱，缺少名稱時顯示 id。讀取某一列可看到該節點連往哪些目標。沒有連線的格子留白，自己連往自己的邊落在對角線上，孤立節點仍占一列與一欄。
+
+`HeatCell` 為每條連線畫一個色塊，沒有權重的連線也會顯示。同方向的平行邊在格內並排，每個色塊的 Tooltip 與事件都對應原本的連線。依權重上色時使用 `encoding.color.by: 'value'`。若也顯示連續圖例，請設定涵蓋連線權重的 `encoding.color.domain`，讓色塊與圖例共用範圍。
 
 ## 參數
 
 | Plugin 參數 | 預設值 | 用途 |
 |---|---|---|
-| `layout` | `'grid'` | `'grid'` 依系列與類別排列；`'calendar'` 依日期排列，略過未解析為時間的類別。 |
+| `layout` | `'grid'` | `'grid'` 依系列與類別排列；`'calendar'` 依日期排列，略過未解析為時間的類別。`'adjacency'` 依來源與目標節點排列。 |
 | `graphicRenderer` | `'canvas'` | `'svg'` 或 `'canvas'`，可用 `updateParams` 切換。 |
 | `datasetIndex` | `0` | 使用的資料集索引。 |
-| `visibleFilter` | 全部顯示 | 依 grid 資料點篩選，隱藏整個系列會移除該列。 |
+| `visibleFilter` | 全部顯示 | 依 grid 資料點篩選，隱藏整個系列會移除該列。鄰接矩陣篩選連線，保留兩軸的所有節點。 |
 | `categoryLink` | `'auto'` | grid 模式跟隨同組類別軸的縮放與留白。可指定群組名稱或 `'none'`。 |
 | `styles` | 四邊留白 20 px | 可設定留白、反白對象及轉場。軸與圖例會自動保留空間。 |
 

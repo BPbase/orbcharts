@@ -166,7 +166,8 @@
       "gridPercentArea": "100% stacked area chart",
       "gridStreamgraph": "Streamgraph",
       "gridLikert": "Diverging Likert chart",
-      "gridMarimekko": "Marimekko chart"
+      "gridMarimekko": "Marimekko chart",
+      "matrixAdjacency": "Adjacency matrix"
     }
   },
   "Playground": {

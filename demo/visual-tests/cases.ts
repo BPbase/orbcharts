@@ -1296,7 +1296,7 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     settleMs: 6000,
     createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autorun: false, RacingBubble: {}, CounterText: {} } as any)]
-  }
+  },
   {
     // #31 瀑布圖
     id: 'grid-waterfall', data: cashBridge, renderers: BOTH,
@@ -1361,6 +1361,16 @@ export const visualCases: VisualCase[] = [
     id: 'grid-marimekko', data: channelRevenue, renderers: BOTH,
     createPlugins: r => [
       new GridPlot({ ...noAnimation, ...withRenderer(r), Marimekko: { cellGap: 2 } }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    id: 'matrix-adjacency',
+    data: graphData,
+    renderers: BOTH,
+    encoding: { color: { by: 'value', domain: [0, 3] } },
+    createPlugins: r => [
+      new MatrixPlot({ ...noAnimation, ...withRenderer(r), layout: 'adjacency', HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} }),
       new Tooltip(), new Legend()
     ]
   }

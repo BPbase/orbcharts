@@ -4836,11 +4836,12 @@
         ]
       },
       "layout": {
-        "type": "'grid' | 'calendar'",
-        "doc": "grid 依系列與類別排列。calendar 依當地日期排列，每週一開始一欄。",
+        "type": "'grid' | 'calendar' | 'adjacency'",
+        "doc": "grid 依系列與類別排列。calendar 依當地日期按週排列。adjacency 使用 graph 節點作為兩軸，列為來源、欄為目標。",
         "options": [
           "grid",
-          "calendar"
+          "calendar",
+          "adjacency"
         ]
       },
       "styles": {
@@ -4890,8 +4891,8 @@
         "type": "number"
       },
       "visibleFilter": {
-        "type": "(datum: ModelDatumGrid) => boolean",
-        "doc": "篩選要顯示的資料點。"
+        "type": "(datum: ModelDatumGrid | ModelDatumGraphEdge) => boolean",
+        "doc": "篩選 grid 資料點或 adjacency 的 graph 連線。"
       }
     },
     "DistributionPlot": {
