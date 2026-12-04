@@ -23,7 +23,7 @@ const PLUGIN_DIR = join(ROOT, 'packages/@orbcharts/plugin-basic')
 const OUTPUT = join(ROOT, 'site/lib/playground/param-hints.generated.json')
 const PLUGIN_NAMES = [
   'GridPlot', 'PartitionPlot', 'ScatterPlot', 'NetworkPlot', 'HierarchyPlot', 'RacingPlot',
-  'RankedPlot', 'CategoricalPlot', 'RangePlot', 'Legend', 'Tooltip'
+  'RankedPlot', 'CategoricalPlot', 'RangePlot', 'Legend', 'Tooltip', 'MatrixPlot'
 ]
 
 const require = createRequire(join(PLUGIN_DIR, 'package.json'))

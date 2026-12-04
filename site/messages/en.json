@@ -62,7 +62,8 @@
       "RacingPlot": "Animated ranking race over time.",
       "RankedPlot": "Bubble matrix ranked by value.",
       "CategoricalPlot": "Bubble distribution across category × series.",
-      "RangePlot": "Value ranges on a category axis: floating bars (low to high), later candlesticks and range areas."
+      "RangePlot": "Value ranges on a category axis: floating bars (low to high), later candlesticks and range areas.",
+      "MatrixPlot": "Explore values by series and category, weekday and hour, or calendar date."
     },
     "Examples": {
       "gridBar": "Bar Chart",
@@ -88,7 +89,10 @@
       "rankedBubble": "Ranked Bubble",
       "categoricalBubble": "Categorical Bubble",
       "rangeBar": "Range Bar",
-      "rangeLinkedPanels": "Linked Panels: Price Range + Volume"
+      "rangeLinkedPanels": "Linked Panels: Price Range + Volume",
+      "matrixHeatmap": "Heatmap",
+      "matrixPunchCard": "Punch Card",
+      "matrixCalendar": "Calendar Heatmap"
     }
   },
   "Playground": {

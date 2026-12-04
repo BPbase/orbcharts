@@ -461,6 +461,45 @@ export const exampleRegistry: ExampleSpec[] = [
       },
     },
   },
+  {
+    id: 'matrix-plot-heatmap',
+    plugin: 'MatrixPlot',
+    titleKey: 'matrixHeatmap',
+    dataKey: 'gridData',
+    chart: {
+      encoding: { color: { by: 'value' } },
+      plugins: [
+        { type: 'MatrixPlot', params: { HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'matrix-plot-punch-card',
+    plugin: 'MatrixPlot',
+    titleKey: 'matrixPunchCard',
+    dataKey: 'punchCardData',
+    chart: {
+      encoding: { color: { by: 'value' } },
+      plugins: [
+        { type: 'MatrixPlot', params: { MatrixBubble: {}, SeriesAxis: {}, CategoryAxis: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'matrix-plot-calendar',
+    plugin: 'MatrixPlot',
+    titleKey: 'matrixCalendar',
+    dataKey: 'calendarData',
+    chart: {
+      encoding: { color: { by: 'value' }, category: { type: 'time' } },
+      plugins: [
+        { type: 'MatrixPlot', params: { layout: 'calendar', HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
 ]
 
 /** 以 id 取得範例（找不到回傳 undefined） */
