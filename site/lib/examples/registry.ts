@@ -523,9 +523,9 @@ export const exampleRegistry: ExampleSpec[] = [
   {
     // #32 柏拉圖
     id: 'grid-plot-pareto', plugin: 'GridPlot', titleKey: 'gridPareto', dataKey: 'defectCounts',
-    chart: { plugins: [
-      { type: 'GridPlot', params: { Bar: {}, CategoryAxis: {}, ValueAxis: {} } },
-      { type: 'GridPlot', params: { Line: { accumulate: 'percent' }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 0.9] }, ValueAxis: { opposite: true, tickFormat: 'percent', tickFullLine: false } } },
+    chart: { encoding: { value: { fold: [{ from: 'value', name: 'Cases' }, { from: 'value', name: 'Cumulative' }] } }, plugins: [
+      { type: 'GridPlot', params: { visibleFilter: (d: { series: string }) => d.series === 'Cases', Bar: {}, CategoryAxis: {}, ValueAxis: {} } },
+      { type: 'GridPlot', params: { visibleFilter: (d: { series: string }) => d.series === 'Cumulative', Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', tickFullLine: false } } },
       { type: 'Tooltip' },
     ] }
   },
@@ -549,7 +549,7 @@ export const exampleRegistry: ExampleSpec[] = [
     // #50 百分比堆疊區域圖
     id: 'grid-plot-percent-area', plugin: 'GridPlot', titleKey: 'gridPercentArea', dataKey: 'trafficMix',
     chart: { plugins: [
-      { type: 'GridPlot', params: { StackedLineArea: {}, stackNormalize: true, CategoryAxis: {}, StackedValueAxis: {} } },
+      { type: 'GridPlot', params: { StackedLineArea: {}, stackNormalize: true, valueScale: { scaleRange: [0, 1] }, CategoryAxis: {}, StackedValueAxis: {} } },
       { type: 'Tooltip' }, { type: 'Legend' },
     ] }
   },

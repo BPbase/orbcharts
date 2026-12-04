@@ -1290,9 +1290,10 @@ export const visualCases: VisualCase[] = [
   {
     // #32 柏拉圖
     id: 'grid-pareto', data: defectCounts, renderers: BOTH,
+    encoding: { value: { fold: [{ from: 'value', name: 'Cases' }, { from: 'value', name: 'Cumulative' }] } },
     createPlugins: r => [
-      new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
-      new GridPlot({ ...noAnimation, ...withRenderer(r), Line: { accumulate: 'percent' }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 0.9] }, ValueAxis: { opposite: true, tickFormat: 'percent', tickFullLine: false } }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: { series: string }) => d.series === 'Cases', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: { series: string }) => d.series === 'Cumulative', Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', tickFullLine: false } }),
       new Tooltip()
     ]
   },
@@ -1316,7 +1317,7 @@ export const visualCases: VisualCase[] = [
     // #50 百分比堆疊區域圖
     id: 'grid-percent-area', data: trafficMix, renderers: BOTH,
     createPlugins: r => [
-      new GridPlot({ ...noAnimation, ...withRenderer(r), StackedLineArea: {}, stackNormalize: true, CategoryAxis: {}, StackedValueAxis: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), StackedLineArea: {}, stackNormalize: true, valueScale: { scaleRange: [0, 1] }, CategoryAxis: {}, StackedValueAxis: {} }),
       new Tooltip(), new Legend()
     ]
   },

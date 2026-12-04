@@ -457,7 +457,7 @@ All four layers accept grid data and support SVG, Canvas, highlighting and toolt
 | `WaterfallBar` | Accumulates visible changes in category order for each series. Gains and losses use the theme's semantic colors. List subtotal categories in `subtotalCategories` (default `[]`) to draw the running balance from zero. A subtotal row needs a numeric value and contributes no additional change. |
 | `Lollipop` | Draws a stem from zero to each value and a dot at its tip. |
 | `Dumbbell` | Connects the first two visible series within each category. An unpaired observation keeps its dot. Both stem-and-dot layers accept `radius` (default 4 px) and `lineWidth` (default 2 px). |
-| `Marimekko` | Column width represents the category total, and each cell's height represents its series share within the category. Area is proportional to value. Only visible positive values contribute. Set `cellGap` (default 1 px) to adjust spacing. The example identifies variable-width columns through tooltips because the standard category axis uses equal spacing. |
+| `Marimekko` | Column width represents the category total, and each cell's height represents its series share within the category. Area is proportional to value. Only visible positive values contribute. Set `cellGap` (default 2 px) to adjust spacing. The example identifies variable-width columns through tooltips because the standard category axis uses equal spacing. |
 
 `Line.accumulate` defaults to `'none'` for raw values. Use `'sum'` for a running total per series or `'percent'` for the running total divided by the series total. Missing and filtered values are skipped. A zero total yields no percentage line. Zooming retains the contribution from earlier categories. For a Pareto chart, order the categories by descending count and combine two GridPlot instances on the same category axis.
 
@@ -465,7 +465,7 @@ All four layers accept grid data and support SVG, Canvas, highlighting and toolt
 const bars = new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })
 const cumulative = new GridPlot({
   Line: { accumulate: 'percent' },
-  valueScale: { scaleDomain: [0, 1] },
+  valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] },
   ValueAxis: { opposite: true, tickFormat: 'percent' }
 })
 ```

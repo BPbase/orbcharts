@@ -82,6 +82,7 @@ export interface GridPlotExtendContext {
   // 堆疊圖形群組的變形（依堆疊後的數值範圍，與 StackedValueAxis 一致）
   stackedGraphicTransform$: Observable<TransformData>
   stackedGraphicReverseScale$: Observable<[number, number][]>
+  lineCategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   lineAxesData$: Observable<ComputedAxesDataGrid>
   lineGraphicTransform$: Observable<TransformData>
   setLineAccumulate: (mode: GridPlotLineParams['accumulate']) => void

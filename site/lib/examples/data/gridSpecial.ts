@@ -3,7 +3,10 @@ function seriesRows(series: string, categories: string[], values: number[]) {
 }
 
 export const cashBridge = seriesRows('Cash', ['Opening', 'Sales', 'Payroll', 'Rent', 'Closing'], [45, 32, -18, -9, 50])
-export const defectCounts = seriesRows('Cases', ['Seal', 'Label', 'Dent', 'Finish', 'Other'], [48, 26, 15, 8, 3])
+export const defectCounts = [
+  { category: 'Seal', value: 48 }, { category: 'Label', value: 26 }, { category: 'Dent', value: 15 },
+  { category: 'Finish', value: 8 }, { category: 'Other', value: 3 }
+]
 
 const channels = ['Direct', 'Retail', 'Partner', 'Online']
 export const channelChange = [

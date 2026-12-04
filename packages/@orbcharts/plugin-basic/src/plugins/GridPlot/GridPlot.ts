@@ -487,6 +487,8 @@ export const GridPlot = defineSVGPlugin<
     const extendsContext: GridPlotExtendContext = {
       categoryLink,
       lineAxesData$, lineGraphicTransform$,
+      lineCategoryDataMap$: lineMode$.pipe(switchMap(mode => mode === 'none' ? CategoryDataMap$ :
+        categoryDataMapObservable({ datumList$: lineValues$.pipe(map(rows => rows.flat())) }))),
       setLineAccumulate: (mode = 'none') => {
         if (lineMode$.value !== mode) lineMode$.next(mode)
       },

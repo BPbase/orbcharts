@@ -57,7 +57,7 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
         visibleComputedAxesData$: context.lineAxesData$,
         seriesLabels$: context.seriesLabels$,
         SeriesDataMap$: context.SeriesDataMap$,
-        CategoryDataMap$: context.CategoryDataMap$,
+        CategoryDataMap$: context.lineCategoryDataMap$,
         baseLineParams$: layerParams$,
         pluginParams$,
         styles$: pluginParams$.pipe(
@@ -92,7 +92,7 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
         computedData$: context.computedData$,
         visibleComputedAxesData$: context.lineAxesData$,
         seriesLabels$: context.seriesLabels$,
-        CategoryDataMap$: context.CategoryDataMap$,
+        CategoryDataMap$: context.lineCategoryDataMap$,
         pluginParams$,
         baseLineParams$: layerParams$,
         styles$: pluginParams$.pipe(

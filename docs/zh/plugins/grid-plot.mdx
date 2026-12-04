@@ -459,7 +459,7 @@ new GridPlot({
 | `WaterfallBar` | 每個系列依類別順序累計，增加和減少使用語意色。將小計列的名稱放入 `subtotalCategories`（預設 `[]`），該列從零畫到目前累計值。小計列需要有數值，但不會再次加總。 |
 | `Lollipop` | 每筆資料由零畫細線到數值位置，端點顯示圓點。 |
 | `Dumbbell` | 依類別連接前兩個可見系列的端點。缺少配對時只顯示現有端點。兩種點線圖層都可調整 `radius`（預設 4 px）和 `lineWidth`（預設 2 px）。 |
-| `Marimekko` | 每欄的寬度依類別總量分配，每一格的高度依該系列在類別內的占比分配，因此面積代表數值。只計入可見的正值。用 `cellGap`（預設 1 px）設定格距。一般類別軸等距排列，範例使用 Tooltip 辨識不等寬的類別。 |
+| `Marimekko` | 每欄的寬度依類別總量分配，每一格的高度依該系列在類別內的占比分配，因此面積代表數值。只計入可見的正值。用 `cellGap`（預設 2 px）設定格距。一般類別軸等距排列，範例使用 Tooltip 辨識不等寬的類別。 |
 
 `Line.accumulate` 預設為 `'none'`，使用原值。`'sum'` 依類別順序累計各系列的可見值，`'percent'` 再除以該系列的總和，總和為零時留空。縮放保留視窗之前的累計。柏拉圖的資料先依數值由大到小排列，兩個 GridPlot 共用類別軸，分別顯示次數與累計百分比。
 
@@ -467,7 +467,7 @@ new GridPlot({
 const bars = new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })
 const cumulative = new GridPlot({
   Line: { accumulate: 'percent' },
-  valueScale: { scaleDomain: [0, 1] },
+  valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] },
   ValueAxis: { opposite: true, tickFormat: 'percent' }
 })
 ```

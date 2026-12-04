@@ -152,4 +152,4 @@ export const DEFAULT_GRID_END_LABEL_PARAMS: GridPlotEndLabelParams = { padding: 
 
 export const DEFAULT_WATERFALL_BAR_PARAMS: GridPlotWaterfallBarParams = { subtotalCategories: [] }
 export const DEFAULT_LOLLIPOP_PARAMS: GridPlotLollipopParams = { radius: 4, lineWidth: 2 }
-export const DEFAULT_MARIMEKKO_PARAMS: GridPlotMarimekkoParams = { cellGap: 1 }
+export const DEFAULT_MARIMEKKO_PARAMS: GridPlotMarimekkoParams = { cellGap: 2 }
