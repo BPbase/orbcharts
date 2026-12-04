@@ -105,7 +105,7 @@
 | INF-5 | 0 | multivariate 類別對齊 | — | — | Claude | 已完成 | |
 | INF-3 | 0 | 色彩系統（[提案](proposals/INF-3-color-system.md)） | — | — | Claude | 已完成 | |
 | INF-8 | 0 | 數字與日期格式、語系（[提案](proposals/INF-8-format-locale.md)） | — | — | Claude | 已完成 | |
-| INF-4 | 0 | 時間軸（[提案](proposals/INF-4-time-axis.md)） | — | — | Claude | 審查中 | |
+| INF-4 | 0 | 時間軸（[提案](proposals/INF-4-time-axis.md)） | — | — | Claude | 審查中 | [#34](https://github.com/upstairs0102/orbcharts/pull/34) |
 | INF-6 | 0 | 類別軸 + multivariate：RangePlot 骨架（[提案](proposals/INF-6-category-multivariate.md)） | — | — | Claude | 已完成 | |
 | INF-7 | 0 | 寬表格多數值展開（fold）與依名稱上色（[提案](proposals/INF-7-value-fold.md)） | — | — | Claude | 已完成 | |
 | INF-9 | 0 | 跨 Plugin 共用類別軸：縮放、輔助線、對齊、面板（[提案](proposals/INF-9-category-link.md)） | — | — | Claude | 已完成 | |
