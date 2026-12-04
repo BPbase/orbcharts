@@ -1,7 +1,7 @@
 import * as d3 from 'd3'
 import type { DateFormat } from '../types/PluginParams'
 import { createDateFormatter } from './format'
-import { tickLabelFootprint } from './autoTicks'
+import { tickLabelFootprint, AUTO_ROTATE_CANDIDATES } from './autoTicks'
 
 // 時間類別軸（encoding.category.type 為 'time'）的刻度：資料依類別索引等距排列（跳過沒有資料的時間），
 // 刻度落在每個時間邊界之後的第一筆資料（例如每月第一個交易日），標籤依刻度單位與語系格式化。
@@ -221,9 +221,9 @@ export function resolveTimeCategoryTicks ({ ticks, rotate, scaleDomain, times, a
     return { tickValues, rotate: angle, labels: formatLabels(tickTimes, unit, format, locale) }
   }
   // 相鄰兩個刻度的標籤各佔一半的間距（標籤長短不一，例如跨年的刻度帶有年份），逐對檢查是否重疊
-  const fits = (tickValues: number[], labels: string[]) => {
+  const fits = (tickValues: number[], labels: string[], rotateAngle: number = angle) => {
     if (tickValues.length <= 1) return true
-    const footprints = labels.map(text => tickLabelFootprint({ texts: [text], fontSizePx, rotate: angle, isVerticalAxis }))
+    const footprints = labels.map(text => tickLabelFootprint({ texts: [text], fontSizePx, rotate: rotateAngle, isVerticalAxis }))
     return tickValues.every((value, i) => i === 0
       || (footprints[i - 1] + footprints[i]) / 2 <= (value - tickValues[i - 1]) * categorySpacing)
   }
@@ -246,7 +246,14 @@ export function resolveTimeCategoryTicks ({ ticks, rotate, scaleDomain, times, a
           .domain([domainMin, domainMax])
           .ticks(Math.min(ticks, visibleIndexes.length))
           .filter(v => Number.isInteger(v) && v >= 0 && v < times.length && times[v] !== null)
-    return build(tickValues, granularityUnit(gap))
+    const result = build(tickValues, granularityUnit(gap))
+    // tickTextRotate 'auto'：同文字類別，依序嘗試 0° → -45° → -90°，取第一個放得下的角度（直立的軸不旋轉）
+    if (rotate === 'auto' && !isVerticalAxis && result.tickValues.length > 1) {
+      const fitAngle = AUTO_ROTATE_CANDIDATES.find(candidate => fits(result.tickValues, result.labels, candidate))
+        ?? AUTO_ROTATE_CANDIDATES[AUTO_ROTATE_CANDIDATES.length - 1]
+      return { ...result, rotate: fitAngle }
+    }
+    return result
   }
 
   // 'auto'

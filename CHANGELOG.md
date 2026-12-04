@@ -48,6 +48,7 @@
 - ScatterPlot 會把類別軸 Plugin（GridPlot 等）的縮放套用到自己的 X 軸；現在只套用自己 XZoom 的縮放。
 - 同一張圖有多個 CategoryZoom（或 CategoryZoom 與 ScatterPlot XZoom）時，縮放手勢互相覆蓋，只有最後一個有效；現在依滑鼠所在的繪圖區分派。
 - GridPlot、CategoricalPlot、RankedPlot、RangePlot、ScatterPlot 監聽縮放事件的訂閱在 Plugin 移除後沒有解除。
+- 時間類別的類別軸在 `ticks: 'all'`（預設）或數字時，`tickTextRotate: 'auto'` 不會旋轉，類別多時刻度文字重疊；現在與文字類別相同，空間不足時依序嘗試 0° → -45° → -90°。
 - RankedPlot 的預設 `categoryScale` 帶有不支援的 `reverse`（型別與實作都沒有此參數，設定也沒有作用），`getParams()` 會回傳它；已從預設值移除。
 - GridPlot 以 `visibleFilter` 隱藏整個 series 時：`Bar`、`TriangleBar` 仍替隱藏的 series 保留並排位置（長條寬度卻依顯示中的 series 數量計算），長條沒有置中於類別；svg 版 `Point` 拋出錯誤、資料點沒有畫出。現在只依顯示中的 series 並排。
 - `orbcharts` 整合套件沒有 `exports` 欄位，Node.js 以 `import` 載入時讀到 UMD 檔而取不到任何匯出。

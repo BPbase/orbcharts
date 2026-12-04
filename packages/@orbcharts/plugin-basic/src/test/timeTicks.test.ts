@@ -106,6 +106,18 @@ describe('resolveTimeCategoryTicks', () => {
     expect(ticks.tickValues.map(i => new Date(times[i]).getMonth())).toEqual([0, 3, 6, 9, 0, 3, 6, 9])
   })
 
+  it("ticks 'all' 且 tickTextRotate 'auto'：空間不足時旋轉（同文字類別）", () => {
+    const days = weekdays(new Date(2026, 0, 1), new Date(2026, 1, 15)).slice(0, 30)
+    const scaleDomain = [-0.5, days.length - 0.5]
+    const wide = resolveTimeCategoryTicks({ ...baseArgs, ticks: 'all', scaleDomain, times: days, axisLength: 3000 })
+    const narrow = resolveTimeCategoryTicks({ ...baseArgs, ticks: 'all', scaleDomain, times: days, axisLength: 600 })
+    expect(wide.rotate).toBe(0)
+    expect(narrow.rotate).toBeLessThan(0)
+    expect(narrow.tickValues.length).toBe(days.length)
+    // 指定角度時不自動旋轉
+    expect(resolveTimeCategoryTicks({ ...baseArgs, rotate: 0, ticks: 'all', scaleDomain, times: days, axisLength: 600 }).rotate).toBe(0)
+  })
+
   it('tickFormat 使用 d3-time-format 字串', () => {
     const monthly = d3.timeMonth.range(new Date(2026, 0, 1), new Date(2026, 3, 1)).map(d => d.getTime())
     const ticks = resolveTimeCategoryTicks({ ...baseArgs, ticks: 'all', format: '%Y/%m', scaleDomain: [0, 2], times: monthly, axisLength: 2000 })
