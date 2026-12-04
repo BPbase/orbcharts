@@ -14,6 +14,7 @@ import {
   CategoricalPlot,
   RangePlot
 } from '@orbcharts/plugin-basic'
+import { SetPlot } from '@orbcharts/plugin-set'
 
 export type Renderer = 'svg' | 'canvas'
 
@@ -609,4 +610,19 @@ export const visualCases: VisualCase[] = [
       new Tooltip()
     ]
   },
+  // ---- SetPlot 文氏圖（@orbcharts/plugin-set，T-EX-SET）----
+  {
+    id: 'set-venn',
+    data: [
+      { id: 'web', name: 'Web', series: 'Web', value: 120 },
+      { id: 'mobile', name: 'Mobile', series: 'Mobile', value: 95 },
+      { id: 'desktop', name: 'Desktop', series: 'Desktop', value: 70 },
+      { id: 'web-mobile', name: 'Web & Mobile', series: 'Web & Mobile', value: 42 },
+      { id: 'web-desktop', name: 'Web & Desktop', series: 'Web & Desktop', value: 28 },
+      { id: 'mobile-desktop', name: 'Mobile & Desktop', series: 'Mobile & Desktop', value: 18 },
+      { id: 'all', name: 'Web & Mobile & Desktop', series: 'Web & Mobile & Desktop', value: 12 }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new SetPlot({ ...noAnimation, ...withRenderer(r), Venn: {} } as any)]
+  }
 ]

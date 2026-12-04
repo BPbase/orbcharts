@@ -12,6 +12,7 @@ import {
   Legend,
   Tooltip,
 } from '@orbcharts/plugin-basic'
+import { SetPlot } from '@orbcharts/plugin-set'
 import type { ExampleData, ExampleSpec, PluginKey } from './types'
 import { exampleDataMap } from './data'
 
@@ -28,6 +29,7 @@ export const pluginConstructors: Record<PluginKey, new (params?: never) => unkno
   RangePlot,
   Legend,
   Tooltip,
+  SetPlot,
 } as never
 
 export interface CreateChartOptions {

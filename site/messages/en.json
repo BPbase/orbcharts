@@ -96,6 +96,7 @@
       "partitionGauge": "Needle Gauge",
       "partitionNestedDonut": "Nested Donut",
       "partitionPictogram": "Pictogram"
+      "setVenn": "Venn Diagram"
     }
   },
   "Playground": {
