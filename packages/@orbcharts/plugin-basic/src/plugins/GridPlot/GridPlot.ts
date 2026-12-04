@@ -37,6 +37,11 @@ import {
   // isSeriesSeprateObservable,
   gridContainerPositionObservable,
   computedStackedDataObservables,
+  signedComputedDataObservable,
+  stackLayoutObservable,
+  filteredStackedMinMaxValueObservable,
+  stackedAxesDataObservable,
+  stackedGraphicTransformObservable,
   categoryScaleDomainValueObservable,
   filteredMinMaxValueObservable,
   gridAxesTransformObservable,
@@ -60,6 +65,8 @@ import { Line } from './layers/Line'
 import { StackedBar } from './layers/StackedBar'
 import { StackedValueAxis } from './layers/StackedValueAxis'
 import { ValueAxis } from './layers/ValueAxis'
+import { BarsPN } from './layers/BarsPN'
+import { StackedLineArea } from './layers/StackedLineArea'
 
 // layers 傳入「建構子」，由 createPlugin 在每個 plugin 實例建立時各自實例化
 //（不可在 module 層級共用 layer 單例，否則同頁多個 plugin 實例會互搶 layer）
@@ -72,7 +79,7 @@ export const GridPlot = defineSVGPlugin<
   defaultParams: DEFAULT_SERIES_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（如 Bar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, LineArea, Line, StackedBar, StackedValueAxis, ValueAxis, ReferenceLine, ReferenceArea, ValueLabel, EndLabel],
+  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, LineArea, Line, StackedBar, StackedValueAxis, ValueAxis, BarsPN, StackedLineArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel],
   setup: (props) => {
     
     // 縮放範圍：由 categoryLink 同步（同組任一 Plugin 的縮放手勢），見 utils/categoryLink.ts
@@ -279,8 +286,27 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    // mirrorSeries：指定的 series 往反方向繪製（只影響座標與數值範圍，資料的 value 不變）
+    const mirrorSeries$ = props.pluginParams$.pipe(
+      map(params => params.mirrorSeries ?? []),
+      distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+      shareReplay(1)
+    )
+    const isMirrored$ = mirrorSeries$.pipe(
+      map(mirrorSeries => mirrorSeries.length > 0),
+      distinctUntilChanged(),
+      shareReplay(1)
+    )
+    const signedComputedData$ = signedComputedDataObservable({
+      computedData$,
+      mirrorSeries$
+    }).pipe(
+      shareReplay(1)
+    )
+
     const computedAxesData$ = gridComputedAxesDataObservable({
       computedData$: computedData$,
+      signedComputedData$,
       categoryAxis$: zoomedCategoryAxis$,
       valueAxis$,
       direction$,
@@ -301,9 +327,18 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    const stackLayout$ = stackLayoutObservable({
+      computedData$,
+      isSeriesSeprate$,
+      pluginParams$: props.pluginParams$
+    }).pipe(
+      shareReplay(1)
+    )
+
     const computedStackedData$ = computedStackedDataObservables({
       computedData$: computedData$,
-      isSeriesSeprate$: isSeriesSeprate$
+      isSeriesSeprate$: isSeriesSeprate$,
+      stackLayout$
     }).pipe(
       shareReplay(1)
     )
@@ -316,15 +351,20 @@ export const GridPlot = defineSVGPlugin<
     )
 
     const filteredMinMaxValue$ = filteredMinMaxValueObservable({
-      computedData$: computedData$,
+      computedData$: signedComputedData$,
       categoryScaleDomainValue$: categoryScaleDomainValue$,
+      symmetric$: isMirrored$,
+      valueAxis$
     }).pipe(
       shareReplay(1)
     )
 
-    const filteredStackedMinMaxValue$ = filteredMinMaxValueObservable({
-      computedData$: computedStackedData$,
-      categoryScaleDomainValue$: categoryScaleDomainValue$,
+    const filteredStackedMinMaxValue$ = filteredStackedMinMaxValueObservable({
+      computedData$,
+      stackLayout$,
+      categoryScaleDomainValue$,
+      symmetric$: isMirrored$,
+      valueAxis$
     }).pipe(
       shareReplay(1)
     )
@@ -345,7 +385,7 @@ export const GridPlot = defineSVGPlugin<
     )
     
     const gridGraphicTransform$ = gridGraphicTransformObservable({
-      computedData$: computedData$,
+      computedData$: signedComputedData$,
       categoryScaleDomainValue$: categoryScaleDomainValue$,
       filteredMinMaxValue$: filteredMinMaxValue$,
       categoryAxis$: zoomedCategoryAxis$,
@@ -360,6 +400,42 @@ export const GridPlot = defineSVGPlugin<
       gridContainerPosition$: gridContainerPosition$,
       gridAxesTransform$: gridAxesTransform$,
       gridGraphicTransform$: gridGraphicTransform$,
+    }).pipe(
+      shareReplay(1)
+    )
+
+    const stackedAxesData$ = stackedAxesDataObservable({
+      computedData$,
+      stackLayout$,
+      direction$,
+      layout$
+    }).pipe(
+      shareReplay(1)
+    )
+
+    const stackGroupAmount$ = stackLayout$.pipe(
+      map(stackLayout => stackLayout.groupAmount),
+      distinctUntilChanged(),
+      shareReplay(1)
+    )
+
+    const stackedGraphicTransform$ = stackedGraphicTransformObservable({
+      computedData$,
+      stackLayout$,
+      categoryScaleDomainValue$,
+      filteredStackedMinMaxValue$,
+      categoryAxis$: zoomedCategoryAxis$,
+      valueAxis$,
+      direction$,
+      layout$
+    }).pipe(
+      shareReplay(1)
+    )
+
+    const stackedGraphicReverseScale$ = gridGraphicReverseScaleObservable({
+      gridContainerPosition$,
+      gridAxesTransform$,
+      gridGraphicTransform$: stackedGraphicTransform$,
     }).pipe(
       shareReplay(1)
     )
@@ -397,6 +473,10 @@ export const GridPlot = defineSVGPlugin<
       updateAxisRequiredPadding,
       categoryAxisTickLabelLayout$: categoryAxisTickLabelLayout$.asObservable(),
       updateCategoryAxisTickLabelLayout,
+      stackedAxesData$,
+      stackGroupAmount$,
+      stackedGraphicTransform$,
+      stackedGraphicReverseScale$,
       // valueAxisPosition$
       // updateScaleDomain$
     }
@@ -453,6 +533,21 @@ export const GridPlot = defineSVGPlugin<
       graphicRenderer: {
         toBe: '"svg" | "canvas"',
         test: (value: any) => value === 'svg' || value === 'canvas'
+      },
+      stackNormalize: {
+        toBeTypes: ['boolean']
+      },
+      stackOffset: {
+        toBe: '"none" | "expand" | "wiggle" | "silhouette"',
+        test: (value: any) => value === 'none' || value === 'expand' || value === 'wiggle' || value === 'silhouette'
+      },
+      stackGroups: {
+        toBe: '"all" | string[][]',
+        test: (value: any) => value === 'all'
+          || (Array.isArray(value) && value.every((group: any) => Array.isArray(group) && group.every((label: any) => typeof label === 'string')))
+      },
+      mirrorSeries: {
+        toBeTypes: ['string[]']
       }
     })
     if (result.status === 'error') {

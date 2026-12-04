@@ -11,6 +11,7 @@ import { ComputedDatumGrid,  } from '../../types/ComputedData'
 import type { ContainerSize, TransformData } from '../../types/Common'
 import { BaseTooltipStyle, BaseTooltipUtils } from '../../baseLayers/types'
 import type { CategoryAxisTickLabelLayout } from '../../baseLayers/BaseCategoryAxis'
+import type { StackOffset, StackGroups } from '../../utils/stackLayout'
 
 // GridPlot 透過 updateShared() 公開、出現在 context.plugins$ 的 shared 內容
 export interface GridPlotShared {
@@ -25,6 +26,19 @@ export interface ComputedLayoutDatumGrid extends ComputedDatumGrid {
   axisYFromZero: number
 }
 export type ComputedAxesDataGrid = ComputedLayoutDatumGrid[][]
+
+// 堆疊後有座標的資料（StackedBar、StackedLineArea 使用；座標為 stackedGraphicTransform$ 的圖形群組座標）
+export interface ComputedStackedLayoutDatumGrid extends ComputedLayoutDatumGrid {
+  /** 堆疊起點（靠近基準線的一端，數值單位；stackNormalize 時為比例） */
+  stackStart: number
+  /** 堆疊終點（遠離基準線的一端，數值單位；stackNormalize 時為比例）。axisY 為終點的座標 */
+  stackEnd: number
+  /** 所屬堆疊（stackGroups 分組後，同一個類別中第幾根） */
+  stackGroupIndex: number
+  /** 起點的座標 */
+  axisYStart: number
+}
+export type ComputedStackedAxesDataGrid = ComputedStackedLayoutDatumGrid[][]
 
 export interface GridPlotExtendContext {
   // 共用類別軸（縮放、輔助線、繪圖區對齊），見 utils/categoryLink.ts
@@ -45,10 +59,10 @@ export interface GridPlotExtendContext {
   computedAxesData$: Observable<ComputedAxesDataGrid> // 有座標的資料
   visibleComputedData$: Observable<ComputedDatumGrid[][]> // filter掉visible=false的資料
   visibleComputedAxesData$: Observable<ComputedAxesDataGrid>
-  computedStackedData$: Observable<ComputedDatumGrid[][]>
+  computedStackedData$: Observable<ComputedDatumGrid[][]> // value 為堆疊後的終點（separateSeries 時為原始資料）
   categoryScaleDomainValue$: Observable<[number, number]>
   filteredMinMaxValue$: Observable<[number, number]>
-  filteredStackedMinMaxValue$: Observable<[number, number]>
+  filteredStackedMinMaxValue$: Observable<[number, number]> // 類別範圍內堆疊後的數值範圍（含起點與終點）
   gridAxesTransform$: Observable<TransformData>
   gridAxesReverseTransform$: Observable<TransformData>
   gridGraphicTransform$: Observable<TransformData>
@@ -60,6 +74,14 @@ export interface GridPlotExtendContext {
   // CategoryAxis 刻度文字的排版（未顯示 CategoryAxis 時為 null），供 CategoryGuide 的 labelRotate: 'auto' 對齊軸上的刻度文字
   categoryAxisTickLabelLayout$: Observable<CategoryAxisTickLabelLayout | null>
   updateCategoryAxisTickLabelLayout: (layout: CategoryAxisTickLabelLayout | null) => void
+  // -- 堆疊（stackNormalize、stackOffset、stackGroups），StackedBar、StackedLineArea、StackedValueAxis 共用 --
+  // 堆疊後有座標的資料（含隱藏的資料）
+  stackedAxesData$: Observable<ComputedStackedAxesDataGrid>
+  // 每個類別並排的堆疊數量（stackGroups）
+  stackGroupAmount$: Observable<number>
+  // 堆疊圖形群組的變形（依堆疊後的數值範圍，與 StackedValueAxis 一致）
+  stackedGraphicTransform$: Observable<TransformData>
+  stackedGraphicReverseScale$: Observable<[number, number][]>
   activeBarParams$: Observable<GridPlotBarParams | null>
   setActiveBarParams: (params: GridPlotBarParams | null) => void
   // valueAxisPosition$: Observable<AxisPosition>
@@ -108,9 +130,32 @@ export interface GridPlotPluginParams {
   /**
    * 資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 支援 canvas 的 Layer：Bar、StackedBar、TriangleBar、Line、LineArea、Point。
+   * 支援 canvas 的 Layer：Bar、BarsPN、StackedBar、TriangleBar、Line、LineArea、StackedLineArea、Point。
    */
   graphicRenderer: 'svg' | 'canvas'
+  /**
+   * 堆疊的 Layer（StackedBar、StackedLineArea）與 StackedValueAxis 是否將每個類別正規化為加總 100%（百分比堆疊）。
+   * 負值以絕對值計算比例；StackedValueAxis 的 tickFormat 為 'auto' 時顯示百分比
+   */
+  stackNormalize: boolean
+  /**
+   * 堆疊的基準線：
+   * - 'none'（預設）：從 0 開始堆疊，正值往上、負值往下分開堆疊
+   * - 'expand'：同 'none' 並正規化為 100%（等同 stackNormalize: true）
+   * - 'wiggle'：串流圖，調整基準線讓各層的起伏最小（適合非負數值）
+   * - 'silhouette'：以 0 為中心上下對稱（適合非負數值）
+   */
+  stackOffset: StackOffset
+  /**
+   * 哪些 series 堆在同一根：'all'（預設）所有 series 堆在同一根；
+   * string[][] 每個陣列為一組 series 名稱，各自堆成一根並排在同一個類別（分組堆疊），未列出的 series 各自成為一根
+   */
+  stackGroups: StackGroups
+  /**
+   * 往反方向繪製的 series 名稱（例如人口金字塔的女性）。數值軸以 0 對稱、刻度顯示絕對值；Tooltip 仍顯示原始數值。
+   * 套用到所有資料圖形 Layer；預設 []（不反向）
+   */
+  mirrorSeries: string[]
 }
 
 // all layer params
@@ -120,7 +165,6 @@ export interface GridPlotAllLayerParams {
   Point: GridPlotPointParams
   CategoryGuide: GridPlotCategoryGuideParams
   Bar: GridPlotBarParams
-  // BarsPN: GridPlotBarPNParams
   StackedBar: GridPlotStackedBarParams
   TriangleBar: GridPlotTriangleBarParams
   CategoryAxis: GridPlotCategoryAxisParams
@@ -191,6 +235,7 @@ export interface GridPlotBarParams {
   barRadius: number | boolean
 }
 
+/** BarsPN：所有 series 的長條畫在類別的同一個位置（正負值長條、搭配 GridPlot 的 mirrorSeries 畫人口金字塔），參數同 Bar */
 export interface GridPlotBarPNParams extends GridPlotBarParams {}
 
 export interface GridPlotStackedBarParams {
@@ -199,6 +244,15 @@ export interface GridPlotStackedBarParams {
   /** 群組之間的間距：'auto'（預設）為類別寬度的 30%，但不超過 10px（類別多時與長條同步縮小）；number 為固定像素 */
   barGroupPadding: number | 'auto'
   barRadius: number | boolean
+  /** 同一個類別並排的堆疊（GridPlot 的 stackGroups 分組）之間的間距（px）；只有一根堆疊時不使用 */
+  barPadding: number
+}
+
+export interface GridPlotStackedLineAreaParams {
+  /** 曲線，d3 的曲線名稱（如 'curveLinear'、'curveMonotoneX'、'curveStepAfter'） */
+  lineCurve: string
+  /** 填色的透明度 [底部, 頂部]（每一層各自由下往上漸層）；預設 [1, 1] 為不漸層 */
+  linearGradientOpacity: [number, number]
 }
 
 export interface GridPlotTriangleBarParams {

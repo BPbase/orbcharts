@@ -1,6 +1,6 @@
 ---
 title: GridPlot
-description: GridPlot 是 grid 資料格式的核心 Plugin，可繪製長條圖、折線圖、區域圖、堆疊長條圖與三角長條圖。
+description: GridPlot 是 grid 資料格式的核心 Plugin，可繪製長條圖、折線圖、區域圖、堆疊長條圖、堆疊區域圖、人口金字塔與三角長條圖。
 nav:
   group: Plugins
   order: 1
@@ -31,6 +31,11 @@ GridPlot 透過不同的 Layer 組合呈現不同圖表：
 - [區域圖（Area Chart）](#區域圖) — `LineArea` Layer
 - [堆疊長條圖（Stacked Bar）](#堆疊長條圖) — `StackedBar` Layer
 - [三角長條圖（Triangle Bar）](#三角長條圖) — `TriangleBar` Layer
+- [正負值長條圖](#正負值長條圖) — `BarsPN` Layer
+- [橫向堆疊、百分比堆疊、分組堆疊長條圖](#堆疊的方式) — `StackedBar` 搭配 `stackNormalize`、`stackGroups`
+- [人口金字塔](#人口金字塔) — `BarsPN` 搭配 `mirrorSeries`
+- [堆疊區域圖、串流圖](#堆疊區域圖) — `StackedLineArea` Layer
+- [階梯折線圖](#階梯折線圖) — `Line` 的 `lineCurve`
 
 ## 快速開始
 
@@ -121,6 +126,71 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 
 `TriangleBar` 以三角形漸層長條呈現，常用於漏斗或強調遞減的視覺效果。
 
+### 正負值長條圖
+
+```ts
+new GridPlot({ BarsPN: {}, CategoryAxis: {}, ValueAxis: {} })
+```
+
+`BarsPN` 把所有系列的長條畫在類別的**同一個位置**（不並排）。例如「收入」為正值、「支出」為負值的兩個系列，會在同一根的上下兩側，各自依系列上色。
+
+### 堆疊的方式
+
+`StackedBar`、`StackedLineArea` 與 `StackedValueAxis` 共用同一份堆疊計算，由 Plugin 參數 `stackNormalize`、`stackOffset`、`stackGroups` 決定：
+
+```ts
+// 橫向堆疊長條圖
+new GridPlot({ StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, direction: 'left-right' })
+
+// 百分比堆疊長條圖：每個類別加總 100%，StackedValueAxis 的刻度自動顯示百分比
+new GridPlot({
+  StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {},
+  stackNormalize: true,
+  valueScale: { scaleDomain: ['auto', 'auto'], scaleRange: [0, 1] } // 數值軸剛好到 100%（預設上方保留 10% 留白）
+})
+
+// 分組堆疊長條圖：每組 series 各自堆成一根，並排在同一個類別
+new GridPlot({
+  StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {},
+  stackGroups: [['North-Online', 'North-Retail'], ['South-Online', 'South-Retail']]
+})
+```
+
+- 正值往上、負值往下**分開堆疊**（`stackOffset: 'none'`）。
+- 隱藏（`visibleFilter`）或沒有值的資料不佔高度；以 `visibleFilter` 隱藏整組 series 時，該組不佔並排的位置。
+- Tooltip 顯示原始數值（百分比堆疊時也是原始數值）。
+
+### 人口金字塔
+
+```ts
+new GridPlot({
+  BarsPN: {}, CategoryAxis: {}, ValueAxis: {},
+  direction: 'left-right',
+  mirrorSeries: ['Male']
+})
+```
+
+`mirrorSeries` 讓指定的系列往**反方向**繪製（只影響圖形的位置，資料不變，Tooltip 仍顯示原始的正值）。有 `mirrorSeries` 時數值軸以 0 對稱、0 位於正中央，刻度顯示絕對值。搭配 `BarsPN` 讓左右兩側的長條對齊在同一個位置。
+
+### 堆疊區域圖
+
+```ts
+new GridPlot({ StackedLineArea: {}, CategoryAxis: {}, StackedValueAxis: {} })
+
+// 串流圖：以 stackOffset 調整基準線
+new GridPlot({ StackedLineArea: {}, CategoryAxis: {}, stackOffset: 'wiggle' })
+```
+
+`StackedLineArea` 的每個系列為一層，下緣為堆疊的起點、上緣為終點，與 `StackedBar` 使用相同的堆疊方式（也可搭配 `stackNormalize` 畫百分比堆疊區域圖）。堆疊區域適合同號的數值；正負值混合時各層會交錯。
+
+### 階梯折線圖
+
+```ts
+new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {}, ValueAxis: {} })
+```
+
+`lineCurve` 可使用 d3 的曲線名稱，例如 `'curveStepAfter'`（階梯）、`'curveMonotoneX'`（平滑）。
+
 ## Plugin 參數
 
 這些參數影響整個 GridPlot 的行為，與 Layer 名稱並列在同一個參數物件中：
@@ -131,12 +201,16 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：`'auto'` 與其他 `'auto'` 的類別軸 Plugin 同一組、`'none'` 不同步、其他字串為自訂群組（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)） |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**（長條、線、點等）的繪製方式。canvas 在資料量大時縮放與更新明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、輔助線、標籤、Legend、Tooltip 一律以 svg 繪製，不受此參數影響。可在執行期以 `updateParams({ graphicRenderer })` 切換。支援 canvas 的 Layer：`Bar`、`StackedBar`、`TriangleBar`、`Line`、`LineArea`、`Point` |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**（長條、線、點等）的繪製方式。canvas 在資料量大時縮放與更新明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、輔助線、標籤、Legend、Tooltip 一律以 svg 繪製，不受此參數影響。可在執行期以 `updateParams({ graphicRenderer })` 切換。支援 canvas 的 Layer：`Bar`、`BarsPN`、`StackedBar`、`TriangleBar`、`Line`、`LineArea`、`StackedLineArea`、`Point` |
 | `valueScale` | `ValueAxis` | 見下表 | 數值軸設定 |
 | `categoryScale` | `ReversibleCategoryAxis` | 見下表 | 類別軸設定 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `stackNormalize` | `boolean` | `false` | 堆疊的 Layer（`StackedBar`、`StackedLineArea`）與 `StackedValueAxis` 是否將每個類別正規化為加總 100%（百分比堆疊）。負值以絕對值計算比例；`StackedValueAxis` 的 `tickFormat` 為 `'auto'` 時顯示百分比 |
+| `stackOffset` | `'none' \| 'expand' \| 'wiggle' \| 'silhouette'` | `'none'` | 堆疊的基準線：`'none'` 從 0 開始堆疊（正值往上、負值往下）；`'expand'` 同 `'none'` 並正規化為 100%（等同 `stackNormalize: true`）；`'wiggle'` 串流圖，讓各層的起伏最小；`'silhouette'` 以 0 為中心上下對稱。`'wiggle'`、`'silhouette'` 適合非負數值 |
+| `stackGroups` | `'all' \| string[][]` | `'all'` | 哪些 series 堆在同一根：`'all'` 全部堆在同一根；`string[][]` 每個陣列為一組 series 名稱，各自堆成一根並排在同一個類別（分組堆疊），未列出的 series 各自成為一根 |
+| `mirrorSeries` | `string[]` | `[]` | 往反方向繪製的 series 名稱（例如人口金字塔的一側）。套用到所有資料圖形 Layer；數值軸以 0 對稱、刻度顯示絕對值；Tooltip 仍顯示原始數值 |
 
 > **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 GridPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`）。
 
@@ -210,6 +284,20 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 | `barWidth` | `number \| 'auto'` | `'auto'` | 長條寬度（像素）；`'auto'` 為自動計算 |
 | `barGroupPadding` | `number \| 'auto'` | `'auto'` | 群組之間的間距：`'auto'` 為類別寬度的 30%，但不超過 10px（類別多時與長條同步縮小，避免長條被壓到 1px）；number 為固定像素（設定 `10` 可維持 4.1 以前的外觀） |
 | `barRadius` | `number \| boolean` | `false` | 圓角 |
+| `barPadding` | `number` | `1` | 同一個類別並排的堆疊（`stackGroups`）之間的間距（px）；只有一根堆疊時不使用 |
+
+### BarsPN（正負值長條）
+
+所有系列的長條畫在類別的同一個位置（不並排），用於正負值長條圖、搭配 `mirrorSeries` 的人口金字塔。參數與 [`Bar`](#bar長條) 相同（`barPadding` 只影響自動計算的長條寬度）。
+
+### StackedLineArea（堆疊區域）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `lineCurve` | `string` | `'curveLinear'` | 曲線類型（D3 curve 名稱） |
+| `linearGradientOpacity` | `[number, number]` | `[1, 1]` | 每一層由下往上的漸層透明度 [底部, 頂部]；預設不漸層 |
+
+堆疊方式由 Plugin 參數 `stackNormalize`、`stackOffset` 決定（見[堆疊的方式](#堆疊的方式)），搭配 `StackedValueAxis` 顯示數值軸。
 
 ### TriangleBar（三角長條）
 
@@ -261,7 +349,7 @@ new GridPlot({ TriangleBar: {}, CategoryAxis: {}, ValueAxis: {} })
 
 ### StackedValueAxis（堆疊數值軸）
 
-參數與 [`ValueAxis`](#valueaxis數值軸) 相同，用於堆疊長條圖。
+參數與 [`ValueAxis`](#valueaxis數值軸) 相同，用於 `StackedBar`、`StackedLineArea`：數值範圍為堆疊後的範圍（依 `stackNormalize`、`stackOffset`、`stackGroups` 計算）。百分比堆疊時 `tickFormat: 'auto'` 顯示百分比。
 
 ### CategoryGuide（類別輔助線）
 
@@ -301,6 +389,10 @@ interface GridPlotPluginParams {
   datasetIndex: number
   categoryLink: 'auto' | 'none' | string
   graphicRenderer: 'svg' | 'canvas'
+  stackNormalize: boolean
+  stackOffset: 'none' | 'expand' | 'wiggle' | 'silhouette'
+  stackGroups: 'all' | string[][]
+  mirrorSeries: string[]
 }
 
 interface GridPlotAllLayerParams {
@@ -315,6 +407,8 @@ interface GridPlotAllLayerParams {
   StackedValueAxis: GridPlotStackedValueAxisParams
   CategoryGuide: GridPlotCategoryGuideParams
   CategoryZoom: GridPlotCategoryZoomParams
+  BarsPN: GridPlotBarPNParams
+  StackedLineArea: GridPlotStackedLineAreaParams
   ReferenceLine: GridPlotReferenceLineParams
   ReferenceArea: GridPlotReferenceAreaParams
   ValueLabel: GridPlotValueLabelParams
