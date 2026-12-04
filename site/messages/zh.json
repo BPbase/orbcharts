@@ -150,6 +150,10 @@
       "partitionLiquidFill": "水球圖（Liquid Fill）",
       "partitionTagCloud": "泡泡標籤雲（Tag Cloud）",
       "scatterHexbin": "六角箱密度圖",
+      "distributionSwarmBubble": "數值軸泡泡（Swarm Bubble）",
+      "distributionBeeswarm": "蜂群圖（Beeswarm）",
+      "distributionViolin": "小提琴圖（Violin Plot）",
+      "distributionRidgeline": "山脊圖（Ridgeline Plot）",
       "orbitBubble": "軌道泡泡圖（Orbit Bubble）",
       "orbitRadialBubble": "中心輻射泡泡圖（Radial Bubble）",
       "hierarchyForceTree": "力導向樹（Force Tree）"

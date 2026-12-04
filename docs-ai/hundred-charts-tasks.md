@@ -124,8 +124,8 @@
 | T-RANK-1 | 2 | RankedPlot 凹凸圖 | 53 | Wave 0 | GPT | 審查中 | [#8](https://github.com/upstairs0102/orbcharts/pull/8) |
 | T-FORCE-0 | 2 | 力導向泡泡共用核心 | — | Wave 0 | Claude | 審查中 | [#10](https://github.com/upstairs0102/orbcharts/pull/10) |
 | T-ORB-PART | 3 | 分群泡泡、水球、泡泡標籤雲 | 72、82、89 | T-FORCE-0、T-PART-1 | Claude | 審查中 | [#18](https://github.com/upstairs0102/orbcharts/pull/18) |
-| T-ORB-DIST | 3 | 蜂群、數值軸泡泡、小提琴、山脊 | 73、74、91、92 | T-FORCE-0、T-DIST-1 | Gemini | 待開始 | |
-| T-ORB-ORBIT | 3 | OrbitPlot（新） | 78、79 | T-FORCE-0 | Claude | 已完成 | [#21](https://github.com/upstairs0102/orbcharts/pull/21) |
+| T-ORB-DIST | 3 | 蜂群、數值軸泡泡、小提琴、山脊 | 73、74、91、92 | T-FORCE-0、T-DIST-1 | Gemini | 審查中 | [#23](https://github.com/upstairs0102/orbcharts/pull/23) |
+| T-ORB-ORBIT | 3 | OrbitPlot（新） | 78、79 | T-FORCE-0 | Claude | 審查中 | [#21](https://github.com/upstairs0102/orbcharts/pull/21) |
 | T-ORB-HIER | 3 | 力導向樹 | 77 | T-FORCE-0、T-HIER-1 | Claude | 審查中 | [#24](https://github.com/upstairs0102/orbcharts/pull/24) |
 | T-ORB-NET | 3 | 群組外框力導向 | 83 | T-NET-1 | Gemini | 待開始 | |
 | T-ORB-SCAT | 3 | 動態氣泡、等高線、連線散佈 | 81、93、94 | T-SCAT-1 | GPT | 待開始 | |

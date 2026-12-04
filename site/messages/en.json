@@ -150,6 +150,10 @@
       "partitionLiquidFill": "Liquid Fill Chart",
       "partitionTagCloud": "Bubble Tag Cloud",
       "scatterHexbin": "Hexbin Density Plot",
+      "distributionSwarmBubble": "Swarm Bubble",
+      "distributionBeeswarm": "Beeswarm Plot",
+      "distributionViolin": "Violin Plot",
+      "distributionRidgeline": "Ridgeline Plot",
       "orbitBubble": "Orbit Bubble Chart",
       "orbitRadialBubble": "Radial Bubble Chart",
       "hierarchyForceTree": "Force-Directed Tree"

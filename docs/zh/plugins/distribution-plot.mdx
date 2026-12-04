@@ -56,3 +56,43 @@ plot.showOnly(['BoxPlot', 'Strip', 'ValueAxis'])
 ## ValueAxis
 
 水平軸顯示樣本數值，每列標示系列名稱。開啟 Histogram 時，左側的小刻度標示頻數。此輔助層使用 SVG。`tickFormat` 採用共用的 `NumberFormat`，預設 `'auto'` 依圖表語系格式化。
+
+## SwarmBubble
+
+以力導向碰撞避讓（`forceX` 對齊數值軸 + `forceCollide`）排列每個樣本的泡泡，讓數值相近的樣本自然散開且互不重疊。同時支援 `svg` 與 `canvas`。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `radiusRange` | `[number, number]` | `[5, 14]` | 泡泡半徑範圍（px），依面積縮放。 |
+| `sizeDimension` | `'auto' \| 'none' \| string \| number` | `'auto'` | 決定泡泡大小的維度；`'auto'` 在多維資料取第二維、單維資料取樣本值，`'none'` 為固定半徑。 |
+| `collisionSpacing` | `number` | `1.5` | 泡泡碰撞避讓的間距（px）。 |
+
+## Beeswarm
+
+與 `SwarmBubble` 共用同一套力導向碰撞核心，但所有樣本採用固定點大小，適合檢視精確的樣本分布與離群值。同時支援 `svg` 與 `canvas`。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `radius` | `number` | `4.5` | 蜂群點半徑（px）。 |
+| `collisionSpacing` | `number` | `1.5` | 點與點之間的碰撞間距（px）。 |
+
+## Violin
+
+以高斯核密度估計（KDE）繪製各系列的上下對稱密度輪廓，圖層順序位於 `BoxPlot` 下方，可直接疊合 `BoxPlot` 或 `Strip` 一起檢視。同時支援 `svg` 與 `canvas`。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `bandwidth` | `number \| 'auto'` | `'auto'` | 核密度頻寬；`'auto'` 使用 Silverman 經驗法則。 |
+| `fillOpacity` | `number` | `0.35` | 區域填色透明度（`0` ~ `1`）。 |
+| `strokeWidth` | `number` | `1.5` | 輪廓線寬度（px）。 |
+
+## Ridgeline
+
+將多個系列的核密度曲線依列上下錯開並適度重疊（山脊圖／Joyplot），便於快速比較多組分布的峰位與偏態。同時支援 `svg` 與 `canvas`。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `bandwidth` | `number \| 'auto'` | `'auto'` | 核密度頻寬；`'auto'` 使用 Silverman 經驗法則。 |
+| `overlap` | `number` | `1.5` | 相鄰山脊的重疊高度倍數（`0.5` ~ `4`）。 |
+| `fillOpacity` | `number` | `0.72` | 區域填色透明度（`0` ~ `1`）。 |
+| `strokeWidth` | `number` | `1.5` | 輪廓線寬度（px）。 |
