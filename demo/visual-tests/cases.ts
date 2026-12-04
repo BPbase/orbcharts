@@ -3,12 +3,9 @@
 import type { RawData, DeepPartial, Encoding, Theme } from '@orbcharts/core'
 import {
   DistributionPlot,
-  Tooltip,
   GridPlot,
   PartitionPlot,
-  Tooltip,
   ScatterPlot,
-  Tooltip,
   NetworkPlot,
   HierarchyPlot,
   Legend,
@@ -648,6 +645,7 @@ export const visualCases: VisualCase[] = [
     data: gridData,
     renderers: BOTH,
     createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
   {
     id: 'wordcloud-words',
     data: [
@@ -680,6 +678,7 @@ export const visualCases: VisualCase[] = [
     data: graphData,
     renderers: BOTH,
     createPlugins: r => [new FlowPlot({ ...noAnimation, ...withRenderer(r), Alluvial: {} } as any)]
+  },
   {
     id: 'range-candlestick',
     data: stockData,
@@ -700,7 +699,6 @@ export const visualCases: VisualCase[] = [
       new Tooltip()
     ]
   },
-  {
   // ---- RankedPlot 凹凸圖（T-RANK-1）----
   {
     id: 'ranked-bump',
@@ -786,6 +784,7 @@ export const visualCases: VisualCase[] = [
     data: graphData,
     renderers: BOTH,
     createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ArcDiagram: {} } as any)]
+  },
   {
     id: 'distribution-histogram',
     data: distributionData,
@@ -807,11 +806,15 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     createPlugins: r => [new DistributionPlot({ ...noAnimation, ...withRenderer(r), Strip: {}, ValueAxis: {} }), new Tooltip()]
   },
+  {
     id: 'scatter-quadrant',
     data: multivariateData,
     renderers: BOTH,
     createPlugins: r => [
       new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, QuadrantGuide: {}, PointLabel: {}, XYAxes: {}, XZoom: {} }),
+      new Tooltip()
+    ]
+  },
   // ---- HierarchyPlot 版面（T-HIER-1）----
   {
     id: 'hierarchy-sunburst',
@@ -938,6 +941,7 @@ export const visualCases: VisualCase[] = [
     ],
     renderers: BOTH,
     createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: { zoomable: true } } as any)]
+  },
   {
     id: 'partition-waffle',
     data: seriesData,
@@ -990,6 +994,10 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     createPlugins: r => [
       new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} }),
+      new Tooltip()
+    ]
+  },
+  {
     id: 'partition-progress-ring',
     data: progressData,
     renderers: BOTH,
@@ -1025,6 +1033,8 @@ export const visualCases: VisualCase[] = [
       new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, valueScale: temperatureScale }),
       new Tooltip()
     ]
+  },
+  {
     id: 'scatter-point-label',
     data: multivariateData,
     renderers: BOTH,

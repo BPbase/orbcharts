@@ -171,6 +171,8 @@ export interface GridPlotAllLayerParams {
   ValueAxis: GridPlotValueAxisParams
   StackedValueAxis: GridPlotStackedValueAxisParams
   CategoryZoom: GridPlotCategoryZoomParams
+  BarsPN: GridPlotBarPNParams
+  StackedLineArea: GridPlotStackedLineAreaParams
   ReferenceLine: GridPlotReferenceLineParams
   ReferenceArea: GridPlotReferenceAreaParams
   ValueLabel: GridPlotValueLabelParams

@@ -464,13 +464,8 @@ export function createForceNetworkCanvas<
     debounceTime(0),
     map(data => {
       simLayout = data.layout
-      // 參數改變時重建模擬，並停止前一個模擬（避免兩個模擬同時移動節點）
-      if (simulation) {
-        simulation.on('tick', null)
-        simulation.stop()
-      }
-      simulation = createSimulation(data.layout, data.layerParams)
-      return simulation
+      // 參數改變時重建模擬；rebuild 會先停止前一個模擬（避免兩個模擬同時移動節點）
+      return bubbles.rebuild(() => createSimulation(data.layout, data.layerParams))
     })
   )
 
@@ -492,26 +487,22 @@ export function createForceNetworkCanvas<
       fontSizePx: data.fontSizePx,
       fontFamily: getFontFamily()
     })
-    bubbles.update(renderData.nodes, drawNow, 0.3, simulation => {
-      simulation.force<d3.ForceLink<N, d3.SimulationLinkDatum<N>>>('link').links(renderData.edges)
-    })
-    data.simulation.nodes(data.renderData.nodes)
-      .on('tick', drawNow)
-    ;(data.simulation.force('link') as any).links(data.renderData.edges)
-
-    if (simLayout) {
-      applyForceLayoutForces(data.simulation, {
-        nodes: data.renderData.nodes,
-        edges: data.renderData.edges,
-        layout: simLayout,
-        layoutMode: data.layerParams.layout ?? 'force',
-        focusNode: data.layerParams.focusNode ?? null
-      })
-    }
-
     const layoutMode = data.layerParams.layout ?? 'force'
+    // 放射／環形版面或聚焦節點需要較高的初始溫度，才能讓節點移到目標位置
     const initAlpha = layoutMode !== 'force' || data.layerParams.focusNode ? 0.8 : 0.3
-    data.simulation.alpha(initAlpha).restart()
+    bubbles.update(renderData.nodes, drawNow, initAlpha, simulation => {
+      simulation.force<d3.ForceLink<N, d3.SimulationLinkDatum<N>>>('link').links(renderData.edges)
+      // 依 layout（force / radial / circular）與 focusNode 加上額外的定位力
+      if (simLayout) {
+        applyForceLayoutForces(simulation, {
+          nodes: renderData.nodes,
+          edges: renderData.edges,
+          layout: simLayout,
+          layoutMode,
+          focusNode: data.layerParams.focusNode ?? null
+        })
+      }
+    })
     scheduleDraw()
   })
 
