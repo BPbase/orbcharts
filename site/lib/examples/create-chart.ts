@@ -17,6 +17,7 @@ import {
   PolarPlot,
 } from '@orbcharts/plugin-basic'
 import { FlowPlot } from '@orbcharts/plugin-flow'
+import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
 import { SetPlot } from '@orbcharts/plugin-set'
 import type { ExampleData, ExampleSpec, PluginKey } from './types'
 import { exampleDataMap } from './data'
@@ -40,6 +41,7 @@ export const pluginConstructors: Record<PluginKey, new (params?: never) => unkno
   DistributionPlot,
   SetPlot,
   PolarPlot,
+  ScatterPlotWithHexbin,
 } as never
 
 export interface CreateChartOptions {

@@ -17,6 +17,7 @@ import {
   PolarPlot,
   Tooltip
 } from '@orbcharts/plugin-basic'
+import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
 import { FlowPlot } from '@orbcharts/plugin-flow'
 import { SetPlot } from '@orbcharts/plugin-set'
 import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'
@@ -1169,6 +1170,45 @@ export const visualCases: VisualCase[] = [
     data: gridData,
     renderers: BOTH,
     createPlugins: r => [new PolarPlot({ ...noAnimation, ...withRenderer(r), RadialStackedBar: {}, PolarAxis: {} })]
+  },
+  // ---- PartitionPlot 的 Orb 特色（T-ORB-PART）----
+  // #72 分群泡泡：groupBy 依 series 分群（Bubble 只有 svg 版）
+  {
+    id: 'partition-bubble-group',
+    data: bubbleGroupData(),
+    renderers: null,
+    settleMs: 6000,
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, Bubble: { groupBy: 'series' } })]
+  },
+  // #82 水球：關閉波浪動畫（waveDuration: 0）讓畫面固定；水面穿過文字時上下兩色
+  {
+    id: 'partition-liquid-fill',
+    data: [{ series: 'Done', name: 'Done', value: 52 }],
+    renderers: BOTH,
+    createPlugins: r => [new PartitionPlot({ ...noAnimation, ...withRenderer(r), LiquidFill: { waveDuration: 0 } })]
+  },
+  // #89 泡泡標籤雲：labelOnly 只顯示文字
+  {
+    id: 'partition-tag-cloud',
+    data: tagCloudData(),
+    renderers: null,
+    settleMs: 6000,
+    encoding: { color: { by: 'category' } },
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, Bubble: { labelOnly: true } })]
+  }
+  {
+    id: 'scatter-hexbin',
+    data: Array.from({ length: 420 }, (_, i) => {
+      const cluster = i % 3
+      const x = (i * 19 % 31) - 15
+      const y = (i * 13 % 23) - 11
+      return { name: String(i), series: String(cluster), x: 28 + 18 * cluster + x, y: 32 + 12 * cluster + x / 2 + y }
+    }),
+    renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlotWithHexbin({ ...noAnimation, ...withRenderer(r), Hexbin: { radius: 14 }, XYAxes: {}, XZoom: {} }),
+      new Tooltip()
+    ]
   }
 ]
 
@@ -1206,4 +1246,19 @@ function mixedSignData (): RawData {
     ...[-120, 180, 220, -200].map((value, i) => ({ series: 'B', category: categories[i], value })),
     ...[150, null, 180, 160].map((value, i) => ({ series: 'C', category: categories[i], value }))
   ] as RawData
+}
+
+// ---- T-ORB-PART 的資料（function 宣告會提升，放在檔案尾端）----
+
+function bubbleGroupData (): RawData {
+  return [
+    ...([['Web', 320], ['App', 540], ['CRM', 260], ['Pay', 180]] as const).map(([name, value]) => ({ series: 'Eng', name, value })),
+    ...([['Ads', 380], ['Social', 160], ['Events', 120]] as const).map(([name, value]) => ({ series: 'Mkt', name, value })),
+    ...([['Support', 240], ['Office', 150], ['Legal', 110], ['Audit', 70]] as const).map(([name, value]) => ({ series: 'Ops', name, value }))
+  ]
+}
+
+function tagCloudData (): RawData {
+  return ([['Chart', 120], ['D3', 88], ['RxJS', 55], ['Canvas', 46], ['SVG', 52], ['Plugin', 64], ['Layer', 40], ['Zoom', 24], ['Color', 30], ['Legend', 26]] as const)
+    .map(([name, value]) => ({ series: 'Tags', category: name, name, value }))
 }

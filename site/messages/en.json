@@ -144,7 +144,11 @@
       "setVenn": "Venn Diagram",
       "polarRadar": "Radar Chart",
       "polarRadialBar": "Radial Bar Chart",
-      "polarRadialStackedBar": "Radial Stacked Bar Chart"
+      "polarRadialStackedBar": "Radial Stacked Bar Chart",
+      "partitionGroupedBubble": "Grouped Bubble Chart",
+      "partitionLiquidFill": "Liquid Fill Chart",
+      "partitionTagCloud": "Bubble Tag Cloud",
+      "scatterHexbin": "Hexbin Density Plot"
     }
   },
   "Playground": {

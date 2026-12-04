@@ -125,11 +125,12 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
   const blocks: string[] = []
 
   if (options.mode === 'standalone') {
-    // 獨立模組（@orbcharts/plugin-wordcloud、plugin-flow、plugin-set）分開 import，其餘由 orbcharts 統包匯出
+    // 獨立模組分開 import，其餘由 orbcharts 統包匯出
     const externalPluginPackages: Partial<Record<string, string>> = {
       WordCloudPlot: '@orbcharts/plugin-wordcloud',
       FlowPlot: '@orbcharts/plugin-flow',
       SetPlot: '@orbcharts/plugin-set',
+      ScatterPlotWithHexbin: '@orbcharts/plugin-density',
     }
     const pluginTypes = [...new Set(spec.chart.plugins.map((p) => p.type))]
     const basicPlugins = pluginTypes.filter((t) => !externalPluginPackages[t])

@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest'
+import type { Colors, ModelDatumMultivariate, Theme } from '@orbcharts/core'
+import { buildHexPanels } from '../plugins/ScatterPlotWithHexbin/scene'
+
+const colors: Colors = { data: [], primary: '#000', secondary: '#888', dataContrast: [], background: '#fff' }
+const theme: Theme = { colorScheme: 'light', colors: { light: colors, dark: colors }, fontSize: 12 }
+
+function point (value: number, series: string) {
+  const datum: ModelDatumMultivariate = {
+    id: String(value), modelType: 'multivariate', index: 0, name: 'sample',
+    value, data: {}, color: '#000', series, seriesIndex: 0,
+    category: '', categoryIndex: 0, multivariate: []
+  }
+  return { x: value, y: value, datum }
+}
+
+const panel = {
+  left: 10, top: 20, width: 50, height: 50,
+  xScale: (n: number) => n * 2, yScale: (n: number) => 50 - n * 2
+}
+
+describe('六角箱面板與事件資料', () => {
+  it('先投影並裁切；不同面板各自分箱，相同筆數使用相同顏色', () => {
+    const a = point(10, 'A')
+    const b = point(10, 'B')
+    const inputs = [
+      { ...panel, points: [a, b, point(50, 'B')] },
+      { ...panel, left: 70, points: [a, a, point(20, 'A')] }
+    ]
+    const [first, second] = buildHexPanels(inputs, 8, theme, 'zh-TW')
+    expect(first.cells).toHaveLength(1)
+    expect(second.cells).toHaveLength(2)
+    expect(first.cells[0].target).toMatchObject({
+      series: '', value: 2, data: { count: 2, members: [a.datum, b.datum] },
+      multivariate: [{ index: 0, name: '筆數', value: 2 }]
+    })
+    expect(first.cells[0].target.color).toBe(second.cells[0].target.color)
+    expect(first.cells[0].target.color).not.toBe(second.cells[1].target.color)
+    expect(second.cells[0].target.series).toBe('A')
+  })
+
+  it('切換佈景採用對應色階，更新時空面板會清空', () => {
+    const input = { ...panel, points: [point(3, 'A')] }
+    const light = buildHexPanels([input], 10, theme, 'en-US')
+    const dark = buildHexPanels([input], 10, { ...theme, colorScheme: 'dark' }, 'en-US')
+    expect(light[0].cells[0].target.color).not.toBe(dark[0].cells[0].target.color)
+    expect(light[0].cells[0].target.multivariate[0].name).toBe('Count')
+    expect(buildHexPanels([{ ...panel, points: [] }], 10, theme, 'en-US')[0].cells).toEqual([])
+  })
+})

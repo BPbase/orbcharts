@@ -920,6 +920,18 @@
       "Bubble.force.velocityDecay": {
         "type": "number"
       },
+      "Bubble.groupBy": {
+        "type": "'none' | 'series'",
+        "doc": "泡泡的分群方式（切換時以力導向動畫重新排列）：\n- 'none'（預設）：所有泡泡聚集成一團\n- 'series'：依 series 分群，每群聚集在各自的群中心（群的大小依泡泡面積總和）。separateSeries 時每個 series 已有各自的容器，效果同 'none'",
+        "options": [
+          "none",
+          "series"
+        ]
+      },
+      "Bubble.labelOnly": {
+        "type": "boolean",
+        "doc": "是否只顯示文字（泡泡標籤雲）：true 時不填滿泡泡，文字大小依泡泡大小（數值）、以資料色顯示，泡泡之間不重疊。\n此時 bubbleLabel.colorType 不使用，文字不逐字斷行（只在空白處換行）"
+      },
       "Funnel": {
         "type": "PartitionPlotFunnelParams"
       },
@@ -974,6 +986,29 @@
       "Indicator.value": {
         "type": "number",
         "doc": "以可見正數總和為滿刻度的讀值。"
+      },
+      "LiquidFill": {
+        "type": "PartitionPlotLiquidFillParams"
+      },
+      "LiquidFill.labelVisible": {
+        "type": "boolean",
+        "doc": "是否在中央顯示百分比"
+      },
+      "LiquidFill.targetValue": {
+        "type": "number",
+        "doc": "滿水位所代表的目標數值，須大於零（同 ProgressRing）；水位為顯示中的正數總和 / targetValue"
+      },
+      "LiquidFill.waveAmplitude": {
+        "type": "number",
+        "doc": "波高占液體圓半徑的比例；0 為平靜的水面"
+      },
+      "LiquidFill.waveCount": {
+        "type": "number",
+        "doc": "液體圓的直徑內有幾個完整的波，須大於零"
+      },
+      "LiquidFill.waveDuration": {
+        "type": "number",
+        "doc": "波浪移動一個波長所需的時間（毫秒）；0 為不播放波浪動畫"
       },
       "Pie": {
         "type": "PartitionPlotPieParams"
@@ -1179,7 +1214,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "Waffle、Funnel、ProgressRing 與 Indicator 的繪製方式，預設 canvas。",
+        "doc": "Waffle、Funnel、ProgressRing、LiquidFill 與 Indicator 的繪製方式，預設 canvas。",
         "options": [
           "svg",
           "canvas"
@@ -5506,6 +5541,605 @@
       "visibleFilter": {
         "type": "(datum: ModelDatumSeries) => boolean",
         "doc": "傳回 true 的資料列才參與排版。"
+      }
+    },
+    "ScatterPlotWithHexbin": {
+      "Bubble": {
+        "type": "ScatterPlotBubbleParams"
+      },
+      "Bubble.arcScaleType": {
+        "type": "ArcScaleType",
+        "expanded": "'area' | 'radius'",
+        "options": [
+          "area",
+          "radius"
+        ]
+      },
+      "Bubble.fillColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Bubble.sizeAdjust": {
+        "type": "number"
+      },
+      "Bubble.strokeColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Bubble.strokeWidth": {
+        "type": "number"
+      },
+      "Bubble.valueLinearOpacity": {
+        "type": "[number, number]"
+      },
+      "Hexbin": {
+        "type": "HexbinParams"
+      },
+      "Hexbin.radius": {
+        "type": "number",
+        "doc": "六角箱中心到頂點的距離（CSS px），需為有限正數。放大時以相同像素半徑重新分箱。"
+      },
+      "Point": {
+        "type": "ScatterPlotPointParams"
+      },
+      "Point.fillColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Point.radius": {
+        "type": "number"
+      },
+      "Point.strokeColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Point.strokeWidth": {
+        "type": "number"
+      },
+      "PointLabel": {
+        "type": "ScatterPlotPointLabelParams"
+      },
+      "PointLabel.labelColorType": {
+        "type": "ColorType",
+        "doc": "標籤文字顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "PointLabel.labelFn": {
+        "type": "(datum: ComputedDatumMultivariate) => string",
+        "doc": "由資料點產生標籤文字。回傳空字串可略過該點。"
+      },
+      "QuadrantGuide": {
+        "type": "ScatterPlotQuadrantGuideParams"
+      },
+      "QuadrantGuide.titles": {
+        "type": "[string, string, string, string]",
+        "doc": "左上、右上、左下、右下的標題。空字串隱藏該標題。"
+      },
+      "QuadrantGuide.xValue": {
+        "type": "number | 'auto'",
+        "doc": "X 分界值。auto 使用面板可見資料 X 範圍的中點。",
+        "options": [
+          "auto"
+        ]
+      },
+      "QuadrantGuide.yValue": {
+        "type": "number | 'auto'",
+        "doc": "Y 分界值。auto 使用面板可見資料 Y 範圍的中點。",
+        "options": [
+          "auto"
+        ]
+      },
+      "TrendLine": {
+        "type": "ScatterPlotTrendLineParams"
+      },
+      "TrendLine.lineColorType": {
+        "type": "ColorType",
+        "doc": "迴歸線顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TrendLine.strokeWidth": {
+        "type": "number",
+        "doc": "迴歸線寬（像素）。"
+      },
+      "XYAxes": {
+        "type": "ScatterPlotXYAxesParams"
+      },
+      "XYAxes.xAxis": {
+        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; tickFullLineDasharray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
+      },
+      "XYAxes.xAxis.axisLineColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.xAxis.axisLineVisible": {
+        "type": "boolean"
+      },
+      "XYAxes.xAxis.label": {
+        "type": "string"
+      },
+      "XYAxes.xAxis.labelColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.xAxis.labelOffset": {
+        "type": "[number, number]"
+      },
+      "XYAxes.xAxis.tickColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.xAxis.tickFormat": {
+        "type": "NumberFormat",
+        "expanded": "'auto' | 'compact' | 'percent' | 'integer' | (string & {}) | Intl.NumberFormatOptions | ((value: number) => string | number)",
+        "options": [
+          "auto",
+          "compact",
+          "percent",
+          "integer"
+        ]
+      },
+      "XYAxes.xAxis.tickFullLine": {
+        "type": "boolean"
+      },
+      "XYAxes.xAxis.tickFullLineDasharray": {
+        "type": "string"
+      },
+      "XYAxes.xAxis.tickLineVisible": {
+        "type": "boolean"
+      },
+      "XYAxes.xAxis.tickPadding": {
+        "type": "number"
+      },
+      "XYAxes.xAxis.tickTextColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.xAxis.ticks": {
+        "type": "number | 'auto' | null",
+        "doc": "刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'）",
+        "options": [
+          "auto"
+        ]
+      },
+      "XYAxes.yAxis": {
+        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; tickFullLineDasharray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
+      },
+      "XYAxes.yAxis.axisLineColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.yAxis.axisLineVisible": {
+        "type": "boolean"
+      },
+      "XYAxes.yAxis.label": {
+        "type": "string"
+      },
+      "XYAxes.yAxis.labelColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.yAxis.labelOffset": {
+        "type": "[number, number]"
+      },
+      "XYAxes.yAxis.tickColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.yAxis.tickFormat": {
+        "type": "NumberFormat",
+        "expanded": "'auto' | 'compact' | 'percent' | 'integer' | (string & {}) | Intl.NumberFormatOptions | ((value: number) => string | number)",
+        "options": [
+          "auto",
+          "compact",
+          "percent",
+          "integer"
+        ]
+      },
+      "XYAxes.yAxis.tickFullLine": {
+        "type": "boolean"
+      },
+      "XYAxes.yAxis.tickFullLineDasharray": {
+        "type": "string"
+      },
+      "XYAxes.yAxis.tickLineVisible": {
+        "type": "boolean"
+      },
+      "XYAxes.yAxis.tickPadding": {
+        "type": "number"
+      },
+      "XYAxes.yAxis.tickTextColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.yAxis.ticks": {
+        "type": "number | 'auto' | null",
+        "doc": "刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'）",
+        "options": [
+          "auto"
+        ]
+      },
+      "XYGuide": {
+        "type": "ScatterPlotXYGuideParams"
+      },
+      "XYGuide.xAxis": {
+        "type": "{ showLine: boolean; showLabel: boolean; lineDashArray: string; lineColorType: ColorType; labelColorType: ColorType; labelTextColorType: ColorType; labelTextFormat: NumberFormat; labelPadding: number }"
+      },
+      "XYGuide.xAxis.labelColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYGuide.xAxis.labelPadding": {
+        "type": "number"
+      },
+      "XYGuide.xAxis.labelTextColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYGuide.xAxis.labelTextFormat": {
+        "type": "NumberFormat",
+        "expanded": "'auto' | 'compact' | 'percent' | 'integer' | (string & {}) | Intl.NumberFormatOptions | ((value: number) => string | number)",
+        "options": [
+          "auto",
+          "compact",
+          "percent",
+          "integer"
+        ]
+      },
+      "XYGuide.xAxis.lineColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYGuide.xAxis.lineDashArray": {
+        "type": "string"
+      },
+      "XYGuide.xAxis.showLabel": {
+        "type": "boolean"
+      },
+      "XYGuide.xAxis.showLine": {
+        "type": "boolean"
+      },
+      "XYGuide.yAxis": {
+        "type": "{ showLine: boolean; showLabel: boolean; lineDashArray: string; lineColorType: ColorType; labelColorType: ColorType; labelTextColorType: ColorType; labelTextFormat: NumberFormat; labelPadding: number }"
+      },
+      "XYGuide.yAxis.labelColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYGuide.yAxis.labelPadding": {
+        "type": "number"
+      },
+      "XYGuide.yAxis.labelTextColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYGuide.yAxis.labelTextFormat": {
+        "type": "NumberFormat",
+        "expanded": "'auto' | 'compact' | 'percent' | 'integer' | (string & {}) | Intl.NumberFormatOptions | ((value: number) => string | number)",
+        "options": [
+          "auto",
+          "compact",
+          "percent",
+          "integer"
+        ]
+      },
+      "XYGuide.yAxis.lineColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYGuide.yAxis.lineDashArray": {
+        "type": "string"
+      },
+      "XYGuide.yAxis.showLabel": {
+        "type": "boolean"
+      },
+      "XYGuide.yAxis.showLine": {
+        "type": "boolean"
+      },
+      "XZoom": {
+        "type": "ScatterPlotXZoomParams"
+      },
+      "container": {
+        "type": "Container"
+      },
+      "container.columnAmount": {
+        "type": "number"
+      },
+      "container.columnGap": {
+        "type": "number | 'auto'",
+        "options": [
+          "auto"
+        ]
+      },
+      "container.rowAmount": {
+        "type": "number"
+      },
+      "container.rowGap": {
+        "type": "number | 'auto'",
+        "options": [
+          "auto"
+        ]
+      },
+      "datasetIndex": {
+        "type": "number"
+      },
+      "graphicRenderer": {
+        "type": "'svg' | 'canvas'",
+        "doc": "資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Point、Bubble、TrendLine。",
+        "options": [
+          "svg",
+          "canvas"
+        ]
+      },
+      "separateSeries": {
+        "type": "boolean"
+      },
+      "styles": {
+        "type": "GraphicStyles"
+      },
+      "styles.highlightDefault": {
+        "type": "string | null"
+      },
+      "styles.highlightTarget": {
+        "type": "HighlightTarget",
+        "expanded": "'series' | 'category' | 'datum' | 'none'",
+        "options": [
+          "series",
+          "category",
+          "datum",
+          "none"
+        ]
+      },
+      "styles.padding": {
+        "type": "PaddingParam",
+        "doc": "留白：像素或百分比（例如 '30%'，相對於圖表的寬或高），可用來把多個 Plugin 排成不同的面板"
+      },
+      "styles.padding.bottom": {
+        "type": "PaddingValue",
+        "expanded": "number | `${number}%`"
+      },
+      "styles.padding.left": {
+        "type": "PaddingValue",
+        "expanded": "number | `${number}%`"
+      },
+      "styles.padding.right": {
+        "type": "PaddingValue",
+        "expanded": "number | `${number}%`"
+      },
+      "styles.padding.top": {
+        "type": "PaddingValue",
+        "expanded": "number | `${number}%`"
+      },
+      "styles.transitionDuration": {
+        "type": "number"
+      },
+      "styles.transitionEase": {
+        "type": "string"
+      },
+      "styles.unhighlightedOpacity": {
+        "type": "number"
+      },
+      "visibleFilter": {
+        "type": "VisibleFilter<'grid'>"
+      },
+      "xScale": {
+        "type": "XYAxis"
+      },
+      "xScale.scaleDomain": {
+        "type": "[number | 'min' | 'auto', number | 'max' | 'auto']",
+        "expanded": "[number | \"auto\" | \"min\", number | \"auto\" | \"max\"]"
+      },
+      "xScale.scaleRange": {
+        "type": "[number, number]"
+      },
+      "yScale": {
+        "type": "XYAxis"
+      },
+      "yScale.scaleDomain": {
+        "type": "[number | 'min' | 'auto', number | 'max' | 'auto']",
+        "expanded": "[number | \"auto\" | \"min\", number | \"auto\" | \"max\"]"
+      },
+      "yScale.scaleRange": {
+        "type": "[number, number]"
       }
     }
   },

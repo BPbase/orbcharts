@@ -40,6 +40,7 @@ import { Indicator } from './layers/Indicator'
 import { Waffle } from './layers/Waffle'
 import { Funnel } from './layers/Funnel'
 import { ProgressRing } from './layers/ProgressRing'
+import { LiquidFill } from './layers/LiquidFill'
 import { createAutoPadding } from '../../utils/autoPadding'
 
 export const PartitionPlot = defineSVGPlugin<
@@ -49,7 +50,7 @@ export const PartitionPlot = defineSVGPlugin<
 >({
   name: 'PartitionPlot',
   defaultParams: DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS,
-  layers: [Bubble, Pie, PieEventText, PieLabel, Rose, RoseLabel, Waffle, Indicator, Funnel, ProgressRing],
+  layers: [Bubble, Pie, PieEventText, PieLabel, Rose, RoseLabel, Waffle, Indicator, Funnel, ProgressRing, LiquidFill],
   layerRenderer: params => params.graphicRenderer,
   setup: (props) => {
     // props.context.seriesData$.subscribe(seriesData => {
