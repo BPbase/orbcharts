@@ -15,7 +15,9 @@ import {
   RacingPlot,
   RankedPlot,
   CategoricalPlot,
-  RangePlot
+  RangePlot,
+  MatrixPlot,
+  Tooltip
 } from '@orbcharts/plugin-basic'
 import { SetPlot } from '@orbcharts/plugin-set'
 
@@ -554,6 +556,38 @@ export const visualCases: VisualCase[] = [
     data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
     renderers: ['canvas'],
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  {
+    id: 'matrix-heatmap',
+    data: gridData,
+    renderers: BOTH,
+    theme: { colorScheme: 'dark' },
+    encoding: { color: { by: 'value' } },
+    createPlugins: r => [
+      new MatrixPlot({ ...noAnimation, ...withRenderer(r), HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    id: 'matrix-punch-card',
+    data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].flatMap((series, d) =>
+      Array.from({ length: 12 }, (_, i) => ({ series, category: pad2(i * 2) + ':00', value: (i * 5 + d * 13) % 37 }))),
+    renderers: BOTH,
+    encoding: { color: { by: 'value' } },
+    createPlugins: r => [
+      new MatrixPlot({ ...noAnimation, ...withRenderer(r), MatrixBubble: {}, SeriesAxis: {}, CategoryAxis: {} }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    id: 'matrix-calendar',
+    data: dailyTimeData.slice(0, 85),
+    renderers: BOTH,
+    encoding: { color: { by: 'value' }, category: { type: 'time' } },
+    createPlugins: r => [
+      new MatrixPlot({ ...noAnimation, ...withRenderer(r), layout: 'calendar', HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} }),
+      new Tooltip(), new Legend()
+    ]
   },
   // ---- NetworkPlot 版面（T-NET-1）----
   {

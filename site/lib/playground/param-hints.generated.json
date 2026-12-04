@@ -4222,6 +4222,60 @@
         "type": "VisibleFilter<'series'>"
       }
     },
+    "MatrixPlot": {
+      "CategoryAxis": {
+        "type": "{}"
+      },
+      "HeatCell": {
+        "type": "MatrixPlotHeatCellParams"
+      },
+      "HeatCell.cellGap": {
+        "type": "number",
+        "doc": "相鄰色塊之間的間距，單位為像素。"
+      },
+      "MatrixBubble": {
+        "type": "MatrixPlotMatrixBubbleParams"
+      },
+      "MatrixBubble.arcScaleType": {
+        "type": "'area' | 'radius'",
+        "doc": "area 以面積、radius 以半徑對應數值大小。",
+        "options": [
+          "area",
+          "radius"
+        ]
+      },
+      "MatrixBubble.showZeroValue": {
+        "type": "boolean",
+        "doc": "是否顯示零值泡泡，缺值一律留白。"
+      },
+      "MatrixBubble.sizeAdjust": {
+        "type": "number",
+        "doc": "最大泡泡直徑占格子短邊的比例。"
+      },
+      "MatrixBubble.valueLinearOpacity": {
+        "type": "[number, number]",
+        "doc": "最小與最大數值對應的不透明度。"
+      },
+      "SeriesAxis": {
+        "type": "{}"
+      },
+      "categoryLink": {
+        "type": "string",
+        "doc": "grid 共用類別軸群組。auto 加入預設群組，none 獨立顯示，也可指定群組名稱。"
+      },
+      "datasetIndex": {
+        "type": "number",
+        "doc": "選取要顯示的資料集，索引從零開始。"
+      },
+      "graphicRenderer": {
+        "type": "'svg' | 'canvas'",
+        "doc": "資料圖形的繪製方式，預設 canvas。",
+        "options": [
+          "svg",
+          "canvas"
+        ]
+      },
+    },
     "DistributionPlot": {
       "BoxPlot": {
         "type": "DistributionPlotBoxPlotParams"
@@ -4351,6 +4405,12 @@
           "canvas"
         ]
       },
+      "layout": {
+        "type": "'grid' | 'calendar'",
+        "doc": "grid 依系列與類別排列。calendar 依當地日期排列，每週一開始一欄。",
+        "options": [
+          "grid",
+          "calendar"
       "sampleDimensions": {
         "type": "'auto' | [string | number]",
         "doc": "使用的樣本維度。auto 取第一維，也可指定一個維度名稱或索引。",

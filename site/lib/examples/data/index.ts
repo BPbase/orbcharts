@@ -10,6 +10,7 @@ import { categoricalData } from './categorical'
 import { rangeData } from './range'
 import { wideData } from './wide'
 import { panelData } from './panel'
+import { punchCardData, calendarData } from './matrix'
 import { distributionData } from './distribution'
 import { setData } from './set'
 
@@ -30,6 +31,8 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   rangeData,
   wideData,
   panelData,
+  punchCardData,
+  calendarData,
   distributionData,
   setData,
 }
@@ -46,6 +49,8 @@ export {
   rangeData,
   wideData,
   panelData,
+  punchCardData,
+  calendarData,
   distributionData,
   setData,
 }

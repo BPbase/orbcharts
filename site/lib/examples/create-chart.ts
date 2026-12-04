@@ -11,6 +11,7 @@ import {
   RangePlot,
   Legend,
   Tooltip,
+  MatrixPlot,
   DistributionPlot,
 } from '@orbcharts/plugin-basic'
 import { SetPlot } from '@orbcharts/plugin-set'
@@ -30,6 +31,7 @@ export const pluginConstructors: Record<PluginKey, new (params?: never) => unkno
   RangePlot,
   Legend,
   Tooltip,
+  MatrixPlot,
   DistributionPlot,
   SetPlot,
 } as never
