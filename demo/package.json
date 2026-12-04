@@ -12,6 +12,7 @@
   "dependencies": {
     "@orbcharts/core": "workspace:*",
     "@orbcharts/plugin-basic": "workspace:*",
+    "@orbcharts/plugin-set": "workspace:*",
     "next": "16.1.1",
     "orbcharts": "workspace:*",
     "react": "19.2.3",
