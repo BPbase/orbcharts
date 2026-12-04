@@ -19,6 +19,8 @@
 - core 新增 `ChartContext.colorScale$`（依數值上色的色階資訊）與色彩工具 `createColorScale`、`createColorInterpolator`、`resolveThemeColors`、`resolveColorScheme`。
 - **時間類別**：`encoding.category.type: 'time'`（預設 `'text'`），類別值可以是 `Date`、epoch 毫秒或 ISO 8601 字串（只有日期或沒有時區的字串視為當地時間）；解析結果寫入資料的 `categoryTime`，`category.sort` 新增 `'time'`（依時間先後）。資料依類別索引等距排列（跳過週末、休市等沒有資料的時間），GridPlot、CategoricalPlot、RankedPlot 的類別軸依時間單位選擇刻度（刻度落在每個單位開始後的第一筆資料，縮放後自動換成較細的單位），標籤依語系顯示日期；`ticks` 新增 `{ every, step? }` 指定時間間隔，`tickFormat` 與 CategoryGuide 的 `labelTextFormat` 接受 `DateFormat`。CategoryGuide 標籤與 Tooltip 標題也以日期顯示。core 新增 `parseTimeValue`、`formatTimeKey`、`sortNamesByTime`、`applyCategoryTime`。
 - Tooltip `renderFn` 的 `utils` 新增 `formatDate(date, format?)`、`formatCategory(datum, format?)`。
+- **RangePlot**：新的圖表 Plugin，以類別軸與數值軸呈現 multivariate 資料的數值範圍。提供 `RangeBar`（浮動長條，例如每月最低～最高氣溫；svg 與 canvas）、`CategoryAxis`、`ValueAxis`、`CategoryGuide`、`CategoryZoom`。Layer 以 `rangeDimensions` 等維度參數指定使用的維度（`'auto'` 或維度的 `name`／索引），數值軸範圍依顯示中的 Layer 使用的維度計算，預設依資料的最小值～最大值（不從 0 開始）。
+- `encoding.multivariate` 的維度新增 `type: 'number' | 'time'`（預設 `'number'`）：`'time'` 時以日期解析（`Date`、epoch 毫秒、ISO 8601 字串），值為 epoch 毫秒。
 
 ### Changed
 - GridPlot 的 `Bar`、`BarsPN`、`TriangleBar`、`StackedBar` 的 `barGroupPadding` 新增 `'auto'` 並設為預設值（原本為固定的 40、20、10px）：群組間距為類別寬度的 30%，但不超過原本的預設值；`barWidth` 也是 `'auto'` 時，群組內的 `barPadding` 不超過每根長條可用寬度的 20%。修正類別多（或 series 多）時長條被壓到 1px 的問題。對既有使用者的影響：類別寬度夠大時（Bar 約 133px 以上）外觀不變；類別較多的圖表長條變寬、間距變小。要維持原本的外觀，請明確設定 `barGroupPadding: 40`（TriangleBar 為 20、StackedBar 為 10）。
@@ -27,6 +29,8 @@
 - **套件的 ES 版改為保留模組結構並支援 tree-shaking**：`@orbcharts/core`、`@orbcharts/plugin-basic`、`orbcharts` 的 ES 版（`module` / `exports.import`）改為 `dist/es/` 下的多個模組，`d3`、`rxjs`、`@orbcharts/*` 不再打包進套件而改由相依套件提供，並設定 `sideEffects: false`。使用 bundler 時只會打包實際用到的 Plugin（以 esbuild 量測：只用 GridPlot 時由約 757 KB 降至 286 KB，gzip 211 KB → 79 KB；只用 PartitionPlot 時為 183 KB），也不會再出現兩份 rxjs。UMD 版（CDN `<script>` 用法）維持單一檔案、自帶依賴，不受影響。對既有使用者的影響：直接引用舊路徑 `dist/*.es.js` 仍可使用（改為轉出 `dist/es/`）；專案中若同時安裝了其他版本的 d3 或 rxjs，bundler 會依套件管理器的解析結果使用相符版本（`d3@^7.9.0`、`rxjs@^7.8.2`）。
 
 ### Fixed
+- CategoricalPlot 的類別軸、縮放與類別輔助線只依第一個 series 的資料決定類別，第一個 series 缺少某些類別時，刻度文字錯位、其他類別沒有標籤；現在依所有 series 的 `categoryIndex` 決定。時間類別（`category.type: 'time'`）在 CategoricalPlot 也因此正確顯示日期刻度。
+- `encoding.multivariate` 的檢查要求值為物件、且檢查不存在的 `label` 欄位，傳入正確的陣列寫法（`{ from, name }[]`）會被視為錯誤；現在檢查 `{ from, name, type? }` 的陣列。
 - `theme.colorScheme` 為 `'auto'` 時，core 計算資料顏色一律使用 light 色盤，而文字、軸等依系統深色模式切換，深色模式下兩者不一致；現在資料顏色也依系統設定切換。對既有使用者的影響：`colorScheme: 'auto'` 且系統為深色模式時，資料圖形改用 dark 色盤（`colors.dark.data`）。
 - multivariate 資料的 `categoryIndex` 在各 series 中各自計算，同一個類別在不同 series 的索引可能不同（例如兩組資料的日期不完全相同時）；現在與 grid 相同，整個 dataset 共用同一個類別順序，`color.by: 'category'` 的顏色也因此在各 series 一致。各 series 內的資料改依此共用順序排列；series 沒有的類別不會補上空資料。
 - `orbcharts` 整合套件沒有 `exports` 欄位，Node.js 以 `import` 載入時讀到 UMD 檔而取不到任何匯出。

@@ -47,7 +47,23 @@ export function calcAutoBarWidth ({ axisWidth, groupAmount, barAmountOfGroup = 1
   barGroupPadding: number | 'auto'
   maxGroupPadding: number
 }): number {
-  const categoryWidth = calcCategoryWidth(axisWidth, groupAmount)
+  return calcBarWidthByCategoryWidth({
+    categoryWidth: calcCategoryWidth(axisWidth, groupAmount),
+    barAmountOfGroup,
+    barPadding,
+    barGroupPadding,
+    maxGroupPadding
+  })
+}
+
+/** 已知類別寬度（像素）時的長條寬度，規則同 calcAutoBarWidth */
+export function calcBarWidthByCategoryWidth ({ categoryWidth, barAmountOfGroup = 1, barPadding = 0, barGroupPadding, maxGroupPadding }: {
+  categoryWidth: number
+  barAmountOfGroup?: number
+  barPadding?: number
+  barGroupPadding: number | 'auto'
+  maxGroupPadding: number
+}): number {
   const groupPadding = resolveBarGroupPadding(barGroupPadding, categoryWidth, maxGroupPadding)
   const slot = (categoryWidth - groupPadding) / Math.max(1, barAmountOfGroup)
   const padding = barGroupPadding === 'auto'

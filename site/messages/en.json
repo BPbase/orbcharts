@@ -61,7 +61,8 @@
       "HierarchyPlot": "TreeMap for hierarchical data.",
       "RacingPlot": "Animated ranking race over time.",
       "RankedPlot": "Bubble matrix ranked by value.",
-      "CategoricalPlot": "Bubble distribution across category × series."
+      "CategoricalPlot": "Bubble distribution across category × series.",
+      "RangePlot": "Value ranges on a category axis: floating bars (low to high), later candlesticks and range areas."
     },
     "Examples": {
       "gridBar": "Bar Chart",
@@ -84,7 +85,8 @@
       "hierarchyTreeMap": "TreeMap",
       "racingBar": "Racing Bar Chart",
       "rankedBubble": "Ranked Bubble",
-      "categoricalBubble": "Categorical Bubble"
+      "categoricalBubble": "Categorical Bubble",
+      "rangeBar": "Range Bar"
     }
   },
   "Playground": {

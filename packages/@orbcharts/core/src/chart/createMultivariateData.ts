@@ -3,7 +3,7 @@ import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { getColorByFrom } from '../utils/colorUtils'
 import { resolveGroupKey } from '../utils/encodingUtils'
-import { applyCategoryTime, isTimeCategory, sortNamesByTime } from '../utils/time'
+import { applyCategoryTime, isTimeCategory, parseTimeValue, sortNamesByTime } from '../utils/time'
 
 export const createMultivariateData = (rawData: RawData, encoding: Encoding, theme: Theme): ModelDataMultivariate[] => {
   // 依據 dataset 欄位將資料分組
@@ -156,6 +156,10 @@ export const createMultivariateData = (rawData: RawData, encoding: Encoding, the
             name: multiVariateDef.name,
             value: (() => {
               const rawValue = (d as any)[multiVariateDef.from]
+              // 時間維度：解析為 epoch 毫秒
+              if (multiVariateDef.type === 'time') {
+                return parseTimeValue(rawValue)
+              }
               return typeof rawValue === 'number' ? rawValue : null
             })()
           }))

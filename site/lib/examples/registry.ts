@@ -348,6 +348,34 @@ export const exampleRegistry: ExampleSpec[] = [
         { type: 'Tooltip' },
       ],
     },
+  },  {
+    id: 'range-plot-bar',
+    plugin: 'RangePlot',
+    titleKey: 'rangeBar',
+    dataKey: 'rangeData',
+    chart: {
+      plugins: [
+        {
+          type: 'RangePlot',
+          params: {
+            RangeBar: { rangeDimensions: ['low', 'high'], barRadius: true },
+            CategoryAxis: {},
+            ValueAxis: {},
+            CategoryGuide: {},
+            CategoryZoom: {},
+          },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+      encoding: {
+        category: { type: 'time' },
+        multivariate: [
+          { from: 'low', name: 'low' },
+          { from: 'high', name: 'high' },
+        ],
+      },
+    },
   },
 ]
 

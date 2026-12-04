@@ -45,11 +45,9 @@ export const defaultEncoding: DeepPartial<Encoding> = {
 }
 
 /**
- * CategoricalPlot 的類別軸範圍是由「排序後第一個 series 的資料筆數」決定
- * （而非跨 series 的全域類別聯集）。Personal 只有 2 筆、Shared 有 3 筆，
- * 若沿用預設的 series 分組，Shared 的類別會被裁切掉。
- * 這裡改用 category 分組著色：5 筆資料視為單一 series、各自依 category 上色，
- * 剛好符合 CategoricalPlot「每個類別一顆泡泡」的設計，也不需要更動 entities 本身。
+ * CategoricalPlot 改用 category 分組著色：5 筆資料視為單一 series、各自依 category 上色，
+ * 符合 CategoricalPlot「每個類別一顆泡泡」的設計，也不需要更動 entities 本身。
+ * （4.1 以前 CategoricalPlot 的類別軸只依第一個 series 決定類別，這個寫法同時避開了該問題；現已修正。）
  */
 export const categoricalEncoding: DeepPartial<Encoding> = {
   series: { ignore: true },

@@ -85,7 +85,8 @@
 | INF-3 | 0 | 色彩系統（[提案](proposals/INF-3-color-system.md)） | — | — | Claude | 已完成 | |
 | INF-8 | 0 | 數字與日期格式、語系（[提案](proposals/INF-8-format-locale.md)） | — | — | Claude | 已完成 | |
 | INF-4 | 0 | 時間軸（[提案](proposals/INF-4-time-axis.md)） | — | — | Claude | 第一階段已完成（依資料點排列）；連續時間待排 | |
-| INF-6、INF-7、INF-9 | 0 | 基礎架構（見下方） | — | — | Claude | 待開始 | |
+| INF-6 | 0 | 類別軸 + multivariate：RangePlot 骨架（[提案](proposals/INF-6-category-multivariate.md)） | — | — | Claude | 已完成 | |
+| INF-7、INF-9 | 0 | 基礎架構（見下方） | — | — | Claude | 待開始 | |
 | T-GRID-1 | 1 | GridPlot 堆疊與長條變型 | 22–28 | Wave 0 | Claude | 待開始 | |
 | T-GRID-2 | 1 | GridPlot 標籤與參考線 | 29、30、34、35、44、45 | Wave 0 | Claude | 待開始 | |
 | T-PART-1 | 1 | PartitionPlot 擴充 | 36–39、54–56 | Wave 0 | GPT | 待開始 | |
@@ -95,7 +96,7 @@
 | T-HIER-1 | 1 | HierarchyPlot 版面 | 59–63、75、76 | Wave 0 | Gemini | 待開始 | |
 | T-NET-1 | 1 | NetworkPlot 版面 | 64、84–87 | Wave 0 | GPT | 待開始 | |
 | T-GRID-3 | 2 | GridPlot 特殊長條與堆疊 | 31–33、48、50–52、96 | T-GRID-1、T-GRID-2 | GPT | 待開始 | |
-| T-RANGE-1 | 2 | RangePlot（新）：K 線、範圍面積 | 46、47、49 | INF-4、INF-5、INF-6 | Claude | 待開始 | |
+| T-RANGE-1 | 2 | RangePlot：K 線、範圍面積 | 46、47、49 | INF-4、INF-5、INF-6 | Claude | 待開始 | |
 | T-POLAR-1 | 2 | PolarPlot（新） | 68、69、95 | T-GRID-1 | Gemini | 待開始 | |
 | T-TIME-1 | 2 | TimelinePlot（新） | 70、71 | INF-4、T-GRID-2 | GPT | 待開始 | |
 | T-RANK-1 | 2 | RankedPlot 凹凸圖 | 53 | Wave 0 | GPT | 待開始 | |
@@ -232,7 +233,7 @@ cd demo && pnpm test:visual:update
 - **依賴**：T-GRID-1（堆疊參數）、T-GRID-2（標籤）
 - **工作內容**：Layer `WaterfallBar`、`Lollipop`、`Dumbbell`（與 Lollipop 共用繪製）、`Marimekko`；Line 參數 `accumulate: 'none' | 'sum' | 'percent'`。計算函式（瀑布累計、累計百分比）需單元測試。
 
-### T-RANGE-1：RangePlot（新 Plugin，名稱以 INF-6 結論為準）
+### T-RANGE-1：RangePlot（INF-6 已建立骨架）
 
 - **範例**：#46 K 線、#47 K 線 + 成交量、#49 範圍面積
 - **資料格式**：multivariate，一筆一根 K 棒（`category` 為日期，維度 open、high、low、close）。

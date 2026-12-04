@@ -13,6 +13,7 @@ import { LAYER_INDEX_OF_AXIS } from '../../../const/layerIndex'
 import { defineSVGLayer, validateObject } from '@orbcharts/core'
 import type { CategoricalPlotExtendContext } from '../types'
 import { createBaseCategoryAxis } from '../../../baseLayers/BaseCategoryAxis'
+import { createCategoryAxisData } from '../../../utils/categoryList'
 
 const pluginName = 'CategoricalPlot'
 const layerName = 'CategoryAxis'
@@ -54,33 +55,10 @@ export const CategoryAxis = defineSVGLayer<CategoricalPlotExtendContext, Categor
       d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
     })
 
-    // BaseCategoryAxis reads computedData[0][i].category for tick labels and
-    // computedData[0].length for categoryMax. Build a fake grid-compatible view where
-    // fakeData[0][i].category = categoryLabels[i] (= computedData[0][i].category)
-    const fakeComputedData$ = combineLatest({
-      computedData: context.computedData$,
-      categoryLabels: context.categoryLabels$
-    }).pipe(
-      map(({ computedData, categoryLabels }) => {
-        const firstSeries = computedData[0] ?? []
-        const fakeRow = firstSeries.map((datum, idx) => ({
-          id: `fake-${idx}`,
-          seriesIndex: 0,
-          series: '',
-          categoryIndex: idx,
-          category: categoryLabels[idx] ?? String(idx),
-          value: null as number | null,
-          color: '',
-          visible: true,
-          index: idx,
-          seq: idx,
-          modelType: 'series' as const,
-          name: categoryLabels[idx] ?? String(idx),
-          data: null as any,
-          valueLabel: ''
-        }))
-        return [fakeRow]
-      })
+    // BaseCategoryAxis 以第一個 series 的陣列位置當作類別索引；series 模型不補空資料，
+    // 因此以所有 series 依 categoryIndex 整理的類別清單（含時間類別的 categoryTime）轉成一個 series
+    const categoryAxisData$ = context.categoryList$.pipe(
+      map(categoryList => createCategoryAxisData(categoryList))
     )
 
     const unsubscribe = createBaseCategoryAxis({
@@ -88,7 +66,7 @@ export const CategoryAxis = defineSVGLayer<CategoricalPlotExtendContext, Categor
       locale$: context.locale$,
       pluginName,
       layerName,
-      computedData$: fakeComputedData$ as any,
+      computedData$: categoryAxisData$ as any,
       baseCategoryAxisParams$: layerParams$,
       gridAxesTransform$: context.gridAxesTransform$,
       gridAxesReverseTransform$: context.gridAxesReverseTransform$,

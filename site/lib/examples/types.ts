@@ -13,6 +13,7 @@ export type PluginKey =
   | 'RacingPlot'
   | 'RankedPlot'
   | 'CategoricalPlot'
+  | 'RangePlot'
   | 'Legend'
   | 'Tooltip'
 
@@ -61,6 +62,7 @@ export type ExampleDataKey =
   | 'racingData'
   | 'rankedData'
   | 'categoricalData'
+  | 'rangeData'
 
 /** 各圖表 Plugin 的中繼資料（說明 tab 與展示頁 tag 用，文件連結由此推導） */
 export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSlug: string }> = {
@@ -72,4 +74,5 @@ export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSl
   RacingPlot: { dataFormat: 'grid', docsSlug: 'racing-plot' },
   RankedPlot: { dataFormat: 'grid', docsSlug: 'ranked-plot' },
   CategoricalPlot: { dataFormat: 'series', docsSlug: 'categorical-plot' },
+  RangePlot: { dataFormat: 'multivariate', docsSlug: 'range-plot' },
 }

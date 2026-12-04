@@ -34,6 +34,11 @@ export interface EncodingValue {
 export interface EncodingMultivariateItem {
   from: string
   name: string
+  /**
+   * 維度值的型別：'number'（預設）只接受數字；'time' 為時間，可以是 Date、epoch 毫秒或 ISO 8601 字串
+   * （只有日期或沒有時區的字串視為當地時間），解析為 epoch 毫秒，無法解析時為 null
+   */
+  type?: 'number' | 'time'
 }
 
 export type EncodingMultivariate = EncodingMultivariateItem[]

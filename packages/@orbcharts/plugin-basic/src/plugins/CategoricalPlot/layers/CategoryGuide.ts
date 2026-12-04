@@ -282,7 +282,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
       rootMousemove: rootMousemove$,
       ordinalScale: context.ordinalScale$,
       categoryLabels: context.categoryLabels$,
-      computedData: context.computedData$,
+      categoryList: context.categoryList$,
       layout: context.layout$,
       categoryScaleDomainValue: context.categoryScaleDomainValue$
     }).pipe(
@@ -296,7 +296,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
         const categoryIndex = Math.max(0, Math.min(categoryCount - 1, Math.round(rawIndex)))
         const categoryLabel = data.categoryLabels[categoryIndex] ?? ''
         // 類別為時間時，標籤依日期格式顯示
-        const categoryTime = (data.computedData[0] ?? [])[categoryIndex]?.categoryTime ?? null
+        const categoryTime = data.categoryList[categoryIndex]?.time ?? null
         // axisX is the X position of this category (vertical aux line drawn here)
         const axisX = data.ordinalScale(categoryIndex) ?? 0
         return { categoryIndex, categoryLabel, categoryTime, axisX }

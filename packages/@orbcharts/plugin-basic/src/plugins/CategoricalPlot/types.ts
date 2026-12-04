@@ -1,3 +1,4 @@
+import type { CategoryListItem } from '../../utils/categoryList'
 import type { BaseCategoryGuideParams } from '../../baseLayers/BaseCategoryGuide'
 import type { BaseCategoryAxisParams } from '../../baseLayers/BaseCategoryAxis'
 import type { NumberFormat } from '../../types/PluginParams'
@@ -29,7 +30,8 @@ export interface CategoricalPlotExtendContext {
   gridHighlight$: Observable<ComputedDatumSeries[]>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   seriesLabels$: Observable<string[]>
-  categoryLabels$: Observable<string[]>  // category names ordered by categoryIndex
+  categoryLabels$: Observable<string[]>  // 類別名稱（依 categoryIndex，所有 series 的類別）
+  categoryList$: Observable<CategoryListItem[]>  // 類別清單（依 categoryIndex，含時間類別的時間）
   SeriesDataMap$: Observable<Map<string, ComputedDatumSeries[]>>
   visibleComputedData$: Observable<ComputedDatumSeries[][]>
   // ordinal (category axis) - maps categoryIndex to X screen position (horizontal)

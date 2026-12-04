@@ -8,6 +8,7 @@ import {
   RacingPlot,
   RankedPlot,
   CategoricalPlot,
+  RangePlot,
   Legend,
   Tooltip,
 } from '@orbcharts/plugin-basic'
@@ -24,6 +25,7 @@ export const pluginConstructors: Record<PluginKey, new (params?: never) => unkno
   RacingPlot,
   RankedPlot,
   CategoricalPlot,
+  RangePlot,
   Legend,
   Tooltip,
 } as never

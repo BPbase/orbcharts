@@ -7,7 +7,7 @@
 
 1. **一種資料格式**：新圖表沿用 5 種資料格式（series / grid / multivariate / graph / tree），不為單一圖表發明格式。一筆資料有多個數值時（如 K 線的開高低收、範圍的上下界、甘特圖的開始結束）使用 **multivariate**：每個數值是一個維度，Layer 以參數指定各維度的角色（例如 `ohlcDimensions`，預設依維度順序）。
 2. **Layer 共用優先**：先找能被多個範例共用的 Layer（如 `ReferenceLine`、`ValueLabel`、力導向泡泡核心），再新增 Plugin。
-3. **Plugin 依「資料結構或版面概念 + Plot」命名**（AGENTS.md）：新 Plugin 為 `MatrixPlot`、`PolarPlot`、`DistributionPlot`、`OrbitPlot`、`TimelinePlot`、`RangePlot`（類別軸 + multivariate，名稱待定）。
+3. **Plugin 依「資料結構或版面概念 + Plot」命名**（AGENTS.md）：新 Plugin 為 `MatrixPlot`、`PolarPlot`、`DistributionPlot`、`OrbitPlot`、`TimelinePlot`、`RangePlot`（類別軸 + multivariate）。
 4. **plugin-basic 只依賴 d3**：d3 本身已含 d3-force、d3-hierarchy（pack / partition / tree）、d3-chord、d3-contour、d3-shape（radial / arc），這些都可放在 plugin-basic；需要 d3 以外函式庫的（d3-cloud、d3-sankey、d3-hexbin、venn.js）規劃為獨立的 plugin module。
 5. **「Orb」特色**：泡泡、圓形、力導向（d3-force 的 `forceCollide`、`forceX/Y`、`forceRadial`）是品牌特色，規劃一系列以泡泡與力導向呈現的圖表。
 
@@ -111,7 +111,7 @@
 
 ## 三、較特殊但通用（P2）
 
-### RangePlot（新 Plugin，multivariate + 類別軸，名稱待定）
+### RangePlot（multivariate + 類別軸；INF-6 已建立骨架與 RangeBar）
 
 | # | 範例 | 組成 | 新增 |
 |---|---|---|---|
@@ -270,7 +270,7 @@
 | `DistributionPlot` | multivariate | 樣本分布 | 直方圖、箱型圖、抖動點、小提琴、山脊、蜂群、數值軸泡泡 |
 | `OrbitPlot` | series | 同心軌道 | 軌道泡泡圖、中心輻射泡泡圖 |
 | `TimelinePlot` | multivariate | 時間軸上的區間與事件 | 甘特圖、里程碑時間軸、數值泡泡時間軸 |
-| `RangePlot`（名稱待定） | multivariate | 類別軸（或時間軸）上的多值範圍 | K 線、範圍面積，日後股票 module 的基礎 |
+| `RangePlot` | multivariate | 類別軸（或時間軸）上的多值範圍 | K 線、範圍面積，日後股票 module 的基礎 |
 
 ## 八、基礎架構前置工作（擴充圖表前完成）
 

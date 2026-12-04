@@ -61,7 +61,8 @@
       "HierarchyPlot": "階層資料的矩形樹狀圖。",
       "RacingPlot": "隨時間動態變化的排名競賽動畫。",
       "RankedPlot": "依數值排名的泡泡矩陣。",
-      "CategoricalPlot": "類別 × 系列的泡泡分布。"
+      "CategoricalPlot": "類別 × 系列的泡泡分布。",
+      "RangePlot": "類別軸上的數值範圍：浮動長條（最低～最高），日後的 K 線、範圍面積。"
     },
     "Examples": {
       "gridBar": "長條圖（Bar Chart）",
@@ -84,7 +85,8 @@
       "hierarchyTreeMap": "矩形樹狀圖（TreeMap）",
       "racingBar": "競賽長條圖（Racing Chart）",
       "rankedBubble": "排名泡泡圖（Ranked Bubble）",
-      "categoricalBubble": "類別泡泡圖（Categorical Bubble）"
+      "categoricalBubble": "類別泡泡圖（Categorical Bubble）",
+      "rangeBar": "浮動長條圖（Range Bar）"
     }
   },
   "Playground": {

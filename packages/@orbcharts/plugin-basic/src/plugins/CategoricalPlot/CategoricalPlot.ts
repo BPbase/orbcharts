@@ -43,6 +43,7 @@ import { CategoryAxis } from './layers/CategoryAxis'
 import { CategoryZoom } from './layers/CategoryZoom'
 import { ValueAxis } from './layers/ValueAxis'
 import { createAutoPadding } from '../../utils/autoPadding'
+import { categoryListObservable } from '../../utils/categoryList'
 
 export const CategoricalPlot = defineSVGPlugin<
   CategoricalPlotExtendContext,
@@ -144,7 +145,10 @@ export const CategoricalPlot = defineSVGPlugin<
 
     const seriesLabels$ = seriesLabelsObservable({ computedData$ })
 
-    const categoryLabels$ = categoryLabelsObservable({ computedData$ }).pipe(shareReplay(1))
+    // 依 categoryIndex 整理所有 series 的類別（series 模型不補空資料，第一個 series 不一定含有所有類別）
+    const categoryList$ = categoryListObservable(computedData$).pipe(shareReplay(1))
+
+    const categoryLabels$ = categoryLabelsObservable({ categoryList$ }).pipe(shareReplay(1))
 
     const visibleComputedData$ = seriesVisibleComputedDataObservable({ computedData$ }).pipe(shareReplay(1))
 
@@ -198,6 +202,7 @@ export const CategoricalPlot = defineSVGPlugin<
       gridContainerPosition$,
       seriesLabels$,
       categoryLabels$,
+      categoryList$,
       SeriesDataMap$,
       visibleComputedData$,
       ordinalScale$,

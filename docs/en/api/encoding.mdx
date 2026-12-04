@@ -23,7 +23,7 @@ interface Encoding {
   series:   { from: string; sort: 'original' | 'alphabetical' | string[]; ignore?: boolean }
   category: { from: string; sort: 'original' | 'alphabetical' | 'time' | string[]; ignore?: boolean; type?: 'text' | 'time' }
   value:    { from: string; sort: 'original' | 'asc' | 'desc'; aggregate: 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count' | 'none' }
-  multivariate: Array<{ from: string; name: string }>
+  multivariate: Array<{ from: string; name: string; type?: 'number' | 'time' }>
   color:    {
     by: 'index' | 'series' | 'category' | 'dataset' | 'value'
     scale?: 'sequential' | 'diverging'    // used when by is 'value'

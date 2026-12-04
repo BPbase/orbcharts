@@ -84,3 +84,25 @@ describe('時間類別的資料模型', () => {
     expect(dataset[0].map(d => d.categoryTime)).toEqual([null, null])
   })
 })
+
+describe('multivariate 的時間維度', () => {
+  it("type 'time' 的維度解析為 epoch 毫秒，預設的數字維度不受影響", () => {
+    const encoding = createEncoding({
+      multivariate: [
+        { from: 'start', name: 'start', type: 'time' },
+        { from: 'end', name: 'end', type: 'time' },
+        { from: 'progress', name: 'progress' }
+      ]
+    })
+    const [dataset] = createMultivariateData([
+      { series: 'A', category: 'task1', start: '2026-01-05', end: new Date(2026, 0, 9), progress: 0.5 },
+      { series: 'A', category: 'task2', start: 'x', end: 1700000000000, progress: '1' }
+    ] as any, encoding, testTheme)
+    expect(dataset[0][0].multivariate.map(d => d.value)).toEqual([
+      new Date(2026, 0, 5).getTime(),
+      new Date(2026, 0, 9).getTime(),
+      0.5
+    ])
+    expect(dataset[0][1].multivariate.map(d => d.value)).toEqual([null, 1700000000000, null])
+  })
+})

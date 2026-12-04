@@ -1,0 +1,186 @@
+---
+title: RangePlot
+description: RangePlot shows value ranges of multivariate data on a category axis and a value axis, such as floating bars (low to high).
+nav:
+  group: Plugins
+  order: 9
+charts:
+  - range-bar
+related:
+  - /docs/data-formats/multivariate
+  - /docs/api/encoding
+  - /docs/plugins/legend
+  - /docs/plugins/tooltip
+---
+
+# RangePlot
+
+`RangePlot` shows `multivariate` data with a category axis and a value axis: each datum has several values (dimensions), and a Layer picks some of them to draw a range, such as the monthly low and high temperatures. Categories can be dates (see [Time categories](/docs/api/encoding#time-categories)).
+
+**Data format:** `multivariate`
+
+> **Note**: RangePlot is the base for "multi-value ranges on a category axis" such as candlestick and range area charts. It currently provides `RangeBar` (floating bars); more Layers will follow.
+
+## Supported charts
+
+- Range bar — `RangeBar` Layer
+
+## Quick start
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import type { RawData } from '@orbcharts/core'
+import { RangePlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
+
+const data: RawData = [
+  { series: 'Taipei', category: '2025-01', low: 13, high: 19 },
+  { series: 'Taipei', category: '2025-02', low: 14, high: 20 },
+  { series: 'Taichung', category: '2025-01', low: 12, high: 22 },
+  { series: 'Taichung', category: '2025-02', low: 13, high: 23 },
+]
+
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  encoding: {
+    category: { type: 'time' },
+    multivariate: [
+      { from: 'low', name: 'low' },
+      { from: 'high', name: 'high' },
+    ],
+  },
+  plugins: [
+    new RangePlot({ RangeBar: { rangeDimensions: ['low', 'high'] }, CategoryAxis: {}, ValueAxis: {} }),
+    new Tooltip(),
+    new Legend(),
+  ],
+})
+```
+
+`encoding.multivariate` maps the `low` and `high` fields to two dimensions, and `rangeDimensions` of `RangeBar` sets the dimensions used for the two ends of each bar. When a category has several series, their bars are placed side by side.
+
+## Dimension parameters
+
+Drawing a range takes several values, so Layers use `xxxDimensions` parameters to pick dimensions:
+
+- `'auto'` (default): the first dimensions in `encoding.multivariate` order.
+- An array of dimension `name`s or indexes, such as `['low', 'high']` or `[0, 1]`.
+
+The value axis range is computed from the dimensions used by the visible Layers, so other dimensions in the data (such as volume) do not affect it.
+
+## Layer visibility
+
+The Layers you list in the parameters are the ones shown. With no Layers (`new RangePlot()`), `RangeBar`, `CategoryAxis`, and `ValueAxis` are shown. See [Plugin API](/docs/api/plugin-api).
+
+## Plugin parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `valueAxisPosition` | `'left' \| 'right'` | `'left'` | Position of the value axis |
+| `categoryScale` | `CategoryAxis` | See below | Category axis settings |
+| `valueScale` | `ValueAxis` | See below | Value axis settings |
+| `datasetIndex` | `number` | `0` | Which dataset to use when there are several |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | How **data graphics** are drawn (canvas-capable Layer: `RangeBar`). Axes, labels, Legend, and Tooltip are always svg |
+| `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `visibleFilter` | `VisibleFilter<'multivariate'>` | `() => true` | Filters the data to show |
+
+### `categoryScale` (CategoryAxis)
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `scaleDomain` | `[number, number \| 'max']` | `[0, 'max']` | Category index range |
+| `scalePadding` | `number` | `0.5` | Category padding |
+
+### `valueScale` (ValueAxis)
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `scaleDomain` | `[number \| 'min' \| 'auto', number \| 'max' \| 'auto']` | `['min', 'max']` | Value range. Range charts do not start at 0 by default; they use the data's min to max |
+| `scaleRange` | `[number, number]` | `[0.05, 0.95]` | Proportion of the plot area used (5% margin at top and bottom) |
+
+## Layer parameters
+
+### RangeBar
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `rangeDimensions` | `'auto' \| [string \| number, string \| number]` | `'auto'` | Dimensions for the two ends of the bar (`name` or index); `'auto'` is the first two dimensions. The ends can be in either order |
+| `barWidth` | `number \| 'auto'` | `'auto'` | Bar width (px); `'auto'` is computed from the category width |
+| `barPadding` | `number` | `1` | Spacing between the series bars in one category (px) |
+| `barGroupPadding` | `number \| 'auto'` | `'auto'` | Spacing between categories: `'auto'` is 30% of the category width, capped at 40px; a number is fixed pixels (same as GridPlot `Bar`) |
+| `barRadius` | `number \| boolean` | `false` | Corner radius: `true` is half the bar width, `false` is none, a number is the radius (px) |
+
+### CategoryAxis
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `label` | `string` | `''` | Axis label |
+| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
+| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
+| `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
+| `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)). For time categories, `'auto'` picks ticks by time unit and `{ every: 'month', step?: number }` sets the interval (see [Date formats](/docs/api/format#date-formats)) |
+| `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | Tick text format: `'auto'` shows the text as-is (dates by tick unit and locale for time categories); text categories accept a d3-format string or function; time categories accept a `DateFormat` (see [Date formats](/docs/api/format#date-formats)) |
+| `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
+| `tickPadding` | `number` | `20` | Spacing between tick and text |
+| `tickFullLine` | `boolean` | `false` | Whether to draw full gridlines |
+| `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
+| `tickTextRotate` | `number \| 'auto'` | `'auto'` | Tick text rotation angle; `'auto'` rotates when space is short (when `ticks` is `'auto'`, the number is reduced instead of rotating) |
+| `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
+
+### ValueAxis
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `label` | `string` | `''` | Axis label |
+| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
+| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
+| `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
+| `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (see [Locale and Number Formats](/docs/api/format)) |
+| `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
+| `tickPadding` | `number` | `20` | Spacing between tick and text |
+| `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
+| `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
+| `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
+
+### CategoryGuide
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `showLine` | `boolean` | `true` | Whether to show the guide line |
+| `showLabel` | `boolean` | `true` | Whether to show the label |
+| `lineDashArray` | `string` | `'3, 3'` | Dash pattern |
+| `lineColorType` | `ColorType` | `'primary'` | Guide line color |
+| `labelColorType` | `ColorType` | `'primary'` | Label background color |
+| `labelTextColorType` | `ColorType` | `'background'` | Label text color |
+| `labelTextFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | Label text format: `'auto'` shows the text as-is (dates by locale for time categories); time categories accept a `DateFormat` |
+| `labelPadding` | `number` | `20` | Distance between the label and the axis (used when `labelRotate` is a number) |
+| `labelRotate` | `number \| 'auto'` | `'auto'` | Label rotation angle (degrees). With `'auto'`, the label uses the same angle, position, and alignment as the `CategoryAxis` tick labels so it covers the matching tick label (positioned by `CategoryAxis`'s `tickPadding` instead of `labelPadding`); treated as `0` when `CategoryAxis` is not shown |
+
+### CategoryZoom
+
+Enables zooming and panning along the category axis. This Layer has no parameters.
+
+## Full TypeScript interfaces
+
+```ts
+interface RangePlotPluginParams {
+  styles: GraphicStyles
+  visibleFilter: VisibleFilter<'multivariate'>
+  valueAxisPosition: 'left' | 'right'
+  categoryScale: CategoryAxis
+  valueScale: ValueAxis
+  datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
+}
+
+interface RangePlotAllLayerParams {
+  RangeBar: RangePlotRangeBarParams
+  CategoryAxis: RangePlotCategoryAxisParams
+  CategoryZoom: RangePlotCategoryZoomParams
+  ValueAxis: RangePlotValueAxisParams
+  CategoryGuide: RangePlotCategoryGuideParams
+}
+
+new RangePlot(params?: DeepPartial<RangePlotPluginParams & RangePlotAllLayerParams>)
+```

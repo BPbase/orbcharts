@@ -227,7 +227,8 @@ function encodingOptionsValidator (encodingConfig: DeepPartial<Encoding>): Valid
       toBeTypes: ['object']
     },
     multivariate: {
-      toBeTypes: ['object']
+      // EncodingMultivariateItem 的陣列（各欄位於下方檢查）
+      toBeTypes: ['object[]']
     },
     color: {
       toBeTypes: ['object']
@@ -309,9 +310,10 @@ function encodingOptionsValidator (encodingConfig: DeepPartial<Encoding>): Valid
   if (encodingConfig.multivariate) {
     const multivariateResult = validateObject({ multivariate: encodingConfig.multivariate}, {
       multivariate: {
-        toBe: 'EncodingMultivariateItem[]',
+        toBe: 'Array<{ from: string, name: string, type?: "number" | "time" }>',
         test: (value: any) => Array.isArray(value)
-          && value.every((v) => typeof v.from === 'string' && typeof v.label === 'string')
+          && value.every((v) => v && typeof v.from === 'string' && typeof v.name === 'string'
+            && (v.type === undefined || v.type === 'number' || v.type === 'time'))
       }
     })
     if (multivariateResult.status === 'error') {

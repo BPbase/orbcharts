@@ -10,7 +10,8 @@ import {
   Legend,
   RacingPlot,
   RankedPlot,
-  CategoricalPlot
+  CategoricalPlot,
+  RangePlot
 } from '@orbcharts/plugin-basic'
 
 export type Renderer = 'svg' | 'canvas'
@@ -128,6 +129,16 @@ const intradayTimeData: RawData = [new Date(2026, 2, 5), new Date(2026, 2, 6)].f
   })
 )
 const timeEncoding = { category: { type: 'time' } } as DeepPartial<Encoding>
+
+// RangePlot：每月的最低～最高氣溫（示意資料）
+const rangeMonths = ['2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12']
+const rangeData: RawData = [
+  { city: 'Taipei', low: [13, 14, 15, 19, 22, 25, 26, 26, 25, 21, 18, 14], high: [19, 20, 22, 26, 29, 32, 34, 34, 32, 28, 24, 21] },
+  { city: 'Taichung', low: [12, 13, 15, 19, 22, 24, 25, 25, 24, 21, 17, 13], high: [22, 23, 25, 28, 30, 32, 33, 33, 32, 30, 27, 23] }
+].flatMap(row => rangeMonths.map((month, i) => ({ series: row.city, category: month, low: row.low[i], high: row.high[i] })))
+const rangeEncoding = {
+  multivariate: [{ from: 'low', name: 'low' }, { from: 'high', name: 'high' }]
+} as DeepPartial<Encoding>
 
 export const visualCases: VisualCase[] = [
   {
@@ -407,5 +418,28 @@ export const visualCases: VisualCase[] = [
     ),
     renderers: ['canvas'],
     createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedBar: {}, CategoryAxis: { ticks: 'auto' }, StackedValueAxis: {} })]
+  },
+  // ---- RangePlot（INF-6）----
+  {
+    id: 'range-bar',
+    data: rangeData,
+    renderers: BOTH,
+    encoding: rangeEncoding,
+    createPlugins: r => [new RangePlot({ ...noAnimation, ...withRenderer(r), RangeBar: { rangeDimensions: ['low', 'high'] }, CategoryAxis: {}, ValueAxis: {} } as any)]
+  },
+  {
+    id: 'range-bar-time-zh-tw',
+    data: rangeData,
+    renderers: ['canvas'],
+    locale: 'zh-TW',
+    encoding: { ...rangeEncoding, category: { type: 'time' } } as DeepPartial<Encoding>,
+    createPlugins: r => [new RangePlot({ ...noAnimation, ...withRenderer(r), RangeBar: { rangeDimensions: ['low', 'high'], barRadius: true }, CategoryAxis: {}, ValueAxis: {} } as any)]
+  },
+  // 第一個 series 缺少部分類別時，類別軸仍依 categoryIndex 顯示所有類別
+  {
+    id: 'categorical-missing-category',
+    data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
+    renderers: ['canvas'],
+    createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
   }
 ]

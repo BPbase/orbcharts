@@ -32,8 +32,8 @@ export const CategoryZoom = defineSVGLayer<CategoricalPlotExtendContext, Categor
 
     let lastTransform = { k: 1, x: 0, y: 0 }
 
-    const categoryMaxIndex$ = context.computedData$.pipe(
-      map(d => d[0] ? d[0].length - 1 : 0),  // category count - 1
+    const categoryMaxIndex$ = context.categoryList$.pipe(
+      map(list => Math.max(0, list.length - 1)),  // 類別數 - 1（所有 series 的類別）
       distinctUntilChanged()
     )
 

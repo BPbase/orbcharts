@@ -74,6 +74,22 @@ const chart = new OrbCharts(element, {
 })
 ```
 
+### 時間維度
+
+維度的值是日期時（例如甘特圖的開始、結束時間），設定 `type: 'time'`：
+
+```ts
+encoding: {
+  multivariate: [
+    { from: 'start', name: 'start', type: 'time' },
+    { from: 'end', name: 'end', type: 'time' },
+  ],
+}
+```
+
+- 值可以是 `Date`、epoch 毫秒或 ISO 8601 字串（只有日期或沒有時區的字串視為當地時間，同 [時間類別](/docs/api/encoding#時間類別)）。
+- 解析後的 `value` 為 epoch 毫秒，無法解析時為 `null`。預設 `type: 'number'` 只接受數字。
+
 ## 模型資料（ModelDatumMultivariate）
 
 當 OrbCharts 處理完 RawData 後，每筆資料會轉換為 `ModelDatumMultivariate`。它繼承自 `ModelDatumBase`，並把多個維度收納在 `multivariate` 陣列中：
@@ -109,6 +125,7 @@ interface ModelDatumMultivariate {
 | Plugin | 可繪製的圖表 |
 |---|---|
 | [ScatterPlot](/docs/plugins/scatter-plot) | 散佈圖、泡泡圖（Bubble） |
+| [RangePlot](/docs/plugins/range-plot) | 類別軸上的數值範圍：浮動長條（RangeBar） |
 
 ## 完整範例
 
