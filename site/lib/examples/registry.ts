@@ -326,6 +326,69 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [{ type: 'HierarchyPlot', params: { TreeMap: {} } }, { type: 'Tooltip' }],
     },
   },
+  {
+    id: 'hierarchy-plot-sunburst',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchySunburst',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { Sunburst: {} } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-icicle',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyIcicle',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { Icicle: {} } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-tree',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyTree',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { Tree: {} } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-radial-tree',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyRadialTree',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { Tree: { layout: 'radial' } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-treemap-drilldown',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyTreeMapDrilldown',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { TreeMap: { drilldown: true } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-circle-pack',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyCirclePack',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { CirclePack: {} } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-circle-pack-zoomable',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyCirclePackZoomable',
+    dataKey: 'treeData',
+    chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { CirclePack: { zoomable: true } } }, { type: 'Tooltip' }],
+    },
+  },
 
   // ---- RacingPlot（grid，category = 時間幀）----
   {

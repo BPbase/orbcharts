@@ -517,5 +517,132 @@ export const visualCases: VisualCase[] = [
     data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
     renderers: ['canvas'],
     createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  // ---- HierarchyPlot 版面（T-HIER-1）----
+  {
+    id: 'hierarchy-sunburst',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Sunburst: {} } as any)]
+  },
+  {
+    id: 'hierarchy-icicle',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Icicle: {} } as any)]
+  },
+  {
+    id: 'hierarchy-tree',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Tree: {} } as any)]
+  },
+  {
+    id: 'hierarchy-radial-tree',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Tree: { layout: 'radial' } } as any)]
+  },
+  {
+    id: 'hierarchy-treemap-drilldown',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: { drilldown: true } } as any)]
+  },
+  {
+    id: 'hierarchy-circle-pack',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: {} } as any)]
+  },
+  {
+    id: 'hierarchy-circle-pack-zoomable',
+    data: [
+      { id: 'root', name: 'Acme', value: null, series: '' },
+      { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
+      { id: 'hw', name: 'Hardware', parent: 'root', value: null, series: 'Hardware' },
+      { id: 'sv', name: 'Services', parent: 'root', value: null, series: 'Services' },
+      { id: 'crm', name: 'CRM', parent: 'sw', value: 48, series: 'Software' },
+      { id: 'bi', name: 'Analytics', parent: 'sw', value: 35, series: 'Software' },
+      { id: 'sdk', name: 'SDK', parent: 'sw', value: 18, series: 'Software' },
+      { id: 'srv', name: 'Server', parent: 'hw', value: 41, series: 'Hardware' },
+      { id: 'iot', name: 'Sensor', parent: 'hw', value: 26, series: 'Hardware' },
+      { id: 'con', name: 'Consult', parent: 'sv', value: 30, series: 'Services' },
+      { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: { zoomable: true } } as any)]
   }
 ]

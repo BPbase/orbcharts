@@ -1910,11 +1910,257 @@
       }
     },
     "HierarchyPlot": {
+      "CirclePack": {
+        "type": "HierarchyPlotCirclePackParams"
+      },
+      "CirclePack.labelColorType": {
+        "type": "ColorType",
+        "doc": "葉節點圓內標籤文字顏色",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CirclePack.labelVisible": {
+        "type": "boolean",
+        "doc": "是否顯示圓內標籤文字"
+      },
+      "CirclePack.padding": {
+        "type": "number",
+        "doc": "同層圓形之間的間距（像素）"
+      },
+      "CirclePack.sort": {
+        "type": "(a: ComputedDatumTree, b: ComputedDatumTree) => number",
+        "doc": "同層節點的排序函式（預設依數值由大到小）"
+      },
+      "CirclePack.strokeColorType": {
+        "type": "ColorType",
+        "doc": "圓形邊框顏色",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CirclePack.strokeWidth": {
+        "type": "number",
+        "doc": "圓形邊框寬度（像素）"
+      },
+      "CirclePack.zoomable": {
+        "type": "boolean",
+        "doc": "是否啟用點擊縮放互動：點擊群組圓放大進入子層，點擊焦點圓或上方麵包屑可返回上層"
+      },
+      "Icicle": {
+        "type": "HierarchyPlotIcicleParams"
+      },
+      "Icicle.cornerRadius": {
+        "type": "number",
+        "doc": "區塊圓角半徑（像素）"
+      },
+      "Icicle.direction": {
+        "type": "'left-right' | 'top-bottom'",
+        "doc": "階層展開方向：'left-right'（由左至右）或 'top-bottom'（由上至下）",
+        "options": [
+          "left-right",
+          "top-bottom"
+        ]
+      },
+      "Icicle.labelColorType": {
+        "type": "ColorType",
+        "doc": "區塊內標籤文字顏色",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Icicle.labelVisible": {
+        "type": "boolean",
+        "doc": "是否顯示區塊內標籤文字"
+      },
+      "Icicle.padding": {
+        "type": "number",
+        "doc": "相鄰區塊之間的間距（像素）"
+      },
+      "Icicle.sort": {
+        "type": "(a: ComputedDatumTree, b: ComputedDatumTree) => number",
+        "doc": "同層節點的排序函式（預設依數值由大到小）"
+      },
+      "Sunburst": {
+        "type": "HierarchyPlotSunburstParams"
+      },
+      "Sunburst.cornerRadius": {
+        "type": "number",
+        "doc": "扇區圓角半徑（像素）"
+      },
+      "Sunburst.innerRadius": {
+        "type": "number",
+        "doc": "中心內半徑佔繪圖區較短邊一半的比例（0 ~ 1）"
+      },
+      "Sunburst.labelColorType": {
+        "type": "ColorType",
+        "doc": "扇區內標籤文字顏色",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Sunburst.labelVisible": {
+        "type": "boolean",
+        "doc": "是否顯示扇區內標籤文字"
+      },
+      "Sunburst.outerRadius": {
+        "type": "number",
+        "doc": "外半徑佔繪圖區較短邊一半的比例（0 ~ 1）"
+      },
+      "Sunburst.padAngle": {
+        "type": "number",
+        "doc": "相鄰扇區之間的角度間距（弧度）"
+      },
+      "Sunburst.sort": {
+        "type": "(a: ComputedDatumTree, b: ComputedDatumTree) => number",
+        "doc": "同層節點的排序函式（預設依數值由大到小）"
+      },
+      "Sunburst.strokeColorType": {
+        "type": "ColorType",
+        "doc": "扇區邊框顏色",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Sunburst.strokeWidth": {
+        "type": "number",
+        "doc": "扇區邊框寬度（像素）"
+      },
+      "Tree": {
+        "type": "HierarchyPlotTreeParams"
+      },
+      "Tree.labelColorType": {
+        "type": "ColorType",
+        "doc": "節點標籤文字顏色",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Tree.labelOffset": {
+        "type": "number",
+        "doc": "標籤與節點圓心之間的額外間距（像素）"
+      },
+      "Tree.labelVisible": {
+        "type": "boolean",
+        "doc": "是否顯示節點標籤文字"
+      },
+      "Tree.layout": {
+        "type": "'horizontal' | 'vertical' | 'radial'",
+        "doc": "樹狀版面方向：'horizontal'（水平）、'vertical'（垂直）或 'radial'（放射狀）",
+        "options": [
+          "horizontal",
+          "vertical",
+          "radial"
+        ]
+      },
+      "Tree.linkColorType": {
+        "type": "ColorType",
+        "doc": "節點連線顏色",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Tree.linkOpacity": {
+        "type": "number",
+        "doc": "節點連線透明度（0 ~ 1）"
+      },
+      "Tree.linkWidth": {
+        "type": "number",
+        "doc": "節點連線寬度（像素）"
+      },
+      "Tree.nodeRadius": {
+        "type": "number",
+        "doc": "節點圓點半徑（像素）"
+      },
+      "Tree.nodeStrokeColorType": {
+        "type": "ColorType",
+        "doc": "節點圓點外框顏色",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "Tree.nodeStrokeWidth": {
+        "type": "number",
+        "doc": "節點圓點外框寬度（像素）"
+      },
+      "Tree.sort": {
+        "type": "(a: ComputedDatumTree, b: ComputedDatumTree) => number",
+        "doc": "同層節點的排序函式（預設依數值由大到小）"
+      },
       "TreeMap": {
         "type": "HierarchyPlotTreeMapParams"
       },
+      "TreeMap.drilldown": {
+        "type": "boolean",
+        "doc": "是否啟用下鑽互動：點擊群組矩形進入該子層，點擊上方麵包屑可返回上層"
+      },
       "TreeMap.labelColorType": {
         "type": "ColorType",
+        "doc": "矩形內標籤文字顏色",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -1928,23 +2174,27 @@
         ]
       },
       "TreeMap.paddingInner": {
-        "type": "number"
+        "type": "number",
+        "doc": "同層矩形之間的內距（像素）"
       },
       "TreeMap.paddingOuter": {
-        "type": "number"
+        "type": "number",
+        "doc": "父矩形與其子矩形之間的外距（像素）"
       },
       "TreeMap.sort": {
-        "type": "(a: ComputedDatumTree, b: ComputedDatumTree) => number"
+        "type": "(a: ComputedDatumTree, b: ComputedDatumTree) => number",
+        "doc": "同層節點的排序函式（預設依數值由大到小）"
       },
       "TreeMap.squarifyRatio": {
-        "type": "number"
+        "type": "number",
+        "doc": "矩形長寬比偏好值（預設為黃金比例 1.618034）"
       },
       "datasetIndex": {
         "type": "number"
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形（TreeMap 的方塊與方塊內文字）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\nLegend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：TreeMap。",
+        "doc": "資料圖形（TreeMap、Sunburst、Icicle、Tree、CirclePack）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\nLegend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：TreeMap、Sunburst、Icicle、Tree、CirclePack。",
         "options": [
           "svg",
           "canvas"
