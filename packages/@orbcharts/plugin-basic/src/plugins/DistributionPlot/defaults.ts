@@ -1,4 +1,14 @@
-import type { DistributionPlotPluginParams, DistributionPlotHistogramParams, DistributionPlotBoxPlotParams, DistributionPlotStripParams, DistributionPlotValueAxisParams } from './types'
+import type {
+  DistributionPlotPluginParams,
+  DistributionPlotHistogramParams,
+  DistributionPlotBoxPlotParams,
+  DistributionPlotStripParams,
+  DistributionPlotValueAxisParams,
+  DistributionPlotSwarmBubbleParams,
+  DistributionPlotBeeswarmParams,
+  DistributionPlotViolinParams,
+  DistributionPlotRidgelineParams
+} from './types'
 
 export const DEFAULT_DISTRIBUTION_PLOT_PARAMS: DistributionPlotPluginParams = {
   graphicRenderer: 'canvas', datasetIndex: 0, sampleDimensions: 'auto', visibleFilter: () => true,
@@ -11,3 +21,23 @@ export const DEFAULT_HISTOGRAM_PARAMS: DistributionPlotHistogramParams = { binCo
 export const DEFAULT_BOX_PLOT_PARAMS: DistributionPlotBoxPlotParams = { boxDimensions: 'auto' }
 export const DEFAULT_STRIP_PARAMS: DistributionPlotStripParams = { radius: 4 }
 export const DEFAULT_DISTRIBUTION_VALUE_AXIS_PARAMS: DistributionPlotValueAxisParams = { tickFormat: 'auto' }
+export const DEFAULT_SWARM_BUBBLE_PARAMS: DistributionPlotSwarmBubbleParams = {
+  radiusRange: [5, 14],
+  sizeDimension: 'auto',
+  collisionSpacing: 1.5
+}
+export const DEFAULT_BEESWARM_PARAMS: DistributionPlotBeeswarmParams = {
+  radius: 4.5,
+  collisionSpacing: 1.5
+}
+export const DEFAULT_VIOLIN_PARAMS: DistributionPlotViolinParams = {
+  bandwidth: 'auto',
+  fillOpacity: 0.35,
+  strokeWidth: 1.5
+}
+export const DEFAULT_RIDGELINE_PARAMS: DistributionPlotRidgelineParams = {
+  bandwidth: 'auto',
+  overlap: 1.5,
+  fillOpacity: 0.72,
+  strokeWidth: 1.5
+}

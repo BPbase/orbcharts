@@ -1211,6 +1211,39 @@ export const visualCases: VisualCase[] = [
       new Tooltip()
     ]
   },
+  // ---- DistributionPlot 進階分布與力導向蜂群（T-ORB-DIST）----
+  // #73 數值軸泡泡
+  {
+    id: 'distribution-swarm-bubble',
+    data: distributionData,
+    encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+    renderers: BOTH,
+    createPlugins: r => [new DistributionPlot({ ...noAnimation, ...withRenderer(r), SwarmBubble: {}, ValueAxis: {} }), new Tooltip()]
+  },
+  // #74 蜂群圖
+  {
+    id: 'distribution-beeswarm',
+    data: distributionData,
+    encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+    renderers: BOTH,
+    createPlugins: r => [new DistributionPlot({ ...noAnimation, ...withRenderer(r), Beeswarm: {}, ValueAxis: {} }), new Tooltip()]
+  },
+  // #91 小提琴圖（與 BoxPlot 疊合）
+  {
+    id: 'distribution-violin',
+    data: distributionData,
+    encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+    renderers: BOTH,
+    createPlugins: r => [new DistributionPlot({ ...noAnimation, ...withRenderer(r), Violin: {}, BoxPlot: {}, ValueAxis: {} }), new Tooltip()]
+  },
+  // #92 山脊圖
+  {
+    id: 'distribution-ridgeline',
+    data: distributionData,
+    encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+    renderers: BOTH,
+    createPlugins: r => [new DistributionPlot({ ...noAnimation, ...withRenderer(r), Ridgeline: {}, ValueAxis: {} }), new Tooltip()]
+  },
   // ---- OrbitPlot（T-ORB-ORBIT）----
   // #78 軌道泡泡：每個 series 一個軌道
   {
