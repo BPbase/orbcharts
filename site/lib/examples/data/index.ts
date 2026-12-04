@@ -16,6 +16,7 @@ import { weeklyOrders, slopeData, sprintData, goalData } from './gridAnnotations
 import { punchCardData, calendarData } from './matrix'
 import { distributionData } from './distribution'
 import { setData } from './set'
+import { bubbleGroupData, tagCloudData } from './partitionOrb'
 
 /** 共用資料總表 — ExampleSpec.dataKey 由此解析 */
 export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
@@ -48,6 +49,8 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   distributionData,
   setData,
   wordCloudData,
+  bubbleGroupData,
+  tagCloudData,
 }
 
 export {

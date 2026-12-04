@@ -140,7 +140,10 @@
       "partitionGauge": "指針儀表",
       "partitionNestedDonut": "多層甜甜圈",
       "partitionPictogram": "象形圖",
-      "setVenn": "文氏圖（Venn Diagram）"
+      "setVenn": "文氏圖（Venn Diagram）",
+      "partitionGroupedBubble": "分群泡泡圖（Grouped Bubble）",
+      "partitionLiquidFill": "水球圖（Liquid Fill）",
+      "partitionTagCloud": "泡泡標籤雲（Tag Cloud）"
     }
   },
   "Playground": {
