@@ -1195,7 +1195,7 @@ export const visualCases: VisualCase[] = [
     settleMs: 6000,
     encoding: { color: { by: 'category' } },
     createPlugins: () => [new PartitionPlot({ ...noAnimation, Bubble: { labelOnly: true } })]
-  }
+  },
   {
     id: 'scatter-hexbin',
     data: Array.from({ length: 420 }, (_, i) => {
