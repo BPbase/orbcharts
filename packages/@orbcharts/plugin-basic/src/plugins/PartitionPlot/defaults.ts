@@ -1,8 +1,9 @@
-import type { PartitionPlotBubbleParams, PartitionPlotPieEventTextParams, PartitionPlotPieLabelParams, PartitionPlotRoseLabelParams, PartitionPlotRoseParams, PartitionPlotPluginParams, PartitionPlotPieParams, PartitionPlotIndicatorParams, } from './types'
+import type { PartitionPlotWaffleParams, PartitionPlotFunnelParams, PartitionPlotProgressRingParams, PartitionPlotBubbleParams, PartitionPlotPieEventTextParams, PartitionPlotPieLabelParams, PartitionPlotRoseLabelParams, PartitionPlotRoseParams, PartitionPlotPluginParams, PartitionPlotPieParams, PartitionPlotIndicatorParams, } from './types'
 import type { EventData, ModelDatumSeries } from '@orbcharts/core'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 
 export const DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS: PartitionPlotPluginParams = {
+  graphicRenderer: 'canvas',
   styles: {
     padding: {
       top: 20,
@@ -150,3 +151,8 @@ export const DEFAULT_PARTITION_PLOT_INDICATOR_PARAMS: PartitionPlotIndicatorPara
   // autoHighlight: false,
   value: 0,
 }
+export const DEFAULT_WAFFLE_PARAMS: PartitionPlotWaffleParams = { iconPath: 'auto' }
+
+export const DEFAULT_FUNNEL_PARAMS: PartitionPlotFunnelParams = { labelVisible: true }
+
+export const DEFAULT_PROGRESS_RING_PARAMS: PartitionPlotProgressRingParams = { targetValue: 100 }
