@@ -1,11 +1,12 @@
 ---
 title: RankedPlot
-description: RankedPlot is the ranking Plugin for the grid data format, drawing ranked bubble charts ordered by value.
+description: RankedPlot is the ranking Plugin for the grid data format, drawing ranked bubble charts and bump charts that track rank changes across categories.
 nav:
   group: Plugins
   order: 7
 charts:
   - ranked-bubble
+  - bump-chart
 related:
   - /docs/data-formats/overview
   - /docs/plugins/grid-plot
@@ -22,6 +23,7 @@ related:
 ## Supported charts
 
 - [Ranked Bubble](#quick-start) — `RankedBubble` Layer
+- [Bump Chart](#bump-chart) — `RankLine` + `RankedBubble` Layer
 
 ## Quick start
 
@@ -54,13 +56,35 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 Each record in this `grid` data has `series`, `category`, and `value`: RankedPlot ranks the data by `value`, bubble size maps to the value, and `series` is used for grouping and coloring.
 
-## How layer visibility works
+## Bump chart
 
-RankedPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. If you specify no Layers (`new RankedPlot()`), it shows `RankedBubble`, `RankAxis`, `CategoryAxis` by default (a ranked bubble chart). `CategoryGuide` and `CategoryZoom` are hidden by default and must be listed explicitly. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
+Combine the `RankLine` Layer with `RankedBubble` to draw a bump chart showing how series ranks change across categories. When `rankedScale.rankBy` is set to its default `'auto'` and `RankLine` is enabled, each category is ranked independently and `RankAxis` displays rank labels (`#1`, `#2`, ...):
 
 ```ts
-new RankedPlot({ RankedBubble: {} })                          // ranked bubble chart (ranked by value)
-new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })        // also enable zoom
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  plugins: [
+    new RankedPlot({
+      styles: { highlightTarget: 'series' },
+      RankLine: {},
+      RankedBubble: { sizeAdjust: 0.65 },
+      RankAxis: {},
+      CategoryAxis: {},
+    }),
+    new Tooltip(),
+    new Legend(),
+  ],
+})
+```
+
+## How layer visibility works
+
+RankedPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. If you specify no Layers (`new RankedPlot()`), it shows `RankedBubble`, `RankAxis`, `CategoryAxis` by default (a ranked bubble chart). `RankLine`, `CategoryGuide`, and `CategoryZoom` are hidden by default and must be listed explicitly. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
+
+```ts
+new RankedPlot({ RankedBubble: {} })                                    // ranked bubble chart (ranked by sum)
+new RankedPlot({ RankLine: {}, RankedBubble: {} })                      // bump chart (ranked per category)
+new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })                  // also enable zoom
 ```
 
 > **Tip**: Layer visibility and the `show`/`hide`/`showOnly`/`toggle` methods are common to all Plugins. See [Plugin API](/docs/api/plugin-api) for the full explanation.
@@ -71,11 +95,11 @@ These parameters affect the whole RankedPlot's behavior, listed alongside Layer 
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `rankedScale` | `{ limit: number \| 'auto' }` | `{ limit: 10 }` | Rank axis settings; `limit` is the maximum number of ranks to show |
+| `rankedScale` | `{ limit: number \| 'auto', rankBy: 'auto' \| 'total' \| 'category' }` | `{ limit: 10, rankBy: 'auto' }` | Rank axis settings; `limit` is the maximum number of ranks to show, `rankBy` controls total-sum vs per-category ranking |
 | `categoryScale` | `CategoryAxis` | see [CategoryAxis](#categoryaxis) | Category axis settings |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | Which Plugins share the category axis (zoom, guide, plot-area alignment): `'auto'` groups with other `'auto'` category-axis Plugins, `'none'` disables synchronization, any other string is a custom group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)) |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `RankedBubble`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `RankedBubble`, `RankLine`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }`, `transitionDuration` is `100` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
@@ -86,6 +110,7 @@ These parameters affect the whole RankedPlot's behavior, listed alongside Layer 
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `limit` | `number \| 'auto'` | `10` | Maximum number of ranks to show; `'auto'` for automatic |
+| `rankBy` | `'auto' \| 'total' \| 'category'` | `'auto'` | Ranking mode: `'auto'` ranks per category when `RankLine` is shown and by total sum otherwise; `'total'` keeps each series in a fixed row; `'category'` ranks each category independently (bump chart) |
 
 ## Layer parameters
 
@@ -101,6 +126,17 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `arcScaleType` | `'radius' \| 'area'` | `'area'` | How bubble size maps to value |
 | `valueLinearOpacity` | `[number, number]` | `[0.5, 1]` | Opacity range mapped linearly to value |
 | `showZeroValue` | `boolean` | `false` | Whether to show data with a value of 0 |
+
+### RankLine
+
+Hidden by default; enabled when listed. Renders beneath `RankedBubble` to connect each series' rank across categories, supporting both `svg` and `canvas` renderers.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `lineCurve` | `'curveBumpX' \| 'curveLinear' \| 'curveMonotoneX' \| 'curveCatmullRom' \| 'curveBasis' \| 'curveNatural' \| 'curveStep' \| 'curveStepAfter' \| 'curveStepBefore'` | `'curveBumpX'` | Curve generator (`'curveBumpX'` draws classic horizontal-tangent bump curves) |
+| `lineWidth` | `number` | `3` | Stroke width in pixels |
+| `opacity` | `number` | `0.85` | Line opacity (0–1) |
+| `showZeroValue` | `boolean` | `false` | Whether to connect data points with value 0 |
 
 ### RankAxis
 
@@ -163,7 +199,7 @@ interface RankedPlotPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   categoryScale: CategoryAxis
-  rankedScale: { limit: number | 'auto' }
+  rankedScale: { limit: number | 'auto'; rankBy: 'auto' | 'total' | 'category' }
   datasetIndex: number
   categoryLink: 'auto' | 'none' | string
   graphicRenderer: 'svg' | 'canvas'
@@ -175,6 +211,7 @@ interface RankedPlotAllLayerParams {
   CategoryAxis: RankedPlotCategoryAxisParams
   CategoryGuide: RankedPlotCategoryGuideParams
   CategoryZoom: RankedPlotCategoryZoomParams
+  RankLine: RankedPlotRankLineParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)

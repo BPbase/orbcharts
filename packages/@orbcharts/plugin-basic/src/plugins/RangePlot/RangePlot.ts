@@ -37,6 +37,8 @@ import {
   valueScaleObservable,
   categoryLabelsObservable
 } from './contextObservables'
+import { Candlestick } from './layers/Candlestick'
+import { RangeArea } from './layers/RangeArea'
 import { RangeBar } from './layers/RangeBar'
 import { CategoryGuide } from './layers/CategoryGuide'
 import { CategoryAxis } from './layers/CategoryAxis'
@@ -56,7 +58,7 @@ export const RangePlot = defineSVGPlugin<
   defaultParams: DEFAULT_RANGE_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [CategoryAxis, CategoryGuide, CategoryZoom, RangeBar, ValueAxis],
+  layers: [CategoryAxis, CategoryGuide, CategoryZoom, RangeBar, ValueAxis, Candlestick, RangeArea],
   setup: (props) => {
 
     // ---- chart position ----

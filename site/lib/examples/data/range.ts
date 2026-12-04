@@ -19,3 +19,11 @@ export const rangeData: ExampleDatum[] = cities.flatMap(city =>
     high: city.high[i],
   }))
 )
+
+/** 台北各月氣溫示意值，平均線與範圍帶共用攝氏刻度。 */
+export const temperatureData: ExampleDatum[] = months.map((category, i) => ({
+  category,
+  low: cities[0].low[i],
+  high: cities[0].high[i],
+  mean: [16, 16.7, 18.4, 22.2, 25.1, 28.7, 30.2, 29.6, 28.1, 24.3, 20.8, 17.2][i],
+}))

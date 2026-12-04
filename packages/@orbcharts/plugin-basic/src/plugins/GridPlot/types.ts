@@ -1,3 +1,4 @@
+import type { ReferenceValue } from '../../utils/referenceValues'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
 import type { BaseCategoryGuideParams } from '../../baseLayers/BaseCategoryGuide'
 import type { BaseCategoryAxisParams } from '../../baseLayers/BaseCategoryAxis'
@@ -81,6 +82,8 @@ export interface GridPlotExtendContext {
   // 堆疊圖形群組的變形（依堆疊後的數值範圍，與 StackedValueAxis 一致）
   stackedGraphicTransform$: Observable<TransformData>
   stackedGraphicReverseScale$: Observable<[number, number][]>
+  activeBarParams$: Observable<GridPlotBarParams | null>
+  setActiveBarParams: (params: GridPlotBarParams | null) => void
   // valueAxisPosition$: Observable<AxisPosition>
   // updateScaleDomain$: Subject<[number, number | "max"]> // zoom後要更新categoryAxis的scaleDomain
 }
@@ -168,14 +171,18 @@ export interface GridPlotAllLayerParams {
   ValueAxis: GridPlotValueAxisParams
   StackedValueAxis: GridPlotStackedValueAxisParams
   CategoryZoom: GridPlotCategoryZoomParams
-  BarsPN: GridPlotBarPNParams
-  StackedLineArea: GridPlotStackedLineAreaParams
+  ReferenceLine: GridPlotReferenceLineParams
+  ReferenceArea: GridPlotReferenceAreaParams
+  ValueLabel: GridPlotValueLabelParams
+  EndLabel: GridPlotEndLabelParams
 }
 
 // -- layer params --
 export interface GridPlotLineParams {
   lineCurve: string
   lineWidth: number
+  /** 折線虛線的實線與間隔長度（px），可用逗號或空白分隔；none 為實線。 */
+  lineDashArray?: string
   // labelFn: (d: ComputedDatumSeries) => string
   // labelPositionFn: (d: ComputedDatumSeries) => 'top' | 'bottom' | 'left' | 'right' | 'center'
   // labelStyleFn: (d: ComputedDatumSeries) => string
@@ -311,4 +318,43 @@ export interface GridPlotStackedValueAxisParams extends GridPlotValueAxisParams 
 
 export interface GridPlotCategoryZoomParams {
 
+}
+
+
+
+export interface GridPlotReferenceLineParams {
+  /** value 沿數值軸定位，category 沿類別軸定位。 */
+  axis: 'value' | 'category'
+  /** 固定數值或可見資料的統計值。data 為每筆資料畫一條短目標線。 */
+  value: ReferenceValue | 'data'
+  /** 類別名稱或從零開始的類別索引，axis 為 category 時使用。 */
+  category: string | number
+  /** 參考線旁的文字，空字串隱藏標籤。 */
+  label: string
+  /** 線條與文字的主題顏色。 */
+  lineColorType: ColorType
+  /** 線寬（px）。 */
+  lineWidth: number
+  /** 虛線線段與間隔長度（px）；none 為實線。 */
+  lineDashArray: string
+}
+export interface GridPlotReferenceAreaParams {
+  /** 底色區間起點，可為固定數值、mean、median、min 或 max。 */
+  from: ReferenceValue
+  /** 底色區間終點，使用與起點相同的數值或統計規則。 */
+  to: ReferenceValue
+  /** 區間底色的主題顏色。 */
+  fillColorType: ColorType
+  /** 區間底色的不透明度，範圍 0 至 1。 */
+  fillOpacity: number
+}
+export interface GridPlotEndLabelParams {
+  /** 文字與端點間的距離（px）。 */
+  padding: number
+  /** 文字顏色；data 使用該資料點的顏色。 */
+  colorType: ColorType
+}
+export interface GridPlotValueLabelParams extends GridPlotEndLabelParams {
+  /** 數值格式，auto 依圖表語系顯示。 */
+  valueFormat: NumberFormat
 }

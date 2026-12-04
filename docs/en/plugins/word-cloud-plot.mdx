@@ -1,0 +1,52 @@
+---
+title: WordCloudPlot
+description: Display weighted series data as a word cloud with d3-cloud.
+nav:
+  group: Plugins
+  order: 12
+charts:
+  - word-cloud
+related:
+  - /docs/data-formats/series
+  - /docs/plugins/tooltip
+---
+
+# WordCloudPlot
+
+The standalone `@orbcharts/plugin-wordcloud` package provides the `Words` layer. Each `series` record supplies one word. Its label comes from `name`, falling back to `series` for blank names. Its `value` determines font size, and its color follows the chart encoding. Add `Tooltip` to inspect a word. Hover and click events carry the original model datum.
+
+```ts
+import { OrbCharts, Tooltip } from 'orbcharts'
+import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'
+
+const plot = new WordCloudPlot({ Words: { fontSizeRange: [14, 60], rotationAngles: [0, 0, 90] } })
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data: [
+    { name: 'Typography', series: 'Design', value: 48 },
+    { name: 'Layout', series: 'Design', value: 26 },
+    { name: 'Canvas', series: 'Code', value: 32 },
+  ],
+  plugins: [plot, new Tooltip()],
+})
+```
+
+## Plugin parameters
+
+| Parameter | Default | Purpose |
+|---|---|---|
+| `graphicRenderer` | `'canvas'` | Choose `'svg'` or `'canvas'`. Call `plot.updateParams({ graphicRenderer: 'svg' })` to switch at runtime. |
+| `datasetIndex` | `0` | Index of the dataset to display. |
+| `visibleFilter` | `() => true` | Keep rows for which this function returns true. |
+| `styles.transitionDuration` | `800` | Fade-in duration in milliseconds after placement. Use 0 for immediate display. |
+| `styles.unhighlightedOpacity` | `0.3` | Opacity of other words while a datum is highlighted. |
+
+## Words parameters
+
+| Parameter | Default | Purpose |
+|---|---|---|
+| `fontSizeRange` | `[12, 64]` | Minimum and maximum font sizes in pixels. Accepts two positive integers in ascending order, including equal sizes. |
+| `fontFamily` | `'sans-serif'` | CSS font family used for measurement and drawing in both renderers. |
+| `wordPadding` | `2` | Nonnegative padding around each glyph for collision detection, in pixels. |
+| `rotationAngles` | `[0]` | Nonempty list of angles in degrees, cycled in the order of eligible rows. |
+
+Only finite positive weights participate. Font size scales with the square root of the visible weights. Equal weights use the midpoint of the font size range. d3-cloud places larger words first and skips words that do not fit. Resizing the chart or updating its data recomputes the layout. Both renderers use the same positions for identical data, fonts, and dimensions.

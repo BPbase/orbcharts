@@ -125,9 +125,34 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
   const blocks: string[] = []
 
   if (options.mode === 'standalone') {
-    // 與文件安裝頁一致：以 orbcharts 統包為主（re-export core + plugin-basic 全部 API）
+    // 獨立模組（如 @orbcharts/plugin-wordcloud）分開 import，其餘由 orbcharts 統包匯出
+    const externalPluginPackages: Partial<Record<string, string>> = {
+      WordCloudPlot: '@orbcharts/plugin-wordcloud',
+    }
+    // 獨立模組（如 @orbcharts/plugin-flow）分開 import，其餘由 orbcharts 統包匯出
+    const externalPluginPackages: Partial<Record<string, string>> = {
+      FlowPlot: '@orbcharts/plugin-flow',
+    }
+    // 獨立模組（如 @orbcharts/plugin-set）分開 import，其餘由 orbcharts 統包匯出
+    const externalPluginPackages: Partial<Record<string, string>> = {
+      SetPlot: '@orbcharts/plugin-set',
+    }
     const pluginTypes = [...new Set(spec.chart.plugins.map((p) => p.type))]
-    blocks.push(`import { OrbCharts, ${pluginTypes.join(', ')} } from 'orbcharts'`)
+    const basicPlugins = pluginTypes.filter((t) => !externalPluginPackages[t])
+    const externalByPkg = new Map<string, string[]>()
+    for (const t of pluginTypes) {
+      const pkg = externalPluginPackages[t]
+      if (!pkg) continue
+      if (!externalByPkg.has(pkg)) externalByPkg.set(pkg, [])
+      externalByPkg.get(pkg)!.push(t)
+    }
+    const importLines = [
+      `import { ${['OrbCharts', ...basicPlugins].join(', ')} } from 'orbcharts'`,
+      ...Array.from(externalByPkg.entries()).map(
+        ([pkg, names]) => `import { ${names.join(', ')} } from '${pkg}'`
+      ),
+    ]
+    blocks.push(importLines.join('\n'))
   } else {
     blocks.push('// 可用變數：OrbCharts、各 Plugin 類別、el（圖表容器）、console')
   }

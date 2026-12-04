@@ -57,6 +57,7 @@ export const Bar = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Grid
             .attr('transform', `translate(${layout.left}, ${layout.top})`)
         })
 
+      const barParams = layerParams$.subscribe(context.setActiveBarParams)
       const unsubscribeBaseBars = createBaseBar({
         selection: d3.select(svgG),
         pluginName,
@@ -83,11 +84,14 @@ export const Bar = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Grid
 
       return () => {
         destroy$.next(undefined)
+        barParams.unsubscribe()
+        context.setActiveBarParams(null)
         unsubscribeBaseBars()
       }
     },
     canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
-      return createBaseBarCanvas({
+      const barParams = layerParams$.subscribe(context.setActiveBarParams)
+      const cleanup = createBaseBarCanvas({
         canvas,
         pluginName,
         layerName,
@@ -110,6 +114,11 @@ export const Bar = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Grid
         ),
         eventTrigger$: context.eventTrigger$
       })
+      return () => {
+        barParams.unsubscribe()
+        context.setActiveBarParams(null)
+        cleanup()
+      }
     }
   }
 })

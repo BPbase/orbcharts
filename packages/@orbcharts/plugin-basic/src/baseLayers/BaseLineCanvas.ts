@@ -48,7 +48,9 @@ export function createBaseLineCanvas ({ baseLineParams$, ...context }: BaseLineC
   let params: BaseLineParams | null = null
   let linePath: d3.Line<ComputedLayoutDatumGrid> | null = null
 
-  const setLineStyle = (ctx: CanvasRenderingContext2D) => {
+  let dash: number[] = []
+  const setLineStyle = (ctx: CanvasRenderingContext2D, scale = 1) => {
+    ctx.setLineDash(scale === 1 ? dash : dash.map(n => n * scale))
     ctx.lineJoin = 'miter'
     ctx.lineCap = 'butt'
     ctx.miterLimit = SVG_MITER_LIMIT
@@ -60,6 +62,7 @@ export function createBaseLineCanvas ({ baseLineParams$, ...context }: BaseLineC
     renderTrigger$: baseLineParams$.pipe(
       map(d => {
         params = d
+        dash = !d.lineDashArray || d.lineDashArray === 'none' ? [] : d.lineDashArray.trim().split(/[\s,]+/).map(Number)
         linePath = createLinePath(d.lineCurve)
         return d
       })
@@ -78,7 +81,7 @@ export function createBaseLineCanvas ({ baseLineParams$, ...context }: BaseLineC
     isPointInPath: (ctx, segment, x, y) => {
       if (!params) return false
       const dpr = window.devicePixelRatio || 1
-      setLineStyle(ctx)
+      setLineStyle(ctx, dpr)
       ctx.lineWidth = params.lineWidth * dpr
       return ctx.isPointInStroke(x, y)
     }

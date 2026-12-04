@@ -1,0 +1,157 @@
+---
+title: FlowPlot
+description: FlowPlot 是獨立套件 @orbcharts/plugin-flow 提供的流向型 Plugin，支援桑基圖（Sankey）與沖積圖（Alluvial）。
+nav:
+  group: Plugins
+  order: 10
+charts:
+  - sankey
+  - alluvial
+related:
+  - /docs/data-formats/overview
+  - /docs/plugins/network-plot
+  - /docs/plugins/legend
+  - /docs/plugins/tooltip
+---
+
+# FlowPlot
+
+`FlowPlot` 由獨立擴充套件 `@orbcharts/plugin-flow` 提供，基於 `d3-sankey` 處理 `graph` 資料格式，用來呈現資源、流量、轉換路徑與階段分佈。
+
+**安裝：**
+
+```bash
+pnpm add @orbcharts/core @orbcharts/plugin-flow
+```
+
+**資料格式：** `graph`（節點包含 `id`、`name`、`series`、`value`；邊包含 `source`、`target`、`value`）
+
+## 支援的圖表
+
+- [桑基圖（Sankey Diagram）](#快速開始) — `Sankey` Layer
+- [沖積圖（Alluvial Diagram）](#沖積圖alluvial-diagram) — `Alluvial` Layer
+
+## 快速開始
+
+建立 `FlowPlot` 預設會顯示 `Sankey` Layer。只需提供既有的 `graph` 資料即可繪製桑基圖：
+
+```ts
+import { OrbCharts } from '@orbcharts/core'
+import { Tooltip } from '@orbcharts/plugin-basic'
+import { FlowPlot } from '@orbcharts/plugin-flow'
+
+const data = [
+  { id: 'a', name: '入口 A', series: '來源', value: 100 },
+  { id: 'b', name: '入口 B', series: '來源', value: 60 },
+  { id: 'c', name: '轉化中', series: '中間層', value: 110 },
+  { id: 'd', name: '直接完成', series: '終點', value: 50 },
+  { id: 'e', name: '最終完成', series: '終點', value: 110 },
+  { id: 'e1', source: 'a', target: 'c', value: 70 },
+  { id: 'e2', source: 'a', target: 'd', value: 30 },
+  { id: 'e3', source: 'b', target: 'c', value: 40 },
+  { id: 'e4', source: 'b', target: 'd', value: 20 },
+  { id: 'e5', source: 'c', target: 'e', value: 110 },
+]
+
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  plugins: [
+    new FlowPlot({ Sankey: {} }),
+    new Tooltip(),
+  ],
+})
+```
+
+> **提示**：若輸入的 `graph` 資料含有自環或循環邊，`FlowPlot` 會自動過濾構成循環的回邊，確保 `d3-sankey` 版面穩定計算而不拋出錯誤。
+
+## 沖積圖（Alluvial Diagram）
+
+列出 `Alluvial` Layer 即可改以階段欄左對齊、同欄依流量降冪排序、維持來源群組色流的沖積圖樣式呈現：
+
+```ts
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  data,
+  plugins: [
+    new FlowPlot({ Alluvial: {} }),
+    new Tooltip(),
+  ],
+})
+```
+
+## Plugin 參數
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | 資料圖形的繪製方式（`Sankey` 與 `Alluvial` 皆支援 `svg` 與 `canvas`，可在執行期切換） |
+| `styles` | `GraphicStyles` | `padding: 24`、`unhighlightedOpacity: 0.25`、`transitionDuration: 300` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的節點或邊 |
+
+## Layer 參數
+
+### Sankey（桑基圖）
+
+預設顯示。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `nodeAlign` | `'justify' \| 'left' \| 'right' \| 'center'` | `'justify'` | 節點水平對齊方式 |
+| `nodeSort` | `'none' \| 'value' \| 'series'` | `'none'` | 同欄節點排序方式（`'none'` 使用 d3-sankey 自動最佳化） |
+| `nodeWidth` | `number` | `16` | 節點矩形寬度（px） |
+| `nodePadding` | `number` | `14` | 同欄節點之間的垂直間距（px） |
+| `nodeBorderRadius` | `number` | `2` | 節點矩形圓角半徑（px） |
+| `nodeColorType` | `ColorType` | `'data'` | 節點填色來源 |
+| `linkColorMode` | `'source' \| 'target' \| 'gradient' \| 'data'` | `'gradient'` | 流量帶著色方式（`'gradient'` 為來源至目標的線性漸層） |
+| `linkOpacity` | `number` | `0.45` | 流量帶預設透明度（0–1） |
+| `linkHighlightOpacity` | `number` | `0.8` | 流量帶高亮時的透明度（0–1） |
+| `labelVisible` | `boolean` | `true` | 是否顯示節點標籤 |
+| `labelOffset` | `number` | `6` | 標籤與節點邊緣的距離（px） |
+| `labelColorType` | `ColorType` | `'primary'` | 標籤文字顏色類型 |
+| `labelPosition` | `'auto' \| 'inside' \| 'outside'` | `'auto'` | 標籤位置（`'auto'` 會讓左半靠右、右半靠左，避免貼邊裁切） |
+| `iterations` | `number` | `6` | `d3-sankey` 鬆弛迭代次數 |
+
+### Alluvial（沖積圖）
+
+預設不顯示，列出後啟用。參數結構與 `Sankey` 相同，預設值針對多階段沖積流向最佳化：
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `nodeAlign` | `'justify' \| 'left' \| 'right' \| 'center'` | `'left'` | 依階段由左至右對齊 |
+| `nodeSort` | `'none' \| 'value' \| 'series'` | `'none'` | 同欄節點排序方式（預設最小化交叉，可改為 `'value'` 或 `'series'`） |
+| `nodeWidth` | `number` | `12` | 節點柱體寬度（px） |
+| `nodePadding` | `number` | `14` | 同欄節點垂直間距（px） |
+| `nodeBorderRadius` | `number` | `1` | 節點柱體圓角半徑（px） |
+| `nodeColorType` | `ColorType` | `'data'` | 節點填色來源 |
+| `linkColorMode` | `'source' \| 'target' \| 'gradient' \| 'data'` | `'source'` | 沖積帶著色方式（預設跟隨來源群組色流） |
+| `linkOpacity` | `number` | `0.55` | 沖積帶預設透明度（0–1） |
+| `linkHighlightOpacity` | `number` | `0.85` | 沖積帶高亮時的透明度（0–1） |
+| `labelVisible` | `boolean` | `true` | 是否顯示節點標籤 |
+| `labelOffset` | `number` | `6` | 標籤與節點邊緣的距離（px） |
+| `labelColorType` | `ColorType` | `'primary'` | 標籤文字顏色類型 |
+| `labelPosition` | `'auto' \| 'inside' \| 'outside'` | `'auto'` | 標籤位置 |
+| `iterations` | `number` | `6` | `d3-sankey` 鬆弛迭代次數 |
+
+## 完整 TypeScript 介面
+
+```ts
+interface FlowPlotPluginParams {
+  styles: GraphicStyles
+  visibleFilter: (datum: ModelDatumGraphNode | ModelDatumGraphEdge) => boolean | null
+  datasetIndex: number
+  graphicRenderer: 'svg' | 'canvas'
+}
+
+interface FlowPlotAllLayerParams {
+  Sankey: FlowPlotSankeyParams
+  Alluvial: FlowPlotAlluvialParams
+}
+
+new FlowPlot(params?: DeepPartial<FlowPlotPluginParams & FlowPlotAllLayerParams>)
+```
+
+## 相關連結
+
+- [資料格式概述](/docs/data-formats/overview)
+- [NetworkPlot](/docs/plugins/network-plot) — 同為 `graph` 資料格式的網路關係圖 Plugin
+- [Legend](/docs/plugins/legend) — 加入可互動的圖例
+- [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
