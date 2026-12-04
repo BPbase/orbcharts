@@ -1277,6 +1277,15 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     settleMs: 6000,
     createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), ForceTree: { expandDepth: 1 } } as any)]
+  },
+  // ---- RacingPlot 競賽泡泡（T-ORB-RACE）----
+  // #80 停在第一幀（autorun: false）
+  {
+    id: 'racing-bubble',
+    data: gridData,
+    renderers: BOTH,
+    settleMs: 6000,
+    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autorun: false, RacingBubble: {}, CounterText: {} } as any)]
   }
 ]
 

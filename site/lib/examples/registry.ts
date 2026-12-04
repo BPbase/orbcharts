@@ -948,6 +948,28 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
+  {
+    // #80 競賽泡泡圖：每個 series 一個泡泡，逐幀變大並以力導向重新聚集
+    id: 'racing-plot-bubble',
+    plugin: 'RacingPlot',
+    titleKey: 'racingBubble',
+    dataKey: 'racingData',
+    chart: {
+      plugins: [
+        {
+          type: 'RacingPlot',
+          params: {
+            RacingBubble: {},
+            CounterText: {},
+            autorun: true,
+            loop: true,
+            frameInterval: 600,
+          },
+        },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
 
   // ---- RankedPlot（grid）----
   {

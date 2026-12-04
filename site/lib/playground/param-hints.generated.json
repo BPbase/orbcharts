@@ -2930,6 +2930,50 @@
           "auto"
         ]
       },
+      "RacingBubble": {
+        "type": "RacingPlotRacingBubbleParams"
+      },
+      "RacingBubble.bubbleLabel": {
+        "type": "{ /** 泡泡中的文字（預設為 series 名稱） */ labelFn: (d: ComputedDatumGrid) => string; /** 文字顏色 */ colorType: ColorType; /** 文字寬度占泡泡直徑的比例；文字小於 6px 時不顯示 */ fillRate: number }"
+      },
+      "RacingBubble.bubbleLabel.colorType": {
+        "type": "ColorType",
+        "doc": "文字顏色",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RacingBubble.bubbleLabel.fillRate": {
+        "type": "number",
+        "doc": "文字寬度占泡泡直徑的比例；文字小於 6px 時不顯示"
+      },
+      "RacingBubble.bubbleLabel.labelFn": {
+        "type": "(d: ComputedDatumGrid) => string",
+        "doc": "泡泡中的文字（預設為 series 名稱）"
+      },
+      "RacingBubble.force": {
+        "type": "{ /** 拉向繪圖區中心的強度 */ strength: number; /** 速度衰減 */ velocityDecay: number; /** 泡泡之間的間距（像素） */ collisionSpacing: number }"
+      },
+      "RacingBubble.force.collisionSpacing": {
+        "type": "number",
+        "doc": "泡泡之間的間距（像素）"
+      },
+      "RacingBubble.force.strength": {
+        "type": "number",
+        "doc": "拉向繪圖區中心的強度"
+      },
+      "RacingBubble.force.velocityDecay": {
+        "type": "number",
+        "doc": "速度衰減"
+      },
       "SeriesLabel": {
         "type": "RacingPlotSeriesLabelParams"
       },
@@ -3120,7 +3164,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形（長條）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、標籤（SeriesLabel、ValueLabel、CounterText）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RacingBar。",
+        "doc": "資料圖形（長條、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、標籤（SeriesLabel、ValueLabel、CounterText）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RacingBar、RacingBubble。",
         "options": [
           "svg",
           "canvas"

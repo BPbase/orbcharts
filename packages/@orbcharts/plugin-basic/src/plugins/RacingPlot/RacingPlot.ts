@@ -34,6 +34,7 @@ import {
   rankedScaleListObservable
 } from './contextObservables'
 import { RacingBar } from './layers/RacingBar'
+import { RacingBubble } from './layers/RacingBubble'
 import { SeriesLabel } from './layers/SeriesLabel'
 import { CounterText } from './layers/CounterText'
 import { ValueAxis } from './layers/ValueAxis'
@@ -49,7 +50,7 @@ export const RacingPlot = defineSVGPlugin<
   defaultParams: DEFAULT_RACING_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（RacingBar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [ValueAxis, RacingBar, ValueLabel, SeriesLabel, CounterText],
+  layers: [ValueAxis, RacingBar, ValueLabel, SeriesLabel, CounterText, RacingBubble],
   setup: (props) => {
     const destroy$ = new Subject<void>()
 
