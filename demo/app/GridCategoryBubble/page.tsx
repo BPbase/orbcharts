@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { RawData } from '@orbcharts/core'
 import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
-import { CategoricalPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
+import { GridPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 
 
 const data: RawData = [
@@ -990,51 +990,14 @@ const data: RawData = [
     }
 ]
 
-export default function CategoricalPlotPage() {
+export default function GridPlotPage() {
 
   const domRef = useRef<HTMLDivElement | null>(null)
-  const chartRef = useRef<OrbCharts | null>(null)
+
 
   useEffect(() => {
 
-    const categoricalPlot = new CategoricalPlot({
-      CategoryBubble: {
-        // bubble: {
-        //   sizeFactor: 0.8,
-        //   sizeScaleType: 'area',
-        //   opacityRange: [0.5, 1],
-        //   showZeroValue: false
-        // }
-      },
-      CategoryAxis: {},
-      CategoryZoom: {},
-      ValueAxis: {},
-      // styles: {
-      //   padding: {
-      //     top: 60,
-      //     right: 60,
-      //     bottom: 60,
-      //     left: 80
-      //   },
-      //   highlightTarget: 'datum',
-      //   highlightDefault: null,
-      //   unhighlightedOpacity: 0.3,
-      //   transitionDuration: 800,
-      //   transitionEase: 'easeCubic'
-      // },
-      // visibleFilter: (datum: any) => true,
-      // valueAxisPosition: 'left',
-      // categoryScale: {
-      //   scaleDomain: [0, 'max'],
-      //   scalePadding: 0.5,
-      // },
-      // valueScale: {
-      //   scaleDomain: ['auto', 'auto'],
-      //   scaleRange: [0, 0.9],
-      // },
-      // datasetIndex: 0
-    })
-
+    const plot = new GridPlot({ CategoryBubble: {}, CategoryAxis: {}, CategoryZoom: {}, ValueAxis: {} })
     const tooltip = new Tooltip()
 
     const legend = new Legend()
@@ -1043,15 +1006,10 @@ export default function CategoricalPlotPage() {
       data: data,
       encoding: {},
       theme: classic,
-      plugins: [categoricalPlot, tooltip, legend]
+      plugins: [plot, tooltip, legend]
     })
 
-    chart.context.gridData$.subscribe(data => {
-      console.log('Grid Data Updated:', data)
-    })
-
-    console.log(chart)
-
+    return () => chart.destroy()
   }, [])
 
   return <div ref={domRef}></div>

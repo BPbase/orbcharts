@@ -62,6 +62,7 @@ import { ReferenceLine, ReferenceArea } from './layers/references'
 import { ValueLabel, EndLabel } from './layers/labels'
 import type { GridPlotBarParams } from './types'
 import { CategoryZoom } from './layers/CategoryZoom'
+import { CategoryBubble } from './layers/CategoryBubble'
 import { Point } from './layers/Point'
 import { Area } from './layers/Area'
 import { Line } from './layers/Line'
@@ -85,7 +86,7 @@ export const GridPlot = defineSVGPlugin<
   defaultParams: DEFAULT_SERIES_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（如 Bar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, Area, Line, StackedBar, StackedValueAxis, ValueAxis, DivergingBar, StackedArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel, WaterfallBar, Lollipop, Dumbbell, Marimekko],
+  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, CategoryBubble, Area, Line, StackedBar, StackedValueAxis, ValueAxis, DivergingBar, StackedArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel, WaterfallBar, Lollipop, Dumbbell, Marimekko],
   setup: (props) => {
     
     // 縮放範圍：由 categoryLink 同步（同組任一 Plugin 的縮放手勢），見 utils/categoryLink.ts

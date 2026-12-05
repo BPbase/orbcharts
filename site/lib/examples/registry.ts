@@ -66,6 +66,21 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
+    id: 'categorical-plot-bubble',
+    plugin: 'GridPlot',
+    titleKey: 'categoricalBubble',
+    dataKey: 'categoricalData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: { CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} },
+        },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
     id: 'grid-plot-area',
     plugin: 'GridPlot',
     titleKey: 'gridArea',
@@ -1182,22 +1197,7 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
 
-  // ---- CategoricalPlot（series）----
   {
-    id: 'categorical-plot-bubble',
-    plugin: 'CategoricalPlot',
-    titleKey: 'categoricalBubble',
-    dataKey: 'categoricalData',
-    chart: {
-      plugins: [
-        {
-          type: 'CategoricalPlot',
-          params: { CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} },
-        },
-        { type: 'Tooltip' }, { type: 'Legend' },
-      ],
-    },
-  },  {
     id: 'range-plot-bar',
     plugin: 'RangePlot',
     titleKey: 'rangeBar',

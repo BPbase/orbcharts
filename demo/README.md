@@ -27,7 +27,7 @@ pnpm --filter demo dev
 | 頁面 | 內容 |
 | --- | --- |
 | `GridPlot`、`2GridPlot` | GridPlot，以及兩個 GridPlot 疊加（雙數值軸） |
-| `CategoricalPlot` | CategoricalPlot |
+| `GridCategoryBubble` | GridPlot 分類泡泡 |
 | `HierarchyPlot` | HierarchyPlot |
 | `NetworkPlot` | NetworkPlot |
 | `PartitionPlot` | PartitionPlot |

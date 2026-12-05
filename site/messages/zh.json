@@ -64,7 +64,6 @@
       "HierarchyPlot": "階層資料的矩形樹狀圖。",
       "RacingPlot": "隨時間動態變化的排名競賽動畫。",
       "RankPlot": "依數值排名的泡泡矩陣。",
-      "CategoricalPlot": "類別 × 系列的泡泡分布。",
       "RangePlot": "類別軸上的數值範圍：浮動長條（最低～最高），日後的 K 線、範圍面積。",
       "WordCloudPlot": "依 series 資料的權重調整字級，將文字排成詞雲。",
       "MatrixPlot": "以顏色或泡泡大小呈現系列與類別的交叉分布，也可依日曆排列。",

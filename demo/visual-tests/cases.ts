@@ -15,7 +15,6 @@ import {
   Legend,
   RacingPlot,
   RankPlot,
-  CategoricalPlot,
   RangePlot,
   MatrixPlot,
   TimelinePlot,
@@ -412,7 +411,7 @@ export const visualCases: VisualCase[] = [
     id: 'categorical-bubble',
     data: categoricalData,
     renderers: BOTH,
-    createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} } as any)]
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), CategoryBubble: { showZeroValue: true }, CategoryZoom: {}, CategoryAxis: {}, ValueAxis: {} } as any), new Tooltip(), new Legend()]
   },
   // ---- 色彩系統（INF-3）----
   {
@@ -618,7 +617,7 @@ export const visualCases: VisualCase[] = [
     id: 'categorical-missing-category',
     data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
     renderers: ['canvas'],
-    createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
   },
   // ---- GridPlot 堆疊與長條變型（T-GRID-1）----
   // #22 正負值長條：DivergingBar 讓所有 series 畫在同一個位置
