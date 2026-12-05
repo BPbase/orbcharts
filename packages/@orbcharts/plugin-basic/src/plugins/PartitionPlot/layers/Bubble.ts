@@ -31,6 +31,7 @@ function placeBubbles (
 ) {
   if (params.groupBy === 'none') return
   const panels = d3.group(nodes, d => positions.get(d.id))
+  const clusterOffsets = new Map<BubbleNode, { x: number, y: number }>()
   let radiusScale = 1
   for (const [panel, items] of panels) {
     if (!panel) continue
@@ -48,13 +49,32 @@ function placeBubbles (
       }
       if (params.groupBy === 'datum') {
         if (list[0].radius > 0) radiusScale = Math.min(radiusScale, center.r / list[0].radius)
+      } else if (params.groupLayout === 'grid') {
+        // Pack in local coordinates so sorting translates the entire series together.
+        const packed = d3.packSiblings(list.map(node => ({
+          node, r: node.radius + Math.max(0, params.force.collisionSpacing)
+        })))
+        const bounds = d3.packEnclose(packed)
+        if (bounds.r > 0) {
+          radiusScale = Math.min(radiusScale, center.r / bounds.r)
+          for (const circle of packed) {
+            clusterOffsets.set(circle.node, { x: circle.x - bounds.x, y: circle.y - bounds.y })
+          }
+        }
       } else {
         radiusScale = Math.min(radiusScale, calcBubbleGroupRadiusScale(
           [{ radii: list.map(d => d.radius), groupRadius: center.r }], params.force.collisionSpacing))
       }
     }
   }
-  for (const node of nodes) node.radius *= radiusScale
+  for (const node of nodes) {
+    node.radius *= radiusScale
+    const offset = clusterOffsets.get(node)
+    if (offset) {
+      node.targetX += offset.x * radiusScale
+      node.targetY += offset.y * radiusScale
+    }
+  }
 }
 
 export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPluginParams, PartitionPlotBubbleParams>({
@@ -173,8 +193,8 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
           })
         })
         placeBubbles(nodes, positions, params)
-        const individual = params.groupBy === 'datum'
-        if (individual) {
+        const fixedSlots = params.groupBy === 'datum' || (params.groupBy === 'series' && params.groupLayout === 'grid')
+        if (fixedSlots) {
           for (const d of nodes) {
             if (!byId.has(d.id) || plugin.styles.transitionDuration === 0) {
               d.x = d.targetX
@@ -225,18 +245,17 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
           } else updateRadius(d.radius)
         })
 
-        // Each datum has an exact slot in individual mode. Repulsion would move
-        // it away from that slot even after the simulation settles.
-        simulation.velocityDecay(individual ? 0.5 : params.force.velocityDecay)
+        // Apply repulsion only where the layout leaves individual positions to the simulation.
+        simulation.velocityDecay(fixedSlots ? 0.5 : params.force.velocityDecay)
         const forceRadius = (d: BubbleNode) => byId.has(d.id) ? d.displayedRadius : d.radius
         const collisionRadius = (d: BubbleNode) => forceRadius(d) + params.force.collisionSpacing
         const repulsion = (d: BubbleNode) => -(forceRadius(d) ** 2) * params.force.strength
-        simulation.force('collision', individual ? null : collision.radius(collisionRadius))
-        simulation.force('charge', individual ? null : charge.strength(repulsion))
-        simulation.force('x', individual ? null : d3.forceX<BubbleNode>(d => d.targetX).strength(params.force.strength))
-        simulation.force('y', individual ? null : d3.forceY<BubbleNode>(d => d.targetY).strength(params.force.strength))
-        // Keep attracting individual bubbles to the exact cell center as D3 cools.
-        simulation.force('slots', individual ? () => {
+        simulation.force('collision', fixedSlots ? null : collision.radius(collisionRadius))
+        simulation.force('charge', fixedSlots ? null : charge.strength(repulsion))
+        simulation.force('x', fixedSlots ? null : d3.forceX<BubbleNode>(d => d.targetX).strength(params.force.strength))
+        simulation.force('y', fixedSlots ? null : d3.forceY<BubbleNode>(d => d.targetY).strength(params.force.strength))
+        // A shared attraction preserves the offsets inside each moving cluster.
+        simulation.force('slots', fixedSlots ? () => {
           for (const node of nodes) {
             node.vx += (node.targetX - node.x) * 0.12
             node.vy += (node.targetY - node.y) * 0.12
@@ -244,7 +263,7 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
         } : null)
         bubbles.update(nodes, () => {
           // D3 caches force radii. Refresh once per frame as the displayed size changes.
-          if (radiusChanged && !individual && byId.size) {
+          if (radiusChanged && !fixedSlots && byId.size) {
             collision.radius(collisionRadius)
             charge.strength(repulsion)
           }

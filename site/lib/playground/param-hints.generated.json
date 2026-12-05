@@ -1077,7 +1077,7 @@
       },
       "Bubble.sortOrder": {
         "type": "'asc' | 'desc'",
-        "doc": "棋盤依數值（系列群依數值總和）排名，asc 由小到大，desc 由大到小。",
+        "doc": "棋盤依數值（系列群依數值總和）排名，預設 desc 由大到小，asc 由小到大。",
         "options": [
           "asc",
           "desc"

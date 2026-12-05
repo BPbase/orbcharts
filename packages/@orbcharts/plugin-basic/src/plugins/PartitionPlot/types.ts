@@ -78,7 +78,7 @@ export interface PartitionPlotBubbleParams {
   groupLayout: 'natural' | 'grid'
   /** 棋盤每列欄數，auto 依容器長寬與群數決定，也可指定正整數。 */
   gridColumns: 'auto' | number
-  /** 棋盤依數值（系列群依數值總和）排名，asc 由小到大，desc 由大到小。 */
+  /** 棋盤依數值（系列群依數值總和）排名，預設 desc 由大到小，asc 由小到大。 */
   sortOrder: 'asc' | 'desc'
   /**
    * 是否只顯示文字（泡泡標籤雲）：true 時不填滿泡泡，文字大小依泡泡大小（數值）、以資料色顯示，泡泡之間不重疊。

@@ -785,7 +785,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'bubbleGroupData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { separateSeries: true, container: { columnAmount: 1, rowAmount: 3, rowGap: 8 }, Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 6, bubbleLabel: { wordBreakAll: false } } } },
+        { type: 'PartitionPlot', params: { Bubble: { groupBy: 'series', groupLayout: 'grid', gridColumns: 3, bubbleLabel: { wordBreakAll: false } } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },

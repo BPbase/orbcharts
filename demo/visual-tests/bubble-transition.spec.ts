@@ -31,9 +31,9 @@ test('PartitionPlot Bubble keeps its SVG nodes while resizing and reordering', a
   expect(new Set(radii).size).toBeGreaterThan(3)
   const readX = () => largest.evaluate(el => (el as SVGGraphicsElement).transform.baseVal.getItem(0).matrix.e)
   const startX = await readX()
-  await page.getByRole('button', { name: '由大到小' }).click()
-  await expect.poll(readX).toBeLessThan(startX - 1)
-  await expect.poll(readX).toBeLessThan(startX / 3)
+  await page.getByRole('button', { name: '由小到大' }).click()
+  await expect.poll(readX).toBeGreaterThan(startX + 1)
+  await expect.poll(readX).toBeGreaterThan(startX * 3)
   const position = () => first.getAttribute('transform')
   const gridPosition = await position()
   await page.locator('[data-group="series"]').click()
@@ -41,25 +41,48 @@ test('PartitionPlot Bubble keeps its SVG nodes while resizing and reordering', a
   await expect(page.locator('g.bubble[data-original="yes"]')).toHaveCount(15)
 })
 
-test('grouped bubble grid ranks within each series and aligns the first column', async ({ page }) => {
+test('grouped bubble grid ranks whole clusters by series total', async ({ page }) => {
   await page.goto('/PartitionPlotOrb')
   await page.locator('select').selectOption('grouped-ranked')
-  const nodes = page.locator('g.bubble')
-  await expect(nodes).toHaveCount(15)
-  const rowNames = () => nodes.evaluateAll(elements => {
-    const entries = elements.map(el => {
-      const { e: x, f: y } = (el as SVGGraphicsElement).transform.baseVal.getItem(0).matrix
-      return { x, y: Math.round(y), name: el.textContent!.replace(/\s/g, '') }
-    })
-    const rows = [...new Set(entries.map(d => d.y))].sort((a, b) => a - b)
-    return rows.map(y => {
-      const sorted = entries.filter(d => d.y === y).sort((a, b) => a.x - b.x)
-      return { first: sorted[0].name, x: Math.round(sorted[0].x) }
-    })
+  const bubbles = page.locator('g.bubble')
+  await expect(bubbles).toHaveCount(15)
+  const result = await bubbles.evaluateAll(async elements => {
+    const nodes = elements as (SVGGraphicsElement & { __data__: { series: string } })[]
+    const groups = new Map<string, typeof nodes>()
+    for (const node of nodes) {
+      const series = node.__data__.series
+      const group = groups.get(series) ?? []
+      group.push(node)
+      groups.set(series, group)
+    }
+    function snapshot () {
+      return Array.from(groups, ([series, members]) => {
+        const positions = members.map(node => node.transform.baseVal.getItem(0).matrix)
+        const x = positions.reduce((sum, m) => sum + m.e, 0) / members.length
+        const offsets = positions.flatMap(m => [m.e - positions[0].e, m.f - positions[0].f])
+        return { series, x, offsets }
+      })
+    }
+    const order = (state: ReturnType<typeof snapshot>) => [...state].sort((a, b) => a.x - b.x).map(g => g.series)
+    const initial = snapshot()
+    const positions = new Set<number>()
+    let maxDrift = 0
+    const button = Array.from(document.querySelectorAll('button')).find(btn => btn.textContent === '由小到大')!
+    button.click()
+    const start = performance.now()
+    do {
+      await new Promise(requestAnimationFrame)
+      snapshot().forEach(({ x, offsets }, i) => {
+        if (i === 0) positions.add(Math.round(x))
+        offsets.forEach((v, k) => { maxDrift = Math.max(maxDrift, Math.abs(v - initial[i].offsets[k])) })
+      })
+    } while (performance.now() - start < 1200)
+    return { before: order(initial), after: order(snapshot()), maxDrift, frames: positions.size, reused: nodes.every(node => node.isConnected) }
   })
-  const rows = await rowNames()
-  expect(rows.map(row => row.first)).toEqual(['金流串接', '展覽', '稽核'])
-  expect(new Set(rows.map(row => row.x)).size).toBe(1)
-  await page.getByRole('button', { name: '由大到小' }).click()
-  await expect.poll(rowNames).toEqual(['App開發', '廣告投放', '設備採購'].map(first => ({ first, x: rows[0].x })))
+  // Totals: 研發 1720, 營運 960, 行銷 940. Ordering by the largest member would reverse the last two.
+  expect(result.before).toEqual(['研發', '營運', '行銷'])
+  expect(result.after).toEqual(['行銷', '營運', '研發'])
+  expect(result.frames).toBeGreaterThan(3)
+  expect(result.maxDrift).toBeLessThan(0.01)
+  expect(result.reused).toBe(true)
 })

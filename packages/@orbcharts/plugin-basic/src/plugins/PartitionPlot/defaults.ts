@@ -50,7 +50,7 @@ export const DEFAULT_PARTITION_PLOT_BUBBLE_PARAMS: PartitionPlotBubbleParams = {
   groupBy: 'none',
   groupLayout: 'natural',
   gridColumns: 'auto',
-  sortOrder: 'asc',
+  sortOrder: 'desc',
   labelOnly: false
 }
 DEFAULT_PARTITION_PLOT_BUBBLE_PARAMS.bubbleLabel.labelFn.toString = () => `d => String(d.name)`

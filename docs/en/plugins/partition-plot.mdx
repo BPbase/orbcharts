@@ -120,10 +120,12 @@ With `groupBy: 'series'`, bubbles cluster by series and the total bubble area de
 
 ```ts
 const plot = new PartitionPlot({ Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5 } })
-plot.updateParams({ Bubble: { sortOrder: 'desc' } })
+plot.updateParams({ Bubble: { sortOrder: 'asc' } })
+
+const grouped = new PartitionPlot({ Bubble: { groupBy: 'series', groupLayout: 'grid', gridColumns: 3 } })
 ```
 
-Grid cells fill from left to right, then top to bottom, in ascending value order by default. Set `separateSeries: true` to rank bubbles within each series' own panel. Position those panels with `PartitionPlot.container`. Using `groupBy: 'series'` with a grid ranks the cluster centers by series total and keeps the bubbles clustered within each group.
+Read the grid from left to right, then top to bottom. The default order is largest first. An individual ranking places one bubble in each cell. A grouped ranking packs bubbles of the same series together and orders these clusters by the sum of their visible values. Reversing the rank moves each cluster as a unit and preserves the relative positions of its bubbles.
 
 ### Bubble Tag Cloud
 
@@ -210,7 +212,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `groupBy` | `'none' \| 'series' \| 'datum'` | `'none'` | One cluster, a cluster per series, or one slot per datum |
 | `groupLayout` | `'natural' \| 'grid'` | `'natural'` | Pack group centers naturally or place them in row-major order |
 | `gridColumns` | `'auto' \| number` | `'auto'` | Choose columns by panel aspect ratio or supply a positive integer |
-| `sortOrder` | `'asc' \| 'desc'` | `'asc'` | Grid order by value or series total, preserving input order for ties |
+| `sortOrder` | `'asc' \| 'desc'` | `'desc'` | Grid order by value or series total, preserving input order for ties |
 | `labelOnly` | `boolean` | `false` | Whether to show only the text (see [Bubble Tag Cloud](#bubble-tag-cloud)); when `true`, the text uses the data color and is not broken per character |
 
 ### PieLabel
