@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
+import { Legend } from '@orbcharts/plugin-basic'
 import { visualCases } from '../../visual-tests/cases'
 import type { Renderer } from '../../visual-tests/cases'
 
@@ -44,12 +45,14 @@ export default function VisualPage () {
       domRef.current!.style.background = '#000000'
     }
     const renderer = (params.get('renderer') as Renderer | null) ?? null
+    const plugins = visualCase.createPlugins(visualCase.renderers ? (renderer ?? 'canvas') : null)
+    if (params.get('legend') === 'left') plugins.push(new Legend({ Legend: { placement: 'left' } }))
     const chart = new OrbCharts(domRef.current!, {
       data: visualCase.data,
       encoding: visualCase.encoding,
       theme: visualCase.theme ?? classic,
       locale: visualCase.locale,
-      plugins: visualCase.createPlugins(visualCase.renderers ? (renderer ?? 'canvas') : null)
+      plugins
     })
     window.__visualSetData = chart.setData
     const timer = window.setTimeout(() => {

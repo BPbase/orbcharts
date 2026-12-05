@@ -84,7 +84,7 @@ export function timelineLayer<P extends object>(
       hitTest: (x, y) => transition.getCurrent().findLast(m => round
         ? Math.hypot(x - m.x, y - m.y) <= m.width / 2
         : Math.abs(x - m.x) <= m.width / 2 && Math.abs(y - m.y) <= m.height / 2) })
-    const marks$ = combineLatest([context.timeline$, context.layout$, props.layerParams$, fontSizePxObservable(context.theme$)]).pipe(
+    const marks$ = combineLatest([context.timeline$, context.graphicLayout$, props.layerParams$, fontSizePxObservable(context.theme$)]).pipe(
       map(([data, layout, params, px]) => project(data, timelineBounds(data, layout), params, layout, px).filter(m => m.width > 0 && m.height > 0)))
     combineLatest([marks$, context.highlight$, props.pluginParams$, context.size$, context.theme$, fontSizePxObservable(context.theme$)]).pipe(debounceTime(0), takeUntil(destroy$))
       .subscribe(([marks, highlighted, { styles }, nextSize, theme, px]) => {

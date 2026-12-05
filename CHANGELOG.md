@@ -83,6 +83,14 @@
 - PartitionPlot 的 `Bubble` 與 NetworkPlot 的 `ForceDirectedBubble` 共用力導向模擬、拖曳與清理機制。
 
 ### Fixed
+
+- WordCloudPlot 首次排字會先扣除可見圖例的留白，避免文字與圖例重疊。
+
+- PartitionPlot、HierarchyPlot、NetworkPlot、OrbitPlot、FlowPlot 與 SetPlot 會在可見圖例回報佔用空間後才繪製首幀，避免圖形在載入後移位。
+
+- RacingPlot 等候可見座標軸與排名標籤完成首次留白計算後才開始播放，第一個資料時間點也使用完整的 `frameInterval`。
+
+- GridPlot、RangePlot、ScatterPlot、CategoricalPlot、RankedPlot、TimelinePlot、MatrixPlot、DistributionPlot 與 PolarPlot 的資料圖層等待可見座標軸完成首次留白計算後再開始進場動畫，減少起始位置跳動。
 - CategoricalPlot 的類別軸、縮放與類別輔助線只依第一個 series 的資料決定類別，第一個 series 缺少某些類別時，刻度文字錯位、其他類別沒有標籤；現在依所有 series 的 `categoryIndex` 決定。時間類別（`category.type: 'time'`）在 CategoricalPlot 也因此正確顯示日期刻度。
 - `encoding.multivariate` 的檢查要求值為物件、且檢查不存在的 `label` 欄位，傳入正確的陣列寫法（`{ from, name }[]`）會被視為錯誤；現在檢查 `{ from, name, type? }` 的陣列。
 - `theme.colorScheme` 為 `'auto'` 時，core 計算資料顏色一律使用 light 色盤，而文字、軸等依系統深色模式切換，深色模式下兩者不一致；現在資料顏色也依系統設定切換。對既有使用者的影響：`colorScheme: 'auto'` 且系統為深色模式時，資料圖形改用 dark 色盤（`colors.dark.data`）。

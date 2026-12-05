@@ -7,6 +7,7 @@ import {
   merge,
   of,
   shareReplay,
+  skipWhile,
   startWith
 } from 'rxjs'
 import type { Observable } from 'rxjs'
@@ -139,6 +140,10 @@ export function flowLayoutObservable ({
   plugins$: Observable<readonly PluginInfo[]>
 }): Observable<Layout> {
   const occupiedPadding$ = plugins$.pipe(
+    // plugins$ 初始為空。可見圖例都量完後才開始排版，後續變更直接更新。
+    skipWhile(plugins => !plugins.length || plugins.some(plugin =>
+      plugin.name === 'Legend' && plugin.shownLayers.includes('Legend') && !plugin.shared?.occupiedPadding
+    )),
     map(plugins => {
       const occupied: Padding = { top: 0, right: 0, bottom: 0, left: 0 }
       for (const p of plugins) {

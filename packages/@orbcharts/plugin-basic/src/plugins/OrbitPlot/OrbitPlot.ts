@@ -44,6 +44,7 @@ export const OrbitPlot = defineSVGPlugin<OrbitPlotExtendContext, OrbitPlotPlugin
   setup: props => {
     // -- 自動留白：避開 Legend 等佔用的邊 --
     const autoPadding = createAutoPadding({
+      waitForInitialLegend: true,
       pluginName: 'OrbitPlot',
       size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(params => params.styles.padding)),

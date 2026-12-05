@@ -1,4 +1,4 @@
-import { combineLatest, debounceTime, distinctUntilChanged, filter, map, Subject, switchMap, takeUntil } from 'rxjs'
+import { combineLatest, debounceTime, distinctUntilChanged, filter, map, skipWhile, Subject, switchMap, takeUntil } from 'rxjs'
 import { defineLayer, validateObject } from '@orbcharts/core'
 import type { EventType, LayerSetupProps } from '@orbcharts/core'
 import { DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS, DEFAULT_WORD_CLOUD_PLOT_WORDS_PARAMS } from '../defaults'
@@ -47,11 +47,37 @@ function setup (props: Props) {
   const rows$ = combineLatest([context.seriesData$, dataset$, visible$]).pipe(
     map(([datasets, index, visible]) => (datasets[index] ?? []).flat().filter(visible))
   )
-  combineLatest([rows$, context.size$, layerParams$]).pipe(
-    debounceTime(0),
-    switchMap(([rows, size, params]) => layoutWords(rows, size, params).pipe(
-      map(placed => ({ placed, size, family: params.fontFamily }))
+  const occupied$ = context.plugins$.pipe(
+    skipWhile(plugins => !plugins.length || plugins.some(plugin =>
+      plugin.name === 'Legend' && plugin.shownLayers.includes('Legend') && !plugin.shared?.occupiedPadding
     )),
+    map(plugins => {
+      const edges = { top: 0, right: 0, bottom: 0, left: 0 }
+      for (const plugin of plugins) {
+        const padding = plugin.shared?.occupiedPadding as Partial<typeof edges> | undefined
+        if (!padding) continue
+        for (const edge of ['top', 'right', 'bottom', 'left'] as const) {
+          edges[edge] = Math.max(edges[edge], padding[edge] ?? 0)
+        }
+      }
+      return edges
+    }),
+    distinctUntilChanged((a, b) => a.top === b.top && a.right === b.right && a.bottom === b.bottom && a.left === b.left)
+  )
+  combineLatest([rows$, context.size$, layerParams$, occupied$]).pipe(
+    debounceTime(0),
+    switchMap(([rows, size, params, edges]) => {
+      const available = {
+        width: Math.max(0, size.width - edges.left - edges.right),
+        height: Math.max(0, size.height - edges.top - edges.bottom)
+      }
+      return layoutWords(rows, available, params).pipe(
+        map(placed => ({
+          placed: placed.map(word => ({ ...word, x: word.x + edges.left, y: word.y + edges.top })),
+          size, family: params.fontFamily
+        }))
+      )
+    }),
     takeUntil(destroy$)
   ).subscribe(({ placed, size, family }) => {
     cancelAnimationFrame(frame)

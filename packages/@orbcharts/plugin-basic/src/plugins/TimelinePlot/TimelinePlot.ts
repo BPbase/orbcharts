@@ -43,7 +43,10 @@ export const TimelinePlot = defineSVGPlugin<TimelinePlotExtendContext, TimelineP
       shareReplay({ bufferSize: 1, refCount: true }))
     const highlight$ = highlightObservable({ datumList$: rows$.pipe(map(rows => rows.flat())),
       styles$: pluginParams$.pipe(map(p => p.styles)), event$: context.event$ })
-    props.context = { ...context, timeline$, layout$, highlight$,
+    const graphicLayout$ = layout$.pipe(padding.afterInitialAxes(layout$, {
+      TimeAxis: ['TimeAxis']
+    }))
+    props.context = { ...context, timeline$, layout$, graphicLayout$, highlight$,
       updateDimensions: patch => dimensions$.next({ ...dimensions$.value, ...patch }),
       updateAxisRequiredPadding: padding.updateRequiredPadding }
     return () => { dimensions$.complete(); padding.destroy() }

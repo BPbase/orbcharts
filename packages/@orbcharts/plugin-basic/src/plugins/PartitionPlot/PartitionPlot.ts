@@ -72,6 +72,7 @@ export const PartitionPlot = defineSVGPlugin<
     // -- 自動留白 --
     // 避開 Legend 等佔用的邊
     const autoPadding = createAutoPadding({
+      waitForInitialLegend: true,
       pluginName: 'PartitionPlot',
       size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),

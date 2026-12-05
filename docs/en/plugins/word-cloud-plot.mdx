@@ -15,6 +15,8 @@ related:
 
 The standalone `@orbcharts/plugin-wordcloud` package provides the `Words` layer. Each `series` record supplies one word. Its label comes from `name`, falling back to `series` for blank names. Its `value` determines font size, and its color follows the chart encoding. Add `Tooltip` to inspect a word. Hover and click events carry the original model datum.
 
+With `Legend`, the cloud reserves space for visible legends before placing words. Some words may not fit in the remaining area.
+
 ```ts
 import { orionSpur, OrbCharts, Tooltip } from 'orbcharts'
 import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'

@@ -156,7 +156,7 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
       theme$: context.theme$,
       gridAxesTransform$: gridAxesTransform$,
       gridAxesReverseTransform$: gridAxesReverseTransform$,
-      gridAxesSize$: context.gridAxesSize$,
+      gridAxesSize$: context.measurementAxesSize$,
       gridContainerPosition$: context.gridContainerPosition$,
       isSeriesSeprate$: context.isSeriesSeprate$,
       categoryAxisPosition$: context.categoryAxisPosition$,

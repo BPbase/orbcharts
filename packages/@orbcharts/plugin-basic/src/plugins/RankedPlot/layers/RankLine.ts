@@ -155,7 +155,7 @@ export const RankLine = defineLayer<RankedPlotExtendContext, RankedPlotPluginPar
       const styles$ = pluginParams$.pipe(map(p => p.styles))
 
       combineLatest({
-        rankedSeriesData: context.rankedSeriesData$,
+        rankedSeriesData: context.graphicRankedSeriesData$,
         rankMode: context.rankMode$,
         categoryRankMap: context.categoryRankMap$,
         rankedScaleList: context.rankedScaleList$,
@@ -276,7 +276,7 @@ export const RankLine = defineLayer<RankedPlotExtendContext, RankedPlotPluginPar
         layout$: context.layout$,
         containerPosition$: context.gridContainerPosition$,
         containerSize$: context.containerSize$,
-        rankedSeriesData$: context.rankedSeriesData$,
+        rankedSeriesData$: context.graphicRankedSeriesData$,
         rankMode$: context.rankMode$,
         categoryRankMap$: context.categoryRankMap$,
         rankedScaleList$: context.rankedScaleList$,

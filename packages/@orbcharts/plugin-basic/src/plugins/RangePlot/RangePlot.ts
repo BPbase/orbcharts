@@ -234,6 +234,7 @@ export const RangePlot = defineSVGPlugin<
     // CategoryAxis 回報刻度文字的排版，CategoryGuide（labelRotate: 'auto'）據以對齊軸上的刻度文字
     const categoryAxisTickLabelLayout$ = new BehaviorSubject<CategoryAxisTickLabelLayout | null>(null)
 
+    const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], ValueAxis: ['ValueAxis'] })
     const extendsContext: RangePlotExtendContext = {
       categoryLink,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
@@ -251,7 +252,7 @@ export const RangePlot = defineSVGPlugin<
       categoryLabels$,
       categoryList$,
       SeriesDataMap$,
-      visibleComputedData$,
+      visibleComputedData$: visibleComputedData$.pipe(afterAxes),
       ordinalScale$,
       categoryScaleDomainValue$,
       zoomedCategoryAxis$,

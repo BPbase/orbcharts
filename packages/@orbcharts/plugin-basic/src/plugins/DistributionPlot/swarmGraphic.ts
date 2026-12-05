@@ -257,7 +257,7 @@ export function swarmDistributionLayer<P extends object> (
     // 資料或版面變更時重建力導向模擬
     combineLatest({
       data: context.distribution$,
-      layout: context.layout$,
+      layout: context.graphicLayout$,
       layerParams: props.layerParams$,
       pluginParams: props.pluginParams$,
       theme: context.theme$,

@@ -65,7 +65,7 @@ export function matrixLayer<P extends object>(
       hitTest: (x, y) => transition.getCurrent().findLast(m => round
         ? Math.hypot(x - m.x, y - m.y) <= m.width / 2
         : Math.abs(x - m.x) <= m.width / 2 && Math.abs(y - m.y) <= m.height / 2) })
-    const marks$ = combineLatest([context.matrix$, context.layout$, props.layerParams$]).pipe(
+    const marks$ = combineLatest([context.matrix$, context.graphicLayout$, props.layerParams$]).pipe(
       map(([data, layout, params]) => project(data, matrixBounds(data, layout), params).filter(m => m.width > 0 && m.height > 0)))
     combineLatest([marks$, context.highlight$, props.pluginParams$, context.size$]).pipe(debounceTime(0), takeUntil(destroy$))
       .subscribe(([marks, highlighted, { styles }, nextSize]) => {

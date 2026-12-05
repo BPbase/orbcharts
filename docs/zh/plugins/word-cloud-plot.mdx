@@ -15,6 +15,8 @@ related:
 
 獨立套件 `@orbcharts/plugin-wordcloud` 的 `Words` 圖層將每筆 `series` 資料畫成一個詞。文字使用 `name`，空白時使用 `series`；`value` 決定字級，顏色沿用圖表的 Encoding。可與 `Tooltip` 組合，懸停或點擊會送出該筆原始模型資料。
 
+搭配 `Legend` 時，文字雲會先扣除可見圖例佔用的空間，再於剩餘範圍排字。若空間不足，部分詞可能放不下。
+
 ```ts
 import { orionSpur, OrbCharts, Tooltip } from 'orbcharts'
 import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'

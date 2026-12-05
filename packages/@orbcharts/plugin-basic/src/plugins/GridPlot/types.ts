@@ -54,6 +54,7 @@ export interface GridPlotExtendContext {
   
   isSeriesSeprate$: Observable<boolean>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
+  measurementAxesSize$: Observable<ContainerSize>
   gridAxesSize$: Observable<ContainerSize> // 軸轉後的尺寸
   gridAxesContainerSize$: Observable<ContainerSize> // 軸轉後的container尺寸
   seriesLabels$: Observable<string[]>
