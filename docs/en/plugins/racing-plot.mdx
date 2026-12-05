@@ -28,6 +28,7 @@ related:
 A minimal configuration plays a bar chart race. RacingPlot shows all Layers by default: `RacingBar`, `ValueLabel`, `SeriesLabel`, `CounterText`, and `ValueAxis`:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { RacingPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -40,6 +41,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new RacingPlot({ autorun: true, loop: true, frameInterval: 300 }),

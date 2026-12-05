@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import type { RawData } from '@orbcharts/core'
+import { classic } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { CategoricalPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 
@@ -1041,9 +1042,7 @@ export default function CategoricalPlotPage() {
     const chart = new OrbCharts(domRef.current!, {
       data: data,
       encoding: {},
-      theme: {
-        // colorScheme: 'light',
-      },
+      theme: classic,
       plugins: [categoricalPlot, tooltip, legend]
     })
 

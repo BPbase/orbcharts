@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { groupExamplesByPlugin } from '@/lib/examples/registry'
 import { ExampleCard } from '@/components/examples/ExampleCard'
+import { DemoThemes } from '@/components/examples/DemoThemes'
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -28,7 +29,7 @@ export default async function DemoPage({ params }: Props) {
         <p className="text-lg text-muted-foreground">{t('description')}</p>
       </div>
 
-      <div className="mt-12 space-y-16">
+      <DemoThemes>
         {groups.map(({ plugin, examples, dataFormats }) => (
           <section key={plugin} aria-labelledby={`plugin-${plugin}`}>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -55,7 +56,7 @@ export default async function DemoPage({ params }: Props) {
             </div>
           </section>
         ))}
-      </div>
+      </DemoThemes>
     </div>
   )
 }

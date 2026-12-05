@@ -15,15 +15,17 @@ OrbCharts 的所有色彩、明暗模式與字級都集中在 `Theme`。本篇�
 
 ## 建立時帶入主題
 
-主題透過建立圖表時的 `theme` 選項傳入。你只需覆寫想改的部分,其餘沿用預設(深層合併):
+建立圖表時必須傳入完整的 `theme`。可直接使用 `theme: orionSpur`，也可展開主題調整字級或明暗模式。
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   data,
   theme: {
+    ...orionSpur,
     colorScheme: 'dark',
     fontSize: '1rem',
   },
@@ -33,7 +35,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 `colorScheme` 可為 `'light'`、`'dark'` 或 `'auto'`(跟隨系統偏好)。`fontSize` 設定圖表的基準字級。
 
-> **提示**:OrbCharts 預設採用低調的 Tableau 風格色盤,避免過度鮮豔搶走資料焦點。
+每個預設主題都是深層唯讀物件，可供多張圖共用。每張圖獨立套用更新。官網使用 `pulsar`，4.x 的配色則是 `classic`。參見[17 款主題總表](/docs/guides/demo-palettes)。
 
 ## 切換深色模式
 
@@ -86,5 +88,5 @@ chart.forceReplaceTheme(fullTheme) // 完整取代整個主題
 
 ## 相關連結
 
-- [Theme](/docs/api/theme) — `Theme` 結構、預設色盤與 `ColorType`
+- [Theme](/docs/api/theme) — `Theme` 結構、Classic 色盤與 `ColorType`
 - [OrbCharts 類別](/docs/api/orbcharts-class) — `updateTheme` / `getTheme` / `forceReplaceTheme`

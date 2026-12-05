@@ -2,8 +2,13 @@ import { describe, expect, it } from 'vitest'
 import type { Colors, ModelDatumMultivariate, Theme } from '@orbcharts/core'
 import { buildHexPanels } from '../plugins/ScatterPlotWithHexbin/scene'
 
-const colors: Colors = { data: [], primary: '#000', secondary: '#888', dataContrast: [], background: '#fff' }
-const theme: Theme = { colorScheme: 'light', colors: { light: colors, dark: colors }, fontSize: 12 }
+const colors: Colors = {
+  sequential: ['#fff', '#00f'],
+  diverging: ['#f00', '#fff', '#00f'],
+  trendColors: { red: 'red', green: 'green' },
+  data: ['#00f'], primary: '#000', secondary: '#888', dataContrast: ['#fff'], background: '#fff'
+}
+const theme: Theme = { colorScheme: 'light', colors: { light: colors, dark: { ...colors, sequential: ['#135', '#def'] } }, fontSize: 12 }
 
 function point (value: number, series: string) {
   const datum: ModelDatumMultivariate = {

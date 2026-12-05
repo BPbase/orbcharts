@@ -15,11 +15,13 @@ related:
 Each row is a sample and its series determines the group. Groups occupy separate rows and share a horizontal numeric scale. Use the same data and encoding for all three charts.
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { DistributionPlot, Tooltip } from '@orbcharts/plugin-basic'
 
 const plot = new DistributionPlot({ Histogram: {}, ValueAxis: {} })
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data: [
     { id: 'a1', series: 'A', seconds: 16 },
     { id: 'a2', series: 'A', seconds: 20 },

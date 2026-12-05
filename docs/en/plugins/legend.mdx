@@ -21,6 +21,7 @@ Legend has a single Layer (also named `Legend`) that is shown by default, so `ne
 Add Legend to the `plugins` array alongside your chart Plugin. Here is a complete example of GridPlot with Legend:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot, Legend } from '@orbcharts/plugin-basic'
@@ -33,6 +34,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),

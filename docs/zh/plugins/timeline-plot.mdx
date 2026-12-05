@@ -16,6 +16,7 @@ related:
 甘特圖（#70）以橫條顯示每項任務的開始和結束。里程碑時間軸（#71）可以直接在同一份資料上標示交付時間。每個 `category` 占一列，列順序遵循類別 Encoding，時間距離依經過的毫秒數換算。
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { TimelinePlot, Tooltip } from '@orbcharts/plugin-basic'
 
@@ -25,6 +26,7 @@ const data = [
 ]
 const plot = new TimelinePlot({ TimeAxis: {}, TaskBar: {}, ReferenceLine: { label: 'Today' } })
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data,
   encoding: {
     multivariate: [

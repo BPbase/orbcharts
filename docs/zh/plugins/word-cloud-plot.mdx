@@ -16,11 +16,13 @@ related:
 獨立套件 `@orbcharts/plugin-wordcloud` 的 `Words` 圖層將每筆 `series` 資料畫成一個詞。文字使用 `name`，空白時使用 `series`；`value` 決定字級，顏色沿用圖表的 Encoding。可與 `Tooltip` 組合，懸停或點擊會送出該筆原始模型資料。
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts, Tooltip } from 'orbcharts'
 import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'
 
 const plot = new WordCloudPlot({ Words: { fontSizeRange: [14, 60], rotationAngles: [0, 0, 90] } })
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data: [
     { name: 'Typography', series: 'Design', value: 48 },
     { name: 'Layout', series: 'Design', value: 26 },

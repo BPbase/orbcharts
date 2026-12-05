@@ -16,11 +16,13 @@ related:
 The standalone `@orbcharts/plugin-wordcloud` package provides the `Words` layer. Each `series` record supplies one word. Its label comes from `name`, falling back to `series` for blank names. Its `value` determines font size, and its color follows the chart encoding. Add `Tooltip` to inspect a word. Hover and click events carry the original model datum.
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts, Tooltip } from 'orbcharts'
 import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'
 
 const plot = new WordCloudPlot({ Words: { fontSizeRange: [14, 60], rotationAngles: [0, 0, 90] } })
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data: [
     { name: 'Typography', series: 'Design', value: 48 },
     { name: 'Layout', series: 'Design', value: 26 },

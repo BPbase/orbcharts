@@ -31,6 +31,7 @@ ScatterPlot renders different charts through different Layer combinations:
 A minimal configuration draws a scatter plot. ScatterPlot shows two Layers by default: `Point` and `XYAxes`:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { ScatterPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -42,6 +43,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new ScatterPlot({ Point: {}, XYAxes: {} }),
@@ -272,11 +274,12 @@ The `Hexbin` layer from `@orbcharts/plugin-density` uses the same multivariate d
 Zooming, resizing, and filtering recompute the bins. Counts use the theme’s `sequential` palette across all visible bins. The tooltip shows the count. The event exposes the count in `target.value` and the model records in `target.data.members`.
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts, Tooltip } from 'orbcharts'
 import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
 
 const plot = new ScatterPlotWithHexbin({ Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} })
-const chart = new OrbCharts(el, { data, plugins: [plot, new Tooltip()] })
+const chart = new OrbCharts(el, { theme: orionSpur, data, plugins: [plot, new Tooltip()] })
 plot.updateParams({ Hexbin: { radius: 16 } })
 ```
 

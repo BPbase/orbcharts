@@ -16,6 +16,7 @@ related:
 `PolarPlot` consumes the same `grid` data format as `GridPlot`, mapping categories (`category`) around the angle axis, values (`value`) along the radius, and grouping by `series`. Switch between Radar, Radial Bar, and Radial Stacked Bar charts at runtime without reshaping your data.
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { PolarPlot, Legend, Tooltip } from '@orbcharts/plugin-basic'
 
@@ -25,6 +26,7 @@ const polar = new PolarPlot({
 })
 
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data: [
     { series: 'Online', category: 'Q1', value: 1250 },
     { series: 'Online', category: 'Q2', value: 1380 },

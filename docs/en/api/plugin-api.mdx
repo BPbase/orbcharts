@@ -165,7 +165,10 @@ When the data is multi-dataset (2D `RawData`), specifies which dataset to use. D
 A chart can hold several Plugins arranged as panels with percentage values in `styles.padding`, for example prices in the top 70% and volume in the bottom 30%. Plugins with a category axis (GridPlot, CategoricalPlot, RankedPlot, RangePlot) can share one category axis:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
+
 const chart = new OrbCharts(el, {
+  theme: orionSpur,
   data,   // [{ date, low, high, volume }, ...]
   encoding: {
     category: { from: 'date', type: 'time' },

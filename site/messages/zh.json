@@ -50,10 +50,13 @@
     }
   },
   "Demo": {
+    "palette": { "label": "圖表主題", "mode": "圖表背景", "light": "亮色", "dark": "暗色", "catalog": "主題色票總表", "swatches": "依序排列的 20 個系列色" },
     "title": "展示",
     "description": "所有圖表範例的即時預覽——點擊任一卡片，即可在遊樂場中開啟並編輯。",
     "openInPlayground": "在遊樂場開啟{title}",
     "Plugins": {
+      "FlowPlot": "連線寬度呈現節點間流動的數量與方向。",
+      "SetPlot": "以集合與交集呈現成員的重疊關係。",
       "GridPlot": "以「類別 × 數值」呈現的座標軸圖表：長條、折線、區域、堆疊⋯⋯同一份資料自由切換。",
       "PartitionPlot": "以比例呈現分類資料：圓餅、玫瑰、泡泡。",
       "ScatterPlot": "多維度數值的散佈呈現，支援 X / Y / Z 三軸。",

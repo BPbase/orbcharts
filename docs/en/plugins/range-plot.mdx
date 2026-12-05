@@ -32,6 +32,7 @@ related:
 ## Quick start
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { RangePlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -44,6 +45,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   encoding: {
     category: { type: 'time' },

@@ -1,5 +1,7 @@
+import { pulsar } from '@orbcharts/theme'
 import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'
 import { OrbCharts } from '@orbcharts/core'
+import type { ThemePreset } from '@orbcharts/core'
 import {
   GridPlot,
   PartitionPlot,
@@ -51,6 +53,7 @@ export const pluginConstructors: Record<PluginKey, new (params?: never) => unkno
 export interface CreateChartOptions {
   /** 卡片縮小版：略過 Tooltip/Legend、racing 等互動工具 */
   preview?: boolean
+  theme?: ThemePreset
   /** 覆寫資料（遊樂場編輯後使用；預設取 spec.dataKey 的共用資料） */
   data?: ExampleData
 }
@@ -82,8 +85,7 @@ export function createExampleChart(
 
   const chart = new OrbCharts(el, {
     data: (options.data ?? exampleDataMap[spec.dataKey]) as never,
-    // 網站目前僅 light 配色，鎖定避免與使用者 OS 偏好衝突
-    theme: { colorScheme: 'light', ...(spec.chart.theme ?? {}) } as never,
+    theme: options.theme ?? spec.chart.theme ?? pulsar,
     ...(spec.chart.encoding ? { encoding: spec.chart.encoding as never } : {}),
     plugins: plugins as never,
   })

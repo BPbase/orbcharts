@@ -43,12 +43,14 @@ plugin.getShownLayerNames()             // get the array of currently shown Laye
 Wire those methods to buttons and users can switch chart types. The trick is to use `showOnly` to swap the data Layer while keeping the shared axes:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'
 
 const grid = new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [grid],
 })

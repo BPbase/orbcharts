@@ -165,7 +165,10 @@ new GridPlot({
 同一張圖可以放多個 Plugin，以 `styles.padding` 的百分比把它們排成不同的面板，例如上方 70% 是價格、下方 30% 是成交量。有類別軸的 Plugin（GridPlot、CategoricalPlot、RankedPlot、RangePlot）可以共用同一條類別軸：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
+
 const chart = new OrbCharts(el, {
+  theme: orionSpur,
   data,   // [{ date, low, high, volume }, ...]
   encoding: {
     category: { from: 'date', type: 'time' },

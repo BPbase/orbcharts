@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import type { RawData } from '@orbcharts/core'
+import { classic } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { HierarchyPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 
@@ -781,48 +782,7 @@ export default function HierarchyPlotPage() {
         // }
       },
       // plugins: [],
-      theme: {
-        // colorScheme: 'light',
-        // colors: {
-        //   light: {
-        //     data: [
-        //       "#0088FF",
-        //       "#FF3232",
-        //       "#38BEA8",
-        //       "#6F3BD5",
-        //       "#314285",
-        //       "#42C724",
-        //       "#D52580",
-        //       "#F4721B",
-        //       "#D117EA",
-        //       "#7E7D7D"
-        //     ],
-        //     primary: '#000000',
-        //     secondary: '#e0e0e0',
-        //     dataContrast: ['#ffffff', '#000000'],
-        //     background: '#FFFFFF'
-        //   },
-        //   dark: {
-        //     data: [
-        //       "#4BABFF",
-        //       "#FF6C6C",
-        //       "#7DD3C4",
-        //       "#8E6BC9",
-        //       "#5366AC",
-        //       "#86DC72",
-        //       "#FF72BB",
-        //       "#F9B052",
-        //       "#EF76FF",
-        //       "#C4C4C4"
-        //     ],
-        //     primary: '#FFFFFF',
-        //     secondary: '#e0e0e0',
-        //     dataContrast: ['#ffffff', '#000000'],
-        //     background: '#000000'
-        //   }
-        // },
-        // fontSize: '0.875rem'
-      },
+      theme: classic,
       plugins: [treePlot, tooltip, legend]
     })
 

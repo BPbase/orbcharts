@@ -1,3 +1,4 @@
+import * as themes from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { pluginConstructors } from '@/lib/examples/create-chart'
 import type { ExampleData } from '@/lib/examples/types'
@@ -97,12 +98,13 @@ export function runExampleCode(
   try {
     const fn = new Function(
       'OrbCharts',
+      ...Object.keys(themes),
       ...sandboxPluginEntries.map(([name]) => name),
       'el',
       'console',
       `'use strict'\n${code}`
     )
-    fn(SandboxOrbCharts, ...sandboxPluginEntries.map(([, Ctor]) => Ctor), el, proxyConsole)
+    fn(SandboxOrbCharts, ...Object.values(themes), ...sandboxPluginEntries.map(([, Ctor]) => Ctor), el, proxyConsole)
     return { chart: capturedChart, plugins: capturedPlugins, capturedData, error: null }
   } catch (err) {
     onConsole({ level: 'error', text: err instanceof Error ? `${err.name}: ${err.message}` : String(err) })

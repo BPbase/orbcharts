@@ -39,6 +39,7 @@ NetworkPlot 透過不同的 Layer 與版面參數呈現多種網路圖：
 最少的設定就能畫出一張力導向關係圖。NetworkPlot 預設會顯示 `ForceDirected` Layer：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { NetworkPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -50,6 +51,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new NetworkPlot(),

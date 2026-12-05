@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RawData } from '@orbcharts/core'
 import { OrbitPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
+import { classic } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 
 // 太陽系概念的資料：三個軌道（內、中、外）上的專案，數值為人數
@@ -43,6 +44,7 @@ export default function OrbitPlotPage () {
   useEffect(() => {
     const plot = new OrbitPlot({ ...example.params, graphicRenderer: renderer })
     const chart = new OrbCharts(domRef.current!, {
+      theme: classic,
       data: example.data,
       plugins: [plot, new Tooltip(), new Legend()]
     })

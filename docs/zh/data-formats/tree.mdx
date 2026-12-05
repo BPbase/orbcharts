@@ -88,6 +88,7 @@ interface ModelDatumTree {
 以下是一個矩形樹圖，使用 `HierarchyPlot`（預設顯示 TreeMap）：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { HierarchyPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -99,6 +100,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new HierarchyPlot(),

@@ -9,6 +9,7 @@
  */
 import { useEffect, useRef } from 'react'
 import type { RawData } from '@orbcharts/core'
+import { classic } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { PartitionPlot } from '@orbcharts/plugin-basic'
 
@@ -28,7 +29,7 @@ export default function DebugLogPage() {
 
   useEffect(() => {
     const plot = new PartitionPlot({ Pie: {}, PieLabel: {} })
-    const chart = new OrbCharts(domRef.current!, { data: data1, plugins: [plot] })
+    const chart = new OrbCharts(domRef.current!, { theme: classic, data: data1, plugins: [plot] })
 
     let n = 0
     const subscription = chart.context.seriesData$.subscribe(() => {

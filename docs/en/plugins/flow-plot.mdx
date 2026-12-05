@@ -36,6 +36,7 @@ pnpm add @orbcharts/core @orbcharts/plugin-flow
 `FlowPlot` enables the `Sankey` Layer by default. Pass any `graph` dataset to render a Sankey diagram:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { Tooltip } from '@orbcharts/plugin-basic'
 import { FlowPlot } from '@orbcharts/plugin-flow'
@@ -54,6 +55,7 @@ const data = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new FlowPlot({ Sankey: {} }),
@@ -69,7 +71,10 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 List the `Alluvial` Layer to render a stage-aligned alluvial stream diagram sorted descending by flow volume within each column and colored by source cohort:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
+
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new FlowPlot({ Alluvial: {} }),

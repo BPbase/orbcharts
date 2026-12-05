@@ -17,11 +17,13 @@ related:
 `MatrixPlot` 讀取 grid 資料，每筆觀測以 `series`、`category` 決定位置，`value` 決定色彩或泡泡大小。下例先畫一般熱力圖，再將相同資料切換成日曆。
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { MatrixPlot, Legend, Tooltip } from '@orbcharts/plugin-basic'
 
 const plot = new MatrixPlot({ HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} })
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data: [
     { series: 'Visits', category: '2025-01-05', value: 17 },
     { series: 'Visits', category: '2025-01-06', value: 32 },

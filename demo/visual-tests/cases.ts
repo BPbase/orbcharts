@@ -3,7 +3,8 @@
 import { regionalHistory, regionalEncoding } from '../../site/lib/examples/data/scatterSequence'
 import { densityData } from '../../site/lib/examples/data/density'
 import { cashBridge, defectCounts, channelChange, trafficMix, surveyScores, channelRevenue } from '../../site/lib/examples/data/gridSpecial'
-import type { RawData, DeepPartial, Encoding, Theme } from '@orbcharts/core'
+import { classic } from '@orbcharts/theme'
+import type { RawData, DeepPartial, Encoding, ThemePreset } from '@orbcharts/core'
 import {
   DistributionPlot,
   GridPlot,
@@ -39,7 +40,7 @@ export interface VisualCase {
   // 截圖前等待的毫秒數（力導向需要等模擬收斂）
   settleMs?: number
   encoding?: DeepPartial<Encoding>
-  theme?: DeepPartial<Theme>
+  theme?: ThemePreset
   locale?: string
 }
 
@@ -418,7 +419,7 @@ export const visualCases: VisualCase[] = [
     id: 'color-dark-grid-bar',
     data: gridData,
     renderers: ['canvas'],
-    theme: { colorScheme: 'dark' },
+    theme: { ...classic, colorScheme: 'dark' },
     createPlugins: r => [
       new GridPlot({ ...noAnimation, ...withRenderer(r), Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
       new Legend()
@@ -428,7 +429,7 @@ export const visualCases: VisualCase[] = [
     id: 'color-dark-value-treemap',
     data: treeData,
     renderers: ['canvas'],
-    theme: { colorScheme: 'dark' },
+    theme: { ...classic, colorScheme: 'dark' },
     encoding: { color: { by: 'value' } },
     createPlugins: r => [
       new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: {} } as any),
@@ -730,7 +731,7 @@ export const visualCases: VisualCase[] = [
     id: 'matrix-heatmap',
     data: gridData,
     renderers: BOTH,
-    theme: { colorScheme: 'dark' },
+    theme: { ...classic, colorScheme: 'dark' },
     encoding: { color: { by: 'value' } },
     createPlugins: r => [
       new MatrixPlot({ ...noAnimation, ...withRenderer(r), HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} }),

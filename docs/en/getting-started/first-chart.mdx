@@ -60,21 +60,24 @@ Here `Pie` is a **Layer** (a single visual element). The Layer names you list in
 Combine the container, data, and Plugin, and pass them to the `OrbCharts` constructor:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from 'orbcharts'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [new PartitionPlot({ Pie: {} })],
 })
 ```
 
-The first argument of `new OrbCharts(element, options)` is the container DOM, and the second is the options object (here using `data` and `plugins`). Once run, the pie chart renders into the `#chart` container.
+The first argument of `new OrbCharts(element, options)` is the container DOM, and the second is the options object (here using `theme`, `data`, and `plugins`). Once run, the pie chart renders into the `#chart` container.
 
 ## Step 5: Add a Tooltip and Legend
 
 `Tooltip` (a hover tooltip) and `Legend` are also Plugins—just add them to the `plugins` array:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts, PartitionPlot, Tooltip, Legend } from 'orbcharts'
 import type { RawData } from 'orbcharts'
 
@@ -86,6 +89,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [new PartitionPlot({ Pie: {} }), new Tooltip(), new Legend()],
 })

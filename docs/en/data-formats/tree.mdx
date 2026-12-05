@@ -88,6 +88,7 @@ The `tree` format works with the following Plugins:
 Below is a treemap using `HierarchyPlot` (which shows a TreeMap by default):
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { HierarchyPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -99,6 +100,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new HierarchyPlot(),

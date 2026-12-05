@@ -110,12 +110,11 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
     return `const ${varNames[i]} = new ${p.type}(${args})`
   })
 
-  const chartOptionLines = ['  data,']
+  const chartOptionLines = ['  data,', spec.chart.theme
+    ? `  theme: ${serializeValue(spec.chart.theme, 1)},`
+    : '  theme: pulsar,']
   if (spec.chart.encoding && Object.keys(spec.chart.encoding).length > 0) {
     chartOptionLines.push(`  encoding: ${serializeValue(spec.chart.encoding, 1)},`)
-  }
-  if (spec.chart.theme && Object.keys(spec.chart.theme).length > 0) {
-    chartOptionLines.push(`  theme: ${serializeValue(spec.chart.theme, 1)},`)
   }
   chartOptionLines.push(`  plugins: [${varNames.join(', ')}],`)
 
@@ -142,6 +141,7 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
       externalByPkg.get(pkg)!.push(t)
     }
     const importLines = [
+      ...(!spec.chart.theme ? ["import { pulsar } from '@orbcharts/theme'"] : []),
       `import { ${['OrbCharts', ...basicPlugins].join(', ')} } from 'orbcharts'`,
       ...Array.from(externalByPkg.entries()).map(
         ([pkg, names]) => `import { ${names.join(', ')} } from '${pkg}'`
@@ -149,7 +149,7 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
     ]
     blocks.push(importLines.join('\n'))
   } else {
-    blocks.push('// 可用變數：OrbCharts、各 Plugin 類別、el（圖表容器）、console')
+    blocks.push('// 可用變數：OrbCharts、pulsar 等主題、各 Plugin 類別、el（圖表容器）、console')
   }
 
   blocks.push(serializeData(data))

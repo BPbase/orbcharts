@@ -16,6 +16,7 @@ related:
 `PolarPlot` 使用與 `GridPlot` 相同的 `grid` 資料格式，將「類別（`category`）」對應到圓周角度、「數值（`value`）」對應到徑向半徑，並以 `series` 區分多個系列。同一份資料不需轉換格式，即可在雷達圖、放射長條圖與放射堆疊長條圖之間自由切換。
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { PolarPlot, Legend, Tooltip } from '@orbcharts/plugin-basic'
 
@@ -25,6 +26,7 @@ const polar = new PolarPlot({
 })
 
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data: [
     { series: 'Online', category: 'Q1', value: 1250 },
     { series: 'Online', category: 'Q2', value: 1380 },

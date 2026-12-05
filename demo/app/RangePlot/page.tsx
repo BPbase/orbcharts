@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { RawData } from '@orbcharts/core'
+import { classic } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { RangePlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 
@@ -33,6 +34,7 @@ export default function RangePlotPage () {
     })
 
     const chart = new OrbCharts(domRef.current!, {
+      theme: classic,
       data,
       encoding: {
         category: { type: 'time' },

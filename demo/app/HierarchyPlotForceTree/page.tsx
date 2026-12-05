@@ -4,6 +4,7 @@
 // 可在執行期切換 graphicRenderer（svg / canvas）與 expandDepth，確認兩版一致、切換沒有殘留
 import { useEffect, useRef, useState } from 'react'
 import type { RawData } from '@orbcharts/core'
+import { classic } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { HierarchyPlot, Tooltip } from '@orbcharts/plugin-basic'
 
@@ -33,6 +34,7 @@ export default function HierarchyPlotForceTreePage () {
   useEffect(() => {
     const plot = new HierarchyPlot({ ForceTree: {}, graphicRenderer: 'canvas' })
     const chart = new OrbCharts(domRef.current!, {
+      theme: classic,
       data: treeData,
       plugins: [plot, new Tooltip()]
     })

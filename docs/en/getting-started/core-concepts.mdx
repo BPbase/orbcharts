@@ -60,9 +60,11 @@ new PartitionPlot({ Pie: {} })   // shows only the Pie layer → pie chart
 `Theme` controls the **colors and light/dark mode** of the entire chart. It is decoupled from data and Plugins—switching the Theme requires no changes to data or Plugins. The `ColorType` values commonly seen in Layer parameters (such as `'data'`, `'primary'`) point to colors defined in the Theme.
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
+
 const chart = new OrbCharts(element, {
   data,
-  theme: { colorScheme: 'dark' },
+  theme: { ...orionSpur, colorScheme: 'dark' },
   plugins: [/* ... */],
 })
 ```
@@ -96,15 +98,15 @@ chart.resize({ width: 800, height: 500 })
 The OrbCharts constructor is:
 
 ```ts
-new OrbCharts(element, options?)
+new OrbCharts(element, options)
 ```
 
-`options` is a `PartialChartOptions`, where all fields are optional:
+`options` is a `PartialChartOptions`, with one required field, `theme`.
 
 ```ts
 interface PartialChartOptions {
   size?: SizeConfig        // size (defaults to 'auto')
-  theme?: PartialTheme     // theme
+  theme: ThemePreset     // theme
   data?: RawData           // raw data
   encoding?: Encoding      // field mapping
   plugins?: Plugin[]       // list of Plugins

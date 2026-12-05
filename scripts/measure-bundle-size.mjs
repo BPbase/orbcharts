@@ -15,19 +15,22 @@ const esbuild = require(require.resolve('esbuild', { paths: [require.resolve('vi
 
 const cases = {
   'GridPlot（長條圖）': `
+    import { orionSpur } from '@orbcharts/theme'
     import { OrbCharts } from '@orbcharts/core'
     import { GridPlot } from '@orbcharts/plugin-basic'
-    new OrbCharts(document.body, { data: [], plugins: [new GridPlot({ Bar: {} })] })
+    new OrbCharts(document.body, { theme: orionSpur, data: [], plugins: [new GridPlot({ Bar: {} })] })
   `,
   'PartitionPlot（圓餅圖）': `
+    import { orionSpur } from '@orbcharts/theme'
     import { OrbCharts } from '@orbcharts/core'
     import { PartitionPlot } from '@orbcharts/plugin-basic'
-    new OrbCharts(document.body, { data: [], plugins: [new PartitionPlot({ Pie: {} })] })
+    new OrbCharts(document.body, { theme: orionSpur, data: [], plugins: [new PartitionPlot({ Pie: {} })] })
   `,
   'GridPlot + Tooltip + Legend': `
+    import { orionSpur } from '@orbcharts/theme'
     import { OrbCharts } from '@orbcharts/core'
     import { GridPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
-    new OrbCharts(document.body, { data: [], plugins: [new GridPlot({ Bar: {} }), new Tooltip(), new Legend()] })
+    new OrbCharts(document.body, { theme: orionSpur, data: [], plugins: [new GridPlot({ Bar: {} }), new Tooltip(), new Legend()] })
   `,
   '全部（orbcharts 整合套件）': `
     import * as orbcharts from 'orbcharts'

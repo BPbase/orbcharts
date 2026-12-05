@@ -29,6 +29,7 @@ import type {
   PluginInfo,
   PluginEntity,
   Theme,
+  ThemePreset,
   EventData,
   Size,
   SizeConfig,
@@ -57,7 +58,8 @@ import {
   resolveTrendColor,
   resolveSeriesColorKeys
 } from '../utils'
-import { DEFAULT_DATA_ENCODING, DEFAULT_THEME, DEFAULT_SIZE_CONFIG } from './defaults'
+import { DEFAULT_DATA_ENCODING, DEFAULT_SIZE_CONFIG } from './defaults'
+import { copyTheme } from './theme'
 import { createSeriesData } from './createSeriesData'
 import { createGridData } from './createGridData'
 import { createMultivariateData } from './createMultivariateData'
@@ -96,120 +98,6 @@ function sizeOptionsValidator (sizeConfig: DeepPartial<SizeConfig>): ValidatorRe
       test: (value: any) => typeof value === 'number'
     }
   })
-  return result
-}
-
-function themeOptionsValidator (themeConfig: DeepPartial<Theme>): ValidatorResult {
-  const result = validateObject(themeConfig, {
-    colorScheme: {
-      toBe: '"dark" | "light" | "auto"',
-      test: (value: any) => value === 'dark' || value === 'light' || value === 'auto'
-    },
-    colors: {
-      toBeTypes: ['object'],
-      test: (value: any) => {
-        return value.light && value.dark
-      }
-    },
-    fontSize: {
-      toBeTypes: ['string'],
-    },
-    trendColor: {
-      toBe: '"auto" | "redUp" | "greenUp"',
-      test: (value: any) => value === 'auto' || value === 'redUp' || value === 'greenUp'
-    },
-  })
-  if (themeConfig.colors) {
-    const colorsResult = validateObject(themeConfig.colors, {
-      light: {
-        toBeTypes: ['object'],
-        test: (value: any) => {
-          return value.data && value.primary && value.secondary && value.dataContrast && value.background
-        }
-      },
-      dark: {
-        toBeTypes: ['object'],
-        test: (value: any) => {
-          return value.data && value.primary && value.secondary && value.dataContrast && value.background
-        }
-      }
-    })
-    if (colorsResult.status === 'error') {
-      return colorsResult
-    }
-    if (themeConfig.colors.light) {
-      const lightColorsResult = validateObject(themeConfig.colors.light, {
-        data: {
-          toBeTypes: ['string[]']
-        },
-        primary: {
-          toBeTypes: ['string']
-        },
-        secondary: {
-          toBeTypes: ['string']
-        },
-        dataContrast: {
-          toBeTypes: ['string[]']
-        },
-        background: {
-          toBeTypes: ['string']
-        },
-        sequential: {
-          toBe: 'string[]（2 個以上）',
-          test: (value: any) => Array.isArray(value) && value.length >= 2 && value.every((v: any) => typeof v === 'string')
-        },
-        diverging: {
-          toBe: 'string[]（2 個以上）',
-          test: (value: any) => Array.isArray(value) && value.length >= 2 && value.every((v: any) => typeof v === 'string')
-        },
-        positive: {
-          toBeTypes: ['string']
-        },
-        negative: {
-          toBeTypes: ['string']
-        }
-      })
-      if (lightColorsResult.status === 'error') {
-        return lightColorsResult
-      }
-    }
-    if (themeConfig.colors.dark) {
-      const darkColorsResult = validateObject(themeConfig.colors.dark, {
-        data: {
-          toBeTypes: ['string[]']
-        },
-        primary: {
-          toBeTypes: ['string']
-        },
-        secondary: {
-          toBeTypes: ['string']
-        },
-        dataContrast: {
-          toBeTypes: ['string[]']
-        },
-        background: {
-          toBeTypes: ['string']
-        },
-        sequential: {
-          toBe: 'string[]（2 個以上）',
-          test: (value: any) => Array.isArray(value) && value.length >= 2 && value.every((v: any) => typeof v === 'string')
-        },
-        diverging: {
-          toBe: 'string[]（2 個以上）',
-          test: (value: any) => Array.isArray(value) && value.length >= 2 && value.every((v: any) => typeof v === 'string')
-        },
-        positive: {
-          toBeTypes: ['string']
-        },
-        negative: {
-          toBeTypes: ['string']
-        }
-      })
-      if (darkColorsResult.status === 'error') {
-        return darkColorsResult
-      }
-    }
-  }
   return result
 }
 
@@ -389,10 +277,6 @@ function pluginsValidator (plugins: PluginEntity<any, any, any>[]): ValidatorRes
 }
 
 function chartOptionsValidator (chartOptionsPartial: PartialChartOptions): ValidatorResult {
-  if (!chartOptionsPartial) {
-    // chartOptions 可為空值
-    return { status: 'success', columnName: '', expectToBe: '' }
-  }
   const result = validateObject(chartOptionsPartial, {
     size: {
       toBeTypes: ['object']
@@ -426,12 +310,6 @@ function chartOptionsValidator (chartOptionsPartial: PartialChartOptions): Valid
     const sizeResult = sizeOptionsValidator(chartOptionsPartial.size)
     if (sizeResult.status === 'error') {
       return sizeResult
-    }
-  }
-  if (chartOptionsPartial.theme) {
-    const themeResult = themeOptionsValidator(chartOptionsPartial.theme)
-    if (themeResult.status === 'error') {
-      return themeResult
     }
   }
   if (chartOptionsPartial.encoding) {
@@ -603,6 +481,7 @@ function createLayerElementsUpdater ({ svgElement$, size$, pluginsInstance$, des
 }
 
 export const createChart: CreateChart = (element, options) => {
+  const initialTheme = copyTheme(options?.theme)
   try {
     const { status, columnName, expectToBe } = chartOptionsValidator(options)
     if (status === 'error') {
@@ -647,12 +526,7 @@ export const createChart: CreateChart = (element, options) => {
     : DEFAULT_DATA_ENCODING
   const currentEncoding$ = new BehaviorSubject<Encoding>(defaultEncoding)
   // theme
-  const defaultTheme = options && options.theme
-    ? deepOverwrite(DEFAULT_THEME, options.theme)
-    : DEFAULT_THEME
-  // const defaultTheme$ = new BehaviorSubject<Theme>(defaultTheme)
-  // const previousTheme$ = new BehaviorSubject<Theme>(defaultTheme)
-  const currentTheme$ = new BehaviorSubject<Theme>(defaultTheme)
+  const currentTheme$ = new BehaviorSubject<Theme>(initialTheme)
   // locale（'auto' 或 BCP 47 語系標籤）
   const currentLocale$ = new BehaviorSubject<string>(options?.locale ?? 'auto')
   // plugins
@@ -1178,32 +1052,14 @@ export const createChart: CreateChart = (element, options) => {
     // }
     function updateTheme (patch: DeepPartial<Theme>) {
       try {
-        const { status, columnName, expectToBe } = themeOptionsValidator(patch)
-        if (status === 'error') {
-          throw new Error(createValidatorErrorMessage({
-            columnName,
-            expectToBe,
-            from: 'Chart.updateTheme'
-          }))
-        } else if (status === 'warning') {
-          console.warn(createValidatorWarningMessage({
-            columnName,
-            expectToBe,
-            from: 'Chart.updateTheme'
-          }))
-        }
+        const next = deepOverwrite(currentTheme$.getValue(), patch)
+        currentTheme$.next(copyTheme(next))
       } catch (e) {
-        // 不中斷資料流
         console.error(createOrbChartsErrorMessage(e))
       }
-      // deep-merge with previous
-      const newTheme = deepOverwrite(currentTheme$.getValue(), patch)
-      currentTheme$.next(newTheme)
     }
-    function forceReplaceTheme (full: Theme) {
-      // replace all
-      // previousTheme$.next(full)
-      currentTheme$.next(full)
+    function forceReplaceTheme (full: ThemePreset) {
+      currentTheme$.next(copyTheme(full))
     }
     function getTheme () {
       return currentTheme$.getValue()
