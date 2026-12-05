@@ -4,7 +4,7 @@
 // 可在執行期切換 graphicRenderer（svg / canvas），也可暫停自動播放後逐幀檢查
 import { useEffect, useRef, useState } from 'react'
 import type { RawData } from '@orbcharts/core'
-import { classic } from '@orbcharts/theme'
+import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { RacingPlot, Tooltip } from '@orbcharts/plugin-basic'
 

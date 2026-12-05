@@ -15,26 +15,28 @@ OrbCharts 是一個**資料驅動**的 JavaScript 圖表函式庫，以 D3.js �
 
 ## 安裝套件
 
-安裝圖表套件與主題套件。
+安裝整合套件即可使用內建主題。
 
 ```bash
-npm i orbcharts @orbcharts/theme
+npm i orbcharts
 ```
 
-`orbcharts` 完整收錄了 `@orbcharts/core`（核心引擎）與 `@orbcharts/plugin-basic`（內建 Plugin 集合）的所有 API。若想依模組各自安裝、更精準地控制依賴，也可以個別安裝：
+`orbcharts` 完整收錄了 `@orbcharts/core`（核心引擎）、`@orbcharts/theme-basic`（主題）與 `@orbcharts/plugin-basic`（內建 Plugin 集合）的所有 API。若想依模組各自安裝、更精準地控制依賴，也可以個別安裝：
 
 ```bash
-npm i @orbcharts/core @orbcharts/plugin-basic @orbcharts/theme
+npm i @orbcharts/core @orbcharts/plugin-basic @orbcharts/theme-basic
 ```
 
 （個別安裝時，import 改由各套件引入，如 `import { OrbCharts } from '@orbcharts/core'`。）
 
 | 套件 | 用途 |
 |---|---|
-| `orbcharts` | 統合套件，re-export 以下兩個套件的全部 API |
+| `orbcharts` | 統合套件，re-export 以下三個套件的全部 API |
 | `@orbcharts/core` | 核心引擎，提供 `OrbCharts` 類別與資料處理 |
 | `@orbcharts/plugin-basic` | 內建 Plugin 集合（圖表、Tooltip、Legend 等） |
-| `@orbcharts/theme` | 17 組亮暗主題 |
+| `@orbcharts/theme-basic` | 17 組亮暗主題 |
+
+六角分箱、流向圖、集合圖與文字雲可分別加裝 `@orbcharts/plugin-density`、`@orbcharts/plugin-flow`、`@orbcharts/plugin-set`、`@orbcharts/plugin-wordcloud`。
 
 ## 準備容器
 
@@ -51,8 +53,7 @@ OrbCharts 會把圖表渲染成 SVG，填入你指定的 DOM 容器中。預設�
 以下是一個完整的最小範例，使用 `PartitionPlot` 的 `Pie` Layer 畫出圓餅圖，並加上 Tooltip 與 Legend：
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
-import { OrbCharts, PartitionPlot, Tooltip, Legend } from 'orbcharts'
+import { orionSpur, OrbCharts, PartitionPlot, Tooltip, Legend } from 'orbcharts'
 import type { RawData } from 'orbcharts'
 
 const data: RawData = [

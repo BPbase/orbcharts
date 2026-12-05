@@ -5,7 +5,7 @@
 // 可在執行期切換 graphicRenderer（svg / canvas）與堆疊參數，確認兩版一致、切換沒有殘留
 import { useEffect, useRef, useState } from 'react'
 import type { RawData } from '@orbcharts/core'
-import { classic } from '@orbcharts/theme'
+import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 

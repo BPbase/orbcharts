@@ -65,7 +65,7 @@ const data: RawData = [
 若你希望把相同 `series` 與 `category` 組合的數值加總成一筆，請設定 Encoding：
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 
 const chart = new OrbCharts(element, {
   theme: orionSpur,
@@ -116,7 +116,7 @@ interface ModelDatumGrid {
 以下是一個多系列長條圖，使用 `GridPlot` 並搭配類別軸與數值軸：
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'

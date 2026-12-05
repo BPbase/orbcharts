@@ -30,7 +30,7 @@ related:
 A minimal configuration draws a ranked bubble chart. RankedPlot shows three Layers by default: `RankedBubble`, `RankAxis`, and `CategoryAxis`:
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { RankedPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -63,7 +63,7 @@ Each record in this `grid` data has `series`, `category`, and `value`: RankedPlo
 Combine the `RankLine` Layer with `RankedBubble` to draw a bump chart showing how series ranks change across categories. When `rankedScale.rankBy` is set to its default `'auto'` and `RankLine` is enabled, each category is ranked independently and `RankAxis` displays rank labels (`#1`, `#2`, ...):
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,

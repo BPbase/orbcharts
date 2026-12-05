@@ -60,7 +60,7 @@ new PartitionPlot({ Pie: {} })   // 只顯示 Pie Layer → 圓餅圖
 `Theme` 控制整張圖表的**色彩與明暗模式**。它與資料、Plugin 解耦——切換 Theme 不需要改動資料或 Plugin。Layer 參數中常見的 `ColorType`（如 `'data'`、`'primary'`）就是指向 Theme 中定義的色彩。
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from 'orbcharts'
 
 const chart = new OrbCharts(element, {
   data,

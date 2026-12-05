@@ -8,11 +8,10 @@
 <body>
     <div id="chart" style="width: 500px; height: 500px;"></div>
     <script src="./packages/orbcharts/dist/orbcharts.umd.js"></script>
-    <script src="./packages/@orbcharts/theme/dist/orbcharts-theme.umd.cjs"></script>
     <script>
         const { OrbCharts, PartitionPlot } = orbcharts
         const chart = new OrbCharts(document.querySelector('#chart'), {
-            theme: orbchartsTheme.orionSpur,
+            theme: orbcharts.orionSpur,
             data: [{ series: 'A', value: 80 }, { series: 'B', value: 120 }, { series: 'C', value: 45 }],
             plugins: [new PartitionPlot({ Pie: {} })]
         })

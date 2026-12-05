@@ -1,4 +1,4 @@
-import * as themes from '@orbcharts/theme'
+import * as themes from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { pluginConstructors } from '@/lib/examples/create-chart'
 import type { ExampleData } from '@/lib/examples/types'

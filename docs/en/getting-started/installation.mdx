@@ -15,26 +15,28 @@ OrbCharts is a **data-driven** JavaScript charting library built on top of D3.js
 
 ## Install the packages
 
-Install the chart and theme packages.
+Install the umbrella package to use the built-in themes.
 
 ```bash
-npm i orbcharts @orbcharts/theme
+npm i orbcharts
 ```
 
-The `orbcharts` package re-exports the full API of `@orbcharts/core` (the core engine) and `@orbcharts/plugin-basic` (the built-in Plugin collection). If you prefer to manage the modules separately for finer-grained dependency control, you can also install them individually:
+The `orbcharts` package re-exports the full API of `@orbcharts/core` (the core engine), `@orbcharts/theme-basic` (themes), and `@orbcharts/plugin-basic` (the built-in Plugin collection). If you prefer to manage the modules separately for finer-grained dependency control, you can also install them individually:
 
 ```bash
-npm i @orbcharts/core @orbcharts/plugin-basic @orbcharts/theme
+npm i @orbcharts/core @orbcharts/plugin-basic @orbcharts/theme-basic
 ```
 
 (With individual installation, import from each package instead, e.g. `import { OrbCharts } from '@orbcharts/core'`.)
 
 | Package | Purpose |
 |---|---|
-| `orbcharts` | Umbrella package that re-exports the full API of the two packages below |
+| `orbcharts` | Umbrella package that re-exports the full API of the three packages below |
 | `@orbcharts/core` | The core engine, providing the `OrbCharts` class and data processing |
 | `@orbcharts/plugin-basic` | A built-in Plugin collection (charts, Tooltip, Legend, etc.) |
-| `@orbcharts/theme` | 17 light/dark presets |
+| `@orbcharts/theme-basic` | 17 light/dark presets |
+
+Install `@orbcharts/plugin-density`, `@orbcharts/plugin-flow`, `@orbcharts/plugin-set`, or `@orbcharts/plugin-wordcloud` separately when a chart needs it.
 
 ## Prepare a container
 
@@ -51,8 +53,7 @@ OrbCharts renders charts as SVG into a DOM container you specify. By default the
 Below is a complete minimal example that draws a pie chart using the `Pie` layer of `PartitionPlot`, with a Tooltip and Legend:
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
-import { OrbCharts, PartitionPlot, Tooltip, Legend } from 'orbcharts'
+import { orionSpur, OrbCharts, PartitionPlot, Tooltip, Legend } from 'orbcharts'
 import type { RawData } from 'orbcharts'
 
 const data: RawData = [

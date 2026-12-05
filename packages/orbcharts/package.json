@@ -19,7 +19,8 @@
     "registry": "https://registry.npmjs.org/"
   },
   "files": [
-    "*"
+    "*",
+    "!test"
   ],
   "main": "./dist/orbcharts.umd.js",
   "module": "./dist/es/index.mjs",
@@ -34,9 +35,9 @@
   "unpkg": "./dist/orbcharts.umd.js",
   "jsdelivr": "./dist/orbcharts.umd.js",
   "scripts": {
-    "test": "echo \"orbcharts 為整合套件，沒有單元測試\"",
+    "test": "node --test test/exports.test.mjs",
     "build": "vite build --mode production && vite build --mode umd",
-    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\" && node ../../scripts/check-package-dist.mjs"
+    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('\u8acb\u4f7f\u7528 pnpm publish\uff0c\u4e0d\u8981\u7528 npm publish'); process.exit(1); }\" && node ../../scripts/check-package-dist.mjs"
   },
   "devDependencies": {
     "@types/d3": "^7.4.0",
@@ -46,6 +47,7 @@
     "vite-plugin-dts": "^3.7.3"
   },
   "dependencies": {
+    "@orbcharts/theme-basic": "workspace:*",
     "@orbcharts/core": "workspace:*",
     "@orbcharts/plugin-basic": "workspace:*",
     "d3": "^7.9.0",

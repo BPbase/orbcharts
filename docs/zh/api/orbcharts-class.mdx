@@ -15,7 +15,7 @@ related:
 `OrbCharts` 是整個函式庫的進入點。你以一個 DOM 容器與選項物件建立實例,之後透過它的方法動態更新資料、Encoding、Plugin、Theme 與尺寸,並在不需要時釋放資源。
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 
 const chart = new OrbCharts(element, { theme: orionSpur })
@@ -55,7 +55,7 @@ interface PartialChartOptions {
 | `locale` | 語系，預設 `'auto'`（瀏覽器語系） | [`updateLocale`](#updatelocale)、[語系與數字格式](/docs/api/format) |
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'

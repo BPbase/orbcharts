@@ -3,7 +3,7 @@
 // 視覺回歸測試專用頁面：/visual?case=<id>&renderer=<svg|canvas>
 // 案例定義在 visual-tests/cases.ts；繪製完成後在 window.__visualReady 設為 true
 import { useEffect, useRef, useState } from 'react'
-import { classic } from '@orbcharts/theme'
+import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { visualCases } from '../../visual-tests/cases'
 import type { Renderer } from '../../visual-tests/cases'

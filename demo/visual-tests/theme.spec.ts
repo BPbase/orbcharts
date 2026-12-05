@@ -4,17 +4,17 @@ import { resolve } from 'node:path'
 declare global {
   interface Window {
     orbchartsCore: typeof import('@orbcharts/core')
-    orbchartsTheme: typeof import('@orbcharts/theme')
+    orbchartsThemeBasic: typeof import('@orbcharts/theme-basic')
   }
 }
 
 test('shared themes remain isolated on creation, patch and replacement', async ({ page }) => {
   await page.setContent('<main><div></div><div></div></main>')
   await page.addScriptTag({ path: resolve('../packages/@orbcharts/core/dist/orbcharts-core.umd.js') })
-  await page.addScriptTag({ path: resolve('../packages/@orbcharts/theme/dist/orbcharts-theme.umd.cjs') })
+  await page.addScriptTag({ path: resolve('../packages/@orbcharts/theme-basic/dist/orbcharts-theme-basic.umd.cjs') })
   const result = await page.evaluate(() => {
     const { OrbCharts } = window.orbchartsCore
-    const { orionSpur, pulsar } = window.orbchartsTheme
+    const { orionSpur, pulsar } = window.orbchartsThemeBasic
     const [a, b] = Array.from(document.querySelectorAll('main > div'))
     const first = new OrbCharts(a, { theme: orionSpur })
     const second = new OrbCharts(b, { theme: orionSpur })

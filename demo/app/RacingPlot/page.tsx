@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { RawData } from '@orbcharts/core'
-import { classic } from '@orbcharts/theme'
+import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { RacingPlot, Tooltip } from '@orbcharts/plugin-basic'
 

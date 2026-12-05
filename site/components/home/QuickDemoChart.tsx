@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { OrbCharts } from '@orbcharts/core'
-import { pulsar } from '@orbcharts/theme'
+import { pulsar } from '@orbcharts/theme-basic'
 import type { RawData, PluginEntity } from '@orbcharts/core'
 import {
   GridPlot,

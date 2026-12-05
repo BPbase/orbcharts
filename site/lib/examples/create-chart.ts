@@ -1,4 +1,4 @@
-import { pulsar } from '@orbcharts/theme'
+import { pulsar } from '@orbcharts/theme-basic'
 import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'
 import { OrbCharts } from '@orbcharts/core'
 import type { ThemePreset } from '@orbcharts/core'
