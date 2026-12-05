@@ -114,6 +114,7 @@
       "rangeCandlestick": "Candlestick",
       "rangeCandlestickVolume": "Candlestick and Volume",
       "rangeArea": "Monthly Temperature Range and Mean",
+      "rankedBubbleBump": "Bubble Bump Chart",
       "rankedBump": "Bump Chart",
       "gridValueLabel": "Bar Chart with Value Labels",
       "gridTargetLine": "Bar Chart with a Target Line",

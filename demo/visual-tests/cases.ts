@@ -742,7 +742,13 @@ export const visualCases: VisualCase[] = [
     id: 'ranked-bump',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RankPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankBubble: { sizeFactor: 0.65 }, CategoryAxis: {}, RankAxis: {} } as any)]
+    createPlugins: r => [new RankPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankBubble: { sizeFactor: 0.65, opacityRange: [1, 1] }, CategoryAxis: {}, RankAxis: {} } as any)]
+  },
+  {
+    id: 'ranked-bump-point',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new RankPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankPoint: {}, CategoryAxis: {}, RankAxis: {} } as any)]
   },
   {
     id: 'grid-value-label', data: weeklyOrders, renderers: BOTH,

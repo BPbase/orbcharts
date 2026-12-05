@@ -41,6 +41,7 @@ import {
 import { CategoryAxis } from './layers/CategoryAxis'
 import { CategoryGuide } from './layers/CategoryGuide'
 import { CategoryZoom } from './layers/CategoryZoom'
+import { RankPoint } from './layers/RankPoint'
 import { RankBubble } from './layers/RankBubble'
 import { RankAxis } from './layers/RankAxis'
 import { RankLine } from './layers/RankLine'
@@ -58,7 +59,7 @@ export const RankPlot = defineSVGPlugin<
   defaultParams: DEFAULT_RANK_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [CategoryAxis, CategoryGuide, CategoryZoom, RankBubble, RankAxis, RankLine],
+  layers: [CategoryAxis, CategoryGuide, CategoryZoom, RankBubble, RankPoint, RankAxis, RankLine],
   setup: (props) => {
     const rankPlotId = `rankPlot-${++rankPlotIdSeq}`
     props.updateShared({ rankPlotId })

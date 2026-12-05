@@ -114,6 +114,7 @@
       "rangeCandlestick": "K 線圖",
       "rangeCandlestickVolume": "K 線與成交量",
       "rangeArea": "每月氣溫範圍與平均線",
+      "rankedBubbleBump": "凹凸泡泡圖（Bubble Bump Chart）",
       "rankedBump": "凹凸圖（Bump Chart）",
       "gridValueLabel": "含數值標籤的長條圖",
       "gridTargetLine": "含目標線的長條圖",

@@ -3826,6 +3826,50 @@
         "type": "boolean",
         "doc": "是否連接數值為 0 的資料點（與 `RankBubble.showZeroValue` 一致），預設 `false`"
       },
+      "RankPoint": {
+        "type": "RankPlotRankPointParams"
+      },
+      "RankPoint.fillColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RankPoint.onlyShowHighlighted": {
+        "type": "boolean"
+      },
+      "RankPoint.radius": {
+        "type": "number"
+      },
+      "RankPoint.showZeroValue": {
+        "type": "boolean",
+        "doc": "Include ranks with a measured value of zero."
+      },
+      "RankPoint.strokeColorType": {
+        "type": "ColorType",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RankPoint.strokeWidth": {
+        "type": "number"
+      },
       "categoryLink": {
         "type": "CategoryLinkParam",
         "doc": "與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：\n- 'auto'（預設）：與同一張圖中其他 'auto' 的類別軸 Plugin 同一組\n- 'none'：不與其他 Plugin 同步\n- 其他字串：自訂群組名稱，相同名稱的 Plugin 同一組\n同一組的 Plugin 應有相同的類別（縮放範圍以類別索引同步）",
@@ -3850,7 +3894,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RankBubble、RankLine。",
+        "doc": "資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RankBubble、RankPoint、RankLine。",
         "options": [
           "svg",
           "canvas"

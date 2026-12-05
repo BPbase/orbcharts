@@ -1,5 +1,7 @@
+import { DEFAULT_DOTS_PARAMS } from '../GridPlot/defaults'
 import type {
   RankPlotPluginParams,
+  RankPlotRankPointParams,
   RankPlotRankBubbleParams,
   RankPlotRankAxisParams,
   RankPlotCategoryGuideParams,
@@ -8,6 +10,11 @@ import type {
   RankPlotRankLineParams
 } from './types'
 import { DEFAULT_CATEGORY_AXIS } from '../../const/sharedPluginParams'
+
+export const DEFAULT_RANK_PLOT_RANK_POINT_PARAMS: RankPlotRankPointParams = {
+  ...DEFAULT_DOTS_PARAMS,
+  showZeroValue: false
+}
 
 export const DEFAULT_RANK_PLOT_PLUGIN_PARAMS: RankPlotPluginParams = {
   styles: {
