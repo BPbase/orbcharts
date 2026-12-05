@@ -1,4 +1,4 @@
-import type { GridPlotWaterfallBarParams, GridPlotLollipopParams, GridPlotMarimekkoParams, GridPlotStackedLineAreaParams, GridPlotReferenceLineParams, GridPlotReferenceAreaParams, GridPlotValueLabelParams, GridPlotEndLabelParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotLineAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
+import type { GridPlotWaterfallBarParams, GridPlotLollipopParams, GridPlotMarimekkoParams, GridPlotStackedAreaParams, GridPlotReferenceLineParams, GridPlotReferenceAreaParams, GridPlotValueLabelParams, GridPlotEndLabelParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
 import { DEFAULT_CATEGORY_AXIS_STYLE, DEFAULT_CATEGORY_AXIS, DEFAULT_CONTAINER, DEFAULT_VALUE_AXIS } from '../../const/sharedPluginParams'
 
 export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
@@ -39,7 +39,7 @@ export const DEFAULT_LINES_PARAMS: GridPlotLineParams = {
   accumulate: 'none'
 }
 
-export const DEFAULT_LINE_AREAS_PARAMS: GridPlotLineAreaParams = {
+export const DEFAULT_AREAS_PARAMS: GridPlotAreaParams = {
   lineCurve: 'curveLinear',
   linearGradientOpacity: [1, 0]
 }
@@ -73,7 +73,7 @@ export const DEFAULT_BARS_PARAMS: GridPlotBarParams = {
   barRadius: false,
 }
 
-// BarsPN 的預設參數
+// DivergingBar 的預設參數
 export const DEFAULT_BARS_DIVERGING_PARAMS: GridPlotBarParams = {
   ...DEFAULT_BARS_PARAMS
 }
@@ -121,7 +121,7 @@ export const DEFAULT_CATEGORY_ZOOM_PARAMS: GridPlotCategoryZoomParams = {
 
 }
 
-export const DEFAULT_STACKED_LINE_AREAS_PARAMS: GridPlotStackedLineAreaParams = {
+export const DEFAULT_STACKED_AREAS_PARAMS: GridPlotStackedAreaParams = {
   lineCurve: 'curveLinear',
   linearGradientOpacity: [1, 1]
 }

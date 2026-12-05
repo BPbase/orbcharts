@@ -1,6 +1,6 @@
 ---
 title: Tree 格式
-description: Tree 以 parent 欄位串成父子層級關係，適合樹狀圖、矩形樹圖（TreeMap）等呈現階層結構的圖表。
+description: Tree 以 parent 欄位串成父子層級關係，適合樹狀圖、矩形樹圖（Treemap）等呈現階層結構的圖表。
 nav:
   group: 資料格式
   order: 6
@@ -13,7 +13,7 @@ related:
 
 `tree` 用於描述**父子層級關係**。每一筆資料以 `id` 為唯一識別，並透過 `parent` 欄位指向其父節點的 `id`，藉此串成一棵樹。根節點沒有 `parent`、`value` 可為 `null`；葉節點則帶有實際 `value`。
 
-它適合呈現階層結構的圖表，例如樹狀圖與矩形樹圖（TreeMap）。
+它適合呈現階層結構的圖表，例如樹狀圖與矩形樹圖（Treemap）。
 
 ## 適用場景
 
@@ -81,11 +81,11 @@ interface ModelDatumTree {
 
 | Plugin | 可繪製的圖表 |
 |---|---|
-| [HierarchyPlot](/docs/plugins/hierarchy-plot) | 矩形樹圖（TreeMap）、樹狀圖 |
+| [HierarchyPlot](/docs/plugins/hierarchy-plot) | 矩形樹圖（Treemap）、樹狀圖 |
 
 ## 完整範例
 
-以下是一個矩形樹圖，使用 `HierarchyPlot`（預設顯示 TreeMap）：
+以下是一個矩形樹圖，使用 `HierarchyPlot`（預設顯示 Treemap）：
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'

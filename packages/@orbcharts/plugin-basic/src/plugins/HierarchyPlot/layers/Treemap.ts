@@ -9,11 +9,11 @@ import {
   BehaviorSubject
 } from 'rxjs'
 import type { Theme } from '@orbcharts/core'
-import type { HierarchyPlotPluginParams, HierarchyPlotExtendContext, HierarchyPlotTreeMapParams } from '../types'
+import type { HierarchyPlotPluginParams, HierarchyPlotExtendContext, HierarchyPlotTreemapParams } from '../types'
 import { defineLayer } from '@orbcharts/core'
-import { createTreeMapCanvas } from './TreeMapCanvas'
+import { createTreemapCanvas } from './TreemapCanvas'
 import { validateObject } from '@orbcharts/core'
-import { DEFAULT_HIERARCHY_PLOT_TREE_MAP_PARAMS } from '../defaults'
+import { DEFAULT_HIERARCHY_PLOT_TREEMAP_PARAMS } from '../defaults'
 import { getDatumColor } from '../../../utils/orbchartsUtils'
 import { createClassName } from '../../../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../../../utils/d3Utils'
@@ -21,14 +21,14 @@ import type { ComputedData, ComputedDatumTree } from '../../../types/ComputedDat
 import type { GraphicStyles, Layout } from '../../../types/PluginParams'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import {
-  computeDrilldownTreeMap,
+  computeDrilldownTreemap,
   computeBreadcrumbLayout,
-  type DrilldownTreeMapCell
+  type DrilldownTreemapCell
 } from '../hierarchyLayout'
 import { renderBreadcrumbSvg } from '../breadcrumbUtils'
 
 const pluginName = 'HierarchyPlot'
-const layerName = 'TreeMap'
+const layerName = 'Treemap'
 
 const treeClassName = createClassName(pluginName, layerName, 'tree')
 const tileClassName = createClassName(pluginName, layerName, 'tile')
@@ -40,7 +40,7 @@ const drillBadgeClassName = createClassName(pluginName, layerName, 'drill-badge'
  * 超過 maxWidth 時換到下一行（單一字過長時不截斷）。
  * 與原本 tspan 斷行行為完全相同：第一個字就超過寬度時，第一行會是空字串。
  */
-export function wrapTreeMapLabel (name: string, maxWidth: number, measure: (text: string) => number): string[] {
+export function wrapTreemapLabel (name: string, maxWidth: number, measure: (text: string) => number): string[] {
   const words = name.split(/\s+/).reverse() // 以空隔分割字串
   const lines: string[] = []
   let word: string | undefined
@@ -63,10 +63,10 @@ export function wrapTreeMapLabel (name: string, maxWidth: number, measure: (text
 /**
  * 計算 treemap 的葉節點（svg 與 canvas 版共用，drilldown: false 時使用）
  */
-export function computeTreeMapLeaves ({ layout, visibleComputedData, layerParams }: {
+export function computeTreemapLeaves ({ layout, visibleComputedData, layerParams }: {
   layout: Layout
   visibleComputedData: ComputedData<'tree'>
-  layerParams: HierarchyPlotTreeMapParams
+  layerParams: HierarchyPlotTreemapParams
 }): d3.HierarchyRectangularNode<ComputedDatumTree>[] {
   const treemap = d3.treemap()
     .size([layout.width, layout.height])
@@ -87,11 +87,11 @@ export function computeTreeMapLeaves ({ layout, visibleComputedData, layerParams
 /**
  * 每個方塊的位移（svg 與 canvas 版共用）：x0 或 y0 為 0 時不位移（沿用原本 svg 版的行為）
  */
-export function getTreeMapCellTranslate (d: { x0: number, y0: number }): [number, number] {
+export function getTreemapCellTranslate (d: { x0: number, y0: number }): [number, number] {
   return !d.x0 || !d.y0 ? [0, 0] : [d.x0, d.y0]
 }
 
-interface TreeMapRenderCell {
+interface TreemapRenderCell {
   id: string
   tx: number
   ty: number
@@ -105,8 +105,8 @@ interface TreeMapRenderCell {
 
 function renderCells ({ selection, cells, layerParams, theme, fontSizePx, styles, animate }: {
   selection: d3.Selection<any, any, any, any>
-  cells: TreeMapRenderCell[]
-  layerParams: HierarchyPlotTreeMapParams
+  cells: TreemapRenderCell[]
+  layerParams: HierarchyPlotTreemapParams
   theme: Theme
   fontSizePx: number
   styles: GraphicStyles
@@ -117,7 +117,7 @@ function renderCells ({ selection, cells, layerParams, theme, fontSizePx, styles
   const duration = animate ? styles.transitionDuration : 0
   const ease = getD3TransitionEase(styles.transitionEase)
 
-  const cell = selection.selectAll<SVGGElement, TreeMapRenderCell>(`g.${treeClassName}`)
+  const cell = selection.selectAll<SVGGElement, TreemapRenderCell>(`g.${treeClassName}`)
     .data(cells, d => d.id)
     .join(
       enter => {
@@ -154,7 +154,7 @@ function renderCells ({ selection, cells, layerParams, theme, fontSizePx, styles
     const eachCell = d3.select(nodes[i])
 
     const tile = eachCell
-      .selectAll<SVGRectElement, TreeMapRenderCell>(`rect.${tileClassName}`)
+      .selectAll<SVGRectElement, TreemapRenderCell>(`rect.${tileClassName}`)
       .data([d], item => item.id)
       .join('rect')
       .attr('id', item => item.id)
@@ -196,7 +196,7 @@ function renderCells ({ selection, cells, layerParams, theme, fontSizePx, styles
         .attr('y', padding)
         .attr('font-size', theme.fontSize)
         .each(function (datum) {
-          // -- tspan（自動斷行），斷行規則與 canvas 版共用 wrapTreeMapLabel --
+          // -- tspan（自動斷行），斷行規則與 canvas 版共用 wrapTreemapLabel --
           const textElement = d3.select(this)
           const x = textElement.attr('x')
           const y = textElement.attr('y')
@@ -219,7 +219,7 @@ function renderCells ({ selection, cells, layerParams, theme, fontSizePx, styles
 
           textElement.text(null)
           const firstTspan = appendTspan()
-          const lines = wrapTreeMapLabel(
+          const lines = wrapTreemapLabel(
             datum.datum.name,
             maxTextWidth,
             (str: string) => firstTspan.text(str).node()!.getComputedTextLength()
@@ -241,7 +241,7 @@ function renderCells ({ selection, cells, layerParams, theme, fontSizePx, styles
     // 下鑽模式可展開符號（僅在有子節點且方塊空間足夠時顯示）
     const showBadge = layerParams.drilldown && d.hasChildren && d.width >= fontSizePx * 2.5 && d.height >= fontSizePx * 1.8
     eachCell
-      .selectAll<SVGTextElement, TreeMapRenderCell>(`text.${drillBadgeClassName}`)
+      .selectAll<SVGTextElement, TreemapRenderCell>(`text.${drillBadgeClassName}`)
       .data(showBadge ? [d] : [])
       .join('text')
       .attr('class', drillBadgeClassName)
@@ -264,7 +264,7 @@ function renderCells ({ selection, cells, layerParams, theme, fontSizePx, styles
 }
 
 function highlight ({ selection, ids, styles }: {
-  selection: d3.Selection<any, TreeMapRenderCell, any, any>
+  selection: d3.Selection<any, TreemapRenderCell, any, any>
   ids: string[]
   styles: GraphicStyles
 }) {
@@ -291,9 +291,9 @@ function highlight ({ selection, ids, styles }: {
     })
 }
 
-export const TreeMap = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginParams, HierarchyPlotTreeMapParams>({
+export const Treemap = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginParams, HierarchyPlotTreemapParams>({
   name: layerName,
-  defaultParams: DEFAULT_HIERARCHY_PLOT_TREE_MAP_PARAMS,
+  defaultParams: DEFAULT_HIERARCHY_PLOT_TREEMAP_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
   initShow: true,
   validator: (params) => {
@@ -357,13 +357,13 @@ export const TreeMap = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPlug
           if (!data.layerParams.drilldown) {
             // 清除麵包屑（若從 drilldown: true 切換過來）
             selection.selectAll(`g.${breadcrumbClassName}`).remove()
-            const leaves = computeTreeMapLeaves({
+            const leaves = computeTreemapLeaves({
               layout: data.layout,
               visibleComputedData: data.visibleComputedData,
               layerParams: data.layerParams
             })
-            const cells: TreeMapRenderCell[] = leaves.map(d => {
-              const [tx, ty] = getTreeMapCellTranslate(d)
+            const cells: TreemapRenderCell[] = leaves.map(d => {
+              const [tx, ty] = getTreemapCellTranslate(d)
               return {
                 id: d.data.id,
                 tx,
@@ -394,7 +394,7 @@ export const TreeMap = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPlug
           const breadcrumbHeight = Math.round(data.fontSizePx + 14)
           const headerHeight = breadcrumbHeight + headerGap
 
-          const drill = computeDrilldownTreeMap({
+          const drill = computeDrilldownTreemap({
             layout: data.layout,
             visibleComputedData: data.visibleComputedData,
             layerParams: data.layerParams,
@@ -420,7 +420,7 @@ export const TreeMap = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPlug
             }
           })
 
-          const cells: TreeMapRenderCell[] = drill.cells.map((c: DrilldownTreeMapCell) => ({
+          const cells: TreemapRenderCell[] = drill.cells.map((c: DrilldownTreemapCell) => ({
             id: c.id,
             tx: c.x,
             ty: c.y,
@@ -524,7 +524,7 @@ export const TreeMap = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPlug
       }
     },
     canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
-      return createTreeMapCanvas({
+      return createTreemapCanvas({
         canvas,
         pluginName,
         layerName,

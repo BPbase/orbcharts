@@ -271,7 +271,7 @@ export const visualCases: VisualCase[] = [
     id: 'grid-area',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), LineArea: {}, Line: {}, CategoryAxis: {}, ValueAxis: {} })]
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Area: {}, Line: {}, CategoryAxis: {}, ValueAxis: {} })]
   },
   {
     id: 'grid-stacked-bar',
@@ -349,7 +349,7 @@ export const visualCases: VisualCase[] = [
     id: 'partition-donut',
     data: seriesData,
     renderers: null,
-    createPlugins: () => [new PartitionPlot({ ...noAnimation, Pie: { innerRadius: 0.5 }, PieLabel: {}, PieEventText: {} })]
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, Pie: { innerRadius: 0.5 }, PieLabel: {}, CenterText: {} })]
   },
   {
     id: 'partition-rose',
@@ -394,25 +394,25 @@ export const visualCases: VisualCase[] = [
     id: 'hierarchy-treemap',
     data: treeData,
     renderers: BOTH,
-    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: {} } as any)]
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Treemap: {} } as any)]
   },
   {
     id: 'racing-bar',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autoplay: false, RacingBar: {}, ValueAxis: {}, ValueLabel: {}, SeriesLabel: {}, CounterText: {} } as any)]
+    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autoplay: false, RacingBar: {}, ValueAxis: {}, ValueLabel: {}, SeriesLabel: {}, FrameLabel: {} } as any)]
   },
   {
     id: 'ranked-bubble',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankedBubble: {}, CategoryAxis: {}, RankAxis: {} } as any)]
+    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankBubble: {}, CategoryAxis: {}, RankAxis: {} } as any)]
   },
   {
     id: 'categorical-bubble',
     data: categoricalData,
     renderers: BOTH,
-    createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} } as any)]
+    createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} } as any)]
   },
   // ---- 色彩系統（INF-3）----
   {
@@ -421,7 +421,7 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     encoding: { color: { by: 'value' } },
     createPlugins: r => [
-      new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: {} } as any),
+      new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Treemap: {} } as any),
       new Legend({ Legend: { placement: 'right' } } as any)
     ]
   },
@@ -462,7 +462,7 @@ export const visualCases: VisualCase[] = [
     theme: { ...classic, colorScheme: 'dark' },
     encoding: { color: { by: 'value' } },
     createPlugins: r => [
-      new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: {} } as any),
+      new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Treemap: {} } as any),
       new Legend({ Legend: { placement: 'right' } } as any)
     ]
   },
@@ -618,15 +618,15 @@ export const visualCases: VisualCase[] = [
     id: 'categorical-missing-category',
     data: categoricalData.filter((d: any) => !(d.series === 'A' && (d.category === 'c1' || d.category === 'c6'))),
     renderers: ['canvas'],
-    createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
+    createPlugins: r => [new CategoricalPlot({ ...noAnimation, ...withRenderer(r), CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} })]
   },
   // ---- GridPlot 堆疊與長條變型（T-GRID-1）----
-  // #22 正負值長條：BarsPN 讓所有 series 畫在同一個位置
+  // #22 正負值長條：DivergingBar 讓所有 series 畫在同一個位置
   {
     id: 'grid-bars-pn',
     data: profitLossData(),
     renderers: BOTH,
-    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), BarsPN: {}, CategoryAxis: {}, ValueAxis: {} })]
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), DivergingBar: {}, CategoryAxis: {}, ValueAxis: {} })]
   },
   // #23 橫向堆疊長條
   {
@@ -649,26 +649,26 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, stackGroups: [['North-Online', 'North-Retail'], ['South-Online', 'South-Retail']] })]
   },
-  // #26 人口金字塔：BarsPN + mirrorSeries，數值軸以 0 對稱、刻度顯示絕對值
+  // #26 人口金字塔：DivergingBar + mirrorSeries，數值軸以 0 對稱、刻度顯示絕對值
   {
     id: 'grid-population-pyramid',
     data: populationData(),
     renderers: BOTH,
-    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), BarsPN: {}, CategoryAxis: {}, ValueAxis: {}, direction: 'left-right', mirrorSeries: ['Male'] })]
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), DivergingBar: {}, CategoryAxis: {}, ValueAxis: {}, direction: 'left-right', mirrorSeries: ['Male'] })]
   },
   // #27 堆疊區域
   {
     id: 'grid-stacked-line-area',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedLineArea: {}, CategoryAxis: {}, StackedValueAxis: {} })]
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedArea: {}, CategoryAxis: {}, StackedValueAxis: {} })]
   },
   // 串流圖（stackOffset: 'wiggle'），確認堆疊基準線
   {
     id: 'grid-stacked-line-area-wiggle',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedLineArea: {}, CategoryAxis: {}, StackedValueAxis: {}, stackOffset: 'wiggle' })]
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), StackedArea: {}, CategoryAxis: {}, StackedValueAxis: {}, stackOffset: 'wiggle' })]
   },
   // 正負值混合的堆疊長條：正值往上、負值往下分開累加
   {
@@ -742,7 +742,7 @@ export const visualCases: VisualCase[] = [
     id: 'ranked-bump',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankedBubble: { sizeFactor: 0.65 }, CategoryAxis: {}, RankAxis: {} } as any)]
+    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankBubble: { sizeFactor: 0.65 }, CategoryAxis: {}, RankAxis: {} } as any)]
   },
   {
     id: 'grid-value-label', data: weeklyOrders, renderers: BOTH,
@@ -942,7 +942,7 @@ export const visualCases: VisualCase[] = [
       { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
     ],
     renderers: BOTH,
-    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: { drilldown: true } } as any)]
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Treemap: { drilldown: true } } as any)]
   },
   {
     id: 'hierarchy-circle-pack',
@@ -1147,7 +1147,7 @@ export const visualCases: VisualCase[] = [
     data: gaugeData,
     renderers: BOTH,
     createPlugins: r => [
-      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } }),
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, GaugeNeedle: { value: 72, radius: 0.82 }, CenterText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } }),
       new Tooltip(), new Legend()
     ]
   },
@@ -1343,7 +1343,7 @@ export const visualCases: VisualCase[] = [
     data: gridData,
     renderers: BOTH,
     settleMs: 6000,
-    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autoplay: false, RacingBubble: {}, CounterText: {} } as any)]
+    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autoplay: false, RacingBubble: {}, FrameLabel: {} } as any)]
   },
   {
     // #31 瀑布圖
@@ -1383,7 +1383,7 @@ export const visualCases: VisualCase[] = [
     // #50 百分比堆疊區域圖
     id: 'grid-percent-area', data: trafficMix, renderers: BOTH,
     createPlugins: r => [
-      new GridPlot({ ...noAnimation, ...withRenderer(r), StackedLineArea: {}, stackNormalize: true, valueScale: { scaleRange: [0, 1] }, CategoryAxis: {}, StackedValueAxis: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), StackedArea: {}, stackNormalize: true, valueScale: { scaleRange: [0, 1] }, CategoryAxis: {}, StackedValueAxis: {} }),
       new Tooltip(), new Legend()
     ]
   },
@@ -1391,7 +1391,7 @@ export const visualCases: VisualCase[] = [
     // #51 串流圖
     id: 'grid-streamgraph', data: trafficMix, renderers: BOTH,
     createPlugins: r => [
-      new GridPlot({ ...noAnimation, ...withRenderer(r), StackedLineArea: { lineCurve: 'curveBasis' }, stackOffset: 'wiggle', CategoryAxis: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), StackedArea: { lineCurve: 'curveBasis' }, stackOffset: 'wiggle', CategoryAxis: {} }),
       new Tooltip(), new Legend()
     ]
   },
@@ -1468,7 +1468,7 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH, encoding: timeEncoding,
     createPlugins: r => [new GridPlot({
       ...noAnimation, ...withRenderer(r), categoryScale: { scaleType: 'time' },
-      LineArea: {}, Line: {}, Point: {}, CategoryAxis: { ticks: { every: 'minute', step: 15 } },
+      Area: {}, Line: {}, Point: {}, CategoryAxis: { ticks: { every: 'minute', step: 15 } },
       ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {}
     }), new Tooltip()]
   },

@@ -13,13 +13,13 @@ import {
 import type { EventData } from '@orbcharts/core'
 import type { ComputedDatumSeries } from '../types/ComputedData'
 import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout } from '../types'
-import type { CategoricalPlotRaisedBubblesParams } from '../plugins/CategoricalPlot/types'
+import type { CategoricalPlotCategoryBubbleParams } from '../plugins/CategoricalPlot/types'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../utils/d3Utils'
 
 // ---- Internal types ----
 
-export interface RaisedBubbleDatum {
+export interface CategoryBubbleDatum {
   x: number       // ordinalScale(seriesIndex)
   y: number       // valueScale(value)
   r: number
@@ -34,13 +34,13 @@ type ClipPathDatum = {
   height: number
 }
 
-export interface BaseRaisedBubbleContext {
+export interface BaseCategoryBubbleContext {
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
   computedData$: Observable<ComputedDatumSeries[][]>
   visibleComputedData$: Observable<ComputedDatumSeries[][]>
-  fullParams$: Observable<CategoricalPlotRaisedBubblesParams>
+  fullParams$: Observable<CategoricalPlotCategoryBubbleParams>
   styles$: Observable<GraphicStyles>
   gridHighlight$: Observable<ComputedDatumSeries[]>
   containerPosition$: Observable<ContainerPositionScaled[]>
@@ -57,7 +57,7 @@ export interface BaseRaisedBubbleContext {
 /**
  * 計算泡泡的位置、半徑、透明度與顏色（目標狀態）
  */
-export function raisedBubbleDataObservable ({
+export function categoryBubbleDataObservable ({
   visibleComputedData$,
   fullParams$,
   ordinalScale$,
@@ -66,12 +66,12 @@ export function raisedBubbleDataObservable ({
   destroy$
 }: {
   visibleComputedData$: Observable<ComputedDatumSeries[][]>
-  fullParams$: Observable<CategoricalPlotRaisedBubblesParams>
+  fullParams$: Observable<CategoricalPlotCategoryBubbleParams>
   ordinalScale$: Observable<d3.ScaleLinear<number, number>>
   valueScale$: Observable<d3.ScaleLinear<number, number>>
   categoryScaleDomainValue$: Observable<[number, number]>
   destroy$: Observable<void>
-}): Observable<RaisedBubbleDatum[]> {
+}): Observable<CategoryBubbleDatum[]> {
   // ---- derived scales ----
 
   // Max radius based on category step width in the current view (zoom-aware).
@@ -153,7 +153,7 @@ export function raisedBubbleDataObservable ({
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
-      const bubbles: RaisedBubbleDatum[] = []
+      const bubbles: CategoryBubbleDatum[] = []
 
       data.visibleComputedData.forEach(seriesData => {
         seriesData
@@ -215,7 +215,7 @@ function renderBubbles ({
 }: {
   containerSelection: d3.Selection<SVGGElement, any, any, any>
   bubbleClassName: string
-  bubbleData: RaisedBubbleDatum[]
+  bubbleData: CategoryBubbleDatum[]
   transitionDuration: number
   transitionEase: string
 }) {
@@ -223,7 +223,7 @@ function renderBubbles ({
   const sortedData = [...bubbleData].sort((a, b) => b.r - a.r)
 
   containerSelection
-    .selectAll<SVGCircleElement, RaisedBubbleDatum>(`circle.${bubbleClassName}`)
+    .selectAll<SVGCircleElement, CategoryBubbleDatum>(`circle.${bubbleClassName}`)
     .data(sortedData, d => d._refDatum.id)
     .join(
       enter => enter
@@ -242,7 +242,7 @@ function renderBubbles ({
     .attr('cy', d => d.y)
     .attr('r', d => d.r)
 
-  return containerSelection.selectAll<SVGCircleElement, RaisedBubbleDatum>(`circle.${bubbleClassName}`)
+  return containerSelection.selectAll<SVGCircleElement, CategoryBubbleDatum>(`circle.${bubbleClassName}`)
 }
 
 function highlightBubbles ({
@@ -250,7 +250,7 @@ function highlightBubbles ({
   ids,
   unhighlightedOpacity
 }: {
-  selection: d3.Selection<SVGCircleElement, RaisedBubbleDatum, any, any>
+  selection: d3.Selection<SVGCircleElement, CategoryBubbleDatum, any, any>
   ids: string[]
   unhighlightedOpacity: number
 }) {
@@ -263,14 +263,14 @@ function highlightBubbles ({
   }
 
   selection.each((d, i, n) => {
-    d3.select<SVGCircleElement, RaisedBubbleDatum>(n[i])
+    d3.select<SVGCircleElement, CategoryBubbleDatum>(n[i])
       .style('opacity', ids.includes(d._refDatum.id) ? d.opacity : unhighlightedOpacity)
   })
 }
 
 // ---- Main export ----
 
-export function createBaseRaisedBubble ({
+export function createBaseCategoryBubble ({
   selection,
   pluginName,
   layerName,
@@ -286,7 +286,7 @@ export function createBaseRaisedBubble ({
   valueScale$,
   categoryScaleDomainValue$,
   eventTrigger$
-}: BaseRaisedBubbleContext) {
+}: BaseCategoryBubbleContext) {
   const destroy$ = new Subject<void>()
 
   const clipPathID = createUniID(pluginName, layerName, 'clipPath-box')
@@ -324,7 +324,7 @@ export function createBaseRaisedBubble ({
     })
 
   // ---- bubble data with positions（與 canvas 版共用）----
-  const bubbleData$ = raisedBubbleDataObservable({
+  const bubbleData$ = categoryBubbleDataObservable({
     visibleComputedData$,
     fullParams$,
     ordinalScale$,
@@ -372,7 +372,7 @@ export function createBaseRaisedBubble ({
     debounceTime(0)
   ).subscribe(data => {
     data.graphicSelection
-      .on('mouseover', (event: MouseEvent, d: RaisedBubbleDatum) => {
+      .on('mouseover', (event: MouseEvent, d: CategoryBubbleDatum) => {
         eventTrigger$.next({
           eventName: 'mouseover',
           pluginName,
@@ -381,7 +381,7 @@ export function createBaseRaisedBubble ({
           event
         })
       })
-      .on('mousemove', (event: MouseEvent, d: RaisedBubbleDatum) => {
+      .on('mousemove', (event: MouseEvent, d: CategoryBubbleDatum) => {
         eventTrigger$.next({
           eventName: 'mousemove',
           pluginName,
@@ -390,7 +390,7 @@ export function createBaseRaisedBubble ({
           event
         })
       })
-      .on('mouseout', (event: MouseEvent, d: RaisedBubbleDatum) => {
+      .on('mouseout', (event: MouseEvent, d: CategoryBubbleDatum) => {
         eventTrigger$.next({
           eventName: 'mouseout',
           pluginName,
@@ -399,7 +399,7 @@ export function createBaseRaisedBubble ({
           event
         })
       })
-      .on('click', (event: MouseEvent, d: RaisedBubbleDatum) => {
+      .on('click', (event: MouseEvent, d: CategoryBubbleDatum) => {
         eventTrigger$.next({
           eventName: 'click',
           pluginName,

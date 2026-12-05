@@ -92,7 +92,7 @@ type DateFormat =
   | `tickFormat` / `labelTextFormat` | 類別軸、CategoryGuide（文字） | `string \| function`（不變） | 原樣輸出（不變）；類別為日期時（INF-4）改用 `DateFormat` |
 
 - Tooltip 的 `utils` 新增 `formatNumber(value, format?)`（依圖表語系），預設 Tooltip 內容改用它；`toCurrency` 保留並標註 `@deprecated`。
-- Tooltip、PieEventText 等以函式產生內容的參數，函式的參數中提供 `utils.formatNumber`，讓自訂內容也能依語系格式化。
+- Tooltip、CenterText 等以函式產生內容的參數，函式的參數中提供 `utils.formatNumber`，讓自訂內容也能依語系格式化。
 
 ### 3.5 `trendColor: 'auto'`
 

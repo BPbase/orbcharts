@@ -1,7 +1,7 @@
 # 長條寬度與間距的自動計算提案
 
 > 狀態：**已實作**（依第 7 節的建議）。
-> 範圍：plugin-basic 的 GridPlot `Bar`（含 `BarsPN`）、`StackedBar`、`TriangleBar`，svg 與 canvas 兩版。不修改 core。
+> 範圍：plugin-basic 的 GridPlot `Bar`（含 `DivergingBar`）、`StackedBar`、`TriangleBar`，svg 與 canvas 兩版。不修改 core。
 
 ## 1. 問題
 

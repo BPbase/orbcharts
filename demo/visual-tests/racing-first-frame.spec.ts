@@ -11,7 +11,7 @@ test('RacingPlot 自動播放時首個資料幀的長條與排名標籤原點穩
     const draw = CanvasRenderingContext2D.prototype.roundRect
     CanvasRenderingContext2D.prototype.roundRect = function (...args) {
       const chart = this.canvas.closest('.orbcharts-container')
-      const counter = chart?.querySelector('.orbcharts-RacingPlot-CounterText')
+      const counter = chart?.querySelector('.orbcharts-RacingPlot-FrameLabel')
       const labels = chart?.querySelector('.orbcharts-RacingPlot-SeriesLabel')
       const firstLabel = labels?.querySelector('.labels-g text')
       if (pending.delete(this) && chart && counter?.textContent === '2000/01' && firstLabel) {
@@ -28,6 +28,6 @@ test('RacingPlot 自動播放時首個資料幀的長條與排名標籤原點穩
   await page.goto('/RacingPlot')
   const chart = page.locator('.orbcharts-container[data-first-origin]').first()
   await expect(chart).toBeAttached()
-  await expect(chart.locator('.orbcharts-RacingPlot-CounterText')).not.toHaveText('2000/01')
+  await expect(chart.locator('.orbcharts-RacingPlot-FrameLabel')).not.toHaveText('2000/01')
   expect(await chart.getAttribute('data-last-origin')).toBe(await chart.getAttribute('data-first-origin'))
 })

@@ -1,6 +1,6 @@
 import type {
   RankedPlotPluginParams,
-  RankedPlotRankedBubbleParams,
+  RankedPlotRankBubbleParams,
   RankedPlotRankAxisParams,
   RankedPlotCategoryGuideParams,
   RankedPlotCategoryAxisParams,
@@ -39,7 +39,7 @@ export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
 }
 DEFAULT_RANKED_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
-export const DEFAULT_RANKED_PLOT_RANKED_BUBBLE_PARAMS: RankedPlotRankedBubbleParams = {
+export const DEFAULT_RANKED_PLOT_RANK_BUBBLE_PARAMS: RankedPlotRankBubbleParams = {
   sizeFactor: 0.8,
   sizeScaleType: 'area',
   opacityRange: [0.5, 1],

@@ -4,7 +4,7 @@ import { getColor } from '../../utils/orbchartsUtils'
 import type { BreadcrumbItem } from './hierarchyLayout'
 
 /**
- * 麵包屑導覽列的 SVG / Canvas 共用繪製與命中判斷工具（供 TreeMap drilldown 與 CirclePack zoomable 共用）
+ * 麵包屑導覽列的 SVG / Canvas 共用繪製與命中判斷工具（供 Treemap drilldown 與 CirclePack zoomable 共用）
  */
 
 export function getCanvasFont (canvas: HTMLCanvasElement, fontSizePx: number, weight: string = 'normal'): string {

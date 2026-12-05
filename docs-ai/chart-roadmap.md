@@ -17,9 +17,9 @@
 
 | 現況 | 說明 |
 |---|---|
-| GridPlot `BarsPN` | Layer 已有 svg / canvas 實作，但未註冊在 GridPlot 的 layers，型別也被註解 → 正負值長條圖 |
+| GridPlot `DivergingBar` | Layer 已有 svg / canvas 實作，但未註冊在 GridPlot 的 layers，型別也被註解 → 正負值長條圖 |
 | PartitionPlot `Waffle` | Layer 檔案存在但未註冊 → 鬆餅圖 |
-| PartitionPlot `Indicator` | Layer 檔案存在但未註冊，文件已有說明 → 儀表圖 |
+| PartitionPlot `GaugeNeedle` | Layer 檔案存在但未註冊，文件已有說明 → 儀表圖 |
 
 ---
 
@@ -29,7 +29,7 @@
 |---|---|---|---|
 | 1 | 長條圖 | GridPlot | Bar |
 | 2 | 折線圖 | GridPlot | Line、Point |
-| 3 | 區域圖 | GridPlot | LineArea、Line |
+| 3 | 區域圖 | GridPlot | Area、Line |
 | 4 | 堆疊長條圖 | GridPlot | StackedBar、StackedValueAxis |
 | 5 | 三角長條圖 | GridPlot | TriangleBar |
 | 6 | 長條及折線圖 | GridPlot ×2 | Bar + Line（datasetIndex 0 / 1） |
@@ -37,17 +37,17 @@
 | 8 | 多組長條圖 | GridPlot | Bar、`separateSeries` + container |
 | 9 | 多組折線圖 | GridPlot | Line、Point、CategoryGuide、`separateSeries` |
 | 10 | 圓餅圖 | PartitionPlot | Pie、PieLabel |
-| 11 | 甜甜圈圖 | PartitionPlot | Pie（innerRadius）、PieLabel、PieEventText |
+| 11 | 甜甜圈圖 | PartitionPlot | Pie（innerRadius）、PieLabel、CenterText |
 | 12 | 玫瑰圖 | PartitionPlot | Rose、RoseLabel |
 | 13 | 泡泡圖 | PartitionPlot | Bubble（force） |
 | 14 | 散佈圖 | ScatterPlot | Point |
 | 15 | XY 氣泡圖 | ScatterPlot | Bubble |
 | 16 | 力導向關係圖 | NetworkPlot | ForceDirected |
 | 17 | 力導向泡泡圖 | NetworkPlot | ForceDirectedBubble |
-| 18 | 矩形樹狀圖 | HierarchyPlot | TreeMap |
+| 18 | 矩形樹狀圖 | HierarchyPlot | Treemap |
 | 19 | 競賽長條圖 | RacingPlot | RacingBar 等 |
-| 20 | 排名泡泡圖 | RankedPlot | RankedBubble |
-| 21 | 類別泡泡圖 | CategoricalPlot | RaisedBubble |
+| 20 | 排名泡泡圖 | RankedPlot | RankBubble |
+| 21 | 類別泡泡圖 | CategoricalPlot | CategoryBubble |
 
 ---
 
@@ -57,12 +57,12 @@
 
 | # | 範例 | 組成 | 新增 |
 |---|---|---|---|
-| 22 | 正負值長條圖 | BarsPN | 註冊既有 `BarsPN`（正值、負值不同色） |
+| 22 | 正負值長條圖 | DivergingBar | 註冊既有 `DivergingBar`（正值、負值不同色） |
 | 23 | 橫向堆疊長條圖 | StackedBar、`direction: 'left-right'` | 無（範例） |
 | 24 | 百分比堆疊長條圖 | StackedBar、StackedValueAxis | StackedBar / StackedValueAxis 參數 `stackNormalize: boolean`（各類別加總 100%） |
 | 25 | 分組堆疊長條圖 | StackedBar | 參數 `stackGroups`（指定哪些 series 堆在同一根） |
 | 26 | 人口金字塔 | Bar、`direction: 'left-right'` | Bar 參數 `mirrorSeries`（指定的 series 往反方向繪製），與正負值長條圖共用對稱數值軸 |
-| 27 | 堆疊區域圖 | StackedLineArea、StackedValueAxis | 新 Layer `StackedLineArea`（與 StackedBar 共用堆疊計算） |
+| 27 | 堆疊區域圖 | StackedArea、StackedValueAxis | 新 Layer `StackedArea`（與 StackedBar 共用堆疊計算） |
 | 28 | 階梯折線圖 | Line、`lineCurve: 'curveStepAfter'` | 無（展示 lineCurve；平滑曲線等其他曲線只保留參數） |
 | 29 | 含數值標籤的長條圖 | Bar、ValueLabel | 新 Layer `ValueLabel`（長條端點、折線點上方；可參考 RacingPlot 的 ValueLabel 抽出共用 base） |
 | 30 | 含目標線的長條圖 | Bar、ReferenceLine | 新 Layer `ReferenceLine`（固定值或平均值的水平線與標籤） |
@@ -78,7 +78,7 @@
 |---|---|---|---|
 | 36 | 鬆餅圖 | Waffle | 註冊既有 `Waffle` |
 | 37 | 漏斗圖 | Funnel | 新 Layer `Funnel`（依數值排序的梯形，含轉換率標籤） |
-| 38 | 進度環 | Pie（單一數值 + 剩餘量）、PieEventText | Pie 參數 `remainderValue` 或新 Layer `ProgressRing`（顯示百分比） |
+| 38 | 進度環 | Pie（單一數值 + 剩餘量）、CenterText | Pie 參數 `remainderValue` 或新 Layer `ProgressRing`（顯示百分比） |
 | 39 | 半圓甜甜圈 | Pie（`startAngle` / `endAngle` 為半圓） | 無（展示角度參數） |
 
 ### ScatterPlot（multivariate）
@@ -124,21 +124,21 @@
 | # | 範例 | 組成 | 新增 |
 |---|---|---|---|
 | 48 | 啞鈴圖 | Dumbbell | 新 Layer `Dumbbell`（兩個 series 的點以線連接；與 Lollipop 共用） |
-| 50 | 百分比堆疊區域圖 | StackedLineArea、`stackNormalize` | 共用 #24 參數 |
-| 51 | 串流圖 | StackedLineArea、`stackOffset: 'wiggle'` | 參數 `stackOffset: 'none' \| 'expand' \| 'wiggle' \| 'silhouette'`（d3.stackOffset） |
+| 50 | 百分比堆疊區域圖 | StackedArea、`stackNormalize` | 共用 #24 參數 |
+| 51 | 串流圖 | StackedArea、`stackOffset: 'wiggle'` | 參數 `stackOffset: 'none' \| 'expand' \| 'wiggle' \| 'silhouette'`（d3.stackOffset） |
 | 52 | 雙向橫條圖（李克特量表） | StackedBar（`direction: 'left-right'`）、`mirrorSeries` | 共用 #26 參數，中性值置中 |
 
 ### RankedPlot
 
 | # | 範例 | 組成 | 新增 |
 |---|---|---|---|
-| 53 | 凹凸圖（排名變化） | RankLine、RankedBubble | 新 Layer `RankLine`（同 series 跨類別的排名連線） |
+| 53 | 凹凸圖（排名變化） | RankLine、RankBubble | 新 Layer `RankLine`（同 series 跨類別的排名連線） |
 
 ### PartitionPlot
 
 | # | 範例 | 組成 | 新增 |
 |---|---|---|---|
-| 54 | 指針儀表圖 | Pie（半圓、色段）、Indicator、PieEventText | 註冊既有 `Indicator` |
+| 54 | 指針儀表圖 | Pie（半圓、色段）、GaugeNeedle、CenterText | 註冊既有 `GaugeNeedle` |
 | 55 | 多層甜甜圈 | PartitionPlot ×2（不同 innerRadius / outerRadius、datasetIndex） | 無（展示多 Plugin 疊合） |
 | 56 | 象形圖（圖示陣列） | Waffle（自訂圖示） | Waffle 參數 `iconPath` |
 
@@ -157,7 +157,7 @@
 | 60 | 冰柱圖 | Icicle | 新 Layer `Icicle`（d3.partition 直角座標，與 Sunburst 共用版面計算） |
 | 61 | 樹狀圖 | Tree | 新 Layer `Tree`（d3.tree，水平 / 垂直） |
 | 62 | 放射樹狀圖 | Tree、`layout: 'radial'` | Tree 參數 `layout: 'horizontal' \| 'vertical' \| 'radial'` |
-| 63 | 可下鑽矩形樹狀圖 | TreeMap、`drilldown: true` | TreeMap 參數 `drilldown`（點擊進入子層、麵包屑） |
+| 63 | 可下鑽矩形樹狀圖 | Treemap、`drilldown: true` | Treemap 參數 `drilldown`（點擊進入子層、麵包屑） |
 
 ### NetworkPlot（graph）
 
@@ -208,7 +208,7 @@
 | 77 | 力導向樹 | HierarchyPlot | ForceTree | 新 Layer `ForceTree`（tree 轉為 node-link 力導向，可收合子節點） |
 | 78 | 軌道泡泡圖（依 series 排在同心軌道） | OrbitPlot（新） | OrbitBubble、OrbitRing | 新 Plugin `OrbitPlot`（series 資料）；`forceRadial` 讓泡泡落在各 series 的軌道 |
 | 79 | 中心輻射泡泡圖（數值越大越靠近中心） | OrbitPlot | OrbitBubble、`radiusBy: 'value'` | 參數 `radiusBy: 'series' \| 'value'` |
-| 80 | 競賽泡泡圖（逐幀變大、重新聚集） | RacingPlot | RacingBubble、CounterText | 新 Layer `RacingBubble`（逐幀以力導向重新排列） |
+| 80 | 競賽泡泡圖（逐幀變大、重新聚集） | RacingPlot | RacingBubble、FrameLabel | 新 Layer `RacingBubble`（逐幀以力導向重新排列） |
 | 81 | 動態氣泡圖（Gapminder 式逐年播放） | ScatterPlot | Bubble、FramePlayer | 參數 `frameDimension`（以某維度分幀播放）、新 Layer `FramePlayer`（播放控制與年份大字） |
 | 82 | 水球圖（單一百分比） | PartitionPlot | LiquidFill | 新 Layer `LiquidFill`（圓形容器 + 波浪動畫，canvas 適合） |
 | 83 | 分群力導向（群組外框） | NetworkPlot | ForceDirectedBubble、GroupHull | 新 Layer `GroupHull`（依 series 繪製凸包，forceX/Y 聚集同群節點） |
@@ -252,10 +252,10 @@
 |---|---|
 | `ReferenceLine` / `ReferenceArea` | 目標線、平均線、門檻帶、今天線：長條、折線、燃盡圖、子彈圖、甘特圖、散佈圖 |
 | `ValueLabel` / `EndLabel` / `PointLabel` | 數值標籤、線尾標籤、點標籤，含避讓：GridPlot、ScatterPlot、RacingPlot（抽出共用 base） |
-| 堆疊計算（`stackNormalize`、`stackOffset`、`stackGroups`） | StackedBar、StackedLineArea、RadialStackedBar、雙向橫條 |
+| 堆疊計算（`stackNormalize`、`stackOffset`、`stackGroups`） | StackedBar、StackedArea、RadialStackedBar、雙向橫條 |
 | multivariate 維度對應參數（`ohlcDimensions`、`rangeDimensions`、`intervalDimensions`） | 一筆資料多個數值：K 線、範圍面積、箱型圖統計值、甘特圖。命名規則統一為 `xxxDimensions` |
 | `createForceBubbles` 力導向泡泡核心 | Bubble、分群泡泡、SwarmBubble、Beeswarm、OrbitBubble、RacingBubble、TimeBubble、泡泡標籤雲 |
-| d3-hierarchy 版面 | TreeMap、Sunburst、Icicle、CirclePack、Tree、ForceTree（共用下鑽 / 縮放互動） |
+| d3-hierarchy 版面 | Treemap、Sunburst、Icicle、CirclePack、Tree、ForceTree（共用下鑽 / 縮放互動） |
 | 弧形 base（arc） | Pie、Rose、Sunburst、Gauge、RadialBar、Chord |
 | `HeatCell` | 熱力圖、日曆熱力圖、鄰接矩陣 |
 | 極座標軸 `PolarAxis` | Radar、RadialBar、RadialStackedBar |
@@ -310,7 +310,7 @@
 ## 十、建議實作順序
 
 1. **Wave 0：基礎架構**（INF-1 ~ INF-9），完成後再分派圖表任務。
-2. **Wave 1**：快速可做（註冊 `BarsPN`、`Waffle`、`Indicator`）、P1 共用 Layer（`ReferenceLine` / `ReferenceArea`、`ValueLabel` / `EndLabel`、堆疊參數），以及新 Plugin 骨架（`DistributionPlot`、`MatrixPlot`）。
+2. **Wave 1**：快速可做（註冊 `DivergingBar`、`Waffle`、`GaugeNeedle`）、P1 共用 Layer（`ReferenceLine` / `ReferenceArea`、`ValueLabel` / `EndLabel`、堆疊參數），以及新 Plugin 骨架（`DistributionPlot`、`MatrixPlot`）。
 3. **Wave 2**：P2 圖表與新 Plugin（`RangePlot`、`PolarPlot`、`TimelinePlot`），並抽出力導向泡泡核心 `createForceBubbles`。
 4. **Wave 3**：Orb 特色系列與 P3 進階圖表。
 5. **Wave 4**：需外部函式庫的獨立 module。

@@ -1,6 +1,6 @@
 ---
 title: HierarchyPlot
-description: HierarchyPlot is the core Plugin for the tree data format, supporting TreeMap, Sunburst, Icicle, Tree, CirclePack, and ForceTree layouts.
+description: HierarchyPlot is the core Plugin for the tree data format, supporting Treemap, Sunburst, Icicle, Tree, CirclePack, and ForceTree layouts.
 nav:
   group: Plugins
   order: 5
@@ -19,13 +19,13 @@ related:
 
 # HierarchyPlot
 
-`HierarchyPlot` is the core Plugin for the `tree` data format. The same hierarchical dataset can be switched freely between TreeMap, Sunburst, Icicle, Tree (horizontal, vertical, or radial), and CirclePack, with built-in drilldown and zoom interactions.
+`HierarchyPlot` is the core Plugin for the `tree` data format. The same hierarchical dataset can be switched freely between Treemap, Sunburst, Icicle, Tree (horizontal, vertical, or radial), and CirclePack, with built-in drilldown and zoom interactions.
 
 **Data format:** `tree`
 
 ## Supported charts
 
-- [TreeMap](#treemap) — `TreeMap` Layer (supports `drilldown` mode)
+- [Treemap](#treemap) — `Treemap` Layer (supports `drilldown` mode)
 - [Sunburst](#sunburst) — `Sunburst` Layer
 - [Icicle](#icicle) — `Icicle` Layer
 - [Tree / Radial Tree](#tree) — `Tree` Layer (`horizontal` / `vertical` / `radial`)
@@ -34,7 +34,7 @@ related:
 
 ## Quick start
 
-A minimal configuration draws a TreeMap. HierarchyPlot shows the `TreeMap` Layer by default:
+A minimal configuration draws a Treemap. HierarchyPlot shows the `Treemap` Layer by default:
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -67,18 +67,18 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## Chart examples
 
-### TreeMap
+### Treemap
 
 ```ts
-new HierarchyPlot({ TreeMap: {} })
+new HierarchyPlot({ Treemap: {} })
 ```
 
-`TreeMap` recursively subdivides the space into nested rectangles by hierarchy, with rectangle area corresponding to `value`—good for comparing many hierarchical values within a limited space.
+`Treemap` recursively subdivides the space into nested rectangles by hierarchy, with rectangle area corresponding to `value`—good for comparing many hierarchical values within a limited space.
 
-#### Drilldown TreeMap
+#### Drilldown Treemap
 
 ```ts
-new HierarchyPlot({ TreeMap: { drilldown: true } })
+new HierarchyPlot({ Treemap: { drilldown: true } })
 ```
 
 When `drilldown: true` is enabled, only the direct children of the current focus node are shown. Click any group tile to drill down smoothly into its children, and click any ancestor in the top breadcrumb bar to navigate back up.
@@ -144,7 +144,7 @@ new HierarchyPlot({ ForceTree: { expandDepth: 1 } })
 
 ## How layer visibility works
 
-HierarchyPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. `TreeMap` is shown by default, so `new HierarchyPlot()` renders a TreeMap, whereas `{ Sunburst: {} }` renders only Sunburst. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
+HierarchyPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. `Treemap` is shown by default, so `new HierarchyPlot()` renders a Treemap, whereas `{ Sunburst: {} }` renders only Sunburst. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
 
 > **Tip**: Layer visibility and the `show`/`hide`/`showOnly`/`toggle` methods are common to all Plugins. See [Plugin API](/docs/api/plugin-api) for the full explanation.
 
@@ -155,7 +155,7 @@ These parameters affect the whole HierarchyPlot's behavior, listed alongside Lay
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `TreeMap`, `Sunburst`, `Icicle`, `Tree`, `CirclePack`, `ForceTree`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Legend and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `Treemap`, `Sunburst`, `Icicle`, `Tree`, `CirclePack`, `ForceTree`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Legend and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
@@ -167,7 +167,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 > **About `ColorType`**: color-related parameters use `ColorType` (`'data'`, `'primary'`, etc.), mapping to the colors defined in the Theme. See [Theme](/docs/api/theme) for the full explanation.
 
-### TreeMap
+### Treemap
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -262,7 +262,7 @@ interface HierarchyPlotPluginParams {
 }
 
 interface HierarchyPlotAllLayerParams {
-  TreeMap: HierarchyPlotTreeMapParams
+  Treemap: HierarchyPlotTreemapParams
   Sunburst: HierarchyPlotSunburstParams
   Icicle: HierarchyPlotIcicleParams
   Tree: HierarchyPlotTreeParams

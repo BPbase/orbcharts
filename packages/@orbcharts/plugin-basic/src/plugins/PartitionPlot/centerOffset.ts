@@ -37,16 +37,16 @@ export function centerPanel(box: ContainerPosition, offset: PartitionPlotPluginP
           })
         }
       }
-      const center = layers.PieEventText
+      const center = layers.CenterText
       if (center) {
-        const content = center.renderFn({ eventName: 'mousemove', pluginName: 'PartitionPlot', layerName: 'PieEventText', target: null })
+        const content = center.renderFn({ eventName: 'mousemove', pluginName: 'PartitionPlot', layerName: 'CenterText', target: null })
         for (const [i, line] of (Array.isArray(content) ? content : content ? [content] : []).entries()) {
           const text = group.append('text').text(line)
           for (const [key, value] of Object.entries(center.textAttrs[i] ?? {})) text.attr(key, value)
           for (const [key, value] of Object.entries(center.textStyles[i] ?? {})) text.style(key, value)
         }
       }
-      const indicator = layers.Indicator
+      const indicator = layers.GaugeNeedle
       if (indicator) {
         const geometry = indicatorGeometry(data, indicator, box)
         if (geometry) group.append('path').attr('d', geometry.path).attr('transform', 'rotate(' + geometry.angle + ')')

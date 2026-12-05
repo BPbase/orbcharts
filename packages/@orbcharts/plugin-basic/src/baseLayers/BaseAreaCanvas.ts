@@ -9,19 +9,19 @@ import type {
   TransformData,
   GraphicStyles } from '../types'
 import type { ComputedAxesDataGrid, ComputedLayoutDatumGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
-import type { BaseLineAreaParams } from './BaseLineArea'
-import { createAreaPath, makeSegmentData } from './BaseLineArea'
+import type { BaseAreaParams } from './BaseArea'
+import { createAreaPath, makeSegmentData } from './BaseArea'
 import { createSeriesSegmentCanvas } from './seriesSegmentCanvas'
 import { createYExtentContext } from '../utils/gridCanvasLineUtils'
 
 /**
- * 折線面積的 canvas 版本：資料分段、曲線（lineCurve）、面積底線與動畫規則皆與 SVG 版（BaseLineArea）相同
+ * 折線面積的 canvas 版本：資料分段、曲線（lineCurve）、面積底線與動畫規則皆與 SVG 版（BaseArea）相同
  * - 面積底線：同 SVG 版以 gridGraphicTransform 的目標值計算（-translate[1] / scale[1]）
  * - 漸層：同 SVG 版 linearGradient（objectBoundingBox，x1 = x2 = 0%、y1 = 100% → y2 = 0%），
  *   以路徑在 y 方向的範圍（含曲線極值）建立 createLinearGradient；顏色為 series 顏色，透明度為 linearGradientOpacity
  * - 填色範圍會觸發事件（同 SVG 的 visiblePainted）
  */
-interface BaseLineAreaCanvasContext {
+interface BaseAreaCanvasContext {
   canvas: HTMLCanvasElement
   pluginName: string
   layerName: string
@@ -32,7 +32,7 @@ interface BaseLineAreaCanvasContext {
   seriesLabels$: Observable<string[]>
   CategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   pluginParams$: Observable<GridPlotPluginParams>
-  baseLineAreaParams$: Observable<BaseLineAreaParams>
+  baseAreaParams$: Observable<BaseAreaParams>
   styles$: Observable<GraphicStyles>
   gridAxesTransform$: Observable<TransformData>
   gridGraphicTransform$: Observable<TransformData>
@@ -53,8 +53,8 @@ function colorWithOpacity (color: string, opacity: number) {
   return c.formatRgb()
 }
 
-export function createBaseLineAreaCanvas ({ baseLineAreaParams$, getAreaStartY, ...context }: BaseLineAreaCanvasContext) {
-  let params: BaseLineAreaParams | null = null
+export function createBaseAreaCanvas ({ baseAreaParams$, getAreaStartY, ...context }: BaseAreaCanvasContext) {
+  let params: BaseAreaParams | null = null
   let areaPath: d3.Area<ComputedLayoutDatumGrid> | null = null
 
   return createSeriesSegmentCanvas({
@@ -62,7 +62,7 @@ export function createBaseLineAreaCanvas ({ baseLineAreaParams$, getAreaStartY, 
     makeSegmentData,
     // 同 SVG 版 areaPath$：layer 參數或 gridGraphicTransform（面積底線）改變時重建
     renderTrigger$: combineLatest({
-      params: baseLineAreaParams$,
+      params: baseAreaParams$,
       gridGraphicTransform: context.gridGraphicTransform$
     }).pipe(
       map(data => {

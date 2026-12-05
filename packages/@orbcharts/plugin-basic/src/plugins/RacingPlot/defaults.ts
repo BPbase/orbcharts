@@ -3,7 +3,7 @@ import type {
   RacingPlotRacingBarParams,
   RacingPlotValueLabelParams,
   RacingPlotSeriesLabelParams,
-  RacingPlotCounterTextParams,
+  RacingPlotFrameLabelParams,
   RacingPlotValueAxisParams,
   RacingPlotRacingBubbleParams
 } from './types'
@@ -58,14 +58,14 @@ export const DEFAULT_RACING_PLOT_SERIES_LABEL_PARAMS: RacingPlotSeriesLabelParam
   seriesLabelColorType: 'dataContrast'
 }
 
-export const DEFAULT_RACING_PLOT_COUNTER_TEXT_PARAMS: RacingPlotCounterTextParams = {
+export const DEFAULT_RACING_PLOT_FRAME_LABEL_PARAMS: RacingPlotFrameLabelParams = {
   renderFn: (categoryLabel, frameIndex, data) => categoryLabel,
   textAttrs: [{}],
   textStyles: [{ 'font-size': '3em', 'font-weight': 'bold' }],
   paddingRight: 0,
   paddingBottom: 0
 }
-;(DEFAULT_RACING_PLOT_COUNTER_TEXT_PARAMS.renderFn as Function).toString = () =>
+;(DEFAULT_RACING_PLOT_FRAME_LABEL_PARAMS.renderFn as Function).toString = () =>
   '(categoryLabel, frameIndex, data) => categoryLabel'
 
 export const DEFAULT_RACING_PLOT_VALUE_AXIS_PARAMS: RacingPlotValueAxisParams = {

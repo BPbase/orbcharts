@@ -1,6 +1,38 @@
 {
   "plugins": {
     "GridPlot": {
+      "Area": {
+        "type": "GridPlotAreaParams"
+      },
+      "Area.lineCurve": {
+        "type": "AreaCurve",
+        "doc": "面積邊界的 D3 曲線名稱，預設 curveLinear。",
+        "expanded": "Exclude<LineCurve, 'curveBundle'>",
+        "options": [
+          "curveBasis",
+          "curveBasisClosed",
+          "curveBasisOpen",
+          "curveBumpX",
+          "curveBumpY",
+          "curveCardinal",
+          "curveCardinalClosed",
+          "curveCardinalOpen",
+          "curveCatmullRom",
+          "curveCatmullRomClosed",
+          "curveCatmullRomOpen",
+          "curveLinear",
+          "curveLinearClosed",
+          "curveMonotoneX",
+          "curveMonotoneY",
+          "curveNatural",
+          "curveStep",
+          "curveStepAfter",
+          "curveStepBefore"
+        ]
+      },
+      "Area.linearGradientOpacity": {
+        "type": "[number, number]"
+      },
       "Bar": {
         "type": "GridPlotBarParams"
       },
@@ -19,30 +51,6 @@
         "type": "number | boolean"
       },
       "Bar.barWidth": {
-        "type": "number | 'auto'",
-        "doc": "長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'）",
-        "options": [
-          "auto"
-        ]
-      },
-      "BarsPN": {
-        "type": "GridPlotBarPNParams"
-      },
-      "BarsPN.barGroupPadding": {
-        "type": "number | 'auto'",
-        "doc": "群組之間的間距：'auto'（預設）為類別寬度的 30%，但不超過 40px（類別多時與長條同步縮小）；number 為固定像素",
-        "options": [
-          "auto"
-        ]
-      },
-      "BarsPN.barPadding": {
-        "type": "number",
-        "doc": "群組內長條之間的間距（px）；barWidth 與 barGroupPadding 皆為 'auto' 時，長條很窄時會同步縮小"
-      },
-      "BarsPN.barRadius": {
-        "type": "number | boolean"
-      },
-      "BarsPN.barWidth": {
         "type": "number | 'auto'",
         "doc": "長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'）",
         "options": [
@@ -228,6 +236,30 @@
       "CategoryZoom": {
         "type": "GridPlotCategoryZoomParams"
       },
+      "DivergingBar": {
+        "type": "GridPlotDivergingBarParams"
+      },
+      "DivergingBar.barGroupPadding": {
+        "type": "number | 'auto'",
+        "doc": "群組之間的間距：'auto'（預設）為類別寬度的 30%，但不超過 40px（類別多時與長條同步縮小）；number 為固定像素",
+        "options": [
+          "auto"
+        ]
+      },
+      "DivergingBar.barPadding": {
+        "type": "number",
+        "doc": "群組內長條之間的間距（px）；barWidth 與 barGroupPadding 皆為 'auto' 時，長條很窄時會同步縮小"
+      },
+      "DivergingBar.barRadius": {
+        "type": "number | boolean"
+      },
+      "DivergingBar.barWidth": {
+        "type": "number | 'auto'",
+        "doc": "長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'）",
+        "options": [
+          "auto"
+        ]
+      },
       "Dumbbell": {
         "type": "GridPlotLollipopParams"
       },
@@ -306,38 +338,6 @@
       },
       "Line.lineWidth": {
         "type": "number"
-      },
-      "LineArea": {
-        "type": "GridPlotLineAreaParams"
-      },
-      "LineArea.lineCurve": {
-        "type": "AreaCurve",
-        "doc": "面積邊界的 D3 曲線名稱，預設 curveLinear。",
-        "expanded": "Exclude<LineCurve, 'curveBundle'>",
-        "options": [
-          "curveBasis",
-          "curveBasisClosed",
-          "curveBasisOpen",
-          "curveBumpX",
-          "curveBumpY",
-          "curveCardinal",
-          "curveCardinalClosed",
-          "curveCardinalOpen",
-          "curveCatmullRom",
-          "curveCatmullRomClosed",
-          "curveCatmullRomOpen",
-          "curveLinear",
-          "curveLinearClosed",
-          "curveMonotoneX",
-          "curveMonotoneY",
-          "curveNatural",
-          "curveStep",
-          "curveStepAfter",
-          "curveStepBefore"
-        ]
-      },
-      "LineArea.linearGradientOpacity": {
-        "type": "[number, number]"
       },
       "Lollipop": {
         "type": "GridPlotLollipopParams"
@@ -495,34 +495,10 @@
           "data"
         ]
       },
-      "StackedBar": {
-        "type": "GridPlotStackedBarParams"
+      "StackedArea": {
+        "type": "GridPlotStackedAreaParams"
       },
-      "StackedBar.barGroupPadding": {
-        "type": "number | 'auto'",
-        "doc": "群組之間的間距：'auto'（預設）為類別寬度的 30%，但不超過 10px（類別多時與長條同步縮小）；number 為固定像素",
-        "options": [
-          "auto"
-        ]
-      },
-      "StackedBar.barPadding": {
-        "type": "number",
-        "doc": "同一個類別並排的堆疊（GridPlot 的 stackGroups 分組）之間的間距（px）；只有一根堆疊時不使用"
-      },
-      "StackedBar.barRadius": {
-        "type": "number | boolean"
-      },
-      "StackedBar.barWidth": {
-        "type": "number | 'auto'",
-        "doc": "長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'）",
-        "options": [
-          "auto"
-        ]
-      },
-      "StackedLineArea": {
-        "type": "GridPlotStackedLineAreaParams"
-      },
-      "StackedLineArea.lineCurve": {
+      "StackedArea.lineCurve": {
         "type": "AreaCurve",
         "doc": "曲線，d3 的曲線名稱（如 'curveLinear'、'curveMonotoneX'、'curveStepAfter'）",
         "expanded": "Exclude<LineCurve, 'curveBundle'>",
@@ -548,9 +524,33 @@
           "curveStepBefore"
         ]
       },
-      "StackedLineArea.linearGradientOpacity": {
+      "StackedArea.linearGradientOpacity": {
         "type": "[number, number]",
         "doc": "填色的透明度 [底部, 頂部]（每一層各自由下往上漸層）；預設 [1, 1] 為不漸層"
+      },
+      "StackedBar": {
+        "type": "GridPlotStackedBarParams"
+      },
+      "StackedBar.barGroupPadding": {
+        "type": "number | 'auto'",
+        "doc": "群組之間的間距：'auto'（預設）為類別寬度的 30%，但不超過 10px（類別多時與長條同步縮小）；number 為固定像素",
+        "options": [
+          "auto"
+        ]
+      },
+      "StackedBar.barPadding": {
+        "type": "number",
+        "doc": "同一個類別並排的堆疊（GridPlot 的 stackGroups 分組）之間的間距（px）；只有一根堆疊時不使用"
+      },
+      "StackedBar.barRadius": {
+        "type": "number | boolean"
+      },
+      "StackedBar.barWidth": {
+        "type": "number | 'auto'",
+        "doc": "長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'）",
+        "options": [
+          "auto"
+        ]
       },
       "StackedValueAxis": {
         "type": "GridPlotStackedValueAxisParams"
@@ -854,7 +854,7 @@
       },
       "categoryScale.scaleType": {
         "type": "'band' | 'time'",
-        "doc": "band 依資料點等距排列；time 依經過時間排列，適用於時間類別的 Line、LineArea、Point。",
+        "doc": "band 依資料點等距排列；time 依經過時間排列，適用於時間類別的 Line、Area、Point。",
         "options": [
           "band",
           "time"
@@ -897,7 +897,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Bar、BarsPN、StackedBar、TriangleBar、Line、LineArea、StackedLineArea、Point、WaterfallBar、Lollipop、Dumbbell、Marimekko。",
+        "doc": "資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Bar、DivergingBar、StackedBar、TriangleBar、Line、Area、StackedArea、Point、WaterfallBar、Lollipop、Dumbbell、Marimekko。",
         "options": [
           "svg",
           "canvas"
@@ -924,7 +924,7 @@
       },
       "stackNormalize": {
         "type": "boolean",
-        "doc": "堆疊的 Layer（StackedBar、StackedLineArea）與 StackedValueAxis 是否將每個類別正規化為加總 100%（百分比堆疊）。\n負值以絕對值計算比例；StackedValueAxis 的 tickFormat 為 'auto' 時顯示百分比"
+        "doc": "堆疊的 Layer（StackedBar、StackedArea）與 StackedValueAxis 是否將每個類別正規化為加總 100%（百分比堆疊）。\n負值以絕對值計算比例；StackedValueAxis 的 tickFormat 為 'auto' 時顯示百分比"
       },
       "stackOffset": {
         "type": "StackOffset",
@@ -1096,6 +1096,20 @@
           "desc"
         ]
       },
+      "CenterText": {
+        "type": "PartitionPlotCenterTextParams"
+      },
+      "CenterText.renderFn": {
+        "type": "(d: EventData) => string[] | string | null"
+      },
+      "CenterText.textAttrs": {
+        "type": "Array<{ [key: string]: string | number }>",
+        "expanded": "{ [key: string]: string | number }[]"
+      },
+      "CenterText.textStyles": {
+        "type": "Array<{ [key: string]: string | number }>",
+        "expanded": "{ [key: string]: string | number }[]"
+      },
       "Funnel": {
         "type": "PartitionPlotFunnelParams"
       },
@@ -1103,10 +1117,10 @@
         "type": "boolean",
         "doc": "是否顯示階段名稱與相對於上一階段的轉換率。"
       },
-      "Indicator": {
-        "type": "PartitionPlotIndicatorParams"
+      "GaugeNeedle": {
+        "type": "PartitionPlotGaugeNeedleParams"
       },
-      "Indicator.colorType": {
+      "GaugeNeedle.colorType": {
         "type": "ColorType",
         "doc": "指針顏色，data 使用所在區段的資料色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -1121,11 +1135,11 @@
           "negative"
         ]
       },
-      "Indicator.endAngle": {
+      "GaugeNeedle.endAngle": {
         "type": "number",
         "doc": "結束角度（弧度）。"
       },
-      "Indicator.indicatorType": {
+      "GaugeNeedle.indicatorType": {
         "type": "'line' | 'needle' | 'pin' | 'triangle'",
         "doc": "指針形狀，可選線、針、圖釘或三角形。",
         "options": [
@@ -1135,19 +1149,19 @@
           "triangle"
         ]
       },
-      "Indicator.radius": {
+      "GaugeNeedle.radius": {
         "type": "number",
         "doc": "指針長度占容器半徑的比例。"
       },
-      "Indicator.size": {
+      "GaugeNeedle.size": {
         "type": "number",
         "doc": "指針寬度（像素）。"
       },
-      "Indicator.startAngle": {
+      "GaugeNeedle.startAngle": {
         "type": "number",
         "doc": "起始角度（弧度），零朝正上方。"
       },
-      "Indicator.value": {
+      "GaugeNeedle.value": {
         "type": "number",
         "doc": "以可見正數總和為滿刻度的讀值。"
       },
@@ -1232,20 +1246,6 @@
       },
       "Pie.strokeWidth": {
         "type": "number"
-      },
-      "PieEventText": {
-        "type": "PartitionPlotPieEventTextParams"
-      },
-      "PieEventText.renderFn": {
-        "type": "(d: EventData) => string[] | string | null"
-      },
-      "PieEventText.textAttrs": {
-        "type": "Array<{ [key: string]: string | number }>",
-        "expanded": "{ [key: string]: string | number }[]"
-      },
-      "PieEventText.textStyles": {
-        "type": "Array<{ [key: string]: string | number }>",
-        "expanded": "{ [key: string]: string | number }[]"
       },
       "PieLabel": {
         "type": "PartitionPlotPieLabelParams"
@@ -1409,7 +1409,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "Waffle、Funnel、ProgressRing、LiquidFill 與 Indicator 的繪製方式，預設 canvas。",
+        "doc": "Waffle、Funnel、ProgressRing、LiquidFill 與 GaugeNeedle 的繪製方式，預設 canvas。",
         "options": [
           "svg",
           "canvas"
@@ -3116,14 +3116,14 @@
         "type": "(a: ComputedDatumTree, b: ComputedDatumTree) => number",
         "doc": "同層節點的排序函式（預設依數值由大到小）"
       },
-      "TreeMap": {
-        "type": "HierarchyPlotTreeMapParams"
+      "Treemap": {
+        "type": "HierarchyPlotTreemapParams"
       },
-      "TreeMap.drilldown": {
+      "Treemap.drilldown": {
         "type": "boolean",
         "doc": "是否啟用下鑽互動：點擊群組矩形進入該子層，點擊上方麵包屑可返回上層"
       },
-      "TreeMap.labelColorType": {
+      "Treemap.labelColorType": {
         "type": "ColorType",
         "doc": "矩形內標籤文字顏色",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -3138,19 +3138,19 @@
           "negative"
         ]
       },
-      "TreeMap.paddingInner": {
+      "Treemap.paddingInner": {
         "type": "number",
         "doc": "同層矩形之間的內距（像素）"
       },
-      "TreeMap.paddingOuter": {
+      "Treemap.paddingOuter": {
         "type": "number",
         "doc": "父矩形與其子矩形之間的外距（像素）"
       },
-      "TreeMap.sort": {
+      "Treemap.sort": {
         "type": "(a: ComputedDatumTree, b: ComputedDatumTree) => number",
         "doc": "同層節點的排序函式（預設依數值由大到小）"
       },
-      "TreeMap.squarifyRatio": {
+      "Treemap.squarifyRatio": {
         "type": "number",
         "doc": "矩形長寬比偏好值（預設為黃金比例 1.618034）"
       },
@@ -3159,7 +3159,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形（TreeMap、Sunburst、Icicle、Tree、CirclePack、ForceTree）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\nLegend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：TreeMap、Sunburst、Icicle、Tree、CirclePack、ForceTree。",
+        "doc": "資料圖形（Treemap、Sunburst、Icicle、Tree、CirclePack、ForceTree）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\nLegend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：Treemap、Sunburst、Icicle、Tree、CirclePack、ForceTree。",
         "options": [
           "svg",
           "canvas"
@@ -3215,23 +3215,23 @@
       }
     },
     "RacingPlot": {
-      "CounterText": {
-        "type": "RacingPlotCounterTextParams"
+      "FrameLabel": {
+        "type": "RacingPlotFrameLabelParams"
       },
-      "CounterText.paddingBottom": {
+      "FrameLabel.paddingBottom": {
         "type": "number"
       },
-      "CounterText.paddingRight": {
+      "FrameLabel.paddingRight": {
         "type": "number"
       },
-      "CounterText.renderFn": {
+      "FrameLabel.renderFn": {
         "type": "(categoryLabel: string, frameIndex: number, data: ComputedDatumGrid[][]) => string[] | string"
       },
-      "CounterText.textAttrs": {
+      "FrameLabel.textAttrs": {
         "type": "Array<{ [key: string]: string | number }>",
         "expanded": "{ [key: string]: string | number }[]"
       },
-      "CounterText.textStyles": {
+      "FrameLabel.textStyles": {
         "type": "Array<{ [key: string]: string | number }>",
         "expanded": "{ [key: string]: string | number }[]"
       },
@@ -3487,7 +3487,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形（長條、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、標籤（SeriesLabel、ValueLabel、CounterText）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RacingBar、RacingBubble。",
+        "doc": "資料圖形（長條、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、標籤（SeriesLabel、ValueLabel、FrameLabel）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RacingBar、RacingBubble。",
         "options": [
           "svg",
           "canvas"
@@ -3773,6 +3773,28 @@
       "RankAxis.seriesLabelPadding": {
         "type": "number"
       },
+      "RankBubble": {
+        "type": "RankedPlotRankBubbleParams"
+      },
+      "RankBubble.opacityRange": {
+        "type": "[number, number]",
+        "doc": "數值範圍兩端對應的不透明度。"
+      },
+      "RankBubble.showZeroValue": {
+        "type": "boolean"
+      },
+      "RankBubble.sizeFactor": {
+        "type": "number",
+        "doc": "最大泡泡直徑相對於排名列高的倍率。"
+      },
+      "RankBubble.sizeScaleType": {
+        "type": "'area' | 'radius'",
+        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
+        "options": [
+          "area",
+          "radius"
+        ]
+      },
       "RankLine": {
         "type": "RankedPlotRankLineParams"
       },
@@ -3802,29 +3824,7 @@
       },
       "RankLine.showZeroValue": {
         "type": "boolean",
-        "doc": "是否連接數值為 0 的資料點（與 `RankedBubble.showZeroValue` 一致），預設 `false`"
-      },
-      "RankedBubble": {
-        "type": "RankedPlotRankedBubbleParams"
-      },
-      "RankedBubble.opacityRange": {
-        "type": "[number, number]",
-        "doc": "數值範圍兩端對應的不透明度。"
-      },
-      "RankedBubble.showZeroValue": {
-        "type": "boolean"
-      },
-      "RankedBubble.sizeFactor": {
-        "type": "number",
-        "doc": "最大泡泡直徑相對於排名列高的倍率。"
-      },
-      "RankedBubble.sizeScaleType": {
-        "type": "'area' | 'radius'",
-        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
-        "options": [
-          "area",
-          "radius"
-        ]
+        "doc": "是否連接數值為 0 的資料點（與 `RankBubble.showZeroValue` 一致），預設 `false`"
       },
       "categoryLink": {
         "type": "CategoryLinkParam",
@@ -3850,7 +3850,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RankedBubble、RankLine。",
+        "doc": "資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RankBubble、RankLine。",
         "options": [
           "svg",
           "canvas"
@@ -4027,6 +4027,28 @@
           "all"
         ]
       },
+      "CategoryBubble": {
+        "type": "CategoricalPlotCategoryBubbleParams"
+      },
+      "CategoryBubble.opacityRange": {
+        "type": "[number, number]",
+        "doc": "數值範圍兩端對應的不透明度。"
+      },
+      "CategoryBubble.showZeroValue": {
+        "type": "boolean"
+      },
+      "CategoryBubble.sizeFactor": {
+        "type": "number",
+        "doc": "最大泡泡直徑相對於類別間距的倍率。"
+      },
+      "CategoryBubble.sizeScaleType": {
+        "type": "'area' | 'radius'",
+        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
+        "options": [
+          "area",
+          "radius"
+        ]
+      },
       "CategoryGuide": {
         "type": "CategoricalPlotCategoryGuideParams"
       },
@@ -4103,28 +4125,6 @@
       },
       "CategoryZoom": {
         "type": "CategoricalPlotCategoryZoomParams"
-      },
-      "RaisedBubble": {
-        "type": "CategoricalPlotRaisedBubblesParams"
-      },
-      "RaisedBubble.opacityRange": {
-        "type": "[number, number]",
-        "doc": "數值範圍兩端對應的不透明度。"
-      },
-      "RaisedBubble.showZeroValue": {
-        "type": "boolean"
-      },
-      "RaisedBubble.sizeFactor": {
-        "type": "number",
-        "doc": "最大泡泡直徑相對於類別間距的倍率。"
-      },
-      "RaisedBubble.sizeScaleType": {
-        "type": "'area' | 'radius'",
-        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
-        "options": [
-          "area",
-          "radius"
-        ]
       },
       "ValueAxis": {
         "type": "CategoricalPlotValueAxisParams"
@@ -4251,7 +4251,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：RaisedBubble。",
+        "doc": "資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：CategoryBubble。",
         "options": [
           "svg",
           "canvas"

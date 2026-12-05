@@ -17,7 +17,7 @@ for (const id of ['partition-half-donut', 'partition-gauge']) {
       await page.waitForFunction(() => (window as any).__visualReady)
       return page.evaluate(() => {
         const root = document.querySelector('[data-visual-chart]')!.getBoundingClientRect()
-        const boxes = ['Pie', 'PieLabel', 'Indicator', 'PieEventText'].flatMap(layer => {
+        const boxes = ['Pie', 'PieLabel', 'GaugeNeedle', 'CenterText'].flatMap(layer => {
           const selector = '.orbcharts-PartitionPlot-' + layer
           const rects = Array.from(document.querySelectorAll(selector + ' path,' + selector + ' text'),
             el => el.getBoundingClientRect()).filter(r => r.width || r.height)

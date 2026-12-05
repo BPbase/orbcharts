@@ -186,9 +186,9 @@ cd demo && pnpm test:visual:update
 - **範例**：#22 正負值長條、#23 橫向堆疊長條、#24 百分比堆疊長條、#25 分組堆疊長條、#26 人口金字塔、#27 堆疊區域、#28 階梯折線
 - **可修改範圍**：`plugin-basic/src/plugins/GridPlot/`（熱點檔案依規則 3）、`plugin-basic/src/baseLayers/` 新檔案、`plugin-basic/src/utils/` 新檔案、`docs/*/plugins/grid-plot.mdx`、site 範例與 messages、`demo/app/` 新頁面
 - **工作內容**：
-  1. 註冊既有的 `BarsPN`（已有 svg / canvas 實作，型別在 `types.ts` 被註解）。
-  2. 抽出堆疊計算為共用函式，新增參數 `stackNormalize: boolean`、`stackGroups`、`stackOffset`（`'none' | 'expand' | 'wiggle' | 'silhouette'`），供 StackedBar、StackedLineArea 共用。
-  3. 新增 Layer `StackedLineArea`（svg + canvas）。
+  1. 註冊既有的 `DivergingBar`（已有 svg / canvas 實作，型別在 `types.ts` 被註解）。
+  2. 抽出堆疊計算為共用函式，新增參數 `stackNormalize: boolean`、`stackGroups`、`stackOffset`（`'none' | 'expand' | 'wiggle' | 'silhouette'`），供 StackedBar、StackedArea 共用。
+  3. 新增 Layer `StackedArea`（svg + canvas）。
   4. Bar 新增參數 `mirrorSeries`（指定的 series 往反方向繪製），數值軸對稱。
 - **驗收重點**：堆疊數值與 svg / canvas 畫面一致；百分比堆疊每個類別加總 100%；人口金字塔左右對稱、Tooltip 顯示原始正值。
 
@@ -208,8 +208,8 @@ cd demo && pnpm test:visual:update
 
 - **範例**：#36 鬆餅圖、#37 漏斗圖、#38 進度環、#39 半圓甜甜圈、#54 指針儀表、#55 多層甜甜圈、#56 象形圖
 - **可修改範圍**：`plugin-basic/src/plugins/PartitionPlot/`、`baseLayers/` 新檔案、`docs/*/plugins/partition-plot.mdx`、site 範例與 messages
-- **工作內容**：註冊既有 `Waffle`、`Indicator`（目前檔案存在但未註冊）；新增 `Funnel`、`ProgressRing`（或 Pie 參數 `remainderValue`，擇一並說明理由）；Waffle 參數 `iconPath`。
-- **驗收重點**：Indicator 指向的數值與 Pie 角度一致；漏斗依數值排序並顯示轉換率。
+- **工作內容**：註冊既有 `Waffle`、`GaugeNeedle`（目前檔案存在但未註冊）；新增 `Funnel`、`ProgressRing`（或 Pie 參數 `remainderValue`，擇一並說明理由）；Waffle 參數 `iconPath`。
+- **驗收重點**：GaugeNeedle 指向的數值與 Pie 角度一致；漏斗依數值排序並顯示轉換率。
 
 ### T-SCAT-1：ScatterPlot 標註
 
@@ -239,7 +239,7 @@ cd demo && pnpm test:visual:update
 
 - **範例**：#59 旭日圖、#60 冰柱圖、#61 樹狀圖、#62 放射樹、#63 可下鑽矩形樹狀圖、#75 圓形打包、#76 可縮放圓形打包
 - **可修改範圍**：`plugin-basic/src/plugins/HierarchyPlot/`、`baseLayers/` 新檔案、`docs/*/plugins/hierarchy-plot.mdx`、site 範例與 messages
-- **工作內容**：以 d3-hierarchy（partition、tree、pack）實作 `Sunburst`、`Icicle`、`Tree`（`layout: 'horizontal' | 'vertical' | 'radial'`）、`CirclePack`；TreeMap 參數 `drilldown`、CirclePack 參數 `zoomable`（點擊放大子層、平滑轉場）。Sunburst 與 Icicle 共用版面計算；弧形繪製可參考 PartitionPlot 的 Pie。canvas 版的文字繪製參考 `HierarchyPlot/layers/TreeMapCanvas.ts`。
+- **工作內容**：以 d3-hierarchy（partition、tree、pack）實作 `Sunburst`、`Icicle`、`Tree`（`layout: 'horizontal' | 'vertical' | 'radial'`）、`CirclePack`；Treemap 參數 `drilldown`、CirclePack 參數 `zoomable`（點擊放大子層、平滑轉場）。Sunburst 與 Icicle 共用版面計算；弧形繪製可參考 PartitionPlot 的 Pie。canvas 版的文字繪製參考 `HierarchyPlot/layers/TreemapCanvas.ts`。
 - **驗收重點**：下鑽與縮放後 Tooltip、highlight 正確；返回上層可用。
 
 ### T-NET-1：NetworkPlot 版面
@@ -290,7 +290,7 @@ cd demo && pnpm test:visual:update
 ### T-RANK-1：RankedPlot 凹凸圖
 
 - **範例**：#53
-- **工作內容**：Layer `RankLine`（同 series 跨類別的排名連線，與 RankedBubble 疊合）。
+- **工作內容**：Layer `RankLine`（同 series 跨類別的排名連線，與 RankBubble 疊合）。
 
 ### T-FORCE-0：力導向泡泡共用核心
 

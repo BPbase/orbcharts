@@ -13,31 +13,31 @@ import {
 } from 'rxjs'
 import type { EventData, Size, Theme } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
-import type { HierarchyPlotTreeMapParams } from '../types'
+import type { HierarchyPlotTreemapParams } from '../types'
 import type { ComputedData, ComputedDatumTree } from '../../../types/ComputedData'
 import type { GraphicStyles, Layout } from '../../../types/PluginParams'
 import { getDatumColor } from '../../../utils/orbchartsUtils'
-import { computeTreeMapLeaves, wrapTreeMapLabel, getTreeMapCellTranslate } from './TreeMap'
+import { computeTreemapLeaves, wrapTreemapLabel, getTreemapCellTranslate } from './Treemap'
 import {
-  computeDrilldownTreeMap,
+  computeDrilldownTreemap,
   computeBreadcrumbLayout,
   type BreadcrumbItem
 } from '../hierarchyLayout'
 import { drawBreadcrumbCanvas, hitTestBreadcrumb } from '../breadcrumbUtils'
 
 /**
- * TreeMap 的 canvas 版本：資料計算、幾何、文字斷行、下鑽與 highlight 規則皆與 SVG 版相同
+ * Treemap 的 canvas 版本：資料計算、幾何、文字斷行、下鑽與 highlight 規則皆與 SVG 版相同
  * - 非下鑽模式（drilldown: false）：外觀、座標與事件與原版完全一致
  * - 下鑽模式（drilldown: true）：顯示麵包屑導覽列、點擊群組方塊下鑽並平滑轉場、點擊麵包屑返回上層
  */
-interface TreeMapCanvasContext {
+interface TreemapCanvasContext {
   canvas: HTMLCanvasElement
   pluginName: string
   layerName: string
   size$: Observable<Size>
   layout$: Observable<Layout>
   visibleComputedData$: Observable<ComputedData<'tree'>>
-  layerParams$: Observable<HierarchyPlotTreeMapParams>
+  layerParams$: Observable<HierarchyPlotTreemapParams>
   theme$: Observable<Theme>
   fontSizePx$: Observable<number>
   treeHighlight$: Observable<ComputedDatumTree[]>
@@ -82,7 +82,7 @@ function getFont (canvas: HTMLCanvasElement, fontSizePx: number) {
   return `${style.fontStyle || 'normal'} ${style.fontWeight || 'normal'} ${fontSizePx}px ${style.fontFamily || 'sans-serif'}`
 }
 
-export function createTreeMapCanvas ({
+export function createTreemapCanvas ({
   canvas,
   pluginName,
   layerName,
@@ -95,7 +95,7 @@ export function createTreeMapCanvas ({
   treeHighlight$,
   styles$,
   eventTrigger$
-}: TreeMapCanvasContext) {
+}: TreemapCanvasContext) {
   const destroy$ = new Subject<void>()
   const focusId$ = new BehaviorSubject<string | null>(null)
 
@@ -289,7 +289,7 @@ export function createTreeMapCanvas ({
         ? Math.max(0, item.width - padding * 2 - data.fontSizePx)
         : item.width - padding
 
-      const lines: LabelLine[] = wrapTreeMapLabel(
+      const lines: LabelLine[] = wrapTreemapLabel(
         item.datum.name,
         maxTextWidth,
         (str: string) => measureCtx.measureText(str).width
@@ -339,13 +339,13 @@ export function createTreeMapCanvas ({
     if (!data.layerParams.drilldown) {
       breadcrumbItems = []
       currentRootId = null
-      const leaves = computeTreeMapLeaves({
+      const leaves = computeTreemapLeaves({
         layout: data.layout,
         visibleComputedData: data.visibleComputedData,
         layerParams: data.layerParams
       })
       nextCells = leaves.map(d => {
-        const [tx, ty] = getTreeMapCellTranslate(d)
+        const [tx, ty] = getTreemapCellTranslate(d)
         return buildCellState({
           id: d.data.id,
           tx,
@@ -361,7 +361,7 @@ export function createTreeMapCanvas ({
       const breadcrumbHeight = Math.round(data.fontSizePx + 14)
       const headerHeight = breadcrumbHeight + headerGap
 
-      const drill = computeDrilldownTreeMap({
+      const drill = computeDrilldownTreemap({
         layout: data.layout,
         visibleComputedData: data.visibleComputedData,
         layerParams: data.layerParams,

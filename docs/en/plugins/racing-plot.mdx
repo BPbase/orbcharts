@@ -20,12 +20,12 @@ related:
 
 ## Supported charts
 
-- [Racing Chart](#racing-chart) — `RacingBar`, `ValueLabel`, `SeriesLabel`, `CounterText`, `ValueAxis` Layers
-- [Racing Bubble](#racing-bubble) — `RacingBubble`, `CounterText` Layers
+- [Racing Chart](#racing-chart) — `RacingBar`, `ValueLabel`, `SeriesLabel`, `FrameLabel`, `ValueAxis` Layers
+- [Racing Bubble](#racing-bubble) — `RacingBubble`, `FrameLabel` Layers
 
 ## Quick start
 
-A minimal configuration plays a bar chart race. RacingPlot shows all Layers by default: `RacingBar`, `ValueLabel`, `SeriesLabel`, `CounterText`, and `ValueAxis`:
+A minimal configuration plays a bar chart race. RacingPlot shows all Layers by default: `RacingBar`, `ValueLabel`, `SeriesLabel`, `FrameLabel`, and `ValueAxis`:
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -55,11 +55,11 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 > **Tip**: The chart fills its container by default, so set a width and height on the `#chart` container. See [Core Concepts](/docs/getting-started/core-concepts).
 
-Each record in this `grid` data has `series`, `category`, and `value`: unlike a regular bar chart, RacingPlot treats `category` as a "frame", and the chart plays through them in `category` order (e.g. `2000`, `2001`). Each frame re-ranks and redraws the bars by each `series`'s `value`, and `CounterText` is typically used to show the current frame (`category`).
+Each record in this `grid` data has `series`, `category`, and `value`: unlike a regular bar chart, RacingPlot treats `category` as a "frame", and the chart plays through them in `category` order (e.g. `2000`, `2001`). Each frame re-ranks and redraws the bars by each `series`'s `value`, and `FrameLabel` is typically used to show the current frame (`category`).
 
 ## How layer visibility works
 
-RacingPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. If you specify no Layers (`new RacingPlot()`), it shows all 5 Layers by default: `RacingBar`, `ValueLabel`, `SeriesLabel`, `CounterText`, `ValueAxis`. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
+RacingPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. If you specify no Layers (`new RacingPlot()`), it shows all 5 Layers by default: `RacingBar`, `ValueLabel`, `SeriesLabel`, `FrameLabel`, `ValueAxis`. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
 
 > **Tip**: Layer visibility and the `show`/`hide`/`showOnly`/`toggle` methods are common to all Plugins. See [Plugin API](/docs/api/plugin-api) for the full explanation.
 
@@ -76,7 +76,7 @@ The three Plugin parameters `autoplay`, `loop`, and `frameInterval` control play
 ### Racing Bubble
 
 ```ts
-new RacingPlot({ RacingBubble: {}, CounterText: {}, autoplay: true, loop: true })
+new RacingPlot({ RacingBubble: {}, FrameLabel: {}, autoplay: true, loop: true })
 ```
 
 `RacingBubble` draws one bubble per series, with its area following the value of the current frame. On each frame the radius animates (over `styles.transitionDuration`) and a force layout gathers the bubbles in the center again. The size scale is based on the frame with the largest total, so bubbles grow frame by frame as the values grow. Series without a positive value are hidden (they shrink away). `rankedScale.limit` only affects `RacingBar`; `RacingBubble` shows every series.
@@ -133,7 +133,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `seriesLabelPadding` | `number` | `20` | Series label padding |
 | `seriesLabelColorType` | `ColorType` | `'dataContrast'` | Series label text color |
 
-### CounterText
+### FrameLabel
 
 Typically used to show the current frame (`category`, e.g. a year).
 
@@ -194,7 +194,7 @@ interface RacingPlotAllLayerParams {
   RacingBar: RacingPlotRacingBarParams
   ValueLabel: RacingPlotValueLabelParams
   SeriesLabel: RacingPlotSeriesLabelParams
-  CounterText: RacingPlotCounterTextParams
+  FrameLabel: RacingPlotFrameLabelParams
   ValueAxis: RacingPlotValueAxisParams
   RacingBubble: RacingPlotRacingBubbleParams
 }

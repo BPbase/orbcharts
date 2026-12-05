@@ -20,12 +20,12 @@ related:
 
 ## 支援的圖表
 
-- [競賽長條圖（Racing Chart）](#競賽長條圖) — `RacingBar`、`ValueLabel`、`SeriesLabel`、`CounterText`、`ValueAxis` Layer
-- [競賽泡泡圖（Racing Bubble）](#競賽泡泡圖) — `RacingBubble`、`CounterText` Layer
+- [競賽長條圖（Racing Chart）](#競賽長條圖) — `RacingBar`、`ValueLabel`、`SeriesLabel`、`FrameLabel`、`ValueAxis` Layer
+- [競賽泡泡圖（Racing Bubble）](#競賽泡泡圖) — `RacingBubble`、`FrameLabel` Layer
 
 ## 快速開始
 
-最少的設定就能播放一張競賽長條圖。RacingPlot 預設會顯示 `RacingBar`、`ValueLabel`、`SeriesLabel`、`CounterText`、`ValueAxis` 全部 Layer：
+最少的設定就能播放一張競賽長條圖。RacingPlot 預設會顯示 `RacingBar`、`ValueLabel`、`SeriesLabel`、`FrameLabel`、`ValueAxis` 全部 Layer：
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -55,11 +55,11 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 > **提示**：圖表預設會填滿容器，請設定 `#chart` 容器的寬高。詳見 [核心概念](/docs/getting-started/core-concepts)。
 
-這份 `grid` 資料每筆包含 `series`、`category`、`value`：與一般長條圖不同，RacingPlot 將 `category` 當作「時間幀」，圖表會依 `category` 順序（如 `2000`、`2001`）逐幀播放；每一幀依各 `series` 的 `value` 重新排名並重繪長條，`CounterText` 通常用來顯示目前的幀（`category`）。
+這份 `grid` 資料每筆包含 `series`、`category`、`value`：與一般長條圖不同，RacingPlot 將 `category` 當作「時間幀」，圖表會依 `category` 順序（如 `2000`、`2001`）逐幀播放；每一幀依各 `series` 的 `value` 重新排名並重繪長條，`FrameLabel` 通常用來顯示目前的幀（`category`）。
 
 ## Layer 顯示機制
 
-RacingPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。若不指定任何 Layer（`new RacingPlot()`），預設顯示全部 5 個 Layer：`RacingBar`、`ValueLabel`、`SeriesLabel`、`CounterText`、`ValueAxis`。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
+RacingPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。若不指定任何 Layer（`new RacingPlot()`），預設顯示全部 5 個 Layer：`RacingBar`、`ValueLabel`、`SeriesLabel`、`FrameLabel`、`ValueAxis`。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 
@@ -76,7 +76,7 @@ new RacingPlot({ autoplay: true, loop: true, frameInterval: 300 })
 ### 競賽泡泡圖
 
 ```ts
-new RacingPlot({ RacingBubble: {}, CounterText: {}, autoplay: true, loop: true })
+new RacingPlot({ RacingBubble: {}, FrameLabel: {}, autoplay: true, loop: true })
 ```
 
 `RacingBubble` 為每個系列畫一個泡泡，面積依目前這一幀的數值。換幀時半徑以動畫變化（時間為 `styles.transitionDuration`），並以力導向重新聚集在繪圖區中央。泡泡大小的比例尺以加總最大的那一幀為準，因此數值成長時泡泡會逐幀變大。沒有值或數值不大於 0 的系列不顯示（縮小後消失）。`rankedScale.limit` 只影響 `RacingBar`，`RacingBubble` 顯示所有系列。
@@ -133,7 +133,7 @@ new RacingPlot({ RacingBubble: {}, CounterText: {}, autoplay: true, loop: true }
 | `seriesLabelPadding` | `number` | `20` | 項目標籤內距 |
 | `seriesLabelColorType` | `ColorType` | `'dataContrast'` | 項目標籤文字顏色 |
 
-### CounterText（計數文字）
+### FrameLabel（計數文字）
 
 通常用來顯示目前播放到的幀（`category`，例如年份）。
 
@@ -194,7 +194,7 @@ interface RacingPlotAllLayerParams {
   RacingBar: RacingPlotRacingBarParams
   ValueLabel: RacingPlotValueLabelParams
   SeriesLabel: RacingPlotSeriesLabelParams
-  CounterText: RacingPlotCounterTextParams
+  FrameLabel: RacingPlotFrameLabelParams
   ValueAxis: RacingPlotValueAxisParams
   RacingBubble: RacingPlotRacingBubbleParams
 }

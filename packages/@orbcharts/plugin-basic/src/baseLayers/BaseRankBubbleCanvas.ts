@@ -12,15 +12,15 @@ import type { EventData, Size } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
 import type { ComputedDatumGrid } from '../types/ComputedData'
 import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout } from '../types'
-import type { RankedPlotRankedBubbleParams } from '../plugins/RankedPlot/types'
-import type { RankedBubbleValueDatum } from './BaseRankedBubble'
-import { rankedBubbleDataObservable } from './BaseRankedBubble'
+import type { RankedPlotRankBubbleParams } from '../plugins/RankedPlot/types'
+import type { RankBubbleValueDatum } from './BaseRankBubble'
+import { rankBubbleDataObservable } from './BaseRankBubble'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { createCanvasTransition } from '../utils/canvasTransition'
 import { createCanvasBubbleHighlight, bindCanvasPointerEvents, createDrawScheduler } from './bubbleCanvasUtils'
 
 /**
- * RankedBubble 的 canvas 版本：資料計算、幾何與動畫規則皆與 SVG 版（BaseRankedBubble）相同
+ * RankBubble 的 canvas 版本：資料計算、幾何與動畫規則皆與 SVG 版（BaseRankBubble）相同
  * - 位置：layer 平移 (layout.left, layout.top) → container 平移（同 SVG 群組，無補間）
  * - 裁切：container 座標的 (0, 0, containerSize.width + layout.right, containerSize.height)（同 SVG 版 clipPath）
  * - 每個 series（排名列）的 y：進場直接定位；更新以 transitionDuration / transitionEase 補間（同 SVG 群組 transform）
@@ -29,13 +29,13 @@ import { createCanvasBubbleHighlight, bindCanvasPointerEvents, createDrawSchedul
  * - highlight：套用時立即改變透明度，清除時以 200ms 淡回
  * - 事件：以座標判斷命中的泡泡，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click（不阻止冒泡）
  */
-export interface BaseRankedBubbleCanvasContext {
+export interface BaseRankBubbleCanvasContext {
   canvas: HTMLCanvasElement
   pluginName: string
   layerName: string
   size$: Observable<Size>
   rankedSeriesData$: Observable<ComputedDatumGrid[][]>
-  fullParams$: Observable<RankedPlotRankedBubbleParams>
+  fullParams$: Observable<RankedPlotRankBubbleParams>
   styles$: Observable<GraphicStyles>
   gridHighlight$: Observable<ComputedDatumGrid[]>
   rankingItemHeight$: Observable<number>
@@ -64,10 +64,10 @@ interface BubbleState {
   r: number
   opacity: number
   color: string
-  valueDatum: RankedBubbleValueDatum
+  valueDatum: RankBubbleValueDatum
 }
 
-export function createBaseRankedBubbleCanvas ({
+export function createBaseRankBubbleCanvas ({
   canvas,
   pluginName,
   layerName,
@@ -85,11 +85,11 @@ export function createBaseRankedBubbleCanvas ({
   layout$,
   ordinalScale$,
   eventTrigger$
-}: BaseRankedBubbleCanvasContext) {
+}: BaseRankBubbleCanvasContext) {
   const destroy$ = new Subject<void>()
 
   // 與 SVG 版共用的目標狀態計算
-  const bubbleData$ = rankedBubbleDataObservable({
+  const bubbleData$ = rankBubbleDataObservable({
     rankedSeriesData$,
     fullParams$,
     rankingItemHeight$,

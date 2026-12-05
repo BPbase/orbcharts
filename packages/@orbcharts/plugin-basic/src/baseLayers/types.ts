@@ -61,7 +61,7 @@ export interface BaseLegendParams {
         listRectRadius: number;
     }>;
 }
-export interface BaseLineAreasParams {
+export interface BaseAreasParams {
     lineCurve: AreaCurve;
     linearGradientOpacity: [number, number];
 }

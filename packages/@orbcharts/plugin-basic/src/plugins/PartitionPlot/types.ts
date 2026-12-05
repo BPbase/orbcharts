@@ -28,7 +28,7 @@ export interface PartitionPlotExtendContext {
 export interface PartitionPlotPluginParams {
   /** auto 將部分圓弧與標籤置中；[x, y] 從原始圓心以 CSS 像素向右、向下位移。 */
   centerOffset: 'auto' | [number, number]
-  /** Waffle、Funnel、ProgressRing、LiquidFill 與 Indicator 的繪製方式，預設 canvas。 */
+  /** Waffle、Funnel、ProgressRing、LiquidFill 與 GaugeNeedle 的繪製方式，預設 canvas。 */
   graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
@@ -49,12 +49,12 @@ export interface PartitionPlotPluginParams {
 export interface PartitionPlotAllLayerParams {
   Bubble: PartitionPlotBubbleParams
   Pie: PartitionPlotPieParams
-  PieEventText: PartitionPlotPieEventTextParams
+  CenterText: PartitionPlotCenterTextParams
   PanelLabel: PartitionPlotPanelLabelParams
   PieLabel: PartitionPlotPieLabelParams
   Rose: PartitionPlotRoseParams
   RoseLabel: PartitionPlotRoseLabelParams
-  Indicator: PartitionPlotIndicatorParams
+  GaugeNeedle: PartitionPlotGaugeNeedleParams
   Waffle: PartitionPlotWaffleParams
   Funnel: PartitionPlotFunnelParams
   ProgressRing: PartitionPlotProgressRingParams
@@ -107,7 +107,7 @@ export interface PartitionPlotPieParams {
   cornerRadius: number;
 }
 
-export interface PartitionPlotPieEventTextParams {
+export interface PartitionPlotCenterTextParams {
   renderFn: (d: EventData) => string[] | string | null
   textAttrs: Array<{ [key:string]: string | number }>
   textStyles: Array<{ [key:string]: string | number }>
@@ -150,7 +150,7 @@ export interface PartitionPlotRoseLabelParams {
   sizeScaleType: SizeScaleType
 }
 
-export interface PartitionPlotIndicatorParams {
+export interface PartitionPlotGaugeNeedleParams {
   /** 起始角度（弧度），零朝正上方。 */
   startAngle: number
   /** 結束角度（弧度）。 */

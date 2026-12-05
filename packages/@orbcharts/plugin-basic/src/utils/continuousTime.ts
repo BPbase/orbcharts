@@ -3,7 +3,7 @@ import type { ReversibleCategoryAxis } from '../types/PluginParams'
 
 type TimedCategory = { categoryTime?: number | null; categoryIndex: number }
 export interface GridCategoryScale extends ReversibleCategoryAxis {
-  /** band 依資料點等距排列；time 依經過時間排列，適用於時間類別的 Line、LineArea、Point。 */
+  /** band 依資料點等距排列；time 依經過時間排列，適用於時間類別的 Line、Area、Point。 */
   scaleType?: 'band' | 'time'
 }
 

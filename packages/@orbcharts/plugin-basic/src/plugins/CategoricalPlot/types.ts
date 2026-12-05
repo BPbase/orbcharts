@@ -84,7 +84,7 @@ export interface CategoricalPlotPluginParams {
   /**
    * 資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 目前支援 canvas 的 Layer：RaisedBubble。
+   * 目前支援 canvas 的 Layer：CategoryBubble。
    */
   graphicRenderer: 'svg' | 'canvas'
 }
@@ -92,7 +92,7 @@ export interface CategoricalPlotPluginParams {
 // ---- all layer params ----
 
 export interface CategoricalPlotAllLayerParams {
-  RaisedBubble: CategoricalPlotRaisedBubblesParams
+  CategoryBubble: CategoricalPlotCategoryBubbleParams
   CategoryAxis: CategoricalPlotCategoryAxisParams
   CategoryZoom: CategoricalPlotCategoryZoomParams
   ValueAxis: CategoricalPlotValueAxisParams
@@ -101,7 +101,7 @@ export interface CategoricalPlotAllLayerParams {
 
 // ---- layer params ----
 
-export interface CategoricalPlotRaisedBubblesParams {
+export interface CategoricalPlotCategoryBubbleParams {
   /** 最大泡泡直徑相對於類別間距的倍率。 */
   sizeFactor: number
   /** area 按面積映射數值，radius 按半徑映射數值。 */

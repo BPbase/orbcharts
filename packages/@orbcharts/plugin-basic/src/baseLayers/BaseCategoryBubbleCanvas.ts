@@ -12,15 +12,15 @@ import type { EventData, Size } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
 import type { ComputedDatumSeries } from '../types/ComputedData'
 import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout } from '../types'
-import type { CategoricalPlotRaisedBubblesParams } from '../plugins/CategoricalPlot/types'
-import type { RaisedBubbleDatum } from './BaseRaisedBubble'
-import { raisedBubbleDataObservable } from './BaseRaisedBubble'
+import type { CategoricalPlotCategoryBubbleParams } from '../plugins/CategoricalPlot/types'
+import type { CategoryBubbleDatum } from './BaseCategoryBubble'
+import { categoryBubbleDataObservable } from './BaseCategoryBubble'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { createCanvasTransition } from '../utils/canvasTransition'
 import { createCanvasBubbleHighlight, bindCanvasPointerEvents, createDrawScheduler } from './bubbleCanvasUtils'
 
 /**
- * RaisedBubble 的 canvas 版本：資料計算、幾何與動畫規則皆與 SVG 版（BaseRaisedBubble）相同
+ * CategoryBubble 的 canvas 版本：資料計算、幾何與動畫規則皆與 SVG 版（BaseCategoryBubble）相同
  * - 位置：layer 平移 (layout.left, layout.top) → container 平移（同 SVG 群組，無補間）
  * - 裁切：container 座標的 (0, 0, containerSize.width, containerSize.height)（同 SVG 版 clipPath）
  * - 繪製順序：依目標半徑由大到小（大的在下層）
@@ -29,13 +29,13 @@ import { createCanvasBubbleHighlight, bindCanvasPointerEvents, createDrawSchedul
  * - highlight：套用時立即改變透明度，清除時以 200ms 淡回
  * - 事件：以座標判斷命中的泡泡，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click（不阻止冒泡）
  */
-export interface BaseRaisedBubbleCanvasContext {
+export interface BaseCategoryBubbleCanvasContext {
   canvas: HTMLCanvasElement
   pluginName: string
   layerName: string
   size$: Observable<Size>
   visibleComputedData$: Observable<ComputedDatumSeries[][]>
-  fullParams$: Observable<CategoricalPlotRaisedBubblesParams>
+  fullParams$: Observable<CategoricalPlotCategoryBubbleParams>
   styles$: Observable<GraphicStyles>
   gridHighlight$: Observable<ComputedDatumSeries[]>
   containerPosition$: Observable<ContainerPositionScaled[]>
@@ -47,7 +47,7 @@ export interface BaseRaisedBubbleCanvasContext {
   eventTrigger$: Subject<EventData<'series'>>
 }
 
-export function createBaseRaisedBubbleCanvas ({
+export function createBaseCategoryBubbleCanvas ({
   canvas,
   pluginName,
   layerName,
@@ -63,11 +63,11 @@ export function createBaseRaisedBubbleCanvas ({
   valueScale$,
   categoryScaleDomainValue$,
   eventTrigger$
-}: BaseRaisedBubbleCanvasContext) {
+}: BaseCategoryBubbleCanvasContext) {
   const destroy$ = new Subject<void>()
 
   // 與 SVG 版共用的目標狀態計算
-  const bubbleData$ = raisedBubbleDataObservable({
+  const bubbleData$ = categoryBubbleDataObservable({
     visibleComputedData$,
     fullParams$,
     ordinalScale$,
@@ -105,7 +105,7 @@ export function createBaseRaisedBubbleCanvas ({
   const scheduler = createDrawScheduler(draw)
   const highlight = createCanvasBubbleHighlight(scheduler.request)
 
-  const transition = createCanvasTransition<RaisedBubbleDatum>({
+  const transition = createCanvasTransition<CategoryBubbleDatum>({
     key: d => d._refDatum.id,
     enter: target => ({ ...target, x: 0, y: 0, r: 0 }),
     interpolate: (from, to, t) => ({
@@ -165,7 +165,7 @@ export function createBaseRaisedBubbleCanvas ({
   })
 
   // -- 事件 --
-  const hitTest = (mouseX: number, mouseY: number): RaisedBubbleDatum | null => {
+  const hitTest = (mouseX: number, mouseY: number): CategoryBubbleDatum | null => {
     const x = mouseX - offset[0]
     const y = mouseY - offset[1]
     // 裁切範圍外不命中（同 SVG clipPath）
@@ -183,7 +183,7 @@ export function createBaseRaisedBubbleCanvas ({
     return null
   }
 
-  const unbindEvents = bindCanvasPointerEvents<RaisedBubbleDatum>({
+  const unbindEvents = bindCanvasPointerEvents<CategoryBubbleDatum>({
     canvas,
     hitTest,
     getKey: d => d._refDatum.id,

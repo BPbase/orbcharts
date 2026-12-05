@@ -32,6 +32,24 @@
 | PieLabel、RoseLabel 的質心倍率 | `labelCentroid` | `labelCentroidFactor` |
 | RacingPlot 自動播放 | `autorun` | `autoplay` |
 
+**Layer 更名**：建立圖表、更新設定或依名稱操作圖層時，請依下表替換鍵名。公開參數型別也採用新 Layer 名稱，既有設定值可沿用。
+
+| Plugin | 舊名稱 | 新名稱 |
+| --- | --- | --- |
+| RankedPlot | `RankedBubble` | `RankBubble` |
+| GridPlot | `BarsPN` | `DivergingBar` |
+| GridPlot | `LineArea` | `Area` |
+| GridPlot | `StackedLineArea` | `StackedArea` |
+| PartitionPlot | `Indicator` | `GaugeNeedle` |
+| PartitionPlot | `PieEventText` | `CenterText` |
+| RacingPlot | `CounterText` | `FrameLabel` |
+| CategoricalPlot | `RaisedBubble` | `CategoryBubble` |
+| HierarchyPlot | `TreeMap` | `Treemap` |
+
+例如，`new RankedPlot({ RankedBubble: options })` 改寫為 `new RankedPlot({ RankBubble: options })`，`plot.showOnly('RankedBubble')` 改為 `plot.showOnly('RankBubble')`。已儲存的設定和事件處理器中比對的 `layerName` 也請一併替換。
+
+參數型別的新名稱為 `<Plugin><新 Layer 名稱>Params`。其中 `GridPlotBarPNParams` 改為 `GridPlotDivergingBarParams`，`CategoricalPlotRaisedBubblesParams` 改為 `CategoricalPlotCategoryBubbleParams`。若直接匯入預設值常數，請把名稱中的 `RANKED_BUBBLE`、`LINE_AREAS`、`INDICATOR`、`PIE_EVENT_TEXT`、`COUNTER_TEXT`、`RAISED_BUBBLES`、`TREE_MAP` 分別替換為 `RANK_BUBBLE`、`AREAS`、`GAUGE_NEEDLE`、`CENTER_TEXT`、`FRAME_LABEL`、`CATEGORY_BUBBLE`、`TREEMAP`。
+
 ### Added
 
 - `PartitionPlot.separateBy` 支援依名稱、類別或系列分圖。圓餅圖與鬆餅圖可用共用的 `PanelLabel` 顯示各格的分圖值。
@@ -41,7 +59,7 @@
 - 六角密度圖新增 `Hexbin.countLabel`，可自訂 Tooltip 計數欄名；預設依圖表語系顯示「筆數」或 `Count`。
 - `orbcharts` 統一匯出 core、theme-basic 與 plugin-basic；density、flow、set、wordcloud 維持按需安裝。
 - 新增 `@orbcharts/theme-basic`，具名匯出 17 組可共用的唯讀主題，每組含淺色與深色各 20 個類別色。官網展示以 `pulsar` 起始。
-- **依數值上色**：`encoding.color.by` 新增 `'value'`，搭配 `scale`（`'sequential'` / `'diverging'`）、`domain`（`'auto'` 或 `[min, max]`）、`midpoint`、`dimension`（multivariate 使用的維度）。core 依數值算出每筆資料的顏色，既有以 `'data'` 取色的 Layer 不需修改即可套用，可用於熱力圖、依數值深淺上色的 TreeMap、泡泡等。色票之間在 OKLab 色彩空間插值。
+- **依數值上色**：`encoding.color.by` 新增 `'value'`，搭配 `scale`（`'sequential'` / `'diverging'`）、`domain`（`'auto'` 或 `[min, max]`）、`midpoint`、`dimension`（multivariate 使用的維度）。core 依數值算出每筆資料的顏色，既有以 `'data'` 取色的 Layer 不需修改即可套用，可用於熱力圖、依數值深淺上色的 Treemap、泡泡等。色票之間在 OKLab 色彩空間插值。
 - Theme 的 `colors` 新增 `sequential`、`diverging` 色階與 `trendColors` 紅綠語意色，並可用 `positive`、`negative` 個別覆寫，各主題均提供亮暗兩套設定；Theme 新增 `trendColor: 'auto' | 'redUp' | 'greenUp'`（紅漲綠跌或綠漲紅跌，決定語意色的預設值）。`ColorType` 新增 `'positive'`、`'negative'`。
 - Legend 新增連續色條：`legendType: 'auto' | 'category' | 'continuous'`（預設 `'auto'`，依數值上色時自動顯示色條）、`valueFormat`（色條的數值格式）。
 - **語系**：`new OrbCharts(el, { theme: classic, locale })`（預設 `'auto'`，使用瀏覽器語系）、`chart.updateLocale()`、`chart.getLocale()`，以及 `ChartContext.locale$`。語系決定數字的預設格式，並讓 Theme 的 `trendColor: 'auto'` 在台灣、中國語系使用紅漲綠跌。
@@ -58,28 +76,28 @@
 - **共用類別軸（多面板）**：GridPlot、CategoricalPlot、RankedPlot、RangePlot 新增 `categoryLink: 'auto' | 'none' | string`（預設 `'auto'`）。同一組的 Plugin 同步縮放（在同組任一面板的繪圖區上都能縮放，之後加入的 Plugin 也套用目前的縮放）、同步 CategoryGuide 輔助線，並對齊繪圖區（不同名的 Plugin 也對齊）；`'none'` 或不同的群組名稱各自獨立。`'zoom'` 事件的 `data` 新增 `categoryLink`、`version`。
 - 所有 Plugin 的 `styles.padding` 支援百分比字串（例如 `'30%'`，左右相對於圖表寬、上下相對於高），可把多個 Plugin 排成不同比例的面板。
 - CategoryGuide 的 `labelVisible` 新增 `'auto'`（見 Changed）。
-- GridPlot 新增 `categoryScale.scaleType: 'time'`。Line、LineArea、Point 可依實際經過時間定位，支援日曆刻度、縮放與輔助線。預設 `'band'` 維持等距排列。啟用不相容圖層時，GridPlot 會提示並暫時使用等距排列。
-- GridPlot 新增 `BarsPN`、`StackedLineArea` 與 `mirrorSeries`（預設 `[]`），可繪製正負值長條圖、堆疊區域圖與人口金字塔。鏡射系列的數值軸以零對稱，刻度顯示絕對值，Tooltip 保留原始值。
-- GridPlot 的 `StackedBar`、`StackedLineArea` 與 `StackedValueAxis` 共用堆疊設定。
+- GridPlot 新增 `categoryScale.scaleType: 'time'`。Line、Area、Point 可依實際經過時間定位，支援日曆刻度、縮放與輔助線。預設 `'band'` 維持等距排列。啟用不相容圖層時，GridPlot 會提示並暫時使用等距排列。
+- GridPlot 新增 `DivergingBar`、`StackedArea` 與 `mirrorSeries`（預設 `[]`），可繪製正負值長條圖、堆疊區域圖與人口金字塔。鏡射系列的數值軸以零對稱，刻度顯示絕對值，Tooltip 保留原始值。
+- GridPlot 的 `StackedBar`、`StackedArea` 與 `StackedValueAxis` 共用堆疊設定。
   - `stackNormalize` 預設為 `false`，啟用後各類別加總為 100%，數值軸的 `tickFormat: 'auto'` 顯示百分比。
   - `stackOffset` 可選 `'none'`、`'expand'`、`'wiggle'` 或 `'silhouette'`。`'wiggle'` 適合串流圖。
   - `stackGroups` 預設為 `'all'`，也可用 `string[][]` 指定並排的堆疊組別。`StackedBar.barPadding`（預設 `1`）控制組間距。`stackCenterSeries` 可將李克特量表的中立系列置於零點中央。
 - GridPlot 新增 `WaterfallBar`、`Lollipop`、`Dumbbell` 與 `Marimekko`，皆支援 SVG、Canvas 與滑鼠互動。`Line.accumulate` 可繪製累計總和或累計百分比，`Line.lineDashArray` 可在兩種繪製模式設定虛線，預設為實線。
 - GridPlot 新增 `ValueLabel`、`EndLabel`、`ReferenceLine` 與 `ReferenceArea`，支援橫向圖、分系列面板與類別縮放。
-- PartitionPlot 新增 `Waffle`（含自訂圖示）、`Funnel`（含逐階轉換率）、`ProgressRing`（相對目標值的完成比例）與 `Indicator`（可疊加在 Pie 上的儀表指針），皆支援 SVG 與 Canvas。
+- PartitionPlot 新增 `Waffle`（含自訂圖示）、`Funnel`（含逐階轉換率）、`ProgressRing`（相對目標值的完成比例）與 `GaugeNeedle`（可疊加在 Pie 上的儀表指針），皆支援 SVG 與 Canvas。
 - PartitionPlot 的 `Bubble.groupBy` 預設為 `'none'`，設為 `'series'` 可依系列聚集並在切換時重新排列。`Bubble.labelOnly`（預設 `false`）以資料色與依數值縮放的文字繪製泡泡標籤雲。`LiquidFill` 可用 SVG 或 Canvas 繪製水球，支援 `targetValue`、`waveAmplitude`、`waveCount`、`waveDuration` 與 `labelVisible`。
 - ScatterPlot 新增 `QuadrantGuide`、`PointLabel` 與線性迴歸 `TrendLine`，支援 XZoom 與分系列面板。新增 `DensityContour` 與 `ConnectedLine` 繪製密度等高線與系列軌跡，並可搭配 `frameDimension`、`FramePlayer` 依數值或時間維度分幀播放。
 - 新增 `DistributionPlot`。相同的 multivariate 樣本可繪製直方圖、箱型圖與抖動點圖，支援動態篩選與五數摘要輸入。另有四個 SVG／Canvas 圖層：
   - `SwarmBubble` 與 `Beeswarm` 依數值排列並避讓碰撞。前者可用 `sizeDimension` 與 `radiusRange` 縮放泡泡面積，後者使用固定半徑。
   - `Violin` 以高斯核密度估計繪製對稱輪廓，可與箱型圖疊合，支援 Silverman 頻寬或自訂 `bandwidth`。`Ridgeline` 以 `overlap` 調整各組分布曲線的重疊高度。
 - 新增 `MatrixPlot`。grid 資料可繪製熱力圖、打卡圖與日曆熱力圖，支援 SVG、Canvas、Tooltip 與連續色階。`layout: 'adjacency'` 則以 graph 資料和 `HeatCell` 繪製有向鄰接矩陣。
-- HierarchyPlot 新增 `Sunburst`、`Icicle`、`Tree` 與 `CirclePack`，皆支援 SVG 與 Canvas。`Tree.layout` 支援水平、垂直與放射排列。`TreeMap.drilldown` 與 `CirclePack.zoomable` 支援點擊深入子層並以麵包屑返回。
+- HierarchyPlot 新增 `Sunburst`、`Icicle`、`Tree` 與 `CirclePack`，皆支援 SVG 與 Canvas。`Tree.layout` 支援水平、垂直與放射排列。`Treemap.drilldown` 與 `CirclePack.zoomable` 支援點擊深入子層並以麵包屑返回。
 - HierarchyPlot 的 `ForceTree` 可用 SVG 與 Canvas 繪製力導向樹。`collapsible` 預設為 `true`，收合節點顯示空心圈。`expandDepth`（預設 `'all'`）控制初始深度。節點、連線與標籤沿用 Tree 的參數，`force` 可設定 `linkDistance`、`chargeStrength`、`velocityDecay` 與 `collisionSpacing`。
 - NetworkPlot 新增 `Chord` 與 `ArcDiagram`，支援 SVG、Canvas、懸停高亮與 Tooltip。`ForceDirected` 與 `ForceDirectedBubble` 新增 `layout: 'force' | 'radial' | 'circular'`（預設 `'force'`）及 `focusNode`（預設 `null`），可繪製放射狀、自我中心與環形網路。`GroupHull` 依 series 繪製群組外框與名稱，支援 `clusterStrength`，拖曳及縮放時會更新。
 - RangePlot 新增 `Candlestick` 與 `RangeArea`。開高低收與區間端點可依維度名稱或索引指定，支援 SVG、Canvas 與依語系決定的漲跌色。
 - 新增 `PolarPlot`，以 grid 資料繪製極座標圖表。`PolarAxis` 支援圓形或多邊形網格、放射軸線、徑向刻度與標籤自動留白。`Radar`、`RadialBar`、`RadialStackedBar` 支援 SVG 與 Canvas，放射堆疊可使用 `stackNormalize`、`stackOffset` 與 `stackGroups`。
 - 新增 `TimelinePlot`。甘特圖與里程碑共用 multivariate 時間維度，支援連續時間軸、今天參考線、語系刻度及 SVG／Canvas 執行期切換。`TimeBubble` 依時間與數值維度排列泡泡，並避讓同列事件。
-- RankedPlot 新增 `RankLine`，在 `RankedBubble` 下方以 `curveBumpX` 連接各類別排名，支援 SVG、Canvas、系列高亮與類別 Tooltip。`rankedScale.rankBy` 新增 `'auto' | 'total' | 'category'`。預設 `'auto'` 在顯示 RankLine 時逐類別排名，其他情況沿用可見範圍總和排名。
+- RankedPlot 新增 `RankLine`，在 `RankBubble` 下方以 `curveBumpX` 連接各類別排名，支援 SVG、Canvas、系列高亮與類別 Tooltip。`rankedScale.rankBy` 新增 `'auto' | 'total' | 'category'`。預設 `'auto'` 在顯示 RankLine 時逐類別排名，其他情況沿用可見範圍總和排名。
 - 新增 `OrbitPlot`，以 series 資料繪製軌道泡泡。`radiusBy: 'series'`（預設）依系列分軌，`'value'` 讓數值越大的泡泡越靠近中心。`OrbitBubble` 支援 SVG、Canvas、`force`（聚集強度、速度衰減、碰撞間距）及 `bubbleLabel`。`OrbitRing` 以 SVG 繪製軌道線、標籤與刻度。
 - RacingPlot 新增 `RacingBubble`，以當幀數值決定面積，全程沿用加總最大幀的比例尺。播放時泡泡會縮放並重新聚集。支援 SVG、Canvas，以及與 OrbitBubble 一致的 `force` 與 `bubbleLabel` 參數。
 - 新增四個獨立擴充套件，皆支援 SVG、Canvas 與 Tooltip。
@@ -90,6 +108,8 @@
 
 ### Changed
 
+- 九個 Layer 的公開名稱與參數型別更名，對照見「從 4.x 升級」。
+
 - 統一 Plugin 與 Layer 的八組參數名稱，完整對照見上方「從 4.x 升級」。
 
 - `PartitionPlot.Pie` 切換 `separateSeries` 時，既有扇形會從目前的圓心、半徑與角度平滑過渡到新位置。
@@ -99,7 +119,7 @@
 - CirclePack 預設開啟點擊縮放並顯示麵包屑。需要原本的靜態版面時請設定 `zoomable: false`。
 - DistributionPlot 的 Histogram、BoxPlot、Violin、Ridgeline 統計欄名在中文語系改用中文，各欄可獨立覆寫；其他語系沿用英文。
 - `OrbCharts` 建構式要求完整的 `theme`，core 移除內建配色。
-- GridPlot 的 `Bar`、`BarsPN`、`TriangleBar`、`StackedBar` 的 `barGroupPadding` 新增 `'auto'` 並設為預設值（原本為固定的 40、20、10px）：群組間距為類別寬度的 30%，但不超過原本的預設值；`barWidth` 也是 `'auto'` 時，群組內的 `barPadding` 不超過每根長條可用寬度的 20%。修正類別多（或 series 多）時長條被壓到 1px 的問題。對既有使用者的影響：類別寬度夠大時（Bar 約 133px 以上）外觀不變；類別較多的圖表長條變寬、間距變小。要維持原本的外觀，請明確設定 `barGroupPadding: 40`（TriangleBar 為 20、StackedBar 為 10）。
+- GridPlot 的 `Bar`、`DivergingBar`、`TriangleBar`、`StackedBar` 的 `barGroupPadding` 新增 `'auto'` 並設為預設值（原本為固定的 40、20、10px）：群組間距為類別寬度的 30%，但不超過原本的預設值；`barWidth` 也是 `'auto'` 時，群組內的 `barPadding` 不超過每根長條可用寬度的 20%。修正類別多（或 series 多）時長條被壓到 1px 的問題。對既有使用者的影響：類別寬度夠大時（Bar 約 133px 以上）外觀不變；類別較多的圖表長條變寬、間距變小。要維持原本的外觀，請明確設定 `barGroupPadding: 40`（TriangleBar 為 20、StackedBar 為 10）。
 - GridPlot、CategoricalPlot、RankedPlot 類別軸的 `tickFormat` 與 GridPlot、CategoricalPlot CategoryGuide 的 `labelTextFormat` 預設值由函式 `text => text` 改為 `'auto'`（文字類別同樣原樣顯示，輸出不變）；讀取預設參數的程式會取得字串 `'auto'`。
 - `DateFormat` 的 `'auto'` 在時間不是午夜時加上時、分。
 - `classic` 的 `data` 色票由 10 色擴充為 20 色（淺色、深色各新增 10 色，原本的 10 色不變）。對既有使用者的影響：超過 10 個 series（或類別、dataset）的圖表，第 11 個以後原本會循環回到第 1 色，現在使用新的顏色；使用自訂 Theme 時不受影響。

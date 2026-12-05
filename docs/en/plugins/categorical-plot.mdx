@@ -20,11 +20,11 @@ related:
 
 ## Supported charts
 
-- Categorical Bubble — `RaisedBubble` Layer
+- Categorical Bubble — `CategoryBubble` Layer
 
 ## Quick start
 
-A minimal configuration draws a categorical bubble chart. CategoricalPlot shows three Layers by default: `RaisedBubble`, `CategoryAxis`, and `ValueAxis`:
+A minimal configuration draws a categorical bubble chart. CategoricalPlot shows three Layers by default: `CategoryBubble`, `CategoryAxis`, and `ValueAxis`:
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -42,7 +42,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new CategoricalPlot({ RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} }),
+    new CategoricalPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} }),
     new Tooltip(),
     new Legend(),
   ],
@@ -60,16 +60,16 @@ Each record in this `series` data has `series`, `category`, and `value`: `catego
 ### Categorical Bubble
 
 ```ts
-new CategoricalPlot({ RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })
+new CategoricalPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} })
 ```
 
-`RaisedBubble` draws a bubble sized by value at each category position, alongside the category and value axes. Add `CategoryGuide` to show guide lines and `CategoryZoom` to enable zooming along the category axis.
+`CategoryBubble` draws a bubble sized by value at each category position, alongside the category and value axes. Add `CategoryGuide` to show guide lines and `CategoryZoom` to enable zooming along the category axis.
 
 > **Tip**: Pair with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity, added the same way as in [GridPlot](/docs/plugins/grid-plot).
 
 ## How layer visibility works
 
-CategoricalPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. If you specify no Layers (`new CategoricalPlot()`), it shows `RaisedBubble`, `CategoryAxis`, `ValueAxis` by default (a categorical bubble chart). You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
+CategoricalPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. If you specify no Layers (`new CategoricalPlot()`), it shows `CategoryBubble`, `CategoryAxis`, `ValueAxis` by default (a categorical bubble chart). You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
 
 > **Tip**: Layer visibility and the `show`/`hide`/`showOnly`/`toggle` methods are common to all Plugins. See [Plugin API](/docs/api/plugin-api) for the full explanation.
 
@@ -84,7 +84,7 @@ These parameters affect the whole CategoricalPlot's behavior, listed alongside L
 | `valueScale` | `ValueAxis` | see below | Value axis settings |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | Which Plugins share the category axis (zoom, guide, plot-area alignment): `'auto'` groups with other `'auto'` category-axis Plugins, `'none'` disables synchronization, any other string is a custom group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)) |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `RaisedBubble`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `CategoryBubble`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `VisibleFilter<'series'>` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
@@ -111,7 +111,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 > **About `ColorType`**: color-related parameters use `ColorType` (`'data'`, `'primary'`, etc.), mapping to the colors defined in the Theme. See [Theme](/docs/api/theme) for the full explanation.
 
-### RaisedBubble
+### CategoryBubble
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -175,7 +175,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 When enabled, allows zooming and panning along the category axis. This Layer has no extra parameters:
 
 ```ts
-new CategoricalPlot({ RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} })
+new CategoricalPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} })
 ```
 
 Plugins in the same `categoryLink` group zoom together, and zooming works over any plot area in the group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)). The wheel isn't captured outside the plot areas, so the page scrolls normally.
@@ -196,7 +196,7 @@ interface CategoricalPlotPluginParams {
 }
 
 interface CategoricalPlotAllLayerParams {
-  RaisedBubble: CategoricalPlotRaisedBubbleParams
+  CategoryBubble: CategoricalPlotCategoryBubbleParams
   CategoryAxis: CategoricalPlotCategoryAxisParams
   CategoryZoom: CategoricalPlotCategoryZoomParams
   ValueAxis: CategoricalPlotValueAxisParams

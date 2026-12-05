@@ -20,16 +20,16 @@ export interface HierarchyPlotPluginParams {
   visibleFilter: VisibleFilter<'grid'>
   datasetIndex: number
   /**
-   * 資料圖形（TreeMap、Sunburst、Icicle、Tree、CirclePack、ForceTree）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
+   * 資料圖形（Treemap、Sunburst、Icicle、Tree、CirclePack、ForceTree）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 目前支援 canvas 的 Layer：TreeMap、Sunburst、Icicle、Tree、CirclePack、ForceTree。
+   * 目前支援 canvas 的 Layer：Treemap、Sunburst、Icicle、Tree、CirclePack、ForceTree。
    */
   graphicRenderer: 'svg' | 'canvas'
 }
 
 // all layer params
 export interface HierarchyPlotAllLayerParams {
-  TreeMap: HierarchyPlotTreeMapParams
+  Treemap: HierarchyPlotTreemapParams
   Sunburst: HierarchyPlotSunburstParams
   Icicle: HierarchyPlotIcicleParams
   Tree: HierarchyPlotTreeParams
@@ -38,7 +38,7 @@ export interface HierarchyPlotAllLayerParams {
 }
 
 // -- layer params --
-export interface HierarchyPlotTreeMapParams {
+export interface HierarchyPlotTreemapParams {
   /** 同層矩形之間的內距（像素） */
   paddingInner: number
   /** 父矩形與其子矩形之間的外距（像素） */

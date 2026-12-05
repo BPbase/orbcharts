@@ -998,7 +998,7 @@ export default function CategoricalPlotPage() {
   useEffect(() => {
 
     const categoricalPlot = new CategoricalPlot({
-      RaisedBubble: {
+      CategoryBubble: {
         // bubble: {
         //   sizeFactor: 0.8,
         //   sizeScaleType: 'area',

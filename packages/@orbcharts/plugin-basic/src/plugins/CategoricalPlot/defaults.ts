@@ -1,6 +1,6 @@
 import type {
   CategoricalPlotPluginParams,
-  CategoricalPlotRaisedBubblesParams,
+  CategoricalPlotCategoryBubbleParams,
   CategoricalPlotCategoryAxisParams,
   CategoricalPlotValueAxisParams,
   CategoricalPlotCategoryZoomParams,
@@ -35,7 +35,7 @@ export const DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS: CategoricalPlotPluginParams
 }
 DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
-export const DEFAULT_CATEGORICAL_PLOT_RAISED_BUBBLES_PARAMS: CategoricalPlotRaisedBubblesParams = {
+export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_BUBBLE_PARAMS: CategoricalPlotCategoryBubbleParams = {
   sizeFactor: 0.8,
   sizeScaleType: 'area',
   opacityRange: [0.5, 1],

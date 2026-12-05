@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ComputedDatumTree } from '../types/ComputedData'
 import type { Layout } from '../types/PluginParams'
 import {
-  DEFAULT_HIERARCHY_PLOT_TREE_MAP_PARAMS,
+  DEFAULT_HIERARCHY_PLOT_TREEMAP_PARAMS,
   DEFAULT_HIERARCHY_PLOT_SUNBURST_PARAMS,
   DEFAULT_HIERARCHY_PLOT_ICICLE_PARAMS,
   DEFAULT_HIERARCHY_PLOT_TREE_PARAMS,
@@ -22,7 +22,7 @@ import {
   computeCirclePackLayout,
   projectCirclePackNodes,
   hitTestCirclePack,
-  computeDrilldownTreeMap
+  computeDrilldownTreemap
 } from '../plugins/HierarchyPlot/hierarchyLayout'
 
 function makeNode (
@@ -236,12 +236,12 @@ describe('hierarchyLayout', () => {
     expect(hitTestCirclePack(zoomed, zoomedCrm.screenX, zoomedCrm.screenY)?.id).toBe('crm')
   })
 
-  it('computeDrilldownTreeMap 顯示當前焦點的直接子節點並支援下鑽與麵包屑計算', () => {
+  it('computeDrilldownTreemap 顯示當前焦點的直接子節點並支援下鑽與麵包屑計算', () => {
     const headerHeight = 28
-    const atRoot = computeDrilldownTreeMap({
+    const atRoot = computeDrilldownTreemap({
       layout,
       visibleComputedData: sampleTree,
-      layerParams: { ...DEFAULT_HIERARCHY_PLOT_TREE_MAP_PARAMS, drilldown: true },
+      layerParams: { ...DEFAULT_HIERARCHY_PLOT_TREEMAP_PARAMS, drilldown: true },
       focusId: null,
       headerHeight
     })
@@ -251,10 +251,10 @@ describe('hierarchyLayout', () => {
     expect(atRoot.cells[0].datum.value).toBe(100)
     expect(atRoot.cells[0].y).toBeGreaterThanOrEqual(headerHeight)
 
-    const atSw = computeDrilldownTreeMap({
+    const atSw = computeDrilldownTreemap({
       layout,
       visibleComputedData: sampleTree,
-      layerParams: { ...DEFAULT_HIERARCHY_PLOT_TREE_MAP_PARAMS, drilldown: true },
+      layerParams: { ...DEFAULT_HIERARCHY_PLOT_TREEMAP_PARAMS, drilldown: true },
       focusId: 'sw',
       headerHeight
     })

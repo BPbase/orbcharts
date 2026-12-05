@@ -1,4 +1,4 @@
-// 長條類 Layer（Bar、BarsPN、TriangleBar、StackedBar）共用的寬度與間距計算，svg 與 canvas 版共用
+// 長條類 Layer（Bar、DivergingBar、TriangleBar、StackedBar）共用的寬度與間距計算，svg 與 canvas 版共用
 // 計算在縮放前的座標進行（類別軸的縮放與 scalePadding 會把整個圖形群組依比例縮放），比例不受影響
 
 /** barGroupPadding 為 'auto' 時，群組間距佔類別寬度的比例 */

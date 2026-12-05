@@ -1,22 +1,40 @@
 import { isAreaCurve } from '../../../utils/d3Registry'
 import * as d3 from 'd3'
-import { map, Subject, takeUntil } from 'rxjs'
-import type { GridPlotLineAreaParams, GridPlotPluginParams } from '../types'
+import { map, shareReplay, Subject, takeUntil, Observable } from 'rxjs'
+import type { GridPlotStackedAreaParams, GridPlotPluginParams, ComputedStackedAxesDataGrid, ComputedLayoutDatumGrid, ComputedStackedLayoutDatumGrid } from '../types'
 import { defineLayer } from '@orbcharts/core'
 import { GridPlotExtendContext } from '../types'
 import { validateObject } from '@orbcharts/core'
-import { DEFAULT_LINE_AREAS_PARAMS } from '../defaults'
-import { createBaseLineArea } from '../../../baseLayers/BaseLineArea'
-import { createBaseLineAreaCanvas } from '../../../baseLayers/BaseLineAreaCanvas'
+import { DEFAULT_STACKED_AREAS_PARAMS } from '../defaults'
+import { createBaseArea } from '../../../baseLayers/BaseArea'
+import { createBaseAreaCanvas } from '../../../baseLayers/BaseAreaCanvas'
 import { LAYER_INDEX_OF_GRAPHIC_GROUND } from '../../../const/layerIndex'
 
 const pluginName = 'GridPlot'
-const layerName = 'LineArea'
+const layerName = 'StackedArea'
 
+// 堆疊面積的下緣：堆疊的起點
+const getAreaStartY = (d: ComputedLayoutDatumGrid) => (d as ComputedStackedLayoutDatumGrid).axisYStart
 
-export const LineArea = defineLayer<GridPlotExtendContext, GridPlotPluginParams, GridPlotLineAreaParams>({
+// 顯示中的堆疊資料（規則同 visibleComputedAxesData$：去除隱藏的資料與沒有資料的 series）
+function visibleStackedAxesDataObservable (stackedAxesData$: Observable<ComputedStackedAxesDataGrid>) {
+  return stackedAxesData$.pipe(
+    map(data => data
+      .map(series => series.filter(d => d.visible == true))
+      .filter(series => series.length)
+    ),
+    shareReplay(1)
+  )
+}
+
+/**
+ * 堆疊面積：每個 series 為一層，下緣為堆疊的起點、上緣為終點。
+ * 堆疊方式由 GridPlot 的 stackNormalize（百分比堆疊）、stackOffset（串流圖等）決定，與 StackedBar、StackedValueAxis 共用；
+ * 搭配 StackedValueAxis 顯示堆疊後的數值軸
+ */
+export const StackedArea = defineLayer<GridPlotExtendContext, GridPlotPluginParams, GridPlotStackedAreaParams>({
   name: layerName,
-  defaultParams: DEFAULT_LINE_AREAS_PARAMS,
+  defaultParams: DEFAULT_STACKED_AREAS_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC_GROUND,
   initShow: false,
   validator: (params) => {
@@ -49,61 +67,61 @@ export const LineArea = defineLayer<GridPlotExtendContext, GridPlotPluginParams,
             .attr('transform', `translate(${layout.left}, ${layout.top})`)
         })
 
-      const unsubscribeBaseBars = createBaseLineArea({
+      const unsubscribeBaseArea = createBaseArea({
         selection: d3.select(svgG),
         pluginName,
         layerName,
         computedData$: context.computedData$,
-        // visibleComputedData$: context.visibleComputedData$,
-        // computedAxesData$: context.computedAxesData$,
-        visibleComputedAxesData$: context.visibleComputedAxesData$,
+        visibleComputedAxesData$: visibleStackedAxesDataObservable(context.stackedAxesData$),
         seriesLabels$: context.seriesLabels$,
         SeriesDataMap$: context.SeriesDataMap$,
         CategoryDataMap$: context.CategoryDataMap$,
-        baseLineAreaParams$: layerParams$,
-        pluginParams$: context.hitPluginParams$,
+        baseAreaParams$: layerParams$,
+        pluginParams$,
         styles$: pluginParams$.pipe(
           map(params => params.styles),
         ),
         gridAxesTransform$: context.gridAxesTransform$,
-        gridGraphicTransform$: context.gridGraphicTransform$,
+        // 堆疊的座標系（數值範圍為堆疊後的範圍，與 StackedValueAxis 一致）
+        gridGraphicTransform$: context.stackedGraphicTransform$,
         gridAxesSize$: context.gridAxesSize$,
         gridHighlight$: context.gridHighlight$,
         gridContainerPosition$: context.gridContainerPosition$,
         allContainerPosition$: context.gridContainerPosition$,
         layout$: context.layout$,
         eventTrigger$: context.eventTrigger$,
+        getAreaStartY
       })
-
 
       return () => {
         destroy$.next(undefined)
-        unsubscribeBaseBars()
+        unsubscribeBaseArea()
       }
     },
     canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
-      return createBaseLineAreaCanvas({
+      return createBaseAreaCanvas({
         canvas,
         pluginName,
         layerName,
         size$: context.size$,
         layout$: context.layout$,
         computedData$: context.computedData$,
-        visibleComputedAxesData$: context.visibleComputedAxesData$,
+        visibleComputedAxesData$: visibleStackedAxesDataObservable(context.stackedAxesData$),
         seriesLabels$: context.seriesLabels$,
         CategoryDataMap$: context.CategoryDataMap$,
-        pluginParams$: context.hitPluginParams$,
-        baseLineAreaParams$: layerParams$,
+        pluginParams$,
+        baseAreaParams$: layerParams$,
         styles$: pluginParams$.pipe(
           map(params => params.styles),
         ),
         gridAxesTransform$: context.gridAxesTransform$,
-        gridGraphicTransform$: context.gridGraphicTransform$,
+        gridGraphicTransform$: context.stackedGraphicTransform$,
         gridAxesSize$: context.gridAxesSize$,
         gridHighlight$: context.gridHighlight$,
         gridContainerPosition$: context.gridContainerPosition$,
         allContainerPosition$: context.gridContainerPosition$,
-        eventTrigger$: context.eventTrigger$
+        eventTrigger$: context.eventTrigger$,
+        getAreaStartY
       })
     }
   }
