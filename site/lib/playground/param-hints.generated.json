@@ -3554,9 +3554,9 @@
         "type": "VisibleFilter<'grid'>"
       }
     },
-    "RankedPlot": {
+    "RankPlot": {
       "CategoryAxis": {
-        "type": "RankedPlotCategoryAxisParams"
+        "type": "RankPlotCategoryAxisParams"
       },
       "CategoryAxis.axisLineColorType": {
         "type": "ColorType",
@@ -3665,7 +3665,7 @@
         ]
       },
       "CategoryGuide": {
-        "type": "RankedPlotCategoryGuideParams"
+        "type": "RankPlotCategoryGuideParams"
       },
       "CategoryGuide.labelColorType": {
         "type": "ColorType",
@@ -3731,10 +3731,10 @@
         "doc": "是否顯示游標輔助線。"
       },
       "CategoryZoom": {
-        "type": "RankedPlotCategoryZoomParams"
+        "type": "RankPlotCategoryZoomParams"
       },
       "RankAxis": {
-        "type": "RankedPlotRankAxisParams"
+        "type": "RankPlotRankAxisParams"
       },
       "RankAxis.label": {
         "type": "string"
@@ -3774,7 +3774,7 @@
         "type": "number"
       },
       "RankBubble": {
-        "type": "RankedPlotRankBubbleParams"
+        "type": "RankPlotRankBubbleParams"
       },
       "RankBubble.opacityRange": {
         "type": "[number, number]",
@@ -3796,7 +3796,7 @@
         ]
       },
       "RankLine": {
-        "type": "RankedPlotRankLineParams"
+        "type": "RankPlotRankLineParams"
       },
       "RankLine.lineCurve": {
         "type": "RankLineCurve",

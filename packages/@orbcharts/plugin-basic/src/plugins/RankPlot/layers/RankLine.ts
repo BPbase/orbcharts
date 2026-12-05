@@ -9,12 +9,12 @@ import {
 } from 'rxjs'
 import { defineLayer, validateObject } from '@orbcharts/core'
 import type {
-  RankedPlotExtendContext,
-  RankedPlotPluginParams,
-  RankedPlotRankLineParams,
+  RankPlotExtendContext,
+  RankPlotPluginParams,
+  RankPlotRankLineParams,
   RankLineCurve
 } from '../types'
-import { DEFAULT_RANKED_PLOT_RANK_LINE_PARAMS } from '../defaults'
+import { DEFAULT_RANK_PLOT_RANK_LINE_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_GRAPHIC_GROUND } from '../../../const/layerIndex'
 import { createClassName, createUniID } from '../../../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../../../utils/d3Utils'
@@ -26,7 +26,7 @@ import {
 import type { RankLinePoint, RankLineSeriesDatum } from '../rankedLayout'
 import { createRankLineCanvas } from './RankLineCanvas'
 
-const pluginName = 'RankedPlot'
+const pluginName = 'RankPlot'
 const layerName = 'RankLine'
 
 const RANK_LINE_CURVES: RankLineCurve[] = [
@@ -41,9 +41,9 @@ const RANK_LINE_CURVES: RankLineCurve[] = [
   'curveStepBefore'
 ]
 
-export const RankLine = defineLayer<RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotRankLineParams>({
+export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams, RankPlotRankLineParams>({
   name: layerName,
-  defaultParams: DEFAULT_RANKED_PLOT_RANK_LINE_PARAMS,
+  defaultParams: DEFAULT_RANK_PLOT_RANK_LINE_PARAMS,
   // 繪製於 RankBubble（LAYER_INDEX_OF_GRAPHIC）下方，確保泡泡疊在連線之上
   layerIndex: LAYER_INDEX_OF_GRAPHIC_GROUND,
   initShow: false,
@@ -122,7 +122,7 @@ export const RankLine = defineLayer<RankedPlotExtendContext, RankedPlotPluginPar
             .attr('height', d => d.height)
         })
 
-      let currentOpacity = DEFAULT_RANKED_PLOT_RANK_LINE_PARAMS.opacity
+      let currentOpacity = DEFAULT_RANK_PLOT_RANK_LINE_PARAMS.opacity
       let currentHighlightedSeries = new Set<string>()
       let currentUnhighlightedOpacity = 0.3
 

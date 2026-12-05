@@ -113,7 +113,7 @@ Every chart Plugin treats `padding` as a **minimum**; a side is enlarged automat
 - **Axes and labels**: Plugins with axes compute the space their tick text and axis titles need, placing the axes inside the Legend (the two spaces add up):
   - GridPlot, CategoricalPlot: `ValueAxis`, `StackedValueAxis`, `CategoryAxis` (including `tickFormat`, multi-line labels, and `tickTextRotate` rotation)
   - ScatterPlot: the X and Y axes of `XYAxes`
-  - RankedPlot: the series labels of `RankAxis`, and `CategoryAxis`
+  - RankPlot: the series labels of `RankAxis`, and `CategoryAxis`
   - RacingPlot: `ValueAxis`, and `SeriesLabel` when `seriesLabelPosition: 'outside'`
 - **Alignment**: when a chart has several Plugins of the same kind (e.g. two GridPlots), or category-axis Plugins in the same `categoryLink` group (e.g. RangePlot and GridPlot), each side uses the largest requirement so the plot areas stay aligned.
 
@@ -162,7 +162,7 @@ When the data is multi-dataset (2D `RawData`), specifies which dataset to use. D
 
 ## Multiple panels and shared category axes (categoryLink)
 
-A chart can hold several Plugins arranged as panels with percentage values in `styles.padding`, for example prices in the top 70% and volume in the bottom 30%. Plugins with a category axis (GridPlot, CategoricalPlot, RankedPlot, RangePlot) can share one category axis:
+A chart can hold several Plugins arranged as panels with percentage values in `styles.padding`, for example prices in the top 70% and volume in the bottom 30%. Plugins with a category axis (GridPlot, CategoricalPlot, RankPlot, RangePlot) can share one category axis:
 
 ```ts
 import { orionSpur } from 'orbcharts'

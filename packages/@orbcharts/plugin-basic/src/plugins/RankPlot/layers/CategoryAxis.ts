@@ -7,20 +7,20 @@ import {
   takeUntil,
   shareReplay
 } from 'rxjs'
-import type { RankedPlotCategoryAxisParams, RankedPlotPluginParams } from '../types'
-import { DEFAULT_RANKED_PLOT_CATEGORY_AXIS_PARAMS } from '../defaults'
+import type { RankPlotCategoryAxisParams, RankPlotPluginParams } from '../types'
+import { DEFAULT_RANK_PLOT_CATEGORY_AXIS_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_AXIS } from '../../../const/layerIndex'
 import { defineSVGLayer, validateObject } from '@orbcharts/core'
-import type { RankedPlotExtendContext } from '../types'
+import type { RankPlotExtendContext } from '../types'
 import { createBaseCategoryAxis } from '../../../baseLayers/BaseCategoryAxis'
 import { gridAxesReverseTransformObservable, gridAxesTransformObservable } from '../contextObservables'
 
-const pluginName = 'RankedPlot'
+const pluginName = 'RankPlot'
 const layerName = 'CategoryAxis'
 
-export const CategoryAxis = defineSVGLayer<RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotCategoryAxisParams>({
+export const CategoryAxis = defineSVGLayer<RankPlotExtendContext, RankPlotPluginParams, RankPlotCategoryAxisParams>({
   name: layerName,
-  defaultParams: DEFAULT_RANKED_PLOT_CATEGORY_AXIS_PARAMS,
+  defaultParams: DEFAULT_RANK_PLOT_CATEGORY_AXIS_PARAMS,
   layerIndex: LAYER_INDEX_OF_AXIS,
   initShow: true,
   validator: (params) => {

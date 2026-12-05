@@ -16,7 +16,7 @@ import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout, Pad
 import { fontSizePxObservable } from '../utils/observables'
 import { measureTextWidth } from '../utils/commonUtils'
 import { ZERO_PADDING, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
-import type { RankedPlotRankAxisParams } from '../plugins/RankedPlot/types'
+import type { RankPlotRankAxisParams } from '../plugins/RankPlot/types'
 import { getColor, createClassName, createUniID } from '../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../utils/d3Utils'
 
@@ -34,7 +34,7 @@ export interface BaseRankAxisContext {
   layerName: string
   computedData$: Observable<ComputedDatumGrid[][]>
   rankedSeriesData$: Observable<ComputedDatumGrid[][]>
-  fullParams$: Observable<RankedPlotRankAxisParams>
+  fullParams$: Observable<RankPlotRankAxisParams>
   styles$: Observable<GraphicStyles>
   rankingAxisLabel$: Observable<string>
   rankingScaleList$: Observable<d3.ScalePoint<string>[]>
@@ -86,7 +86,7 @@ function renderAxisLabel ({
 }: {
   labelSelection: d3.Selection<SVGGElement, any, any, any>
   axisLabel: string
-  fullParams: RankedPlotRankAxisParams
+  fullParams: RankPlotRankAxisParams
   containerSize: ContainerSize
   theme: Theme
 }) {
@@ -126,7 +126,7 @@ function renderSeriesLabels ({
   rankingScale: d3.ScalePoint<string>
   rankedSeriesData: ComputedDatumGrid[][]
   rankMode: 'total' | 'category'
-  fullParams: RankedPlotRankAxisParams
+  fullParams: RankPlotRankAxisParams
   transitionDuration: number
   transitionEase: string
   theme: Theme

@@ -11,26 +11,26 @@ import {
   merge,
   Subject
 } from 'rxjs'
-import type { RankedPlotCategoryGuideParams, RankedPlotPluginParams } from '../types'
-import { DEFAULT_RANKED_PLOT_CATEGORY_GUIDE_PARAMS } from '../defaults'
+import type { RankPlotCategoryGuideParams, RankPlotPluginParams } from '../types'
+import { DEFAULT_RANK_PLOT_CATEGORY_GUIDE_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_AUX } from '../../../const/layerIndex'
 import { defineSVGLayer, validateObject } from '@orbcharts/core'
-import type { RankedPlotExtendContext } from '../types'
+import type { RankPlotExtendContext } from '../types'
 import { createClassName, getColor } from '../../../utils/orbchartsUtils'
 import { parseTickFormatValue } from '../../../utils/d3Utils'
 import { d3EventObservable } from '../../../utils/observables'
 import { rankedCategoryPositionObservable } from '../contextObservables'
 
 import { categoryGuideLinkObservables, isCategoryGuideLabelVisible } from '../../../utils/categoryLink'
-const pluginName = 'RankedPlot'
+const pluginName = 'RankPlot'
 const layerName = 'CategoryGuide'
 
 const rectPaddingX = 6
 const rectPaddingY = 3
 
-export const CategoryGuide = defineSVGLayer<RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotCategoryGuideParams>({
+export const CategoryGuide = defineSVGLayer<RankPlotExtendContext, RankPlotPluginParams, RankPlotCategoryGuideParams>({
   name: layerName,
-  defaultParams: DEFAULT_RANKED_PLOT_CATEGORY_GUIDE_PARAMS,
+  defaultParams: DEFAULT_RANK_PLOT_CATEGORY_GUIDE_PARAMS,
   layerIndex: LAYER_INDEX_OF_AUX,
   initShow: false,
   validator: (params) => {

@@ -1,10 +1,10 @@
 import * as d3 from 'd3'
 import type { ComputedDatumGrid } from '../../types/ComputedData'
-import type { RankedPlotRankLineParams } from './types'
+import type { RankPlotRankLineParams } from './types'
 import { getD3Curve } from '../../utils/d3Registry'
 
 /**
- * RankedPlot 共用排名與凹凸圖版面計算（純函式，供 SVG / Canvas 與單元測試共用）
+ * RankPlot 共用排名與凹凸圖版面計算（純函式，供 SVG / Canvas 與單元測試共用）
  */
 
 export interface RankLinePoint {
@@ -175,7 +175,7 @@ export function computeRankLineSeries ({
 
 /** 建立 RankLine 使用的 d3.line 路徑產生器（SVG 與 Canvas 共用） */
 export function createRankLineGenerator (
-  lineCurve: RankedPlotRankLineParams['lineCurve'] = 'curveBumpX'
+  lineCurve: RankPlotRankLineParams['lineCurve'] = 'curveBumpX'
 ): d3.Line<RankLinePoint> {
   return d3.line<RankLinePoint>()
     .x(d => d.x)

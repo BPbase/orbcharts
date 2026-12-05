@@ -3,20 +3,20 @@ import {
   distinctUntilChanged,
   map
 } from 'rxjs'
-import type { RankedPlotCategoryZoomParams, RankedPlotPluginParams } from '../types'
-import { DEFAULT_RANKED_PLOT_CATEGORY_ZOOM_PARAMS } from '../defaults'
+import type { RankPlotCategoryZoomParams, RankPlotPluginParams } from '../types'
+import { DEFAULT_RANK_PLOT_CATEGORY_ZOOM_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_ROOT } from '../../../const/layerIndex'
 import { defineSVGLayer } from '@orbcharts/core'
-import type { RankedPlotExtendContext } from '../types'
+import type { RankPlotExtendContext } from '../types'
 import { createBaseCategoryZoom } from '../../../baseLayers/BaseCategoryZoom'
 
-const pluginName = 'RankedPlot'
+const pluginName = 'RankPlot'
 const layerName = 'CategoryZoom'
 
 // 類別軸的縮放：手勢與縮放計算見 BaseCategoryZoom；縮放結果透過 categoryLink 同步給同組的 Plugin
-export const CategoryZoom = defineSVGLayer<RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotCategoryZoomParams>({
+export const CategoryZoom = defineSVGLayer<RankPlotExtendContext, RankPlotPluginParams, RankPlotCategoryZoomParams>({
   name: layerName,
-  defaultParams: DEFAULT_RANKED_PLOT_CATEGORY_ZOOM_PARAMS,
+  defaultParams: DEFAULT_RANK_PLOT_CATEGORY_ZOOM_PARAMS,
   layerIndex: LAYER_INDEX_OF_ROOT,
   initShow: false,
   validator: (params) => {

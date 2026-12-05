@@ -287,3 +287,18 @@ plot.updateParams({ Hexbin: { radius: 16, countLabel: '觀測數' } })
 ```
 
 自訂圖層可從 `@orbcharts/plugin-basic` 匯入 `scatterPlotConfig` 與 `scatterPlotPanels(context)`。複製設定與 `layers` 陣列後加入圖層，即可沿用座標軸、各面板的位置與比例尺。
+
+### 篩選 Hexbin 事件
+
+在 `ScatterPlotWithHexbin` 啟用 `Hexbin` 圖層後，事件沿用 `ScatterPlot` 的 Plugin 名稱。滑鼠移入六角箱時，`target.value` 是該箱的觀測筆數。
+
+```ts
+const subscription = chart.context.event$.subscribe(event => {
+  if (event.pluginName === 'ScatterPlot' && event.layerName === 'Hexbin' && event.eventName === 'mouseover') {
+    console.log(event.target?.value)
+  }
+})
+
+// 卸載圖表時
+subscription.unsubscribe()
+```

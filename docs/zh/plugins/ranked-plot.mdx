@@ -1,6 +1,6 @@
 ---
-title: RankedPlot
-description: RankedPlot 是 grid 資料格式的排名型 Plugin，可繪製依數值排序的排名泡泡圖與呈現排名變化的凹凸圖。
+title: RankPlot
+description: RankPlot 是 grid 資料格式的排名型 Plugin，可繪製依數值排序的排名泡泡圖與呈現排名變化的凹凸圖。
 nav:
   group: Plugins
   order: 7
@@ -14,9 +14,9 @@ related:
   - /docs/plugins/tooltip
 ---
 
-# RankedPlot
+# RankPlot
 
-`RankedPlot` 是處理 `grid` 資料格式的排名型 Plugin。它會依資料的 `value` 大小排序，以泡泡（圓形）呈現排名，並搭配排名軸與類別軸。
+`RankPlot` 是處理 `grid` 資料格式的排名型 Plugin。它會依資料的 `value` 大小排序，以泡泡（圓形）呈現排名，並搭配排名軸與類別軸。
 
 **資料格式：** `grid`
 
@@ -27,13 +27,13 @@ related:
 
 ## 快速開始
 
-最少的設定就能畫出一張排名泡泡圖。RankedPlot 預設會顯示 `RankBubble`、`RankAxis`、`CategoryAxis` 三個 Layer：
+最少的設定就能畫出一張排名泡泡圖。RankPlot 預設會顯示 `RankBubble`、`RankAxis`、`CategoryAxis` 三個 Layer：
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
-import { RankedPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
+import { RankPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 
 const data: RawData = [
   { series: 'A', category: '0', value: 5 },
@@ -45,7 +45,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new RankedPlot({ RankBubble: {} }),
+    new RankPlot({ RankBubble: {} }),
     new Tooltip(),
     new Legend(),
   ],
@@ -56,7 +56,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 > **提示**：圖表預設會填滿容器，請設定 `#chart` 容器的寬高。詳見 [核心概念](/docs/getting-started/core-concepts)。
 
-這份 `grid` 資料每筆包含 `series`、`category`、`value`：RankedPlot 依 `value` 對資料進行排名，泡泡大小對應數值，`series` 用於分組與上色。
+這份 `grid` 資料每筆包含 `series`、`category`、`value`：RankPlot 依 `value` 對資料進行排名，泡泡大小對應數值，`series` 用於分組與上色。
 
 ## 凹凸圖（Bump Chart）
 
@@ -69,7 +69,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new RankedPlot({
+    new RankPlot({
       styles: { highlightTarget: 'series' },
       RankLine: {},
       RankBubble: { sizeFactor: 0.65 },
@@ -84,19 +84,19 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## Layer 顯示機制
 
-RankedPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。若不指定任何 Layer（`new RankedPlot()`），預設顯示 `RankBubble`、`RankAxis`、`CategoryAxis`（即一張排名泡泡圖）。`RankLine`、`CategoryGuide` 與 `CategoryZoom` 預設不顯示，需自行列出。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
+RankPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。若不指定任何 Layer（`new RankPlot()`），預設顯示 `RankBubble`、`RankAxis`、`CategoryAxis`（即一張排名泡泡圖）。`RankLine`、`CategoryGuide` 與 `CategoryZoom` 預設不顯示，需自行列出。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
 
 ```ts
-new RankedPlot({ RankBubble: {} })                                    // 排名泡泡圖（依總和排名）
-new RankedPlot({ RankLine: {}, RankBubble: {} })                      // 凹凸圖（依各類別排名）
-new RankedPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟用縮放
+new RankPlot({ RankBubble: {} })                                    // 排名泡泡圖（依總和排名）
+new RankPlot({ RankLine: {}, RankBubble: {} })                      // 凹凸圖（依各類別排名）
+new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟用縮放
 ```
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 
 ## Plugin 參數
 
-這些參數影響整個 RankedPlot 的行為，與 Layer 名稱並列在同一個參數物件中：
+這些參數影響整個 RankPlot 的行為，與 Layer 名稱並列在同一個參數物件中：
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
@@ -108,7 +108,7 @@ new RankedPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外�
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }`，`transitionDuration` 為 `100` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
-> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 RankedPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`，`transitionDuration` 預設為 `100`）。
+> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 RankPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`，`transitionDuration` 預設為 `100`）。
 
 ### `rankedScale`
 
@@ -193,7 +193,7 @@ new RankedPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外�
 預設不顯示。啟用後可在類別軸方向進行縮放與平移。此 Layer 無額外參數：
 
 ```ts
-new RankedPlot({ RankBubble: {}, CategoryZoom: {} })
+new RankPlot({ RankBubble: {}, CategoryZoom: {} })
 ```
 
 同一個 `categoryLink` 群組的 Plugin 一起縮放，在同組任一面板的繪圖區上都能縮放（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)）。滑鼠不在繪圖區內時不攔截滾輪，頁面可正常捲動。
@@ -201,7 +201,7 @@ new RankedPlot({ RankBubble: {}, CategoryZoom: {} })
 ## 完整 TypeScript 介面
 
 ```ts
-interface RankedPlotPluginParams {
+interface RankPlotPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   categoryScale: CategoryAxis
@@ -211,17 +211,17 @@ interface RankedPlotPluginParams {
   graphicRenderer: 'svg' | 'canvas'
 }
 
-interface RankedPlotAllLayerParams {
-  RankBubble: RankedPlotRankBubbleParams
-  RankAxis: RankedPlotRankAxisParams
-  CategoryAxis: RankedPlotCategoryAxisParams
-  CategoryGuide: RankedPlotCategoryGuideParams
-  CategoryZoom: RankedPlotCategoryZoomParams
-  RankLine: RankedPlotRankLineParams
+interface RankPlotAllLayerParams {
+  RankBubble: RankPlotRankBubbleParams
+  RankAxis: RankPlotRankAxisParams
+  CategoryAxis: RankPlotCategoryAxisParams
+  CategoryGuide: RankPlotCategoryGuideParams
+  CategoryZoom: RankPlotCategoryZoomParams
+  RankLine: RankPlotRankLineParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）
-new RankedPlot(params?: DeepPartial<RankedPlotPluginParams & RankedPlotAllLayerParams>)
+new RankPlot(params?: DeepPartial<RankPlotPluginParams & RankPlotAllLayerParams>)
 ```
 
 ## 相關連結

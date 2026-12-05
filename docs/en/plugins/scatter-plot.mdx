@@ -287,3 +287,18 @@ plot.updateParams({ Hexbin: { radius: 16, countLabel: 'Observations' } })
 ```
 
 Custom layers can import `scatterPlotConfig` and `scatterPlotPanels(context)` from `@orbcharts/plugin-basic`. Copy the config and its `layers` array to add a layer with the same axes, panel positions, and scales.
+
+### Filter Hexbin events
+
+Enable the `Hexbin` layer on `ScatterPlotWithHexbin`. Its events use the shared `ScatterPlot` plugin name. On hover, the target value is the number of observations in the bin.
+
+```ts
+const subscription = chart.context.event$.subscribe(event => {
+  if (event.pluginName === 'ScatterPlot' && event.layerName === 'Hexbin' && event.eventName === 'mouseover') {
+    console.log(event.target?.value)
+  }
+})
+
+// When disposing of the chart
+subscription.unsubscribe()
+```
