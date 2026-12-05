@@ -131,6 +131,9 @@ export const Pie = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPlugi
           const interpolate = d3.interpolateObject(from, slice.shape)
           return t => {
             const shape = interpolate(t)
+            // Preserve stationary coordinates exactly during angle-only transitions.
+            if (from.x === slice.shape.x) shape.x = from.x
+            if (from.y === slice.shape.y) shape.y = from.y
             displayed.set(this, shape)
             paint(this, shape, slice)
           }
