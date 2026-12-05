@@ -50,7 +50,8 @@ export interface RacingPlotPluginParams {
   rankedScale: {
     limit: number | 'auto'
   }
-  autorun: boolean
+  /** 資料就緒後是否自動開始播放影格。 */
+  autoplay: boolean
   loop: boolean
   frameInterval: number
   /**
@@ -119,7 +120,8 @@ export interface RacingPlotValueAxisParams {
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
-  tickFullLineDasharray: string
+  /** 刻度線的 SVG 虛線樣式。 */
+  tickLineDashArray: string
   tickColorType: ColorType
   tickTextColorType: ColorType
   placement: 'top' | 'bottom'

@@ -1,3 +1,4 @@
+import { isLineCurve } from '../../../utils/d3Registry'
 import { isLineDashArray } from '../../../utils/referenceValues'
 import * as d3 from 'd3'
 import { map, Subject, takeUntil } from 'rxjs'
@@ -21,9 +22,7 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
   validator: (params) => {
     const result = validateObject(params, {
       accumulate: { toBe: 'none | sum | percent', test: value => ['none', 'sum', 'percent'].includes(value) },
-      lineCurve: {
-        toBeTypes: ['string']
-      },
+      lineCurve: { toBe: 'LineCurve', test: isLineCurve },
       lineDashArray: { toBe: 'none | dash lengths', test: isLineDashArray },
       lineWidth: {
         toBeTypes: ['number']

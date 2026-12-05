@@ -1,5 +1,6 @@
 import type { Observable } from 'rxjs'
-import type { ModelDatumMultivariate } from '@orbcharts/core'
+import type { TimeTicksEvery } from '../../utils/timeTicks'
+import type { ColorType, ModelDatumMultivariate } from '@orbcharts/core'
 import type { DateFormat, GraphicStyles, Layout, Padding } from '../../types/PluginParams'
 import type { TimelineData, TimelineDimensions } from './layout'
 
@@ -24,6 +25,34 @@ export interface TimelinePlotMilestoneParams {
   labelVisible: boolean
 }
 export interface TimelinePlotTimeAxisParams {
+  /** 時間軸標題。 */
+  label: string
+  /** 軸標題的水平、垂直位移（px）。 */
+  labelOffset: [number, number]
+  /** 軸標題的主題色。 */
+  labelColorType: ColorType
+  /** 是否顯示時間軸基線。 */
+  axisLineVisible: boolean
+  /** 時間軸基線的主題色。 */
+  axisLineColorType: ColorType
+  /** auto 依寬度選擇刻度；all 顯示資料時間，亦可指定數量或時間間隔。 */
+  ticks: 'auto' | 'all' | number | TimeTicksEvery
+  /** 時間刻度格式；auto 沿用 dateFormat。 */
+  tickFormat: DateFormat
+  /** 是否顯示刻度線。 */
+  tickLineVisible: boolean
+  /** 時間軸到刻度文字的間距（px）。 */
+  tickPadding: number
+  /** 將短刻度延伸成貫穿繪圖區的格線。 */
+  tickFullLine: boolean
+  /** 刻度線的 SVG 虛線設定。 */
+  tickLineDashArray: string
+  /** 刻度線的主題色。 */
+  tickColorType: ColorType
+  /** 刻度文字的主題色。 */
+  tickTextColorType: ColorType
+  /** 刻度文字的旋轉角度；auto 依空間調整。 */
+  tickTextRotate: number | 'auto'
   /** 日期刻度格式。auto 依語系與時距選擇，也可傳入 d3 格式、Intl 選項或函式。 */
   dateFormat: DateFormat
 }

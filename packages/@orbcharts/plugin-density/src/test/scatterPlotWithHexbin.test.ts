@@ -23,7 +23,7 @@ describe('ScatterPlot 的獨立圖層', () => {
       first.updateParams({ Hexbin: { radius: 24 } })
       first.hide('Hexbin')
       expect(first.getParams()).toMatchObject({ Hexbin: { radius: 24 } })
-      expect(second.getParams()).toMatchObject({ Hexbin: { radius: 12 } })
+      expect(second.getParams()).toMatchObject({ Hexbin: { radius: 12, countLabel: 'auto' } })
       expect(first.getShownLayerNames()).toEqual([])
       expect(second.getShownLayerNames()).toEqual(['Hexbin'])
     } finally {

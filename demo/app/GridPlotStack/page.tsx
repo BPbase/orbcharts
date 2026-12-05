@@ -118,7 +118,7 @@ export default function GridPlotStackPage () {
         <button onClick={() => update({ stackNormalize: true })}>true</button>
         <button onClick={() => update({ stackNormalize: false })}>false</button>
         <label>
-          <input type="checkbox" checked={separateSeries} onChange={e => { setSeparateSeries(e.target.checked); update({ separateSeries: e.target.checked, container: { columnAmount: 2, rowAmount: 2 } }) }} />
+          <input type="checkbox" checked={separateSeries} onChange={e => { setSeparateSeries(e.target.checked); update({ separateSeries: e.target.checked, container: { columns: 2, rows: 2 } }) }} />
           separateSeries
         </label>
       </div>

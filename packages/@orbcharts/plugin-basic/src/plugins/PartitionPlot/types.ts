@@ -3,7 +3,7 @@ import { Observable } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
 import type { ContainerPosition, Container, GraphicStyles, Layout } from '../../types/PluginParams'
 import { ComputedDatumSeries } from '../../types/ComputedData'
-import type { ArcScaleType, Placement } from '../../types/Common'
+import type { SizeScaleType, Placement } from '../../types/Common'
 
 // context
 export interface PartitionPlotExtendContext {
@@ -19,12 +19,15 @@ export interface PartitionPlotExtendContext {
   seriesHighlight$: Observable<ComputedDatumSeries[]>
   seriesLabels$: Observable<string[]>
   SeriesDataMap$: Observable<Map<string, ComputedDatumSeries[]>>
+  panelBoxes$: Observable<ContainerPosition[]>
   seriesContainerPosition$: Observable<ContainerPosition[]>
   DatumContainerPositionMap$: Observable<Map<string, ContainerPosition>>
 }
 
 // plugin params
 export interface PartitionPlotPluginParams {
+  /** auto 將部分圓弧與標籤置中；[x, y] 從原始圓心以 CSS 像素向右、向下位移。 */
+  centerOffset: 'auto' | [number, number]
   /** Waffle、Funnel、ProgressRing、LiquidFill 與 Indicator 的繪製方式，預設 canvas。 */
   graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
@@ -32,7 +35,11 @@ export interface PartitionPlotPluginParams {
   sort: ((a: ModelDatumSeries, b: ModelDatumSeries) => number) | null
   // seriesLabels: string[]
   container: Container
+  /** 分圖依據，none 合併繪製；name、category、series 各值各佔一格。 */
+  separateBy: 'none' | 'name' | 'category' | 'series'
+  /** @deprecated 改用 separateBy: "series"。 */
   separateSeries: boolean
+  /** @deprecated 改用 separateBy: "name"。 */
   separateName: boolean
   // sumSeries: boolean
   datasetIndex: number
@@ -43,6 +50,7 @@ export interface PartitionPlotAllLayerParams {
   Bubble: PartitionPlotBubbleParams
   Pie: PartitionPlotPieParams
   PieEventText: PartitionPlotPieEventTextParams
+  PanelLabel: PartitionPlotPanelLabelParams
   PieLabel: PartitionPlotPieLabelParams
   Rose: PartitionPlotRoseParams
   RoseLabel: PartitionPlotRoseLabelParams
@@ -68,14 +76,18 @@ export interface PartitionPlotBubbleParams {
     maxLineLength: number
     wordBreakAll: boolean
   }
-  // highlightRIncrease: number
-  arcScaleType: ArcScaleType
-  /**
-   * 泡泡的分群方式（切換時以力導向動畫重新排列）：
-   * - 'none'（預設）：所有泡泡聚集成一團
-   * - 'series'：依 series 分群，每群聚集在各自的群中心（群的大小依泡泡面積總和）。separateSeries 時每個 series 已有各自的容器，效果同 'none'
-   */
-  groupBy: 'none' | 'series'
+  /** area 讓面積與數值成正比，radius 讓半徑與數值成正比。 */
+  sizeScaleType: SizeScaleType
+  /** none 聚集所有泡泡，series 依系列分群，datum 讓每筆資料各有自己的位置。 */
+  groupBy: 'none' | 'series' | 'datum'
+  /** natural 依面積自然排列群中心，grid 依排名從左到右逐列排列群中心。 */
+  groupLayout: 'natural' | 'grid'
+  /** 棋盤列數。auto 依欄數與群數計算，也可指定正整數；固定欄數時，容量不足會自動增加列數。 */
+  gridRows: 'auto' | number
+  /** 棋盤每列欄數。auto 依指定列數與群數決定；列數也是 auto 時依容器比例決定。可指定正整數。 */
+  gridColumns: 'auto' | number
+  /** 棋盤依數值（系列群依數值總和）排名，預設 desc 由大到小，asc 由小到大。 */
+  sortOrder: 'asc' | 'desc'
   /**
    * 是否只顯示文字（泡泡標籤雲）：true 時不填滿泡泡，文字大小依泡泡大小（數值）、以資料色顯示，泡泡之間不重疊。
    * 此時 bubbleLabel.colorType 不使用，文字不逐字斷行（只在空白處換行）
@@ -110,7 +122,8 @@ export interface PartitionPlotPieLabelParams {
   // enterDuration?: number
   startAngle: number
   endAngle: number
-  labelCentroid: number
+  /** 標籤位置相對於圓心到扇形質心向量的倍率。 */
+  labelCentroidFactor: number
   // fontSize?: number
   labelFn: ((d: ComputedDatumSeries) => string)
   labelColorType: ColorType
@@ -122,16 +135,19 @@ export interface PartitionPlotRoseParams {
   strokeColorType: ColorType
   strokeWidth: number
   cornerRadius: number
-  arcScaleType: ArcScaleType
+  /** area 按面積映射數值，radius 按半徑映射數值。 */
+  sizeScaleType: SizeScaleType
   angleIncreaseWhileHighlight: number
 }
 
 export interface PartitionPlotRoseLabelParams {
   outerRadius: number
-  labelCentroid: number
+  /** 標籤位置相對於圓心到扇形質心向量的倍率。 */
+  labelCentroidFactor: number
   labelFn: ((d: ComputedDatumSeries) => string)
   labelColorType: ColorType
-  arcScaleType: ArcScaleType
+  /** area 按面積映射數值，radius 按半徑映射數值。 */
+  sizeScaleType: SizeScaleType
 }
 
 export interface PartitionPlotIndicatorParams {
@@ -178,4 +194,9 @@ export interface PartitionPlotLiquidFillParams {
   waveDuration: number
   /** 是否在中央顯示百分比 */
   labelVisible: boolean
+}
+
+export interface PartitionPlotPanelLabelParams {
+  /** 面板標題文字顏色。 */
+  labelColorType: ColorType
 }

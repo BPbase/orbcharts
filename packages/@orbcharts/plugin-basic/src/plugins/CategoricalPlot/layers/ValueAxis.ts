@@ -41,7 +41,7 @@ export const ValueAxis = defineSVGLayer<CategoricalPlotExtendContext, Categorica
       tickLineVisible: { toBeTypes: ['boolean'] },
       tickPadding: { toBeTypes: ['number'] },
       tickFullLine: { toBeTypes: ['boolean'] },
-      tickFullLineDasharray: { toBeTypes: ['string'] },
+      tickLineDashArray: { toBeTypes: ['string'] },
       tickColorType: { toBeOption: 'ColorType' },
       tickTextRotate: { toBeTypes: ['number'] },
       tickTextColorType: { toBeOption: 'ColorType' }

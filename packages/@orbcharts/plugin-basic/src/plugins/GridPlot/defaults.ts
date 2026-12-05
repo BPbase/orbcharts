@@ -1,5 +1,5 @@
 import type { GridPlotWaterfallBarParams, GridPlotLollipopParams, GridPlotMarimekkoParams, GridPlotStackedLineAreaParams, GridPlotReferenceLineParams, GridPlotReferenceAreaParams, GridPlotValueLabelParams, GridPlotEndLabelParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotLineAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
-import { DEFAULT_CATEGORY_AXIS, DEFAULT_CONTAINER, DEFAULT_VALUE_AXIS } from '../../const/sharedPluginParams'
+import { DEFAULT_CATEGORY_AXIS_STYLE, DEFAULT_CATEGORY_AXIS, DEFAULT_CONTAINER, DEFAULT_VALUE_AXIS } from '../../const/sharedPluginParams'
 
 export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
   styles: {
@@ -54,8 +54,8 @@ export const DEFAULT_DOTS_PARAMS: GridPlotPointParams = {
 }
 
 export const DEFAULT_CATEGORY_AUX_PARAMS: GridPlotCategoryGuideParams = {
-  showLine: true,
-  showLabel: 'auto',
+  lineVisible: true,
+  labelVisible: 'auto',
   lineDashArray: '3, 3',
   lineColorType: 'primary',
   labelColorType: 'primary',
@@ -92,23 +92,7 @@ export const DEFAULT_BARS_TRIANGLE_PARAMS: GridPlotTriangleBarParams = {
   linearGradientOpacity: [1, 0]
 }
 
-export const DEFAULT_CATEGORY_AXIS_PARAMS: GridPlotCategoryAxisParams = {
-  label: '',
-  // labelAnchor: 'start',
-  labelOffset: [0, 0],
-  labelColorType: 'primary',
-  axisLineVisible: true,
-  axisLineColorType: 'primary',
-  ticks: 'all',
-  tickFormat: 'auto',
-  tickLineVisible: true,
-  tickPadding: 20,
-  tickFullLine: false,
-  tickFullLineDasharray: 'none',
-  tickColorType: 'secondary',
-  tickTextRotate: 'auto',
-  tickTextColorType: 'primary',
-}
+export const DEFAULT_CATEGORY_AXIS_PARAMS: GridPlotCategoryAxisParams = { ...DEFAULT_CATEGORY_AXIS_STYLE }
 
 export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   label: '',
@@ -122,7 +106,7 @@ export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: true,
-  tickFullLineDasharray: 'none',
+  tickLineDashArray: 'none',
   tickColorType: 'secondary',
   tickTextRotate: 0,
   tickTextColorType: 'primary',

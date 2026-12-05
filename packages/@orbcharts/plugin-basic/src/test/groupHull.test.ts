@@ -7,7 +7,7 @@ import {
   computeGroupHulls,
   computeSeriesClusterCenters
 } from '../plugins/NetworkPlot/hullLayout'
-import { applyForceLayoutForces } from '../plugins/NetworkPlot/networkLayout'
+import { applyForceLayoutForces, seedNetworkPositions } from '../plugins/NetworkPlot/networkLayout'
 import type { ForceNodeSnapshot } from '../plugins/NetworkPlot/types'
 
 const sampleLayout: Layout = {
@@ -78,6 +78,17 @@ describe('NetworkPlot GroupHull geometry & cluster forces', () => {
     // Empty / <3 points guard on buildHullPath
     expect(buildHullPath([])).toBe('')
     expect(buildHullPath([[0, 0], [10, 10]])).toBe('')
+  })
+
+  it('seeds new nodes near their group while keeping previously placed nodes still', () => {
+    const nodes = [
+      { series: 'A', x: 0, y: 0 }, { series: 'B' }, { series: 'B' }
+    ] as (ComputedDatumGraphNode & d3.SimulationNodeDatum)[]
+    seedNetworkPositions(nodes, [], sampleLayout, 'force', null, 0.4)
+    const center = computeSeriesClusterCenters(nodes, sampleLayout).get('B')!
+    expect(nodes[0]).toMatchObject({ x: 0, y: 0 })
+    for (const n of nodes.slice(1)) expect(Math.hypot(n.x! - center.x, n.y! - center.y)).toBeLessThan(20)
+    expect(nodes[1].x).not.toBe(nodes[2].x)
   })
 
   it('applies clusterX / clusterY forces to separate series and restores center force when disabled', () => {

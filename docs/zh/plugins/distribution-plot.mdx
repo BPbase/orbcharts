@@ -98,3 +98,13 @@ plot.showOnly(['BoxPlot', 'Strip', 'ValueAxis'])
 | `overlap` | `number` | `1.5` | 相鄰山脊的重疊高度倍數（`0.5` ~ `4`）。 |
 | `fillOpacity` | `number` | `0.72` | 區域填色透明度（`0` ~ `1`）。 |
 | `strokeWidth` | `number` | `1.5` | 輪廓線寬度（px）。 |
+
+## 統計欄名
+
+各欄預設為 `auto`，中文語系顯示中文，其餘或無法辨識時顯示英文。可單獨覆寫，例如 `new DistributionPlot({ Histogram: { countLabel: '觀測數' } })`。
+
+| Layer | 欄名參數 |
+|---|---|
+| Histogram | `fromLabel`, `toLabel`, `countLabel` |
+| BoxPlot | `lowLabel`, `q1Label`, `medianLabel`, `q3Label`, `highLabel` |
+| Violin / Ridgeline | `countLabel`, `meanLabel`, `medianLabel`, `minLabel`, `maxLabel` |

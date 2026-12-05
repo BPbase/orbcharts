@@ -50,6 +50,22 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
+    id: 'grid-plot-curved-line',
+    plugin: 'GridPlot',
+    titleKey: 'gridCurvedLine',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: { Line: { lineCurve: 'curveMonotoneX' }, Point: {}, CategoryAxis: {}, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
     id: 'grid-plot-area',
     plugin: 'GridPlot',
     titleKey: 'gridArea',
@@ -192,7 +208,7 @@ export const exampleRegistry: ExampleSpec[] = [
             CategoryAxis: {},
             ValueAxis: {},
             separateSeries: true,
-            container: { columnAmount: 2, rowAmount: 2 },
+            container: { columns: 2, rows: 2 },
           },
         },
         { type: 'Tooltip' },
@@ -217,7 +233,7 @@ export const exampleRegistry: ExampleSpec[] = [
             ValueAxis: {},
             CategoryGuide: {},
             separateSeries: true,
-            container: { columnAmount: 2, rowAmount: 2 },
+            container: { columns: 2, rows: 2 },
           },
         },
         { type: 'Tooltip' },
@@ -405,7 +421,7 @@ export const exampleRegistry: ExampleSpec[] = [
             ValueAxis: {},
           },
         },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -447,7 +463,7 @@ export const exampleRegistry: ExampleSpec[] = [
             categoryScale: { scalePadding: 0.1 },
           },
         },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -514,7 +530,7 @@ export const exampleRegistry: ExampleSpec[] = [
             ReferenceLine: { value: 'data', lineWidth: 3, lineDashArray: 'none' },
           },
         },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -523,7 +539,7 @@ export const exampleRegistry: ExampleSpec[] = [
     id: 'grid-plot-waterfall', plugin: 'GridPlot', titleKey: 'gridWaterfall', dataKey: 'cashBridge',
     chart: { plugins: [
       { type: 'GridPlot', params: { WaterfallBar: { subtotalCategories: ['Closing'] }, CategoryAxis: {}, ValueAxis: {} } },
-      { type: 'Tooltip' },
+      { type: 'Tooltip' }, { type: 'Legend', params: { Legend: { items: [{ label: 'Increase', colorType: 'positive' }, { label: 'Decrease', colorType: 'negative' }, { label: 'Subtotal', colorType: 'data' }] } } },
     ] }
   },
   {
@@ -532,7 +548,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: { encoding: { value: { fold: [{ from: 'value', name: 'Cases' }, { from: 'value', name: 'Cumulative' }] } }, plugins: [
       { type: 'GridPlot', params: { visibleFilter: (d: { series: string }) => d.series === 'Cases', Bar: {}, CategoryAxis: {}, ValueAxis: {} } },
       { type: 'GridPlot', params: { visibleFilter: (d: { series: string }) => d.series === 'Cumulative', Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', tickFullLine: false } } },
-      { type: 'Tooltip' },
+      { type: 'Tooltip' }, { type: 'Legend' },
     ] }
   },
   {
@@ -610,16 +626,26 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    // 甜甜圈圖：與圓餅圖相同，Pie 的 innerRadius 大於 0 即為環圈，中央以 PieEventText 顯示 hover 的數值
-    id: 'partition-plot-donut',
+    id: 'partition-plot-grouped-pie',
     plugin: 'PartitionPlot',
-    titleKey: 'partitionDonut',
-    dataKey: 'partitionData',
+    titleKey: 'partitionGroupedPie',
+    dataKey: 'groupedPieData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.5 }, PieLabel: {}, PieEventText: {} } },
-        { type: 'Tooltip' },
-        { type: 'Legend' },
+        { type: 'PartitionPlot', params: { separateBy: 'series', Pie: {}, PieLabel: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-category-pie',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionCategoryPie',
+    dataKey: 'categoryPieData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { separateBy: 'category', PanelLabel: {}, Pie: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 }, PieLabel: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -637,39 +663,54 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    id: 'partition-plot-bubble',
+    // 甜甜圈圖：與圓餅圖相同，Pie 的 innerRadius 大於 0 即為環圈，中央以 PieEventText 顯示 hover 的數值
+    id: 'partition-plot-donut',
     plugin: 'PartitionPlot',
-    titleKey: 'partitionBubble',
+    titleKey: 'partitionDonut',
     dataKey: 'partitionData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Bubble: {} } },
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.5 }, PieLabel: {}, PieEventText: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
     },
   },
   {
-    id: 'partition-plot-waffle',
+    id: 'partition-plot-nested-donut',
     plugin: 'PartitionPlot',
-    titleKey: 'partitionWaffle',
-    dataKey: 'partitionData',
+    titleKey: 'partitionNestedDonut',
+    dataKey: 'ringData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Waffle: {} } },
-        { type: 'Tooltip' },
+        { type: 'PartitionPlot', params: { datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 }, PieLabel: { outerRadius: 0.88, outerRadiusWhileHighlight: 0.9, labelCentroidFactor: 1.7 } } },
+        { type: 'PartitionPlot', params: { datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 }, PieLabel: { outerRadius: 0.6, outerRadiusWhileHighlight: 0.62, labelCentroidFactor: 1.4 } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+        { type: 'Legend', params: { datasetIndex: 1, Legend: { placement: 'top' } } },
       ],
     },
   },
   {
-    id: 'partition-plot-funnel',
+    id: 'partition-plot-half-donut',
     plugin: 'PartitionPlot',
-    titleKey: 'partitionFunnel',
-    dataKey: 'funnelData',
+    titleKey: 'partitionHalfDonut',
+    dataKey: 'partitionData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Funnel: {} } },
-        { type: 'Tooltip' },
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-gauge',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionGauge',
+    dataKey: 'gaugeData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -686,51 +727,28 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    id: 'partition-plot-half-donut',
+    // #82 水球圖：LiquidFill 的水位為數值 / targetValue
+    id: 'partition-plot-liquid-fill',
     plugin: 'PartitionPlot',
-    titleKey: 'partitionHalfDonut',
+    titleKey: 'partitionLiquidFill',
+    dataKey: 'progressData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { LiquidFill: { targetValue: 100 } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-bubble',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionBubble',
     dataKey: 'partitionData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 } } },
+        { type: 'PartitionPlot', params: { Bubble: {} } },
         { type: 'Tooltip' },
-      ],
-    },
-  },
-  {
-    id: 'partition-plot-gauge',
-    plugin: 'PartitionPlot',
-    titleKey: 'partitionGauge',
-    dataKey: 'gaugeData',
-    chart: {
-      plugins: [
-        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } } },
-        { type: 'Tooltip' },
-      ],
-    },
-  },
-  {
-    id: 'partition-plot-nested-donut',
-    plugin: 'PartitionPlot',
-    titleKey: 'partitionNestedDonut',
-    dataKey: 'ringData',
-    chart: {
-      plugins: [
-        { type: 'PartitionPlot', params: { datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 } } },
-        { type: 'PartitionPlot', params: { datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 } } },
-        { type: 'Tooltip' },
-      ],
-    },
-  },
-  {
-    id: 'partition-plot-pictogram',
-    plugin: 'PartitionPlot',
-    titleKey: 'partitionPictogram',
-    dataKey: 'partitionData',
-    chart: {
-      plugins: [
-        { type: 'PartitionPlot', params: { Waffle: { iconPath: 'M0.5,0.02L0.63,0.34L0.98,0.38L0.71,0.61L0.8,0.96L0.5,0.77L0.2,0.96L0.29,0.61L0.02,0.38L0.37,0.34Z' } } },
-        { type: 'Tooltip' },
+        { type: 'Legend' },
       ],
     },
   },
@@ -750,15 +768,26 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    // #82 水球圖：LiquidFill 的水位為數值 / targetValue
-    id: 'partition-plot-liquid-fill',
+    id: 'partition-plot-ranked-bubble',
     plugin: 'PartitionPlot',
-    titleKey: 'partitionLiquidFill',
-    dataKey: 'progressData',
+    titleKey: 'partitionRankedBubble',
+    dataKey: 'bubbleGroupData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { LiquidFill: { targetValue: 100 } } },
-        { type: 'Tooltip' },
+        { type: 'PartitionPlot', params: { Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5, bubbleLabel: { wordBreakAll: false } } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-grouped-ranked-bubble',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionGroupedRankedBubble',
+    dataKey: 'bubbleGroupData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Bubble: { groupBy: 'series', groupLayout: 'grid', gridRows: 1, gridColumns: 'auto', bubbleLabel: { wordBreakAll: false } } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -771,9 +800,45 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       plugins: [
         { type: 'PartitionPlot', params: { Bubble: { labelOnly: true } } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
       encoding: { color: { by: 'category' } },
+    },
+  },
+  {
+    id: 'partition-plot-waffle',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionWaffle',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Waffle: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-pictogram',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionPictogram',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Waffle: { iconPath: 'M0.5,0.02L0.63,0.34L0.98,0.38L0.71,0.61L0.8,0.96L0.5,0.77L0.2,0.96L0.29,0.61L0.02,0.38L0.37,0.34Z' } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-funnel',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionFunnel',
+    dataKey: 'funnelData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Funnel: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
     },
   },
 
@@ -852,7 +917,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       plugins: [
         { type: 'ScatterPlotWithHexbin', params: { Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -866,7 +931,7 @@ export const exampleRegistry: ExampleSpec[] = [
       encoding: regionalEncoding,
       plugins: [
         { type: 'ScatterPlot', params: { frameDimension: 'year', FramePlayer: {}, Bubble: {}, XYAxes: {} } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -879,7 +944,7 @@ export const exampleRegistry: ExampleSpec[] = [
       encoding: { multivariate: [{ from: 'x', name: 'x' }, { from: 'y', name: 'y' }] },
       plugins: [
         { type: 'ScatterPlot', params: { DensityContour: {}, Point: { radius: 2 }, XYAxes: {}, XZoom: {} } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -892,7 +957,7 @@ export const exampleRegistry: ExampleSpec[] = [
       encoding: regionalEncoding,
       plugins: [
         { type: 'ScatterPlot', params: { ConnectedLine: { orderDimension: 'year' }, Point: {}, XYAxes: {}, XZoom: {} } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -904,7 +969,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'networkForce',
     dataKey: 'networkData',
     chart: {
-      plugins: [{ type: 'NetworkPlot', params: { ForceDirected: {} } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'NetworkPlot', params: { ForceDirected: {} } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -913,7 +978,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'networkBubble',
     dataKey: 'networkData',
     chart: {
-      plugins: [{ type: 'NetworkPlot', params: { ForceDirectedBubble: {} } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'NetworkPlot', params: { ForceDirectedBubble: {} } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -922,7 +987,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'networkChord',
     dataKey: 'networkData',
     chart: {
-      plugins: [{ type: 'NetworkPlot', params: { Chord: { outerRadius: 0.62, innerRadius: 0.56 } } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'NetworkPlot', params: { Chord: { outerRadius: 0.62, innerRadius: 0.56 } } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -931,7 +996,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'networkRadial',
     dataKey: 'networkData',
     chart: {
-      plugins: [{ type: 'NetworkPlot', params: { ForceDirected: { layout: 'radial' } } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'NetworkPlot', params: { ForceDirected: { layout: 'radial' } } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -940,7 +1005,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'networkEgo',
     dataKey: 'networkData',
     chart: {
-      plugins: [{ type: 'NetworkPlot', params: { ForceDirectedBubble: { focusNode: 'gateway' } } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'NetworkPlot', params: { ForceDirectedBubble: { focusNode: 'gateway' } } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -949,7 +1014,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'networkCircular',
     dataKey: 'networkData',
     chart: {
-      plugins: [{ type: 'NetworkPlot', params: { ForceDirected: { layout: 'circular' } } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'NetworkPlot', params: { ForceDirected: { layout: 'circular' } } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -958,7 +1023,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'networkArcDiagram',
     dataKey: 'networkData',
     chart: {
-      plugins: [{ type: 'NetworkPlot', params: { ArcDiagram: {} } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'NetworkPlot', params: { ArcDiagram: {} } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
 
@@ -969,7 +1034,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'hierarchyTreeMap',
     dataKey: 'treeData',
     chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { TreeMap: {} } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'HierarchyPlot', params: { TreeMap: {} } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -978,7 +1043,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'hierarchySunburst',
     dataKey: 'treeData',
     chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { Sunburst: {} } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'HierarchyPlot', params: { Sunburst: {} } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -987,7 +1052,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'hierarchyIcicle',
     dataKey: 'treeData',
     chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { Icicle: {} } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'HierarchyPlot', params: { Icicle: {} } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -996,7 +1061,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'hierarchyTree',
     dataKey: 'treeData',
     chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { Tree: {} } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'HierarchyPlot', params: { Tree: {} } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -1005,7 +1070,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'hierarchyRadialTree',
     dataKey: 'treeData',
     chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { Tree: { layout: 'radial' } } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'HierarchyPlot', params: { Tree: { layout: 'radial' } } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -1014,7 +1079,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'hierarchyTreeMapDrilldown',
     dataKey: 'treeData',
     chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { TreeMap: { drilldown: true } } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'HierarchyPlot', params: { TreeMap: { drilldown: true } } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -1023,7 +1088,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'hierarchyCirclePack',
     dataKey: 'treeData',
     chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { CirclePack: {} } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'HierarchyPlot', params: { CirclePack: { zoomable: false } } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -1032,7 +1097,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'hierarchyCirclePackZoomable',
     dataKey: 'treeData',
     chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { CirclePack: { zoomable: true } } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'HierarchyPlot', params: { CirclePack: {} } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -1042,7 +1107,7 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'hierarchyForceTree',
     dataKey: 'treeData',
     chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { ForceTree: { expandDepth: 'all' } } }, { type: 'Tooltip' }],
+      plugins: [{ type: 'HierarchyPlot', params: { ForceTree: { expandDepth: 'all' } } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
 
@@ -1062,12 +1127,12 @@ export const exampleRegistry: ExampleSpec[] = [
             SeriesLabel: {},
             CounterText: {},
             ValueAxis: {},
-            autorun: true,
+            autoplay: true,
             loop: true,
             frameInterval: 600,
           },
         },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -1084,12 +1149,12 @@ export const exampleRegistry: ExampleSpec[] = [
           params: {
             RacingBubble: {},
             CounterText: {},
-            autorun: true,
+            autoplay: true,
             loop: true,
             frameInterval: 600,
           },
         },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -1112,7 +1177,7 @@ export const exampleRegistry: ExampleSpec[] = [
             CategoryZoom: {},
           },
         },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -1129,7 +1194,7 @@ export const exampleRegistry: ExampleSpec[] = [
           type: 'CategoricalPlot',
           params: { RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} },
         },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },  {
@@ -1190,7 +1255,7 @@ export const exampleRegistry: ExampleSpec[] = [
             CategoryGuide: {},
           },
         },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
       encoding: {
         category: { type: 'time' },
@@ -1210,7 +1275,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       plugins: [
         { type: 'WordCloudPlot', params: { Words: { rotationAngles: [0, 0, 0, 90] } } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -1223,7 +1288,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       plugins: [
         { type: 'FlowPlot', params: { Sankey: {} } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -1236,7 +1301,7 @@ export const exampleRegistry: ExampleSpec[] = [
       encoding: stockEncoding,
       plugins: [
         { type: 'RangePlot', params: { Candlestick: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend', params: { Legend: { items: [{ label: 'Up', colorType: 'positive' }, { label: 'Down', colorType: 'negative' }, { label: 'Flat', colorType: 'primary' }] } } },
       ],
     },
   },
@@ -1248,7 +1313,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       plugins: [
         { type: 'FlowPlot', params: { Alluvial: {} } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -1268,7 +1333,7 @@ export const exampleRegistry: ExampleSpec[] = [
           styles: { padding: { top: '68%', right: 20, bottom: 20, left: 20 } },
           Bar: {}, CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {},
         } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend', params: { Legend: { items: [{ label: 'Up', colorType: 'positive' }, { label: 'Down', colorType: 'negative' }, { label: 'Flat', colorType: 'primary' }, { label: 'Volume', colorType: 'data' }] } } },
       ],
     },
   },
@@ -1289,7 +1354,7 @@ export const exampleRegistry: ExampleSpec[] = [
           CategoryAxis: { ticks: 'auto' }, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {},
         } },
         { type: 'GridPlot', params: { Line: {}, valueScale: temperatureScale } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -1306,7 +1371,7 @@ export const exampleRegistry: ExampleSpec[] = [
           params: {
             styles: { highlightTarget: 'series' },
             RankLine: {},
-            RankedBubble: { sizeAdjust: 0.65 },
+            RankedBubble: { sizeFactor: 0.65 },
             RankAxis: {},
             CategoryAxis: {},
             CategoryGuide: {},
@@ -1422,7 +1487,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       plugins: [
         { type: 'SetPlot', params: { Venn: {} } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -1572,7 +1637,7 @@ export const exampleRegistry: ExampleSpec[] = [
       encoding: timelineEncoding,
       plugins: [
         { type: 'TimelinePlot', params: { TaskBar: { intervalDimensions: ['start', 'end'] }, TimeAxis: {}, ReferenceLine: { label: 'Today' } } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -1581,8 +1646,8 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       encoding: timelineEncoding,
       plugins: [
-        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: {} } },
-        { type: 'Tooltip' },
+        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickLineDashArray: '3 3' } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },
@@ -1594,7 +1659,7 @@ export const exampleRegistry: ExampleSpec[] = [
       ] },
       plugins: [
         { type: 'TimelinePlot', params: { TimeBubble: { radiusRange: [6, 24] }, TimeAxis: {} } },
-        { type: 'Tooltip' },
+        { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
   },

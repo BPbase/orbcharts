@@ -27,7 +27,7 @@ import type { ContainerPosition, GraphicStyles, Layout } from '../../../types/Pl
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { createForceDirectedCanvas } from './ForceDirectedCanvas'
 import { getEdgeNodeId } from './forceNetworkCanvas'
-import { applyForceLayoutForces } from '../networkLayout'
+import { applyForceLayoutForces, seedNetworkPositions } from '../networkLayout'
 
 // interface BubblesDatum extends ComputedDatumGraphNode {
 //   x: number
@@ -916,10 +916,12 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
       currentNodes = data.renderData.nodes
       currentNodeRadius = data.layerParams.point.radius
 
+      seedNetworkPositions(data.renderData.nodes, data.renderData.edges, data.layout,
+        data.layerParams.layout, data.layerParams.focusNode, data.clusterStrength)
       nodeGSelection = renderNodeG({
         nodeListGSelection: nodeListGSelection,
         nodes: data.renderData.nodes,
-      })
+      }).attr('transform', translateFn)
 
       nodeCircleSelection = renderNodeCircle({
         nodeGSelection: nodeGSelection,

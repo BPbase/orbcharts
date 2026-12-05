@@ -1,3 +1,4 @@
+import type { AreaCurve } from '../utils/d3Registry'
 import * as d3 from 'd3'
 import { getD3Curve } from '../utils/d3Registry'
 import {
@@ -20,7 +21,7 @@ import { createClassName, createUniID, getMinMaxValue } from '../utils/orbcharts
 import { gridCategoryPositionFnObservable, gridSelectionsObservable, gridSeriesPointerEnabledObservable } from '../utils/gridObservables'
 
 export interface BaseLineAreaParams {
-    lineCurve: string;
+    lineCurve: AreaCurve;
     linearGradientOpacity: [number, number];
 }
 
@@ -66,7 +67,7 @@ type ClipPathDatum = {
 
 
 // getAreaStartY：面積下緣的座標（例如堆疊面積的起點）；未提供時為數值軸的起點
-export function createAreaPath (lineCurve: string = 'curveLinear', valueAxisStart: number, getAreaStartY?: (d: ComputedLayoutDatumGrid) => number): d3.Line<ComputedLayoutDatumGrid> {
+export function createAreaPath (lineCurve: AreaCurve = 'curveLinear', valueAxisStart: number, getAreaStartY?: (d: ComputedLayoutDatumGrid) => number): d3.Line<ComputedLayoutDatumGrid> {
   return d3.area<ComputedLayoutDatumGrid>()
     .x((d) => d.axisX)
     .y0(d => getAreaStartY ? getAreaStartY(d) : valueAxisStart)

@@ -17,16 +17,16 @@ related:
 
 | 屬性 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `columnAmount` | `number` | `1` | 欄數 |
-| `rowAmount` | `number` | `1` | 列數 |
+| `columns` | `number` | `1` | 欄數 |
+| `rows` | `number` | `1` | 列數 |
 | `columnGap` | `number \| 'auto'` | `'auto'` | 欄間距 |
 | `rowGap` | `number \| 'auto'` | `'auto'` | 列間距 |
 
-預設 `{ columnAmount: 1, rowAmount: 1, columnGap: 'auto', rowGap: 'auto' }`,也就是單一圖表。`container` 的完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
+預設 `{ columns: 1, rows: 1, columnGap: 'auto', rowGap: 'auto' }`,也就是單一圖表。`container` 的完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 
 ## 排成兩欄
 
-`container` 與 Layer 名稱並列在同一個參數物件中。把 `columnAmount` 設為 `2`,子圖就會排成兩欄:
+`container` 與 Layer 名稱並列在同一個參數物件中。把 `columns` 設為 `2`,子圖就會排成兩欄:
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -42,7 +42,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
       CategoryAxis: {},
       ValueAxis: {},
       container: {
-        columnAmount: 2,
+        columns: 2,
         columnGap: 40,
       },
     }),

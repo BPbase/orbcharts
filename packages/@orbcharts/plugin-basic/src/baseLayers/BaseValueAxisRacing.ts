@@ -150,7 +150,7 @@ export function createBaseValueAxisRacing ({
       .style('stroke', fullParams.tickLineVisible
         ? getColor(fullParams.tickColorType, theme)
         : 'none')
-      .style('stroke-dasharray', fullParams.tickFullLineDasharray)
+      .style('stroke-dasharray', fullParams.tickLineDashArray)
       .attr('pointer-events', 'none')
 
     axisG.selectAll('path')

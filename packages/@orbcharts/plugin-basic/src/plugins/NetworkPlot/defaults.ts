@@ -81,7 +81,7 @@ export const DEFAULT_NETWORK_PLOT_FORCE_DIRECTED_BUBBLE_PARAMS: ForceDirectedBub
   bubble: {
     radiusMin: 15,
     radiusMax: 45,
-    arcScaleType: 'area',
+    sizeScaleType: 'area',
     fillColorType: 'data',
     strokeColorType: 'data',
     strokeWidth: 1,

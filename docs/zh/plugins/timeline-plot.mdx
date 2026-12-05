@@ -49,6 +49,17 @@ plot.showOnly(['Milestone', 'TimeAxis'])
 | `TimeAxis` | `dateFormat: 'auto'` | 顯示任務名稱與時間刻度。自動格式依時距與語系調整，也可傳入 d3 日期格式字串、Intl 選項或格式函式。 |
 | `ReferenceLine` | `value: 'today'`、`label: ''` | 在可見範圍內標示當地今天零時，也可指定固定的 epoch 毫秒。空字串會隱藏參考線文字。 |
 
+時間軸預設顯示軸線及短刻度。
+
+| 參數 | 用途 |
+|---|---|
+| `axisLineVisible`, `axisLineColorType` | 軸線顯示與色彩 |
+| `tickLineVisible`, `tickColorType`, `tickFullLine`, `tickLineDashArray` | 刻度線、顏色、全高格線與虛線 |
+| `ticks` | 預設 auto 依空間選擇；all 取全部資料時間，亦可指定數量或 { every, step } |
+| `tickFormat`, `tickTextRotate`, `tickTextColorType`, `tickPadding` | 時間格式（auto 沿用 dateFormat）、角度、文字色與間距 |
+| `label`, `labelOffset`, `labelColorType` | 軸標題、像素位移與色彩 |
+
+
 Plugin 預設啟用 `TaskBar` 與 `TimeAxis`。`graphicRenderer` 接受 `'canvas'`（預設）或 `'svg'`，可透過 `updateParams` 切換。`datasetIndex` 預設為 0，`visibleFilter` 預設包含全部資料。時間軸範圍由目前啟用的資料圖層和篩選後的資料決定。以 `styles` 控制留白、反白與動畫，預設四邊留白 20 px、轉場 300 ms。時間維度使用 `type: 'time'`，由 Encoding 將日期解析為 epoch 毫秒。圖形的顏色與 Tooltip 都沿用原始資料對應。
 
 ## 數值泡泡時間軸（#90）

@@ -36,9 +36,9 @@ export const DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS: CategoricalPlotPluginParams
 DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
 export const DEFAULT_CATEGORICAL_PLOT_RAISED_BUBBLES_PARAMS: CategoricalPlotRaisedBubblesParams = {
-  sizeAdjust: 0.8,
-  arcScaleType: 'area',
-  valueLinearOpacity: [0.5, 1],
+  sizeFactor: 0.8,
+  sizeScaleType: 'area',
+  opacityRange: [0.5, 1],
   showZeroValue: false
 }
 
@@ -53,7 +53,7 @@ export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_AXIS_PARAMS: CategoricalPlotCateg
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: false,
-  tickFullLineDasharray: 'none',
+  tickLineDashArray: 'none',
   tickColorType: 'secondary',
   tickTextRotate: 'auto',
   tickTextColorType: 'primary'
@@ -70,7 +70,7 @@ export const DEFAULT_CATEGORICAL_PLOT_VALUE_AXIS_PARAMS: CategoricalPlotValueAxi
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: true,
-  tickFullLineDasharray: 'none',
+  tickLineDashArray: 'none',
   tickColorType: 'secondary',
   tickTextRotate: 0,
   tickTextColorType: 'primary'
@@ -79,8 +79,8 @@ export const DEFAULT_CATEGORICAL_PLOT_VALUE_AXIS_PARAMS: CategoricalPlotValueAxi
 export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_ZOOM_PARAMS: CategoricalPlotCategoryZoomParams = {}
 
 export const DEFAULT_CATEGORICAL_PLOT_CATEGORY_AUX_PARAMS: CategoricalPlotCategoryGuideParams = {
-  showLine: true,
-  showLabel: 'auto',
+  lineVisible: true,
+  labelVisible: 'auto',
   lineDashArray: '3, 3',
   lineColorType: 'primary',
   labelColorType: 'primary',

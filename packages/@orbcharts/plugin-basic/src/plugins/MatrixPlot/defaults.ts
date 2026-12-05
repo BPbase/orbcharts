@@ -14,5 +14,5 @@ export const DEFAULT_MATRIX_PLOT_PARAMS: MatrixPlotPluginParams = {
 }
 export const DEFAULT_MATRIX_HEAT_CELL_PARAMS: MatrixPlotHeatCellParams = { cellGap: 2 }
 export const DEFAULT_MATRIX_BUBBLE_PARAMS: MatrixPlotMatrixBubbleParams = {
-  sizeAdjust: 0.8, arcScaleType: 'area', valueLinearOpacity: [0.5, 1], showZeroValue: false
+  sizeFactor: 0.8, sizeScaleType: 'area', opacityRange: [0.5, 1], showZeroValue: false
 }

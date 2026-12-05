@@ -30,12 +30,37 @@ export function circlePath(radius: number) {
   return p.toString()
 }
 
+export const labelValidator = { toBe: 'string', test: (value: unknown) => typeof value === 'string' }
+
+const statistics = {
+  From: ['fromLabel', '下界'],
+  To: ['toLabel', '上界'],
+  Count: ['countLabel', '筆數'],
+  Low: ['lowLabel', '下鬚'],
+  Q1: ['q1Label', '第一四分位數'],
+  Median: ['medianLabel', '中位數'],
+  Q3: ['q3Label', '第三四分位數'],
+  High: ['highLabel', '上鬚'],
+  Mean: ['meanLabel', '平均值'],
+  Min: ['minLabel', '最小值'],
+  Max: ['maxLabel', '最大值']
+} as const
+
+type Statistic = keyof typeof statistics
+type Labels = Partial<Record<(typeof statistics)[Statistic][0], string>>
+
 // 彙總圖形保留系列、原始資料與識別碼，Tooltip 顯示該圖形的統計維度。
-export function summaryDatum(datum: ModelDatumMultivariate, name: string, values: Record<string, number>): ModelDatumMultivariate {
-  return { ...datum, name, multivariate: Object.entries(values).map(([name, value], index) => ({ name, value, index })) }
+export function summaryDatum(datum: ModelDatumMultivariate, name: string, labels: Labels, locale: string, values: Partial<Record<Statistic, number>>): ModelDatumMultivariate {
+  const multivariate = (Object.keys(values) as Statistic[]).map((stat, index) => {
+    const [key, chinese] = statistics[stat]
+    const label = labels[key] ?? 'auto'
+    const localized = locale.split('-')[0] === 'zh' ? chinese : stat
+    return { name: label === 'auto' ? localized : label, value: values[stat]!, index }
+  })
+  return { ...datum, name, multivariate }
 }
 
-type Projection<P> = (data: DistributionData, layout: Layout, params: P) => Mark[]
+type Projection<P> = (data: DistributionData, layout: Layout, params: P, locale: string) => Mark[]
 type Frame = Mark & { opacity: number, shape: Path2D }
 
 export function distributionLayer<P extends object>(
@@ -103,10 +128,10 @@ export function distributionLayer<P extends object>(
         return hit
       }
     })
-    const geometry$ = combineLatest({ data: context.distribution$, layout: context.graphicLayout$, params: props.layerParams$ }).pipe(
+    const geometry$ = combineLatest({ data: context.distribution$, layout: context.graphicLayout$, params: props.layerParams$, locale: context.locale$ }).pipe(
       debounceTime(0),
-      map(({ data, layout, params }) => {
-        const marks = layout.width > 0 && layout.height > 0 ? project(data, layout, params) : []
+      map(({ data, layout, params, locale }) => {
+        const marks = layout.width > 0 && layout.height > 0 ? project(data, layout, params, locale) : []
         return marks.map(m => ({ ...m, x: layout.left + m.x, y: layout.top + m.y, shape: new Path2D(m.path) }))
       })
     )

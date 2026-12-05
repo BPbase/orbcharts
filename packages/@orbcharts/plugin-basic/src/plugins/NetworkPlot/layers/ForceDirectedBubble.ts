@@ -30,7 +30,7 @@ import { renderCircleText } from '../../../utils/d3Graphics'
 import { getMinMax } from '../../../utils/commonUtils'
 import { createForceDirectedBubbleCanvas } from './ForceDirectedBubbleCanvas'
 import { getEdgeNodeId } from './forceNetworkCanvas'
-import { applyForceLayoutForces } from '../networkLayout'
+import { applyForceLayoutForces, seedNetworkPositions } from '../networkLayout'
 
 // interface BubblesDatum extends ComputedDatumGraphNode {
 //   x: number
@@ -586,7 +586,7 @@ export function bubbleRenderDataObservables ({ computedData$, visibleComputedDat
       return d3.scalePow()
         .domain(data.nodeMinMaxValue)
         .range([data.layerParams.bubble.radiusMin, data.layerParams.bubble.radiusMax])
-        .exponent(data.layerParams.bubble.arcScaleType === 'area'
+        .exponent(data.layerParams.bubble.sizeScaleType === 'area'
           ? 0.5 // 數值映射面積（0.5為取平方根）
           : 1 // 數值映射半徑
         )
@@ -717,7 +717,7 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
         radiusMax: {
           toBeTypes: ['number']
         },
-        arcScaleType: {
+        sizeScaleType: {
           toBe: '"area" | "radius"',
           test: (value) => value === 'area' || value === 'radius'
         },
@@ -1065,10 +1065,12 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
     ).subscribe(data => {
       currentNodes = data.renderData.nodes
 
+      seedNetworkPositions(data.renderData.nodes, data.renderData.edges, data.layout,
+        data.layerParams.layout, data.layerParams.focusNode, data.clusterStrength)
       nodeGSelection = renderNodeG({
         nodeListGSelection: nodeListGSelection,
         nodes: data.renderData.nodes,
-      })
+      }).attr('transform', translateFn)
 
       nodeCircleSelection = renderNodeCircle({
         nodeGSelection: nodeGSelection,

@@ -43,7 +43,11 @@ function buildReadback(result: SandboxResult): PlaygroundReadback | null {
     const key = counts[p.name] === 1 ? p.name : `${p.name} #${counts[p.name]}`
     let value: unknown = null
     try {
-      value = p.instance.getParams()
+      const params = p.instance.getParams()
+      if (p.name === 'PartitionPlot' && params && typeof params === 'object' && 'separateSeries' in params && 'separateName' in params) {
+        const { separateSeries, separateName, ...current } = params
+        value = { ...current, ...(separateSeries ? { separateSeries } : {}), ...(separateName ? { separateName } : {}) }
+      } else value = params
     } catch {
       value = null
     }

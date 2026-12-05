@@ -39,15 +39,15 @@ export const DEFAULT_SCATTER_PLOT_BUBBLE_PARAMS: ScatterPlotBubbleParams = {
   fillColorType: 'data',
   strokeColorType: 'data',
   strokeWidth: 0,
-  valueLinearOpacity: [0.8, 0.8],
-  arcScaleType: 'area',
-  sizeAdjust: 0.5
+  opacityRange: [0.8, 0.8],
+  sizeScaleType: 'area',
+  sizeFactor: 0.5
 }
 
 export const DEFAULT_SCATTER_PLOT_X_Y_GUIDE_PARAMS: ScatterPlotXYGuideParams = {
   xAxis: {
-    showLine: true,
-    showLabel: true,
+    lineVisible: true,
+    labelVisible: true,
     lineDashArray: '3, 3',
     lineColorType: 'primary',
     labelColorType: 'primary',
@@ -57,8 +57,8 @@ export const DEFAULT_SCATTER_PLOT_X_Y_GUIDE_PARAMS: ScatterPlotXYGuideParams = {
     // labelRotate: 0
   },
   yAxis: {
-    showLine: true,
-    showLabel: true,
+    lineVisible: true,
+    labelVisible: true,
     lineDashArray: '3, 3',
     lineColorType: 'primary',
     labelColorType: 'primary',
@@ -82,7 +82,7 @@ export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
     tickLineVisible: true,
     tickPadding: 20,
     tickFullLine: true,
-    tickFullLineDasharray: 'none',
+    tickLineDashArray: 'none',
     tickColorType: 'secondary',
     tickTextColorType: 'primary'
   },
@@ -97,7 +97,7 @@ export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
     tickLineVisible: true,
     tickPadding: 20,
     tickFullLine: true,
-    tickFullLineDasharray: 'none',
+    tickLineDashArray: 'none',
     tickColorType: 'secondary',
     tickTextColorType: 'primary'
   }

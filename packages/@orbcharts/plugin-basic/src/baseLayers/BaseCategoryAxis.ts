@@ -56,7 +56,7 @@ export interface BaseCategoryAxisParams {
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
-    tickFullLineDasharray: string;
+    tickLineDashArray: string;
     tickColorType: ColorType;
     /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0） */
     tickTextRotate: number | 'auto';
@@ -337,7 +337,7 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
   xAxisEl.selectAll('line')
     .style('fill', 'none')
     .style('stroke', baseCategoryAxisParams.tickLineVisible == true ? getColor(baseCategoryAxisParams.tickColorType, theme) : 'none')
-    .style('stroke-dasharray', baseCategoryAxisParams.tickFullLineDasharray)
+    .style('stroke-dasharray', baseCategoryAxisParams.tickLineDashArray)
     .style('vector-effect', 'non-scaling-stroke') // 避免 scale 導致線條變形
     .attr('pointer-events', 'none')
 

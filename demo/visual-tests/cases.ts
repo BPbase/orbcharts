@@ -262,6 +262,12 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, Point: {}, CategoryAxis: {}, ValueAxis: {} })]
   },
   {
+    id: 'grid-curved-line',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: { lineCurve: 'curveMonotoneX' }, Point: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  {
     id: 'grid-area',
     data: gridData,
     renderers: BOTH,
@@ -293,7 +299,7 @@ export const visualCases: VisualCase[] = [
       ...noAnimation,
       ...withRenderer(r),
       separateSeries: true,
-      container: { columnAmount: 2, rowAmount: 2 },
+      container: { columns: 2, rows: 2 },
       Line: {},
       Point: {},
       CategoryAxis: {},
@@ -314,6 +320,30 @@ export const visualCases: VisualCase[] = [
     data: seriesData,
     renderers: null,
     createPlugins: () => [new PartitionPlot({ ...noAnimation, Pie: {}, PieLabel: {} })]
+  },
+  {
+    id: 'partition-grouped-pie',
+    data: [
+      { series: '2024', name: 'Web', value: 45 },
+      { series: '2024', name: 'App', value: 25 },
+      { series: '2024', name: 'Store', value: 30 },
+      { series: '2025', name: 'Web', value: 35 },
+      { series: '2025', name: 'App', value: 45 },
+      { series: '2025', name: 'Store', value: 20 },
+    ],
+    renderers: null,
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, separateBy: 'series', Pie: {}, PieLabel: {} }), new Legend()]
+  },
+  {
+    id: 'partition-category-pie',
+    data: [
+      { series: 'Web', category: 'North', name: 'Site A', value: 45 },
+      { series: 'Store', category: 'North', name: 'Shop A', value: 55 },
+      { series: 'Web', category: 'South', name: 'Site B', value: 65 },
+      { series: 'Store', category: 'South', name: 'Shop B', value: 35 },
+    ],
+    renderers: null,
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, separateBy: 'category', PanelLabel: {}, Pie: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 }, PieLabel: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 } }), new Legend()]
   },
   {
     id: 'partition-donut',
@@ -370,7 +400,7 @@ export const visualCases: VisualCase[] = [
     id: 'racing-bar',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autorun: false, RacingBar: {}, ValueAxis: {}, ValueLabel: {}, SeriesLabel: {}, CounterText: {} } as any)]
+    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autoplay: false, RacingBar: {}, ValueAxis: {}, ValueLabel: {}, SeriesLabel: {}, CounterText: {} } as any)]
   },
   {
     id: 'ranked-bubble',
@@ -712,7 +742,7 @@ export const visualCases: VisualCase[] = [
     id: 'ranked-bump',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankedBubble: { sizeAdjust: 0.65 }, CategoryAxis: {}, RankAxis: {} } as any)]
+    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankedBubble: { sizeFactor: 0.65 }, CategoryAxis: {}, RankAxis: {} } as any)]
   },
   {
     id: 'grid-value-label', data: weeklyOrders, renderers: BOTH,
@@ -930,7 +960,7 @@ export const visualCases: VisualCase[] = [
       { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
     ],
     renderers: BOTH,
-    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: {} } as any)]
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: { zoomable: false } } as any)]
   },
   {
     id: 'hierarchy-circle-pack-zoomable',
@@ -948,7 +978,7 @@ export const visualCases: VisualCase[] = [
       { id: 'sup', name: 'Support', parent: 'sv', value: 22, series: 'Services' }
     ],
     renderers: BOTH,
-    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: { zoomable: true } } as any)]
+    createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: {} } as any)]
   },
   {
     id: 'partition-waffle',
@@ -1056,8 +1086,8 @@ export const visualCases: VisualCase[] = [
     data: seriesData,
     renderers: null,
     createPlugins: () => [
-      new PartitionPlot({ ...noAnimation, Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 } }),
-      new Tooltip()
+      new PartitionPlot({ ...noAnimation, Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 } }),
+      new Tooltip(), new Legend()
     ]
   },
   {
@@ -1117,8 +1147,8 @@ export const visualCases: VisualCase[] = [
     data: gaugeData,
     renderers: BOTH,
     createPlugins: r => [
-      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } }),
-      new Tooltip()
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } }),
+      new Tooltip(), new Legend()
     ]
   },
   {
@@ -1126,9 +1156,9 @@ export const visualCases: VisualCase[] = [
     data: ringData,
     renderers: null,
     createPlugins: () => [
-      new PartitionPlot({ ...noAnimation, datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 } }),
-      new PartitionPlot({ ...noAnimation, datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 } }),
-      new Tooltip()
+      new PartitionPlot({ ...noAnimation, datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 }, PieLabel: { outerRadius: 0.88, outerRadiusWhileHighlight: 0.9, labelCentroidFactor: 1.7 } }),
+      new PartitionPlot({ ...noAnimation, datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 }, PieLabel: { outerRadius: 0.6, outerRadiusWhileHighlight: 0.62, labelCentroidFactor: 1.4 } }),
+      new Tooltip(), new Legend(), new Legend({ datasetIndex: 1, Legend: { placement: 'top' } })
     ]
   },
   {
@@ -1186,6 +1216,20 @@ export const visualCases: VisualCase[] = [
     settleMs: 6000,
     createPlugins: () => [new PartitionPlot({ ...noAnimation, Bubble: { groupBy: 'series' } })]
   },
+  {
+    id: 'partition-ranked-bubble',
+    data: bubbleGroupData(),
+    renderers: null,
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5 } }), new Legend()]
+  },
+  {
+    id: 'partition-grouped-ranked-bubble',
+    data: bubbleGroupData(),
+    renderers: null,
+    createPlugins: () => [new PartitionPlot({
+      ...noAnimation, Bubble: { groupBy: 'series', groupLayout: 'grid', gridRows: 1, gridColumns: 'auto' }
+    }), new Legend()]
+  },
   // #82 水球：關閉波浪動畫（waveDuration: 0）讓畫面固定；水面穿過文字時上下兩色
   {
     id: 'partition-liquid-fill',
@@ -1213,7 +1257,7 @@ export const visualCases: VisualCase[] = [
     renderers: BOTH,
     createPlugins: r => [
       new ScatterPlotWithHexbin({ ...noAnimation, ...withRenderer(r), Hexbin: { radius: 14 }, XYAxes: {}, XZoom: {} }),
-      new Tooltip()
+      new Tooltip(), new Legend()
     ]
   },
   // ---- DistributionPlot 進階分布與力導向蜂群（T-ORB-DIST）----
@@ -1293,13 +1337,13 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirectedBubble: {}, GroupHull: {} } as any)]
   },
   // ---- RacingPlot 競賽泡泡（T-ORB-RACE）----
-  // #80 停在第一幀（autorun: false）
+  // #80 停在第一幀（autoplay: false）
   {
     id: 'racing-bubble',
     data: gridData,
     renderers: BOTH,
     settleMs: 6000,
-    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autorun: false, RacingBubble: {}, CounterText: {} } as any)]
+    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autoplay: false, RacingBubble: {}, CounterText: {} } as any)]
   },
   {
     // #31 瀑布圖
@@ -1406,7 +1450,7 @@ export const visualCases: VisualCase[] = [
   },
   {
     id: 'timeline-milestones', data: timelineCaseData(), renderers: BOTH, encoding: timelineEncoding(),
-    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: {} }), new Tooltip()]
+    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickLineDashArray: '3 3' } }), new Tooltip()]
   },
   {
     // #90 泡泡大小表示使用人數，同一天的事件沿垂直方向避讓。
@@ -1435,7 +1479,7 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [
       new GridPlot({
         ...noAnimation, ...withRenderer(r),
-        separateSeries: true, container: { columnAmount: 2, rowAmount: 2 },
+        separateSeries: true, container: { columns: 2, rows: 2 },
         Bar: {}, CategoryAxis: {}, ValueAxis: {}
       }),
       new Tooltip(), new Legend()

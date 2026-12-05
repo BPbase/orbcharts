@@ -72,7 +72,7 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
       tickFullLine: {
         toBeTypes: ['boolean']
       },
-      tickFullLineDasharray: {
+      tickLineDashArray: {
         toBeTypes: ['string']
       },
       tickColorType: {

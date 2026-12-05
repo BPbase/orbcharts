@@ -92,6 +92,7 @@ Legend 只有一個 Layer，名稱同樣為 `Legend`：
 | `listRectHeight` | `number` | `14` | 色塊高度 |
 | `listRectRadius` | `number` | `0` | 色塊圓角 |
 | `textColorType` | `ColorType` | `'primary'` | 文字顏色 |
+| `items` | `'auto' \| { label: string, colorType: ColorType }[]` | `'auto'` | 分類圖例的自訂文字與主題色。 |
 | `legendType` | `'auto' \| 'category' \| 'continuous'` | `'auto'` | 圖例類型。`'auto'` 在 `encoding.color.by` 為 `'value'` 時顯示連續色條，其餘顯示分類圖例；`'category'` 一律為分類圖例；`'continuous'` 顯示連續色條（沒有依數值上色時改為分類圖例） |
 | `valueFormat` | `NumberFormat` | `'auto'` | 連續色條的數值格式（見[語系與數字格式](/docs/api/format)） |
 

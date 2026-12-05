@@ -427,6 +427,7 @@ export const scatterPlotConfig: DefinePluginConfig<
       shareReplay({ bufferSize: 1, refCount: true })
     )
     const extendsContext: ScatterPlotExtendContext = {
+      setCountDomain: countDomain => props.updateShared({ countDomain }),
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
@@ -529,10 +530,10 @@ export const scatterPlotConfig: DefinePluginConfig<
     }
     if (params.container) {
       const containerResult = validateObject(params.container, {
-        columnAmount: {
+        columns: {
           toBeTypes: ['number']
         },
-        rowAmount: {
+        rows: {
           toBeTypes: ['number']
         },
         columnGap: {

@@ -1,3 +1,4 @@
+import type { LineCurve } from '../../utils/d3Registry'
 import type { Observable } from 'rxjs'
 import type { ColorType, ModelDatumGrid } from '@orbcharts/core'
 import type { GraphicStyles, Layout, NumberFormat, Padding, VisibleFilter } from '../../types/PluginParams'
@@ -151,7 +152,7 @@ export interface PolarPlotPolarAxisParams {
 
 export interface PolarPlotRadarParams {
   /** 雷達折線曲線類型（建議使用封閉曲線如 `'curveLinearClosed'`、`'curveCardinalClosed'`），預設 `'curveLinearClosed'`。 */
-  lineCurve: string
+  lineCurve: LineCurve
   /** 雷達邊線寬度（px），預設 2。 */
   lineWidth: number
   /** 是否填入多邊形底色，預設 true。 */

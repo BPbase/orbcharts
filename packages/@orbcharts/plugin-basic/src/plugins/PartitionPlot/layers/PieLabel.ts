@@ -50,11 +50,11 @@ const lineGClassName = createClassName(pluginName, layerName, 'line-g')
 const textClassName = createClassName(pluginName, layerName, 'text')
 const pieOuterCentroid = 2
 
-function makeRenderData ({ pieData, arc, arcMouseover, labelCentroid, lineStartCentroid, layerParams }: {
+function makeRenderData ({ pieData, arc, arcMouseover, labelCentroidFactor, lineStartCentroid, layerParams }: {
   pieData: PieDatum[]
   arc: d3.Arc<any, d3.DefaultArcObject>
   arcMouseover: d3.Arc<any, d3.DefaultArcObject>
-  labelCentroid: number
+  labelCentroidFactor: number
   lineStartCentroid: number
   layerParams: PartitionPlotPieLabelParams
 }): RenderDatum[] {
@@ -71,10 +71,10 @@ function makeRenderData ({ pieData, arc, arcMouseover, labelCentroid, lineStartC
         lineStartY: _y * lineStartCentroid,
         lineStartMouseoverX: _mouseoverX * lineStartCentroid,
         lineStartMouseoverY: _mouseoverY * lineStartCentroid,
-        x: _x * labelCentroid!,
-        y: _y * labelCentroid!,
-        mouseoverX: _mouseoverX * labelCentroid!,
-        mouseoverY: _mouseoverY * labelCentroid!,
+        x: _x * labelCentroidFactor!,
+        y: _y * labelCentroidFactor!,
+        mouseoverX: _mouseoverX * labelCentroidFactor!,
+        mouseoverY: _mouseoverY * labelCentroidFactor!,
         textWidth: 0, // 後面再做計算
         collisionShiftX: 0, // 後面再做計算
         collisionShiftY: 0, // 後面再做計算
@@ -104,7 +104,7 @@ function renderLabel ({ labelGSelection, data, layerParams, pluginParams, theme,
   const textSelection = labelGSelection
     .selectAll<SVGTextElement, RenderDatum>('text')
     .data(data, d => d.pieDatum.id)
-    .join('text')
+    .join(enter => enter.append('text').attr('transform', d => `translate(${d.x},${d.y})`))
     .classed(textClassName, true)
     .attr('font-weight', 'bold')
     .attr('text-anchor', d => d.quadrant == 1 || d.quadrant == 4 ? 'start' : 'end')
@@ -445,9 +445,9 @@ function createEachPieLabel (context: {
   const lineStartCentroid$ = context.layerParams$.pipe(
     takeUntil(destroy$),
     map(d => {
-      return d.labelCentroid >= pieOuterCentroid
+      return d.labelCentroidFactor >= pieOuterCentroid
         ? pieOuterCentroid // 當 label在 pie的外側時，線條從 pie的邊緣開始
-        : d.labelCentroid // 當 label在 pie的內側時，線條從 label未偏移前的位置開始
+        : d.labelCentroidFactor // 當 label在 pie的內側時，線條從 label未偏移前的位置開始
 
     })
   )
@@ -492,7 +492,7 @@ function createEachPieLabel (context: {
       pieData,
       arc,
       arcMouseover,
-      labelCentroid: data.layerParams.labelCentroid,
+      labelCentroidFactor: data.layerParams.labelCentroidFactor,
       lineStartCentroid: data.lineStartCentroid,
       layerParams: data.layerParams
     })
@@ -568,7 +568,7 @@ export const PieLabel = defineSVGLayer<PartitionPlotExtendContext, PartitionPlot
       endAngle: {
         toBeTypes: ['number'],
       },
-      labelCentroid: {
+      labelCentroidFactor: {
         toBeTypes: ['number'],
       },
       labelFn: {

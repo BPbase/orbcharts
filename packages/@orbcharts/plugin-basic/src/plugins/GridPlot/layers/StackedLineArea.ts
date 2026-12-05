@@ -1,3 +1,4 @@
+import { isAreaCurve } from '../../../utils/d3Registry'
 import * as d3 from 'd3'
 import { map, shareReplay, Subject, takeUntil, Observable } from 'rxjs'
 import type { GridPlotStackedLineAreaParams, GridPlotPluginParams, ComputedStackedAxesDataGrid, ComputedLayoutDatumGrid, ComputedStackedLayoutDatumGrid } from '../types'
@@ -38,9 +39,7 @@ export const StackedLineArea = defineLayer<GridPlotExtendContext, GridPlotPlugin
   initShow: false,
   validator: (params) => {
     const result = validateObject(params, {
-      lineCurve: {
-        toBeTypes: ['string']
-      },
+      lineCurve: { toBe: 'AreaCurve', test: isAreaCurve },
       linearGradientOpacity: {
         toBe: '[number, number]',
         test: (value: any) => {

@@ -59,7 +59,7 @@ export const DEFAULT_RANGE_PLOT_CATEGORY_AXIS_PARAMS: RangePlotCategoryAxisParam
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: false,
-  tickFullLineDasharray: 'none',
+  tickLineDashArray: 'none',
   tickColorType: 'secondary',
   tickTextRotate: 'auto',
   tickTextColorType: 'primary'
@@ -76,7 +76,7 @@ export const DEFAULT_RANGE_PLOT_VALUE_AXIS_PARAMS: RangePlotValueAxisParams = {
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: true,
-  tickFullLineDasharray: 'none',
+  tickLineDashArray: 'none',
   tickColorType: 'secondary',
   tickTextRotate: 0,
   tickTextColorType: 'primary'
@@ -85,8 +85,8 @@ export const DEFAULT_RANGE_PLOT_VALUE_AXIS_PARAMS: RangePlotValueAxisParams = {
 export const DEFAULT_RANGE_PLOT_CATEGORY_ZOOM_PARAMS: RangePlotCategoryZoomParams = {}
 
 export const DEFAULT_RANGE_PLOT_CATEGORY_AUX_PARAMS: RangePlotCategoryGuideParams = {
-  showLine: true,
-  showLabel: 'auto',
+  lineVisible: true,
+  labelVisible: 'auto',
   lineDashArray: '3, 3',
   lineColorType: 'primary',
   labelColorType: 'primary',

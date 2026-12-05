@@ -43,6 +43,8 @@ export interface LegendAllLayerParams {
 export interface LegendLegendParams {
   // position: 'top' | 'bottom' | 'left' | 'right'
   // justify: 'start' | 'center' | 'end'
+  /** 分類圖例項目。auto 依資料產生；自訂項目以主題色描述圖形的語意。 */
+  items: 'auto' | { label: string, colorType: ColorType }[]
   placement: Placement
   padding: number
   backgroundColorType: ColorType

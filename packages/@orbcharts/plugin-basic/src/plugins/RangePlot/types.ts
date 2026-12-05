@@ -141,7 +141,8 @@ export interface RangePlotCategoryAxisParams {
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
-  tickFullLineDasharray: string
+  /** 刻度線的 SVG 虛線樣式。 */
+  tickLineDashArray: string
   tickColorType: ColorType
   /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0） */
   tickTextRotate: number | 'auto'
@@ -160,7 +161,8 @@ export interface RangePlotValueAxisParams {
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
-  tickFullLineDasharray: string
+  /** 刻度線的 SVG 虛線樣式。 */
+  tickLineDashArray: string
   tickColorType: ColorType
   tickTextRotate: number
   tickTextColorType: ColorType
@@ -171,9 +173,10 @@ export interface RangePlotCategoryZoomParams {
 }
 
 export interface RangePlotCategoryGuideParams {
-  showLine: boolean
+  /** 是否顯示游標輔助線。 */
+  lineVisible: boolean
   /** 是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上） */
-  showLabel: boolean | 'auto'
+  labelVisible: boolean | 'auto'
   lineDashArray: string
   lineColorType: ColorType
   labelColorType: ColorType

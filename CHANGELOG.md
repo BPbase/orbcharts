@@ -13,12 +13,32 @@
 
 從 4.1.1 升級至 5.0.0 時，請檢查以下用法。
 
+- PartitionPlot 的 `separateSeries: true`、`separateName: true` 分別改用 `separateBy: 'series'`、`separateBy: 'name'`。舊參數仍相容。
 - **建立圖表時必須指定主題**：使用整合套件時加入 `import { classic } from 'orbcharts'`；分開安裝時則從 `@orbcharts/theme-basic` 匯入，再用 `new OrbCharts(el, { theme: classic, data, plugins })` 沿用 4.x 的前 10 個類別色。原本只傳局部主題時，可在建立後用 `chart.updateTheme(原設定)` 套用；只改明暗模式也可直接傳 `theme: { ...classic, colorScheme: 'dark' }`。
 - **自行呼叫格式函式**：類別軸的 `tickFormat` 與輔助線的 `labelTextFormat` 預設為 `'auto'`。若從 `getParams()` 取出 formatter，請先用 `typeof formatter === 'function'` 判斷再呼叫；若只需顯示圖表標籤，可直接交由圖層格式化。
-- **隱藏類別軸但保留游標標籤**：在該 Plugin 明確設定 `CategoryGuide: { showLabel: true }`。預設的 `'auto'` 會跟隨 CategoryAxis 的顯示狀態。
+- **隱藏類別軸但保留游標標籤**：在該 Plugin 明確設定 `CategoryGuide: { labelVisible: true }`。預設的 `'auto'` 會跟隨 CategoryAxis 的顯示狀態。
 - **直接在瀏覽器載入 ES 模組**：若原本只複製單一 `dist/*.es.js`，請改用 bundler 從套件名稱匯入，或改載入自帶相依套件的 UMD 檔。新的 ES 入口會引用 `dist/es/` 下的模組與外部套件。
 
+**Plugin 與 Layer 參數更名**。建立圖表與呼叫 `updateParams()` 時都使用新鍵名，既有設定值可直接搬移。
+
+| 適用範圍 | 舊名稱 | v5 名稱 |
+| --- | --- | --- |
+| CategoryGuide、XYGuide | `showLabel`、`showLine` | `labelVisible`、`lineVisible` |
+| 座標軸刻度線 | `tickFullLineDasharray` | `tickLineDashArray` |
+| 泡泡的數值透明度範圍 | `valueLinearOpacity` | `opacityRange` |
+| 分面容器 | `container.columnAmount`、`container.rowAmount` | `container.columns`、`container.rows` |
+| 泡泡與玫瑰圖的大小映射 | `arcScaleType` | `sizeScaleType` |
+| 泡泡大小倍率 | `sizeAdjust` | `sizeFactor` |
+| PieLabel、RoseLabel 的質心倍率 | `labelCentroid` | `labelCentroidFactor` |
+| RacingPlot 自動播放 | `autorun` | `autoplay` |
+
 ### Added
+
+- `PartitionPlot.separateBy` 支援依名稱、類別或系列分圖。圓餅圖與鬆餅圖可用共用的 `PanelLabel` 顯示各格的分圖值。
+- `PartitionPlot.Bubble` 支援個別泡泡與系列群的自然或棋盤排列，可設定棋盤列數（`gridRows`）、欄數（`gridColumns`）及升降冪。排名預設由大到小，分群排名依系列內可見泡泡的數值總和排列，切換排序時整群一起移動。切換分群、排列與半徑比例尺時，既有泡泡從目前位置與尺寸接續動畫。
+- Legend 新增 `items`，可指定分類圖例的文字與主題色，例如 K 線圖的上漲、下跌與平盤。
+- Hexbin 搭配 Legend 時顯示目前六角箱計數的連續色階，縮放與篩選時同步更新。
+- 六角密度圖新增 `Hexbin.countLabel`，可自訂 Tooltip 計數欄名；預設依圖表語系顯示「筆數」或 `Count`。
 - `orbcharts` 統一匯出 core、theme-basic 與 plugin-basic；density、flow、set、wordcloud 維持按需安裝。
 - 新增 `@orbcharts/theme-basic`，具名匯出 17 組可共用的唯讀主題，每組含淺色與深色各 20 個類別色。官網展示以 `pulsar` 起始。
 - **依數值上色**：`encoding.color.by` 新增 `'value'`，搭配 `scale`（`'sequential'` / `'diverging'`）、`domain`（`'auto'` 或 `[min, max]`）、`midpoint`、`dimension`（multivariate 使用的維度）。core 依數值算出每筆資料的顏色，既有以 `'data'` 取色的 Layer 不需修改即可套用，可用於熱力圖、依數值深淺上色的 TreeMap、泡泡等。色票之間在 OKLab 色彩空間插值。
@@ -37,7 +57,7 @@
 
 - **共用類別軸（多面板）**：GridPlot、CategoricalPlot、RankedPlot、RangePlot 新增 `categoryLink: 'auto' | 'none' | string`（預設 `'auto'`）。同一組的 Plugin 同步縮放（在同組任一面板的繪圖區上都能縮放，之後加入的 Plugin 也套用目前的縮放）、同步 CategoryGuide 輔助線，並對齊繪圖區（不同名的 Plugin 也對齊）；`'none'` 或不同的群組名稱各自獨立。`'zoom'` 事件的 `data` 新增 `categoryLink`、`version`。
 - 所有 Plugin 的 `styles.padding` 支援百分比字串（例如 `'30%'`，左右相對於圖表寬、上下相對於高），可把多個 Plugin 排成不同比例的面板。
-- CategoryGuide 的 `showLabel` 新增 `'auto'`（見 Changed）。
+- CategoryGuide 的 `labelVisible` 新增 `'auto'`（見 Changed）。
 - GridPlot 新增 `categoryScale.scaleType: 'time'`。Line、LineArea、Point 可依實際經過時間定位，支援日曆刻度、縮放與輔助線。預設 `'band'` 維持等距排列。啟用不相容圖層時，GridPlot 會提示並暫時使用等距排列。
 - GridPlot 新增 `BarsPN`、`StackedLineArea` 與 `mirrorSeries`（預設 `[]`），可繪製正負值長條圖、堆疊區域圖與人口金字塔。鏡射系列的數值軸以零對稱，刻度顯示絕對值，Tooltip 保留原始值。
 - GridPlot 的 `StackedBar`、`StackedLineArea` 與 `StackedValueAxis` 共用堆疊設定。
@@ -69,12 +89,21 @@
   - `@orbcharts/plugin-set` 提供 `SetPlot` 的 `Venn`，以 venn.js 繪製 series 資料。系列名稱以分隔符號（預設 `&`）標示交集，支援單一集合與高階交集的命中及高亮。
 
 ### Changed
+
+- 統一 Plugin 與 Layer 的八組參數名稱，完整對照見上方「從 4.x 升級」。
+
+- `PartitionPlot.Pie` 切換 `separateSeries` 時，既有扇形會從目前的圓心、半徑與角度平滑過渡到新位置。
+- 折線與雷達圖的 `lineCurve` 限定為 20 個 D3 曲線名稱，面積圖排除僅適用於線的 `curveBundle`。
+- TimelinePlot 的 TimeAxis 預設顯示軸線與刻度線，並提供與 CategoryAxis 一致的樣式及時間刻度控制。
+- PartitionPlot 的部分圓弧預設在扣除圖例後依可見內容置中；`centerOffset: [0, 0]` 可保留原本位置，或傳入像素位移。
+- CirclePack 預設開啟點擊縮放並顯示麵包屑。需要原本的靜態版面時請設定 `zoomable: false`。
+- DistributionPlot 的 Histogram、BoxPlot、Violin、Ridgeline 統計欄名在中文語系改用中文，各欄可獨立覆寫；其他語系沿用英文。
 - `OrbCharts` 建構式要求完整的 `theme`，core 移除內建配色。
 - GridPlot 的 `Bar`、`BarsPN`、`TriangleBar`、`StackedBar` 的 `barGroupPadding` 新增 `'auto'` 並設為預設值（原本為固定的 40、20、10px）：群組間距為類別寬度的 30%，但不超過原本的預設值；`barWidth` 也是 `'auto'` 時，群組內的 `barPadding` 不超過每根長條可用寬度的 20%。修正類別多（或 series 多）時長條被壓到 1px 的問題。對既有使用者的影響：類別寬度夠大時（Bar 約 133px 以上）外觀不變；類別較多的圖表長條變寬、間距變小。要維持原本的外觀，請明確設定 `barGroupPadding: 40`（TriangleBar 為 20、StackedBar 為 10）。
 - GridPlot、CategoricalPlot、RankedPlot 類別軸的 `tickFormat` 與 GridPlot、CategoricalPlot CategoryGuide 的 `labelTextFormat` 預設值由函式 `text => text` 改為 `'auto'`（文字類別同樣原樣顯示，輸出不變）；讀取預設參數的程式會取得字串 `'auto'`。
 - `DateFormat` 的 `'auto'` 在時間不是午夜時加上時、分。
 - `classic` 的 `data` 色票由 10 色擴充為 20 色（淺色、深色各新增 10 色，原本的 10 色不變）。對既有使用者的影響：超過 10 個 series（或類別、dataset）的圖表，第 11 個以後原本會循環回到第 1 色，現在使用新的顏色；使用自訂 Theme 時不受影響。
-- GridPlot、CategoricalPlot、RankedPlot、RangePlot 的 CategoryGuide `showLabel` 預設值由 `true` 改為 `'auto'`：此 Plugin 有顯示 CategoryAxis 時才顯示標籤。對既有使用者的影響：沒有顯示 CategoryAxis 的 Plugin 不再顯示輔助線標籤，需要時設 `showLabel: true`。
+- GridPlot、CategoricalPlot、RankedPlot、RangePlot 的 CategoryGuide `labelVisible` 預設值由 `true` 改為 `'auto'`：此 Plugin 有顯示 CategoryAxis 時才顯示標籤。對既有使用者的影響：沒有顯示 CategoryAxis 的 Plugin 不再顯示輔助線標籤，需要時設 `labelVisible: true`。
 - CategoryGuide 輔助線改為滑鼠在同一個 `categoryLink` 群組的繪圖區內才顯示（原本滑鼠在整張圖任何位置都顯示，包含留白與 Legend 上）。
 - 同一張圖中不同名的類別軸 Plugin（例如 RangePlot 與 GridPlot）預設會對齊繪圖區（原本只有同名 Plugin 對齊）。對既有使用者的影響：混用這些 Plugin 的圖表，繪圖區可能因此變窄；不需要時設 `categoryLink: 'none'`。
 - 類別軸與 ScatterPlot X 軸的縮放改以滑鼠所在的繪圖區為準：滑鼠不在繪圖區內時不攔截滾輪（頁面可正常捲動），縮放也改以滑鼠位置為中心（原本有繪圖區左側留白的偏移）。
@@ -83,6 +112,8 @@
 - PartitionPlot 的 `Bubble` 與 NetworkPlot 的 `ForceDirectedBubble` 共用力導向模擬、拖曳與清理機制。
 
 ### Fixed
+- 力導向網路的新節點從繪圖區中心附近、群組中心附近或指定版面位置開始，減少載入時的跳動。
+- Tooltip 在缺少資料名稱、系列或類別時略過空標題列，系列標題顯示系列名稱。
 
 - WordCloudPlot 首次排字會先扣除可見圖例的留白，避免文字與圖例重疊。
 

@@ -40,9 +40,9 @@ export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
 DEFAULT_RANKED_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
 export const DEFAULT_RANKED_PLOT_RANKED_BUBBLE_PARAMS: RankedPlotRankedBubbleParams = {
-  sizeAdjust: 0.8,
-  arcScaleType: 'area',
-  valueLinearOpacity: [0.5, 1],
+  sizeFactor: 0.8,
+  sizeScaleType: 'area',
+  opacityRange: [0.5, 1],
   showZeroValue: false
 }
 
@@ -55,8 +55,8 @@ export const DEFAULT_RANKED_PLOT_RANK_AXIS_PARAMS: RankedPlotRankAxisParams = {
 }
 
 export const DEFAULT_RANKED_PLOT_CATEGORY_GUIDE_PARAMS: RankedPlotCategoryGuideParams = {
-  showLine: true,
-  showLabel: 'auto',
+  lineVisible: true,
+  labelVisible: 'auto',
   lineDashArray: '3, 3',
   lineColorType: 'primary',
   labelColorType: 'primary',
@@ -77,7 +77,7 @@ export const DEFAULT_RANKED_PLOT_CATEGORY_AXIS_PARAMS: RankedPlotCategoryAxisPar
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: false,
-  tickFullLineDasharray: 'none',
+  tickLineDashArray: 'none',
   tickColorType: 'secondary',
   tickTextRotate: 'auto',
   tickTextColorType: 'primary',

@@ -92,6 +92,7 @@ Legend has a single Layer, also named `Legend`:
 | `listRectHeight` | `number` | `14` | Color swatch height |
 | `listRectRadius` | `number` | `0` | Color swatch corner radius |
 | `textColorType` | `ColorType` | `'primary'` | Text color |
+| `items` | `'auto' \| { label: string, colorType: ColorType }[]` | `'auto'` | Custom categorical legend labels and theme colors. |
 | `legendType` | `'auto' \| 'category' \| 'continuous'` | `'auto'` | Legend type. `'auto'` shows a continuous color bar when `encoding.color.by` is `'value'` and a categorical legend otherwise; `'category'` always shows the categorical legend; `'continuous'` shows the color bar (falls back to categorical when not coloring by value) |
 | `valueFormat` | `NumberFormat` | `'auto'` | Number format of the color bar labels (see [Locale and Number Formats](/docs/api/format)) |
 

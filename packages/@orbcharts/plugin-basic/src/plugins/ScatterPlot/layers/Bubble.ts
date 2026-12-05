@@ -221,7 +221,7 @@ function bubbleDataObservable ({ context, layerParams$, destroy$ }: {
     map(data => {
       return d3.scaleLinear()
         .domain(data.filteredMinMaxValue)
-        .range(data.layerParams.valueLinearOpacity)
+        .range(data.layerParams.opacityRange)
     })
   )
 
@@ -234,7 +234,7 @@ function bubbleDataObservable ({ context, layerParams$, destroy$ }: {
     map(data => {
       // 場景最短邊
       const fullRadius = Math.min(...[data.layout.width, data.layout.height]) / 2
-      return fullRadius * data.layerParams.sizeAdjust
+      return fullRadius * data.layerParams.sizeFactor
     })
   )
 
@@ -258,7 +258,7 @@ function bubbleDataObservable ({ context, layerParams$, destroy$ }: {
       return d3.scalePow()
         .domain([0, data.totalValue])
         .range([0, data.totalR])
-        .exponent(data.layerParams.arcScaleType === 'area'
+        .exponent(data.layerParams.sizeScaleType === 'area'
           ? 0.5 // 數值映射面積（0.5為取平方根）
           : 1 // 數值映射半徑
         )
@@ -274,7 +274,7 @@ function bubbleDataObservable ({ context, layerParams$, destroy$ }: {
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
-      return data.layerParams.arcScaleType === 'area'
+      return data.layerParams.sizeScaleType === 'area'
         ? 1
         // 當數值映射半徑時，多個小圓的總面積會小於大圓的面積，所以要計算縮放比例
         : (() => {
@@ -343,16 +343,16 @@ export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPar
       strokeWidth: {
         toBeTypes: ['number']
       },
-      valueLinearOpacity: {
+      opacityRange: {
         toBeTypes: ['number[]']
       },
-      arcScaleType: {
-        toBe: 'ArcScaleType',
+      sizeScaleType: {
+        toBe: 'SizeScaleType',
         test: (value) => {
           return value === 'area' || value === 'radius'
         }
       },
-      sizeAdjust: {
+      sizeFactor: {
         toBeTypes: ['number']
       }
     })

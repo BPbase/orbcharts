@@ -1,3 +1,5 @@
+import { centerPanel } from './centerOffset'
+import { filter } from 'rxjs'
 import * as d3 from 'd3'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
@@ -22,14 +24,14 @@ import {
 import {
   datumContainerPositionMapObservable,
   datumLabelsObservable,
-  separateNameObservable,
-  separateSeriesObservable,
+  partitionPanels,
+  panelMode,
   seriesComputedDataObservable,
-  seriesComputedSortedDataObservable,
   seriesContainerPositionObservable,
   seriesLabelsObservable,
   seriesVisibleComputedDataObservable
 } from './contextObservables'
+import { PanelLabel } from './layers/PanelLabel'
 import { Bubble } from './layers/Bubble'
 import { Pie } from './layers/Pie'
 import { PieEventText } from './layers/PieEventText'
@@ -43,6 +45,8 @@ import { ProgressRing } from './layers/ProgressRing'
 import { LiquidFill } from './layers/LiquidFill'
 import { createAutoPadding } from '../../utils/autoPadding'
 
+let nextInstance = 0
+
 export const PartitionPlot = defineSVGPlugin<
   PartitionPlotExtendContext,
   PartitionPlotPluginParams,
@@ -50,7 +54,7 @@ export const PartitionPlot = defineSVGPlugin<
 >({
   name: 'PartitionPlot',
   defaultParams: DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS,
-  layers: [Bubble, Pie, PieEventText, PieLabel, Rose, RoseLabel, Waffle, Indicator, Funnel, ProgressRing, LiquidFill],
+  layers: [PanelLabel, Bubble, Pie, PieEventText, PieLabel, Rose, RoseLabel, Waffle, Indicator, Funnel, ProgressRing, LiquidFill],
   layerRenderer: params => params.graphicRenderer,
   setup: (props) => {
     // props.context.seriesData$.subscribe(seriesData => {
@@ -120,31 +124,11 @@ export const PartitionPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
-    const separateSeries$ = separateSeriesObservable({
-      pluginParams$: props.pluginParams$
-    }).pipe(
-      shareReplay(1)
-    )
-
-    const separateName$ = separateNameObservable({
-      pluginParams$: props.pluginParams$
-    }).pipe(
-      shareReplay(1)
-    )
-
-    // const sumSeries$ = sumSeriesObservable({
-    //   fullDataFormatter$: observer.fullDataFormatter$
-    // }).pipe(
-    //   shareReplay(1)
-    // )
-
-    const computedSortedData$ = seriesComputedSortedDataObservable({
-      seriesComputedData$: computedData$,
-      separateSeries$: separateSeries$,
-      separateName$: separateName$,
-      // sumSeries$: sumSeries$,
-      datumLabels$: datumLabels$,
-    }).pipe(
+    const mode$ = props.pluginParams$.pipe(map(panelMode), distinctUntilChanged<ReturnType<typeof panelMode>>())
+    const separateSeries$ = mode$.pipe(map(mode => mode === 'series' || mode === 'series-name'))
+    const separateName$ = mode$.pipe(map(mode => mode === 'name' || mode === 'series-name'))
+    const computedSortedData$ = combineLatest([computedData$, mode$]).pipe(
+      map(([series, mode]) => partitionPanels(series, mode)),
       shareReplay(1)
     )
 
@@ -182,13 +166,32 @@ export const PartitionPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
-    const seriesContainerPosition$ = seriesContainerPositionObservable({
+    const basePositions$ = seriesContainerPositionObservable({
       computedSortedData$: computedSortedData$,
       pluginParams$: props.pluginParams$,
       layout$: layout$,
     }).pipe(
       shareReplay(1)
     )
+
+    const instance = ++nextInstance
+    props.updateShared({ partitionInstance: instance })
+    const layers$ = props.context.plugins$.pipe(
+      map(list => list.find(p => p.shared.partitionInstance === instance)),
+      filter(p => !!p),
+      map(p => Object.fromEntries(p.shownLayers.map(key => [key, p.params[key]])) as Partial<PartitionPlotAllLayerParams>),
+      distinctUntilChanged((a, b) => Object.keys(a).length === Object.keys(b).length &&
+        Object.keys(a).every(k => a[k as keyof typeof a] === b[k as keyof typeof b]))
+    )
+    const seriesContainerPosition$ = combineLatest({
+      boxes: basePositions$, layers: layers$, params: props.pluginParams$, rows: visibleComputedSortedData$, font: fontSizePx$
+    }).pipe(debounceTime(0), map(({ boxes, layers, params, rows, font }) =>
+      boxes.map((box, i) => {
+        const header = layers.PanelLabel && panelMode(params) !== 'none' ? Math.min(box.height, font * 2) : 0
+        const plot = { ...box, height: box.height - header, startY: box.startY + header, centerY: box.centerY + header / 2 }
+        return centerPanel(plot, params.centerOffset, layers, rows[i] ?? [], props.context.svg!, font)
+      })
+    ), shareReplay({ bufferSize: 1, refCount: true }))
 
     const DatumContainerPositionMap$ = datumContainerPositionMapObservable({
       seriesContainerPosition$: seriesContainerPosition$,
@@ -199,6 +202,7 @@ export const PartitionPlot = defineSVGPlugin<
 
     const extendsContext: PartitionPlotExtendContext = {
       layout$,
+      panelBoxes$: basePositions$,
       computedData$,
       fontSizePx$,
       datumLabels$,
@@ -226,6 +230,7 @@ export const PartitionPlot = defineSVGPlugin<
   },
   validator: (params: PartitionPlotPluginParams) => {
     const result = validateObject(params, {
+      centerOffset: { toBe: 'auto | [x, y]', test: v => v === 'auto' || Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) },
       graphicRenderer: {
         toBe: '"svg" | "canvas"',
         test: value => value === 'svg' || value === 'canvas'
@@ -242,6 +247,7 @@ export const PartitionPlot = defineSVGPlugin<
       container: {
         toBeTypes: ['object']
       },
+      separateBy: { toBe: 'none | series | name | category', test: v => ['none', 'series', 'name', 'category'].includes(v) },
       separateSeries: {
         toBeTypes: ['boolean']
       },
@@ -288,10 +294,10 @@ export const PartitionPlot = defineSVGPlugin<
     }
     if (params.container) {
       const containerResult = validateObject(params.container, {
-        columnAmount: {
+        columns: {
           toBeTypes: ['number']
         },
-        rowAmount: {
+        rows: {
           toBeTypes: ['number']
         },
         columnGap: {

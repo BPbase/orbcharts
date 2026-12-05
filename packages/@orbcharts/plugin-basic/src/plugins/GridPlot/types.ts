@@ -1,3 +1,4 @@
+import type { LineCurve, AreaCurve } from '../../utils/d3Registry'
 import type { ReferenceValue } from '../../utils/referenceValues'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
 import type { BaseCategoryGuideParams } from '../../baseLayers/BaseCategoryGuide'
@@ -214,7 +215,8 @@ export interface GridPlotMarimekkoParams {
 export interface GridPlotLineParams {
   /** 依類別順序逐系列累計可見值：none 使用原值、sum 使用累計總和、percent 除以系列總和（0–1，總和為零時留空）。 */
   accumulate?: 'none' | 'sum' | 'percent'
-  lineCurve: string
+  /** 折線插值使用的 D3 曲線名稱，預設 curveLinear。 */
+  lineCurve: LineCurve
   lineWidth: number
   /** 折線虛線的實線與間隔長度（px），可用逗號或空白分隔；none 為實線。 */
   lineDashArray?: string
@@ -227,7 +229,8 @@ export interface GridPlotLineParams {
 }
 
 export interface GridPlotLineAreaParams {
-  lineCurve: string
+  /** 面積邊界的 D3 曲線名稱，預設 curveLinear。 */
+  lineCurve: AreaCurve
   linearGradientOpacity: [number, number]
 }
 
@@ -241,9 +244,10 @@ export interface GridPlotPointParams {
 }
 
 export interface GridPlotCategoryGuideParams {
-  showLine: boolean
+  /** 是否顯示游標輔助線。 */
+  lineVisible: boolean
   /** 是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上） */
-  showLabel: boolean | 'auto'
+  labelVisible: boolean | 'auto'
   lineDashArray: string
   lineColorType: ColorType
   labelColorType: ColorType
@@ -285,7 +289,7 @@ export interface GridPlotStackedBarParams {
 
 export interface GridPlotStackedLineAreaParams {
   /** 曲線，d3 的曲線名稱（如 'curveLinear'、'curveMonotoneX'、'curveStepAfter'） */
-  lineCurve: string
+  lineCurve: AreaCurve
   /** 填色的透明度 [底部, 頂部]（每一層各自由下往上漸層）；預設 [1, 1] 為不漸層 */
   linearGradientOpacity: [number, number]
 }
@@ -317,7 +321,8 @@ export interface GridPlotCategoryAxisParams {
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
-  tickFullLineDasharray: string
+  /** 刻度線的 SVG 虛線樣式。 */
+  tickLineDashArray: string
   tickColorType: ColorType
   // axisLineColor: string
   // axisLabelColor: string
@@ -339,7 +344,8 @@ export interface GridPlotValueAxisParams {
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
-  tickFullLineDasharray: string
+  /** 刻度線的 SVG 虛線樣式。 */
+  tickLineDashArray: string
   tickColorType: ColorType
   // axisLineColor: string
   // axisLabelColor: string

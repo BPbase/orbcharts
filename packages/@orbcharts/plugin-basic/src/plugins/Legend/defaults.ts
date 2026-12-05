@@ -23,6 +23,7 @@ DEFAULT_LEGEND_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 export const DEFAULT_LEGEND_LEGEND_PARAMS: LegendLegendParams = {
   // position: 'right',
   // justify: 'end',
+  items: 'auto',
   placement: 'bottom',
   padding: 5,
   // offset: [0, 0],

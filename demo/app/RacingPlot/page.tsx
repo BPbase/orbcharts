@@ -88,7 +88,7 @@ export default function RacingPlotPage() {
         tickFormat: (n: number) => `${Math.round(n / 1000)}K`,
       },
       // ---- plugin 設定 ----
-      autorun: true,
+      autoplay: true,
       loop: true,
       frameInterval: 300,
     //   rankedScale: {

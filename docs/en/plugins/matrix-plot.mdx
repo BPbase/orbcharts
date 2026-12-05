@@ -64,7 +64,7 @@ Pass the same nodes and edges used by NetworkPlot to `new MatrixPlot({ layout: '
 | Layer | Parameters and defaults |
 |---|---|
 | `HeatCell` | `cellGap: 2` sets the gap between adjacent cells in pixels. |
-| `MatrixBubble` | `sizeAdjust: 0.8` sets the maximum diameter as a fraction of the shorter cell side. `arcScaleType: 'area'` scales by area and accepts `'radius'` for linear radius scaling. `valueLinearOpacity: [0.5, 1]` sets opacity at the ends of the value domain. `showZeroValue: false` hides zeroes. |
+| `MatrixBubble` | `sizeFactor: 0.8` sets the maximum diameter as a fraction of the shorter cell side. `sizeScaleType: 'area'` scales by area and accepts `'radius'` for linear radius scaling. `opacityRange: [0.5, 1]` sets opacity at the ends of the value domain. `showZeroValue: false` hides zeroes. |
 | `SeriesAxis` | Series names on the left, or localized weekdays in a calendar. |
 | `CategoryAxis` | Categories along the bottom, or localized month labels in a calendar. |
 

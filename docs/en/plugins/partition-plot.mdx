@@ -92,6 +92,24 @@ new PartitionPlot({ Pie: {} })
 new PartitionPlot({ Pie: { innerRadius: 0.5 }, PieLabel: {} })  // donut chart
 ```
 
+### Grouped pie chart
+
+Toggle `separateBy` to move and resize each slice between a combined pie and one pie per series.
+
+```ts
+const plot = new PartitionPlot({ separateBy: 'series', Pie: {}, PieLabel: {} })
+plot.updateParams({ separateBy: 'none' })
+```
+
+### Category faceted pie chart
+
+Enable `PanelLabel` to reserve a heading above each panel showing the selected grouping value. Pie and Waffle share this layer.
+
+```ts
+new PartitionPlot({ separateBy: 'category', Pie: {}, PanelLabel: {} })
+new PartitionPlot({ separateBy: 'name', Waffle: {}, PanelLabel: {} })
+```
+
 ### Rose Chart
 
 ```ts
@@ -114,7 +132,18 @@ new PartitionPlot({ Bubble: {} })
 new PartitionPlot({ Bubble: { groupBy: 'series' } })
 ```
 
-`groupBy: 'series'` gathers the bubbles into one group per series; each group's size follows the total area of its bubbles. Bubbles cannot pack perfectly inside a group, so they shrink slightly when grouped to keep every group inside the plot area. When `groupBy` is switched between `'none'` and `'series'` at runtime with `updateParams({ Bubble: { groupBy } })`, the bubbles rearrange with a force-directed animation. With `separateSeries` each series already has its own container, so `groupBy` makes no difference.
+With `groupBy: 'series'`, bubbles cluster by series and the total bubble area determines each cluster's size. With `groupBy: 'datum'`, every bubble has its own position. Changing the grouping, layout, column count or order moves existing bubbles from their current positions. Changing `sizeScaleType` resizes each bubble and its label together.
+
+### Ranked and grouped ranked bubbles
+
+```ts
+const plot = new PartitionPlot({ Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5 } })
+plot.updateParams({ Bubble: { sortOrder: 'asc' } })
+
+const grouped = new PartitionPlot({ Bubble: { groupBy: 'series', groupLayout: 'grid', gridRows: 1, gridColumns: 'auto' } })
+```
+
+Read the grid from left to right, then top to bottom. The default order is largest first. An individual ranking places one bubble in each cell. A grouped ranking packs bubbles of the same series together and orders these clusters by the sum of their visible values. Reversing the rank moves each cluster as a unit and preserves the relative positions of its bubbles.
 
 ### Bubble Tag Cloud
 
@@ -130,7 +159,7 @@ new PartitionPlot({ Bubble: { labelOnly: true } })
 new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 ```
 
-`LiquidFill` shows a single percentage as a round container with a moving wave: the water level is the total of the visible positive values ÷ `targetValue` (same as `ProgressRing`). Above 100% the container stays full and the label shows the actual percentage. The percentage in the center changes color above and below the water line, and the water level animates when the data changes. With `separateSeries` each series gets its own container.
+`LiquidFill` shows a single percentage as a round container with a moving wave: the water level is the total of the visible positive values ÷ `targetValue` (same as `ProgressRing`). Above 100% the container stays full and the label shows the actual percentage. The percentage in the center changes color above and below the water line, and the water level animates when the data changes. With `separateBy: 'series'` each series gets its own container.
 
 > **Tip**: Pair with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity, added the same way as in [GridPlot](/docs/plugins/grid-plot).
 
@@ -140,10 +169,12 @@ These parameters affect the whole PartitionPlot's behavior, listed alongside Lay
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `centerOffset` | `'auto' \| [number, number]` | `'auto'` | Defaults to `auto` to center partial arcs and their annotations after legend padding. Pass `[x, y]` to shift right and down in pixels from the panel center, or `[0, 0]` for the original center. |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for Waffle, Funnel, ProgressRing, LiquidFill and Indicator. Can be switched at runtime. Bubble, Pie and Rose support svg only. |
 | `sort` | `((a, b) => number) \| null` | `null` | Data sort function; `null` means no sorting |
-| `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
-| `separateName` | `boolean` | `false` | Whether to draw separately by name |
+| `separateBy` | `'none' \| 'series' \| 'category' \| 'name'` | `'none'` | Select the grouping field for each panel. Defaults to one combined panel. |
+| `separateSeries` (deprecated) | `boolean` | `false` | Whether to draw each series separately |
+| `separateName` (deprecated) | `boolean` | `false` | Whether to draw separately by name |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
@@ -180,7 +211,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `strokeColorType` | `ColorType` | `'background'` | Stroke color |
 | `strokeWidth` | `number` | `0.5` | Stroke width |
 | `cornerRadius` | `number` | `0` | Slice corner radius |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
 | `angleIncreaseWhileHighlight` | `number` | `0.05` | Angle increment while highlighted |
 
 ### Bubble
@@ -196,9 +227,17 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `bubbleLabel.lineHeight` | `number` | `1` | Line height |
 | `bubbleLabel.maxLineLength` | `number` | `6` | Max characters per line |
 | `bubbleLabel.wordBreakAll` | `boolean` | `true` | Whether to allow breaking anywhere |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
-| `groupBy` | `'none' \| 'series'` | `'none'` | Grouping: `'none'` gathers all bubbles together; `'series'` groups them by series (see [Grouped Bubble Chart](#grouped-bubble-chart)) and animates the rearrangement when switched |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
+| `groupBy` | `'none' \| 'series' \| 'datum'` | `'none'` | One cluster, a cluster per series, or one slot per datum |
+| `groupLayout` | `'natural' \| 'grid'` | `'natural'` | Pack group centers naturally or place them in row-major order |
+| `gridRows` | `'auto' \| number` | `'auto'` | Choose rows automatically or set a positive integer. With fixed columns, rows expand if needed to fit every group. |
+| `gridColumns` | `'auto' \| number` | `'auto'` | Choose columns automatically or set a positive integer. Auto fits the groups into the requested rows. If both are auto, the panel aspect ratio determines the layout. |
+| `sortOrder` | `'asc' \| 'desc'` | `'desc'` | Grid order by value or series total, preserving input order for ties |
 | `labelOnly` | `boolean` | `false` | Whether to show only the text (see [Bubble Tag Cloud](#bubble-tag-cloud)); when `true`, the text uses the data color and is not broken per character |
+
+### PanelLabel
+
+Shows the grouping value above each panel. `labelColorType` defaults to `'primary'`. Combining the panels also removes the headings and their reserved space.
 
 ### PieLabel
 
@@ -208,7 +247,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `outerRadiusWhileHighlight` | `number` | `0.9` | Outer radius while highlighted |
 | `startAngle` | `number` | `0` | Start angle (radians) |
 | `endAngle` | `number` | `6.283185307179586` | End angle (radians, default 2π) |
-| `labelCentroid` | `number` | `2.1` | Label position relative to the slice centroid |
+| `labelCentroidFactor` | `number` | `2.1` | Multiplier applied to the vector from the chart center to the slice centroid |
 | `labelFn` | `(datum) => string` | shows the value | Label text function |
 | `labelColorType` | `ColorType` | `'primary'` | Label text color |
 
@@ -217,10 +256,10 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `outerRadius` | `number` | `0.95` | Outer radius for label positioning |
-| `labelCentroid` | `number` | `2.1` | Label position relative to the slice centroid |
+| `labelCentroidFactor` | `number` | `2.1` | Multiplier applied to the vector from the chart center to the slice centroid |
 | `labelFn` | `(datum) => string` | shows the value | Label text function |
 | `labelColorType` | `ColorType` | `'primary'` | Label text color |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
 
 ### PieEventText
 
@@ -280,11 +319,13 @@ Set matching start and end angles on Pie and Indicator to align their scales. Th
 
 ```ts
 interface PartitionPlotPluginParams {
+  centerOffset: 'auto' | [number, number]
   graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   container: Container
   sort: ((a: ComputedDatumSeries, b: ComputedDatumSeries) => number) | null
+  separateBy: 'none' | 'series' | 'category' | 'name'
   separateSeries: boolean
   separateName: boolean
   datasetIndex: number
@@ -294,6 +335,7 @@ interface PartitionPlotAllLayerParams {
   Bubble: PartitionPlotBubbleParams
   Pie: PartitionPlotPieParams
   PieEventText: PartitionPlotPieEventTextParams
+  PanelLabel: PartitionPlotPanelLabelParams
   PieLabel: PartitionPlotPieLabelParams
   Rose: PartitionPlotRoseParams
   RoseLabel: PartitionPlotRoseLabelParams

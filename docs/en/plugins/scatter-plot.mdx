@@ -141,9 +141,9 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `fillColorType` | `ColorType` | `'data'` | Fill color |
 | `strokeColorType` | `ColorType` | `'data'` | Stroke color |
 | `strokeWidth` | `number` | `0` | Stroke width |
-| `valueLinearOpacity` | `[number, number]` | `[0.8, 0.8]` | Opacity range based on the value |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
-| `sizeAdjust` | `number` | `0.5` | Bubble size adjustment factor |
+| `opacityRange` | `[number, number]` | `[0.8, 0.8]` | Opacity range based on the value |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
+| `sizeFactor` | `number` | `0.5` | Bubble size adjustment factor |
 
 ### XYAxes
 
@@ -160,6 +160,7 @@ Contains an `xAxis` and a `yAxis` config with the same structure:
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
 | `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
+| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
 | `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 
@@ -169,8 +170,8 @@ Contains an `xAxis` and a `yAxis` config with the same structure; shows the corr
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `showLine` | `boolean` | `true` | Whether to show the guide line |
-| `showLabel` | `boolean` | `true` | Whether to show the label |
+| `lineVisible` | `boolean` | `true` | Whether to show the guide line |
+| `labelVisible` | `boolean` | `true` | Whether to show the label |
 | `lineDashArray` | `string` | `'3, 3'` | Dash pattern |
 | `lineColorType` | `ColorType` | `'primary'` | Guide line color |
 | `labelColorType` | `ColorType` | `'primary'` | Label background color |
@@ -265,11 +266,14 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 
 ## Hexbin density layer
 
+Add `new Legend()` to show the count scale of the visible bins.
+
 The `Hexbin` layer from `@orbcharts/plugin-density` uses the same multivariate data and X and Y axes as ScatterPlot. Each visible observation with valid coordinates counts once, including observations at identical positions. With `separateSeries`, each panel has its own bins and equal counts have the same color across panels.
 
 | Parameter | Default | Purpose |
 |---|---|---|
 | `Hexbin.radius` | `12` | Distance from a hexagon’s center to a vertex in CSS pixels. Accepts a finite positive number. |
+| `Hexbin.countLabel` | `'auto'` | Count label in the tooltip and event data. The default is 筆數 for Chinese and Count for other or unrecognized locales. Set a string to override it. |
 
 Zooming, resizing, and filtering recompute the bins. Counts use the theme’s `sequential` palette across all visible bins. The tooltip shows the count. The event exposes the count in `target.value` and the model records in `target.data.members`.
 
@@ -279,7 +283,7 @@ import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
 
 const plot = new ScatterPlotWithHexbin({ Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} })
 const chart = new OrbCharts(el, { theme: orionSpur, data, plugins: [plot, new Tooltip()] })
-plot.updateParams({ Hexbin: { radius: 16 } })
+plot.updateParams({ Hexbin: { radius: 16, countLabel: 'Observations' } })
 ```
 
 Custom layers can import `scatterPlotConfig` and `scatterPlotPanels(context)` from `@orbcharts/plugin-basic`. Copy the config and its `layers` array to add a layer with the same axes, panel positions, and scales.

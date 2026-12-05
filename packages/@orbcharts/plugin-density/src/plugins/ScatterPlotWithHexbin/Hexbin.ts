@@ -18,6 +18,7 @@ function setup (props: Props) {
   let styles = DEFAULT_SCATTER_PLOT_PARAMS.styles
   let progress = 1
   let frame = 0
+  let previousMax = -1
 
   function draw () {
     renderer.draw(cell => {
@@ -49,7 +50,13 @@ function setup (props: Props) {
   }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(({ panels, params, theme, size, locale }) => {
     cancelAnimationFrame(frame)
     clearHover()
-    const scene = buildHexPanels(panels, params.radius, theme, locale)
+    const scene = buildHexPanels(panels, params.radius, theme, locale, params.countLabel)
+    let max = 0
+    for (const panel of scene) for (const cell of panel.cells) max = Math.max(max, cell.members.length)
+    if (max !== previousMax) {
+      previousMax = max
+      context.setCountDomain?.(max ? [0, max] : null)
+    }
     renderer.update(scene, size, params.radius)
     const duration = styles.transitionDuration
     const start = performance.now()
@@ -64,6 +71,7 @@ function setup (props: Props) {
     destroy$.next()
     cancelAnimationFrame(frame)
     clearHover()
+    context.setCountDomain?.(null)
     renderer.destroy()
   }
 }
@@ -72,6 +80,7 @@ function setup (props: Props) {
 export const Hexbin = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginParams, HexbinParams>({
   name: 'Hexbin', layerIndex: 3, initShow: false, defaultParams: DEFAULT_HEXBIN_PARAMS,
   validator: p => validateObject(p, {
+    countLabel: { toBe: 'string', test: value => typeof value === 'string' },
     radius: { toBe: '有限正數', test: value => Number.isFinite(value) && value > 0 }
   }),
   setup: { svg: setup, canvas: setup }

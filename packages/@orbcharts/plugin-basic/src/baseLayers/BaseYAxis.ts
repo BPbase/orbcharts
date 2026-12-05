@@ -159,7 +159,7 @@ function renderYAxis ({ selection, yAxisClassName, layerParams, containerSize, t
   yAxisEl.selectAll('line')
     .style('fill', 'none')
     .style('stroke', layerParams.tickLineVisible == true ? getColor(layerParams.tickColorType, theme) : 'none')
-    .style('stroke-dasharray', layerParams.tickFullLineDasharray)
+    .style('stroke-dasharray', layerParams.tickLineDashArray)
     .attr('pointer-events', 'none')
   
   yAxisEl.selectAll('path')

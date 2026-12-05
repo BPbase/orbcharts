@@ -2,7 +2,7 @@ import { mean, median, min, max } from 'd3'
 import { validateObject } from '@orbcharts/core'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { DEFAULT_RIDGELINE_PARAMS } from '../defaults'
-import { distributionLayer, summaryDatum, valueScale, type Mark } from '../graphics'
+import { distributionLayer, labelValidator, summaryDatum, valueScale, type Mark } from '../graphics'
 import {
   buildRidgelinePath,
   createDensityThresholds,
@@ -17,6 +17,7 @@ export const Ridgeline = distributionLayer(
     initShow: false,
     layerIndex: LAYER_INDEX_OF_GRAPHIC,
     validator: p => validateObject(p, {
+      countLabel: labelValidator, meanLabel: labelValidator, medianLabel: labelValidator, minLabel: labelValidator, maxLabel: labelValidator,
       bandwidth: {
         toBe: 'positive number | "auto"',
         test: v => v === 'auto' || (typeof v === 'number' && Number.isFinite(v) && v > 0)
@@ -35,7 +36,7 @@ export const Ridgeline = distributionLayer(
       }
     })
   },
-  (data, layout, params) => {
+  (data, layout, params, locale) => {
     if (!data.groups.length) return []
     const scale = valueScale(data.domain, layout.width)
     const thresholds = createDensityThresholds(data.domain, 64)
@@ -68,7 +69,7 @@ export const Ridgeline = distributionLayer(
       const yBase = count > 1 ? peakHeight + i * step : usableH
       marks.push({
         key: `ridgeline/${group.name}`,
-        datum: summaryDatum(firstDatum, group.name, {
+        datum: summaryDatum(firstDatum, group.name, params, locale, {
           Count: vals.length,
           Mean: Number((mean(vals) ?? 0).toFixed(2)),
           Median: Number((median(vals) ?? 0).toFixed(2)),

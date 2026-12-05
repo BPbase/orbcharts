@@ -14,6 +14,22 @@ export const partitionData: ExampleDatum[] = [
   { series: 'Email', name: 'Email', value: 90 },
 ]
 
+export const groupedPieData: ExampleDatum[] = [
+  { series: '2024', name: 'Web', value: 45 },
+  { series: '2024', name: 'App', value: 25 },
+  { series: '2024', name: 'Store', value: 30 },
+  { series: '2025', name: 'Web', value: 35 },
+  { series: '2025', name: 'App', value: 45 },
+  { series: '2025', name: 'Store', value: 20 },
+]
+
+export const categoryPieData: ExampleDatum[] = [
+  { series: 'Web', category: 'North', name: 'Site A', value: 45 },
+  { series: 'Store', category: 'North', name: 'Shop A', value: 55 },
+  { series: 'Web', category: 'South', name: 'Site B', value: 65 },
+  { series: 'Store', category: 'South', name: 'Shop B', value: 35 },
+]
+
 export const funnelData: ExampleDatum[] = [
   { series: 'Visitors', name: 'Visitors', value: 1200 },
   { series: 'Orders', name: 'Orders', value: 240 },

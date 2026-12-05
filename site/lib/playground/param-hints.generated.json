@@ -111,8 +111,9 @@
       "CategoryAxis.tickFullLine": {
         "type": "boolean"
       },
-      "CategoryAxis.tickFullLineDasharray": {
-        "type": "string"
+      "CategoryAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "CategoryAxis.tickLineVisible": {
         "type": "boolean"
@@ -196,6 +197,13 @@
         "doc": "標籤文字格式：'auto' 文字類別原樣顯示、時間類別依語系顯示日期；時間類別可用 DateFormat",
         "expanded": "string | DateTimeFormatOptions | (text: any) => string"
       },
+      "CategoryGuide.labelVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上）",
+        "options": [
+          "auto"
+        ]
+      },
       "CategoryGuide.lineColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -213,15 +221,9 @@
       "CategoryGuide.lineDashArray": {
         "type": "string"
       },
-      "CategoryGuide.showLabel": {
-        "type": "boolean | 'auto'",
-        "doc": "是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上）",
-        "options": [
-          "auto"
-        ]
-      },
-      "CategoryGuide.showLine": {
-        "type": "boolean"
+      "CategoryGuide.lineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線。"
       },
       "CategoryZoom": {
         "type": "GridPlotCategoryZoomParams"
@@ -272,7 +274,31 @@
         ]
       },
       "Line.lineCurve": {
-        "type": "string"
+        "type": "LineCurve",
+        "doc": "折線插值使用的 D3 曲線名稱，預設 curveLinear。",
+        "expanded": "'curveBasis' | 'curveBasisClosed' | 'curveBasisOpen' | 'curveBumpX' | 'curveBumpY' | 'curveBundle' | 'curveCardinal' | 'curveCardinalClosed' | 'curveCardinalOpen' | 'curveCatmullRom' | 'curveCatmullRomClosed' | 'curveCatmullRomOpen' | 'curveLinear' | 'curveLinearClosed' | 'curveMonotoneX' | 'curveMonotoneY' | 'curveNatural' | 'curveStep' | 'curveStepAfter' | 'curveStepBefore'",
+        "options": [
+          "curveBasis",
+          "curveBasisClosed",
+          "curveBasisOpen",
+          "curveBumpX",
+          "curveBumpY",
+          "curveBundle",
+          "curveCardinal",
+          "curveCardinalClosed",
+          "curveCardinalOpen",
+          "curveCatmullRom",
+          "curveCatmullRomClosed",
+          "curveCatmullRomOpen",
+          "curveLinear",
+          "curveLinearClosed",
+          "curveMonotoneX",
+          "curveMonotoneY",
+          "curveNatural",
+          "curveStep",
+          "curveStepAfter",
+          "curveStepBefore"
+        ]
       },
       "Line.lineDashArray": {
         "type": "string",
@@ -285,7 +311,30 @@
         "type": "GridPlotLineAreaParams"
       },
       "LineArea.lineCurve": {
-        "type": "string"
+        "type": "AreaCurve",
+        "doc": "面積邊界的 D3 曲線名稱，預設 curveLinear。",
+        "expanded": "Exclude<LineCurve, 'curveBundle'>",
+        "options": [
+          "curveBasis",
+          "curveBasisClosed",
+          "curveBasisOpen",
+          "curveBumpX",
+          "curveBumpY",
+          "curveCardinal",
+          "curveCardinalClosed",
+          "curveCardinalOpen",
+          "curveCatmullRom",
+          "curveCatmullRomClosed",
+          "curveCatmullRomOpen",
+          "curveLinear",
+          "curveLinearClosed",
+          "curveMonotoneX",
+          "curveMonotoneY",
+          "curveNatural",
+          "curveStep",
+          "curveStepAfter",
+          "curveStepBefore"
+        ]
       },
       "LineArea.linearGradientOpacity": {
         "type": "[number, number]"
@@ -474,8 +523,30 @@
         "type": "GridPlotStackedLineAreaParams"
       },
       "StackedLineArea.lineCurve": {
-        "type": "string",
-        "doc": "曲線，d3 的曲線名稱（如 'curveLinear'、'curveMonotoneX'、'curveStepAfter'）"
+        "type": "AreaCurve",
+        "doc": "曲線，d3 的曲線名稱（如 'curveLinear'、'curveMonotoneX'、'curveStepAfter'）",
+        "expanded": "Exclude<LineCurve, 'curveBundle'>",
+        "options": [
+          "curveBasis",
+          "curveBasisClosed",
+          "curveBasisOpen",
+          "curveBumpX",
+          "curveBumpY",
+          "curveCardinal",
+          "curveCardinalClosed",
+          "curveCardinalOpen",
+          "curveCatmullRom",
+          "curveCatmullRomClosed",
+          "curveCatmullRomOpen",
+          "curveLinear",
+          "curveLinearClosed",
+          "curveMonotoneX",
+          "curveMonotoneY",
+          "curveNatural",
+          "curveStep",
+          "curveStepAfter",
+          "curveStepBefore"
+        ]
       },
       "StackedLineArea.linearGradientOpacity": {
         "type": "[number, number]",
@@ -554,8 +625,9 @@
       "StackedValueAxis.tickFullLine": {
         "type": "boolean"
       },
-      "StackedValueAxis.tickFullLineDasharray": {
-        "type": "string"
+      "StackedValueAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "StackedValueAxis.tickLineVisible": {
         "type": "boolean"
@@ -684,8 +756,9 @@
       "ValueAxis.tickFullLine": {
         "type": "boolean"
       },
-      "ValueAxis.tickFullLineDasharray": {
-        "type": "string"
+      "ValueAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "ValueAxis.tickLineVisible": {
         "type": "boolean"
@@ -790,23 +863,25 @@
       "container": {
         "type": "Container"
       },
-      "container.columnAmount": {
-        "type": "number"
-      },
       "container.columnGap": {
         "type": "number | 'auto'",
         "options": [
           "auto"
         ]
       },
-      "container.rowAmount": {
-        "type": "number"
+      "container.columns": {
+        "type": "number",
+        "doc": "面板容器的欄數。"
       },
       "container.rowGap": {
         "type": "number | 'auto'",
         "options": [
           "auto"
         ]
+      },
+      "container.rows": {
+        "type": "number",
+        "doc": "面板容器的列數。"
       },
       "datasetIndex": {
         "type": "number"
@@ -925,14 +1000,6 @@
       "Bubble": {
         "type": "PartitionPlotBubbleParams"
       },
-      "Bubble.arcScaleType": {
-        "type": "ArcScaleType",
-        "expanded": "'area' | 'radius'",
-        "options": [
-          "area",
-          "radius"
-        ]
-      },
       "Bubble.bubbleLabel": {
         "type": "{ labelFn: ((d: ComputedDatumSeries) => string); colorType: ColorType; fillRate: number; lineHeight: number; maxLineLength: number; wordBreakAll: boolean }"
       },
@@ -977,17 +1044,57 @@
       "Bubble.force.velocityDecay": {
         "type": "number"
       },
+      "Bubble.gridColumns": {
+        "type": "'auto' | number",
+        "doc": "棋盤每列欄數。auto 依指定列數與群數決定；列數也是 auto 時依容器比例決定。可指定正整數。",
+        "options": [
+          "auto"
+        ]
+      },
+      "Bubble.gridRows": {
+        "type": "'auto' | number",
+        "doc": "棋盤列數。auto 依欄數與群數計算，也可指定正整數；固定欄數時，容量不足會自動增加列數。",
+        "options": [
+          "auto"
+        ]
+      },
       "Bubble.groupBy": {
-        "type": "'none' | 'series'",
-        "doc": "泡泡的分群方式（切換時以力導向動畫重新排列）：\n- 'none'（預設）：所有泡泡聚集成一團\n- 'series'：依 series 分群，每群聚集在各自的群中心（群的大小依泡泡面積總和）。separateSeries 時每個 series 已有各自的容器，效果同 'none'",
+        "type": "'none' | 'series' | 'datum'",
+        "doc": "none 聚集所有泡泡，series 依系列分群，datum 讓每筆資料各有自己的位置。",
         "options": [
           "none",
-          "series"
+          "series",
+          "datum"
+        ]
+      },
+      "Bubble.groupLayout": {
+        "type": "'natural' | 'grid'",
+        "doc": "natural 依面積自然排列群中心，grid 依排名從左到右逐列排列群中心。",
+        "options": [
+          "natural",
+          "grid"
         ]
       },
       "Bubble.labelOnly": {
         "type": "boolean",
         "doc": "是否只顯示文字（泡泡標籤雲）：true 時不填滿泡泡，文字大小依泡泡大小（數值）、以資料色顯示，泡泡之間不重疊。\n此時 bubbleLabel.colorType 不使用，文字不逐字斷行（只在空白處換行）"
+      },
+      "Bubble.sizeScaleType": {
+        "type": "SizeScaleType",
+        "doc": "area 讓面積與數值成正比，radius 讓半徑與數值成正比。",
+        "expanded": "'area' | 'radius'",
+        "options": [
+          "area",
+          "radius"
+        ]
+      },
+      "Bubble.sortOrder": {
+        "type": "'asc' | 'desc'",
+        "doc": "棋盤依數值（系列群依數值總和）排名，預設 desc 由大到小，asc 由小到大。",
+        "options": [
+          "asc",
+          "desc"
+        ]
       },
       "Funnel": {
         "type": "PartitionPlotFunnelParams"
@@ -1067,6 +1174,24 @@
         "type": "number",
         "doc": "波浪移動一個波長所需的時間（毫秒）；0 為不播放波浪動畫"
       },
+      "PanelLabel": {
+        "type": "PartitionPlotPanelLabelParams"
+      },
+      "PanelLabel.labelColorType": {
+        "type": "ColorType",
+        "doc": "面板標題文字顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
       "Pie": {
         "type": "PartitionPlotPieParams"
       },
@@ -1128,8 +1253,9 @@
       "PieLabel.endAngle": {
         "type": "number"
       },
-      "PieLabel.labelCentroid": {
-        "type": "number"
+      "PieLabel.labelCentroidFactor": {
+        "type": "number",
+        "doc": "標籤位置相對於圓心到扇形質心向量的倍率。"
       },
       "PieLabel.labelColorType": {
         "type": "ColorType",
@@ -1170,14 +1296,6 @@
       "Rose.angleIncreaseWhileHighlight": {
         "type": "number"
       },
-      "Rose.arcScaleType": {
-        "type": "ArcScaleType",
-        "expanded": "'area' | 'radius'",
-        "options": [
-          "area",
-          "radius"
-        ]
-      },
       "Rose.cornerRadius": {
         "type": "number"
       },
@@ -1186,6 +1304,15 @@
       },
       "Rose.padAngle": {
         "type": "number"
+      },
+      "Rose.sizeScaleType": {
+        "type": "SizeScaleType",
+        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
+        "expanded": "'area' | 'radius'",
+        "options": [
+          "area",
+          "radius"
+        ]
       },
       "Rose.strokeColorType": {
         "type": "ColorType",
@@ -1207,16 +1334,9 @@
       "RoseLabel": {
         "type": "PartitionPlotRoseLabelParams"
       },
-      "RoseLabel.arcScaleType": {
-        "type": "ArcScaleType",
-        "expanded": "'area' | 'radius'",
-        "options": [
-          "area",
-          "radius"
-        ]
-      },
-      "RoseLabel.labelCentroid": {
-        "type": "number"
+      "RoseLabel.labelCentroidFactor": {
+        "type": "number",
+        "doc": "標籤位置相對於圓心到扇形質心向量的倍率。"
       },
       "RoseLabel.labelColorType": {
         "type": "ColorType",
@@ -1238,6 +1358,15 @@
       "RoseLabel.outerRadius": {
         "type": "number"
       },
+      "RoseLabel.sizeScaleType": {
+        "type": "SizeScaleType",
+        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
+        "expanded": "'area' | 'radius'",
+        "options": [
+          "area",
+          "radius"
+        ]
+      },
       "Waffle": {
         "type": "PartitionPlotWaffleParams"
       },
@@ -1245,11 +1374,15 @@
         "type": "string",
         "doc": "每格的 SVG 路徑，座標範圍為 0 至 1。auto 使用方格。"
       },
+      "centerOffset": {
+        "type": "'auto' | [number, number]",
+        "doc": "auto 將部分圓弧與標籤置中；[x, y] 從原始圓心以 CSS 像素向右、向下位移。",
+        "options": [
+          "auto"
+        ]
+      },
       "container": {
         "type": "Container"
-      },
-      "container.columnAmount": {
-        "type": "number"
       },
       "container.columnGap": {
         "type": "number | 'auto'",
@@ -1257,14 +1390,19 @@
           "auto"
         ]
       },
-      "container.rowAmount": {
-        "type": "number"
+      "container.columns": {
+        "type": "number",
+        "doc": "面板容器的欄數。"
       },
       "container.rowGap": {
         "type": "number | 'auto'",
         "options": [
           "auto"
         ]
+      },
+      "container.rows": {
+        "type": "number",
+        "doc": "面板容器的列數。"
       },
       "datasetIndex": {
         "type": "number"
@@ -1275,6 +1413,16 @@
         "options": [
           "svg",
           "canvas"
+        ]
+      },
+      "separateBy": {
+        "type": "'none' | 'name' | 'category' | 'series'",
+        "doc": "分圖依據，none 合併繪製；name、category、series 各值各佔一格。",
+        "options": [
+          "none",
+          "name",
+          "category",
+          "series"
         ]
       },
       "separateName": {
@@ -1340,14 +1488,6 @@
       "Bubble": {
         "type": "ScatterPlotBubbleParams"
       },
-      "Bubble.arcScaleType": {
-        "type": "ArcScaleType",
-        "expanded": "'area' | 'radius'",
-        "options": [
-          "area",
-          "radius"
-        ]
-      },
       "Bubble.fillColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -1362,8 +1502,22 @@
           "negative"
         ]
       },
-      "Bubble.sizeAdjust": {
-        "type": "number"
+      "Bubble.opacityRange": {
+        "type": "[number, number]",
+        "doc": "數值範圍兩端對應的不透明度。"
+      },
+      "Bubble.sizeFactor": {
+        "type": "number",
+        "doc": "泡泡半徑比例尺相對於繪圖區短邊一半的縮放倍率。"
+      },
+      "Bubble.sizeScaleType": {
+        "type": "SizeScaleType",
+        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
+        "expanded": "'area' | 'radius'",
+        "options": [
+          "area",
+          "radius"
+        ]
       },
       "Bubble.strokeColorType": {
         "type": "ColorType",
@@ -1381,9 +1535,6 @@
       },
       "Bubble.strokeWidth": {
         "type": "number"
-      },
-      "Bubble.valueLinearOpacity": {
-        "type": "[number, number]"
       },
       "ConnectedLine": {
         "type": "ScatterPlotConnectedLineParams"
@@ -1549,7 +1700,7 @@
         "type": "ScatterPlotXYAxesParams"
       },
       "XYAxes.xAxis": {
-        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; tickFullLineDasharray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
+        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; /** 刻度線的 SVG 虛線樣式。 */ tickLineDashArray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
       },
       "XYAxes.xAxis.axisLineColorType": {
         "type": "ColorType",
@@ -1615,8 +1766,9 @@
       "XYAxes.xAxis.tickFullLine": {
         "type": "boolean"
       },
-      "XYAxes.xAxis.tickFullLineDasharray": {
-        "type": "string"
+      "XYAxes.xAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "XYAxes.xAxis.tickLineVisible": {
         "type": "boolean"
@@ -1646,7 +1798,7 @@
         ]
       },
       "XYAxes.yAxis": {
-        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; tickFullLineDasharray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
+        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; /** 刻度線的 SVG 虛線樣式。 */ tickLineDashArray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
       },
       "XYAxes.yAxis.axisLineColorType": {
         "type": "ColorType",
@@ -1712,8 +1864,9 @@
       "XYAxes.yAxis.tickFullLine": {
         "type": "boolean"
       },
-      "XYAxes.yAxis.tickFullLineDasharray": {
-        "type": "string"
+      "XYAxes.yAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "XYAxes.yAxis.tickLineVisible": {
         "type": "boolean"
@@ -1746,7 +1899,7 @@
         "type": "ScatterPlotXYGuideParams"
       },
       "XYGuide.xAxis": {
-        "type": "{ showLine: boolean; showLabel: boolean; lineDashArray: string; lineColorType: ColorType; labelColorType: ColorType; labelTextColorType: ColorType; labelTextFormat: NumberFormat; labelPadding: number }"
+        "type": "{ /** 是否顯示游標輔助線。 */ lineVisible: boolean; /** 是否顯示游標輔助線的標籤。 */ labelVisible: boolean; lineDashArray: string; lineColorType: ColorType; labelColorType: ColorType; labelTextColorType: ColorType; labelTextFormat: NumberFormat; labelPadding: number }"
       },
       "XYGuide.xAxis.labelColorType": {
         "type": "ColorType",
@@ -1789,6 +1942,10 @@
           "integer"
         ]
       },
+      "XYGuide.xAxis.labelVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線的標籤。"
+      },
       "XYGuide.xAxis.lineColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -1806,14 +1963,12 @@
       "XYGuide.xAxis.lineDashArray": {
         "type": "string"
       },
-      "XYGuide.xAxis.showLabel": {
-        "type": "boolean"
-      },
-      "XYGuide.xAxis.showLine": {
-        "type": "boolean"
+      "XYGuide.xAxis.lineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線。"
       },
       "XYGuide.yAxis": {
-        "type": "{ showLine: boolean; showLabel: boolean; lineDashArray: string; lineColorType: ColorType; labelColorType: ColorType; labelTextColorType: ColorType; labelTextFormat: NumberFormat; labelPadding: number }"
+        "type": "{ /** 是否顯示游標輔助線。 */ lineVisible: boolean; /** 是否顯示游標輔助線的標籤。 */ labelVisible: boolean; lineDashArray: string; lineColorType: ColorType; labelColorType: ColorType; labelTextColorType: ColorType; labelTextFormat: NumberFormat; labelPadding: number }"
       },
       "XYGuide.yAxis.labelColorType": {
         "type": "ColorType",
@@ -1856,6 +2011,10 @@
           "integer"
         ]
       },
+      "XYGuide.yAxis.labelVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線的標籤。"
+      },
       "XYGuide.yAxis.lineColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -1873,11 +2032,9 @@
       "XYGuide.yAxis.lineDashArray": {
         "type": "string"
       },
-      "XYGuide.yAxis.showLabel": {
-        "type": "boolean"
-      },
-      "XYGuide.yAxis.showLine": {
-        "type": "boolean"
+      "XYGuide.yAxis.lineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線。"
       },
       "XZoom": {
         "type": "ScatterPlotXZoomParams"
@@ -1885,23 +2042,25 @@
       "container": {
         "type": "Container"
       },
-      "container.columnAmount": {
-        "type": "number"
-      },
       "container.columnGap": {
         "type": "number | 'auto'",
         "options": [
           "auto"
         ]
       },
-      "container.rowAmount": {
-        "type": "number"
+      "container.columns": {
+        "type": "number",
+        "doc": "面板容器的欄數。"
       },
       "container.rowGap": {
         "type": "number | 'auto'",
         "options": [
           "auto"
         ]
+      },
+      "container.rows": {
+        "type": "number",
+        "doc": "面板容器的列數。"
       },
       "datasetIndex": {
         "type": "number"
@@ -2376,14 +2535,7 @@
         "type": "(edge: ComputedDatumGraphEdge) => string"
       },
       "ForceDirectedBubble.bubble": {
-        "type": "{ radiusMin: number; radiusMax: number; arcScaleType: 'area' | 'radius'; fillColorType: ColorType; strokeColorType: ColorType; strokeWidth: number; styleFn: (node: ComputedDatumGraphNode) => string }"
-      },
-      "ForceDirectedBubble.bubble.arcScaleType": {
-        "type": "'area' | 'radius'",
-        "options": [
-          "area",
-          "radius"
-        ]
+        "type": "{ radiusMin: number; radiusMax: number; /** area 按面積映射數值，radius 按半徑映射數值。 */ sizeScaleType: 'area' | 'radius'; fillColorType: ColorType; strokeColorType: ColorType; strokeWidth: number; styleFn: (node: ComputedDatumGraphNode) => string }"
       },
       "ForceDirectedBubble.bubble.fillColorType": {
         "type": "ColorType",
@@ -2404,6 +2556,14 @@
       },
       "ForceDirectedBubble.bubble.radiusMin": {
         "type": "number"
+      },
+      "ForceDirectedBubble.bubble.sizeScaleType": {
+        "type": "'area' | 'radius'",
+        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
+        "options": [
+          "area",
+          "radius"
+        ]
       },
       "ForceDirectedBubble.bubble.strokeColorType": {
         "type": "ColorType",
@@ -2664,7 +2824,7 @@
       },
       "CirclePack.zoomable": {
         "type": "boolean",
-        "doc": "是否啟用點擊縮放互動：點擊群組圓放大進入子層，點擊焦點圓或上方麵包屑可返回上層"
+        "doc": "是否啟用點擊縮放互動（預設 true）：點擊群組圓放大進入子層，點擊焦點圓或上方麵包屑可返回上層"
       },
       "ForceTree": {
         "type": "HierarchyPlotForceTreeParams"
@@ -3254,8 +3414,9 @@
       "ValueAxis.tickFullLine": {
         "type": "boolean"
       },
-      "ValueAxis.tickFullLineDasharray": {
-        "type": "string"
+      "ValueAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "ValueAxis.tickLineVisible": {
         "type": "boolean"
@@ -3314,8 +3475,9 @@
           "integer"
         ]
       },
-      "autorun": {
-        "type": "boolean"
+      "autoplay": {
+        "type": "boolean",
+        "doc": "資料就緒後是否自動開始播放影格。"
       },
       "datasetIndex": {
         "type": "number"
@@ -3462,8 +3624,9 @@
       "CategoryAxis.tickFullLine": {
         "type": "boolean"
       },
-      "CategoryAxis.tickFullLineDasharray": {
-        "type": "string"
+      "CategoryAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "CategoryAxis.tickLineVisible": {
         "type": "boolean"
@@ -3539,6 +3702,13 @@
         "type": "string | ((text: any) => string)",
         "expanded": "string | (text: any) => string"
       },
+      "CategoryGuide.labelVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上）",
+        "options": [
+          "auto"
+        ]
+      },
       "CategoryGuide.lineColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -3556,15 +3726,9 @@
       "CategoryGuide.lineDashArray": {
         "type": "string"
       },
-      "CategoryGuide.showLabel": {
-        "type": "boolean | 'auto'",
-        "doc": "是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上）",
-        "options": [
-          "auto"
-        ]
-      },
-      "CategoryGuide.showLine": {
-        "type": "boolean"
+      "CategoryGuide.lineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線。"
       },
       "CategoryZoom": {
         "type": "RankedPlotCategoryZoomParams"
@@ -3643,21 +3807,24 @@
       "RankedBubble": {
         "type": "RankedPlotRankedBubbleParams"
       },
-      "RankedBubble.arcScaleType": {
-        "type": "'area' | 'radius'",
-        "options": [
-          "area",
-          "radius"
-        ]
+      "RankedBubble.opacityRange": {
+        "type": "[number, number]",
+        "doc": "數值範圍兩端對應的不透明度。"
       },
       "RankedBubble.showZeroValue": {
         "type": "boolean"
       },
-      "RankedBubble.sizeAdjust": {
-        "type": "number"
+      "RankedBubble.sizeFactor": {
+        "type": "number",
+        "doc": "最大泡泡直徑相對於排名列高的倍率。"
       },
-      "RankedBubble.valueLinearOpacity": {
-        "type": "[number, number]"
+      "RankedBubble.sizeScaleType": {
+        "type": "'area' | 'radius'",
+        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
+        "options": [
+          "area",
+          "radius"
+        ]
       },
       "categoryLink": {
         "type": "CategoryLinkParam",
@@ -3820,8 +3987,9 @@
       "CategoryAxis.tickFullLine": {
         "type": "boolean"
       },
-      "CategoryAxis.tickFullLineDasharray": {
-        "type": "string"
+      "CategoryAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "CategoryAxis.tickLineVisible": {
         "type": "boolean"
@@ -3905,6 +4073,13 @@
         "doc": "標籤文字格式：'auto' 文字類別原樣顯示、時間類別依語系顯示日期；時間類別可用 DateFormat",
         "expanded": "string | DateTimeFormatOptions | (text: any) => string"
       },
+      "CategoryGuide.labelVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上）",
+        "options": [
+          "auto"
+        ]
+      },
       "CategoryGuide.lineColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -3922,15 +4097,9 @@
       "CategoryGuide.lineDashArray": {
         "type": "string"
       },
-      "CategoryGuide.showLabel": {
-        "type": "boolean | 'auto'",
-        "doc": "是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上）",
-        "options": [
-          "auto"
-        ]
-      },
-      "CategoryGuide.showLine": {
-        "type": "boolean"
+      "CategoryGuide.lineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線。"
       },
       "CategoryZoom": {
         "type": "CategoricalPlotCategoryZoomParams"
@@ -3938,21 +4107,24 @@
       "RaisedBubble": {
         "type": "CategoricalPlotRaisedBubblesParams"
       },
-      "RaisedBubble.arcScaleType": {
-        "type": "'area' | 'radius'",
-        "options": [
-          "area",
-          "radius"
-        ]
+      "RaisedBubble.opacityRange": {
+        "type": "[number, number]",
+        "doc": "數值範圍兩端對應的不透明度。"
       },
       "RaisedBubble.showZeroValue": {
         "type": "boolean"
       },
-      "RaisedBubble.sizeAdjust": {
-        "type": "number"
+      "RaisedBubble.sizeFactor": {
+        "type": "number",
+        "doc": "最大泡泡直徑相對於類別間距的倍率。"
       },
-      "RaisedBubble.valueLinearOpacity": {
-        "type": "[number, number]"
+      "RaisedBubble.sizeScaleType": {
+        "type": "'area' | 'radius'",
+        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
+        "options": [
+          "area",
+          "radius"
+        ]
       },
       "ValueAxis": {
         "type": "CategoricalPlotValueAxisParams"
@@ -4021,8 +4193,9 @@
       "ValueAxis.tickFullLine": {
         "type": "boolean"
       },
-      "ValueAxis.tickFullLineDasharray": {
-        "type": "string"
+      "ValueAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "ValueAxis.tickLineVisible": {
         "type": "boolean"
@@ -4224,8 +4397,9 @@
       "CategoryAxis.tickFullLine": {
         "type": "boolean"
       },
-      "CategoryAxis.tickFullLineDasharray": {
-        "type": "string"
+      "CategoryAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "CategoryAxis.tickLineVisible": {
         "type": "boolean"
@@ -4309,6 +4483,13 @@
         "doc": "標籤文字格式：'auto' 文字類別原樣顯示、時間類別依語系顯示日期；時間類別可用 DateFormat",
         "expanded": "string | DateTimeFormatOptions | (text: any) => string"
       },
+      "CategoryGuide.labelVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上）",
+        "options": [
+          "auto"
+        ]
+      },
       "CategoryGuide.lineColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -4326,15 +4507,9 @@
       "CategoryGuide.lineDashArray": {
         "type": "string"
       },
-      "CategoryGuide.showLabel": {
-        "type": "boolean | 'auto'",
-        "doc": "是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上）",
-        "options": [
-          "auto"
-        ]
-      },
-      "CategoryGuide.showLine": {
-        "type": "boolean"
+      "CategoryGuide.lineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線。"
       },
       "CategoryZoom": {
         "type": "RangePlotCategoryZoomParams"
@@ -4453,8 +4628,9 @@
       "ValueAxis.tickFullLine": {
         "type": "boolean"
       },
-      "ValueAxis.tickFullLineDasharray": {
-        "type": "string"
+      "ValueAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "ValueAxis.tickLineVisible": {
         "type": "boolean"
@@ -4603,6 +4779,13 @@
       },
       "Legend.gap": {
         "type": "number"
+      },
+      "Legend.items": {
+        "type": "'auto' | { label: string; colorType: ColorType }[]",
+        "doc": "分類圖例項目。auto 依資料產生；自訂項目以主題色描述圖形的語意。",
+        "options": [
+          "auto"
+        ]
       },
       "Legend.legendType": {
         "type": "'auto' | 'category' | 'continuous'",
@@ -4866,25 +5049,25 @@
       "MatrixBubble": {
         "type": "MatrixPlotMatrixBubbleParams"
       },
-      "MatrixBubble.arcScaleType": {
+      "MatrixBubble.opacityRange": {
+        "type": "[number, number]",
+        "doc": "最小與最大數值對應的不透明度。"
+      },
+      "MatrixBubble.showZeroValue": {
+        "type": "boolean",
+        "doc": "是否顯示零值泡泡，缺值一律留白。"
+      },
+      "MatrixBubble.sizeFactor": {
+        "type": "number",
+        "doc": "最大泡泡直徑占格子短邊的比例。"
+      },
+      "MatrixBubble.sizeScaleType": {
         "type": "'area' | 'radius'",
         "doc": "area 以面積、radius 以半徑對應數值大小。",
         "options": [
           "area",
           "radius"
         ]
-      },
-      "MatrixBubble.showZeroValue": {
-        "type": "boolean",
-        "doc": "是否顯示零值泡泡，缺值一律留白。"
-      },
-      "MatrixBubble.sizeAdjust": {
-        "type": "number",
-        "doc": "最大泡泡直徑占格子短邊的比例。"
-      },
-      "MatrixBubble.valueLinearOpacity": {
-        "type": "[number, number]",
-        "doc": "最小與最大數值對應的不透明度。"
       },
       "SeriesAxis": {
         "type": "{}"
@@ -4987,6 +5170,26 @@
           "auto"
         ]
       },
+      "BoxPlot.highLabel": {
+        "type": "string",
+        "doc": "上鬚的統計欄名；auto 依圖表語系顯示。"
+      },
+      "BoxPlot.lowLabel": {
+        "type": "string",
+        "doc": "下鬚的統計欄名；auto 依圖表語系顯示。"
+      },
+      "BoxPlot.medianLabel": {
+        "type": "string",
+        "doc": "中位數的統計欄名；auto 依圖表語系顯示。"
+      },
+      "BoxPlot.q1Label": {
+        "type": "string",
+        "doc": "第一四分位數的統計欄名；auto 依圖表語系顯示。"
+      },
+      "BoxPlot.q3Label": {
+        "type": "string",
+        "doc": "第三四分位數的統計欄名；auto 依圖表語系顯示。"
+      },
       "Histogram": {
         "type": "DistributionPlotHistogramParams"
       },
@@ -4996,6 +5199,18 @@
         "options": [
           "auto"
         ]
+      },
+      "Histogram.countLabel": {
+        "type": "string",
+        "doc": "筆數的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Histogram.fromLabel": {
+        "type": "string",
+        "doc": "下界的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Histogram.toLabel": {
+        "type": "string",
+        "doc": "上界的統計欄名；auto 依圖表語系顯示。"
       },
       "Ridgeline": {
         "type": "DistributionPlotRidgelineParams"
@@ -5007,9 +5222,29 @@
           "auto"
         ]
       },
+      "Ridgeline.countLabel": {
+        "type": "string",
+        "doc": "筆數的統計欄名；auto 依圖表語系顯示。"
+      },
       "Ridgeline.fillOpacity": {
         "type": "number",
         "doc": "山脊區域填色透明度（0 至 1），預設 0.72。"
+      },
+      "Ridgeline.maxLabel": {
+        "type": "string",
+        "doc": "最大值的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Ridgeline.meanLabel": {
+        "type": "string",
+        "doc": "平均值的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Ridgeline.medianLabel": {
+        "type": "string",
+        "doc": "中位數的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Ridgeline.minLabel": {
+        "type": "string",
+        "doc": "最小值的統計欄名；auto 依圖表語系顯示。"
       },
       "Ridgeline.overlap": {
         "type": "number",
@@ -5070,9 +5305,29 @@
           "auto"
         ]
       },
+      "Violin.countLabel": {
+        "type": "string",
+        "doc": "筆數的統計欄名；auto 依圖表語系顯示。"
+      },
       "Violin.fillOpacity": {
         "type": "number",
         "doc": "小提琴區域填色透明度（0 至 1），預設 0.35。"
+      },
+      "Violin.maxLabel": {
+        "type": "string",
+        "doc": "最大值的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Violin.meanLabel": {
+        "type": "string",
+        "doc": "平均值的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Violin.medianLabel": {
+        "type": "string",
+        "doc": "中位數的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Violin.minLabel": {
+        "type": "string",
+        "doc": "最小值的統計欄名；auto 依圖表語系顯示。"
       },
       "Violin.strokeWidth": {
         "type": "number",
@@ -5441,8 +5696,31 @@
         "doc": "是否填入多邊形底色，預設 true。"
       },
       "Radar.lineCurve": {
-        "type": "string",
-        "doc": "雷達折線曲線類型（建議使用封閉曲線如 `'curveLinearClosed'`、`'curveCardinalClosed'`），預設 `'curveLinearClosed'`。"
+        "type": "LineCurve",
+        "doc": "雷達折線曲線類型（建議使用封閉曲線如 `'curveLinearClosed'`、`'curveCardinalClosed'`），預設 `'curveLinearClosed'`。",
+        "expanded": "'curveBasis' | 'curveBasisClosed' | 'curveBasisOpen' | 'curveBumpX' | 'curveBumpY' | 'curveBundle' | 'curveCardinal' | 'curveCardinalClosed' | 'curveCardinalOpen' | 'curveCatmullRom' | 'curveCatmullRomClosed' | 'curveCatmullRomOpen' | 'curveLinear' | 'curveLinearClosed' | 'curveMonotoneX' | 'curveMonotoneY' | 'curveNatural' | 'curveStep' | 'curveStepAfter' | 'curveStepBefore'",
+        "options": [
+          "curveBasis",
+          "curveBasisClosed",
+          "curveBasisOpen",
+          "curveBumpX",
+          "curveBumpY",
+          "curveBundle",
+          "curveCardinal",
+          "curveCardinalClosed",
+          "curveCardinalOpen",
+          "curveCatmullRom",
+          "curveCatmullRomClosed",
+          "curveCatmullRomOpen",
+          "curveLinear",
+          "curveLinearClosed",
+          "curveMonotoneX",
+          "curveMonotoneY",
+          "curveNatural",
+          "curveStep",
+          "curveStepAfter",
+          "curveStepBefore"
+        ]
       },
       "Radar.lineWidth": {
         "type": "number",
@@ -5675,12 +5953,123 @@
       "TimeAxis": {
         "type": "TimelinePlotTimeAxisParams"
       },
+      "TimeAxis.axisLineColorType": {
+        "type": "ColorType",
+        "doc": "時間軸基線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TimeAxis.axisLineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示時間軸基線。"
+      },
       "TimeAxis.dateFormat": {
         "type": "DateFormat",
         "doc": "日期刻度格式。auto 依語系與時距選擇，也可傳入 d3 格式、Intl 選項或函式。",
         "expanded": "'auto' | (string & {}) | Intl.DateTimeFormatOptions | ((date: Date) => string)",
         "options": [
           "auto"
+        ]
+      },
+      "TimeAxis.label": {
+        "type": "string",
+        "doc": "時間軸標題。"
+      },
+      "TimeAxis.labelColorType": {
+        "type": "ColorType",
+        "doc": "軸標題的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TimeAxis.labelOffset": {
+        "type": "[number, number]",
+        "doc": "軸標題的水平、垂直位移（px）。"
+      },
+      "TimeAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "刻度線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TimeAxis.tickFormat": {
+        "type": "DateFormat",
+        "doc": "時間刻度格式；auto 沿用 dateFormat。",
+        "expanded": "'auto' | (string & {}) | Intl.DateTimeFormatOptions | ((date: Date) => string)",
+        "options": [
+          "auto"
+        ]
+      },
+      "TimeAxis.tickFullLine": {
+        "type": "boolean",
+        "doc": "將短刻度延伸成貫穿繪圖區的格線。"
+      },
+      "TimeAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線設定。"
+      },
+      "TimeAxis.tickLineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示刻度線。"
+      },
+      "TimeAxis.tickPadding": {
+        "type": "number",
+        "doc": "時間軸到刻度文字的間距（px）。"
+      },
+      "TimeAxis.tickTextColorType": {
+        "type": "ColorType",
+        "doc": "刻度文字的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TimeAxis.tickTextRotate": {
+        "type": "number | 'auto'",
+        "doc": "刻度文字的旋轉角度；auto 依空間調整。",
+        "options": [
+          "auto"
+        ]
+      },
+      "TimeAxis.ticks": {
+        "type": "'auto' | 'all' | number | TimeTicksEvery",
+        "doc": "auto 依寬度選擇刻度；all 顯示資料時間，亦可指定數量或時間間隔。",
+        "options": [
+          "auto",
+          "all"
         ]
       },
       "TimeBubble": {
@@ -6231,14 +6620,6 @@
       "Bubble": {
         "type": "ScatterPlotBubbleParams"
       },
-      "Bubble.arcScaleType": {
-        "type": "ArcScaleType",
-        "expanded": "'area' | 'radius'",
-        "options": [
-          "area",
-          "radius"
-        ]
-      },
       "Bubble.fillColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -6253,8 +6634,22 @@
           "negative"
         ]
       },
-      "Bubble.sizeAdjust": {
-        "type": "number"
+      "Bubble.opacityRange": {
+        "type": "[number, number]",
+        "doc": "數值範圍兩端對應的不透明度。"
+      },
+      "Bubble.sizeFactor": {
+        "type": "number",
+        "doc": "泡泡半徑比例尺相對於繪圖區短邊一半的縮放倍率。"
+      },
+      "Bubble.sizeScaleType": {
+        "type": "SizeScaleType",
+        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
+        "expanded": "'area' | 'radius'",
+        "options": [
+          "area",
+          "radius"
+        ]
       },
       "Bubble.strokeColorType": {
         "type": "ColorType",
@@ -6272,9 +6667,6 @@
       },
       "Bubble.strokeWidth": {
         "type": "number"
-      },
-      "Bubble.valueLinearOpacity": {
-        "type": "[number, number]"
       },
       "ConnectedLine": {
         "type": "ScatterPlotConnectedLineParams"
@@ -6336,6 +6728,10 @@
       },
       "Hexbin": {
         "type": "HexbinParams"
+      },
+      "Hexbin.countLabel": {
+        "type": "string",
+        "doc": "Tooltip 與事件資料中顯示的計數欄名，預設 auto 依圖表語系顯示：中文為「筆數」，其他為 Count。傳入文字可覆寫欄名。"
       },
       "Hexbin.radius": {
         "type": "number",
@@ -6447,7 +6843,7 @@
         "type": "ScatterPlotXYAxesParams"
       },
       "XYAxes.xAxis": {
-        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; tickFullLineDasharray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
+        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; /** 刻度線的 SVG 虛線樣式。 */ tickLineDashArray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
       },
       "XYAxes.xAxis.axisLineColorType": {
         "type": "ColorType",
@@ -6513,8 +6909,9 @@
       "XYAxes.xAxis.tickFullLine": {
         "type": "boolean"
       },
-      "XYAxes.xAxis.tickFullLineDasharray": {
-        "type": "string"
+      "XYAxes.xAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "XYAxes.xAxis.tickLineVisible": {
         "type": "boolean"
@@ -6544,7 +6941,7 @@
         ]
       },
       "XYAxes.yAxis": {
-        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; tickFullLineDasharray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
+        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; /** 刻度線的 SVG 虛線樣式。 */ tickLineDashArray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
       },
       "XYAxes.yAxis.axisLineColorType": {
         "type": "ColorType",
@@ -6610,8 +7007,9 @@
       "XYAxes.yAxis.tickFullLine": {
         "type": "boolean"
       },
-      "XYAxes.yAxis.tickFullLineDasharray": {
-        "type": "string"
+      "XYAxes.yAxis.tickLineDashArray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線樣式。"
       },
       "XYAxes.yAxis.tickLineVisible": {
         "type": "boolean"
@@ -6644,7 +7042,7 @@
         "type": "ScatterPlotXYGuideParams"
       },
       "XYGuide.xAxis": {
-        "type": "{ showLine: boolean; showLabel: boolean; lineDashArray: string; lineColorType: ColorType; labelColorType: ColorType; labelTextColorType: ColorType; labelTextFormat: NumberFormat; labelPadding: number }"
+        "type": "{ /** 是否顯示游標輔助線。 */ lineVisible: boolean; /** 是否顯示游標輔助線的標籤。 */ labelVisible: boolean; lineDashArray: string; lineColorType: ColorType; labelColorType: ColorType; labelTextColorType: ColorType; labelTextFormat: NumberFormat; labelPadding: number }"
       },
       "XYGuide.xAxis.labelColorType": {
         "type": "ColorType",
@@ -6687,6 +7085,10 @@
           "integer"
         ]
       },
+      "XYGuide.xAxis.labelVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線的標籤。"
+      },
       "XYGuide.xAxis.lineColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -6704,14 +7106,12 @@
       "XYGuide.xAxis.lineDashArray": {
         "type": "string"
       },
-      "XYGuide.xAxis.showLabel": {
-        "type": "boolean"
-      },
-      "XYGuide.xAxis.showLine": {
-        "type": "boolean"
+      "XYGuide.xAxis.lineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線。"
       },
       "XYGuide.yAxis": {
-        "type": "{ showLine: boolean; showLabel: boolean; lineDashArray: string; lineColorType: ColorType; labelColorType: ColorType; labelTextColorType: ColorType; labelTextFormat: NumberFormat; labelPadding: number }"
+        "type": "{ /** 是否顯示游標輔助線。 */ lineVisible: boolean; /** 是否顯示游標輔助線的標籤。 */ labelVisible: boolean; lineDashArray: string; lineColorType: ColorType; labelColorType: ColorType; labelTextColorType: ColorType; labelTextFormat: NumberFormat; labelPadding: number }"
       },
       "XYGuide.yAxis.labelColorType": {
         "type": "ColorType",
@@ -6754,6 +7154,10 @@
           "integer"
         ]
       },
+      "XYGuide.yAxis.labelVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線的標籤。"
+      },
       "XYGuide.yAxis.lineColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -6771,11 +7175,9 @@
       "XYGuide.yAxis.lineDashArray": {
         "type": "string"
       },
-      "XYGuide.yAxis.showLabel": {
-        "type": "boolean"
-      },
-      "XYGuide.yAxis.showLine": {
-        "type": "boolean"
+      "XYGuide.yAxis.lineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示游標輔助線。"
       },
       "XZoom": {
         "type": "ScatterPlotXZoomParams"
@@ -6783,23 +7185,25 @@
       "container": {
         "type": "Container"
       },
-      "container.columnAmount": {
-        "type": "number"
-      },
       "container.columnGap": {
         "type": "number | 'auto'",
         "options": [
           "auto"
         ]
       },
-      "container.rowAmount": {
-        "type": "number"
+      "container.columns": {
+        "type": "number",
+        "doc": "面板容器的欄數。"
       },
       "container.rowGap": {
         "type": "number | 'auto'",
         "options": [
           "auto"
         ]
+      },
+      "container.rows": {
+        "type": "number",
+        "doc": "面板容器的列數。"
       },
       "datasetIndex": {
         "type": "number"

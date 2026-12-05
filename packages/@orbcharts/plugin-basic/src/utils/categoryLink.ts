@@ -66,7 +66,7 @@ export interface CategoryLinkController {
   linkedPlotAreas$: Observable<PlotArea[]>
   /** 目前的縮放範圍（類別索引或 epoch 毫秒）；null 為沒有縮放，使用參數的 categoryScale */
   zoomScaleDomain$: Observable<[number, number] | null>
-  /** 此 Plugin 是否顯示 CategoryAxis（CategoryGuide 的 showLabel: 'auto' 使用） */
+  /** 此 Plugin 是否顯示 CategoryAxis（CategoryGuide 的 labelVisible: 'auto' 使用） */
   categoryAxisShown$: Observable<boolean>
   /** 由縮放手勢呼叫：更新縮放範圍、發出 'zoom' 事件並同步同組 */
   zoom: (scaleDomain: [number, number], layerName: string) => void
@@ -305,22 +305,22 @@ export function linkedPointerActiveObservable ({ rootNode, linkedPlotAreas$ }: {
   )
 }
 
-/** CategoryGuide 的 showLabel：'auto' 為此 Plugin 顯示 CategoryAxis 時才顯示標籤 */
-export type CategoryGuideShowLabel = boolean | 'auto'
+/** CategoryGuide 的 labelVisible：'auto' 為此 Plugin 顯示 CategoryAxis 時才顯示標籤 */
+export type CategoryGuideLabelVisible = boolean | 'auto'
 
-/** CategoryGuide 的 showLabel 參數是否合法 */
-export function isCategoryGuideShowLabel (value: unknown): value is CategoryGuideShowLabel {
+/** CategoryGuide 的 labelVisible 參數是否合法 */
+export function isCategoryGuideLabelVisible (value: unknown): value is CategoryGuideLabelVisible {
   return typeof value === 'boolean' || value === 'auto'
 }
 
 /**
  * CategoryGuide 共用：
  * - active$：滑鼠是否在同組任一繪圖區內（輔助線是否顯示）
- * - layerParams$：showLabel 為 'auto' 時依此 Plugin 是否顯示 CategoryAxis 解析為 boolean
+ * - layerParams$：labelVisible 為 'auto' 時依此 Plugin 是否顯示 CategoryAxis 解析為 boolean
  * - gate：只在 active 時傳遞滑鼠對應的類別位置
  * - clear$：滑鼠離開同組的繪圖區時發出（清除輔助線）
  */
-export function categoryGuideLinkObservables<Params extends { showLabel: CategoryGuideShowLabel }> ({ rootNode, categoryLink, layerParams$ }: {
+export function categoryGuideLinkObservables<Params extends { labelVisible: CategoryGuideLabelVisible }> ({ rootNode, categoryLink, layerParams$ }: {
   rootNode: Element | null
   categoryLink: CategoryLinkController
   layerParams$: Observable<Params>
@@ -340,8 +340,8 @@ export function categoryGuideLinkObservables<Params extends { showLabel: Categor
   }).pipe(
     map(({ layerParams, categoryAxisShown }) => ({
       ...layerParams,
-      showLabel: layerParams.showLabel === 'auto' ? categoryAxisShown : layerParams.showLabel
-    }) as Params & { showLabel: boolean }),
+      labelVisible: layerParams.labelVisible === 'auto' ? categoryAxisShown : layerParams.labelVisible
+    }) as Params & { labelVisible: boolean }),
     shareReplay(1)
   )
 

@@ -22,6 +22,8 @@ function createSeededRandom (seed: number) {
 
 declare global {
   interface Window {
+    __visualSetSeparateBy?: (mode: 'none' | 'category' | 'name' | 'series') => void
+    __visualShowWaffle?: () => void
     __visualSetData?: OrbCharts['setData']
   }
 }
@@ -47,6 +49,14 @@ export default function VisualPage () {
     const renderer = (params.get('renderer') as Renderer | null) ?? null
     const plugins = visualCase.createPlugins(visualCase.renderers ? (renderer ?? 'canvas') : null)
     if (params.get('legend') === 'left') plugins.push(new Legend({ Legend: { placement: 'left' } }))
+    if (params.has('animatePie') && visualCase.id.startsWith('partition-')) {
+      plugins[0].updateParams({ styles: { transitionDuration: 800 } })
+    }
+    const offset = params.get('centerOffset')
+    if (offset && visualCase.id.startsWith('partition-')) {
+      const [x, y] = offset.split(',').map(Number)
+      if (Number.isFinite(x) && Number.isFinite(y)) plugins[0].updateParams({ centerOffset: [x, y] })
+    }
     const chart = new OrbCharts(domRef.current!, {
       data: visualCase.data,
       encoding: visualCase.encoding,
@@ -54,12 +64,18 @@ export default function VisualPage () {
       locale: visualCase.locale,
       plugins
     })
+    if (['partition-grouped-pie', 'partition-category-pie'].includes(visualCase.id)) {
+      window.__visualSetSeparateBy = separateBy => plugins[0].updateParams({ separateBy })
+      window.__visualShowWaffle = () => plugins[0].showOnly(['Waffle', 'PanelLabel'])
+    }
     window.__visualSetData = chart.setData
     const timer = window.setTimeout(() => {
       (window as any).__visualReady = true
     }, visualCase.settleMs ?? 1500)
     return () => {
       window.clearTimeout(timer)
+      delete window.__visualSetSeparateBy
+      delete window.__visualShowWaffle
       delete window.__visualSetData
       chart.destroy()
       Math.random = originalRandom

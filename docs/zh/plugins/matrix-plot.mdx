@@ -64,7 +64,7 @@ plot.updateParams({ layout: 'calendar' })
 | Layer | 參數與預設值 |
 |---|---|
 | `HeatCell` | `cellGap: 2`，相鄰色塊的間距（px）。 |
-| `MatrixBubble` | `sizeAdjust: 0.8` 控制最大直徑占格子短邊的比例。`arcScaleType: 'area'` 依面積縮放，可改為 `'radius'`。`valueLinearOpacity: [0.5, 1]` 設定數值兩端的不透明度。`showZeroValue: false` 隱藏零值。 |
+| `MatrixBubble` | `sizeFactor: 0.8` 控制最大直徑占格子短邊的比例。`sizeScaleType: 'area'` 依面積縮放，可改為 `'radius'`。`opacityRange: [0.5, 1]` 設定數值兩端的不透明度。`showZeroValue: false` 隱藏零值。 |
 | `SeriesAxis` | 左側系列名稱，日曆顯示本地化星期。 |
 | `CategoryAxis` | 底部類別，日曆顯示本地化月份。 |
 

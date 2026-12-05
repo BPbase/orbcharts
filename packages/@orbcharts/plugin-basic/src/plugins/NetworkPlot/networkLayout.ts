@@ -279,6 +279,27 @@ export function computeRadialRadii (
   return buildTargets(null)
 }
 
+/** Seed only new nodes, before D3 assigns positions around the local origin. */
+export function seedNetworkPositions (
+  nodes: (ComputedDatumGraphNode & d3.SimulationNodeDatum)[],
+  edges: ComputedDatumGraphEdge[], layout: Layout, mode: NetworkForceLayout,
+  focusNode: string | null, clusterStrength: number
+) {
+  if (!nodes.some(n => !Number.isFinite(n.x) || !Number.isFinite(n.y))) return
+  const targets = mode === 'circular' ? computeCircularTargets(nodes, layout)
+    : mode === 'radial' || focusNode ? computeRadialRadii(nodes, edges, layout, focusNode).targets : undefined
+  const centers = clusterStrength > 0 ? computeSeriesClusterCenters(nodes, layout) : undefined
+  nodes.forEach((node, i) => {
+    if (Number.isFinite(node.x) && Number.isFinite(node.y)) return
+    const target = targets?.get(node.id)
+    const center = centers?.get(node.series)
+    const angle = i * Math.PI * (3 - Math.sqrt(5))
+    const spread = Math.min(10 * Math.sqrt(i + 0.5), Math.min(layout.width, layout.height) * 0.22)
+    node.x = target?.x ?? (center?.x ?? layout.width / 2) + spread * Math.cos(angle)
+    node.y = target?.y ?? (center?.y ?? layout.height / 2) + spread * Math.sin(angle)
+  })
+}
+
 /**
  * 套用 layout 與 focusNode 的力場至既有的 d3.forceSimulation（SVG 與 Canvas 共用）：
  * - layout === 'force' 且 focusNode == null 時完全維持原本預設力場，確保既有視覺基準圖零差異

@@ -1,3 +1,4 @@
+import { isLineCurve } from '../../../utils/d3Registry'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext, validateObject } from '@orbcharts/core'
@@ -329,7 +330,7 @@ export const Radar = defineLayer<
   initShow: true,
   validator: (params) => {
     return validateObject(params, {
-      lineCurve: { toBeTypes: ['string'] },
+      lineCurve: { toBe: 'LineCurve', test: isLineCurve },
       lineWidth: {
         toBe: 'non-negative number',
         test: v => typeof v === 'number' && Number.isFinite(v) && v >= 0

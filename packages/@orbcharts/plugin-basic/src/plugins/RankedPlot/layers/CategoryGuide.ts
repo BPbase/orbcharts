@@ -21,7 +21,7 @@ import { parseTickFormatValue } from '../../../utils/d3Utils'
 import { d3EventObservable } from '../../../utils/observables'
 import { rankedCategoryPositionObservable } from '../contextObservables'
 
-import { categoryGuideLinkObservables, isCategoryGuideShowLabel } from '../../../utils/categoryLink'
+import { categoryGuideLinkObservables, isCategoryGuideLabelVisible } from '../../../utils/categoryLink'
 const pluginName = 'RankedPlot'
 const layerName = 'CategoryGuide'
 
@@ -35,12 +35,12 @@ export const CategoryGuide = defineSVGLayer<RankedPlotExtendContext, RankedPlotP
   initShow: false,
   validator: (params) => {
     const result = validateObject(params, {
-      showLine: {
+      lineVisible: {
         toBeTypes: ['boolean']
       },
-      showLabel: {
+      labelVisible: {
         toBe: "boolean | 'auto'",
-        test: isCategoryGuideShowLabel
+        test: isCategoryGuideLabelVisible
       },
       lineDashArray: {
         toBeTypes: ['string']
@@ -66,7 +66,7 @@ export const CategoryGuide = defineSVGLayer<RankedPlotExtendContext, RankedPlotP
   setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
     const destroy$ = new Subject()
 
-    // 共用類別軸：滑鼠在同組任一繪圖區內才顯示；showLabel 'auto' 依是否顯示 CategoryAxis
+    // 共用類別軸：滑鼠在同組任一繪圖區內才顯示；labelVisible 'auto' 依是否顯示 CategoryAxis
     const guideLink = categoryGuideLinkObservables({
       rootNode: context.svg,
       categoryLink: context.categoryLink,
@@ -139,7 +139,7 @@ export const CategoryGuide = defineSVGLayer<RankedPlotExtendContext, RankedPlotP
       const axisX = ordinalScale(categoryIndex)
 
       // ---- line ----
-      if (layerParams.showLine && categoryLabel) {
+      if (layerParams.lineVisible && categoryLabel) {
         containerG
           .selectAll<SVGLineElement, any>(`line.${lineClassName}`)
           .data([{ axisX }])
@@ -158,7 +158,7 @@ export const CategoryGuide = defineSVGLayer<RankedPlotExtendContext, RankedPlotP
       }
 
       // ---- label ----
-      if (layerParams.showLabel && categoryLabel) {
+      if (layerParams.labelVisible && categoryLabel) {
         const text = parseTickFormatValue(categoryLabel, layerParams.labelTextFormat)
         const textWidth = text.length * fontSizePx * 0.6
         const textHeight = fontSizePx

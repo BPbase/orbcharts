@@ -21,7 +21,7 @@ import type { ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../../../ty
 import type { GraphicStyles, Layout } from '../../../types/PluginParams'
 import type { NetworkPlotExtendContext, NetworkPlotPluginParams, NetworkForceLayout } from '../types'
 import type { ChartContext } from '@orbcharts/core'
-import { applyForceLayoutForces } from '../networkLayout'
+import { applyForceLayoutForces, seedNetworkPositions } from '../networkLayout'
 
 /**
  * NetworkPlot 力導向圖的 canvas 繪製引擎（ForceDirected、ForceDirectedBubble 共用）
@@ -505,6 +505,8 @@ export function createForceNetworkCanvas<
     const layoutMode = data.layerParams.layout ?? 'force'
     // 放射／環形版面、聚焦節點或群組聚集需要較高的初始溫度，才能讓節點移到目標位置
     const initAlpha = layoutMode !== 'force' || data.layerParams.focusNode || data.clusterStrength > 0 ? 0.8 : 0.3
+    if (simLayout) seedNetworkPositions(renderData.nodes, renderData.edges, simLayout,
+      layoutMode, data.layerParams.focusNode ?? null, data.clusterStrength)
     bubbles.update(renderData.nodes, drawNow, initAlpha, simulation => {
       simulation.force<d3.ForceLink<N, d3.SimulationLinkDatum<N>>>('link').links(renderData.edges)
       // 依 layout（force / radial / circular）、focusNode 與 clusterStrength 加上額外的定位力

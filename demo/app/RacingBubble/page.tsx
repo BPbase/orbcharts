@@ -27,7 +27,7 @@ export default function RacingBubblePage () {
   const [renderer, setRenderer] = useState<'svg' | 'canvas'>('canvas')
 
   useEffect(() => {
-    const plot = new RacingPlot({ RacingBubble: {}, CounterText: {}, graphicRenderer: 'canvas', autorun: true, loop: true })
+    const plot = new RacingPlot({ RacingBubble: {}, CounterText: {}, graphicRenderer: 'canvas', autoplay: true, loop: true })
     const chart = new OrbCharts(domRef.current!, {
       theme: classic,
       data,
@@ -46,9 +46,9 @@ export default function RacingBubblePage () {
         {(['svg', 'canvas'] as const).map(value => (
           <button key={value} data-renderer={value} onClick={() => { setRenderer(value); update({ graphicRenderer: value }) }} style={{ fontWeight: renderer === value ? 'bold' : 'normal' }}>{value}</button>
         ))}
-        autorun:
-        <button data-autorun="true" onClick={() => update({ autorun: true })}>播放</button>
-        <button data-autorun="false" onClick={() => update({ autorun: false })}>暫停</button>
+        autoplay:
+        <button data-autoplay="true" onClick={() => update({ autoplay: true })}>播放</button>
+        <button data-autoplay="false" onClick={() => update({ autoplay: false })}>暫停</button>
       </div>
       <div ref={domRef} style={{ width: '100%', height: '80vh' }} />
     </div>

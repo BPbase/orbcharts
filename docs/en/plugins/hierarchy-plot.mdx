@@ -119,14 +119,14 @@ new HierarchyPlot({ Tree: { layout: 'radial' } })
 ### CirclePack
 
 ```ts
-// Basic circle packing
-new HierarchyPlot({ CirclePack: {} })
+// Circle packing
+new HierarchyPlot({ CirclePack: { zoomable: false } })
 
-// Zoomable circle packing
-new HierarchyPlot({ CirclePack: { zoomable: true } })
+// Zoomable circle packing (default)
+new HierarchyPlot({ CirclePack: {} })
 ```
 
-`CirclePack` displays nested circles proportional to node values. With `zoomable: true`, clicking a group circle smoothly zooms into that subtree, and clicking the focused circle or top breadcrumb bar zooms back up.
+`CirclePack` displays nested circles proportional to node values. Click-to-zoom is enabled by default. Set `zoomable: false` to disable it. Clicking a group circle smoothly zooms into that subtree, and clicking the focused circle or top breadcrumb bar zooms back up.
 
 ### Force-Directed Tree
 
@@ -224,7 +224,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `padding` | `number` | `4` | Padding between sibling circles (px) |
-| `zoomable` | `boolean` | `false` | Enable click-to-zoom interaction: click a group circle to zoom in, and click the focused circle or top breadcrumb bar to zoom back out |
+| `zoomable` | `boolean` | `true` | Enable click-to-zoom interaction: click a group circle to zoom in, and click the focused circle or top breadcrumb bar to zoom back out |
 | `strokeColorType` | `ColorType` | `'primary'` | Stroke color of circles |
 | `strokeWidth` | `number` | `1` | Stroke width of circles (px) |
 | `labelVisible` | `boolean` | `true` | Whether to display labels inside circles |

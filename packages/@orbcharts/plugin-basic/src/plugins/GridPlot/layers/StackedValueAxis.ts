@@ -66,7 +66,7 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
       tickFullLine: {
         toBeTypes: ['boolean']
       },
-      tickFullLineDasharray: {
+      tickLineDashArray: {
         toBeTypes: ['string']
       },
       tickColorType: {
