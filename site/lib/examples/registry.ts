@@ -626,6 +626,18 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
+    id: 'partition-plot-grouped-pie',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionGroupedPie',
+    dataKey: 'groupedPieData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { separateSeries: true, Pie: {}, PieLabel: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
     id: 'partition-plot-rose',
     plugin: 'PartitionPlot',
     titleKey: 'partitionRose',
@@ -673,7 +685,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'partitionData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2, labelCentroid: 1.55 } } },
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
@@ -685,7 +697,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'gaugeData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2, labelCentroid: 1.55 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } } },
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },

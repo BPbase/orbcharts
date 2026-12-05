@@ -92,6 +92,15 @@ new PartitionPlot({ Pie: {} })
 new PartitionPlot({ Pie: { innerRadius: 0.5 }, PieLabel: {} })  // donut chart
 ```
 
+### Grouped pie chart
+
+Toggle `separateSeries` to move and resize each slice between a combined pie and one pie per series.
+
+```ts
+const plot = new PartitionPlot({ separateSeries: true, Pie: {}, PieLabel: {} })
+plot.updateParams({ separateSeries: false })
+```
+
 ### Rose Chart
 
 ```ts

@@ -322,6 +322,19 @@ export const visualCases: VisualCase[] = [
     createPlugins: () => [new PartitionPlot({ ...noAnimation, Pie: {}, PieLabel: {} })]
   },
   {
+    id: 'partition-grouped-pie',
+    data: [
+      { series: '2024', name: 'Web', value: 45 },
+      { series: '2024', name: 'App', value: 25 },
+      { series: '2024', name: 'Store', value: 30 },
+      { series: '2025', name: 'Web', value: 35 },
+      { series: '2025', name: 'App', value: 45 },
+      { series: '2025', name: 'Store', value: 20 },
+    ],
+    renderers: null,
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, separateSeries: true, Pie: {}, PieLabel: {} }), new Legend()]
+  },
+  {
     id: 'partition-donut',
     data: seriesData,
     renderers: null,
@@ -1062,7 +1075,7 @@ export const visualCases: VisualCase[] = [
     data: seriesData,
     renderers: null,
     createPlugins: () => [
-      new PartitionPlot({ ...noAnimation, Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2, labelCentroid: 1.55 } }),
+      new PartitionPlot({ ...noAnimation, Pie: { innerRadius: 0.55, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 } }),
       new Tooltip(), new Legend()
     ]
   },
@@ -1123,7 +1136,7 @@ export const visualCases: VisualCase[] = [
     data: gaugeData,
     renderers: BOTH,
     createPlugins: r => [
-      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2, labelCentroid: 1.55 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } }),
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } }),
       new Tooltip(), new Legend()
     ]
   },

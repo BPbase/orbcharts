@@ -1,6 +1,6 @@
 import type { ExampleData, ExampleDataKey } from '../types'
 import { gridData } from './grid'
-import { partitionData, funnelData, progressData, gaugeData, ringData } from './partition'
+import { partitionData, groupedPieData, funnelData, progressData, gaugeData, ringData } from './partition'
 import { scatterData } from './scatter'
 import { networkData } from './network'
 import { treeData } from './tree'
@@ -28,6 +28,7 @@ import { timelineData, releaseEvents } from './timeline'
 export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   gridData,
   partitionData,
+  groupedPieData,
   funnelData,
   progressData,
   gaugeData,
@@ -74,6 +75,7 @@ export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
 export {
   gridData,
   partitionData,
+  groupedPieData,
   scatterData,
   networkData,
   treeData,

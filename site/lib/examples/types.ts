@@ -69,6 +69,7 @@ export interface ExampleSpec {
 export type ExampleDataKey =
   | 'gridData'
   | 'partitionData'
+  | 'groupedPieData'
   | 'funnelData'
   | 'progressData'
   | 'gaugeData'

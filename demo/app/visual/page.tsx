@@ -22,6 +22,7 @@ function createSeededRandom (seed: number) {
 
 declare global {
   interface Window {
+    __visualSetSeparateSeries?: (separate: boolean) => void
     __visualSetData?: OrbCharts['setData']
   }
 }
@@ -62,12 +63,16 @@ export default function VisualPage () {
       locale: visualCase.locale,
       plugins
     })
+    if (visualCase.id === 'partition-grouped-pie') {
+      window.__visualSetSeparateSeries = separateSeries => plugins[0].updateParams({ separateSeries })
+    }
     window.__visualSetData = chart.setData
     const timer = window.setTimeout(() => {
       (window as any).__visualReady = true
     }, visualCase.settleMs ?? 1500)
     return () => {
       window.clearTimeout(timer)
+      delete window.__visualSetSeparateSeries
       delete window.__visualSetData
       chart.destroy()
       Math.random = originalRandom

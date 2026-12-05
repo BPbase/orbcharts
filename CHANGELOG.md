@@ -73,6 +73,8 @@
   - `@orbcharts/plugin-set` 提供 `SetPlot` 的 `Venn`，以 venn.js 繪製 series 資料。系列名稱以分隔符號（預設 `&`）標示交集，支援單一集合與高階交集的命中及高亮。
 
 ### Changed
+
+- `PartitionPlot.Pie` 切換 `separateSeries` 時，既有扇形會從目前的圓心、半徑與角度平滑過渡到新位置。
 - 折線與雷達圖的 `lineCurve` 限定為 20 個 D3 曲線名稱，面積圖排除僅適用於線的 `curveBundle`。
 - TimelinePlot 的 TimeAxis 預設顯示軸線與刻度線，並提供與 CategoryAxis 一致的樣式及時間刻度控制。
 - PartitionPlot 的部分圓弧預設在扣除圖例後依可見內容置中；`centerOffset: [0, 0]` 可保留原本位置，或傳入像素位移。

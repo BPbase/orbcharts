@@ -92,6 +92,15 @@ new PartitionPlot({ Pie: {} })
 new PartitionPlot({ Pie: { innerRadius: 0.5 }, PieLabel: {} })  // 環圈圖
 ```
 
+### 分群圓餅圖
+
+切換 `separateSeries` 時，每個扇形會從目前位置與大小移動到新的圓餅。
+
+```ts
+const plot = new PartitionPlot({ separateSeries: true, Pie: {}, PieLabel: {} })
+plot.updateParams({ separateSeries: false })
+```
+
 ### 玫瑰圖
 
 ```ts
