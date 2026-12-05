@@ -4,7 +4,7 @@ const cases = [
   ['grid-bar', 'GridPlot-CategoryAxis'],
   ['range-candlestick', 'RangePlot-CategoryAxis'],
   ['scatter-bubble', 'ScatterPlot-XYAxes'],
-  ['categorical-bubble', 'CategoricalPlot-CategoryAxis'],
+  ['categorical-bubble', 'GridPlot-CategoryAxis'],
   ['ranked-bubble', 'RankedPlot-CategoryAxis']
 ]
 

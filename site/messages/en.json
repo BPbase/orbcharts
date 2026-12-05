@@ -64,7 +64,6 @@
       "HierarchyPlot": "Treemap for hierarchical data.",
       "RacingPlot": "Animated ranking race over time.",
       "RankedPlot": "Bubble matrix ranked by value.",
-      "CategoricalPlot": "Bubble distribution across category × series.",
       "RangePlot": "Value ranges on a category axis: floating bars (low to high), later candlesticks and range areas.",
       "WordCloudPlot": "Word clouds sized by the weights in a series dataset.",
       "MatrixPlot": "Explore values by series and category, weekday and hour, or calendar date.",

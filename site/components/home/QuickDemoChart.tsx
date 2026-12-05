@@ -8,7 +8,6 @@ import {
   GridPlot,
   PartitionPlot,
   ScatterPlot,
-  CategoricalPlot,
   RankedPlot,
   NetworkPlot,
   HierarchyPlot,
@@ -51,11 +50,9 @@ const viewConfig: Record<
   },
   categoricalBubble: {
     data: entities,
-    // CategoricalPlot 的類別軸範圍取決於第一個 series 的筆數，
-    // 改用 category 分組著色可讓全部 5 個類別都正確顯示（見 home-demo-data.ts 註解）
     encoding: categoricalEncoding,
     plugins: () => [
-      new CategoricalPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new GridPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} }),
       new Tooltip(),
       new Legend(),
     ],

@@ -16,6 +16,7 @@ export interface Mark extends Rect {
   shape: 'rect' | 'circle'
   color: string
   part: string
+  opacity?: number
 }
 export interface Panel {
   rows: ComputedDatumGrid[][]
@@ -130,7 +131,7 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
         for (const m of items) {
           if (!(m.width > 0 && m.height > 0)) continue
           marks.push({ ...m, key: m.datum.id + ':' + m.part, clip, panel,
-            opacity: ids.size && !ids.has(m.datum.id) ? s.plugin.styles.unhighlightedOpacity : 1 })
+            opacity: ids.size && !ids.has(m.datum.id) ? s.plugin.styles.unhighlightedOpacity : (m.opacity ?? 1) })
         }
       }
       defs?.selectAll<SVGClipPathElement, typeof clips[number]>('clipPath').data(clips, c => c.panel)

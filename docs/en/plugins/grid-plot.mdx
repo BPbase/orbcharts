@@ -26,6 +26,7 @@ related:
 
 GridPlot renders different charts through different Layer combinations:
 
+- [Categorical bubble chart](#categorybubble) — `CategoryBubble` Layer
 - [Bar Chart](#bar-chart) — `Bar` Layer
 - [Line Chart](#line-chart) — `Line` Layer
 - [Area Chart](#area-chart) — `Area` Layer
@@ -282,6 +283,21 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 |---|---|---|---|
 | `lineCurve` | `AreaCurve` | `'curveLinear'` | Curve type (D3 curve name) |
 | `linearGradientOpacity` | `[number, number]` | `[1, 0]` | Gradient opacity (start to end) |
+
+### CategoryBubble
+
+Use `new GridPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} })` with the same data and encoding as the former CategoricalPlot. Position uses category and value. Zoom rescales bubble sizes to the visible categories. Both SVG and Canvas support Tooltip and Legend.
+
+| Parameter | Default |
+| --- | --- |
+| `sizeFactor` | `0.8` |
+| `sizeScaleType` | `"area"` |
+| `opacityRange` | `[0.5, 1]` |
+| `showZeroValue` | `false` |
+
+Enable `showZeroValue` to draw measured zeros. Missing categories and null values never produce a bubble.
+
+Use `sizeScaleType: "radius"` for linear radius scaling; the default scales by area.
 
 ### Point
 

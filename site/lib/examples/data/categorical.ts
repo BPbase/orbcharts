@@ -1,7 +1,7 @@
 import type { ExampleDatum } from '../types'
 
 /**
- * CategoricalPlot 共用資料 — 商品評分分布（各星等的評論數）
+ * GridPlot 共用資料 — 商品評分分布（各星等的評論數）
  * 8 商品 × 5 星等 = 40 筆
  */
 const ratings = ['1★', '2★', '3★', '4★', '5★']

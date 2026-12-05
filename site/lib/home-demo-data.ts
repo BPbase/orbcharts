@@ -44,11 +44,7 @@ export const defaultEncoding: DeepPartial<Encoding> = {
   color: { by: 'series' },
 }
 
-/**
- * CategoricalPlot 改用 category 分組著色：5 筆資料視為單一 series、各自依 category 上色，
- * 符合 CategoricalPlot「每個類別一顆泡泡」的設計，也不需要更動 entities 本身。
- * （4.1 以前 CategoricalPlot 的類別軸只依第一個 series 決定類別，這個寫法同時避開了該問題；現已修正。）
- */
+/** 五筆商品資料共用一個系列，依商品類別上色。 */
 export const categoricalEncoding: DeepPartial<Encoding> = {
   series: { ignore: true },
   color: { by: 'category' },
@@ -74,7 +70,7 @@ export const demoViews = [
   {
     key: 'categoricalBubble',
     dataset: 'flat',
-    code: 'new CategoricalPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} })',
+    code: 'new GridPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} })',
     encoding: categoricalEncoding,
     encodingCode: "chart.updateEncoding({ series: { ignore: true }, color: { by: 'category' } })",
   },

@@ -142,7 +142,7 @@ export interface GridPlotPluginParams {
   /**
    * 資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 支援 canvas 的 Layer：Bar、DivergingBar、StackedBar、TriangleBar、Line、Area、StackedArea、Point、WaterfallBar、Lollipop、Dumbbell、Marimekko。
+   * 支援 canvas 的 Layer：Bar、DivergingBar、StackedBar、TriangleBar、Line、Area、StackedArea、Point、CategoryBubble、WaterfallBar、Lollipop、Dumbbell、Marimekko。
    */
   graphicRenderer: 'svg' | 'canvas'
   /**
@@ -176,6 +176,7 @@ export interface GridPlotPluginParams {
 export interface GridPlotAllLayerParams {
   Line: GridPlotLineParams
   Area: GridPlotAreaParams
+  CategoryBubble: GridPlotCategoryBubbleParams
   Point: GridPlotPointParams
   CategoryGuide: GridPlotCategoryGuideParams
   Bar: GridPlotBarParams
@@ -398,4 +399,15 @@ export interface GridPlotEndLabelParams {
 export interface GridPlotValueLabelParams extends GridPlotEndLabelParams {
   /** 數值格式，auto 依圖表語系顯示。 */
   valueFormat: NumberFormat
+}
+
+export interface GridPlotCategoryBubbleParams {
+  /** 最大泡泡直徑相對於類別間距的倍率。 */
+  sizeFactor: number
+  /** area 按面積映射數值，radius 按半徑映射數值。 */
+  sizeScaleType: 'area' | 'radius'
+  /** 數值範圍兩端對應的不透明度。 */
+  opacityRange: [number, number]
+  /** Draw measured zero values; missing observations are always omitted. */
+  showZeroValue: boolean
 }

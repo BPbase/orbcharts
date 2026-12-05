@@ -1,3 +1,4 @@
+import type { GridPlotCategoryBubbleParams } from './types'
 import type { GridPlotWaterfallBarParams, GridPlotLollipopParams, GridPlotMarimekkoParams, GridPlotStackedAreaParams, GridPlotReferenceLineParams, GridPlotReferenceAreaParams, GridPlotValueLabelParams, GridPlotEndLabelParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
 import { DEFAULT_CATEGORY_AXIS_STYLE, DEFAULT_CATEGORY_AXIS, DEFAULT_CONTAINER, DEFAULT_VALUE_AXIS } from '../../const/sharedPluginParams'
 
@@ -137,3 +138,10 @@ export const DEFAULT_GRID_END_LABEL_PARAMS: GridPlotEndLabelParams = { padding: 
 export const DEFAULT_WATERFALL_BAR_PARAMS: GridPlotWaterfallBarParams = { subtotalCategories: [] }
 export const DEFAULT_LOLLIPOP_PARAMS: GridPlotLollipopParams = { radius: 4, lineWidth: 2 }
 export const DEFAULT_MARIMEKKO_PARAMS: GridPlotMarimekkoParams = { cellGap: 2 }
+
+export const DEFAULT_GRID_PLOT_CATEGORY_BUBBLE_PARAMS: GridPlotCategoryBubbleParams = {
+  sizeFactor: 0.8,
+  sizeScaleType: 'area',
+  opacityRange: [0.5, 1],
+  showZeroValue: false
+}

@@ -26,6 +26,7 @@ related:
 
 GridPlot 透過不同的 Layer 組合呈現不同圖表：
 
+- [分類泡泡圖](#categorybubble) — `CategoryBubble` Layer
 - [長條圖（Bar Chart）](#長條圖) — `Bar` Layer
 - [折線圖（Line Chart）](#折線圖) — `Line` Layer
 - [區域圖（Area Chart）](#區域圖) — `Area` Layer
@@ -282,6 +283,21 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 |---|---|---|---|
 | `lineCurve` | `AreaCurve` | `'curveLinear'` | 曲線類型（D3 curve 名稱） |
 | `linearGradientOpacity` | `[number, number]` | `[1, 0]` | 漸層透明度（起點到終點） |
+
+### CategoryBubble
+
+使用 `new GridPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} })`，可直接沿用舊 CategoricalPlot 的資料與 encoding。泡泡依類別與數值定位，縮放時依可見類別重算尺寸。SVG 與 Canvas 均可搭配 Tooltip 和 Legend。
+
+| 參數 | 預設值 |
+| --- | --- |
+| `sizeFactor` | `0.8` |
+| `sizeScaleType` | `"area"` |
+| `opacityRange` | `[0.5, 1]` |
+| `showZeroValue` | `false` |
+
+開啟 `showZeroValue` 只顯示實際的零值；缺席類別和空值一律不畫泡泡。
+
+預設依面積映射數值；可設 `sizeScaleType: "radius"` 改為半徑線性映射。
 
 ### Point（資料點）
 
