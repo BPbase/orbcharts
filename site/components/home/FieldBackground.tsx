@@ -6,12 +6,13 @@ import styles from './field-hero.module.css'
 
 export function FieldBackground() {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const orb = useRef<HTMLSpanElement>(null)
   useEffect(() => {
-    if (canvas.current) return mountTerrain(canvas.current, { parallax: false, glowScale: .024, coreScale: .013, speed: .8 })
+    if (canvas.current && orb.current) return mountTerrain(canvas.current, { parallax: false, glowScale: .024, coreScale: .013, speed: .6, orb: orb.current })
   }, [])
 
-  return <div className={styles.plate} aria-hidden="true">
+  return <><div className={styles.plate} aria-hidden="true">
     <canvas ref={canvas} />
     <span className={styles.top}>+</span><span className={styles.bottom}>+</span>
-  </div>
+  </div><span aria-hidden="true" ref={orb} className={styles.orb} /></>
 }
