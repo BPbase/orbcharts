@@ -23,7 +23,7 @@ related:
 ## Supported charts
 
 - [Ranked Bubble](#quick-start) — `RankBubble` Layer
-- [Bump Chart](#bump-chart) — `RankLine` + `RankBubble` Layer
+- [Bump Chart](#bump-chart) — `RankLine` + `RankPoint` Layer
 
 ## Quick start
 
@@ -60,7 +60,7 @@ Each record in this `grid` data has `series`, `category`, and `value`: RankPlot 
 
 ## Bump chart
 
-Combine the `RankLine` Layer with `RankBubble` to draw a bump chart showing how series ranks change across categories. When `rankedScale.rankBy` is set to its default `'auto'` and `RankLine` is enabled, each category is ranked independently and `RankAxis` displays rank labels (`#1`, `#2`, ...):
+Combine the `RankLine` Layer with `RankPoint` to draw a bump chart showing how series ranks change across categories. When `rankedScale.rankBy` is set to its default `'auto'` and `RankLine` is enabled, each category is ranked independently and `RankAxis` displays rank labels (`#1`, `#2`, ...):
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -72,7 +72,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
     new RankPlot({
       styles: { highlightTarget: 'series' },
       RankLine: {},
-      RankBubble: { sizeFactor: 0.65 },
+      RankPoint: {},
       RankAxis: {},
       CategoryAxis: {},
     }),
@@ -88,7 +88,7 @@ RankPlot is composed of multiple Layers, and **the Layer names you list in the p
 
 ```ts
 new RankPlot({ RankBubble: {} })                                    // ranked bubble chart (ranked by sum)
-new RankPlot({ RankLine: {}, RankBubble: {} })                      // bump chart (ranked per category)
+new RankPlot({ RankLine: {}, RankPoint: {} })                      // bump chart (ranked per category)
 new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // also enable zoom
 ```
 
@@ -104,7 +104,7 @@ These parameters affect the whole RankPlot's behavior, listed alongside Layer na
 | `categoryScale` | `CategoryAxis` | see [CategoryAxis](#categoryaxis) | Category axis settings |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | Which Plugins share the category axis (zoom, guide, plot-area alignment): `'auto'` groups with other `'auto'` category-axis Plugins, `'none'` disables synchronization, any other string is a custom group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)) |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `RankBubble`, `RankLine`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `RankPoint`, `RankBubble`, `RankLine`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }`, `transitionDuration` is `100` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
@@ -131,6 +131,19 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How bubble size maps to value |
 | `opacityRange` | `[number, number]` | `[0.5, 1]` | Opacity range mapped linearly to value |
 | `showZeroValue` | `boolean` | `false` | Whether to show data with a value of 0 |
+
+### RankPoint
+
+Draw fixed-radius points on the same ranks as RankLine. Radius, fillColorType, strokeColorType, strokeWidth and onlyShowHighlighted use the same options as GridPlot.Point. Enable showZeroValue on both layers to include zeros. For a **Bubble Bump Chart**, use `RankBubble: { sizeFactor: 0.65, opacityRange: [1, 1] }` in place of RankPoint.
+
+| Parameter | Default |
+| --- | --- |
+| `radius` | `8` px |
+| `fillColorType` | `'data'` |
+| `strokeColorType` | `'data'` |
+| `strokeWidth` | `2` px |
+| `onlyShowHighlighted` | `false` |
+| `showZeroValue` | `false` |
 
 ### RankLine
 
@@ -212,6 +225,7 @@ interface RankPlotPluginParams {
 }
 
 interface RankPlotAllLayerParams {
+  RankPoint: RankPlotRankPointParams
   RankBubble: RankPlotRankBubbleParams
   RankAxis: RankPlotRankAxisParams
   CategoryAxis: RankPlotCategoryAxisParams

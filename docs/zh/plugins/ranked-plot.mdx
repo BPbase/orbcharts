@@ -23,7 +23,7 @@ related:
 ## 支援的圖表
 
 - [排名泡泡圖（Ranked Bubble）](#快速開始) — `RankBubble` Layer
-- [凹凸圖（Bump Chart）](#凹凸圖bump-chart) — `RankLine` + `RankBubble` Layer
+- [凹凸圖（Bump Chart）](#凹凸圖bump-chart) — `RankLine` + `RankPoint` Layer
 
 ## 快速開始
 
@@ -60,7 +60,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## 凹凸圖（Bump Chart）
 
-加入 `RankLine` Layer 與 `RankBubble` 疊合，即可繪製呈現各系列跨類別排名起伏的凹凸圖。當 `rankedScale.rankBy` 為預設 `'auto'` 且啟用 `RankLine` 時，每個類別會各自依當期數值排名，`RankAxis` 會顯示 `#1`、`#2` 等名次標籤：
+加入 `RankLine` Layer 與 `RankPoint` 疊合，即可繪製呈現各系列跨類別排名起伏的凹凸圖。當 `rankedScale.rankBy` 為預設 `'auto'` 且啟用 `RankLine` 時，每個類別會各自依當期數值排名，`RankAxis` 會顯示 `#1`、`#2` 等名次標籤：
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -72,7 +72,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
     new RankPlot({
       styles: { highlightTarget: 'series' },
       RankLine: {},
-      RankBubble: { sizeFactor: 0.65 },
+      RankPoint: {},
       RankAxis: {},
       CategoryAxis: {},
     }),
@@ -88,7 +88,7 @@ RankPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，�
 
 ```ts
 new RankPlot({ RankBubble: {} })                                    // 排名泡泡圖（依總和排名）
-new RankPlot({ RankLine: {}, RankBubble: {} })                      // 凹凸圖（依各類別排名）
+new RankPlot({ RankLine: {}, RankPoint: {} })                      // 凹凸圖（依各類別排名）
 new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟用縮放
 ```
 
@@ -104,7 +104,7 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 | `categoryScale` | `CategoryAxis` | 見 [CategoryAxis](#categoryaxis類別軸) | 類別軸設定 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：`'auto'` 與其他 `'auto'` 的類別軸 Plugin 同一組、`'none'` 不同步、其他字串為自訂群組（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)） |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RankBubble`、`RankLine`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RankPoint`、`RankBubble`、`RankLine`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }`，`transitionDuration` 為 `100` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
@@ -131,6 +131,19 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 | `sizeScaleType` | `'radius' \| 'area'` | `'area'` | 泡泡大小對應數值的縮放方式 |
 | `opacityRange` | `[number, number]` | `[0.5, 1]` | 依數值線性對應的透明度範圍 |
 | `showZeroValue` | `boolean` | `false` | 是否顯示數值為 0 的資料 |
+
+### RankPoint
+
+在 RankLine 的名次位置繪製固定半徑的點。radius、fillColorType、strokeColorType、strokeWidth 與 onlyShowHighlighted 與 GridPlot.Point 使用相同的參數設計。要顯示零值，在點和線兩層都開啟 showZeroValue。**凹凸泡泡圖**則用 `RankBubble: { sizeFactor: 0.65, opacityRange: [1, 1] }` 取代 RankPoint。
+
+| 參數 | 預設值 |
+| --- | --- |
+| `radius` | `8` px |
+| `fillColorType` | `'data'` |
+| `strokeColorType` | `'data'` |
+| `strokeWidth` | `2` px |
+| `onlyShowHighlighted` | `false` |
+| `showZeroValue` | `false` |
 
 ### RankLine（排名連線／凹凸圖）
 
@@ -212,6 +225,7 @@ interface RankPlotPluginParams {
 }
 
 interface RankPlotAllLayerParams {
+  RankPoint: RankPlotRankPointParams
   RankBubble: RankPlotRankBubbleParams
   RankAxis: RankPlotRankAxisParams
   CategoryAxis: RankPlotCategoryAxisParams

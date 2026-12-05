@@ -1362,6 +1362,30 @@ export const exampleRegistry: ExampleSpec[] = [
   {
     id: 'ranked-plot-bump',
     plugin: 'RankPlot',
+    titleKey: 'rankedBubbleBump',
+    dataKey: 'rankedData',
+    chart: {
+      plugins: [
+        {
+          type: 'RankPlot',
+          params: {
+            styles: { highlightTarget: 'series' },
+            RankLine: {},
+            RankBubble: { sizeFactor: 0.65, opacityRange: [1, 1] },
+            RankAxis: {},
+            CategoryAxis: {},
+            CategoryGuide: {},
+            CategoryZoom: {},
+          },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'ranked-plot-bump-point',
+    plugin: 'RankPlot',
     titleKey: 'rankedBump',
     dataKey: 'rankedData',
     chart: {
@@ -1371,7 +1395,7 @@ export const exampleRegistry: ExampleSpec[] = [
           params: {
             styles: { highlightTarget: 'series' },
             RankLine: {},
-            RankBubble: { sizeFactor: 0.65 },
+            RankPoint: {},
             RankAxis: {},
             CategoryAxis: {},
             CategoryGuide: {},

@@ -1,3 +1,4 @@
+import type { GridPlotPointParams } from '../GridPlot/types'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
 import type { BaseCategoryAxisParams } from '../../baseLayers/BaseCategoryAxis'
 import type { Padding } from '../../types/PluginParams'
@@ -84,7 +85,7 @@ export interface RankPlotPluginParams {
   /**
    * 資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 目前支援 canvas 的 Layer：RankBubble、RankLine。
+   * 目前支援 canvas 的 Layer：RankBubble、RankPoint、RankLine。
    */
   graphicRenderer: 'svg' | 'canvas'
 }
@@ -92,6 +93,7 @@ export interface RankPlotPluginParams {
 // ---- all layer params ----
 
 export interface RankPlotAllLayerParams {
+  RankPoint: RankPlotRankPointParams
   RankBubble: RankPlotRankBubbleParams
   RankAxis: RankPlotRankAxisParams
   CategoryGuide: RankPlotCategoryGuideParams
@@ -101,6 +103,11 @@ export interface RankPlotAllLayerParams {
 }
 
 // ---- layer params ----
+
+export interface RankPlotRankPointParams extends GridPlotPointParams {
+  /** Include ranks with a measured value of zero. */
+  showZeroValue: boolean
+}
 
 export interface RankPlotRankBubbleParams {
   /** 最大泡泡直徑相對於排名列高的倍率。 */

@@ -56,6 +56,8 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Added
 
+- RankPlot 新增預設半徑為 8 px、依資料色填滿的 RankPoint，可與 RankLine 組成凹凸圖。原泡泡版本以凹凸泡泡圖保留。
+
 - `PartitionPlot.separateBy` 支援依名稱、類別或系列分圖。圓餅圖與鬆餅圖可用共用的 `PanelLabel` 顯示各格的分圖值。
 - `PartitionPlot.Bubble` 支援個別泡泡與系列群的自然或棋盤排列，可設定棋盤列數（`gridRows`）、欄數（`gridColumns`）及升降冪。排名預設由大到小，分群排名依系列內可見泡泡的數值總和排列，切換排序時整群一起移動。切換分群、排列與半徑比例尺時，既有泡泡從目前位置與尺寸接續動畫。
 - Legend 新增 `items`，可指定分類圖例的文字與主題色，例如 K 線圖的上漲、下跌與平盤。
