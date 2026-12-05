@@ -5,7 +5,7 @@ import path from 'path'
 // - ES（預設）：保留模組結構（dist/es/），依賴設為 external，讓使用者的 bundler 去重與 tree-shaking；
 //   另輸出 dist/orbcharts.es.js 轉出 dist/es/index.mjs，維持舊路徑相容。宣告檔也在這次產生。
 // - UMD（--mode umd）：單一檔案、自帶依賴，供 CDN 的 <script> 使用。
-// orbcharts 為整合套件：ES 版直接轉出 @orbcharts/core 與 @orbcharts/plugin-basic；UMD 版以 alias 將兩者打包進單一檔案
+// orbcharts 為整合套件：ES 版轉出 core、theme-basic、plugin-basic；UMD 版包含三者
 const esExternal = (id) => /^(rxjs|d3)(-|\/|$)/.test(id) || id.startsWith('@orbcharts/')
 
 // ES 版的舊路徑入口：dist/orbcharts.es.js → dist/es/index.mjs

@@ -3,7 +3,7 @@
 // GridPlot 的 graphicRenderer 參數：大量資料時以 canvas 繪製 Bar，可在執行期切換 svg / canvas 比較
 import { useEffect, useRef, useState } from 'react'
 import type { RawData } from '@orbcharts/core'
-import { classic } from '@orbcharts/theme'
+import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot, Tooltip } from '@orbcharts/plugin-basic'
 

@@ -1,14 +1,14 @@
-# @orbcharts/theme
+# @orbcharts/theme-basic
 
 Seventeen deeply readonly OrbCharts presets. Each includes light and dark colors, 20 categorical colors per mode, continuous scales, and trend colors.
 
 ```sh
-npm i orbcharts @orbcharts/theme
+npm i @orbcharts/core @orbcharts/theme-basic
 ```
 
 ```ts
-import { OrbCharts } from 'orbcharts'
-import { orionSpur, pulsar } from '@orbcharts/theme'
+import { OrbCharts } from '@orbcharts/core'
+import { orionSpur, pulsar } from '@orbcharts/theme-basic'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, { theme: orionSpur })
 chart.updateTheme({ colorScheme: 'dark' })

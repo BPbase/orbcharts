@@ -328,7 +328,7 @@ for (const entry of pluginEntries) {
 }
 const coreDefaults = await import(pathToFileURL(join(CORE_DIR, 'dist/es/chart/defaults.js')).href)
 checkDefaults('encoding', coreDefaults.DEFAULT_DATA_ENCODING, result.encoding)
-const themes = await import(pathToFileURL(join(ROOT, 'packages/@orbcharts/theme/dist/es/index.js')).href)
+const themes = await import(pathToFileURL(join(ROOT, 'packages/@orbcharts/theme-basic/dist/es/index.js')).href)
 for (const [name, theme] of Object.entries(themes)) {
   checkDefaults(name, theme, result.theme)
 }

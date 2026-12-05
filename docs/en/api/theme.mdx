@@ -13,7 +13,7 @@ related:
 
 `Theme` controls the colors, light/dark mode, and font size of the whole chart. It's passed through the `theme` option when creating a chart, and can also be adjusted later with `chart.updateTheme()`.
 
-Chart creation requires a complete `ThemePreset`. Import one of the [17 themes](/docs/guides/demo-palettes) from `@orbcharts/theme` or supply your own object of that type.
+Chart creation requires a complete `ThemePreset`. Import one of the [17 themes](/docs/guides/demo-palettes) from `@orbcharts/theme-basic` or supply your own object of that type.
 
 ## Theme structure
 
@@ -109,7 +109,7 @@ When `encoding.color.by` is `'value'`, data is colored by its value along a cont
 Colors are interpolated in the OKLab color space so lightness changes evenly. You can customize the stops (2 or more) in the theme:
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from 'orbcharts'
 
 const chart = new OrbCharts(el, {
   theme: {
@@ -127,7 +127,7 @@ const chart = new OrbCharts(el, {
 Start from a complete preset and copy the fields you want to customize.
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from 'orbcharts'
 
 const chart = new OrbCharts(element, {
   data,

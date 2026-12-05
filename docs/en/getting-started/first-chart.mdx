@@ -60,8 +60,7 @@ Here `Pie` is a **Layer** (a single visual element). The Layer names you list in
 Combine the container, data, and Plugin, and pass them to the `OrbCharts` constructor:
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
-import { OrbCharts } from 'orbcharts'
+import { orionSpur, OrbCharts } from 'orbcharts'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
@@ -77,8 +76,7 @@ The first argument of `new OrbCharts(element, options)` is the container DOM, an
 `Tooltip` (a hover tooltip) and `Legend` are also Plugins—just add them to the `plugins` array:
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
-import { OrbCharts, PartitionPlot, Tooltip, Legend } from 'orbcharts'
+import { orionSpur, OrbCharts, PartitionPlot, Tooltip, Legend } from 'orbcharts'
 import type { RawData } from 'orbcharts'
 
 const data: RawData = [

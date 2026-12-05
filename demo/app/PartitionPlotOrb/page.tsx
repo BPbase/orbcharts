@@ -4,7 +4,7 @@
 // 分群泡泡（Bubble 的 groupBy，執行期切換時以動畫重排）、水球（LiquidFill）、泡泡標籤雲（Bubble 的 labelOnly）
 import { useEffect, useRef, useState } from 'react'
 import type { RawData } from '@orbcharts/core'
-import { classic } from '@orbcharts/theme'
+import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { PartitionPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 

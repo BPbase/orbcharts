@@ -75,7 +75,7 @@ interface Encoding {
 - tree 資料以**葉節點**計算數值範圍（父節點通常是子節點的加總，納入會讓葉節點的深淺差異變小）；graph 資料的節點與連線各自計算範圍。
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 
 const chart = new OrbCharts(el, {
   theme: orionSpur,
@@ -123,7 +123,7 @@ encoding: {
 一筆資料有多個數值欄位（寬表格，例如 `month, revenue, growthRate`）時，用 `value.fold` 把這些欄位展開成 series，資料本身不需要轉換：
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 
 const chart = new OrbCharts(el, {
   theme: orionSpur,
@@ -172,7 +172,7 @@ const chart = new OrbCharts(el, {
 當資料的欄位名與預設不同時,用 `from` 指向實際欄位。例如資料用 `amount` 而非 `value`:
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 
@@ -218,7 +218,7 @@ chart.updateEncoding({
 類別是日期或時間時（例如每日收盤價、每月營收），設定 `category.type: 'time'`：
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 
 new OrbCharts(el, {
   theme: orionSpur,

@@ -63,7 +63,7 @@ const defaultMultivariate = [
 如果你的資料欄位名稱不同（例如用 `width`、`height`），可以自訂對應：
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 
 const chart = new OrbCharts(element, {
   theme: orionSpur,
@@ -135,7 +135,7 @@ interface ModelDatumMultivariate {
 以下是一個泡泡圖，使用 `ScatterPlot` 的 `Bubble` Layer 並搭配 `XYAxes`：
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { ScatterPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'

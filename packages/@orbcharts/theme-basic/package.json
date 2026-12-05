@@ -1,5 +1,5 @@
 {
-  "name": "@orbcharts/theme",
+  "name": "@orbcharts/theme-basic",
   "version": "4.1.1",
   "description": "Readonly light and dark themes for OrbCharts",
   "license": "Apache-2.0",
@@ -16,14 +16,14 @@
     ".": {
       "types": "./dist/es/index.d.ts",
       "import": "./dist/es/index.js",
-      "require": "./dist/orbcharts-theme.umd.cjs"
+      "require": "./dist/orbcharts-theme-basic.umd.cjs"
     }
   },
   "types": "./dist/es/index.d.ts",
-  "main": "./dist/orbcharts-theme.umd.cjs",
+  "main": "./dist/orbcharts-theme-basic.umd.cjs",
   "module": "./dist/es/index.js",
-  "unpkg": "./dist/orbcharts-theme.umd.cjs",
-  "jsdelivr": "./dist/orbcharts-theme.umd.cjs",
+  "unpkg": "./dist/orbcharts-theme-basic.umd.cjs",
+  "jsdelivr": "./dist/orbcharts-theme-basic.umd.cjs",
   "scripts": {
     "build": "tsc -p . && vite build",
     "test": "vitest run",

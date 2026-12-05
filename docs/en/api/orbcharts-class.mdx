@@ -15,7 +15,7 @@ related:
 `OrbCharts` is the entry point to the library. You create an instance from a DOM container and an options object, then use its methods to dynamically update data, Encoding, Plugins, Theme, and size—and release resources when you no longer need it.
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 
 const chart = new OrbCharts(element, { theme: orionSpur })
@@ -55,7 +55,7 @@ interface PartialChartOptions {
 | `locale` | Locale, defaults to `'auto'` (browser locale) | [`updateLocale`](#updatelocale), [Locale and Number Formats](/docs/api/format) |
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'

@@ -36,7 +36,7 @@ pnpm add @orbcharts/core @orbcharts/plugin-flow
 建立 `FlowPlot` 預設會顯示 `Sankey` Layer。只需提供既有的 `graph` 資料即可繪製桑基圖：
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { Tooltip } from '@orbcharts/plugin-basic'
 import { FlowPlot } from '@orbcharts/plugin-flow'
@@ -71,7 +71,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 列出 `Alluvial` Layer 即可改以階段欄左對齊、同欄依流量降冪排序、維持來源群組色流的沖積圖樣式呈現：
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,

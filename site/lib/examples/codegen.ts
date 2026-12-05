@@ -141,8 +141,7 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
       externalByPkg.get(pkg)!.push(t)
     }
     const importLines = [
-      ...(!spec.chart.theme ? ["import { pulsar } from '@orbcharts/theme'"] : []),
-      `import { ${['OrbCharts', ...basicPlugins].join(', ')} } from 'orbcharts'`,
+      `import { ${['OrbCharts', ...(!spec.chart.theme ? ['pulsar'] : []), ...basicPlugins].join(', ')} } from 'orbcharts'`,
       ...Array.from(externalByPkg.entries()).map(
         ([pkg, names]) => `import { ${names.join(', ')} } from '${pkg}'`
       ),

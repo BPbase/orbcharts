@@ -63,7 +63,7 @@ const data: RawData = [
 The example above produces **3** data points. If you want to sum values within the same `series` into a single record, configure Encoding:
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 
 const chart = new OrbCharts(element, {
   theme: orionSpur,
@@ -113,7 +113,7 @@ The `series` format works with the following Plugins:
 Below is a minimal pie chart using the `Pie` layer of `PartitionPlot`:
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { PartitionPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'

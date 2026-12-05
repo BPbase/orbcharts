@@ -30,7 +30,7 @@ related:
 最少的設定就能畫出一張排名泡泡圖。RankedPlot 預設會顯示 `RankedBubble`、`RankAxis`、`CategoryAxis` 三個 Layer：
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { RankedPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -63,7 +63,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 加入 `RankLine` Layer 與 `RankedBubble` 疊合，即可繪製呈現各系列跨類別排名起伏的凹凸圖。當 `rankedScale.rankBy` 為預設 `'auto'` 且啟用 `RankLine` 時，每個類別會各自依當期數值排名，`RankAxis` 會顯示 `#1`、`#2` 等名次標籤：
 
 ```ts
-import { orionSpur } from '@orbcharts/theme'
+import { orionSpur } from '@orbcharts/theme-basic'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,

@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode, type CSSProperties } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { ChevronDown, Moon, Sun } from 'lucide-react'
-import * as presets from '@orbcharts/theme'
+import * as presets from '@orbcharts/theme-basic'
 import type { ColorScheme } from '@orbcharts/core'
 import catalog from '@/lib/examples/demo-palettes'
 import { Link } from '@/lib/i18n/navigation'

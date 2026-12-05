@@ -3,7 +3,7 @@
 import { regionalHistory, regionalEncoding } from '../../site/lib/examples/data/scatterSequence'
 import { densityData } from '../../site/lib/examples/data/density'
 import { cashBridge, defectCounts, channelChange, trafficMix, surveyScores, channelRevenue } from '../../site/lib/examples/data/gridSpecial'
-import { classic } from '@orbcharts/theme'
+import { classic } from '@orbcharts/theme-basic'
 import type { RawData, DeepPartial, Encoding, ThemePreset } from '@orbcharts/core'
 import {
   DistributionPlot,
