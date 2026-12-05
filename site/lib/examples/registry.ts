@@ -626,6 +626,19 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
+    id: 'partition-plot-rose',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionRose',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Rose: {}, RoseLabel: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
     // 甜甜圈圖：與圓餅圖相同，Pie 的 innerRadius 大於 0 即為環圈，中央以 PieEventText 顯示 hover 的數值
     id: 'partition-plot-donut',
     plugin: 'PartitionPlot',
@@ -640,64 +653,16 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    id: 'partition-plot-rose',
+    id: 'partition-plot-nested-donut',
     plugin: 'PartitionPlot',
-    titleKey: 'partitionRose',
-    dataKey: 'partitionData',
+    titleKey: 'partitionNestedDonut',
+    dataKey: 'ringData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Rose: {}, RoseLabel: {} } },
-        { type: 'Tooltip' },
-        { type: 'Legend' },
-      ],
-    },
-  },
-  {
-    id: 'partition-plot-bubble',
-    plugin: 'PartitionPlot',
-    titleKey: 'partitionBubble',
-    dataKey: 'partitionData',
-    chart: {
-      plugins: [
-        { type: 'PartitionPlot', params: { Bubble: {} } },
-        { type: 'Tooltip' },
-        { type: 'Legend' },
-      ],
-    },
-  },
-  {
-    id: 'partition-plot-waffle',
-    plugin: 'PartitionPlot',
-    titleKey: 'partitionWaffle',
-    dataKey: 'partitionData',
-    chart: {
-      plugins: [
-        { type: 'PartitionPlot', params: { Waffle: {} } },
+        { type: 'PartitionPlot', params: { datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 }, PieLabel: { outerRadius: 0.88, outerRadiusWhileHighlight: 0.9, labelCentroid: 1.7 } } },
+        { type: 'PartitionPlot', params: { datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 }, PieLabel: { outerRadius: 0.6, outerRadiusWhileHighlight: 0.62, labelCentroid: 1.4 } } },
         { type: 'Tooltip' }, { type: 'Legend' },
-      ],
-    },
-  },
-  {
-    id: 'partition-plot-funnel',
-    plugin: 'PartitionPlot',
-    titleKey: 'partitionFunnel',
-    dataKey: 'funnelData',
-    chart: {
-      plugins: [
-        { type: 'PartitionPlot', params: { Funnel: {} } },
-        { type: 'Tooltip' }, { type: 'Legend' },
-      ],
-    },
-  },
-  {
-    id: 'partition-plot-progress-ring',
-    plugin: 'PartitionPlot',
-    titleKey: 'partitionProgressRing',
-    dataKey: 'progressData',
-    chart: {
-      plugins: [
-        { type: 'PartitionPlot', params: { ProgressRing: { targetValue: 100 } } },
-        { type: 'Tooltip' },
+        { type: 'Legend', params: { datasetIndex: 1, Legend: { placement: 'top' } } },
       ],
     },
   },
@@ -726,28 +691,40 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    id: 'partition-plot-nested-donut',
+    id: 'partition-plot-progress-ring',
     plugin: 'PartitionPlot',
-    titleKey: 'partitionNestedDonut',
-    dataKey: 'ringData',
+    titleKey: 'partitionProgressRing',
+    dataKey: 'progressData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 }, PieLabel: { outerRadius: 0.88, outerRadiusWhileHighlight: 0.9, labelCentroid: 1.7 } } },
-        { type: 'PartitionPlot', params: { datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 }, PieLabel: { outerRadius: 0.6, outerRadiusWhileHighlight: 0.62, labelCentroid: 1.4 } } },
-        { type: 'Tooltip' }, { type: 'Legend' },
-        { type: 'Legend', params: { datasetIndex: 1, Legend: { placement: 'top' } } },
+        { type: 'PartitionPlot', params: { ProgressRing: { targetValue: 100 } } },
+        { type: 'Tooltip' },
       ],
     },
   },
   {
-    id: 'partition-plot-pictogram',
+    // #82 水球圖：LiquidFill 的水位為數值 / targetValue
+    id: 'partition-plot-liquid-fill',
     plugin: 'PartitionPlot',
-    titleKey: 'partitionPictogram',
+    titleKey: 'partitionLiquidFill',
+    dataKey: 'progressData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { LiquidFill: { targetValue: 100 } } },
+        { type: 'Tooltip' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-bubble',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionBubble',
     dataKey: 'partitionData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Waffle: { iconPath: 'M0.5,0.02L0.63,0.34L0.98,0.38L0.71,0.61L0.8,0.96L0.5,0.77L0.2,0.96L0.29,0.61L0.02,0.38L0.37,0.34Z' } } },
-        { type: 'Tooltip' }, { type: 'Legend' },
+        { type: 'PartitionPlot', params: { Bubble: {} } },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
       ],
     },
   },
@@ -791,19 +768,6 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    // #82 水球圖：LiquidFill 的水位為數值 / targetValue
-    id: 'partition-plot-liquid-fill',
-    plugin: 'PartitionPlot',
-    titleKey: 'partitionLiquidFill',
-    dataKey: 'progressData',
-    chart: {
-      plugins: [
-        { type: 'PartitionPlot', params: { LiquidFill: { targetValue: 100 } } },
-        { type: 'Tooltip' },
-      ],
-    },
-  },
-  {
     // #89 泡泡標籤雲：Bubble 的 labelOnly 只顯示文字，以力導向排列、不重疊；依 category 上色讓每個關鍵字不同色
     id: 'partition-plot-tag-cloud',
     plugin: 'PartitionPlot',
@@ -815,6 +779,42 @@ export const exampleRegistry: ExampleSpec[] = [
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
       encoding: { color: { by: 'category' } },
+    },
+  },
+  {
+    id: 'partition-plot-waffle',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionWaffle',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Waffle: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-pictogram',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionPictogram',
+    dataKey: 'partitionData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Waffle: { iconPath: 'M0.5,0.02L0.63,0.34L0.98,0.38L0.71,0.61L0.8,0.96L0.5,0.77L0.2,0.96L0.29,0.61L0.02,0.38L0.37,0.34Z' } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-funnel',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionFunnel',
+    dataKey: 'funnelData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Funnel: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
     },
   },
 
