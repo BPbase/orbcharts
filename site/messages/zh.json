@@ -75,6 +75,7 @@
     },
     "Examples": {
       "gridBar": "長條圖（Bar Chart）",
+      "gridCurvedLine": "曲線折線圖（Curved Line Chart）",
       "gridLine": "折線圖（Line Chart）",
       "gridArea": "區域圖（Area Chart）",
       "gridStackedBar": "堆疊長條圖（Stacked Bar）",

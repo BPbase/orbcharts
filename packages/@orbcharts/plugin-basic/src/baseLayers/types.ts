@@ -1,3 +1,4 @@
+import type { LineCurve, AreaCurve } from '../utils/d3Registry'
 import type { NumberFormat, DateFormat } from '../types/PluginParams'
 import type { ColorType, EventData } from '@orbcharts/core'
 import type { Placement } from '../types/Common'
@@ -61,11 +62,11 @@ export interface BaseLegendParams {
     }>;
 }
 export interface BaseLineAreasParams {
-    lineCurve: string;
+    lineCurve: AreaCurve;
     linearGradientOpacity: [number, number];
 }
 export interface BaseLinesParams {
-    lineCurve: string;
+    lineCurve: LineCurve;
     lineWidth: number;
 }
 export interface BaseOrdinalBubblesParams {

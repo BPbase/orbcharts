@@ -262,6 +262,12 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, Point: {}, CategoryAxis: {}, ValueAxis: {} })]
   },
   {
+    id: 'grid-curved-line',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: { lineCurve: 'curveMonotoneX' }, Point: {}, CategoryAxis: {}, ValueAxis: {} })]
+  },
+  {
     id: 'grid-area',
     data: gridData,
     renderers: BOTH,

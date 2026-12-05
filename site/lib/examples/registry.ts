@@ -50,6 +50,22 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
+    id: 'grid-plot-curved-line',
+    plugin: 'GridPlot',
+    titleKey: 'gridCurvedLine',
+    dataKey: 'gridData',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: { Line: { lineCurve: 'curveMonotoneX' }, Point: {}, CategoryAxis: {}, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
     id: 'grid-plot-area',
     plugin: 'GridPlot',
     titleKey: 'gridArea',

@@ -272,7 +272,31 @@
         ]
       },
       "Line.lineCurve": {
-        "type": "string"
+        "type": "LineCurve",
+        "doc": "折線插值使用的 D3 曲線名稱，預設 curveLinear。",
+        "expanded": "'curveBasis' | 'curveBasisClosed' | 'curveBasisOpen' | 'curveBumpX' | 'curveBumpY' | 'curveBundle' | 'curveCardinal' | 'curveCardinalClosed' | 'curveCardinalOpen' | 'curveCatmullRom' | 'curveCatmullRomClosed' | 'curveCatmullRomOpen' | 'curveLinear' | 'curveLinearClosed' | 'curveMonotoneX' | 'curveMonotoneY' | 'curveNatural' | 'curveStep' | 'curveStepAfter' | 'curveStepBefore'",
+        "options": [
+          "curveBasis",
+          "curveBasisClosed",
+          "curveBasisOpen",
+          "curveBumpX",
+          "curveBumpY",
+          "curveBundle",
+          "curveCardinal",
+          "curveCardinalClosed",
+          "curveCardinalOpen",
+          "curveCatmullRom",
+          "curveCatmullRomClosed",
+          "curveCatmullRomOpen",
+          "curveLinear",
+          "curveLinearClosed",
+          "curveMonotoneX",
+          "curveMonotoneY",
+          "curveNatural",
+          "curveStep",
+          "curveStepAfter",
+          "curveStepBefore"
+        ]
       },
       "Line.lineDashArray": {
         "type": "string",
@@ -285,7 +309,30 @@
         "type": "GridPlotLineAreaParams"
       },
       "LineArea.lineCurve": {
-        "type": "string"
+        "type": "AreaCurve",
+        "doc": "面積邊界的 D3 曲線名稱，預設 curveLinear。",
+        "expanded": "Exclude<LineCurve, 'curveBundle'>",
+        "options": [
+          "curveBasis",
+          "curveBasisClosed",
+          "curveBasisOpen",
+          "curveBumpX",
+          "curveBumpY",
+          "curveCardinal",
+          "curveCardinalClosed",
+          "curveCardinalOpen",
+          "curveCatmullRom",
+          "curveCatmullRomClosed",
+          "curveCatmullRomOpen",
+          "curveLinear",
+          "curveLinearClosed",
+          "curveMonotoneX",
+          "curveMonotoneY",
+          "curveNatural",
+          "curveStep",
+          "curveStepAfter",
+          "curveStepBefore"
+        ]
       },
       "LineArea.linearGradientOpacity": {
         "type": "[number, number]"
@@ -474,8 +521,30 @@
         "type": "GridPlotStackedLineAreaParams"
       },
       "StackedLineArea.lineCurve": {
-        "type": "string",
-        "doc": "曲線，d3 的曲線名稱（如 'curveLinear'、'curveMonotoneX'、'curveStepAfter'）"
+        "type": "AreaCurve",
+        "doc": "曲線，d3 的曲線名稱（如 'curveLinear'、'curveMonotoneX'、'curveStepAfter'）",
+        "expanded": "Exclude<LineCurve, 'curveBundle'>",
+        "options": [
+          "curveBasis",
+          "curveBasisClosed",
+          "curveBasisOpen",
+          "curveBumpX",
+          "curveBumpY",
+          "curveCardinal",
+          "curveCardinalClosed",
+          "curveCardinalOpen",
+          "curveCatmullRom",
+          "curveCatmullRomClosed",
+          "curveCatmullRomOpen",
+          "curveLinear",
+          "curveLinearClosed",
+          "curveMonotoneX",
+          "curveMonotoneY",
+          "curveNatural",
+          "curveStep",
+          "curveStepAfter",
+          "curveStepBefore"
+        ]
       },
       "StackedLineArea.linearGradientOpacity": {
         "type": "[number, number]",
@@ -5527,8 +5596,31 @@
         "doc": "是否填入多邊形底色，預設 true。"
       },
       "Radar.lineCurve": {
-        "type": "string",
-        "doc": "雷達折線曲線類型（建議使用封閉曲線如 `'curveLinearClosed'`、`'curveCardinalClosed'`），預設 `'curveLinearClosed'`。"
+        "type": "LineCurve",
+        "doc": "雷達折線曲線類型（建議使用封閉曲線如 `'curveLinearClosed'`、`'curveCardinalClosed'`），預設 `'curveLinearClosed'`。",
+        "expanded": "'curveBasis' | 'curveBasisClosed' | 'curveBasisOpen' | 'curveBumpX' | 'curveBumpY' | 'curveBundle' | 'curveCardinal' | 'curveCardinalClosed' | 'curveCardinalOpen' | 'curveCatmullRom' | 'curveCatmullRomClosed' | 'curveCatmullRomOpen' | 'curveLinear' | 'curveLinearClosed' | 'curveMonotoneX' | 'curveMonotoneY' | 'curveNatural' | 'curveStep' | 'curveStepAfter' | 'curveStepBefore'",
+        "options": [
+          "curveBasis",
+          "curveBasisClosed",
+          "curveBasisOpen",
+          "curveBumpX",
+          "curveBumpY",
+          "curveBundle",
+          "curveCardinal",
+          "curveCardinalClosed",
+          "curveCardinalOpen",
+          "curveCatmullRom",
+          "curveCatmullRomClosed",
+          "curveCatmullRomOpen",
+          "curveLinear",
+          "curveLinearClosed",
+          "curveMonotoneX",
+          "curveMonotoneY",
+          "curveNatural",
+          "curveStep",
+          "curveStepAfter",
+          "curveStepBefore"
+        ]
       },
       "Radar.lineWidth": {
         "type": "number",

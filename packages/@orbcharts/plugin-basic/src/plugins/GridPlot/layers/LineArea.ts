@@ -1,3 +1,4 @@
+import { isAreaCurve } from '../../../utils/d3Registry'
 import * as d3 from 'd3'
 import { map, Subject, takeUntil } from 'rxjs'
 import type { GridPlotLineAreaParams, GridPlotPluginParams } from '../types'
@@ -20,9 +21,7 @@ export const LineArea = defineLayer<GridPlotExtendContext, GridPlotPluginParams,
   initShow: false,
   validator: (params) => {
     const result = validateObject(params, {
-      lineCurve: {
-        toBeTypes: ['string']
-      },
+      lineCurve: { toBe: 'AreaCurve', test: isAreaCurve },
       linearGradientOpacity: {
         toBe: '[number, number]',
         test: (value: any) => {

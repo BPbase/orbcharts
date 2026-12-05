@@ -1,3 +1,4 @@
+import type { LineCurve } from '../utils/d3Registry'
 import * as d3 from 'd3'
 import { getD3Curve } from '../utils/d3Registry'
 import {
@@ -26,7 +27,7 @@ import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { gridCategoryPositionFnObservable, gridSelectionsObservable, gridSeriesPointerEnabledObservable } from '../utils/gridObservables'
 
 export interface BaseLineParams {
-    lineCurve: string;
+    lineCurve: LineCurve;
     lineWidth: number;
     lineDashArray?: string;
 }
@@ -71,7 +72,7 @@ type ClipPathDatum = {
 // const pathClassName = createClassName(pluginName, 'path')
 
 
-export function createLinePath (lineCurve: string = 'curveLinear'): d3.Line<ComputedLayoutDatumGrid> {
+export function createLinePath (lineCurve: LineCurve = 'curveLinear'): d3.Line<ComputedLayoutDatumGrid> {
   return d3.line<ComputedLayoutDatumGrid>()
     .x((d) => d.axisX)
     .y((d) => d.axisY)

@@ -75,6 +75,7 @@
     },
     "Examples": {
       "gridBar": "Bar Chart",
+      "gridCurvedLine": "Curved Line Chart",
       "gridLine": "Line Chart",
       "gridArea": "Area Chart",
       "gridStackedBar": "Stacked Bar",

@@ -43,7 +43,31 @@ export const D3_EASES: Record<string, (t: number) => number> = {
   easeSinOut: d3.easeSinOut
 }
 
-export const D3_CURVES: Record<string, d3.CurveFactory | d3.CurveFactoryLineOnly | d3.CurveBundleFactory | d3.CurveCardinalFactory | d3.CurveCatmullRomFactory> = {
+export type LineCurve =
+  | 'curveBasis'
+  | 'curveBasisClosed'
+  | 'curveBasisOpen'
+  | 'curveBumpX'
+  | 'curveBumpY'
+  | 'curveBundle'
+  | 'curveCardinal'
+  | 'curveCardinalClosed'
+  | 'curveCardinalOpen'
+  | 'curveCatmullRom'
+  | 'curveCatmullRomClosed'
+  | 'curveCatmullRomOpen'
+  | 'curveLinear'
+  | 'curveLinearClosed'
+  | 'curveMonotoneX'
+  | 'curveMonotoneY'
+  | 'curveNatural'
+  | 'curveStep'
+  | 'curveStepAfter'
+  | 'curveStepBefore'
+
+export type AreaCurve = Exclude<LineCurve, 'curveBundle'>
+
+export const D3_CURVES = {
   curveBasis: d3.curveBasis,
   curveBasisClosed: d3.curveBasisClosed,
   curveBasisOpen: d3.curveBasisOpen,
@@ -64,6 +88,14 @@ export const D3_CURVES: Record<string, d3.CurveFactory | d3.CurveFactoryLineOnly
   curveStep: d3.curveStep,
   curveStepAfter: d3.curveStepAfter,
   curveStepBefore: d3.curveStepBefore
+} satisfies Record<LineCurve, d3.CurveFactory | d3.CurveFactoryLineOnly>
+
+export function isLineCurve(name: unknown): name is LineCurve {
+  return typeof name === 'string' && Object.prototype.hasOwnProperty.call(D3_CURVES, name)
+}
+
+export function isAreaCurve(name: unknown): name is AreaCurve {
+  return isLineCurve(name) && name !== 'curveBundle'
 }
 
 // 找不到時使用 d3 的預設值（同 d3.transition 的 easeCubicInOut 別名 easeCubic）
@@ -72,6 +104,8 @@ export function getD3Ease (name: string): (t: number) => number {
 }
 
 // 找不到時使用直線
-export function getD3Curve (name: string): d3.CurveFactory {
-  return (D3_CURVES[name] ?? d3.curveLinear) as d3.CurveFactory
+export function getD3Curve (name: AreaCurve): d3.CurveFactory
+export function getD3Curve (name: LineCurve): d3.CurveFactoryLineOnly
+export function getD3Curve (name: LineCurve) {
+  return D3_CURVES[name] ?? d3.curveLinear
 }

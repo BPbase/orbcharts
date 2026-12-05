@@ -193,6 +193,9 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 
 `lineCurve` 可使用 d3 的曲線名稱，例如 `'curveStepAfter'`（階梯）、`'curveMonotoneX'`（平滑）。
 
+可用名稱：`curveBasis`, `curveBasisClosed`, `curveBasisOpen`, `curveBumpX`, `curveBumpY`, `curveBundle`, `curveCardinal`, `curveCardinalClosed`, `curveCardinalOpen`, `curveCatmullRom`, `curveCatmullRomClosed`, `curveCatmullRomOpen`, `curveLinear`, `curveLinearClosed`, `curveMonotoneX`, `curveMonotoneY`, `curveNatural`, `curveStep`, `curveStepAfter`, `curveStepBefore`. 面積圖層不支援 `curveBundle`。
+
+
 ## Plugin 參數
 
 這些參數影響整個 GridPlot 的行為，與 Layer 名稱並列在同一個參數物件中：
@@ -268,7 +271,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `lineCurve` | `string` | `'curveLinear'` | 曲線類型（D3 curve 名稱） |
+| `lineCurve` | `LineCurve` | `'curveLinear'` | 曲線類型（D3 curve 名稱） |
 | `lineWidth` | `number` | `2` | 線寬 |
 | `lineDashArray` | `string` | `'none'` | 線段與間隔長度（px），以逗號或空白分隔；預設實線。 |
 | `accumulate` | `'none' \| 'sum' \| 'percent'` | `'none'` | 依類別順序畫原值、累計總和或累計比例。 |
@@ -277,7 +280,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `lineCurve` | `string` | `'curveLinear'` | 曲線類型（D3 curve 名稱） |
+| `lineCurve` | `AreaCurve` | `'curveLinear'` | 曲線類型（D3 curve 名稱） |
 | `linearGradientOpacity` | `[number, number]` | `[1, 0]` | 漸層透明度（起點到終點） |
 
 ### Point（資料點）
@@ -307,7 +310,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `lineCurve` | `string` | `'curveLinear'` | 曲線類型（D3 curve 名稱） |
+| `lineCurve` | `AreaCurve` | `'curveLinear'` | 曲線類型（D3 curve 名稱） |
 | `linearGradientOpacity` | `[number, number]` | `[1, 1]` | 每一層由下往上的漸層透明度 [底部, 頂部]；預設不漸層 |
 
 堆疊方式由 Plugin 參數 `stackNormalize`、`stackOffset` 決定（見[堆疊的方式](#堆疊的方式)），搭配 `StackedValueAxis` 顯示數值軸。
