@@ -3,6 +3,7 @@ import type { EventData, ModelDatumSeries } from '@orbcharts/core'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 
 export const DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS: PartitionPlotPluginParams = {
+  centerOffset: 'auto',
   graphicRenderer: 'canvas',
   styles: {
     padding: {

@@ -47,6 +47,14 @@ export default function VisualPage () {
     const renderer = (params.get('renderer') as Renderer | null) ?? null
     const plugins = visualCase.createPlugins(visualCase.renderers ? (renderer ?? 'canvas') : null)
     if (params.get('legend') === 'left') plugins.push(new Legend({ Legend: { placement: 'left' } }))
+    if (params.has('animatePie') && visualCase.id.startsWith('partition-')) {
+      plugins[0].updateParams({ styles: { transitionDuration: 800 } })
+    }
+    const offset = params.get('centerOffset')
+    if (offset && visualCase.id.startsWith('partition-')) {
+      const [x, y] = offset.split(',').map(Number)
+      if (Number.isFinite(x) && Number.isFinite(y)) plugins[0].updateParams({ centerOffset: [x, y] })
+    }
     const chart = new OrbCharts(domRef.current!, {
       data: visualCase.data,
       encoding: visualCase.encoding,

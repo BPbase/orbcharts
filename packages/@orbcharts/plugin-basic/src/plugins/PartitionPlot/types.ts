@@ -25,6 +25,8 @@ export interface PartitionPlotExtendContext {
 
 // plugin params
 export interface PartitionPlotPluginParams {
+  /** auto 將部分圓弧與標籤置中；[x, y] 從原始圓心以 CSS 像素向右、向下位移。 */
+  centerOffset: 'auto' | [number, number]
   /** Waffle、Funnel、ProgressRing、LiquidFill 與 Indicator 的繪製方式，預設 canvas。 */
   graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles

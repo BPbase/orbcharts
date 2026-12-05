@@ -140,6 +140,7 @@ These parameters affect the whole PartitionPlot's behavior, listed alongside Lay
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `centerOffset` | `'auto' \| [number, number]` | `'auto'` | Defaults to `auto` to center partial arcs and their annotations after legend padding. Pass `[x, y]` to shift right and down in pixels from the panel center, or `[0, 0]` for the original center. |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for Waffle, Funnel, ProgressRing, LiquidFill and Indicator. Can be switched at runtime. Bubble, Pie and Rose support svg only. |
 | `sort` | `((a, b) => number) \| null` | `null` | Data sort function; `null` means no sorting |
 | `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
@@ -280,6 +281,7 @@ Set matching start and end angles on Pie and Indicator to align their scales. Th
 
 ```ts
 interface PartitionPlotPluginParams {
+  centerOffset: 'auto' | [number, number]
   graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null

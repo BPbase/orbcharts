@@ -104,7 +104,7 @@ function renderLabel ({ labelGSelection, data, layerParams, pluginParams, theme,
   const textSelection = labelGSelection
     .selectAll<SVGTextElement, RenderDatum>('text')
     .data(data, d => d.pieDatum.id)
-    .join('text')
+    .join(enter => enter.append('text').attr('transform', d => `translate(${d.x},${d.y})`))
     .classed(textClassName, true)
     .attr('font-weight', 'bold')
     .attr('text-anchor', d => d.quadrant == 1 || d.quadrant == 4 ? 'start' : 'end')

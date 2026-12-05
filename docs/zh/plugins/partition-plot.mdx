@@ -140,6 +140,7 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
+| `centerOffset` | `'auto' \| [number, number]` | `'auto'` | 預設 `auto` 將部分圓弧、標籤與指針在扣除 Legend 的區域內置中。傳入 `[x, y]` 從原始中心以像素向右、向下移動；`[0, 0]` 保留原始中心。 |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Waffle、Funnel、ProgressRing、LiquidFill 與 Indicator 的繪製方式，可在執行期切換。Bubble、Pie、Rose 僅支援 svg。 |
 | `sort` | `((a, b) => number) \| null` | `null` | 資料排序函式；`null` 為不排序 |
 | `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
@@ -280,6 +281,7 @@ new PartitionPlot({ ProgressRing: { targetValue: 250 } })
 
 ```ts
 interface PartitionPlotPluginParams {
+  centerOffset: 'auto' | [number, number]
   graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null

@@ -1245,6 +1245,13 @@
         "type": "string",
         "doc": "每格的 SVG 路徑，座標範圍為 0 至 1。auto 使用方格。"
       },
+      "centerOffset": {
+        "type": "'auto' | [number, number]",
+        "doc": "auto 將部分圓弧與標籤置中；[x, y] 從原始圓心以 CSS 像素向右、向下位移。",
+        "options": [
+          "auto"
+        ]
+      },
       "container": {
         "type": "Container"
       },
