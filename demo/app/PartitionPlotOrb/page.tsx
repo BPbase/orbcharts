@@ -44,6 +44,8 @@ interface Example {
 
 const examples: Example[] = [
   { id: '72', title: '#72 分群泡泡圖（groupBy）', data: groupData, params: { Bubble: { groupBy: 'series' } } },
+  { id: 'ranked', title: '排名泡泡圖', data: groupData, params: { Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5 } } },
+  { id: 'grouped-ranked', title: '分群排名泡泡圖', data: groupData, params: { separateSeries: true, container: { columnAmount: 1, rowAmount: 3, rowGap: 8 }, Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 6 } } },
   { id: '82', title: '#82 水球圖（LiquidFill）', data: liquidData, params: { LiquidFill: {} } },
   { id: '82-multi', title: '水球圖：多個 series（separateSeries）', data: liquidMultiData, params: { LiquidFill: {}, separateSeries: true, container: { columnAmount: 3, rowAmount: 1 } } },
   // 只有一個 series：每個關鍵字為一個 category，依 category 上色讓每個關鍵字不同色
@@ -87,9 +89,23 @@ export default function PartitionPlotOrbPage () {
           <button key={value} data-renderer={value} onClick={() => { setRenderer(value); updatePlugin({ graphicRenderer: value }) }} style={{ fontWeight: renderer === value ? 'bold' : 'normal' }}>{value}</button>
         ))}
         Bubble groupBy:
-        {(['none', 'series'] as const).map(value => (
+        {(['none', 'series', 'datum'] as const).map(value => (
           <button key={value} data-group={value} onClick={() => updatePlugin({ Bubble: { groupBy: value } })}>{value}</button>
         ))}
+        {example.params.Bubble && <>
+          排列：
+          {(['natural', 'grid'] as const).map(value => (
+            <button key={value} onClick={() => updatePlugin({ Bubble: { groupLayout: value } })}>{value}</button>
+          ))}
+          排名：
+          {(['asc', 'desc'] as const).map(value => (
+            <button key={value} onClick={() => updatePlugin({ Bubble: { sortOrder: value } })}>{value === 'asc' ? '由小到大' : '由大到小'}</button>
+          ))}
+          半徑比例尺：
+          {(['area', 'radius'] as const).map(value => (
+            <button key={value} onClick={() => updatePlugin({ Bubble: { arcScaleType: value } })}>{value}</button>
+          ))}
+        </>}
         水位：
         {[0, 30, 68, 100, 120].map(value => (
           <button key={value} data-level={value} onClick={() => chartRef.current?.setData([{ series: '完成率', name: '已完成', value }])}>{value}</button>

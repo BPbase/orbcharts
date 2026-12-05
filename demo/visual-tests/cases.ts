@@ -1192,6 +1192,21 @@ export const visualCases: VisualCase[] = [
     settleMs: 6000,
     createPlugins: () => [new PartitionPlot({ ...noAnimation, Bubble: { groupBy: 'series' } })]
   },
+  {
+    id: 'partition-ranked-bubble',
+    data: bubbleGroupData(),
+    renderers: null,
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5 } }), new Legend()]
+  },
+  {
+    id: 'partition-grouped-ranked-bubble',
+    data: bubbleGroupData(),
+    renderers: null,
+    createPlugins: () => [new PartitionPlot({
+      ...noAnimation, separateSeries: true, container: { columnAmount: 1, rowAmount: 3, rowGap: 8 },
+      Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 4 }
+    }), new Legend()]
+  },
   // #82 水球：關閉波浪動畫（waveDuration: 0）讓畫面固定；水面穿過文字時上下兩色
   {
     id: 'partition-liquid-fill',

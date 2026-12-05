@@ -767,6 +767,30 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
+    id: 'partition-plot-ranked-bubble',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionRankedBubble',
+    dataKey: 'bubbleGroupData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5, bubbleLabel: { wordBreakAll: false } } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-grouped-ranked-bubble',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionGroupedRankedBubble',
+    dataKey: 'bubbleGroupData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { separateSeries: true, container: { columnAmount: 1, rowAmount: 3, rowGap: 8 }, Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 6, bubbleLabel: { wordBreakAll: false } } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
     // #82 水球圖：LiquidFill 的水位為數值 / targetValue
     id: 'partition-plot-liquid-fill',
     plugin: 'PartitionPlot',

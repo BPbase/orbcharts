@@ -114,7 +114,16 @@ new PartitionPlot({ Bubble: {} })
 new PartitionPlot({ Bubble: { groupBy: 'series' } })
 ```
 
-`groupBy: 'series'` 讓泡泡依 series 聚集成不同的群，群的大小依泡泡面積的總和；泡泡在群內無法完全密合，因此分群時泡泡會略為縮小，讓每群都放得進繪圖區。在執行期以 `updateParams({ Bubble: { groupBy } })` 切換 `'none'`、`'series'` 時，泡泡以力導向動畫重新排列。`separateSeries` 時每個 series 已經有各自的容器，`groupBy` 沒有差別。
+`groupBy: 'series'` 依系列聚集泡泡，群的大小取決於群內泡泡的總面積。`groupBy: 'datum'` 讓每個泡泡各有一個位置。切換分群、排列、欄數或排序時，原有泡泡會從畫面上的位置移動。切換 `arcScaleType` 時，泡泡與標籤會一起縮放。
+
+### 排名泡泡圖與分群排名泡泡圖
+
+```ts
+const plot = new PartitionPlot({ Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5 } })
+plot.updateParams({ Bubble: { sortOrder: 'desc' } })
+```
+
+棋盤由左到右、由上往下排列，預設由小到大。設定 `separateSeries: true` 後，每個系列在自己的容器內獨立排名，容器的位置由 `PartitionPlot.container` 控制。若改用 `groupBy: 'series'` 搭配棋盤，則依系列總值排列群中心，群內維持自然聚集。
 
 ### 泡泡標籤雲
 
@@ -198,7 +207,10 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 | `bubbleLabel.maxLineLength` | `number` | `6` | 單行最大字數 |
 | `bubbleLabel.wordBreakAll` | `boolean` | `true` | 是否允許任意斷行 |
 | `arcScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
-| `groupBy` | `'none' \| 'series'` | `'none'` | 分群方式：`'none'` 聚集成一團；`'series'` 依 series 分群（見[分群泡泡圖](#分群泡泡圖)），切換時以動畫重新排列 |
+| `groupBy` | `'none' \| 'series' \| 'datum'` | `'none'` | 全部聚集、依系列分群，或每筆各自分開 |
+| `groupLayout` | `'natural' \| 'grid'` | `'natural'` | 自然排列或由左至右逐列排列群中心 |
+| `gridColumns` | `'auto' \| number` | `'auto'` | 棋盤欄數，依容器比例自動選擇或指定正整數 |
+| `sortOrder` | `'asc' \| 'desc'` | `'asc'` | 棋盤依數值或系列總值排序，同值維持輸入順序 |
 | `labelOnly` | `boolean` | `false` | 是否只顯示文字（見[泡泡標籤雲](#泡泡標籤雲)）；`true` 時文字使用資料色、不逐字斷行 |
 
 ### PieLabel（圓餅標籤）

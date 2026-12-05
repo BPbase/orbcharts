@@ -1,231 +1,61 @@
 import * as d3 from 'd3'
-import { createForceBubbles, bubbleSimulation } from '../../../utils/createForceBubbles'
-import {
-  combineLatest,
-  map,
-  of,
-  switchMap,
-  takeUntil,
-  distinctUntilChanged,
-  shareReplay,
-  debounceTime,
-  Observable,
-  Subject, 
-  filter,
-  first,
-  iif} from 'rxjs'
-import type { DefinePluginConfig, Theme } from '@orbcharts/core'
-import type { PartitionPlotExtendContext, PartitionPlotPluginParams, PartitionPlotBubbleParams } from "../types"
-import { defineSVGLayer } from '@orbcharts/core'
-import { validateObject } from '@orbcharts/core'
-import { DEFAULT_PARTITION_PLOT_BUBBLE_PARAMS } from "../defaults"
-import { seriesCenterSelectionObservable } from "../../../utils/seriesObservables"
+import { combineLatest, debounceTime, map, shareReplay, Subject, takeUntil } from 'rxjs'
+import { defineSVGLayer, validateObject } from '@orbcharts/core'
+import type { PartitionPlotExtendContext, PartitionPlotPluginParams, PartitionPlotBubbleParams } from '../types'
+import { DEFAULT_PARTITION_PLOT_BUBBLE_PARAMS } from '../defaults'
 import { getDatumColor } from '../../../utils/orbchartsUtils'
-import { createClassName } from '../../../utils/orbchartsUtils'
 import type { ComputedDatumSeries } from '../../../types/ComputedData'
 import type { ContainerPosition } from '../../../types/PluginParams'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
+import { getD3Ease } from '../../../utils/d3Registry'
 import { renderCircleText } from '../../../utils/d3Graphics'
-import { calcBubbleGroupCenters, calcBubbleGroupRadiusScale } from '../bubbleGroups'
+import { createForceBubbles, bubbleSimulation } from '../../../utils/createForceBubbles'
+import { calcBubbleGridCenters, calcBubbleGroupCenters, calcBubbleGroupRadiusScale } from '../bubbleGroups'
 
-interface BubblesDatum extends ComputedDatumSeries {
+type BubbleNode = ComputedDatumSeries & d3.SimulationNodeDatum & {
   x: number
   y: number
-  r: number
-  renderLabel: string
-  _originR: number // 紀錄變化前的r
+  radius: number
+  displayedRadius: number
+  targetX: number
+  targetY: number
 }
-
-type BubblesSimulationDatum = BubblesDatum & d3.SimulationNodeDatum
 
 const pluginName = 'PartitionPlot'
 const layerName = 'Bubble'
-const baseLineHeight = 12 // 未變形前的字體大小（代入計算用而已，數字多少都不會有影響）
-const groupPadding = 12 // groupBy: 'series' 時群之間的間距（像素）
+const baseLineHeight = 12
+const groupPadding = 12
 
-function createSimulation (params: PartitionPlotBubbleParams) {
-  const { velocityDecay, collisionSpacing, strength } = params.force
-  return bubbleSimulation(velocityDecay, {
-    collision: d3.forceCollide<BubblesDatum>().radius(d => d.r + collisionSpacing),
-    charge: d3.forceManyBody<BubblesDatum>().strength(d => -(d.r ** 2) * strength)
-  })
-}
-
-function renderBubbles ({ selection, bubblesData, fullParams, theme }: {
-  selection: d3.Selection<SVGGElement, any, any, any>
-  bubblesData: BubblesDatum[]
-  fullParams: PartitionPlotBubbleParams
-  theme: Theme
-}) {
-  const bubblesSelection = selection.selectAll<SVGGElement, BubblesDatum>("g")
-    .data(bubblesData, (d) => d.id)
-    .join(
-      enter => {
-        const enterSelection = enter
-          .append('g')
-          .attr('cursor', 'pointer')
-          .attr('font-size', baseLineHeight)
-          .style('fill', '#ffffff')
-          .attr("text-anchor", "middle")
-        
-        enterSelection
-          .append("circle")
-          .attr("class", "node")
-          .attr("cx", 0)
-          .attr("cy", 0)
-          // .attr("r", 1e-6)
-          .attr('fill', (d) => d.color)
-          // .transition()
-          // .duration(500)
-            
-        enterSelection
-          .append('text')
-          .style('opacity', 0.8)
-          .attr('pointer-events', 'none')
-
-        return enterSelection
-      },
-      update => {
-        return update
-      },
-      exit => {
-        return exit
-          .remove()
+function placeBubbles (
+  nodes: BubbleNode[], positions: Map<string, ContainerPosition>, params: PartitionPlotBubbleParams
+) {
+  if (params.groupBy === 'none') return
+  const panels = d3.group(nodes, d => positions.get(d.id))
+  let radiusScale = 1
+  for (const [panel, items] of panels) {
+    if (!panel) continue
+    const groups = d3.group(items, d => params.groupBy === 'datum' ? d.id : d.series)
+    const centers = params.groupLayout === 'grid'
+      ? calcBubbleGridCenters(Array.from(groups, ([key, list]) => ({ key, value: d3.sum(list, d => d.value) })),
+        panel, params.gridColumns, params.sortOrder, groupPadding)
+      : calcBubbleGroupCenters(Array.from(groups, ([series, list]) => ({ series, area: d3.sum(list, d => Math.PI * d.radius ** 2) })),
+        panel, groupPadding)
+    for (const [key, list] of groups) {
+      const center = centers.get(key)!
+      for (const node of list) {
+        node.targetX = center.x
+        node.targetY = center.y
       }
-    )
-    .attr("transform", (d) => {
-      return `translate(${d.x},${d.y})`
-    })
-
-  bubblesSelection.select('circle')
-    .transition()
-    .duration(200)
-    // .ease(d3.easeLinear)
-    // labelOnly（泡泡標籤雲）不填滿泡泡；以透明填色保留滑鼠事件的範圍
-    .attr('fill', (d) => fullParams.labelOnly ? 'transparent' : d.color)
-  bubblesSelection
-    .each((d,i,g) => {
-      const gSelection = d3.select(g[i])
-      const text = d.renderLabel
-
-      gSelection.call(renderCircleText, {
-        text,
-        radius: d.r * fullParams.bubbleLabel.fillRate,
-        lineHeight: baseLineHeight * fullParams.bubbleLabel.lineHeight,
-        // labelOnly（標籤雲）不逐字斷行，文字保持完整
-        isBreakAll: fullParams.labelOnly || text.length <= fullParams.bubbleLabel.maxLineLength
-          ? false
-          : fullParams.bubbleLabel.wordBreakAll
-      })
-
-      // -- text color --（labelOnly 時沒有泡泡底色，文字使用資料色）
-      gSelection.select('text')
-        .style('opacity', fullParams.labelOnly ? 1 : 0.8)
-        .attr('fill', _ => fullParams.labelOnly
-          ? d.color
-          : getDatumColor({
-            datum: d,
-            colorType: fullParams.bubbleLabel.colorType,
-            theme
-          }))
-
-    })
-
-  return bubblesSelection
-}
-
-// 每筆資料的聚集中心：groupBy 'none' 為所在容器的中心；'series' 為所在容器中該 series 的群中心
-function calcBubbleTargets ({ bubblesData, fullParams, DatumContainerPositionMap }: {
-  bubblesData: BubblesDatum[]
-  fullParams: PartitionPlotBubbleParams
-  DatumContainerPositionMap: Map<string, ContainerPosition>
-}): { targets: Map<string, { x: number, y: number }>, radiusScale: number } {
-  const targets = new Map<string, { x: number, y: number }>()
-  const fallback = DatumContainerPositionMap.get(Array.from(DatumContainerPositionMap.keys())[0])
-  // 有時候可能會因為時間差而找不到，這時候取第一筆
-  const positionOf = (d: BubblesDatum) => DatumContainerPositionMap.get(d.id) ?? fallback
-  if (fullParams.groupBy !== 'series') {
-    bubblesData.forEach(d => {
-      const position = positionOf(d)
-      if (position) targets.set(d.id, { x: position.centerX, y: position.centerY })
-    })
-    return { targets, radiusScale: 1 }
-  }
-  const groupSizes: { radii: number[], groupRadius: number }[] = []
-  // 依容器分組，各容器內再依 series 計算群中心（群的大小依泡泡面積總和）
-  const containers = new Map<ContainerPosition, Map<string, BubblesDatum[]>>()
-  bubblesData.forEach(d => {
-    const position = positionOf(d)
-    if (!position) return
-    const seriesMap = containers.get(position) ?? new Map<string, BubblesDatum[]>()
-    containers.set(position, seriesMap)
-    const list = seriesMap.get(d.series) ?? []
-    list.push(d)
-    seriesMap.set(d.series, list)
-  })
-  containers.forEach((seriesMap, position) => {
-    const centers = calcBubbleGroupCenters(
-      Array.from(seriesMap, ([series, list]) => ({ series, area: d3.sum(list, d => Math.PI * d._originR * d._originR) })),
-      position,
-      groupPadding
-    )
-    seriesMap.forEach((list, series) => {
-      const center = centers.get(series) ?? { x: position.centerX, y: position.centerY, r: 0 }
-      list.forEach(d => targets.set(d.id, { x: center.x, y: center.y }))
-      groupSizes.push({ radii: list.map(d => d._originR), groupRadius: center.r })
-    })
-  })
-  // 泡泡在群內無法完全密合，依群的大小縮小泡泡，讓每群都放得進自己的範圍
-  const radiusScale = calcBubbleGroupRadiusScale(groupSizes, fullParams.force.collisionSpacing)
-  return { targets, radiusScale }
-}
-
-function groupBubbles ({ _simulation, fullParams, targets }: {
-  _simulation: d3.Simulation<d3.SimulationNodeDatum, undefined>
-  fullParams: PartitionPlotBubbleParams
-  targets: Map<string, { x: number, y: number }>
-}) {
-  _simulation!
-    .force('x', d3.forceX().strength(fullParams.force.strength).x((data: BubblesSimulationDatum) => {
-      return targets.get(data.id)?.x ?? null
-    }))
-    .force('y', d3.forceY().strength(fullParams.force.strength).y((data: BubblesSimulationDatum) => {
-      return targets.get(data.id)?.y ?? null
-    }))
-}
-
-function highlight ({ bubblesSelection, highlightIds, pluginParams }: {
-  bubblesSelection: d3.Selection<SVGGElement, BubblesDatum, any, any>
-  pluginParams: PartitionPlotPluginParams
-  highlightIds: string[]
-}) {
-  bubblesSelection.interrupt('highlight')
-
-  if (!highlightIds.length) {
-    bubblesSelection
-      .transition('highlight')
-      .style('opacity', 1)
-    return
-  }
-
-  bubblesSelection.each((d, i, n) => {
-    const segment = d3.select(n[i])
-
-    if (highlightIds.includes(d.id)) {
-      segment
-        .style('opacity', 1)
-        .transition('highlight')
-        .ease(d3.easeElastic)
-        .duration(500)
-    } else {
-      // 取消放大
-      segment
-        .style('opacity', pluginParams.styles.unhighlightedOpacity)        
+      if (params.groupBy === 'datum') {
+        if (list[0].radius > 0) radiusScale = Math.min(radiusScale, center.r / list[0].radius)
+      } else {
+        radiusScale = Math.min(radiusScale, calcBubbleGroupRadiusScale(
+          [{ radii: list.map(d => d.radius), groupRadius: center.r }], params.force.collisionSpacing))
+      }
     }
-  })
+  }
+  for (const node of nodes) node.radius *= radiusScale
 }
-
-
 
 export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPluginParams, PartitionPlotBubbleParams>({
   name: layerName,
@@ -245,8 +75,20 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
         test: (value) => value === 'area' || value === 'radius'
       },
       groupBy: {
-        toBe: '"none" | "series"',
-        test: (value) => value === 'none' || value === 'series'
+        toBe: '"none" | "series" | "datum"',
+        test: (value) => value === 'none' || value === 'series' || value === 'datum'
+      },
+      groupLayout: {
+        toBe: '"natural" | "grid"',
+        test: value => value === 'natural' || value === 'grid'
+      },
+      gridColumns: {
+        toBe: '"auto" | positive integer',
+        test: value => value === 'auto' || (Number.isInteger(value) && value > 0)
+      },
+      sortOrder: {
+        toBe: '"asc" | "desc"',
+        test: value => value === 'asc' || value === 'desc'
       },
       labelOnly: {
         toBeTypes: ['boolean']
@@ -293,336 +135,143 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
     return result
   },
   setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+    const destroy$ = new Subject<void>()
+    const root = d3.select(svgG)
+    const bubbles = createForceBubbles<BubbleNode>('reheat')
+    const collision = d3.forceCollide<BubbleNode>()
+    const charge = d3.forceManyBody<BubbleNode>()
+    const simulation = bubbles.rebuild(() => bubbleSimulation(0.3, { collision, charge }))
 
-    const destroy$ = new Subject()
-
-    context.layout$
-      .pipe(
-        takeUntil(destroy$)
-      )
-      .subscribe(layout => {
-        d3.select(svgG)
-          .attr('transform', `translate(${layout.left}, ${layout.top})`)
-      })
-
-    const bubbles = createForceBubbles<BubblesDatum>('reheat')
-
-    
-    const scaleType$ = layerParams$.pipe(
-      takeUntil(destroy$),
-      map(d => d.arcScaleType),
-      distinctUntilChanged(),
-      shareReplay(1)
-    )
-
-    // 虛擬大圓（所有小圓聚合起來的大圓）的半徑
-    const totalR$ = context.layout$.pipe(
-      takeUntil(destroy$),
-      map(d => Math.min(d.width, d.height) / 2),
-      distinctUntilChanged(),
-      shareReplay(1)
-    )
-
-    const totalValue$ = context.visibleComputedSortedData$.pipe(
-      takeUntil(destroy$),
-      map(d => d.flat().reduce((acc, current) => acc + current.value, 0)),
-      distinctUntilChanged(),
-      shareReplay(1)
-    )
-
-    // 半徑比例尺
-    const radiusScale$ = combineLatest({
-      totalR: totalR$,
-      totalValue: totalValue$,
-      scaleType: scaleType$
+    const selection$ = combineLatest({
+      series: context.visibleComputedSortedData$,
+      positions: context.DatumContainerPositionMap$,
+      layout: context.layout$,
+      params: layerParams$,
+      plugin: pluginParams$,
+      theme: context.theme$
     }).pipe(
-      takeUntil(destroy$),
-      switchMap(async (d) => d),
-      map(data => {
-        return d3.scalePow()
-          .domain([0, data.totalValue])
-          .range([0, data.totalR])
-          .exponent(data.scaleType === 'area'
-            ? 0.5 // 數值映射面積（0.5為取平方根）
-            : 1 // 數值映射半徑
-          )
-      }),
-      shareReplay(1)
-    )
-
-    // 縮放比例 - 確保多個小圓的總面積等於大圓的面積
-    const scaleFactor$ = scaleType$.pipe(
-      takeUntil(destroy$),
-      switchMap(scaleType => {
-        return iif(
-          () => scaleType === 'area',
-          of(1),
-          combineLatest({
-            totalR: totalR$,
-            radiusScale: radiusScale$,
-            visibleComputedSortedData: context.visibleComputedSortedData$
-          }).pipe(
-            switchMap(async (d) => d),
-            map(data => {
-              // 當數值映射半徑時，多個小圓的總面積會小於大圓的面積，所以要計算縮放比例
-              const totalArea = data.totalR * data.totalR * Math.PI
-              return Math.sqrt(totalArea / d3.sum(data.visibleComputedSortedData.flat(), d => Math.PI * Math.pow(data.radiusScale(d.value), 2)))
-            })
-          )
-        )
-      })
-    )
-
-    const DatumRMap$ = combineLatest({
-      visibleComputedSortedData: context.visibleComputedSortedData$,
-      radiusScale: radiusScale$,
-      scaleFactor: scaleFactor$
-    }).pipe(
-      takeUntil(destroy$),
-      switchMap(async (d) => d),
-      map(data => {
-        // 調整係數 - 因為圓和圓之間的空隙造成聚合起來的大圓會略大，所以稍作微調
-        const adjustmentFactor = 0.9
-
-        return new Map<string, number>(
-          data.visibleComputedSortedData
-            .flat()
-            .map(d => [d.id, data.radiusScale(d.value ?? 0) * data.scaleFactor * adjustmentFactor])
-        )
-      }),
-      shareReplay(1)
-    )
-
-    // 初始座標
-    const DatumInitXYMap$ = context.DatumContainerPositionMap$.pipe(
-      takeUntil(destroy$),
-      filter(data => data.size > 0), // 至少要有一筆資料
-      map(data => {
-        return new Map<string, { x: number, y: number }>(
-          Array.from(data).map(([id, position]) => {
-            return [
-              id,
-              {
-                x: position.startX + (position.width * Math.random()),
-                y: position.startY + (position.height * Math.random())
-              }
-            ]
+      debounceTime(0),
+      map(({ series, positions, layout, params, plugin, theme }) => {
+        root.attr('transform', `translate(${layout.left},${layout.top})`)
+        // The keyed SVG groups retain the live simulation nodes across layer setup calls.
+        const previous = root.selectAll<SVGGElement, BubbleNode>('g.bubble')
+        const byId = new Map(previous.data().map(node => [node.id, node]))
+        const data = series.flat().filter(d => positions.get(d.id))
+        const weight = (d: ComputedDatumSeries) => params.arcScaleType === 'area'
+          ? Math.sqrt(Math.max(0, d.value)) : Math.max(0, d.value)
+        const norm = Math.sqrt(d3.sum(data, d => weight(d) ** 2))
+        const scale = norm ? Math.max(0, Math.min(layout.width, layout.height)) * 0.45 / norm : 0
+        const nodes: BubbleNode[] = data.map(d => {
+          const panel = positions.get(d.id)!
+          const node = byId.get(d.id) ?? {
+            x: panel.startX + panel.width * Math.random(),
+            y: panel.startY + panel.height * Math.random(),
+            displayedRadius: 0
+          }
+          return Object.assign(node, d, {
+            radius: weight(d) * scale, targetX: panel.centerX, targetY: panel.centerY
           })
-        )
-      }),
-      first(), // 只算一次
-      shareReplay(1)
-    )
-
-    const bubblesData$ = combineLatest({
-      visibleComputedSortedData: context.visibleComputedSortedData$,
-      DatumRMap: DatumRMap$,
-      DatumInitXYMap: DatumInitXYMap$,
-      fullParams: layerParams$,
-    }).pipe(
-      takeUntil(destroy$),
-      switchMap(async (d) => d),
-      map(data => {
-        return data.visibleComputedSortedData
-          .flat()
-          .map(_d => {
-            // 傳址，附加計算的欄位資料會 reference 到始資料上
-            const d: BubblesDatum = _d as BubblesDatum
-
-            // 第一次計算時沒有 x, y 座標，取得預設座標。第二次之後計算使用原有的座標
-            if (d.x === undefined || d.y === undefined) {
-              let xy = data.DatumInitXYMap.get(d.id)!
-              if (!xy) {
-                xy = data.DatumInitXYMap.get(Array.from(data.DatumInitXYMap.keys())[0])
-              }
-              d.x = xy.x
-              d.y = xy.y
+        })
+        placeBubbles(nodes, positions, params)
+        const individual = params.groupBy === 'datum'
+        if (individual) {
+          for (const d of nodes) {
+            if (!byId.has(d.id) || plugin.styles.transitionDuration === 0) {
+              d.x = d.targetX
+              d.y = d.targetY
+              d.vx = d.vy = 0
             }
-            d.r = data.DatumRMap.get(d.id)!
-            d._originR = d.r
-            d.renderLabel = data.fullParams.bubbleLabel.labelFn(d)
-            return d
-          })
+          }
+        }
+        const groups = previous.data(nodes, d => d.id).join(enter => {
+          const group = enter.append('g').attr('class', 'bubble').attr('cursor', 'pointer')
+            .attr('font-size', baseLineHeight).attr('text-anchor', 'middle')
+          group.append('circle').attr('class', 'node').attr('r', 0)
+          const label = group.append('g').attr('class', 'bubble-label').attr('pointer-events', 'none')
+          label.append('text')
+          return group
+        }).attr('transform', d => `translate(${d.x},${d.y})`)
+
+        groups.select('circle').attr('fill', d => params.labelOnly ? 'transparent' : d.color)
+        let radiusChanged = false
+        groups.each(function (d) {
+          const label = d3.select(this).select<SVGGElement>('.bubble-label')
+          const text = params.bubbleLabel.labelFn(d)
+          if (text) {
+            label.call(renderCircleText, {
+              text, radius: params.bubbleLabel.fillRate,
+              lineHeight: baseLineHeight * params.bubbleLabel.lineHeight,
+              isBreakAll: !params.labelOnly && text.length > params.bubbleLabel.maxLineLength && params.bubbleLabel.wordBreakAll
+            })
+          }
+          label.attr('display', text ? null : 'none')
+            .attr('opacity', params.labelOnly ? 1 : 0.8)
+            .attr('fill', params.labelOnly ? d.color : getDatumColor({ datum: d, colorType: params.bubbleLabel.colorType, theme }))
+          const circle = this.querySelector('circle')!
+          const updateRadius = (r: number) => {
+            radiusChanged ||= r !== d.displayedRadius
+            d.displayedRadius = r
+            circle.setAttribute('r', String(r))
+            label.attr('transform', `scale(${r})`)
+          }
+          const duration = plugin.styles.transitionDuration
+          const group = d3.select(this).interrupt('radius')
+          if (duration > 0 && d.displayedRadius !== d.radius) {
+            updateRadius(d.displayedRadius)
+            group.transition('radius').duration(duration).ease(getD3Ease(plugin.styles.transitionEase)).tween('size', () => {
+              const radiusAt = d3.interpolateNumber(d.displayedRadius, d.radius)
+              return t => updateRadius(radiusAt(t))
+            })
+          } else updateRadius(d.radius)
+        })
+
+        // Each datum has an exact slot in individual mode. Repulsion would move
+        // it away from that slot even after the simulation settles.
+        simulation.velocityDecay(individual ? 0.5 : params.force.velocityDecay)
+        const forceRadius = (d: BubbleNode) => byId.has(d.id) ? d.displayedRadius : d.radius
+        const collisionRadius = (d: BubbleNode) => forceRadius(d) + params.force.collisionSpacing
+        const repulsion = (d: BubbleNode) => -(forceRadius(d) ** 2) * params.force.strength
+        simulation.force('collision', individual ? null : collision.radius(collisionRadius))
+        simulation.force('charge', individual ? null : charge.strength(repulsion))
+        simulation.force('x', individual ? null : d3.forceX<BubbleNode>(d => d.targetX).strength(params.force.strength))
+        simulation.force('y', individual ? null : d3.forceY<BubbleNode>(d => d.targetY).strength(params.force.strength))
+        // Keep attracting individual bubbles to the exact cell center as D3 cools.
+        simulation.force('slots', individual ? () => {
+          for (const node of nodes) {
+            node.vx += (node.targetX - node.x) * 0.12
+            node.vy += (node.targetY - node.y) * 0.12
+          }
+        } : null)
+        bubbles.update(nodes, () => {
+          // D3 caches force radii. Refresh once per frame as the displayed size changes.
+          if (radiusChanged && !individual && byId.size) {
+            collision.radius(collisionRadius)
+            charge.strength(repulsion)
+          }
+          radiusChanged = false
+          groups.attr('transform', d => `translate(${d.x},${d.y})`)
+        }, byId.size ? 0.75 : 1)
+        for (const eventName of ['mouseover', 'mousemove', 'mouseout', 'click'] as const) {
+          groups.on(eventName, (event, target) => context.eventTrigger$.next({ eventName, pluginName, layerName, target, event }))
+        }
+        return groups.call(bubbles.svgDrag())
       }),
-      shareReplay(1)
+      takeUntil(destroy$),
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
-    const bubblesSelection$ = combineLatest({
-      bubblesData: bubblesData$,
-      fullParams: layerParams$,
-      theme: context.theme$,
-      DatumContainerPositionMap: context.DatumContainerPositionMap$,
-    }).pipe(
-      takeUntil(destroy$),
-      switchMap(async (d) => d),
-      map(data => {
-        // 聚集中心與分群時的半徑縮放（groupBy 切換時半徑也以動畫變化）
-        const bubbleLayout = calcBubbleTargets({
-          bubblesData: data.bubblesData,
-          fullParams: data.fullParams,
-          DatumContainerPositionMap: data.DatumContainerPositionMap
-        })
-        data.bubblesData.forEach(d => {
-          d.r = d._originR * bubbleLayout.radiusScale
-        })
-
-        const bubblesSelection = renderBubbles({
-          selection: d3.select(svgG),
-          bubblesData: data.bubblesData,
-          fullParams: data.fullParams,
-          theme: data.theme,
-        })
-        
-        bubbles.rebuild(() => createSimulation(data.fullParams))
-        const circles = new Map<string, SVGCircleElement>()
-        bubblesSelection.select<SVGCircleElement>('circle').each(function (d) { circles.set(d.id, this) })
-        bubbles.animateRadii(data.bubblesData, d => d.r, 200, 0, frames => {
-          for (const { node, radius } of frames) circles.get(node.id).setAttribute('r', String(radius))
-        })
-        bubbles.update(data.bubblesData, () => {
-          bubblesSelection.attr('transform', d => `translate(${d.x},${d.y})`)
-        }, 1, simulation => groupBubbles({
-          _simulation: simulation,
-          fullParams: data.fullParams,
-          targets: bubbleLayout.targets
-        }))
-
-        return bubblesSelection
-      }),
-      shareReplay(1)
-    )
-    
-    combineLatest({
-      bubblesSelection: bubblesSelection$,
-      computedData: context.computedData$,
-      // SeriesDataMap: context.SeriesDataMap$,
-      // highlightTarget: highlightTarget$,
-    }).pipe(
-      takeUntil(destroy$),
-      switchMap(async (d) => d)
-    ).subscribe(data => {
-
-      data.bubblesSelection
-        .on('mouseover', (event, datum) => {
-          // this.tooltip!.setDatum({
-          //   data: d,
-          //   x: d3.event.clientX,
-          //   y: d3.event.clientY
-          // })
-          
-          context.eventTrigger$.next({
-            // type: 'series',
-            // eventName: 'mouseover',
-            // pluginName: name,
-            // highlightTarget: data.highlightTarget,
-            // datum,
-            // series: data.SeriesDataMap.get(datum.seriesLabel)!,
-            // seriesIndex: datum.seriesIndex,
-            // seriesLabel: datum.seriesLabel,
-            // event,
-            // data: data.computedData
-            eventName: 'mouseover',
-            pluginName,
-            layerName,
-            target: datum,
-            event,
-          })
-        })
-        .on('mousemove', (event, datum) => {
-          // this.tooltip!.setDatum({
-          //   x: d3.event.clientX,
-          //   y: d3.event.clientY
-          // })
-
-          context.eventTrigger$.next({
-            // type: 'series',
-            // eventName: 'mousemove',
-            // pluginName: name,
-            // highlightTarget: data.highlightTarget,
-            // datum,
-            // series: data.SeriesDataMap.get(datum.seriesLabel)!,
-            // seriesIndex: datum.seriesIndex,
-            // seriesLabel: datum.seriesLabel,
-            // event,
-            // data: data.computedData
-            eventName: 'mousemove',
-            pluginName,
-            layerName,
-            target: datum,
-            event,
-          })
-        })
-        .on('mouseout', (event, datum) => {
-          // this.tooltip!.remove()
-
-          context.eventTrigger$.next({
-            // type: 'series',
-            // eventName: 'mouseout',
-            // pluginName: name,
-            // highlightTarget: data.highlightTarget,
-            // datum,
-            // series: data.SeriesDataMap.get(datum.seriesLabel)!,
-            // seriesIndex: datum.seriesIndex,
-            // seriesLabel: datum.seriesLabel,
-            // event,
-            // data: data.computedData
-            eventName: 'mouseout',
-            pluginName,
-            layerName,
-            target: datum,
-            event,
-          })
-        })
-        .on('click', (event, datum) => {
-
-          context.eventTrigger$.next({
-            // type: 'series',
-            // eventName: 'click',
-            // pluginName: name,
-            // highlightTarget: data.highlightTarget,
-            // datum,
-            // series: data.SeriesDataMap.get(datum.seriesLabel)!,
-            // seriesIndex: datum.seriesIndex,
-            // seriesLabel: datum.seriesLabel,
-            // event,
-            // data: data.computedData
-            eventName: 'click',
-            pluginName,
-            layerName,
-            target: datum,
-            event,
-          })
-        })
-        .call(bubbles.svgDrag())
-
-      
-    })
-
-    combineLatest({
-      bubblesSelection: bubblesSelection$,
-      // bubblesData: bubblesData$,
-      highlight: context.seriesHighlight$.pipe(
-        map(data => data.map(d => d.id))
-      ),
-      pluginParams: pluginParams$,
-      // fullParams: layerParams$,
-      // sumSeries: sumSeries$,
-      // // layout: observer.layout$,
-      // DatumContainerPositionMap: observer.DatumContainerPositionMap$,
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0)
-    ).subscribe(data => {
-      highlight({
-        bubblesSelection: data.bubblesSelection,
-        highlightIds: data.highlight,
-        pluginParams: data.pluginParams
+    combineLatest({ groups: selection$, highlighted: context.seriesHighlight$, plugin: pluginParams$ })
+      .pipe(takeUntil(destroy$))
+      .subscribe(({ groups, highlighted, plugin }) => {
+        const ids = new Set(highlighted.map(d => d.id))
+        groups.interrupt('highlight')
+        if (ids.size) groups.style('opacity', d => ids.has(d.id) ? 1 : plugin.styles.unhighlightedOpacity)
+        else groups.transition('highlight').style('opacity', 1)
       })
-
-    })
 
     return () => {
-      destroy$.next(undefined)
+      destroy$.next()
+      root.selectAll('g.bubble').interrupt('radius')
       bubbles.destroy()
     }
   }

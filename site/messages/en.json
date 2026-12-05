@@ -152,6 +152,8 @@
       "polarRadialBar": "Radial Bar Chart",
       "polarRadialStackedBar": "Radial Stacked Bar Chart",
       "partitionGroupedBubble": "Grouped Bubble Chart",
+      "partitionRankedBubble": "Ranked Bubble Grid",
+      "partitionGroupedRankedBubble": "Grouped Ranked Bubble Grid",
       "partitionLiquidFill": "Liquid Fill Chart",
       "partitionTagCloud": "Bubble Tag Cloud",
       "scatterHexbin": "Hexbin Density Plot",

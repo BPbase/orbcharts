@@ -81,3 +81,32 @@ export function calcBubbleGroupRadiusScale (
   })
   return Math.max(0, scale)
 }
+
+/** Place groups in value order, preserving input order for ties. */
+export function calcBubbleGridCenters (
+  groups: { key: string, value: number }[],
+  box: BubbleGroupBox,
+  gridColumns: number | 'auto',
+  sortOrder: 'asc' | 'desc',
+  gap: number
+): Map<string, BubbleGroupCenter> {
+  const centers = new Map<string, BubbleGroupCenter>()
+  if (!groups.length) return centers
+  const width = Math.max(0, box.width)
+  const height = Math.max(0, box.height)
+  const columns = gridColumns === 'auto'
+    ? Math.max(1, Math.min(groups.length, Math.ceil(Math.sqrt(groups.length * width / Math.max(1, height)))))
+    : Math.max(1, Math.floor(gridColumns) || 1)
+  const rows = Math.ceil(groups.length / columns)
+  const cellWidth = width / columns
+  const cellHeight = height / rows
+  const cellSize = Math.min(cellWidth, cellHeight)
+  const r = (cellSize - Math.min(gap, cellSize / 2)) / 2
+  const ordered = [...groups].sort((a, b) => sortOrder === 'asc' ? a.value - b.value : b.value - a.value)
+  ordered.forEach(({ key }, i) => centers.set(key, {
+    x: box.startX + (i % columns + 0.5) * cellWidth,
+    y: box.startY + (Math.floor(i / columns) + 0.5) * cellHeight,
+    r
+  }))
+  return centers
+}

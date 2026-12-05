@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcBubbleGroupCenters, calcBubbleGroupRadiusScale } from '../plugins/PartitionPlot/bubbleGroups'
+import { calcBubbleGridCenters, calcBubbleGroupCenters, calcBubbleGroupRadiusScale } from '../plugins/PartitionPlot/bubbleGroups'
 
 describe('calcBubbleGroupRadiusScale', () => {
   it('群放得下時不縮放', () => {
@@ -60,5 +60,26 @@ describe('calcBubbleGroupCenters', () => {
   it('面積較大的 series 群也較大', () => {
     const centers = calcBubbleGroupCenters([{ series: 'A', area: 400 }, { series: 'B', area: 100 }], box)
     expect(centers.get('A')!.r).toBeGreaterThan(centers.get('B')!.r)
+  })
+})
+
+describe('calcBubbleGridCenters', () => {
+  const groups = [{ key: 'A', value: 4 }, { key: 'B', value: 1 }, { key: 'C', value: 4 }]
+  it('fills from the left in value order and preserves ties', () => {
+    const asc = calcBubbleGridCenters(groups, box, 2, 'asc', 10)
+    expect([...asc]).toEqual([
+      ['B', { x: 110, y: 95, r: 70 }], ['A', { x: 310, y: 95, r: 70 }],
+      ['C', { x: 110, y: 245, r: 70 }]
+    ])
+    // Explicit columns align smaller panels with larger ones.
+    expect(calcBubbleGridCenters(groups.slice(0, 1), box, 2, 'asc', 0).get('A')!.x).toBe(110)
+    expect([...calcBubbleGridCenters(groups, box, 2, 'desc', 10).keys()]).toEqual(['A', 'C', 'B'])
+  })
+  it('fits automatic columns to wide and narrow panels, including empty data', () => {
+    const row = calcBubbleGridCenters(groups, { ...box, width: 900, height: 100 }, 'auto', 'asc', 0)
+    expect(new Set([...row.values()].map(d => d.y)).size).toBe(1)
+    const column = calcBubbleGridCenters(groups, { ...box, width: 100, height: 900 }, 'auto', 'asc', 0)
+    expect(new Set([...column.values()].map(d => d.x)).size).toBe(1)
+    expect(calcBubbleGridCenters([], box, 'auto', 'asc', 0).size).toBe(0)
   })
 })

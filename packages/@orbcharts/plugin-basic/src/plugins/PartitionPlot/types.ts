@@ -70,14 +70,16 @@ export interface PartitionPlotBubbleParams {
     maxLineLength: number
     wordBreakAll: boolean
   }
-  // highlightRIncrease: number
+  /** area 讓面積與數值成正比，radius 讓半徑與數值成正比。 */
   arcScaleType: ArcScaleType
-  /**
-   * 泡泡的分群方式（切換時以力導向動畫重新排列）：
-   * - 'none'（預設）：所有泡泡聚集成一團
-   * - 'series'：依 series 分群，每群聚集在各自的群中心（群的大小依泡泡面積總和）。separateSeries 時每個 series 已有各自的容器，效果同 'none'
-   */
-  groupBy: 'none' | 'series'
+  /** none 聚集所有泡泡，series 依系列分群，datum 讓每筆資料各有自己的位置。 */
+  groupBy: 'none' | 'series' | 'datum'
+  /** natural 依面積自然排列群中心，grid 依排名從左到右逐列排列群中心。 */
+  groupLayout: 'natural' | 'grid'
+  /** 棋盤每列欄數，auto 依容器長寬與群數決定，也可指定正整數。 */
+  gridColumns: 'auto' | number
+  /** 棋盤依數值（系列群依數值總和）排名，asc 由小到大，desc 由大到小。 */
+  sortOrder: 'asc' | 'desc'
   /**
    * 是否只顯示文字（泡泡標籤雲）：true 時不填滿泡泡，文字大小依泡泡大小（數值）、以資料色顯示，泡泡之間不重疊。
    * 此時 bubbleLabel.colorType 不使用，文字不逐字斷行（只在空白處換行）

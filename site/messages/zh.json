@@ -152,6 +152,8 @@
       "polarRadialBar": "放射長條圖（Radial Bar）",
       "polarRadialStackedBar": "放射堆疊長條圖（Radial Stacked Bar）",
       "partitionGroupedBubble": "分群泡泡圖（Grouped Bubble）",
+      "partitionRankedBubble": "排名泡泡圖（棋盤排列）",
+      "partitionGroupedRankedBubble": "分群排名泡泡圖",
       "partitionLiquidFill": "水球圖（Liquid Fill）",
       "partitionTagCloud": "泡泡標籤雲（Tag Cloud）",
       "scatterHexbin": "六角箱密度圖",
