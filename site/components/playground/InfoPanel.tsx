@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { usePalette } from '@/components/examples/usePalette'
+import { CopyButton } from '@/components/home/CopyButton'
 import { ExternalLink } from 'lucide-react'
 import { Link } from '@/lib/i18n/navigation'
 import { generateExampleCode } from '@/lib/examples/codegen'
@@ -68,9 +69,14 @@ export function InfoPanel({ spec, exampleTitle }: Props) {
       <div>
         <h3 className="mb-1 font-semibold">{t('minimalCode')}</h3>
         <p className="mb-2 text-xs text-muted-foreground">{t('minimalCodeHint')}</p>
-        <pre className="overflow-x-auto rounded-lg border bg-muted/30 p-3 font-mono text-xs leading-relaxed">
-          <code>{standaloneCode}</code>
-        </pre>
+        <div className="relative">
+          <div className="absolute right-1 top-1 rounded bg-background">
+            <CopyButton text={standaloneCode} label={t('copy')} copiedLabel={t('copied')} />
+          </div>
+          <pre className="overflow-x-auto rounded-lg border bg-muted/30 p-3 pr-11 font-mono text-xs leading-relaxed">
+            <code>{standaloneCode}</code>
+          </pre>
+        </div>
       </div>
     </div>
   )
