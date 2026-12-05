@@ -27,6 +27,7 @@ export function mountTerrain(terrain, { parallax = true, glowScale = .14, coreSc
   const orangeRing = 3
   const arcStart = index => -1.5 + index * .16
   const arcSpan = .58
+  const clamp = (value, max) => Math.max(12, Math.min(max - 12, value))
   const listeners = new AbortController()
   if (orb && hero) {
     const point = event => {
@@ -47,7 +48,6 @@ export function mountTerrain(terrain, { parallax = true, glowScale = .14, coreSc
         if (Math.hypot(cursor.x - drag.start.x, cursor.y - drag.start.y) < 4) return
         drag.moved = true
       }
-      const clamp = (value, max) => Math.max(12, Math.min(max - 12, value))
       target = {
         x: clamp(cursor.x + (drag ? drag.x : 22), hero.clientWidth),
         y: clamp(cursor.y + (drag ? drag.y : 22), hero.clientHeight)
@@ -61,6 +61,12 @@ export function mountTerrain(terrain, { parallax = true, glowScale = .14, coreSc
   }
 
   function field() {
+    if (target) {
+      for (const point of [target, position]) {
+        point.x = clamp(point.x, hero.clientWidth)
+        point.y = clamp(point.y, hero.clientHeight)
+      }
+    }
     const {w,h} = surface(terrain)
     paper.width = terrain.width
     paper.height = terrain.height
