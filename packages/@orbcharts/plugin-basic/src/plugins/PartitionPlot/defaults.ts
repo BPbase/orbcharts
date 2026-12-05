@@ -49,6 +49,7 @@ export const DEFAULT_PARTITION_PLOT_BUBBLE_PARAMS: PartitionPlotBubbleParams = {
   arcScaleType: 'area',
   groupBy: 'none',
   groupLayout: 'natural',
+  gridRows: 'auto',
   gridColumns: 'auto',
   sortOrder: 'desc',
   labelOnly: false

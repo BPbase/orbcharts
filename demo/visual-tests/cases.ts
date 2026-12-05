@@ -1203,7 +1203,7 @@ export const visualCases: VisualCase[] = [
     data: bubbleGroupData(),
     renderers: null,
     createPlugins: () => [new PartitionPlot({
-      ...noAnimation, Bubble: { groupBy: 'series', groupLayout: 'grid', gridColumns: 3 }
+      ...noAnimation, Bubble: { groupBy: 'series', groupLayout: 'grid', gridRows: 1, gridColumns: 'auto' }
     }), new Legend()]
   },
   // #82 水球：關閉波浪動畫（waveDuration: 0）讓畫面固定；水面穿過文字時上下兩色

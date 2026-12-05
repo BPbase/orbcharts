@@ -45,7 +45,7 @@ interface Example {
 const examples: Example[] = [
   { id: '72', title: '#72 分群泡泡圖（groupBy）', data: groupData, params: { Bubble: { groupBy: 'series' } } },
   { id: 'ranked', title: '排名泡泡圖', data: groupData, params: { Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5 } } },
-  { id: 'grouped-ranked', title: '分群排名泡泡圖', data: groupData, params: { Bubble: { groupBy: 'series', groupLayout: 'grid', gridColumns: 3 } } },
+  { id: 'grouped-ranked', title: '分群排名泡泡圖', data: groupData, params: { Bubble: { groupBy: 'series', groupLayout: 'grid', gridRows: 1, gridColumns: 'auto' } } },
   { id: '82', title: '#82 水球圖（LiquidFill）', data: liquidData, params: { LiquidFill: {} } },
   { id: '82-multi', title: '水球圖：多個 series（separateSeries）', data: liquidMultiData, params: { LiquidFill: {}, separateSeries: true, container: { columnAmount: 3, rowAmount: 1 } } },
   // 只有一個 series：每個關鍵字為一個 category，依 category 上色讓每個關鍵字不同色

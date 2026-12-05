@@ -1049,7 +1049,14 @@
       },
       "Bubble.gridColumns": {
         "type": "'auto' | number",
-        "doc": "棋盤每列欄數，auto 依容器長寬與群數決定，也可指定正整數。",
+        "doc": "棋盤每列欄數。auto 依指定列數與群數決定；列數也是 auto 時依容器比例決定。可指定正整數。",
+        "options": [
+          "auto"
+        ]
+      },
+      "Bubble.gridRows": {
+        "type": "'auto' | number",
+        "doc": "棋盤列數。auto 依欄數與群數計算，也可指定正整數；固定欄數時，容量不足會自動增加列數。",
         "options": [
           "auto"
         ]

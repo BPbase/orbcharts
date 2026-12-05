@@ -122,7 +122,7 @@ new PartitionPlot({ Bubble: { groupBy: 'series' } })
 const plot = new PartitionPlot({ Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5 } })
 plot.updateParams({ Bubble: { sortOrder: 'asc' } })
 
-const grouped = new PartitionPlot({ Bubble: { groupBy: 'series', groupLayout: 'grid', gridColumns: 3 } })
+const grouped = new PartitionPlot({ Bubble: { groupBy: 'series', groupLayout: 'grid', gridRows: 1, gridColumns: 'auto' } })
 ```
 
 棋盤由左到右、由上往下讀，預設由大到小。一般排名將每個泡泡放入一格。分群排名則把同一系列的泡泡聚成一團，將群內可見泡泡的數值加總，再按總值排列各群。切換升降冪時，每群一起換位，群內泡泡的相對位置維持一致。
@@ -211,7 +211,8 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 | `arcScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
 | `groupBy` | `'none' \| 'series' \| 'datum'` | `'none'` | 全部聚集、依系列分群，或每筆各自分開 |
 | `groupLayout` | `'natural' \| 'grid'` | `'natural'` | 自然排列或由左至右逐列排列群中心 |
-| `gridColumns` | `'auto' \| number` | `'auto'` | 棋盤欄數，依容器比例自動選擇或指定正整數 |
+| `gridRows` | `'auto' \| number` | `'auto'` | 自動計算或指定正整數。固定欄數時若格數不足，會增列以容納所有群。 |
+| `gridColumns` | `'auto' \| number` | `'auto'` | 自動計算或指定正整數。指定列數時依群數推算欄數；兩者皆為 auto 時依容器長寬比排列。 |
 | `sortOrder` | `'asc' \| 'desc'` | `'desc'` | 棋盤依數值或系列總值排序，同值維持輸入順序 |
 | `labelOnly` | `boolean` | `false` | 是否只顯示文字（見[泡泡標籤雲](#泡泡標籤雲)）；`true` 時文字使用資料色、不逐字斷行 |
 

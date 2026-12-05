@@ -65,21 +65,37 @@ describe('calcBubbleGroupCenters', () => {
 
 describe('calcBubbleGridCenters', () => {
   const groups = [{ key: 'A', value: 4 }, { key: 'B', value: 1 }, { key: 'C', value: 4 }]
+  const auto = { gridRows: 'auto', gridColumns: 'auto', sortOrder: 'asc' } as const
   it('fills from the left in value order and preserves ties', () => {
-    const asc = calcBubbleGridCenters(groups, box, 2, 'asc', 10)
+    const asc = calcBubbleGridCenters(groups, box, { ...auto, gridColumns: 2 }, 10)
     expect([...asc]).toEqual([
       ['B', { x: 110, y: 95, r: 70 }], ['A', { x: 310, y: 95, r: 70 }],
       ['C', { x: 110, y: 245, r: 70 }]
     ])
     // Explicit columns align smaller panels with larger ones.
-    expect(calcBubbleGridCenters(groups.slice(0, 1), box, 2, 'asc', 0).get('A')!.x).toBe(110)
-    expect([...calcBubbleGridCenters(groups, box, 2, 'desc', 10).keys()]).toEqual(['A', 'C', 'B'])
+    expect(calcBubbleGridCenters(groups.slice(0, 1), box, { ...auto, gridColumns: 2 }, 0).get('A')!.x).toBe(110)
+    expect([...calcBubbleGridCenters(groups, box, { ...auto, gridColumns: 2, sortOrder: 'desc' }, 10).keys()]).toEqual(['A', 'C', 'B'])
+  })
+  it('keeps a single row as the group count changes, even in a tall panel', () => {
+    const panel = { startX: 0, startY: 0, width: 120, height: 400 }
+    for (const visible of [groups, groups.slice(0, 2), groups.slice(0, 1)]) {
+      const centers = [...calcBubbleGridCenters(visible, panel, { ...auto, gridRows: 1 }, 0).values()]
+      expect(centers.map(d => d.y)).toEqual(visible.map(() => 200))
+      expect(centers.map(d => d.x)).toEqual(visible.map((_, i) => (i + 0.5) * 120 / visible.length))
+    }
+  })
+  it('reserves requested rows and adds rows on overflow when both dimensions are fixed', () => {
+    const layout = (rows: number, columns: number | 'auto') =>
+      [...calcBubbleGridCenters(groups, box, { ...auto, gridRows: rows, gridColumns: columns }, 0).values()].map(d => [d.x, d.y])
+    expect(layout(2, 'auto')).toEqual([[110, 95], [310, 95], [110, 245]])
+    expect(layout(1, 2)).toEqual(layout(2, 'auto'))
+    expect(layout(3, 2)).toEqual([[110, 70], [310, 70], [110, 170]])
   })
   it('fits automatic columns to wide and narrow panels, including empty data', () => {
-    const row = calcBubbleGridCenters(groups, { ...box, width: 900, height: 100 }, 'auto', 'asc', 0)
+    const row = calcBubbleGridCenters(groups, { ...box, width: 900, height: 100 }, auto, 0)
     expect(new Set([...row.values()].map(d => d.y)).size).toBe(1)
-    const column = calcBubbleGridCenters(groups, { ...box, width: 100, height: 900 }, 'auto', 'asc', 0)
+    const column = calcBubbleGridCenters(groups, { ...box, width: 100, height: 900 }, auto, 0)
     expect(new Set([...column.values()].map(d => d.x)).size).toBe(1)
-    expect(calcBubbleGridCenters([], box, 'auto', 'asc', 0).size).toBe(0)
+    expect(calcBubbleGridCenters([], box, auto, 0).size).toBe(0)
   })
 })

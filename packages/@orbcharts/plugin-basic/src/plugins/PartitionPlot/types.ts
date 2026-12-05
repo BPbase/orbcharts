@@ -76,7 +76,9 @@ export interface PartitionPlotBubbleParams {
   groupBy: 'none' | 'series' | 'datum'
   /** natural 依面積自然排列群中心，grid 依排名從左到右逐列排列群中心。 */
   groupLayout: 'natural' | 'grid'
-  /** 棋盤每列欄數，auto 依容器長寬與群數決定，也可指定正整數。 */
+  /** 棋盤列數。auto 依欄數與群數計算，也可指定正整數；固定欄數時，容量不足會自動增加列數。 */
+  gridRows: 'auto' | number
+  /** 棋盤每列欄數。auto 依指定列數與群數決定；列數也是 auto 時依容器比例決定。可指定正整數。 */
   gridColumns: 'auto' | number
   /** 棋盤依數值（系列群依數值總和）排名，預設 desc 由大到小，asc 由小到大。 */
   sortOrder: 'asc' | 'desc'

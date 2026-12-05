@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import type { PartitionPlotBubbleParams } from './types'
 
 // Bubble 的 groupBy: 'series'：計算每個 series 的群中心（力導向的 forceX / forceY 把泡泡拉向群中心）
 
@@ -86,18 +87,23 @@ export function calcBubbleGroupRadiusScale (
 export function calcBubbleGridCenters (
   groups: { key: string, value: number }[],
   box: BubbleGroupBox,
-  gridColumns: number | 'auto',
-  sortOrder: 'asc' | 'desc',
+  { gridRows, gridColumns, sortOrder }: Pick<PartitionPlotBubbleParams, 'gridRows' | 'gridColumns' | 'sortOrder'>,
   gap: number
 ): Map<string, BubbleGroupCenter> {
   const centers = new Map<string, BubbleGroupCenter>()
   if (!groups.length) return centers
   const width = Math.max(0, box.width)
   const height = Math.max(0, box.height)
-  const columns = gridColumns === 'auto'
-    ? Math.max(1, Math.min(groups.length, Math.ceil(Math.sqrt(groups.length * width / Math.max(1, height)))))
-    : Math.max(1, Math.floor(gridColumns) || 1)
-  const rows = Math.ceil(groups.length / columns)
+  const requestedRows = gridRows === 'auto' ? 0 : Math.max(1, Math.floor(gridRows) || 1)
+  let columns: number
+  if (gridColumns !== 'auto') {
+    columns = Math.max(1, Math.floor(gridColumns) || 1)
+  } else if (requestedRows) {
+    columns = Math.ceil(groups.length / requestedRows)
+  } else {
+    columns = Math.max(1, Math.min(groups.length, Math.ceil(Math.sqrt(groups.length * width / Math.max(1, height)))))
+  }
+  const rows = Math.max(requestedRows, Math.ceil(groups.length / columns))
   const cellWidth = width / columns
   const cellHeight = height / rows
   const cellSize = Math.min(cellWidth, cellHeight)

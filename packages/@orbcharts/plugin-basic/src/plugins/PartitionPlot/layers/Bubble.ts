@@ -38,7 +38,7 @@ function placeBubbles (
     const groups = d3.group(items, d => params.groupBy === 'datum' ? d.id : d.series)
     const centers = params.groupLayout === 'grid'
       ? calcBubbleGridCenters(Array.from(groups, ([key, list]) => ({ key, value: d3.sum(list, d => d.value) })),
-        panel, params.gridColumns, params.sortOrder, groupPadding)
+        panel, params, groupPadding)
       : calcBubbleGroupCenters(Array.from(groups, ([series, list]) => ({ series, area: d3.sum(list, d => Math.PI * d.radius ** 2) })),
         panel, groupPadding)
     for (const [key, list] of groups) {
@@ -101,6 +101,10 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
       groupLayout: {
         toBe: '"natural" | "grid"',
         test: value => value === 'natural' || value === 'grid'
+      },
+      gridRows: {
+        toBe: '"auto" | positive integer',
+        test: value => value === 'auto' || (Number.isInteger(value) && value > 0)
       },
       gridColumns: {
         toBe: '"auto" | positive integer',
