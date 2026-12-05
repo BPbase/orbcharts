@@ -22,7 +22,7 @@ import { gridSelectionsObservable, gridCategoryPositionObservable } from '../../
 import { createClassName } from '../../../utils/orbchartsUtils'
 import { d3EventObservable } from '../../../utils/observables'
 import { createBaseCategoryGuide } from '../../../baseLayers/BaseCategoryGuide'
-import { categoryGuideLinkObservables, isCategoryGuideShowLabel } from '../../../utils/categoryLink'
+import { categoryGuideLinkObservables, isCategoryGuideLabelVisible } from '../../../utils/categoryLink'
 
 const pluginName = 'GridPlot'
 const layerName = 'CategoryGuide'
@@ -34,8 +34,8 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
   initShow: false,
   validator: (params) => {
     return validateObject(params, {
-      showLine: { toBeTypes: ['boolean'] },
-      showLabel: { toBe: "boolean | 'auto'", test: isCategoryGuideShowLabel },
+      lineVisible: { toBeTypes: ['boolean'] },
+      labelVisible: { toBe: "boolean | 'auto'", test: isCategoryGuideLabelVisible },
       lineDashArray: { toBeTypes: ['string'] },
       lineColorType: { toBeOption: 'ColorType' },
       labelColorType: { toBeOption: 'ColorType' },
@@ -51,7 +51,7 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
   setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
     const destroy$ = new Subject()
 
-    // 共用類別軸：滑鼠在同組任一繪圖區內才顯示；showLabel 'auto' 依是否顯示 CategoryAxis
+    // 共用類別軸：滑鼠在同組任一繪圖區內才顯示；labelVisible 'auto' 依是否顯示 CategoryAxis
     const guideLink = categoryGuideLinkObservables({
       rootNode: context.svg,
       categoryLink: context.categoryLink,
@@ -161,7 +161,7 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       map(data => `${data.textReverseTransform} rotate(${data.layerParams.labelRotate === 'auto' ? 0 : data.layerParams.labelRotate}deg)`)
     )
 
-    const rowAmount$ = context.gridContainerPosition$.pipe(
+    const rows$ = context.gridContainerPosition$.pipe(
       takeUntil(destroy$),
       map(pos => pos.reduce((acc, cur) => cur.rowIndex > acc ? cur.rowIndex : acc, 0) + 1),
       distinctUntilChanged()
@@ -188,7 +188,7 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       textReverseTransformWithRotate$,
       tickLabelLayout$: context.categoryAxisTickLabelLayout$,
       textReverseTransform$,
-      rowAmount$,
+      rows$,
       fontSizePx$: context.fontSizePx$,
       theme$: context.theme$,
       eventTrigger$: context.eventTrigger$,

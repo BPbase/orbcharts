@@ -246,7 +246,7 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
     debounceTime(2) // 避免過度頻繁觸發，實測時沒加電腦容易卡頓
   )
 
-  // const columnAmount$ = containerPosition$.pipe(
+  // const panelColumnCount$ = containerPosition$.pipe(
   //   map(containerPosition => {
   //     const maxColumnIndex = containerPosition.reduce((acc, current) => {
   //       return current.columnIndex > acc ? current.columnIndex : acc
@@ -257,7 +257,7 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
   //   shareReplay(1)
   // )
 
-  // const rowAmount$ = containerPosition$.pipe(
+  // const panelRowCount$ = containerPosition$.pipe(
   //   map(containerPosition => {
   //     const maxRowIndex = containerPosition.reduce((acc, current) => {
   //       return current.rowIndex > acc ? current.rowIndex : acc
@@ -272,8 +272,8 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
   //   layout: layout$,
   //   filteredXYMinMaxData: filteredXYMinMaxData$,
   //   fullDataFormatter: fullDataFormatter$,
-  //   columnAmount: columnAmount$,
-  //   rowAmount: rowAmount$
+  //   panelColumnCount: panelColumnCount$,
+  //   panelRowCount: panelRowCount$
   // }).pipe(
   //   debounceTime(0),
   //   map(data => {
@@ -307,8 +307,8 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
       xAxis: xAxis$,
       yAxis: yAxis$,
       xyValueIndex: xyValueIndex$,
-      // columnAmount: columnAmount$,
-      // rowAmount: rowAmount$
+      // panelColumnCount: panelColumnCount$,
+      // panelRowCount: panelRowCount$
     }).pipe(
       debounceTime(0),
     ).subscribe(data => {
@@ -343,8 +343,8 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
 
   const axisValue$ = combineLatest({
     rootMousemove: rootMousemove$,
-    // columnAmount: columnAmount$,
-    // rowAmount: rowAmount$,
+    // panelColumnCount: panelColumnCount$,
+    // panelRowCount: panelRowCount$,
     layout: layout$,
     containerPosition: containerPosition$
   }).pipe(
@@ -353,9 +353,9 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
       // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
       // return {
       //   x: ((data.rootMousemove.offsetX - data.layout.left) / data.containerPosition[0].scale[0])
-      //     % (data.layout.rootWidth / data.columnAmount / data.containerPosition[0].scale[0]),
+      //     % (data.layout.rootWidth / data.panelColumnCount / data.containerPosition[0].scale[0]),
       //   y: ((data.rootMousemove.offsetY - data.layout.top) / data.containerPosition[0].scale[1])
-      //     % (data.layout.rootHeight / data.rowAmount / data.containerPosition[0].scale[1])
+      //     % (data.layout.rootHeight / data.panelRowCount / data.containerPosition[0].scale[1])
       // }
       const x = (() => {
         let x = data.rootMousemove.offsetX
@@ -415,7 +415,7 @@ export const ordinalPositionObservable = ({ rootSelection, ordinalScaleDomain$, 
     debounceTime(2) // 避免過度頻繁觸發，實測時沒加電腦容易卡頓
   )
 
-  // const columnAmount$ = containerPosition$.pipe(
+  // const panelColumnCount$ = containerPosition$.pipe(
   //   map(containerPosition => {
   //     const maxColumnIndex = containerPosition.reduce((acc, current) => {
   //       return current.columnIndex > acc ? current.columnIndex : acc
@@ -428,7 +428,7 @@ export const ordinalPositionObservable = ({ rootSelection, ordinalScaleDomain$, 
 
   const axisX$ = combineLatest({
     rootMousemove: rootMousemove$,
-    // columnAmount: columnAmount$,
+    // panelColumnCount: panelColumnCount$,
     layout: layout$,
     // containerSize: containerSize$,
     containerPosition: containerPosition$,
@@ -437,7 +437,7 @@ export const ordinalPositionObservable = ({ rootSelection, ordinalScaleDomain$, 
     map(data => {
       // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
       // return ((data.rootMousemove.offsetX - data.layout.left) / data.containerPosition[0].scale[0])
-      //   % (data.layout.rootWidth / data.columnAmount / data.containerPosition[0].scale[0])
+      //   % (data.layout.rootWidth / data.panelColumnCount / data.containerPosition[0].scale[0])
 
       let x = data.rootMousemove.offsetX
       const rangeArr = data.containerPosition

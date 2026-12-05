@@ -77,7 +77,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
         tickFullLine: {
           toBeTypes: ['boolean']
         },
-        tickFullLineDasharray: {
+        tickLineDashArray: {
           toBeTypes: ['string']
         },
         tickColorType: {
@@ -131,7 +131,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
         tickFullLine: {
           toBeTypes: ['boolean']
         },
-        tickFullLineDasharray: {
+        tickLineDashArray: {
           toBeTypes: ['string']
         },
         tickColorType: {

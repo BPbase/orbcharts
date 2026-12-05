@@ -43,7 +43,7 @@ interface LabelDatum {
   y: number
 }
 
-import { categoryGuideLinkObservables, isCategoryGuideShowLabel, rootPointerMoveObservable } from '../../../utils/categoryLink'
+import { categoryGuideLinkObservables, isCategoryGuideLabelVisible, rootPointerMoveObservable } from '../../../utils/categoryLink'
 const pluginName = 'CategoricalPlot'
 const layerName = 'CategoryGuide'
 
@@ -58,7 +58,7 @@ function createLineData ({ categoryLabel, axisX, axisHeight, layerParams }: {
   axisHeight: number
   layerParams: CategoricalPlotCategoryGuideParams
 }): LineDatum[] {
-  return layerParams.showLine && categoryLabel
+  return layerParams.lineVisible && categoryLabel
     ? [{
       id: categoryLabel,
       x1: axisX,
@@ -69,13 +69,13 @@ function createLineData ({ categoryLabel, axisX, axisHeight, layerParams }: {
     : []
 }
 
-function createLabelData ({ categoryLabel, categoryTime, axisX, layerParams, textSizePx, rowAmount, locale }: {
+function createLabelData ({ categoryLabel, categoryTime, axisX, layerParams, textSizePx, rows, locale }: {
   categoryLabel: string
   categoryTime: number | null
   axisX: number
   layerParams: CategoricalPlotCategoryGuideParams
   textSizePx: number
-  rowAmount: number
+  rows: number
   locale: string
 }) {
   const text = formatCategoryLabel(categoryLabel, categoryTime, layerParams.labelTextFormat, locale)
@@ -83,11 +83,11 @@ function createLabelData ({ categoryLabel, categoryTime, axisX, layerParams, tex
   const maxLengthText = textArr.reduce((acc, current) => current.length > acc.length ? current : acc, '')
   const textWidth = measureTextWidth(maxLengthText, textSizePx)
   const textHeight = textSizePx * textArr.length
-  return layerParams.showLabel && categoryLabel
+  return layerParams.labelVisible && categoryLabel
     ? [{
       id: categoryLabel,
       x: axisX,
-      y: - layerParams.labelPadding * rowAmount,
+      y: - layerParams.labelPadding * rows,
       text,
       textArr,
       textWidth,
@@ -227,8 +227,8 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
   initShow: false,
   validator: (params) => {
     return validateObject(params, {
-      showLine: { toBeTypes: ['boolean'] },
-      showLabel: { toBe: "boolean | 'auto'", test: isCategoryGuideShowLabel },
+      lineVisible: { toBeTypes: ['boolean'] },
+      labelVisible: { toBe: "boolean | 'auto'", test: isCategoryGuideLabelVisible },
       lineDashArray: { toBeTypes: ['string'] },
       lineColorType: { toBeOption: 'ColorType' },
       labelColorType: { toBeOption: 'ColorType' },
@@ -244,7 +244,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
   setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
     const destroy$ = new Subject()
 
-    // 共用類別軸：滑鼠在同組任一繪圖區內才顯示；showLabel 'auto' 依是否顯示 CategoryAxis
+    // 共用類別軸：滑鼠在同組任一繪圖區內才顯示；labelVisible 'auto' 依是否顯示 CategoryAxis
     const guideLink = categoryGuideLinkObservables({
       rootNode: context.svg,
       categoryLink: context.categoryLink,
@@ -350,7 +350,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
       map(data => `${data.textReverseTransform} rotate(${data.layerParams.labelRotate === 'auto' ? 0 : data.layerParams.labelRotate}deg)`)
     )
 
-    const rowAmount$ = context.gridContainerPosition$.pipe(
+    const rows$ = context.gridContainerPosition$.pipe(
       takeUntil(destroy$),
       map(pos => pos.reduce((acc, cur) => cur.rowIndex > acc ? cur.rowIndex : acc, 0) + 1),
       distinctUntilChanged()
@@ -358,7 +358,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
 
     combineLatest({
       axesSelection: axesSelection$,
-      rowAmount: rowAmount$,
+      rows: rows$,
       hoveredSeriesInfo: guideLink.gate(hoveredSeriesInfo$),
       gridAxesSize: context.gridAxesSize$,
       layerParams: layerParams$,
@@ -392,7 +392,7 @@ export const CategoryGuide = defineSVGLayer<CategoricalPlotExtendContext, Catego
         axisX,
         layerParams: data.layerParams,
         textSizePx: data.fontSizePx,
-        rowAmount: data.rowAmount,
+        rows: data.rows,
         locale: data.locale
       })
       // labelRotate 'auto'：以類別軸刻度文字相同的排版繪製，蓋住軸上的刻度文字；兩種繪製方式切換時先移除舊的標籤

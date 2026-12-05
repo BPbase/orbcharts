@@ -44,7 +44,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new RacingPlot({ autorun: true, loop: true, frameInterval: 300 }),
+    new RacingPlot({ autoplay: true, loop: true, frameInterval: 300 }),
     new Tooltip(),
     new Legend(),
   ],
@@ -68,15 +68,15 @@ RacingPlot is composed of multiple Layers, and **the Layer names you list in the
 ### Racing Chart
 
 ```ts
-new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
+new RacingPlot({ autoplay: true, loop: true, frameInterval: 300 })
 ```
 
-The three Plugin parameters `autorun`, `loop`, and `frameInterval` control playback: `autorun` decides whether playback starts automatically after loading, `loop` decides whether to loop after reaching the last frame, and `frameInterval` is the number of milliseconds each frame stays. The example above starts playing automatically on load and loops at 300 ms per frame.
+The three Plugin parameters `autoplay`, `loop`, and `frameInterval` control playback: `autoplay` decides whether playback starts automatically after loading, `loop` decides whether to loop after reaching the last frame, and `frameInterval` is the number of milliseconds each frame stays. The example above starts playing automatically on load and loops at 300 ms per frame.
 
 ### Racing Bubble
 
 ```ts
-new RacingPlot({ RacingBubble: {}, CounterText: {}, autorun: true, loop: true })
+new RacingPlot({ RacingBubble: {}, CounterText: {}, autoplay: true, loop: true })
 ```
 
 `RacingBubble` draws one bubble per series, with its area following the value of the current frame. On each frame the radius animates (over `styles.transitionDuration`) and a force layout gathers the bubbles in the center again. The size scale is based on the frame with the largest total, so bubbles grow frame by frame as the values grow. Series without a positive value are hidden (they shrink away). `rankedScale.limit` only affects `RacingBar`; `RacingBubble` shows every series.
@@ -90,7 +90,7 @@ These parameters affect the whole RacingPlot's behavior, listed alongside Layer 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `rankedScale` | `{ limit: number \| 'auto' }` | `{ limit: 10 }` | Ranking axis settings: `limit` is the max number of ranks shown (`'auto'` for automatic) |
-| `autorun` | `boolean` | `true` | Whether playback starts automatically after loading |
+| `autoplay` | `boolean` | `true` | Whether playback starts automatically after loading |
 | `loop` | `boolean` | `false` | Whether to loop after reaching the last frame |
 | `frameInterval` | `number` | `1000` | Number of milliseconds each frame stays |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
@@ -158,6 +158,7 @@ Typically used to show the current frame (`category`, e.g. a year).
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
 | `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
+| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
 | `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 | `placement` | `'top' \| 'bottom'` | `'top'` | Value axis placement |
@@ -184,7 +185,7 @@ interface RacingPlotPluginParams {
   rankedScale: {
     limit: number | 'auto'
   }
-  autorun: boolean
+  autoplay: boolean
   loop: boolean
   frameInterval: number
 }

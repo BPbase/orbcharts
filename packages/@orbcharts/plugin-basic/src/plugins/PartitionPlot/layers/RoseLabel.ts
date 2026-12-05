@@ -54,11 +54,11 @@ const textClassName = createClassName(pluginName, layerName, 'text')
 
 const pieOuterCentroid = 2
 
-function makeRenderData ({ pieData, labelCentroid, arcScaleType, maxValue, axisWidth, outerRadius, lineStartCentroid, layerParams }: {
+function makeRenderData ({ pieData, labelCentroidFactor, sizeScaleType, maxValue, axisWidth, outerRadius, lineStartCentroid, layerParams }: {
   pieData: PieDatum[]
   // arc: d3.Arc<any, d3.DefaultArcObject>
-  labelCentroid: number
-  arcScaleType: 'area' | 'radius'
+  labelCentroidFactor: number
+  sizeScaleType: 'area' | 'radius'
   maxValue: number
   axisWidth: number
   outerRadius: number
@@ -68,7 +68,7 @@ function makeRenderData ({ pieData, labelCentroid, arcScaleType, maxValue, axisW
 
   const outerRadiusWidth = (axisWidth / 2) * outerRadius
 
-  const exponent = arcScaleType === 'area'
+  const exponent = sizeScaleType === 'area'
     ? 0.5 // 比例映射面積（0.5為取平方根）
     : 1 // 比例映射半徑
 
@@ -99,10 +99,10 @@ function makeRenderData ({ pieData, labelCentroid, arcScaleType, maxValue, axisW
         lineStartY: _y * lineStartCentroid,
         lineStartMouseoverX: _mouseoverX * lineStartCentroid,
         lineStartMouseoverY: _mouseoverY * lineStartCentroid,
-        x: _x * labelCentroid!,
-        y: _y * labelCentroid!,
-        mouseoverX: _mouseoverX * labelCentroid!,
-        mouseoverY: _mouseoverY * labelCentroid!,
+        x: _x * labelCentroidFactor!,
+        y: _y * labelCentroidFactor!,
+        mouseoverX: _mouseoverX * labelCentroidFactor!,
+        mouseoverY: _mouseoverY * labelCentroidFactor!,
         textWidth: 0, // 後面再做計算
         collisionShiftX: 0, // 後面再做計算
         collisionShiftY: 0, // 後面再做計算
@@ -420,9 +420,9 @@ function createEachPieLabel (context: {
   const lineStartCentroid$ = context.layerParams$.pipe(
     takeUntil(destroy$),
     map(d => {
-      return d.labelCentroid >= pieOuterCentroid
+      return d.labelCentroidFactor >= pieOuterCentroid
         ? pieOuterCentroid // 當 label在 pie的外側時，線條從 pie的邊緣開始
-        : d.labelCentroid // 當 label在 pie的內側時，線條從 label未偏移前的位置開始
+        : d.labelCentroidFactor // 當 label在 pie的內側時，線條從 label未偏移前的位置開始
 
     })
   )
@@ -459,8 +459,8 @@ function createEachPieLabel (context: {
 
     renderData = makeRenderData({
       pieData,
-      labelCentroid: data.layerParams.labelCentroid,
-      arcScaleType: data.layerParams.arcScaleType,
+      labelCentroidFactor: data.layerParams.labelCentroidFactor,
+      sizeScaleType: data.layerParams.sizeScaleType,
       maxValue: data.maxValue,
       axisWidth: data.shorterSideWith,
       outerRadius: data.layerParams.outerRadius,
@@ -530,7 +530,7 @@ export const RoseLabel = defineSVGLayer<PartitionPlotExtendContext, PartitionPlo
       outerRadius: {
         toBeTypes: ['number'],
       },
-      labelCentroid: {
+      labelCentroidFactor: {
         toBeTypes: ['number'],
       },
       labelFn: {
@@ -539,7 +539,7 @@ export const RoseLabel = defineSVGLayer<PartitionPlotExtendContext, PartitionPlo
       labelColorType: {
         toBeOption: 'ColorType'
       },
-      arcScaleType: {
+      sizeScaleType: {
         toBe: '"area" | "radius"',
         test: (value: any) => value === 'area' || value === 'radius'
       },

@@ -9,7 +9,7 @@ import { bindCanvasHoverEvents } from '../utils/canvasHoverEvents'
 const HIGHLIGHT_CLEAR_DURATION = 200
 
 export interface CanvasBubbleHighlight {
-  // 依 highlight 狀態取得透明度；baseOpacity 為該泡泡原本的透明度（valueLinearOpacity 計算結果）
+  // 依 highlight 狀態取得透明度；baseOpacity 為該泡泡原本的透明度（opacityRange 計算結果）
   getOpacity: (id: string, baseOpacity: number) => number
   update: (ids: string[], unhighlightedOpacity: number) => void
   stop: () => void

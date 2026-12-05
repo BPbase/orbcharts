@@ -46,7 +46,7 @@ export interface TimelinePlotTimeAxisParams {
   /** 將短刻度延伸成貫穿繪圖區的格線。 */
   tickFullLine: boolean
   /** 刻度線的 SVG 虛線設定。 */
-  tickFullLineDasharray: string
+  tickLineDashArray: string
   /** 刻度線的主題色。 */
   tickColorType: ColorType
   /** 刻度文字的主題色。 */

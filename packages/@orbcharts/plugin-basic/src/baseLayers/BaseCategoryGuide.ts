@@ -24,9 +24,9 @@ import { renderTspansOnAxis } from '../utils/d3Graphics'
 // Each plugin computes categoryPosition$ (mouse → category) externally and passes it in.
 
 export interface BaseCategoryGuideParams {
-  showLine: boolean
+  lineVisible: boolean
   // 'auto'：此 Plugin 顯示 CategoryAxis 時才顯示標籤（由各 Plugin 的 CategoryGuide 依 categoryLink 解析後傳入）
-  showLabel: boolean | 'auto'
+  labelVisible: boolean | 'auto'
   lineDashArray: string
   lineColorType: ColorType
   labelColorType: ColorType
@@ -69,7 +69,7 @@ export interface BaseCategoryGuideContext {
   tickLabelLayout$?: Observable<CategoryAxisTickLabelLayout | null>
   // Optional: 抵消外層變形的 transform（不含 labelRotate），tickLabelLayout$ 有值時使用
   textReverseTransform$?: Observable<string>
-  rowAmount$: Observable<number>
+  rows$: Observable<number>
   fontSizePx$: Observable<number>
   theme$: Observable<Theme>
   eventTrigger$: Subject<EventData>
@@ -101,7 +101,7 @@ function createLineData({
   axisHeight: number
   layerParams: BaseCategoryGuideParams
 }): LineDatum[] {
-  return layerParams.showLine && categoryLabel
+  return layerParams.lineVisible && categoryLabel
     ? [{ id: categoryLabel, x1: axisX, x2: axisX, y1: 0, y2: axisHeight }]
     : []
 }
@@ -128,17 +128,17 @@ export function formatCategoryLabel (
 }
 
 function createLabelData({
-  categoryLabel, categoryTime, axisX, layerParams, textSizePx, rowAmount, locale
+  categoryLabel, categoryTime, axisX, layerParams, textSizePx, rows, locale
 }: {
   categoryLabel: string
   categoryTime?: number | null
   axisX: number
   layerParams: BaseCategoryGuideParams
   textSizePx: number
-  rowAmount: number
+  rows: number
   locale: string
 }): LabelDatum[] {
-  if (!layerParams.showLabel || !categoryLabel) return []
+  if (!layerParams.labelVisible || !categoryLabel) return []
   const text = formatCategoryLabel(categoryLabel, categoryTime, layerParams.labelTextFormat, locale)
   const textArr = text.split('\n')
   const maxLengthText = textArr.reduce((acc, cur) => cur.length > acc.length ? cur : acc, '')
@@ -147,7 +147,7 @@ function createLabelData({
   return [{
     id: categoryLabel,
     x: axisX,
-    y: -layerParams.labelPadding * rowAmount,
+    y: -layerParams.labelPadding * rows,
     text, textArr, textWidth, textHeight
   }]
 }
@@ -408,7 +408,7 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
   textReverseTransformWithRotate$,
   tickLabelLayout$,
   textReverseTransform$,
-  rowAmount$,
+  rows$,
   fontSizePx$,
   theme$,
   eventTrigger$,
@@ -432,7 +432,7 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
     textReverseTransformWithRotate: textReverseTransformWithRotate$,
     tickLabelLayout: tickLabelLayout$ ?? of(null),
     textReverseTransform: textReverseTransform$ ?? of(''),
-    rowAmount: rowAmount$,
+    rows: rows$,
     fontSizePx: fontSizePx$,
     theme: theme$,
     locale: locale$
@@ -461,7 +461,7 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
       axisX,
       layerParams: data.layerParams,
       textSizePx: data.fontSizePx,
-      rowAmount: data.rowAmount,
+      rows: data.rows,
       locale: data.locale
     })
     // 兩種繪製方式的元素結構不同，切換時先移除舊的標籤

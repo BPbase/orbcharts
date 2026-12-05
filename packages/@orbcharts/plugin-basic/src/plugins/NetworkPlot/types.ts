@@ -120,7 +120,8 @@ export interface ForceDirectedBubbleParams {
   bubble: {
     radiusMin: number // 對應value最小值
     radiusMax: number // 對應value最大值
-    arcScaleType: 'area' | 'radius'
+    /** area 按面積映射數值，radius 按半徑映射數值。 */
+    sizeScaleType: 'area' | 'radius'
     fillColorType: ColorType
     strokeColorType: ColorType
     strokeWidth: number

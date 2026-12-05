@@ -55,7 +55,7 @@ export const RacingPlot = defineSVGPlugin<
   setup: (props) => {
     const destroy$ = new Subject<void>()
 
-    // ---- currentFrameIndex (driven by autorun or external) ----
+    // ---- currentFrameIndex (driven by autoplay or external) ----
     const currentFrameIndex$ = new BehaviorSubject<number>(0)
 
     // ---- select grid dataset ----
@@ -163,19 +163,19 @@ export const RacingPlot = defineSVGPlugin<
       rankedItemHeight$
     }).pipe(shareReplay(1))
 
-    // ---- autorun ----
-    let autorunTimer: ReturnType<typeof setTimeout> | null = null
+    // ---- autoplay ----
+    let autoplayTimer: ReturnType<typeof setTimeout> | null = null
 
-    const stopAutorun = () => {
-      if (autorunTimer != null) {
-        clearTimeout(autorunTimer)
-        autorunTimer = null
+    const stopAutoplay = () => {
+      if (autoplayTimer != null) {
+        clearTimeout(autoplayTimer)
+        autoplayTimer = null
       }
     }
 
     // When data changes (new dataset selected), reset frame index to 0
     computedData$.pipe(takeUntil(destroy$)).subscribe(() => {
-      stopAutorun()
+      stopAutoplay()
       currentFrameIndex$.next(0)
     })
 
@@ -186,12 +186,12 @@ export const RacingPlot = defineSVGPlugin<
     }).pipe(
       takeUntil(destroy$)
     ).subscribe(({ pluginParams, maxFrameIndex }) => {
-      stopAutorun()
+      stopAutoplay()
 
-      if (!pluginParams.autorun) return
+      if (!pluginParams.autoplay) return
 
       const advance = () => {
-        autorunTimer = setTimeout(() => {
+        autoplayTimer = setTimeout(() => {
           const current = currentFrameIndex$.getValue()
           if (current < maxFrameIndex) {
             currentFrameIndex$.next(current + 1)
@@ -236,7 +236,7 @@ export const RacingPlot = defineSVGPlugin<
 
     return () => {
       autoPadding.destroy()
-      stopAutorun()
+      stopAutoplay()
       destroy$.next()
       destroy$.complete()
     }
@@ -246,7 +246,7 @@ export const RacingPlot = defineSVGPlugin<
       styles: { toBeTypes: ['object'] },
       visibleFilter: { toBeTypes: ['Function'] },
       // valueAxis: { toBeTypes: ['object'] },
-      autorun: { toBeTypes: ['boolean'] },
+      autoplay: { toBeTypes: ['boolean'] },
       loop: { toBeTypes: ['boolean'] },
       frameInterval: { toBeTypes: ['number'] },
       graphicRenderer: {

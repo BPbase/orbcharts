@@ -32,8 +32,10 @@ export type VisibleFilter<T extends ModelType> = (datum: ModelDatum<T>) => boole
 
 export interface Container {
   // gap: number
-  columnAmount: number
-  rowAmount: number
+  /** 面板容器的欄數。 */
+  columns: number
+  /** 面板容器的列數。 */
+  rows: number
   columnGap: number | 'auto'
   rowGap: number | 'auto'
 }

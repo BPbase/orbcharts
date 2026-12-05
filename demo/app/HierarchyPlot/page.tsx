@@ -750,8 +750,8 @@ export default function HierarchyPlotPage() {
       // sort: null,
       // // seriesLabels: [],
       // container: {
-      //   columnAmount: 1,
-      //   rowAmount: 1,
+      //   columns: 1,
+      //   rows: 1,
       //   columnGap: 'auto',
       //   rowGap: 'auto',
       // },

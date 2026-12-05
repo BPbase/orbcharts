@@ -119,7 +119,7 @@ interface CategoryLinkShared {
 ### 4.5 輔助線
 
 - 滑鼠在**同組任一 Plugin 的繪圖區**內時，同組所有 CategoryGuide 依滑鼠的水平位置顯示輔助線（繪圖區已左右對齊，位置一致）；滑鼠在其他區域時不顯示。`'none'` 只在自己的繪圖區顯示。
-- **標籤**：CategoryGuide 的 `showLabel` 改為 `boolean | 'auto'`，預設 `'auto'`：同一個 Plugin 有顯示 CategoryAxis 時才顯示標籤（避免沒有類別軸的面板把標籤畫到其他面板上）。見待確認 #4。
+- **標籤**：CategoryGuide 的 `labelVisible` 改為 `boolean | 'auto'`，預設 `'auto'`：同一個 Plugin 有顯示 CategoryAxis 時才顯示標籤（避免沒有類別軸的面板把標籤畫到其他面板上）。見待確認 #4。
 - 水平十字線與數值標籤（股票圖常見）不在本次範圍，由 T-RANGE-1 或股票 module 以 Layer 參數實作，可沿用本機制得知滑鼠所在的面板。
 
 ### 4.6 繪圖區對齊
@@ -150,7 +150,7 @@ export interface Padding {
 | 類別軸 Plugin 的縮放同步 | 全部同步 | 全部同步（同一組） | 不變 |
 | ScatterPlot 套用類別軸的縮放 | 會（bug） | 不會（X 軸縮放只由自己的 XZoom 產生） | 修正 |
 | 輔助線 | 滑鼠在整張圖任何位置都顯示 | 滑鼠在同組的繪圖區內才顯示 | 滑鼠在 Legend 或留白上時不再顯示 |
-| 輔助線標籤 | 永遠顯示 | 有 CategoryAxis 時才顯示（`'auto'`） | 沒有 CategoryAxis 的 Plugin 不再顯示標籤；需要時設 `showLabel: true` |
+| 輔助線標籤 | 永遠顯示 | 有 CategoryAxis 時才顯示（`'auto'`） | 沒有 CategoryAxis 的 Plugin 不再顯示標籤；需要時設 `labelVisible: true` |
 | 不同名類別軸 Plugin 的留白 | 不對齊 | 對齊 | 同一張圖混用 GridPlot、CategoricalPlot、RankedPlot、RangePlot 時，繪圖區可能變窄 |
 | 多個 CategoryZoom | 只有最後一個有效 | 依滑鼠所在的面板分派 | 修正 |
 
@@ -163,12 +163,12 @@ export interface Padding {
 | plugin-basic | `utils/categoryLink.ts`（新增） | 群組解析、讀取同組的 `shared`、縮放狀態（最大 version）、滑鼠是否在同組繪圖區 |
 | plugin-basic | `utils/zoomDispatcher.ts`（新增） | 根 svg 共用的 `d3.zoom` 與依面板分派 |
 | plugin-basic | `baseLayers/BaseCategoryZoom.ts`、各 Plugin 的 CategoryZoom | 改用分派工具；縮放結果寫入 `shared` |
-| plugin-basic | `baseLayers/BaseCategoryGuide.ts`、各 Plugin 的 CategoryGuide、`utils/gridObservables.ts` 等 | 依同組繪圖區決定是否顯示；`showLabel: 'auto'` |
+| plugin-basic | `baseLayers/BaseCategoryGuide.ts`、各 Plugin 的 CategoryGuide、`utils/gridObservables.ts` 等 | 依同組繪圖區決定是否顯示；`labelVisible: 'auto'` |
 | plugin-basic | `utils/autoPadding.ts` | 對齊對象加入同組 Plugin |
 | plugin-basic | `utils/observables.ts`（`layoutObservable`）、`types/PluginParams.ts`、`utils/requiredPadding.ts` | 百分比留白 |
 | plugin-basic | GridPlot、CategoricalPlot、RankedPlot、RangePlot 的 `types.ts`、`defaults.ts`、validator、Plugin 主檔 | `categoryLink` 參數；改由 `shared` 取得縮放狀態；`event$` 訂閱改為 `takeUntil` |
 | plugin-basic | ScatterPlot | 只套用自己 XZoom 的縮放；訂閱改為 `takeUntil` |
-| docs | `docs/zh`、`docs/en`：`api/plugin-api.mdx`（百分比留白）、四個類別軸 Plugin 的文件（`categoryLink`、CategoryGuide `showLabel`）、新增「多面板」說明（可放在 GridPlot 或 plugin-api） | |
+| docs | `docs/zh`、`docs/en`：`api/plugin-api.mdx`（百分比留白）、四個類別軸 Plugin 的文件（`categoryLink`、CategoryGuide `labelVisible`）、新增「多面板」說明（可放在 GridPlot 或 plugin-api） | |
 | demo、site | 新增 #47 型的兩面板範例（RangePlot 浮動長條 + GridPlot 長條，K 線完成後替換）；視覺回歸新增兩面板案例（縮放前）；更新 INF-7 的 `fold-with-multivariate` 基準圖（對齊後） | |
 | 測試 | 單元測試：群組解析、縮放狀態選擇（version、群組、`'none'`）、百分比留白解析、同組繪圖區判斷；瀏覽器實測：縮放同步、在無 CategoryZoom 的面板縮放、兩組各自縮放、後加入的 Plugin 取得縮放、輔助線同步與標籤 | |
 | CHANGELOG | `[Unreleased]` | Added：`categoryLink`、百分比留白；Changed：第 5 節的預設行為；Fixed：ScatterPlot 套用類別縮放、多個 CategoryZoom 衝突、訂閱未解除 |
@@ -182,7 +182,7 @@ core 不需修改。
 | 1 | 方案 | C：plugin-basic 以 `categoryLink` + `shared` 實作，不改 core |
 | 2 | 參數名稱與值 | `categoryLink: 'auto' \| 'none' \| string`，預設 `'auto'`（維持現在全部同步的行為） |
 | 3 | 同步範圍 | 縮放、輔助線、繪圖區對齊三者一起由 `categoryLink` 控制（不拆成三個參數） |
-| 4 | 輔助線標籤 | CategoryGuide `showLabel: boolean \| 'auto'`，預設 `'auto'`（有 CategoryAxis 時才顯示） |
+| 4 | 輔助線標籤 | CategoryGuide `labelVisible: boolean \| 'auto'`，預設 `'auto'`（有 CategoryAxis 時才顯示） |
 | 5 | 面板排列 | `styles.padding` 支援百分比字串（`'30%'`），所有 Plugin 適用；不另外新增面板參數 |
 | 6 | 縮放手勢 | 根 svg 共用一個 `d3.zoom`，依滑鼠所在面板分派；同組任一面板都能縮放 |
 | 7 | 順帶修正 | ScatterPlot 套用類別縮放、多個 CategoryZoom 衝突、`event$` 訂閱未解除 |
@@ -204,11 +204,11 @@ Wave 0 的最後一項。T-RANGE-1（#47）依賴本項；其他 Wave 1 任務�
 
 ## 11. 實作紀錄
 
-- **shared 的欄位**：`CategoryLinkShared` 另含 `categoryLinkId`（每個 controller 的識別字），用來在 `plugins$` 中找到自己，以取得自己的 `shownLayers`（判斷是否顯示 CategoryAxis，供 `showLabel: 'auto'`）。
+- **shared 的欄位**：`CategoryLinkShared` 另含 `categoryLinkId`（每個 controller 的識別字），用來在 `plugins$` 中找到自己，以取得自己的 `shownLayers`（判斷是否顯示 CategoryAxis，供 `labelVisible: 'auto'`）。
 - **縮放狀態**：同組的縮放來自三個來源，取 version 最大者：自己的手勢、同組的 `'zoom'` 事件（縮放過程即時同步）、同組的 `shared.categoryZoom`（寫入時 debounce 100ms，供之後加入的 Plugin）。`'none'` 只使用自己的手勢。
 - **縮放手勢**：`utils/zoomDispatcher.ts` 以根 svg 為 key 共用一個 `d3.zoom`，在 `filter` 中依滑鼠位置選擇目標並換上該目標的 `__zoom`。CategoricalPlot、RankedPlot、RangePlot 原本各自複製一份縮放程式，改為共用 `BaseCategoryZoom`。ScatterPlot 的 XZoom 也改用分派（以自己的繪圖區為範圍），避免與 CategoryZoom 互相覆蓋。
 - **縮放中心的修正**：瀏覽器實測右側面板（左側留白 52%）縮放時跳到資料尾端，原因是縮放手勢的座標相對於根 svg、比例尺的範圍卻從 0 開始（原本就有，左側留白小時不明顯）。比例尺的範圍改為平移到繪圖區的位置，CategoryZoom 與 XZoom 都改為以滑鼠位置為中心。
-- **輔助線**：滑鼠位置一律在 document 的 capture 階段監聽（RangePlot、CategoricalPlot 原本在根 svg 監聽，滑鼠在其他 Plugin 的圖形上時可能收不到）；`categoryGuideLinkObservables` 統一處理顯示條件、清除與 `showLabel: 'auto'`。
+- **輔助線**：滑鼠位置一律在 document 的 capture 階段監聽（RangePlot、CategoricalPlot 原本在根 svg 監聽，滑鼠在其他 Plugin 的圖形上時可能收不到）；`categoryGuideLinkObservables` 統一處理顯示條件、清除與 `labelVisible: 'auto'`。
 - **百分比留白**：`PaddingParam`（參數）與 `Padding`（像素）分開；`createAutoPadding` 新增 `size$`，`layoutObservable` 也接受百分比。有檢查 `styles.padding` 的 7 個 Plugin 改用共用的 `PADDING_VALIDATOR_RULES`。
 - **已知限制**：NetworkPlot 的縮放（ForceDirected 等）仍直接在根 svg 掛 `d3.zoom`，與類別軸 Plugin 放在同一張圖時會互相覆蓋；目前沒有這種組合的範例，之後需要時改用分派工具。
 - **驗證**：單元測試 `categoryLink.test.ts`（群組解析、縮放狀態、百分比留白、兩個以上 controller 的同步與之後加入）；視覺回歸新增 `linked-panels`，`fold-with-multivariate` 基準圖更新為對齊後的畫面；瀏覽器實測：兩面板輔助線位置一致、標籤只在有類別軸的面板、繪圖區外不顯示、在沒有 CategoryZoom 的面板縮放、兩組左右並排各自縮放、縮放以滑鼠為中心、單一 GridPlot 的縮放。

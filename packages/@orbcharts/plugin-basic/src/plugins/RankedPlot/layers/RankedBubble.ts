@@ -22,16 +22,16 @@ export const RankedBubble = defineLayer<RankedPlotExtendContext, RankedPlotPlugi
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
-      sizeAdjust: {
+      sizeFactor: {
         toBeTypes: ['number']
       },
-      arcScaleType: {
+      sizeScaleType: {
         toBe: '"area" | "radius"',
         test: (value: any) => {
           return value === 'area' || value === 'radius'
         }
       },
-      valueLinearOpacity: {
+      opacityRange: {
         toBe: '[number, number]',
         test: (value: any) => {
           return Array.isArray(value)

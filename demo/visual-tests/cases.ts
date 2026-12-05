@@ -299,7 +299,7 @@ export const visualCases: VisualCase[] = [
       ...noAnimation,
       ...withRenderer(r),
       separateSeries: true,
-      container: { columnAmount: 2, rowAmount: 2 },
+      container: { columns: 2, rows: 2 },
       Line: {},
       Point: {},
       CategoryAxis: {},
@@ -400,7 +400,7 @@ export const visualCases: VisualCase[] = [
     id: 'racing-bar',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autorun: false, RacingBar: {}, ValueAxis: {}, ValueLabel: {}, SeriesLabel: {}, CounterText: {} } as any)]
+    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autoplay: false, RacingBar: {}, ValueAxis: {}, ValueLabel: {}, SeriesLabel: {}, CounterText: {} } as any)]
   },
   {
     id: 'ranked-bubble',
@@ -742,7 +742,7 @@ export const visualCases: VisualCase[] = [
     id: 'ranked-bump',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankedBubble: { sizeAdjust: 0.65 }, CategoryAxis: {}, RankAxis: {} } as any)]
+    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankedBubble: { sizeFactor: 0.65 }, CategoryAxis: {}, RankAxis: {} } as any)]
   },
   {
     id: 'grid-value-label', data: weeklyOrders, renderers: BOTH,
@@ -1156,8 +1156,8 @@ export const visualCases: VisualCase[] = [
     data: ringData,
     renderers: null,
     createPlugins: () => [
-      new PartitionPlot({ ...noAnimation, datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 }, PieLabel: { outerRadius: 0.88, outerRadiusWhileHighlight: 0.9, labelCentroid: 1.7 } }),
-      new PartitionPlot({ ...noAnimation, datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 }, PieLabel: { outerRadius: 0.6, outerRadiusWhileHighlight: 0.62, labelCentroid: 1.4 } }),
+      new PartitionPlot({ ...noAnimation, datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 }, PieLabel: { outerRadius: 0.88, outerRadiusWhileHighlight: 0.9, labelCentroidFactor: 1.7 } }),
+      new PartitionPlot({ ...noAnimation, datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 }, PieLabel: { outerRadius: 0.6, outerRadiusWhileHighlight: 0.62, labelCentroidFactor: 1.4 } }),
       new Tooltip(), new Legend(), new Legend({ datasetIndex: 1, Legend: { placement: 'top' } })
     ]
   },
@@ -1337,13 +1337,13 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new NetworkPlot({ ...noAnimation, ...withRenderer(r), ForceDirectedBubble: {}, GroupHull: {} } as any)]
   },
   // ---- RacingPlot 競賽泡泡（T-ORB-RACE）----
-  // #80 停在第一幀（autorun: false）
+  // #80 停在第一幀（autoplay: false）
   {
     id: 'racing-bubble',
     data: gridData,
     renderers: BOTH,
     settleMs: 6000,
-    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autorun: false, RacingBubble: {}, CounterText: {} } as any)]
+    createPlugins: r => [new RacingPlot({ ...noAnimation, ...withRenderer(r), autoplay: false, RacingBubble: {}, CounterText: {} } as any)]
   },
   {
     // #31 瀑布圖
@@ -1450,7 +1450,7 @@ export const visualCases: VisualCase[] = [
   },
   {
     id: 'timeline-milestones', data: timelineCaseData(), renderers: BOTH, encoding: timelineEncoding(),
-    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickFullLineDasharray: '3 3' } }), new Tooltip()]
+    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickLineDashArray: '3 3' } }), new Tooltip()]
   },
   {
     // #90 泡泡大小表示使用人數，同一天的事件沿垂直方向避讓。
@@ -1479,7 +1479,7 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [
       new GridPlot({
         ...noAnimation, ...withRenderer(r),
-        separateSeries: true, container: { columnAmount: 2, rowAmount: 2 },
+        separateSeries: true, container: { columns: 2, rows: 2 },
         Bar: {}, CategoryAxis: {}, ValueAxis: {}
       }),
       new Tooltip(), new Legend()

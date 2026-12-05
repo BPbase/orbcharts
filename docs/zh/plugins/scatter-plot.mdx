@@ -141,9 +141,9 @@ X 軸與 Y 軸各使用一組 `XYAxis` 設定，結構相同：
 | `fillColorType` | `ColorType` | `'data'` | 填色 |
 | `strokeColorType` | `ColorType` | `'data'` | 邊框色 |
 | `strokeWidth` | `number` | `0` | 邊框寬度 |
-| `valueLinearOpacity` | `[number, number]` | `[0.8, 0.8]` | 依數值的透明度範圍 |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
-| `sizeAdjust` | `number` | `0.5` | 泡泡大小調整係數 |
+| `opacityRange` | `[number, number]` | `[0.8, 0.8]` | 依數值的透明度範圍 |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
+| `sizeFactor` | `number` | `0.5` | 泡泡大小調整係數 |
 
 ### XYAxes（XY 座標軸）
 
@@ -160,6 +160,7 @@ X 軸與 Y 軸各使用一組 `XYAxis` 設定，結構相同：
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `true` | 是否畫滿格線 |
+| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
 | `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 
@@ -169,8 +170,8 @@ X 軸與 Y 軸各使用一組 `XYAxis` 設定，結構相同：
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `showLine` | `boolean` | `true` | 是否顯示輔助線 |
-| `showLabel` | `boolean` | `true` | 是否顯示標籤 |
+| `lineVisible` | `boolean` | `true` | 是否顯示輔助線 |
+| `labelVisible` | `boolean` | `true` | 是否顯示標籤 |
 | `lineDashArray` | `string` | `'3, 3'` | 虛線樣式 |
 | `lineColorType` | `ColorType` | `'primary'` | 輔助線顏色 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤背景顏色 |

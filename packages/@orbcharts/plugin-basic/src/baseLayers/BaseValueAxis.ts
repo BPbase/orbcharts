@@ -46,7 +46,7 @@ export interface BaseValueAxisParams {
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
-    tickFullLineDasharray: string;
+    tickLineDashArray: string;
     tickColorType: ColorType;
     tickTextRotate: number;
     tickTextColorType: ColorType;
@@ -237,7 +237,7 @@ function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextA
   yAxisEl.selectAll('line')
     .style('fill', 'none')
     .style('stroke', baseValueAxisParams.tickLineVisible == true ? getColor(baseValueAxisParams.tickColorType, theme) : 'none')
-    .style('stroke-dasharray', baseValueAxisParams.tickFullLineDasharray)
+    .style('stroke-dasharray', baseValueAxisParams.tickLineDashArray)
     .style('vector-effect', 'non-scaling-stroke') // 避免 scale 導致線條變形
     .attr('pointer-events', 'none')
   

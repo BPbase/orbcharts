@@ -47,7 +47,7 @@ const examples: Example[] = [
   { id: 'ranked', title: '排名泡泡圖', data: groupData, params: { Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5 } } },
   { id: 'grouped-ranked', title: '分群排名泡泡圖', data: groupData, params: { Bubble: { groupBy: 'series', groupLayout: 'grid', gridRows: 1, gridColumns: 'auto' } } },
   { id: '82', title: '#82 水球圖（LiquidFill）', data: liquidData, params: { LiquidFill: {} } },
-  { id: '82-multi', title: '水球圖：多個 series（separateBy）', data: liquidMultiData, params: { LiquidFill: {}, separateBy: 'series', container: { columnAmount: 3, rowAmount: 1 } } },
+  { id: '82-multi', title: '水球圖：多個 series（separateBy）', data: liquidMultiData, params: { LiquidFill: {}, separateBy: 'series', container: { columns: 3, rows: 1 } } },
   // 只有一個 series：每個關鍵字為一個 category，依 category 上色讓每個關鍵字不同色
   { id: '89', title: '#89 泡泡標籤雲（labelOnly）', data: tagData, params: { Bubble: { labelOnly: true } }, encoding: { color: { by: 'category' } } }
 ]
@@ -103,7 +103,7 @@ export default function PartitionPlotOrbPage () {
           ))}
           半徑比例尺：
           {(['area', 'radius'] as const).map(value => (
-            <button key={value} onClick={() => updatePlugin({ Bubble: { arcScaleType: value } })}>{value}</button>
+            <button key={value} onClick={() => updatePlugin({ Bubble: { sizeScaleType: value } })}>{value}</button>
           ))}
         </>}
         水位：

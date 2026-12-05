@@ -90,7 +90,7 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
       bubbleLabel: {
         toBeTypes: ['object']
       },
-      arcScaleType: {
+      sizeScaleType: {
         toBe: '"area" | "radius"',
         test: (value) => value === 'area' || value === 'radius'
       },
@@ -181,7 +181,7 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
         const previous = root.selectAll<SVGGElement, BubbleNode>('g.bubble')
         const byId = new Map(previous.data().map(node => [node.id, node]))
         const data = series.flat().filter(d => positions.get(d.id))
-        const weight = (d: ComputedDatumSeries) => params.arcScaleType === 'area'
+        const weight = (d: ComputedDatumSeries) => params.sizeScaleType === 'area'
           ? Math.sqrt(Math.max(0, d.value)) : Math.max(0, d.value)
         const norm = Math.sqrt(d3.sum(data, d => weight(d) ** 2))
         const scale = norm ? Math.max(0, Math.min(layout.width, layout.height)) * 0.45 / norm : 0

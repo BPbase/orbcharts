@@ -294,10 +294,10 @@ export const PartitionPlot = defineSVGPlugin<
     }
     if (params.container) {
       const containerResult = validateObject(params.container, {
-        columnAmount: {
+        columns: {
           toBeTypes: ['number']
         },
-        rowAmount: {
+        rows: {
           toBeTypes: ['number']
         },
         columnGap: {

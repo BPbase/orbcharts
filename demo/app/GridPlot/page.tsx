@@ -71,8 +71,8 @@ export default function GridPlotPage() {
       // visibleFilter: (datum: any) => true,
       // // seriesLabels: [],
       // container: {
-      //   columnAmount: 1,
-      //   rowAmount: 1,
+      //   columns: 1,
+      //   rows: 1,
       //   columnGap: 'auto',
       //   rowGap: 'auto',
       // },

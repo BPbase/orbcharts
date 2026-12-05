@@ -72,7 +72,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
     new RankedPlot({
       styles: { highlightTarget: 'series' },
       RankLine: {},
-      RankedBubble: { sizeAdjust: 0.65 },
+      RankedBubble: { sizeFactor: 0.65 },
       RankAxis: {},
       CategoryAxis: {},
     }),
@@ -127,9 +127,9 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `sizeAdjust` | `number` | `0.8` | Bubble size adjustment factor |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | How bubble size maps to value |
-| `valueLinearOpacity` | `[number, number]` | `[0.5, 1]` | Opacity range mapped linearly to value |
+| `sizeFactor` | `number` | `0.8` | Bubble size adjustment factor |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How bubble size maps to value |
+| `opacityRange` | `[number, number]` | `[0.5, 1]` | Opacity range mapped linearly to value |
 | `showZeroValue` | `boolean` | `false` | Whether to show data with a value of 0 |
 
 ### RankLine
@@ -167,6 +167,7 @@ Hidden by default; enabled when listed. Renders beneath `RankedBubble` to connec
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
 | `tickFullLine` | `boolean` | `false` | Whether to draw full gridlines |
+| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
 | `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
 | `tickTextRotate` | `number \| 'auto'` | `'auto'` | Tick text rotation angle; `'auto'` rotates when space is short (when `ticks` is `'auto'`, the number is reduced instead of rotating) |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
@@ -178,8 +179,8 @@ Hidden by default; enabled when listed.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `showLine` | `boolean` | `true` | Whether to show the guide line |
-| `showLabel` | `boolean \| 'auto'` | `'auto'` | Whether to show the label; `'auto'` shows it only when this Plugin shows a `CategoryAxis` (with multiple panels, only the panel with the category axis shows it) |
+| `lineVisible` | `boolean` | `true` | Whether to show the guide line |
+| `labelVisible` | `boolean \| 'auto'` | `'auto'` | Whether to show the label; `'auto'` shows it only when this Plugin shows a `CategoryAxis` (with multiple panels, only the panel with the category axis shows it) |
 | `lineDashArray` | `string` | `'3, 3'` | Dash pattern |
 | `lineColorType` | `ColorType` | `'primary'` | Guide line color |
 | `labelColorType` | `ColorType` | `'primary'` | Label background color |

@@ -42,7 +42,7 @@ export interface BaseCategoryAxisParams {
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
-    tickFullLineDasharray: string;
+    tickLineDashArray: string;
     tickColorType: ColorType;
     /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉 */
     tickTextRotate: number | 'auto';
@@ -71,9 +71,9 @@ export interface BaseLinesParams {
 }
 export interface BaseOrdinalBubblesParams {
     bubble: {
-        sizeAdjust: number;
-        arcScaleType: 'area' | 'radius';
-        valueLinearOpacity: [number, number];
+        sizeFactor: number;
+        sizeScaleType: 'area' | 'radius';
+        opacityRange: [number, number];
     };
     itemLabel: {
         padding: number;
@@ -153,7 +153,7 @@ export interface BaseValueAxisParams {
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
-    tickFullLineDasharray: string;
+    tickLineDashArray: string;
     tickColorType: ColorType;
     tickTextRotate: number;
     tickTextColorType: ColorType;
@@ -170,7 +170,7 @@ export interface BaseXAxisParams {
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
-    tickFullLineDasharray: string;
+    tickLineDashArray: string;
     tickColorType: ColorType;
     tickTextColorType: ColorType;
 }
@@ -186,7 +186,7 @@ export interface BaseYAxisParams {
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
-    tickFullLineDasharray: string;
+    tickLineDashArray: string;
     tickColorType: ColorType;
     tickTextColorType: ColorType;
 }

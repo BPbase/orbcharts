@@ -58,7 +58,7 @@ export const ValueAxis = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlugi
       tickFullLine: {
         toBeTypes: ['boolean']
       },
-      tickFullLineDasharray: {
+      tickLineDashArray: {
         toBeTypes: ['string']
       },
       tickColorType: {

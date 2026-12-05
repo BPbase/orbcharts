@@ -47,7 +47,7 @@ export const DEFAULT_PARTITION_PLOT_BUBBLE_PARAMS: PartitionPlotBubbleParams = {
     wordBreakAll: true,
   },
   // highlightRIncrease: 0,
-  arcScaleType: 'area',
+  sizeScaleType: 'area',
   groupBy: 'none',
   groupLayout: 'natural',
   gridRows: 'auto',
@@ -121,7 +121,7 @@ export const DEFAULT_PARTITION_PLOT_PIE_LABEL_PARAMS: PartitionPlotPieLabelParam
   // enterDuration: 800,
   startAngle: 0,
   endAngle: Math.PI * 2,
-  labelCentroid: 2.1,
+  labelCentroidFactor: 2.1,
   // fontSize: 12,
   labelColorType: 'primary',
   labelFn: d => String(d.name),
@@ -134,16 +134,16 @@ export const DEFAULT_ROSE_PARAMS: PartitionPlotRoseParams = {
   strokeColorType: 'background',
   strokeWidth: 0.5,
   cornerRadius: 0,
-  arcScaleType: 'area',
+  sizeScaleType: 'area',
   angleIncreaseWhileHighlight: 0.05
 }
 
 export const DEFAULT_PARTITION_PLOT_ROSE_LABEL_PARAMS: PartitionPlotRoseLabelParams = {
   outerRadius: 0.95,
-  labelCentroid: 2.1,
+  labelCentroidFactor: 2.1,
   labelFn: d => String(d.name),
   labelColorType: 'primary',
-  arcScaleType: 'area'
+  sizeScaleType: 'area'
 }
 DEFAULT_PARTITION_PLOT_ROSE_LABEL_PARAMS.labelFn.toString = () => `d => String(d.name)`
 

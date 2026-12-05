@@ -139,8 +139,8 @@ Controls multi-chart layout (arranging several charts of the same type in a grid
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `columnAmount` | `number` | `1` | Number of columns |
-| `rowAmount` | `number` | `1` | Number of rows |
+| `columns` | `number` | `1` | Number of columns |
+| `rows` | `number` | `1` | Number of rows |
 | `columnGap` | `number \| 'auto'` | `'auto'` | Column gap |
 | `rowGap` | `number \| 'auto'` | `'auto'` | Row gap |
 
@@ -201,7 +201,7 @@ The `categoryLink` parameter decides which Plugins share a category axis:
 Plugins in the same group:
 
 - **Synchronized zoom**: scrolling or dragging over **any panel** in the group zooms (at least one Plugin in the group must show `CategoryZoom`), and all panels zoom together. A Plugin added or shown later applies the current zoom. Different groups zoom independently.
-- **Synchronized guide**: when the pointer is inside any plot area in the group, every panel's `CategoryGuide` shows the guide at the same category; outside the plot areas (padding, Legend) it is hidden. `CategoryGuide`'s `showLabel` defaults to `'auto'`, showing the label only in panels that show a `CategoryAxis`.
+- **Synchronized guide**: when the pointer is inside any plot area in the group, every panel's `CategoryGuide` shows the guide at the same category; outside the plot areas (padding, Legend) it is hidden. `CategoryGuide`'s `labelVisible` defaults to `'auto'`, showing the label only in panels that show a `CategoryAxis`.
 - **Aligned plot areas**: the padding each axis needs is maximized per side (Plugins with the same name were already aligned), so categories line up across panels.
 
 Notes:

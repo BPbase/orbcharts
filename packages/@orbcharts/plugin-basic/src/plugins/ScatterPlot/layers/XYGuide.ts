@@ -91,7 +91,7 @@ function createLineData ({ axisX, axisY, layout, layerParams }: {
   ]
 }
 
-function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizePx, layout, columnAmount, rowAmount }: {
+function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizePx, layout, columns, rows }: {
   axisX: number
   axisY: number
   xValue: number
@@ -99,8 +99,8 @@ function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizeP
   layerParams: ScatterPlotXYGuideParams
   fontSizePx: number
   layout: Layout
-  columnAmount: number
-  rowAmount: number
+  columns: number
+  rows: number
 }): LabelDatum[] {
   if ((axisX >= 0 && axisX <= layout.width && axisY >= 0 && axisY <= layout.height) === false) {
     return []
@@ -110,7 +110,7 @@ function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizeP
 
   // x
   const xX = axisX
-  const xY = layout.height + (layerParams.xAxis.labelPadding * rowAmount) // rowAmount 是為了把外部 container 的變形逆轉回來
+  const xY = layout.height + (layerParams.xAxis.labelPadding * rows) // rows 是為了把外部 container 的變形逆轉回來
   const xText = parseTickFormatValue(xValue, layerParams.xAxis.labelTextFormat)
   const xTextArr = xText.split('\n')
   const xMaxLengthText = xTextArr.reduce((acc, current) => current.length > acc.length ? current : acc, '')
@@ -123,7 +123,7 @@ function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizeP
   const xTextX = xRectX + rectPaddingWidth
   const xTextY = xRectY + rectPaddingHeight
   // y
-  const yX = - (layerParams.yAxis.labelPadding * columnAmount) // columnAmount 是為了把外部 container 的變形逆轉回來
+  const yX = - (layerParams.yAxis.labelPadding * columns) // columns 是為了把外部 container 的變形逆轉回來
   const yY = axisY
   const yText = parseTickFormatValue(yValue, layerParams.yAxis.labelTextFormat)
   const yTextArr = yText.split('\n')
@@ -341,10 +341,10 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
     })
     if (params.xAxis) {
       const forceResult = validateObject(params.xAxis, {
-        showLine: {
+        lineVisible: {
           toBeTypes: ['boolean']
         },
-        showLabel: {
+        labelVisible: {
           toBeTypes: ['boolean']
         },
         lineDashArray: {
@@ -372,10 +372,10 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
     }
     if (params.yAxis) {
       const forceResult = validateObject(params.yAxis, {
-        showLine: {
+        lineVisible: {
           toBeTypes: ['boolean']
         },
-        showLabel: {
+        labelVisible: {
           toBeTypes: ['boolean']
         },
         lineDashArray: {
@@ -482,7 +482,7 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
     //   console.log('r:', r)
     // })
 
-    const columnAmount$ = context.containerPosition$.pipe(
+    const columns$ = context.containerPosition$.pipe(
       map(containerPosition => {
         const maxColumnIndex = containerPosition.reduce((acc, current) => {
           return current.columnIndex > acc ? current.columnIndex : acc
@@ -492,7 +492,7 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
       distinctUntilChanged()
     )
 
-    const rowAmount$ = context.containerPosition$.pipe(
+    const rows$ = context.containerPosition$.pipe(
       map(containerPosition => {
         const maxRowIndex = containerPosition.reduce((acc, current) => {
           return current.rowIndex > acc ? current.rowIndex : acc
@@ -540,8 +540,8 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
       textReverseTransform: textReverseTransform$,
       // CategoryDataMap: context.CategoryDataMap$,
       fontSizePx: context.fontSizePx$,
-      columnAmount: columnAmount$,
-      rowAmount: rowAmount$
+      columns: columns$,
+      rows: rows$
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
@@ -569,8 +569,8 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
         layerParams: data.layerParams,
         fontSizePx: data.fontSizePx,
         layout: data.layout,
-        columnAmount: data.columnAmount,
-        rowAmount: data.rowAmount
+        columns: data.columns,
+        rows: data.rows
       })
       const labelSelection = renderLabel({
         selection: data.axesSelection,

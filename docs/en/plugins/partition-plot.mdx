@@ -132,7 +132,7 @@ new PartitionPlot({ Bubble: {} })
 new PartitionPlot({ Bubble: { groupBy: 'series' } })
 ```
 
-With `groupBy: 'series'`, bubbles cluster by series and the total bubble area determines each cluster's size. With `groupBy: 'datum'`, every bubble has its own position. Changing the grouping, layout, column count or order moves existing bubbles from their current positions. Changing `arcScaleType` resizes each bubble and its label together.
+With `groupBy: 'series'`, bubbles cluster by series and the total bubble area determines each cluster's size. With `groupBy: 'datum'`, every bubble has its own position. Changing the grouping, layout, column count or order moves existing bubbles from their current positions. Changing `sizeScaleType` resizes each bubble and its label together.
 
 ### Ranked and grouped ranked bubbles
 
@@ -211,7 +211,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `strokeColorType` | `ColorType` | `'background'` | Stroke color |
 | `strokeWidth` | `number` | `0.5` | Stroke width |
 | `cornerRadius` | `number` | `0` | Slice corner radius |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
 | `angleIncreaseWhileHighlight` | `number` | `0.05` | Angle increment while highlighted |
 
 ### Bubble
@@ -227,7 +227,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `bubbleLabel.lineHeight` | `number` | `1` | Line height |
 | `bubbleLabel.maxLineLength` | `number` | `6` | Max characters per line |
 | `bubbleLabel.wordBreakAll` | `boolean` | `true` | Whether to allow breaking anywhere |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
 | `groupBy` | `'none' \| 'series' \| 'datum'` | `'none'` | One cluster, a cluster per series, or one slot per datum |
 | `groupLayout` | `'natural' \| 'grid'` | `'natural'` | Pack group centers naturally or place them in row-major order |
 | `gridRows` | `'auto' \| number` | `'auto'` | Choose rows automatically or set a positive integer. With fixed columns, rows expand if needed to fit every group. |
@@ -247,7 +247,7 @@ Shows the grouping value above each panel. `labelColorType` defaults to `'primar
 | `outerRadiusWhileHighlight` | `number` | `0.9` | Outer radius while highlighted |
 | `startAngle` | `number` | `0` | Start angle (radians) |
 | `endAngle` | `number` | `6.283185307179586` | End angle (radians, default 2π) |
-| `labelCentroid` | `number` | `2.1` | Label position relative to the slice centroid |
+| `labelCentroidFactor` | `number` | `2.1` | Multiplier applied to the vector from the chart center to the slice centroid |
 | `labelFn` | `(datum) => string` | shows the value | Label text function |
 | `labelColorType` | `ColorType` | `'primary'` | Label text color |
 
@@ -256,10 +256,10 @@ Shows the grouping value above each panel. `labelColorType` defaults to `'primar
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `outerRadius` | `number` | `0.95` | Outer radius for label positioning |
-| `labelCentroid` | `number` | `2.1` | Label position relative to the slice centroid |
+| `labelCentroidFactor` | `number` | `2.1` | Multiplier applied to the vector from the chart center to the slice centroid |
 | `labelFn` | `(datum) => string` | shows the value | Label text function |
 | `labelColorType` | `ColorType` | `'primary'` | Label text color |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
 
 ### PieEventText
 

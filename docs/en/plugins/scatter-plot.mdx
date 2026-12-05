@@ -141,9 +141,9 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `fillColorType` | `ColorType` | `'data'` | Fill color |
 | `strokeColorType` | `ColorType` | `'data'` | Stroke color |
 | `strokeWidth` | `number` | `0` | Stroke width |
-| `valueLinearOpacity` | `[number, number]` | `[0.8, 0.8]` | Opacity range based on the value |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
-| `sizeAdjust` | `number` | `0.5` | Bubble size adjustment factor |
+| `opacityRange` | `[number, number]` | `[0.8, 0.8]` | Opacity range based on the value |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
+| `sizeFactor` | `number` | `0.5` | Bubble size adjustment factor |
 
 ### XYAxes
 
@@ -160,6 +160,7 @@ Contains an `xAxis` and a `yAxis` config with the same structure:
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
 | `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
+| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
 | `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 
@@ -169,8 +170,8 @@ Contains an `xAxis` and a `yAxis` config with the same structure; shows the corr
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `showLine` | `boolean` | `true` | Whether to show the guide line |
-| `showLabel` | `boolean` | `true` | Whether to show the label |
+| `lineVisible` | `boolean` | `true` | Whether to show the guide line |
+| `labelVisible` | `boolean` | `true` | Whether to show the label |
 | `lineDashArray` | `string` | `'3, 3'` | Dash pattern |
 | `lineColorType` | `ColorType` | `'primary'` | Guide line color |
 | `labelColorType` | `ColorType` | `'primary'` | Label background color |

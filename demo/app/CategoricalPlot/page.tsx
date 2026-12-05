@@ -1000,9 +1000,9 @@ export default function CategoricalPlotPage() {
     const categoricalPlot = new CategoricalPlot({
       RaisedBubble: {
         // bubble: {
-        //   sizeAdjust: 0.8,
-        //   arcScaleType: 'area',
-        //   valueLinearOpacity: [0.5, 1],
+        //   sizeFactor: 0.8,
+        //   sizeScaleType: 'area',
+        //   opacityRange: [0.5, 1],
         //   showZeroValue: false
         // }
       },

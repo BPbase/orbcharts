@@ -382,8 +382,8 @@ export const containerPositionObservable = ({ computedData$, pluginParams$, layo
         // -- 依slotIndexes計算 --
         return calcContainerPositionScaled(data.layout, data.pluginParams.container, data.computedData.length)
         // return data.computedData.map((seriesData, seriesIndex) => {
-        //   const columnIndex = seriesIndex % data.pluginParams.container.columnAmount
-        //   const rowIndex = Math.floor(seriesIndex / data.pluginParams.container.columnAmount)
+        //   const columnIndex = seriesIndex % data.pluginParams.container.columns
+        //   const rowIndex = Math.floor(seriesIndex / data.pluginParams.container.columns)
         //   const { translate, scale } = calcMultivariateContainerPosition(data.layout, data.pluginParams.container, rowIndex, columnIndex)
         //   return {
         //     slotIndex: seriesIndex,

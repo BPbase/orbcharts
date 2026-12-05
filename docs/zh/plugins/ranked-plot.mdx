@@ -72,7 +72,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
     new RankedPlot({
       styles: { highlightTarget: 'series' },
       RankLine: {},
-      RankedBubble: { sizeAdjust: 0.65 },
+      RankedBubble: { sizeFactor: 0.65 },
       RankAxis: {},
       CategoryAxis: {},
     }),
@@ -127,9 +127,9 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })                  // 額�
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `sizeAdjust` | `number` | `0.8` | 泡泡大小調整係數 |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | 泡泡大小對應數值的縮放方式 |
-| `valueLinearOpacity` | `[number, number]` | `[0.5, 1]` | 依數值線性對應的透明度範圍 |
+| `sizeFactor` | `number` | `0.8` | 泡泡大小調整係數 |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | 泡泡大小對應數值的縮放方式 |
+| `opacityRange` | `[number, number]` | `[0.5, 1]` | 依數值線性對應的透明度範圍 |
 | `showZeroValue` | `boolean` | `false` | 是否顯示數值為 0 的資料 |
 
 ### RankLine（排名連線／凹凸圖）
@@ -167,6 +167,7 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })                  // 額�
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
+| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
 | `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
 | `tickTextRotate` | `number \| 'auto'` | `'auto'` | 刻度文字旋轉角度；`'auto'` 為空間不足時自動旋轉（`ticks` 為 `'auto'` 時改以減少數量處理，不旋轉） |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
@@ -178,8 +179,8 @@ new RankedPlot({ RankedBubble: {}, CategoryZoom: {} })                  // 額�
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `showLine` | `boolean` | `true` | 是否顯示輔助線 |
-| `showLabel` | `boolean \| 'auto'` | `'auto'` | 是否顯示標籤；`'auto'` 為此 Plugin 有顯示 `CategoryAxis` 時才顯示（多面板時只在有類別軸的面板顯示） |
+| `lineVisible` | `boolean` | `true` | 是否顯示輔助線 |
+| `labelVisible` | `boolean \| 'auto'` | `'auto'` | 是否顯示標籤；`'auto'` 為此 Plugin 有顯示 `CategoryAxis` 時才顯示（多面板時只在有類別軸的面板顯示） |
 | `lineDashArray` | `string` | `'3, 3'` | 虛線樣式 |
 | `lineColorType` | `ColorType` | `'primary'` | 輔助線顏色 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤背景顏色 |

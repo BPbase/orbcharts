@@ -44,7 +44,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new RacingPlot({ autorun: true, loop: true, frameInterval: 300 }),
+    new RacingPlot({ autoplay: true, loop: true, frameInterval: 300 }),
     new Tooltip(),
     new Legend(),
   ],
@@ -68,15 +68,15 @@ RacingPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱�
 ### 競賽長條圖
 
 ```ts
-new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
+new RacingPlot({ autoplay: true, loop: true, frameInterval: 300 })
 ```
 
-`autorun`、`loop`、`frameInterval` 三個 Plugin 參數控制播放行為：`autorun` 決定載入後是否自動開始播放、`loop` 決定播放至最後一幀後是否循環、`frameInterval` 則是每一幀停留的毫秒數。上例會在載入後自動以每幀 300 毫秒的速度循環播放。
+`autoplay`、`loop`、`frameInterval` 三個 Plugin 參數控制播放行為：`autoplay` 決定載入後是否自動開始播放、`loop` 決定播放至最後一幀後是否循環、`frameInterval` 則是每一幀停留的毫秒數。上例會在載入後自動以每幀 300 毫秒的速度循環播放。
 
 ### 競賽泡泡圖
 
 ```ts
-new RacingPlot({ RacingBubble: {}, CounterText: {}, autorun: true, loop: true })
+new RacingPlot({ RacingBubble: {}, CounterText: {}, autoplay: true, loop: true })
 ```
 
 `RacingBubble` 為每個系列畫一個泡泡，面積依目前這一幀的數值。換幀時半徑以動畫變化（時間為 `styles.transitionDuration`），並以力導向重新聚集在繪圖區中央。泡泡大小的比例尺以加總最大的那一幀為準，因此數值成長時泡泡會逐幀變大。沒有值或數值不大於 0 的系列不顯示（縮小後消失）。`rankedScale.limit` 只影響 `RacingBar`，`RacingBubble` 顯示所有系列。
@@ -90,7 +90,7 @@ new RacingPlot({ RacingBubble: {}, CounterText: {}, autorun: true, loop: true })
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `rankedScale` | `{ limit: number \| 'auto' }` | `{ limit: 10 }` | 排名軸設定：`limit` 為顯示的名次上限（`'auto'` 為自動） |
-| `autorun` | `boolean` | `true` | 載入後是否自動開始播放 |
+| `autoplay` | `boolean` | `true` | 載入後是否自動開始播放 |
 | `loop` | `boolean` | `false` | 播放至最後一幀後是否循環 |
 | `frameInterval` | `number` | `1000` | 每一幀停留的毫秒數 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
@@ -158,6 +158,7 @@ new RacingPlot({ RacingBubble: {}, CounterText: {}, autorun: true, loop: true })
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `true` | 是否畫滿格線 |
+| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
 | `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 | `placement` | `'top' \| 'bottom'` | `'top'` | 數值軸位置 |
@@ -184,7 +185,7 @@ interface RacingPlotPluginParams {
   rankedScale: {
     limit: number | 'auto'
   }
-  autorun: boolean
+  autoplay: boolean
   loop: boolean
   frameInterval: number
 }

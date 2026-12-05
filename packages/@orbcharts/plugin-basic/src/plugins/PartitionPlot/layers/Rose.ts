@@ -38,13 +38,13 @@ const roseStartAngle = 0
 const roseEndAngle = Math.PI * 2
 
 
-function makeTweenArcFn ({ cornerRadius, outerRadius, axisWidth, maxValue, arcScaleType, layerParams }: {
+function makeTweenArcFn ({ cornerRadius, outerRadius, axisWidth, maxValue, sizeScaleType, layerParams }: {
   // interpolateRadius: (t: number) => number
   outerRadius: number
   cornerRadius: number
   axisWidth: number
   maxValue: number
-  arcScaleType: 'radius' | 'area'
+  sizeScaleType: 'radius' | 'area'
   layerParams: PartitionPlotRoseParams
 }): (d: RoseDatum) => (t: number) => string {
 
@@ -54,7 +54,7 @@ function makeTweenArcFn ({ cornerRadius, outerRadius, axisWidth, maxValue, arcSc
   //   .domain([0, maxValue])
   //   .range([0, outerRadiusWidth])
 
-  const exponent = arcScaleType === 'area'
+  const exponent = sizeScaleType === 'area'
     ? 0.5 // 比例映射面積（0.5為取平方根）
     : 1 // 比例映射半徑
 
@@ -249,7 +249,7 @@ function createEachRose (pluginName: string, context: {
         outerRadius: data.layerParams.outerRadius,
         axisWidth: data.axisWidth,
         maxValue: data.maxValue,
-        arcScaleType: data.layerParams.arcScaleType,
+        sizeScaleType: data.layerParams.sizeScaleType,
         layerParams: data.layerParams
       })
     })
@@ -466,7 +466,7 @@ export const Rose = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPlug
       cornerRadius: {
         toBeTypes: ['number']
       },
-      arcScaleType: {
+      sizeScaleType: {
         toBe: '"area" | "radius"',
         test: (value: any) => value === 'area' || value === 'radius'
       },

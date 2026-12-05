@@ -334,7 +334,7 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
     })
   )
 
-  const columnAmount$ = gridContainerPosition$.pipe(
+  const panelColumnCount$ = gridContainerPosition$.pipe(
     map(gridContainerPosition => {
       const maxColumnIndex = gridContainerPosition.reduce((acc, current) => {
         return current.columnIndex > acc ? current.columnIndex : acc
@@ -344,7 +344,7 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
     distinctUntilChanged()
   )
 
-  const rowAmount$ = gridContainerPosition$.pipe(
+  const panelRowCount$ = gridContainerPosition$.pipe(
     map(gridContainerPosition => {
       const maxRowIndex = gridContainerPosition.reduce((acc, current) => {
         return current.rowIndex > acc ? current.rowIndex : acc
@@ -362,8 +362,8 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
       scaleRangeCategoryLabels: scaleRangeCategoryLabels$,
       categoryLabels: categoryLabels$,
       categoryScaleDomain: categoryScaleDomain$,
-      columnAmount: columnAmount$,
-      rowAmount: rowAmount$,
+      panelColumnCount: panelColumnCount$,
+      panelRowCount: panelRowCount$,
       layout: layout$
     }).pipe(
       switchMap(async (d) => d),
@@ -391,10 +391,10 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
       const createEventCategoryData: (event: MouseEvent) => { categoryIndex: number; categoryLabel: string } = (event: any) => {
         // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
         const eventData = {
-          offsetX: event.offsetX * data.columnAmount % data.layout.rootWidth,
-          offsetY: event.offsetY * data.rowAmount % data.layout.rootHeight
+          offsetX: event.offsetX * data.panelColumnCount % data.layout.rootWidth,
+          offsetY: event.offsetY * data.panelRowCount % data.layout.rootHeight
         }
-        // console.log('data.columnAmount', data.columnAmount, 'data.rowAmount', data.rowAmount, 'data.layout.rootWidth', data.layout.rootWidth, 'data.layout.rootHeight', data.layout.rootHeight)
+        // console.log('data.panelColumnCount', data.panelColumnCount, 'data.panelRowCount', data.panelRowCount, 'data.layout.rootWidth', data.layout.rootWidth, 'data.layout.rootHeight', data.layout.rootHeight)
         const axisValue = axisValuePredicate(eventData)
         if (data.pluginParams.categoryScale.scaleType === 'time') {
           const svg = (event.target as Element)?.closest?.('svg')
@@ -508,7 +508,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
     })
   )
 
-  // const columnAmount$ = gridContainerPosition$.pipe(
+  // const panelColumnCount$ = gridContainerPosition$.pipe(
   //   map(gridContainerPosition => {
   //     const maxColumnIndex = gridContainerPosition.reduce((acc, current) => {
   //       return current.columnIndex > acc ? current.columnIndex : acc
@@ -518,7 +518,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
   //   distinctUntilChanged()
   // )
 
-  // const rowAmount$ = gridContainerPosition$.pipe(
+  // const panelRowCount$ = gridContainerPosition$.pipe(
   //   map(gridContainerPosition => {
   //     const maxRowIndex = gridContainerPosition.reduce((acc, current) => {
   //       return current.rowIndex > acc ? current.rowIndex : acc
@@ -533,16 +533,16 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
     rootMousemove: rootMousemove$,
     // containerSize: containerSize$,
     gridContainerPosition: gridContainerPosition$,
-    // columnAmount: columnAmount$,
-    // rowAmount: rowAmount$,
+    // panelColumnCount: panelColumnCount$,
+    // panelRowCount: panelRowCount$,
     layout: layout$
   }).pipe(
     switchMap(async d => d),
     map(data => {
       // // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
       // const eventData = {
-      //   offsetX: data.rootMousemove.offsetX * data.columnAmount % data.layout.rootWidth,
-      //   offsetY: data.rootMousemove.offsetY * data.rowAmount % data.layout.rootHeight
+      //   offsetX: data.rootMousemove.offsetX * data.panelColumnCount % data.layout.rootWidth,
+      //   offsetY: data.rootMousemove.offsetY * data.panelRowCount % data.layout.rootHeight
       // }
       // return data.pluginParams.categoryAxis.position === 'bottom'
       //     || data.pluginParams.categoryAxis.position === 'top'
@@ -624,7 +624,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
 //   offsetX: number;
 //   offsetY: number;
 // }> => {
-//   const columnAmount$ = gridContainerPosition$.pipe(
+//   const panelColumnCount$ = gridContainerPosition$.pipe(
 //     map(gridContainerPosition => {
 //       const maxColumnIndex = gridContainerPosition.reduce((acc, current) => {
 //         return current.columnIndex > acc ? current.columnIndex : acc
@@ -634,7 +634,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
 //     distinctUntilChanged()
 //   )
 
-//   const rowAmount$ = gridContainerPosition$.pipe(
+//   const panelRowCount$ = gridContainerPosition$.pipe(
 //     map(gridContainerPosition => {
 //       const maxRowIndex = gridContainerPosition.reduce((acc, current) => {
 //         return current.rowIndex > acc ? current.rowIndex : acc
@@ -648,15 +648,15 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
 //     eventData: eventData$,
 //     gridContainerPosition: gridContainerPosition$,
 //     layout: layout$,
-//     columnAmount: columnAmount$,
-//     rowAmount: rowAmount$
+//     panelColumnCount: panelColumnCount$,
+//     panelRowCount: panelRowCount$
 //   }).pipe(
 //     switchMap(async d => d),
 //     map(data => {
 //       // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
 //       const eventData = {
-//         offsetX: data.eventData.offsetX * data.columnAmount % data.layout.rootWidth,
-//         offsetY: data.eventData.offsetY * data.rowAmount % data.layout.rootHeight
+//         offsetX: data.eventData.offsetX * data.panelColumnCount % data.layout.rootWidth,
+//         offsetY: data.eventData.offsetY * data.panelRowCount % data.layout.rootHeight
 //       }
 //       return eventData
 //     })

@@ -311,7 +311,7 @@ export const containerSizeObservable = ({ layout$, containerPosition$, container
   containerPosition$: Observable<ContainerPositionScaled[]>
   container$: Observable<Container>
 }) => {
-  const rowAmount$ = containerPosition$.pipe(
+  const rows$ = containerPosition$.pipe(
     map(containerPosition => {
       const maxRowIndex = containerPosition.reduce((acc, current) => {
         return current.rowIndex > acc ? current.rowIndex : acc
@@ -321,7 +321,7 @@ export const containerSizeObservable = ({ layout$, containerPosition$, container
     distinctUntilChanged(),
   )
 
-  const columnAmount$ = containerPosition$.pipe(
+  const columns$ = containerPosition$.pipe(
     map(containerPosition => {
       const maxColumnIndex = containerPosition.reduce((acc, current) => {
         return current.columnIndex > acc ? current.columnIndex : acc
@@ -333,22 +333,22 @@ export const containerSizeObservable = ({ layout$, containerPosition$, container
 
   return combineLatest({
     layout: layout$,
-    rowAmount: rowAmount$,
-    columnAmount: columnAmount$,
+    rows: rows$,
+    columns: columns$,
     container: container$
   }).pipe(
     debounceTime(0),
     map(data => {
-      // const width = (data.layout.rootWidth / data.columnAmount) - (data.layout.left + data.layout.right)
-      // const height = (data.layout.rootHeight / data.rowAmount) - (data.layout.top + data.layout.bottom)
+      // const width = (data.layout.rootWidth / data.columns) - (data.layout.left + data.layout.right)
+      // const height = (data.layout.rootHeight / data.rows) - (data.layout.top + data.layout.bottom)
       const columnGap = data.container.columnGap === 'auto'
         ? data.layout.left + data.layout.right
         : data.container.columnGap
       const rowGap = data.container.rowGap === 'auto'
         ? data.layout.top + data.layout.bottom
         : data.container.rowGap
-      const width = (data.layout.rootWidth - data.layout.left - data.layout.right - (columnGap * (data.columnAmount - 1))) / data.columnAmount
-      const height = (data.layout.rootHeight - data.layout.top - data.layout.bottom - (rowGap * (data.rowAmount - 1))) / data.rowAmount
+      const width = (data.layout.rootWidth - data.layout.left - data.layout.right - (columnGap * (data.columns - 1))) / data.columns
+      const height = (data.layout.rootHeight - data.layout.top - data.layout.bottom - (rowGap * (data.rows - 1))) / data.rows
       
       return {
         width,

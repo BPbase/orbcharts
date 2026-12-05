@@ -27,7 +27,7 @@ export function centerPanel(box: ContainerPosition, offset: PartitionPlotPluginP
       if (label) {
         for (const slice of makePieData({ data, ...label })) {
           const angle = (slice.startAngle + slice.endAngle) / 2
-          const radius = axisWidth * label.outerRadius * label.labelCentroid / 4
+          const radius = axisWidth * label.outerRadius * label.labelCentroidFactor / 4
           const x = radius * Math.sin(angle), y = -radius * Math.cos(angle)
           const lines = label.labelFn(slice.data).split('\n')
           lines.forEach((line, i) => {

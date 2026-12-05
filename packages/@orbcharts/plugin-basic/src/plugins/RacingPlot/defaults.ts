@@ -30,7 +30,7 @@ export const DEFAULT_RACING_PLOT_PLUGIN_PARAMS: RacingPlotPluginParams = {
   rankedScale: {
     limit: 10
   },
-  autorun: true,
+  autoplay: true,
   loop: false,
   frameInterval: 1000,
   graphicRenderer: 'canvas'
@@ -78,7 +78,7 @@ export const DEFAULT_RACING_PLOT_VALUE_AXIS_PARAMS: RacingPlotValueAxisParams = 
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: true,
-  tickFullLineDasharray: 'none',
+  tickLineDashArray: 'none',
   tickColorType: 'secondary',
   tickTextColorType: 'primary',
   placement: 'top'

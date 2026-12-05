@@ -17,16 +17,16 @@ When your data has multiple datasets, you can arrange several subcharts of the s
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `columnAmount` | `number` | `1` | number of columns |
-| `rowAmount` | `number` | `1` | number of rows |
+| `columns` | `number` | `1` | number of columns |
+| `rows` | `number` | `1` | number of rows |
 | `columnGap` | `number \| 'auto'` | `'auto'` | column gap |
 | `rowGap` | `number \| 'auto'` | `'auto'` | row gap |
 
-The default is `{ columnAmount: 1, rowAmount: 1, columnGap: 'auto', rowGap: 'auto' }`, i.e. a single chart. For the full explanation of `container`, see [Plugin API](/docs/api/plugin-api).
+The default is `{ columns: 1, rows: 1, columnGap: 'auto', rowGap: 'auto' }`, i.e. a single chart. For the full explanation of `container`, see [Plugin API](/docs/api/plugin-api).
 
 ## Laying out two columns
 
-`container` sits alongside the Layer names in the same params object. Set `columnAmount` to `2` and the subcharts arrange into two columns:
+`container` sits alongside the Layer names in the same params object. Set `columns` to `2` and the subcharts arrange into two columns:
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -42,7 +42,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
       CategoryAxis: {},
       ValueAxis: {},
       container: {
-        columnAmount: 2,
+        columns: 2,
         columnGap: 40,
       },
     }),

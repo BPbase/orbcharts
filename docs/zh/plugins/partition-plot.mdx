@@ -132,7 +132,7 @@ new PartitionPlot({ Bubble: {} })
 new PartitionPlot({ Bubble: { groupBy: 'series' } })
 ```
 
-`groupBy: 'series'` 依系列聚集泡泡，群的大小取決於群內泡泡的總面積。`groupBy: 'datum'` 讓每個泡泡各有一個位置。切換分群、排列、欄數或排序時，原有泡泡會從畫面上的位置移動。切換 `arcScaleType` 時，泡泡與標籤會一起縮放。
+`groupBy: 'series'` 依系列聚集泡泡，群的大小取決於群內泡泡的總面積。`groupBy: 'datum'` 讓每個泡泡各有一個位置。切換分群、排列、欄數或排序時，原有泡泡會從畫面上的位置移動。切換 `sizeScaleType` 時，泡泡與標籤會一起縮放。
 
 ### 排名泡泡圖與分群排名泡泡圖
 
@@ -211,7 +211,7 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 | `strokeColorType` | `ColorType` | `'background'` | 邊框色 |
 | `strokeWidth` | `number` | `0.5` | 邊框寬度 |
 | `cornerRadius` | `number` | `0` | 扇形圓角 |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
 | `angleIncreaseWhileHighlight` | `number` | `0.05` | highlight 時的角度增量 |
 
 ### Bubble（泡泡）
@@ -227,7 +227,7 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 | `bubbleLabel.lineHeight` | `number` | `1` | 行高 |
 | `bubbleLabel.maxLineLength` | `number` | `6` | 單行最大字數 |
 | `bubbleLabel.wordBreakAll` | `boolean` | `true` | 是否允許任意斷行 |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
 | `groupBy` | `'none' \| 'series' \| 'datum'` | `'none'` | 全部聚集、依系列分群，或每筆各自分開 |
 | `groupLayout` | `'natural' \| 'grid'` | `'natural'` | 自然排列或由左至右逐列排列群中心 |
 | `gridRows` | `'auto' \| number` | `'auto'` | 自動計算或指定正整數。固定欄數時若格數不足，會增列以容納所有群。 |
@@ -247,7 +247,7 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 | `outerRadiusWhileHighlight` | `number` | `0.9` | highlight 時的外半徑 |
 | `startAngle` | `number` | `0` | 起始角度（弧度） |
 | `endAngle` | `number` | `6.283185307179586` | 結束角度（弧度，預設 2π） |
-| `labelCentroid` | `number` | `2.1` | 標籤相對於扇形質心的位置 |
+| `labelCentroidFactor` | `number` | `2.1` | 由圓心到扇形質心的向量倍率，數值越大，標籤越靠外 |
 | `labelFn` | `(datum) => string` | 顯示數值 | 標籤文字函式 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤文字顏色 |
 
@@ -256,10 +256,10 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `outerRadius` | `number` | `0.95` | 標籤定位的外半徑 |
-| `labelCentroid` | `number` | `2.1` | 標籤相對於扇形質心的位置 |
+| `labelCentroidFactor` | `number` | `2.1` | 由圓心到扇形質心的向量倍率，數值越大，標籤越靠外 |
 | `labelFn` | `(datum) => string` | 顯示數值 | 標籤文字函式 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤文字顏色 |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
 
 ### PieEventText（圓餅中央文字）
 

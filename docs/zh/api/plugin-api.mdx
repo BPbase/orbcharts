@@ -139,8 +139,8 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 
 | 屬性 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `columnAmount` | `number` | `1` | 欄數 |
-| `rowAmount` | `number` | `1` | 列數 |
+| `columns` | `number` | `1` | 欄數 |
+| `rows` | `number` | `1` | 列數 |
 | `columnGap` | `number \| 'auto'` | `'auto'` | 欄間距 |
 | `rowGap` | `number \| 'auto'` | `'auto'` | 列間距 |
 
@@ -201,7 +201,7 @@ const chart = new OrbCharts(el, {
 同一組的 Plugin：
 
 - **縮放同步**：在同組**任一面板**上滾輪或拖曳都能縮放（同組中需要至少一個 Plugin 顯示 `CategoryZoom`），所有面板一起縮放。之後才加入或重新顯示的 Plugin 會套用目前的縮放。不同組各自縮放。
-- **輔助線同步**：滑鼠在同組任一面板的繪圖區內時，所有面板的 `CategoryGuide` 在同一個類別顯示輔助線；滑鼠在繪圖區外（留白、Legend 上）時不顯示。`CategoryGuide` 的 `showLabel` 預設 `'auto'`，只在有顯示 `CategoryAxis` 的面板顯示標籤。
+- **輔助線同步**：滑鼠在同組任一面板的繪圖區內時，所有面板的 `CategoryGuide` 在同一個類別顯示輔助線；滑鼠在繪圖區外（留白、Legend 上）時不顯示。`CategoryGuide` 的 `labelVisible` 預設 `'auto'`，只在有顯示 `CategoryAxis` 的面板顯示標籤。
 - **繪圖區對齊**：軸需要的留白取各邊最大值（同名 Plugin 原本就會對齊），類別位置在各面板一致。
 
 注意事項：

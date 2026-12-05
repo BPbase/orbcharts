@@ -23,7 +23,7 @@ export const TimeAxis = defineSVGLayer<Context, Plugin, TimelinePlotTimeAxisPara
     },
     label: { toBeTypes: ['string'] }, labelOffset: { toBe: '[x, y]', test: v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) },
     labelColorType: { toBeOption: 'ColorType' }, axisLineVisible: { toBeTypes: ['boolean'] }, axisLineColorType: { toBeOption: 'ColorType' },
-    tickLineVisible: { toBeTypes: ['boolean'] }, tickFullLine: { toBeTypes: ['boolean'] }, tickFullLineDasharray: { toBeTypes: ['string'] },
+    tickLineVisible: { toBeTypes: ['boolean'] }, tickFullLine: { toBeTypes: ['boolean'] }, tickLineDashArray: { toBeTypes: ['string'] },
     tickPadding: { toBe: 'non-negative number', test: v => Number.isFinite(v) && v >= 0 },
     tickTextRotate: { toBe: 'auto | number', test: v => v === 'auto' || Number.isFinite(v) },
     tickColorType: { toBeOption: 'ColorType' }, tickTextColorType: { toBeOption: 'ColorType' } }),
@@ -82,7 +82,7 @@ export const TimeAxis = defineSVGLayer<Context, Plugin, TimelinePlotTimeAxisPara
         root.attr('font-size', fontSize).attr('fill', getColor(p.tickTextColorType, theme))
         grid.selectAll('line').data(p.tickLineVisible ? visible : []).join('line')
           .attr('x1', t => t.x).attr('x2', t => t.x).attr('y1', y).attr('y2', p.tickFullLine ? layout.top : y + 6)
-          .attr('stroke', getColor(p.tickColorType, theme)).attr('stroke-dasharray', p.tickFullLineDasharray)
+          .attr('stroke', getColor(p.tickColorType, theme)).attr('stroke-dasharray', p.tickLineDashArray)
         title.attr('x', layout.left + layout.width + p.labelOffset[0]).attr('y', textY + height / 2 + fontSize / 2 + 4 + p.labelOffset[1])
           .attr('fill', getColor(p.labelColorType, theme)).text(data.domain ? p.label : '')
         time.selectAll('text').data(visible).join('text').attr('x', t => t.x)

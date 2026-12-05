@@ -208,7 +208,7 @@ export const exampleRegistry: ExampleSpec[] = [
             CategoryAxis: {},
             ValueAxis: {},
             separateSeries: true,
-            container: { columnAmount: 2, rowAmount: 2 },
+            container: { columns: 2, rows: 2 },
           },
         },
         { type: 'Tooltip' },
@@ -233,7 +233,7 @@ export const exampleRegistry: ExampleSpec[] = [
             ValueAxis: {},
             CategoryGuide: {},
             separateSeries: true,
-            container: { columnAmount: 2, rowAmount: 2 },
+            container: { columns: 2, rows: 2 },
           },
         },
         { type: 'Tooltip' },
@@ -683,8 +683,8 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'ringData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 }, PieLabel: { outerRadius: 0.88, outerRadiusWhileHighlight: 0.9, labelCentroid: 1.7 } } },
-        { type: 'PartitionPlot', params: { datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 }, PieLabel: { outerRadius: 0.6, outerRadiusWhileHighlight: 0.62, labelCentroid: 1.4 } } },
+        { type: 'PartitionPlot', params: { datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 }, PieLabel: { outerRadius: 0.88, outerRadiusWhileHighlight: 0.9, labelCentroidFactor: 1.7 } } },
+        { type: 'PartitionPlot', params: { datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 }, PieLabel: { outerRadius: 0.6, outerRadiusWhileHighlight: 0.62, labelCentroidFactor: 1.4 } } },
         { type: 'Tooltip' }, { type: 'Legend' },
         { type: 'Legend', params: { datasetIndex: 1, Legend: { placement: 'top' } } },
       ],
@@ -1127,7 +1127,7 @@ export const exampleRegistry: ExampleSpec[] = [
             SeriesLabel: {},
             CounterText: {},
             ValueAxis: {},
-            autorun: true,
+            autoplay: true,
             loop: true,
             frameInterval: 600,
           },
@@ -1149,7 +1149,7 @@ export const exampleRegistry: ExampleSpec[] = [
           params: {
             RacingBubble: {},
             CounterText: {},
-            autorun: true,
+            autoplay: true,
             loop: true,
             frameInterval: 600,
           },
@@ -1371,7 +1371,7 @@ export const exampleRegistry: ExampleSpec[] = [
           params: {
             styles: { highlightTarget: 'series' },
             RankLine: {},
-            RankedBubble: { sizeAdjust: 0.65 },
+            RankedBubble: { sizeFactor: 0.65 },
             RankAxis: {},
             CategoryAxis: {},
             CategoryGuide: {},
@@ -1646,7 +1646,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       encoding: timelineEncoding,
       plugins: [
-        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickFullLineDasharray: '3 3' } } },
+        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickLineDashArray: '3 3' } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },

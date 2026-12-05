@@ -78,14 +78,14 @@ export function raisedBubbleDataObservable ({
   // ordinalScale maps categoryIndex → pixel, so the step per category = ordinalScale(1) - ordinalScale(0).
   // When zoomed in, fewer categories span the same pixel width, giving a larger step and thus larger bubbles.
   const maxRadius$ = combineLatest({
-    sizeAdjust: fullParams$.pipe(map(p => p.sizeAdjust), distinctUntilChanged()),
+    sizeFactor: fullParams$.pipe(map(p => p.sizeFactor), distinctUntilChanged()),
     ordinalScale: ordinalScale$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
     map(d => {
       const stepWidth = Math.abs(d.ordinalScale(1) - d.ordinalScale(0))
-      return (stepWidth * d.sizeAdjust) / 2
+      return (stepWidth * d.sizeFactor) / 2
     }),
     distinctUntilChanged(),
     shareReplay(1)
@@ -121,7 +121,7 @@ export function raisedBubbleDataObservable ({
     takeUntil(destroy$),
     map(data => d3.scaleLinear<number>()
       .domain(data.minMaxValue)
-      .range(data.fullParams.valueLinearOpacity)
+      .range(data.fullParams.opacityRange)
     ),
     shareReplay(1)
   )
@@ -129,14 +129,14 @@ export function raisedBubbleDataObservable ({
   const radiusScale$ = combineLatest({
     maxRadius: maxRadius$,
     minMaxValue: minMaxValue$,
-    arcScaleType: fullParams$.pipe(map(p => p.arcScaleType), distinctUntilChanged())
+    sizeScaleType: fullParams$.pipe(map(p => p.sizeScaleType), distinctUntilChanged())
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
     map(data => d3.scalePow<number>()
       .domain([0, Math.max(data.minMaxValue[1], 1)])
       .range([2, data.maxRadius])
-      .exponent(data.arcScaleType === 'area' ? 0.5 : 1)
+      .exponent(data.sizeScaleType === 'area' ? 0.5 : 1)
     ),
     shareReplay(1)
   )

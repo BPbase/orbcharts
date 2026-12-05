@@ -5,7 +5,7 @@ import { Observable, Subject } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
 import type { AxisPosition, ContainerPosition, ContainerPositionScaled, Container, GraphicStyles, Layout, VisibleFilter, XYAxis, CategoryAxis } from '../../types/PluginParams'
 import { ComputedDatumMultivariate  } from '../../types/ComputedData'
-import type { ArcScaleType, ContainerSize, Placement, TransformData } from '../../types/Common'
+import type { SizeScaleType, ContainerSize, Placement, TransformData } from '../../types/Common'
 
 // context
 export interface ComputedXYDatumMultivariate extends ComputedDatumMultivariate {
@@ -99,9 +99,9 @@ export interface ScatterPlotAllLayerParams {
 //   bubble: {
 //     // radiusMin: number // 對應value最小值
 //     // radiusMax: number // 對應value最大值
-//     sizeAdjust: number
-//     arcScaleType: 'area' | 'radius',
-//     valueLinearOpacity: [number, number]
+//     sizeFactor: number
+//     sizeScaleType: 'area' | 'radius',
+//     opacityRange: [number, number]
 //   }
 //   itemLabel: {
 //     padding: number
@@ -127,15 +127,20 @@ export interface ScatterPlotBubbleParams {
   fillColorType: ColorType
   strokeColorType: ColorType
   strokeWidth: number
-  valueLinearOpacity: [number, number]
-  arcScaleType: ArcScaleType
-  sizeAdjust: number
+  /** 數值範圍兩端對應的不透明度。 */
+  opacityRange: [number, number]
+  /** area 按面積映射數值，radius 按半徑映射數值。 */
+  sizeScaleType: SizeScaleType
+  /** 泡泡半徑比例尺相對於繪圖區短邊一半的縮放倍率。 */
+  sizeFactor: number
 }
 
 export interface ScatterPlotXYGuideParams {
   xAxis: {
-    showLine: boolean
-    showLabel: boolean
+    /** 是否顯示游標輔助線。 */
+    lineVisible: boolean
+    /** 是否顯示游標輔助線的標籤。 */
+    labelVisible: boolean
     lineDashArray: string
     lineColorType: ColorType
     labelColorType: ColorType
@@ -145,8 +150,10 @@ export interface ScatterPlotXYGuideParams {
     // labelRotate: number
   }
   yAxis: {
-    showLine: boolean
-    showLabel: boolean
+    /** 是否顯示游標輔助線。 */
+    lineVisible: boolean
+    /** 是否顯示游標輔助線的標籤。 */
+    labelVisible: boolean
     lineDashArray: string
     lineColorType: ColorType
     labelColorType: ColorType
@@ -170,7 +177,8 @@ export interface ScatterPlotXYAxesParams {
     tickLineVisible: boolean
     tickPadding: number
     tickFullLine: boolean
-    tickFullLineDasharray: string
+    /** 刻度線的 SVG 虛線樣式。 */
+    tickLineDashArray: string
     tickColorType: ColorType
     // axisLineColor: string
     // axisLabelColor: string
@@ -189,7 +197,8 @@ export interface ScatterPlotXYAxesParams {
     tickLineVisible: boolean
     tickPadding: number
     tickFullLine: boolean
-    tickFullLineDasharray: string
+    /** 刻度線的 SVG 虛線樣式。 */
+    tickLineDashArray: string
     tickColorType: ColorType
     // axisLineColor: string
     // axisLabelColor: string

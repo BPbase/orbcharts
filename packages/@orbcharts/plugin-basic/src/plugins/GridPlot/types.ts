@@ -244,9 +244,10 @@ export interface GridPlotPointParams {
 }
 
 export interface GridPlotCategoryGuideParams {
-  showLine: boolean
+  /** 是否顯示游標輔助線。 */
+  lineVisible: boolean
   /** 是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上） */
-  showLabel: boolean | 'auto'
+  labelVisible: boolean | 'auto'
   lineDashArray: string
   lineColorType: ColorType
   labelColorType: ColorType
@@ -320,7 +321,8 @@ export interface GridPlotCategoryAxisParams {
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
-  tickFullLineDasharray: string
+  /** 刻度線的 SVG 虛線樣式。 */
+  tickLineDashArray: string
   tickColorType: ColorType
   // axisLineColor: string
   // axisLabelColor: string
@@ -342,7 +344,8 @@ export interface GridPlotValueAxisParams {
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
-  tickFullLineDasharray: string
+  /** 刻度線的 SVG 虛線樣式。 */
+  tickLineDashArray: string
   tickColorType: ColorType
   // axisLineColor: string
   // axisLabelColor: string

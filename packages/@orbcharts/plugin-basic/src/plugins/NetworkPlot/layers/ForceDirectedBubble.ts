@@ -586,7 +586,7 @@ export function bubbleRenderDataObservables ({ computedData$, visibleComputedDat
       return d3.scalePow()
         .domain(data.nodeMinMaxValue)
         .range([data.layerParams.bubble.radiusMin, data.layerParams.bubble.radiusMax])
-        .exponent(data.layerParams.bubble.arcScaleType === 'area'
+        .exponent(data.layerParams.bubble.sizeScaleType === 'area'
           ? 0.5 // 數值映射面積（0.5為取平方根）
           : 1 // 數值映射半徑
         )
@@ -717,7 +717,7 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
         radiusMax: {
           toBeTypes: ['number']
         },
-        arcScaleType: {
+        sizeScaleType: {
           toBe: '"area" | "radius"',
           test: (value) => value === 'area' || value === 'radius'
         },

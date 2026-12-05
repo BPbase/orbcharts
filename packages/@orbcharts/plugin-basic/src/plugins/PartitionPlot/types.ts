@@ -3,7 +3,7 @@ import { Observable } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
 import type { ContainerPosition, Container, GraphicStyles, Layout } from '../../types/PluginParams'
 import { ComputedDatumSeries } from '../../types/ComputedData'
-import type { ArcScaleType, Placement } from '../../types/Common'
+import type { SizeScaleType, Placement } from '../../types/Common'
 
 // context
 export interface PartitionPlotExtendContext {
@@ -77,7 +77,7 @@ export interface PartitionPlotBubbleParams {
     wordBreakAll: boolean
   }
   /** area 讓面積與數值成正比，radius 讓半徑與數值成正比。 */
-  arcScaleType: ArcScaleType
+  sizeScaleType: SizeScaleType
   /** none 聚集所有泡泡，series 依系列分群，datum 讓每筆資料各有自己的位置。 */
   groupBy: 'none' | 'series' | 'datum'
   /** natural 依面積自然排列群中心，grid 依排名從左到右逐列排列群中心。 */
@@ -122,7 +122,8 @@ export interface PartitionPlotPieLabelParams {
   // enterDuration?: number
   startAngle: number
   endAngle: number
-  labelCentroid: number
+  /** 標籤位置相對於圓心到扇形質心向量的倍率。 */
+  labelCentroidFactor: number
   // fontSize?: number
   labelFn: ((d: ComputedDatumSeries) => string)
   labelColorType: ColorType
@@ -134,16 +135,19 @@ export interface PartitionPlotRoseParams {
   strokeColorType: ColorType
   strokeWidth: number
   cornerRadius: number
-  arcScaleType: ArcScaleType
+  /** area 按面積映射數值，radius 按半徑映射數值。 */
+  sizeScaleType: SizeScaleType
   angleIncreaseWhileHighlight: number
 }
 
 export interface PartitionPlotRoseLabelParams {
   outerRadius: number
-  labelCentroid: number
+  /** 標籤位置相對於圓心到扇形質心向量的倍率。 */
+  labelCentroidFactor: number
   labelFn: ((d: ComputedDatumSeries) => string)
   labelColorType: ColorType
-  arcScaleType: ArcScaleType
+  /** area 按面積映射數值，radius 按半徑映射數值。 */
+  sizeScaleType: SizeScaleType
 }
 
 export interface PartitionPlotIndicatorParams {

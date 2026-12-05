@@ -23,11 +23,11 @@ export interface MatrixPlotHeatCellParams {
 }
 export interface MatrixPlotMatrixBubbleParams {
   /** 最大泡泡直徑占格子短邊的比例。 */
-  sizeAdjust: number
+  sizeFactor: number
   /** area 以面積、radius 以半徑對應數值大小。 */
-  arcScaleType: 'area' | 'radius'
+  sizeScaleType: 'area' | 'radius'
   /** 最小與最大數值對應的不透明度。 */
-  valueLinearOpacity: [number, number]
+  opacityRange: [number, number]
   /** 是否顯示零值泡泡，缺值一律留白。 */
   showZeroValue: boolean
 }
