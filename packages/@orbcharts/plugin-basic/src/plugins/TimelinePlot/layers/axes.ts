@@ -43,7 +43,7 @@ export const TimeAxis = defineSVGLayer<Context, Plugin, TimelinePlotTimeAxisPara
         const widest = categories.reduce((w, c) => Math.max(w, measureTextWidth(c.label, fontSize)), 0)
         const margin = labels.reduce((w, t) => Math.max(w, measureTextWidth(t.label, fontSize) / 2), 0)
         context.updateAxisRequiredPadding('TimeAxis', { left: Math.ceil(Math.max(widest + 8, margin)), right: Math.ceil(margin),
-          top: 0, bottom: fontSize + 10 })
+          top: 0, bottom: fontSize + 10 }, layout)
         root.attr('font-size', fontSize).attr('fill', getColor('primary', theme))
         time.selectAll('text').data(visible).join('text').attr('x', t => t.x)
           .attr('y', layout.top + layout.height + fontSize / 2 + 6).text(t => t.label)

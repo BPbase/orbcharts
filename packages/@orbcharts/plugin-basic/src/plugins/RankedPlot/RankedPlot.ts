@@ -231,6 +231,7 @@ export const RankedPlot = defineSVGPlugin<
       rankedSeriesData$
     }).pipe(shareReplay(1))
 
+    const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], RankAxis: ['RankAxis'] })
     const extendsContext: RankedPlotExtendContext = {
       categoryLink,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
@@ -251,6 +252,7 @@ export const RankedPlot = defineSVGPlugin<
       // gridAxesTransform$,
       // gridAxesReverseTransform$,
       rankedSeriesData$,
+      graphicRankedSeriesData$: rankedSeriesData$.pipe(afterAxes),
       computedRankedAmount$,
       rankedItemHeight$,
       rankedScaleList$,

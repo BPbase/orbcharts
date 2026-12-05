@@ -93,6 +93,7 @@ export interface DistributionData {
 }
 export interface DistributionPlotExtendContext {
   layout$: Observable<Layout>
+  graphicLayout$: Observable<Layout>
   distribution$: Observable<DistributionData>
   highlight$: Observable<ModelDatumMultivariate[]>
   setStripActive: (active: boolean) => void

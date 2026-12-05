@@ -161,7 +161,7 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
       theme$: context.theme$,
       gridAxesTransform$: gridAxesTransform$,
       gridAxesReverseTransform$: gridAxesReverseTransform$,
-      gridAxesSize$: context.gridAxesSize$,
+      gridAxesSize$: context.measurementAxesSize$,
       gridContainerPosition$: context.gridContainerPosition$,
       isSeriesSeprate$: context.isSeriesSeprate$,
       categoryAxisPosition$: context.categoryAxisPosition$,

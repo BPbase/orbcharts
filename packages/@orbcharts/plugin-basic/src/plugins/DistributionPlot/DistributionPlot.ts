@@ -54,7 +54,10 @@ export const DistributionPlot = defineSVGPlugin<DistributionPlotExtendContext, D
     const distribution$ = combineLatest([rows$, props.pluginParams$, bins$, boxes$, sampleActive$]).pipe(debounceTime(0),
       map(([rows, params, bins, boxes, sampleActive]) => computeDistribution(rows, params, bins, boxes, sampleActive)), shareReplay({ bufferSize: 1, refCount: true }))
     const highlight$ = highlightObservable({ datumList$: rows$.pipe(map(rows => rows.flat())), styles$: props.pluginParams$.pipe(map(p => p.styles)), event$: props.context.event$ }).pipe(shareReplay({ bufferSize: 1, refCount: true }))
-    props.context = { ...props.context, layout$, distribution$, highlight$,
+    const graphicLayout$ = layout$.pipe(padding.afterInitialAxes(layout$, {
+      ValueAxis: ['ValueAxis']
+    }))
+    props.context = { ...props.context, layout$, graphicLayout$, distribution$, highlight$,
       setStripActive: v => setSampleLayerActive('Strip', v),
       setSampleLayerActive,
       setHistogramBins: v => bins$.next(v),

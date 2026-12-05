@@ -56,7 +56,10 @@ export const MatrixPlot = defineSVGPlugin<MatrixPlotExtendContext, MatrixPlotPlu
       : rows$.pipe(map(rows => rows.flat()))))
     const highlight$ = highlightObservable({ datumList$,
       styles$: pluginParams$.pipe(map(p => p.styles)), event$: context.event$ })
-    props.context = { ...context, matrix$, layout$, highlight$, updateAxisRequiredPadding: padding.updateRequiredPadding }
+    const graphicLayout$ = layout$.pipe(padding.afterInitialAxes(layout$, {
+      CategoryAxis: ['CategoryAxis'], SeriesAxis: ['SeriesAxis']
+    }))
+    props.context = { ...context, matrix$, layout$, graphicLayout$, highlight$, updateAxisRequiredPadding: padding.updateRequiredPadding }
     return () => { link.destroy(); padding.destroy() }
   }
 })

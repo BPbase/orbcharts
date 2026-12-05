@@ -103,7 +103,7 @@ export function distributionLayer<P extends object>(
         return hit
       }
     })
-    const geometry$ = combineLatest({ data: context.distribution$, layout: context.layout$, params: props.layerParams$ }).pipe(
+    const geometry$ = combineLatest({ data: context.distribution$, layout: context.graphicLayout$, params: props.layerParams$ }).pipe(
       debounceTime(0),
       map(({ data, layout, params }) => {
         const marks = layout.width > 0 && layout.height > 0 ? project(data, layout, params) : []

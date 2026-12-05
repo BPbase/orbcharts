@@ -356,13 +356,14 @@ export const scatterPlotConfig: DefinePluginConfig<
     //   shareReplay(1)
     // )
     
+    const afterAxes = autoPadding.afterInitialAxes(layout$, { XYAxes: ['XYAxes-x', 'XYAxes-y'] })
     const graphicTransform$ = graphicTransformObservable({
       xyMinMax$,
       xyValueIndex$,
       filteredXYMinMaxData$,
       xAxis$: zoomedXAxis$,
       yAxis$,
-      layout$: layout$
+      layout$: layout$.pipe(afterAxes)
     }).pipe(
       shareReplay(1)
     )
@@ -442,7 +443,7 @@ export const scatterPlotConfig: DefinePluginConfig<
       filteredXYMinMaxData$,
       visibleComputedData$,
       visibleComputedRankingByIndexData$,
-      visibleComputedXYData$: framePoints$,
+      visibleComputedXYData$: framePoints$.pipe(afterAxes),
       setFrame: frame => frame$.next(frame),
       graphicTransform$,
       graphicReverseScale$,

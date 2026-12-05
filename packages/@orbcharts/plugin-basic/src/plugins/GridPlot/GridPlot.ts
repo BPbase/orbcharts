@@ -2,7 +2,6 @@ import {
   shareReplay,
   of,
   map,
-  filter,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
@@ -283,6 +282,16 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    const afterAxes = autoPadding.afterInitialAxes(layout$, {
+      CategoryAxis: ['CategoryAxis'], ValueAxis: ['ValueAxis'], StackedValueAxis: ['StackedValueAxis']
+    })
+    const graphicAxesSize$ = gridAxesSizeObservable({
+      direction$,
+      layout$: layout$.pipe(afterAxes)
+    }).pipe(
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+
     const gridAxesContainerSize$ = gridAxesContainerSizeObservable({
       direction$,
       containerSize$
@@ -535,7 +544,8 @@ export const GridPlot = defineSVGPlugin<
       isSeriesSeprate$,
       gridContainerPosition$,
       containerSize$,
-      gridAxesSize$,
+      measurementAxesSize$: gridAxesSize$,
+      gridAxesSize$: graphicAxesSize$,
       gridAxesContainerSize$,
       gridHighlight$,
       seriesLabels$,

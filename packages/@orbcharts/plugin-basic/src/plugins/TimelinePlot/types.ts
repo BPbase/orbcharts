@@ -51,7 +51,8 @@ export interface TimelinePlotAllLayerParams {
 export interface TimelinePlotExtendContext {
   timeline$: Observable<TimelineData>
   layout$: Observable<Layout>
+  graphicLayout$: Observable<Layout>
   highlight$: Observable<ModelDatumMultivariate[]>
   updateDimensions: (patch: Partial<TimelineDimensions>) => void
-  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
+  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout) => void
 }

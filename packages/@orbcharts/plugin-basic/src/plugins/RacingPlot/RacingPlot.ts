@@ -6,6 +6,7 @@ import {
   distinctUntilChanged,
   BehaviorSubject,
   Subject,
+  take,
   takeUntil
 } from 'rxjs'
 import type { RacingPlotExtendContext, RacingPlotPluginParams, RacingPlotAllLayerParams } from './types'
@@ -95,11 +96,18 @@ export const RacingPlot = defineSVGPlugin<
       selectedGridData$
     }).pipe(shareReplay(1))
 
-    const containerSize$ = containerSizeObservable({
-      layout$,
+    const afterAxes = autoPadding.afterInitialAxes(layout$, {
+      ValueAxis: ['ValueAxis'], SeriesLabel: ['SeriesLabel']
+    })
+    // The axis measures the provisional container. Compute rank positions from
+    // the settled layout so the first rank never sees a cached provisional size.
+    const getContainerSize = (source: typeof layout$) => containerSizeObservable({
+      layout$: source,
       containerPosition$: gridContainerPosition$,
       container$: props.pluginParams$.pipe(map(() => DEFAULT_CONTAINER))
     }).pipe(shareReplay(1))
+    const containerSize$ = getContainerSize(layout$)
+    const rankingContainerSize$ = getContainerSize(layout$.pipe(afterAxes))
 
     const datumList$ = computedData$.pipe(map(d => d.flat()), shareReplay(1))
 
@@ -138,14 +146,14 @@ export const RacingPlot = defineSVGPlugin<
     }).pipe(shareReplay(1))
 
     const computedRankedAmount$ = computedRankedAmountObservable({
-      containerSize$,
+      containerSize$: rankingContainerSize$,
       visibleComputedData$,
       fontSizePx$,
       limit$: props.pluginParams$.pipe(map(p => p.rankedScale.limit))
     }).pipe(shareReplay(1))
 
     const rankedItemHeight$ = rankedItemHeightObservable({
-      containerSize$,
+      containerSize$: rankingContainerSize$,
       fontSizePx$,
       computedRankedAmount$
     }).pipe(shareReplay(1))
@@ -173,6 +181,7 @@ export const RacingPlot = defineSVGPlugin<
 
     combineLatest({
       pluginParams: props.pluginParams$,
+      initialRanking: rankedScaleList$.pipe(take(1)),
       maxFrameIndex: maxFrameIndex$
     }).pipe(
       takeUntil(destroy$)
@@ -209,10 +218,10 @@ export const RacingPlot = defineSVGPlugin<
       seriesLabels$,
       SeriesDataMap$,
       CategoryDataMap$,
-      visibleComputedData$,
+      visibleComputedData$: visibleComputedData$.pipe(afterAxes),
       currentFrameIndex$,
       maxFrameIndex$,
-      currentFrameLabel$,
+      currentFrameLabel$: currentFrameLabel$.pipe(afterAxes),
       xScale$,
       racingRankedSeriesData$,
       computedRankedAmount$,

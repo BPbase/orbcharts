@@ -8,11 +8,17 @@ import {
   distinctUntilChanged,
   shareReplay,
   takeUntil,
+  filter,
+  take,
+  switchMap,
+  skipWhile,
   of
 } from 'rxjs'
 import type { PluginInfo } from '@orbcharts/core'
-import type { Padding, PaddingParam } from '../types/PluginParams'
+import type { Layout, Padding, PaddingParam } from '../types/PluginParams'
 import { maxPadding, addPadding, isSamePadding, resolvePadding } from './requiredPadding'
+
+let nextPaddingOwner = 0
 
 // 圖表 Plugin 透過 updateShared() 公開、出現在 context.plugins$ 的 shared 內容（自動留白相關）
 export interface AutoPaddingShared {
@@ -34,8 +40,9 @@ export interface AutoPaddingShared {
  *
  * 只公開「需求」而非最終 layout，避免多個 Plugin 互相觸發
  */
-export function createAutoPadding ({ pluginName, padding$, size$, plugins$, updateShared, categoryLink$ = of(null) }: {
+export function createAutoPadding ({ pluginName, padding$, size$, plugins$, updateShared, categoryLink$ = of(null), waitForInitialLegend = false }: {
   pluginName: string
+  waitForInitialLegend?: boolean
   padding$: Observable<PaddingParam | Padding>
   size$: Observable<{ width: number, height: number }>
   plugins$: Observable<readonly PluginInfo[]>
@@ -47,13 +54,16 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
 
   // 各 layer 回報的留白（依 key 保存）
   const requiredPaddingMap$ = new BehaviorSubject<Record<string, Padding>>({})
-  const updateRequiredPadding = (key: string, padding: Padding | null) => {
+  const measuredLayouts$ = new BehaviorSubject<Record<string, Layout>>({})
+  const updateRequiredPadding = (key: string, padding: Padding | null, measuredLayout?: Layout) => {
     const current = requiredPaddingMap$.getValue()
     if (padding) {
-      if (current[key] && isSamePadding(current[key], padding)) {
-        return
+      if (!current[key] || !isSamePadding(current[key], padding)) {
+        requiredPaddingMap$.next({ ...current, [key]: padding })
       }
-      requiredPaddingMap$.next({ ...current, [key]: padding })
+      if (measuredLayout && measuredLayouts$.value[key] !== measuredLayout) {
+        measuredLayouts$.next({ ...measuredLayouts$.value, [key]: measuredLayout })
+      }
     } else if (current[key]) {
       const { [key]: _, ...rest } = current
       requiredPaddingMap$.next(rest)
@@ -97,10 +107,14 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
   )
 
   // 所有 Plugin（如 Legend）佔用圖表邊緣的空間
-  const occupiedPadding$ = sharedList$.pipe(
+  const occupiedPadding$ = plugins$.pipe(
+    // plugins$ starts empty before the chart publishes its initial plugin list.
+    skipWhile(list => waitForInitialLegend && (!list.length || list.some(plugin =>
+      plugin.name === 'Legend' && plugin.shownLayers.includes('Legend') && !plugin.shared?.occupiedPadding
+    ))),
     map(list => maxPadding(
       list
-        .map(d => d.shared.occupiedPadding)
+        .map(d => (d.shared as AutoPaddingShared)?.occupiedPadding)
         .filter((padding): padding is Padding => !!padding)
     )),
     distinctUntilChanged(isSamePadding)
@@ -130,8 +144,31 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
     shareReplay(1)
   )
 
+  // 座標軸繼續使用初步 layout，資料圖層只在首次繪製前等待可見軸的回報。
+  function afterInitialAxes(layout$: Observable<Layout>, axes: Record<string, readonly string[]>) {
+    const owner = ++nextPaddingOwner
+    updateShared({ paddingOwner: owner })
+    const ready$ = combineLatest([plugins$, requiredPaddingMap$, layout$, occupiedPadding$, measuredLayouts$]).pipe(
+      filter(([plugins, requirements, layout, occupied, measured]) => {
+        const self = plugins.find(plugin => plugin.shared?.paddingOwner === owner)
+        return !!self && self.shownLayers.every(layer =>
+          (axes[layer] ?? []).every(key => {
+            const needed = requirements[key]
+            if (!needed || (measured[key] && measured[key] !== layout)) return false
+            const total = addPadding(occupied, needed)
+            return layout.left >= total.left && layout.right >= total.right
+              && layout.top >= total.top && layout.bottom >= total.bottom
+          }))
+      }),
+      take(1),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+    return <T>(source$: Observable<T>) => ready$.pipe(switchMap(() => source$))
+  }
+
   return {
     padding$: autoPadding$,
+    afterInitialAxes,
     updateRequiredPadding,
     destroy: () => destroy$.next()
   }

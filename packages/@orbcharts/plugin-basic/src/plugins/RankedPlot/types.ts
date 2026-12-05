@@ -40,6 +40,7 @@ export interface RankedPlotExtendContext {
   // gridAxesTransform$: Observable<TransformData>
   // gridAxesReverseTransform$: Observable<TransformData>
   // ranking
+  graphicRankedSeriesData$: Observable<ComputedDatumGrid[][]>
   rankedSeriesData$: Observable<ComputedDatumGrid[][]> // series sorted by sum desc
   computedRankedAmount$: Observable<number>
   rankedItemHeight$: Observable<number>

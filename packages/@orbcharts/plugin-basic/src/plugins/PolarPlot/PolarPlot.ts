@@ -218,7 +218,7 @@ export const PolarPlot = defineSVGPlugin<
     )
 
     const polarGeometry$ = polarGeometryObservable({
-      layout$,
+      layout$: layout$.pipe(autoPadding.afterInitialAxes(layout$, { PolarAxis: ['PolarAxis'] })),
       pluginParams$: props.pluginParams$,
       isRadarMode$
     })

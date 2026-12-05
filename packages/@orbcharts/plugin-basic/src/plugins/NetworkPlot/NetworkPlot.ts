@@ -67,6 +67,7 @@ export const NetworkPlot = defineSVGPlugin<
     // -- 自動留白 --
     // 避開 Legend 等佔用的邊
     const autoPadding = createAutoPadding({
+      waitForInitialLegend: true,
       pluginName: 'NetworkPlot',
       size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
