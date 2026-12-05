@@ -25,3 +25,21 @@ export const DEFAULT_CONTAINER: Container = {
   columnGap: 'auto',
   rowGap: 'auto'
 }
+
+export const DEFAULT_CATEGORY_AXIS_STYLE = {
+  label: '',
+  // labelAnchor: 'start',
+  labelOffset: [0, 0] as [number, number],
+  labelColorType: 'primary',
+  axisLineVisible: true,
+  axisLineColorType: 'primary',
+  ticks: 'all',
+  tickFormat: 'auto',
+  tickLineVisible: true,
+  tickPadding: 20,
+  tickFullLine: false,
+  tickFullLineDasharray: 'none',
+  tickColorType: 'secondary',
+  tickTextRotate: 'auto',
+  tickTextColorType: 'primary',
+} as const

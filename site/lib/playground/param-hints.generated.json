@@ -5761,12 +5761,123 @@
       "TimeAxis": {
         "type": "TimelinePlotTimeAxisParams"
       },
+      "TimeAxis.axisLineColorType": {
+        "type": "ColorType",
+        "doc": "時間軸基線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TimeAxis.axisLineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示時間軸基線。"
+      },
       "TimeAxis.dateFormat": {
         "type": "DateFormat",
         "doc": "日期刻度格式。auto 依語系與時距選擇，也可傳入 d3 格式、Intl 選項或函式。",
         "expanded": "'auto' | (string & {}) | Intl.DateTimeFormatOptions | ((date: Date) => string)",
         "options": [
           "auto"
+        ]
+      },
+      "TimeAxis.label": {
+        "type": "string",
+        "doc": "時間軸標題。"
+      },
+      "TimeAxis.labelColorType": {
+        "type": "ColorType",
+        "doc": "軸標題的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TimeAxis.labelOffset": {
+        "type": "[number, number]",
+        "doc": "軸標題的水平、垂直位移（px）。"
+      },
+      "TimeAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "刻度線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TimeAxis.tickFormat": {
+        "type": "DateFormat",
+        "doc": "時間刻度格式；auto 沿用 dateFormat。",
+        "expanded": "'auto' | (string & {}) | Intl.DateTimeFormatOptions | ((date: Date) => string)",
+        "options": [
+          "auto"
+        ]
+      },
+      "TimeAxis.tickFullLine": {
+        "type": "boolean",
+        "doc": "將短刻度延伸成貫穿繪圖區的格線。"
+      },
+      "TimeAxis.tickFullLineDasharray": {
+        "type": "string",
+        "doc": "刻度線的 SVG 虛線設定。"
+      },
+      "TimeAxis.tickLineVisible": {
+        "type": "boolean",
+        "doc": "是否顯示刻度線。"
+      },
+      "TimeAxis.tickPadding": {
+        "type": "number",
+        "doc": "時間軸到刻度文字的間距（px）。"
+      },
+      "TimeAxis.tickTextColorType": {
+        "type": "ColorType",
+        "doc": "刻度文字的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TimeAxis.tickTextRotate": {
+        "type": "number | 'auto'",
+        "doc": "刻度文字的旋轉角度；auto 依空間調整。",
+        "options": [
+          "auto"
+        ]
+      },
+      "TimeAxis.ticks": {
+        "type": "'auto' | 'all' | number | TimeTicksEvery",
+        "doc": "auto 依寬度選擇刻度；all 顯示資料時間，亦可指定數量或時間間隔。",
+        "options": [
+          "auto",
+          "all"
         ]
       },
       "TimeBubble": {

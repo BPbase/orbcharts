@@ -49,6 +49,17 @@ plot.showOnly(['Milestone', 'TimeAxis'])
 | `TimeAxis` | `dateFormat: 'auto'` | Display category names and time ticks. Automatic formatting follows tick spacing and chart locale. A d3 date format, Intl options, or formatter function can override it. |
 | `ReferenceLine` | `value: 'today'`, `label: ''` | Mark local midnight today or a fixed epoch timestamp in milliseconds. The line appears within the visible time range. Leave the label empty to hide its text. |
 
+The time axis shows a baseline and short ticks by default.
+
+| Parameters | Behavior |
+|---|---|
+| `axisLineVisible`, `axisLineColorType` | Baseline visibility and color |
+| `tickLineVisible`, `tickColorType`, `tickFullLine`, `tickFullLineDasharray` | Tick visibility, color, full-height grid lines and dash pattern |
+| `ticks` | Defaults to auto spacing. Use all sample times, a count, or { every, step } |
+| `tickFormat`, `tickTextRotate`, `tickTextColorType`, `tickPadding` | Date format (auto falls back to dateFormat), rotation, text color and spacing |
+| `label`, `labelOffset`, `labelColorType` | Axis title, pixel offset and color |
+
+
 The default layers are `TaskBar` and `TimeAxis`. Set `graphicRenderer` to `'canvas'` (default) or `'svg'` and switch at runtime with `updateParams`. The plugin selects dataset 0 by default through `datasetIndex`. The default `visibleFilter` includes every datum. Visible layers and filtered data determine the time domain. Set `styles` to control padding, highlighting and animation. Padding defaults to 20 px on every side and the transition duration to 300 ms. Declare time dimensions with `type: 'time'` so the encoding converts dates to epoch milliseconds. Marks use the encoded color and retain the datum for Tooltip events.
 
 ## Value bubble timeline (#90)

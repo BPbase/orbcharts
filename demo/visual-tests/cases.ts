@@ -1406,7 +1406,7 @@ export const visualCases: VisualCase[] = [
   },
   {
     id: 'timeline-milestones', data: timelineCaseData(), renderers: BOTH, encoding: timelineEncoding(),
-    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: {} }), new Tooltip()]
+    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickFullLineDasharray: '3 3' } }), new Tooltip()]
   },
   {
     // #90 泡泡大小表示使用人數，同一天的事件沿垂直方向避讓。

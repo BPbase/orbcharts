@@ -1582,7 +1582,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       encoding: timelineEncoding,
       plugins: [
-        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: {} } },
+        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickFullLineDasharray: '3 3' } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
