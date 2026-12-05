@@ -20,6 +20,9 @@ import {
   type TreePath,
 } from '@/lib/playground/object-utils'
 import type { ExampleData } from '@/lib/examples/types'
+import { usePalette } from '@/components/examples/usePalette'
+import { PaletteControls } from '@/components/examples/DemoThemes'
+import { DemoThemeContext } from '@/components/examples/DemoThemeContext'
 import { ExampleSwitcher } from './ExampleSwitcher'
 import {
   PanelTabs,
@@ -65,6 +68,9 @@ export function PlaygroundShell() {
   const tDemo = useTranslations('Demo')
   const searchParams = useSearchParams()
 
+  const { palette, mode, theme } = usePalette()
+  const expression = mode === 'light' ? palette.id : `{ ...${palette.id}, colorScheme: 'dark' }`
+  const selection = useRef(expression)
   const exampleId = searchParams.get('example') ?? ''
   const spec = useMemo(() => getExampleById(exampleId) ?? defaultExample, [exampleId])
   const exampleTitle = tDemo(`Examples.${spec.titleKey}`)
@@ -127,7 +133,7 @@ export function PlaygroundShell() {
   // 範例切換（含初次載入）：以設定檔重建全部狀態
   useEffect(() => {
     patchesRef.current = {}
-    const initialCode = generateExampleCode(spec, { mode: 'playground' })
+    const initialCode = generateExampleCode(spec, { mode: 'playground', themeExpression: selection.current })
     codeRef.current = initialCode
     lastGeneratedCodeRef.current = initialCode
     setCode(initialCode)
@@ -164,7 +170,7 @@ export function PlaygroundShell() {
       }
 
       const newCode = generateExampleCode(spec, {
-        mode: 'playground',
+        mode: 'playground', themeExpression: selection.current,
         data: newData,
         patches: patchesRef.current,
       })
@@ -239,7 +245,7 @@ export function PlaygroundShell() {
       }
 
       const newCode = generateExampleCode(spec, {
-        mode: 'playground',
+        mode: 'playground', themeExpression: selection.current,
         data,
         patches: patchesRef.current,
       })
@@ -250,10 +256,27 @@ export function PlaygroundShell() {
     [spec, data]
   )
 
+  useEffect(() => {
+    if (selection.current === expression) return
+    selection.current = expression
+    const result = resultRef.current
+    if (!result?.chart) return
+    result.chart.forceReplaceTheme(theme)
+    delete patchesRef.current.theme
+    setReadback(buildReadback(result))
+    const edited = codeRef.current !== lastGeneratedCodeRef.current
+    const next = edited
+      ? codeRef.current.trimEnd() + '\nchart.forceReplaceTheme(' + expression + ')\n'
+      : generateExampleCode(spec, { mode: 'playground', themeExpression: expression, data, patches: patchesRef.current })
+    if (!edited) lastGeneratedCodeRef.current = next
+    codeRef.current = next
+    setCode(next)
+  }, [expression, theme, spec, data])
+
   /** 還原範例：回到設定檔初始狀態 */
   const handleReset = useCallback(() => {
     patchesRef.current = {}
-    const initialCode = generateExampleCode(spec, { mode: 'playground' })
+    const initialCode = generateExampleCode(spec, { mode: 'playground', themeExpression: selection.current })
     codeRef.current = initialCode
     lastGeneratedCodeRef.current = initialCode
     setCode(initialCode)
@@ -313,8 +336,9 @@ export function PlaygroundShell() {
     <div className="flex flex-col lg:h-[calc(100dvh-4rem)]">
       {/* Playground header：範例切換 + 功能按鈕（內容寬度與 SiteHeader 一致） */}
       <div className="shrink-0 border-b bg-background">
-        <div className="mx-auto flex h-14 w-full max-w-screen-2xl items-center gap-2 px-4 md:px-6">
-          <ExampleSwitcher currentId={spec.id} currentTitle={exampleTitle} />
+        <div className="mx-auto flex h-14 w-full max-w-screen-2xl items-center gap-2 overflow-x-auto px-4 md:px-6">
+          <DemoThemeContext.Provider value={theme}><ExampleSwitcher currentId={spec.id} currentTitle={exampleTitle} /></DemoThemeContext.Provider>
+          <PaletteControls />
           <div className="ml-auto flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleReset}>
             <RotateCcw aria-hidden="true" />
@@ -374,7 +398,7 @@ export function PlaygroundShell() {
           className="min-h-0 min-w-0 flex-1 bg-background"
         >
           {/* relative：OrbCharts 的 SVG 為 position:absolute，容器必須是 positioned ancestor */}
-          <div ref={chartElRef} className="relative h-[60dvh] w-full lg:h-full" />
+          <div style={{ backgroundColor: theme.colors[mode].background }} ref={chartElRef} className="relative h-[60dvh] w-full lg:h-full" />
         </section>
       </div>
 

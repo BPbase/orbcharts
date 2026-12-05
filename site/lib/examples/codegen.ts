@@ -15,6 +15,8 @@ export interface CodegenPatches {
 }
 
 export interface CodegenOptions {
+  themeName?: string
+  themeExpression?: string
   mode: 'playground' | 'standalone'
   /** 覆寫資料（遊樂場編輯後重新產生程式碼用） */
   data?: ExampleData
@@ -112,7 +114,7 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
 
   const chartOptionLines = ['  data,', spec.chart.theme
     ? `  theme: ${serializeValue(spec.chart.theme, 1)},`
-    : '  theme: pulsar,']
+    : `  theme: ${options.themeExpression ?? 'pulsar'},`]
   if (spec.chart.encoding && Object.keys(spec.chart.encoding).length > 0) {
     chartOptionLines.push(`  encoding: ${serializeValue(spec.chart.encoding, 1)},`)
   }
@@ -141,7 +143,7 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
       externalByPkg.get(pkg)!.push(t)
     }
     const importLines = [
-      `import { ${['OrbCharts', ...(!spec.chart.theme ? ['pulsar'] : []), ...basicPlugins].join(', ')} } from 'orbcharts'`,
+      `import { ${['OrbCharts', ...(!spec.chart.theme ? [options.themeName ?? 'pulsar'] : []), ...basicPlugins].join(', ')} } from 'orbcharts'`,
       ...Array.from(externalByPkg.entries()).map(
         ([pkg, names]) => `import { ${names.join(', ')} } from '${pkg}'`
       ),

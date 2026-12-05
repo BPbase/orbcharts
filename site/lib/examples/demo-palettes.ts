@@ -215,10 +215,10 @@ const catalog = {
       "zh": "經典",
       "group": "classic",
       "rank": null,
-      "description": "沿用 OrbCharts 現行的 Tableau 風格分類色，作為比較基準。",
-      "descriptionEn": "The current Tableau-inspired OrbCharts palette, kept as the comparison baseline.",
-      "night": "純黑底搭配 core 原有亮色，維持既有系列的對應。",
-      "nightEn": "The original core series colors on black preserve existing assignments.",
+      "description": "陶藍與杏橙並坐，鼠尾草綠和玫瑰粉像霧面紙上的淡彩。",
+      "descriptionEn": "Stoneware blue and apricot sit beside sage and rose, like soft inks on matte paper.",
+      "night": "黑底襯出粉藍與暖杏，像夜裡亮起的彩窗。",
+      "nightEn": "Powder blue and warm apricot glow like stained glass against black.",
       "id": "classic"
     }
   ]

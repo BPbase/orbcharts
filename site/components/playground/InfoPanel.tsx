@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
+import { usePalette } from '@/components/examples/usePalette'
 import { ExternalLink } from 'lucide-react'
 import { Link } from '@/lib/i18n/navigation'
 import { generateExampleCode } from '@/lib/examples/codegen'
@@ -23,9 +24,10 @@ export function InfoPanel({ spec, exampleTitle }: Props) {
   const meta = pluginMeta[spec.plugin]
   const dataFormat = getExampleDataFormat(spec)
 
+  const { palette, mode } = usePalette()
   const standaloneCode = useMemo(
-    () => generateExampleCode(spec, { mode: 'standalone' }),
-    [spec]
+    () => generateExampleCode(spec, { mode: 'standalone', themeName: palette.id, themeExpression: mode === 'dark' ? `{ ...${palette.id}, colorScheme: 'dark' }` : palette.id }),
+    [spec, palette.id, mode]
   )
 
   return (

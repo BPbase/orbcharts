@@ -1,10 +1,10 @@
 'use client'
 
-import { useMemo, useState, type ReactNode, type CSSProperties } from 'react'
+import { type ReactNode, type CSSProperties } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { ChevronDown, Moon, Sun } from 'lucide-react'
 import * as presets from '@orbcharts/theme-basic'
-import type { ColorScheme } from '@orbcharts/core'
+import { usePalette } from './usePalette'
 import catalog from '@/lib/examples/demo-palettes'
 import { Link } from '@/lib/i18n/navigation'
 import { Button } from '@/components/ui/button'
@@ -22,20 +22,14 @@ function Swatches({ colors }: { colors: readonly string[] }) {
   </span>
 }
 
-export function DemoThemes({ children }: { children: ReactNode }) {
+export function PaletteControls() {
   const t = useTranslations('Demo.palette')
   const locale = useLocale() === 'en' ? 'en' : 'zh'
-  const [name, setName] = useState('Pulsar')
-  const [mode, setMode] = useState<ColorScheme>('light')
-  const palette = catalog.themes.find(p => p.name === name)!
-  const theme = useMemo(() => ({ ...presets[palette.id], colorScheme: mode }), [palette, mode])
+  const { palette, mode, theme, select } = usePalette()
   const displayName = (p: (typeof catalog.themes)[number]) => locale === 'zh' ? `${p.name} ${p.zh}` : p.name
-  const background = theme.colors[mode].background
 
   return (
-    <DemoThemeContext.Provider value={theme}>
-      <div className="mt-6 space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
+    <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" aria-label={`${t('label')} · ${displayName(palette)}`}>
@@ -43,12 +37,12 @@ export function DemoThemes({ children }: { children: ReactNode }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-96 max-w-[calc(100vw-2rem)]">
-              <DropdownMenuRadioGroup value={name} onValueChange={setName}>
+              <DropdownMenuRadioGroup value={palette.id} onValueChange={id => select(id, mode)}>
                 {Object.entries(catalog.groups).map(([group, label]) => (
                   <div key={group} role="group" aria-label={label[locale]}>
                     <DropdownMenuLabel className="text-xs text-muted-foreground">{label[locale]}</DropdownMenuLabel>
                     {catalog.themes.filter(p => p.group === group).map(p =>
-                      <DropdownMenuRadioItem key={p.name} value={p.name} textValue={displayName(p)}>
+                      <DropdownMenuRadioItem key={p.name} value={p.id} textValue={displayName(p)}>
                         <div className="w-full space-y-1">
                           <div className="flex items-center justify-between gap-2">
                             <strong className="font-medium">{displayName(p)}</strong>
@@ -68,11 +62,25 @@ export function DemoThemes({ children }: { children: ReactNode }) {
           <div role="group" aria-label={t('mode')} className="flex gap-1">
             {(['light', 'dark'] as const).map(m =>
               <Button key={m} size="sm" variant={m === mode ? 'default' : 'outline'}
-                aria-pressed={m === mode} onClick={() => setMode(m)}>
+                aria-pressed={m === mode} onClick={() => select(palette.id, m)}>
                 {m === 'light' ? <Sun /> : <Moon />}{t(m)}
               </Button>
             )}
           </div>
+    </div>
+  )
+}
+
+export function DemoThemes({ children }: { children: ReactNode }) {
+  const { palette, mode, theme } = usePalette()
+  const background = theme.colors[mode].background
+  const t = useTranslations('Demo.palette')
+  const locale = useLocale()
+  return (
+    <DemoThemeContext.Provider value={theme}>
+      <div className="mt-6 space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <PaletteControls />
           <Link className="text-sm underline underline-offset-4" href="/docs/guides/demo-palettes">{t('catalog')}</Link>
         </div>
         <div role="group" aria-label={t('swatches')} className="flex w-fit max-w-full flex-wrap gap-1 rounded p-1.5" style={{ backgroundColor: background }}>

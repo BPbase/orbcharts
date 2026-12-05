@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react'
-import { Link } from '@/lib/i18n/navigation'
+import { ExampleLink } from './ExampleLink'
 import { cn } from '@/lib/utils'
 import type { ExampleSpec } from '@/lib/examples/types'
 import { ExampleChart } from './ExampleChart'
@@ -26,7 +26,7 @@ interface Props {
 export function ExampleCard({ spec, title, openLabel, variant = 'default', selected }: Props) {
   if (variant === 'compact') {
     return (
-      <Link
+      <ExampleLink menuItem
         href={`/playground?example=${spec.id}`}
         aria-label={openLabel}
         aria-current={selected ? 'true' : undefined}
@@ -37,7 +37,7 @@ export function ExampleCard({ spec, title, openLabel, variant = 'default', selec
           selected && 'border-brand bg-brand/5'
         )}
       >
-        <div className="aspect-[4/3] w-full border-b bg-background p-1">
+        <div className="aspect-[4/3] w-full border-b bg-[var(--demo-chart-background,var(--background))] p-1">
           <ExampleChart exampleId={spec.id} />
         </div>
         <div
@@ -52,12 +52,12 @@ export function ExampleCard({ spec, title, openLabel, variant = 'default', selec
           />
           <span className="truncate">{title}</span>
         </div>
-      </Link>
+      </ExampleLink>
     )
   }
 
   return (
-    <Link
+    <ExampleLink
       href={`/playground?example=${spec.id}`}
       aria-label={openLabel}
       className={cn(
@@ -76,6 +76,6 @@ export function ExampleCard({ spec, title, openLabel, variant = 'default', selec
           className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
         />
       </div>
-    </Link>
+    </ExampleLink>
   )
 }
