@@ -52,3 +52,15 @@
   .copy h1 { font-size: clamp(54px, 17vw, 125px); margin: 25px 0 15px; }
   .description { max-width: min(90vw, 36rem); }
 }
+
+.orb {
+  position: absolute;
+  width: max(40px, calc(var(--halo-radius, 0px) * 2));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3cd 0, #ff984f var(--orb-radius, 0px), #ff874268 var(--orb-radius, 0px), transparent var(--halo-radius, 0px));
+  touch-action: none;
+  cursor: grab;
+}
+.orb:active { cursor: grabbing; }

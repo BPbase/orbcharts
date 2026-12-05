@@ -47,7 +47,7 @@ export default async function DemoPage({ params }: Props) {
                     </span>
                   </div>
                   <p className="mt-2 text-sm text-muted-foreground">{t(`Plugins.${plugin}`)}</p>
-                  <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 min-[120.0625rem]:grid-cols-6">
                     {examples.map((spec) => {
                       const title = t(`Examples.${spec.titleKey}`)
                       return (
