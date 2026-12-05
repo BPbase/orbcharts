@@ -6339,7 +6339,7 @@
       },
       "Hexbin.countLabel": {
         "type": "string",
-        "doc": "Tooltip 與事件資料中顯示的計數欄名，預設為 Count。"
+        "doc": "Tooltip 與事件資料中顯示的計數欄名，預設 auto 依圖表語系顯示：中文為「筆數」，其他為 Count。傳入文字可覆寫欄名。"
       },
       "Hexbin.radius": {
         "type": "number",

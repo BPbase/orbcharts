@@ -45,11 +45,11 @@ function setup (props: Props) {
 
   combineLatest({
     panels: scatterPlotPanels(context), params: props.layerParams$, theme: context.theme$,
-    size: context.size$
-  }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(({ panels, params, theme, size }) => {
+    size: context.size$, locale: context.locale$
+  }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(({ panels, params, theme, size, locale }) => {
     cancelAnimationFrame(frame)
     clearHover()
-    const scene = buildHexPanels(panels, params.radius, theme, params.countLabel)
+    const scene = buildHexPanels(panels, params.radius, theme, locale, params.countLabel)
     renderer.update(scene, size, params.radius)
     const duration = styles.transitionDuration
     const start = performance.now()

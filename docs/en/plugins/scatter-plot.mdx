@@ -270,7 +270,7 @@ The `Hexbin` layer from `@orbcharts/plugin-density` uses the same multivariate d
 | Parameter | Default | Purpose |
 |---|---|---|
 | `Hexbin.radius` | `12` | Distance from a hexagon’s center to a vertex in CSS pixels. Accepts a finite positive number. |
-| `Hexbin.countLabel` | `'Count'` | Count label in the tooltip and event data. Set it to a translated label if needed. |
+| `Hexbin.countLabel` | `'auto'` | Count label in the tooltip and event data. The default is 筆數 for Chinese and Count for other or unrecognized locales. Set a string to override it. |
 
 Zooming, resizing, and filtering recompute the bins. Counts use the theme’s `sequential` palette across all visible bins. The tooltip shows the count. The event exposes the count in `target.value` and the model records in `target.data.members`.
 

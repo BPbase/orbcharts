@@ -19,6 +19,7 @@
 - **直接在瀏覽器載入 ES 模組**：若原本只複製單一 `dist/*.es.js`，請改用 bundler 從套件名稱匯入，或改載入自帶相依套件的 UMD 檔。新的 ES 入口會引用 `dist/es/` 下的模組與外部套件。
 
 ### Added
+- 六角密度圖新增 `Hexbin.countLabel`，可自訂 Tooltip 計數欄名；預設依圖表語系顯示「筆數」或 `Count`。
 - `orbcharts` 統一匯出 core、theme-basic 與 plugin-basic；density、flow、set、wordcloud 維持按需安裝。
 - 新增 `@orbcharts/theme-basic`，具名匯出 17 組可共用的唯讀主題，每組含淺色與深色各 20 個類別色。官網展示以 `pulsar` 起始。
 - **依數值上色**：`encoding.color.by` 新增 `'value'`，搭配 `scale`（`'sequential'` / `'diverging'`）、`domain`（`'auto'` 或 `[min, max]`）、`midpoint`、`dimension`（multivariate 使用的維度）。core 依數值算出每筆資料的顏色，既有以 `'data'` 取色的 Layer 不需修改即可套用，可用於熱力圖、依數值深淺上色的 TreeMap、泡泡等。色票之間在 OKLab 色彩空間插值。
@@ -69,7 +70,6 @@
   - `@orbcharts/plugin-set` 提供 `SetPlot` 的 `Venn`，以 venn.js 繪製 series 資料。系列名稱以分隔符號（預設 `&`）標示交集，支援單一集合與高階交集的命中及高亮。
 
 ### Changed
-- 六角密度圖的 Tooltip 計數欄名預設為 `Count`，所有語系一致；中文可設定 `Hexbin.countLabel: '筆數'`。
 - `OrbCharts` 建構式要求完整的 `theme`，core 移除內建配色。
 - GridPlot 的 `Bar`、`BarsPN`、`TriangleBar`、`StackedBar` 的 `barGroupPadding` 新增 `'auto'` 並設為預設值（原本為固定的 40、20、10px）：群組間距為類別寬度的 30%，但不超過原本的預設值；`barWidth` 也是 `'auto'` 時，群組內的 `barPadding` 不超過每根長條可用寬度的 20%。修正類別多（或 series 多）時長條被壓到 1px 的問題。對既有使用者的影響：類別寬度夠大時（Bar 約 133px 以上）外觀不變；類別較多的圖表長條變寬、間距變小。要維持原本的外觀，請明確設定 `barGroupPadding: 40`（TriangleBar 為 20、StackedBar 為 10）。
 - GridPlot、CategoricalPlot、RankedPlot 類別軸的 `tickFormat` 與 GridPlot、CategoricalPlot CategoryGuide 的 `labelTextFormat` 預設值由函式 `text => text` 改為 `'auto'`（文字類別同樣原樣顯示，輸出不變）；讀取預設參數的程式會取得字串 `'auto'`。

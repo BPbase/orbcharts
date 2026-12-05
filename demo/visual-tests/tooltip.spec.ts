@@ -64,3 +64,17 @@ for (const renderer of ['svg', 'canvas']) {
     }).toPass()
   })
 }
+
+test.describe('中文語系的六角密度圖', () => {
+  test.use({ locale: 'zh-TW' })
+  test('計數直接顯示在第一列', async ({ page }) => {
+    await page.goto('/visual?case=scatter-hexbin&renderer=svg')
+    const mark = page.locator('.orbcharts-ScatterPlot-Hexbin path').last()
+    const rows = page.locator('.orbcharts-Tooltip-Tooltip__content text')
+    await expect(async () => {
+      await mark.hover()
+      await expect(rows).toHaveText([/筆數\s*\d+/], { timeout: 300 })
+      await expect(rows).toHaveAttribute('y', '0')
+    }).toPass({ timeout: 5000 })
+  })
+})

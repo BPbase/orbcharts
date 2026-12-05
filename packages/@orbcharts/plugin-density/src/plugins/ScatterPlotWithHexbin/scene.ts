@@ -28,7 +28,7 @@ export interface HexPanel {
   cells: HexCell[]
 }
 
-export function buildHexPanels (inputs: PanelInput[], radius: number, theme: Theme, countLabel: string): HexPanel[] {
+export function buildHexPanels (inputs: PanelInput[], radius: number, theme: Theme, locale: string, countLabel: string): HexPanel[] {
   const panels = inputs.map(({ left, top, width, height, points, xScale, yScale }) => {
     const projected = points.map(p => ({ x: xScale(p.x), y: yScale(p.y), datum: p.datum }))
     return { left, top, width, height, ...binPanel(projected, width, height, radius) }
@@ -38,6 +38,9 @@ export function buildHexPanels (inputs: PanelInput[], radius: number, theme: The
     for (const cell of panel.cells) maxCount = Math.max(maxCount, cell.members.length)
   }
   const color = createColorScale(resolveThemeColors(theme).sequential, [0, maxCount])
+  const label = countLabel === 'auto'
+    ? (locale.split('-')[0] === 'zh' ? '筆數' : 'Count')
+    : countLabel
   return panels.map((panel, i) => ({
     ...panel,
     cells: panel.cells.map(({ x, y, members }, index) => {
@@ -48,7 +51,7 @@ export function buildHexPanels (inputs: PanelInput[], radius: number, theme: The
         modelType: 'multivariate', id: `hexbin-${i}-${x}-${y}`, index,
         series: sameSeries ? first.series : '', seriesIndex: sameSeries ? first.seriesIndex : -1,
         name: '', category: '', categoryIndex: -1, value: count, color: color(count),
-        multivariate: [{ name: countLabel, index: 0, value: count }], data: { count, members }
+        multivariate: [{ name: label, index: 0, value: count }], data: { count, members }
       }
       return { x, y, members, target }
     })

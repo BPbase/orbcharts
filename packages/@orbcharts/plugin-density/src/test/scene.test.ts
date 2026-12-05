@@ -32,7 +32,7 @@ describe('六角箱面板與事件資料', () => {
       { ...panel, points: [a, b, point(50, 'B')] },
       { ...panel, left: 70, points: [a, a, point(20, 'A')] }
     ]
-    const [first, second] = buildHexPanels(inputs, 8, theme, '筆數')
+    const [first, second] = buildHexPanels(inputs, 8, theme, 'zh-TW', 'auto')
     expect(first.cells).toHaveLength(1)
     expect(second.cells).toHaveLength(2)
     expect(first.cells[0].target).toMatchObject({
@@ -44,12 +44,23 @@ describe('六角箱面板與事件資料', () => {
     expect(second.cells[0].target.series).toBe('A')
   })
 
+  it.each([
+    ['zh-Hans', 'auto', '筆數'],
+    ['fr-FR', 'auto', 'Count'],
+    ['und', 'auto', 'Count'],
+    ['zh-TW', '觀測數', '觀測數'],
+    ['en-US', '觀測數', '觀測數']
+  ])('語系 %s 與設定 %s 顯示 %s', (locale, label, expected) => {
+    const [panelResult] = buildHexPanels([{ ...panel, points: [point(3, 'A')] }], 10, theme, locale, label)
+    expect(panelResult.cells[0].target.multivariate[0].name).toBe(expected)
+  })
+
   it('切換佈景採用對應色階，更新時空面板會清空', () => {
     const input = { ...panel, points: [point(3, 'A')] }
-    const light = buildHexPanels([input], 10, theme, 'Count')
-    const dark = buildHexPanels([input], 10, { ...theme, colorScheme: 'dark' }, 'Count')
+    const light = buildHexPanels([input], 10, theme, 'en-US', 'auto')
+    const dark = buildHexPanels([input], 10, { ...theme, colorScheme: 'dark' }, 'en-US', 'auto')
     expect(light[0].cells[0].target.color).not.toBe(dark[0].cells[0].target.color)
     expect(light[0].cells[0].target.multivariate[0].name).toBe('Count')
-    expect(buildHexPanels([{ ...panel, points: [] }], 10, theme, 'Count')[0].cells).toEqual([])
+    expect(buildHexPanels([{ ...panel, points: [] }], 10, theme, 'en-US', 'auto')[0].cells).toEqual([])
   })
 })

@@ -270,7 +270,7 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 | 參數 | 預設值 | 用途 |
 |---|---|---|
 | `Hexbin.radius` | `12` | 中心到頂點的距離，以 CSS 像素為單位，接受有限正數。 |
-| `Hexbin.countLabel` | `'Count'` | Tooltip 與事件資料中的計數欄名。例如設為 `筆數`。 |
+| `Hexbin.countLabel` | `'auto'` | Tooltip 與事件資料中的計數欄名。預設依圖表語系顯示，中文為「筆數」，其他或無法辨識時為 `Count`。可傳入自訂文字。 |
 
 縮放、調整尺寸或篩選後會重新分箱。顏色依目前可見箱的筆數套用佈景的 `sequential` 色票。Tooltip 顯示筆數，事件的 `target.value` 是該箱筆數，`target.data.members` 保留箱內每一筆模型資料。
 
@@ -280,7 +280,7 @@ import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
 
 const plot = new ScatterPlotWithHexbin({ Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} })
 const chart = new OrbCharts(el, { theme: orionSpur, data, plugins: [plot, new Tooltip()] })
-plot.updateParams({ Hexbin: { radius: 16, countLabel: '筆數' } })
+plot.updateParams({ Hexbin: { radius: 16, countLabel: '觀測數' } })
 ```
 
 自訂圖層可從 `@orbcharts/plugin-basic` 匯入 `scatterPlotConfig` 與 `scatterPlotPanels(context)`。複製設定與 `layers` 陣列後加入圖層，即可沿用座標軸、各面板的位置與比例尺。
