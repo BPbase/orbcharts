@@ -2,7 +2,7 @@ import * as d3 from 'd3'
 import { bindCanvasHoverEvents } from '../utils/canvasHoverEvents'
 
 /**
- * 泡泡類 canvas Layer（RaisedBubble、RankedBubble）共用的工具
+ * 泡泡類 canvas Layer（CategoryBubble、RankBubble）共用的工具
  */
 
 // 清除 highlight 時淡回的時間（同 SVG 版 transition('highlight').duration(200)，ease 為 d3 預設的 easeCubic）

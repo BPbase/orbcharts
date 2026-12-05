@@ -14,7 +14,7 @@ import type {
 import { interpolateMatrix } from './canvasTransition'
 
 /**
- * GridPlot 的 Point、Line、LineArea canvas 版共用的工具
+ * GridPlot 的 Point、Line、Area canvas 版共用的工具
  * - createCanvasAnimator：以單一 d3.timer 驅動多個補間，每個影格只重繪一次
  * - observeGridCanvasTransform：外層變形（layout → series container → axes → graphic），
  *   container 與 graphic 群組的變形補間方式同 SVG 版 gridSelectionsObservable
@@ -100,7 +100,7 @@ export interface GridCanvasTransform {
   seriesMatrices: DOMMatrix[]
   // graphic 群組的變形（補間中為目前值）
   graphicMatrix: DOMMatrix
-  // graphic 群組變形的目標值（例如 LineArea 計算面積底線用）
+  // graphic 群組變形的目標值（例如 Area 計算面積底線用）
   graphicTransform: TransformData | null
   ready: boolean
 }

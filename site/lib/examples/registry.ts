@@ -74,7 +74,7 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [
         {
           type: 'GridPlot',
-          params: { LineArea: {}, Line: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} },
+          params: { Area: {}, Line: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} },
         },
         { type: 'Tooltip' },
         { type: 'Legend' },
@@ -242,14 +242,14 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    // #22 正負值長條圖：BarsPN 讓所有 series 畫在類別的同一個位置（收入往上、支出往下）
+    // #22 正負值長條圖：DivergingBar 讓所有 series 畫在類別的同一個位置（收入往上、支出往下）
     id: 'grid-plot-positive-negative-bar',
     plugin: 'GridPlot',
     titleKey: 'gridPositiveNegativeBar',
     dataKey: 'profitLossData',
     chart: {
       plugins: [
-        { type: 'GridPlot', params: { BarsPN: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} } },
+        { type: 'GridPlot', params: { DivergingBar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
@@ -321,7 +321,7 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    // #26 人口金字塔：BarsPN + mirrorSeries（男性往反方向繪製），數值軸以 0 對稱、刻度顯示絕對值
+    // #26 人口金字塔：DivergingBar + mirrorSeries（男性往反方向繪製），數值軸以 0 對稱、刻度顯示絕對值
     id: 'grid-plot-population-pyramid',
     plugin: 'GridPlot',
     titleKey: 'gridPopulationPyramid',
@@ -331,7 +331,7 @@ export const exampleRegistry: ExampleSpec[] = [
         {
           type: 'GridPlot',
           params: {
-            BarsPN: {},
+            DivergingBar: {},
             CategoryAxis: {},
             ValueAxis: {},
             direction: 'left-right',
@@ -344,7 +344,7 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    // #27 堆疊區域圖：StackedLineArea 與 StackedBar 共用堆疊計算
+    // #27 堆疊區域圖：StackedArea 與 StackedBar 共用堆疊計算
     id: 'grid-plot-stacked-area',
     plugin: 'GridPlot',
     titleKey: 'gridStackedArea',
@@ -353,7 +353,7 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [
         {
           type: 'GridPlot',
-          params: { StackedLineArea: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} },
+          params: { StackedArea: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} },
         },
         { type: 'Tooltip' },
         { type: 'Legend' },
@@ -571,7 +571,7 @@ export const exampleRegistry: ExampleSpec[] = [
     // #50 百分比堆疊區域圖
     id: 'grid-plot-percent-area', plugin: 'GridPlot', titleKey: 'gridPercentArea', dataKey: 'trafficMix',
     chart: { plugins: [
-      { type: 'GridPlot', params: { StackedLineArea: {}, stackNormalize: true, valueScale: { scaleRange: [0, 1] }, CategoryAxis: {}, StackedValueAxis: {} } },
+      { type: 'GridPlot', params: { StackedArea: {}, stackNormalize: true, valueScale: { scaleRange: [0, 1] }, CategoryAxis: {}, StackedValueAxis: {} } },
       { type: 'Tooltip' }, { type: 'Legend' },
     ] }
   },
@@ -579,7 +579,7 @@ export const exampleRegistry: ExampleSpec[] = [
     // #51 串流圖
     id: 'grid-plot-streamgraph', plugin: 'GridPlot', titleKey: 'gridStreamgraph', dataKey: 'trafficMix',
     chart: { plugins: [
-      { type: 'GridPlot', params: { StackedLineArea: { lineCurve: 'curveBasis' }, stackOffset: 'wiggle', CategoryAxis: {} } },
+      { type: 'GridPlot', params: { StackedArea: { lineCurve: 'curveBasis' }, stackOffset: 'wiggle', CategoryAxis: {} } },
       { type: 'Tooltip' }, { type: 'Legend' },
     ] }
   },
@@ -663,14 +663,14 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    // 甜甜圈圖：與圓餅圖相同，Pie 的 innerRadius 大於 0 即為環圈，中央以 PieEventText 顯示 hover 的數值
+    // 甜甜圈圖：與圓餅圖相同，Pie 的 innerRadius 大於 0 即為環圈，中央以 CenterText 顯示 hover 的數值
     id: 'partition-plot-donut',
     plugin: 'PartitionPlot',
     titleKey: 'partitionDonut',
     dataKey: 'partitionData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.5 }, PieLabel: {}, PieEventText: {} } },
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.5 }, PieLabel: {}, CenterText: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
@@ -709,7 +709,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'gaugeData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, Indicator: { value: 72, radius: 0.82 }, PieEventText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } } },
+        { type: 'PartitionPlot', params: { Pie: { innerRadius: 0.7, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, PieLabel: { startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }, GaugeNeedle: { value: 72, radius: 0.82 }, CenterText: { renderFn: () => '72', textAttrs: [{ transform: 'translate(0, 40)' }] } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
@@ -770,7 +770,7 @@ export const exampleRegistry: ExampleSpec[] = [
   {
     id: 'partition-plot-ranked-bubble',
     plugin: 'PartitionPlot',
-    titleKey: 'partitionRankedBubble',
+    titleKey: 'partitionRankBubble',
     dataKey: 'bubbleGroupData',
     chart: {
       plugins: [
@@ -782,7 +782,7 @@ export const exampleRegistry: ExampleSpec[] = [
   {
     id: 'partition-plot-grouped-ranked-bubble',
     plugin: 'PartitionPlot',
-    titleKey: 'partitionGroupedRankedBubble',
+    titleKey: 'partitionGroupedRankBubble',
     dataKey: 'bubbleGroupData',
     chart: {
       plugins: [
@@ -1031,10 +1031,10 @@ export const exampleRegistry: ExampleSpec[] = [
   {
     id: 'hierarchy-plot-treemap',
     plugin: 'HierarchyPlot',
-    titleKey: 'hierarchyTreeMap',
+    titleKey: 'hierarchyTreemap',
     dataKey: 'treeData',
     chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { TreeMap: {} } }, { type: 'Tooltip' }, { type: 'Legend' }],
+      plugins: [{ type: 'HierarchyPlot', params: { Treemap: {} } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -1076,10 +1076,10 @@ export const exampleRegistry: ExampleSpec[] = [
   {
     id: 'hierarchy-plot-treemap-drilldown',
     plugin: 'HierarchyPlot',
-    titleKey: 'hierarchyTreeMapDrilldown',
+    titleKey: 'hierarchyTreemapDrilldown',
     dataKey: 'treeData',
     chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { TreeMap: { drilldown: true } } }, { type: 'Tooltip' }, { type: 'Legend' }],
+      plugins: [{ type: 'HierarchyPlot', params: { Treemap: { drilldown: true } } }, { type: 'Tooltip' }, { type: 'Legend' }],
     },
   },
   {
@@ -1125,7 +1125,7 @@ export const exampleRegistry: ExampleSpec[] = [
             RacingBar: { barRadius: 4 },
             ValueLabel: {},
             SeriesLabel: {},
-            CounterText: {},
+            FrameLabel: {},
             ValueAxis: {},
             autoplay: true,
             loop: true,
@@ -1148,7 +1148,7 @@ export const exampleRegistry: ExampleSpec[] = [
           type: 'RacingPlot',
           params: {
             RacingBubble: {},
-            CounterText: {},
+            FrameLabel: {},
             autoplay: true,
             loop: true,
             frameInterval: 600,
@@ -1163,7 +1163,7 @@ export const exampleRegistry: ExampleSpec[] = [
   {
     id: 'ranked-plot-bubble',
     plugin: 'RankedPlot',
-    titleKey: 'rankedBubble',
+    titleKey: 'rankBubble',
     dataKey: 'rankedData',
     chart: {
       // 明確指定 Layer，確保圖軸顯示（與其他範例一致）
@@ -1171,7 +1171,7 @@ export const exampleRegistry: ExampleSpec[] = [
         {
           type: 'RankedPlot',
           params: {
-            RankedBubble: {},
+            RankBubble: {},
             RankAxis: {},
             CategoryAxis: {},
             CategoryZoom: {},
@@ -1192,7 +1192,7 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [
         {
           type: 'CategoricalPlot',
-          params: { RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} },
+          params: { CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} },
         },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
@@ -1371,7 +1371,7 @@ export const exampleRegistry: ExampleSpec[] = [
           params: {
             styles: { highlightTarget: 'series' },
             RankLine: {},
-            RankedBubble: { sizeFactor: 0.65 },
+            RankBubble: { sizeFactor: 0.65 },
             RankAxis: {},
             CategoryAxis: {},
             CategoryGuide: {},

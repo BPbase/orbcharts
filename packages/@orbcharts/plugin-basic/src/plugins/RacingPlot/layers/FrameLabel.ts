@@ -3,20 +3,20 @@ import {
   Subject,
   takeUntil
 } from 'rxjs'
-import type { RacingPlotCounterTextParams, RacingPlotPluginParams } from '../types'
-import { DEFAULT_RACING_PLOT_COUNTER_TEXT_PARAMS } from '../defaults'
+import type { RacingPlotFrameLabelParams, RacingPlotPluginParams } from '../types'
+import { DEFAULT_RACING_PLOT_FRAME_LABEL_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_LABEL } from '../../../const/layerIndex'
 import { defineSVGLayer } from '@orbcharts/core'
 import type { RacingPlotExtendContext } from '../types'
-import { createBaseCounterText } from '../../../baseLayers/BaseCounterText'
+import { createBaseFrameLabel } from '../../../baseLayers/BaseFrameLabel'
 import { validateObject } from '@orbcharts/core'
 
 const pluginName = 'RacingPlot'
-const layerName = 'CounterText'
+const layerName = 'FrameLabel'
 
-export const CounterText = defineSVGLayer<RacingPlotExtendContext, RacingPlotPluginParams, RacingPlotCounterTextParams>({
+export const FrameLabel = defineSVGLayer<RacingPlotExtendContext, RacingPlotPluginParams, RacingPlotFrameLabelParams>({
   name: layerName,
-  defaultParams: DEFAULT_RACING_PLOT_COUNTER_TEXT_PARAMS,
+  defaultParams: DEFAULT_RACING_PLOT_FRAME_LABEL_PARAMS,
   layerIndex: LAYER_INDEX_OF_LABEL,
   initShow: true,
   validator: (params) => {
@@ -64,7 +64,7 @@ export const CounterText = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlu
       d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
     })
 
-    const unsubscribe = createBaseCounterText({
+    const unsubscribe = createBaseFrameLabel({
       selection: d3.select(svgG),
       pluginName,
       layerName,

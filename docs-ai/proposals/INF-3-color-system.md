@@ -8,7 +8,7 @@
 
 ## 1. 目標
 
-1. **依數值上色**：熱力圖、日曆熱力圖、鄰接矩陣、依數值上色的泡泡與 TreeMap，由 core 依數值算出每筆資料的顏色（連續色階）。
+1. **依數值上色**：熱力圖、日曆熱力圖、鄰接矩陣、依數值上色的泡泡與 Treemap，由 core 依數值算出每筆資料的顏色（連續色階）。
 2. **語意色**：漲 / 跌、正 / 負、增 / 減有固定的顏色，並能依地區習慣（紅漲綠跌、綠漲紅跌）設定。
 3. **連續色條圖例**：依數值上色時，Legend 顯示色條與數值範圍。
 4. **深色模式**：連續色階與語意色都有 light / dark 兩組。
@@ -156,7 +156,7 @@ interface ColorScaleInfo {
 | plugin-basic | `utils/orbchartsUtils.ts` | `getColorScheme` 改由 core 匯入；`getColor` 支援 `'positive'`、`'negative'` |
 | plugin-basic | `plugins/Legend/` | `legendType`、連續色條 Layer 繪製 |
 | docs | `api/theme.mdx`、`api/encoding.mdx`（zh / en）、Legend 文件 | 新參數與範例 |
-| demo / 視覺回歸 | `demo/visual-tests/cases.ts` | 依數值上色的 TreeMap 或泡泡、連續色條 Legend、深色模式各一個案例 |
+| demo / 視覺回歸 | `demo/visual-tests/cases.ts` | 依數值上色的 Treemap 或泡泡、連續色條 Legend、深色模式各一個案例 |
 
 ## 6. 測試
 

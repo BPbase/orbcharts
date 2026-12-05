@@ -11,11 +11,11 @@ import {
   Subject, 
   Subscription} from 'rxjs'
 import type { Theme, EventData } from '@orbcharts/core'
-import type { PartitionPlotExtendContext, PartitionPlotPluginParams, PartitionPlotPieEventTextParams } from "../types"
+import type { PartitionPlotExtendContext, PartitionPlotPluginParams, PartitionPlotCenterTextParams } from "../types"
 import type { PieDatum } from '../utils'
 import { defineSVGLayer } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
-import { DEFAULT_PARTITION_PLOT_PIE_EVENT_TEXT_PARAMS } from "../defaults"
+import { DEFAULT_PARTITION_PLOT_CENTER_TEXT_PARAMS } from "../defaults"
 import { seriesCenterSelectionObservable } from "../../../utils/seriesObservables"
 import { getDatumColor } from '../../../utils/orbchartsUtils'
 import { createClassName } from '../../../utils/orbchartsUtils'
@@ -32,7 +32,7 @@ type TextDatum = {
 }
 
 const pluginName = 'PartitionPlot'
-const layerName = 'PieEventText'
+const layerName = 'CenterText'
 const textClassName = createClassName(pluginName, layerName, 'text')
 
 function renderText (
@@ -86,12 +86,12 @@ function createTextData ({ eventData, renderFn, textAttrs, textStyles }: {
   })
 }
 
-function createEachPieEventTexts (context: {
+function createEachCenterTexts (context: {
   containerSelection: d3.Selection<SVGGElement, any, any, unknown>
   computedData$: Observable<ComputedDatumSeries[][]>
   containerComputedSortedData$: Observable<ComputedDatumSeries[]>
   SeriesDataMap$: Observable<Map<string, ComputedDatumSeries[]>>
-  layerParams$: Observable<PartitionPlotPieEventTextParams>
+  layerParams$: Observable<PartitionPlotCenterTextParams>
   pluginParams$: Observable<PartitionPlotPluginParams>
   seriesHighlight$: Observable<ComputedDatumSeries[]>
   seriesContainerPosition$: Observable<ContainerPosition>
@@ -146,7 +146,7 @@ function createEachPieEventTexts (context: {
     // first()
   ).subscribe(data => {
 
-    // console.log('PieEventTexts data', data)
+    // console.log('CenterTexts data', data)
 
     context.containerSelection
       .transition('move')
@@ -239,9 +239,9 @@ function createEachPieEventTexts (context: {
   }
 }
 
-export const PieEventText = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPluginParams, PartitionPlotPieEventTextParams>({
+export const CenterText = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPluginParams, PartitionPlotCenterTextParams>({
   name: layerName,
-  defaultParams: DEFAULT_PARTITION_PLOT_PIE_EVENT_TEXT_PARAMS,
+  defaultParams: DEFAULT_PARTITION_PLOT_CENTER_TEXT_PARAMS,
   layerIndex: LAYER_INDEX_OF_LABEL,
   initShow: false,
   validator: (params) => {
@@ -303,7 +303,7 @@ export const PieEventText = defineSVGLayer<PartitionPlotExtendContext, Partition
             map(data => data[containerIndex] ?? data[0])
           )
 
-          unsubscribeFnArr[containerIndex] = createEachPieEventTexts({
+          unsubscribeFnArr[containerIndex] = createEachCenterTexts({
             containerSelection: containerSelection,
             computedData$: context.computedData$,
             containerComputedSortedData$: containerComputedSortedData$,

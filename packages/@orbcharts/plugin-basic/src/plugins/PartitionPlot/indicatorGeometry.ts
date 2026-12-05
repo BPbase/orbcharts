@@ -1,8 +1,8 @@
 import type { ComputedDatumSeries } from '../../types/ComputedData'
-import type { PartitionPlotIndicatorParams } from './types'
+import type { PartitionPlotGaugeNeedleParams } from './types'
 import { makePieData } from './utils'
 
-export function indicatorGeometry(data: ComputedDatumSeries[], params: PartitionPlotIndicatorParams, box: { width: number, height: number }) {
+export function indicatorGeometry(data: ComputedDatumSeries[], params: PartitionPlotGaugeNeedleParams, box: { width: number, height: number }) {
   const slices = makePieData({ data, startAngle: params.startAngle, endAngle: params.endAngle })
     .filter(s => s.value > 0).sort((a, b) => a.index - b.index)
   const total = slices.reduce((sum, s) => sum + s.value, 0)

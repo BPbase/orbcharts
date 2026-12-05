@@ -13,14 +13,14 @@ import {
 import type { EventData, ColorType, Theme } from '@orbcharts/core'
 import type { ComputedDatumGrid } from '../types/ComputedData'
 import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout } from '../types'
-import type { RankedPlotRankedBubbleParams } from '../plugins/RankedPlot/types'
+import type { RankedPlotRankBubbleParams } from '../plugins/RankedPlot/types'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { getRankSlotY, makeCategoryRankKey } from '../plugins/RankedPlot/rankedLayout'
 
 // ---- Internal types ----
 
-export interface RankedBubbleValueDatum {
+export interface RankBubbleValueDatum {
   categoryIndex: number
   x: number       // ordinalScale(categoryIndex) + ordinalPadding
   y: number       // rankingScale(seriesLabel) 或當期排名槽位 Y
@@ -30,9 +30,9 @@ export interface RankedBubbleValueDatum {
   _refDatum: ComputedDatumGrid
 }
 
-export interface RankedBubbleSeriesDatum extends ComputedDatumGrid {
+export interface RankBubbleSeriesDatum extends ComputedDatumGrid {
   seriesY: number
-  graphicValue: RankedBubbleValueDatum[]
+  graphicValue: RankBubbleValueDatum[]
 }
 
 type ClipPathDatum = {
@@ -41,14 +41,14 @@ type ClipPathDatum = {
   height: number
 }
 
-export interface BaseRankedBubbleContext {
+export interface BaseRankBubbleContext {
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
   computedData$: Observable<ComputedDatumGrid[][]>
   rankedSeriesData$: Observable<ComputedDatumGrid[][]>
   CategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
-  fullParams$: Observable<RankedPlotRankedBubbleParams>
+  fullParams$: Observable<RankedPlotRankBubbleParams>
   styles$: Observable<GraphicStyles>
   gridHighlight$: Observable<ComputedDatumGrid[]>
   rankingItemHeight$: Observable<number>
@@ -67,7 +67,7 @@ export interface BaseRankedBubbleContext {
 /**
  * 計算每個 series（排名列）與其泡泡的位置、半徑、透明度（目標狀態）
  */
-export function rankedBubbleDataObservable ({
+export function rankBubbleDataObservable ({
   rankedSeriesData$,
   fullParams$,
   rankingItemHeight$,
@@ -78,14 +78,14 @@ export function rankedBubbleDataObservable ({
   destroy$
 }: {
   rankedSeriesData$: Observable<ComputedDatumGrid[][]>
-  fullParams$: Observable<RankedPlotRankedBubbleParams>
+  fullParams$: Observable<RankedPlotRankBubbleParams>
   rankingItemHeight$: Observable<number>
   rankingScaleList$: Observable<d3.ScalePoint<string>[]>
   rankMode$?: Observable<'total' | 'category'>
   categoryRankMap$?: Observable<Map<string, number>>
   ordinalScale$: Observable<d3.ScaleLinear<number, number>>
   destroy$: Observable<void>
-}): Observable<RankedBubbleSeriesDatum[]> {
+}): Observable<RankBubbleSeriesDatum[]> {
   // ---- derived scales ----
   const maxRadius$ = combineLatest({
     sizeFactor: fullParams$.pipe(map(p => p.sizeFactor), distinctUntilChanged()),
@@ -164,7 +164,7 @@ export function rankedBubbleDataObservable ({
         const totalYPos = rankingScale(firstDatum.series) ?? 0
         const seriesY = isCategoryMode ? 0 : totalYPos
 
-        const graphicValue: RankedBubbleValueDatum[] = seriesCategoryData
+        const graphicValue: RankBubbleValueDatum[] = seriesCategoryData
           .filter(categoryDatum => data.showZeroValue || (categoryDatum.value !== null && categoryDatum.value !== 0))
           .map((categoryDatum) => {
             let yPos = totalYPos
@@ -183,9 +183,9 @@ export function rankedBubbleDataObservable ({
               _refDatum: categoryDatum
             }
           })
-          .filter((d): d is RankedBubbleValueDatum => d !== null)
+          .filter((d): d is RankBubbleValueDatum => d !== null)
 
-        const bubbleSeriesDatum: RankedBubbleSeriesDatum = {
+        const bubbleSeriesDatum: RankBubbleSeriesDatum = {
           ...firstDatum,
           seriesY,
           graphicValue
@@ -238,7 +238,7 @@ function renderGraphicG ({
   containerSelection: d3.Selection<SVGGElement, any, any, any>
   paddingGClassName: string
   itemGClassName: string
-  bubbleData: RankedBubbleSeriesDatum[]
+  bubbleData: RankBubbleSeriesDatum[]
   transitionDuration: number
   transitionEase: string
 }) {
@@ -250,7 +250,7 @@ function renderGraphicG ({
       update => update,
       exit => exit.remove()
     )
-    .selectAll<SVGGElement, RankedBubbleSeriesDatum>(`g.${itemGClassName}`)
+    .selectAll<SVGGElement, RankBubbleSeriesDatum>(`g.${itemGClassName}`)
     .data(bubbleData, d => d.series)
     .join(
       enter => enter
@@ -266,7 +266,7 @@ function renderGraphicG ({
       exit => exit.remove()
     )
 
-  return containerSelection.selectAll<SVGGElement, RankedBubbleSeriesDatum>(`g.${itemGClassName}`)
+  return containerSelection.selectAll<SVGGElement, RankBubbleSeriesDatum>(`g.${itemGClassName}`)
 }
 
 function renderBubbles ({
@@ -274,13 +274,13 @@ function renderBubbles ({
   bubbleValueClassName,
   transitionDuration
 }: {
-  graphicGSelection: d3.Selection<SVGGElement, RankedBubbleSeriesDatum, any, any>
+  graphicGSelection: d3.Selection<SVGGElement, RankBubbleSeriesDatum, any, any>
   bubbleValueClassName: string
   transitionDuration: number
 }) {
   graphicGSelection.each((datum, i, g) => {
     d3.select(g[i])
-      .selectAll<SVGCircleElement, RankedBubbleValueDatum>(`circle.${bubbleValueClassName}`)
+      .selectAll<SVGCircleElement, RankBubbleValueDatum>(`circle.${bubbleValueClassName}`)
       .data(datum.graphicValue, d => String(d.categoryIndex))
       .join(
         enter => enter.append('circle').attr('class', bubbleValueClassName),
@@ -297,7 +297,7 @@ function renderBubbles ({
       .attr('r', d => d.r)
   })
 
-  return graphicGSelection.selectAll<SVGCircleElement, RankedBubbleValueDatum>(`circle.${bubbleValueClassName}`)
+  return graphicGSelection.selectAll<SVGCircleElement, RankBubbleValueDatum>(`circle.${bubbleValueClassName}`)
 }
 
 function highlightBubbles ({
@@ -305,7 +305,7 @@ function highlightBubbles ({
   ids,
   unhighlightedOpacity
 }: {
-  selection: d3.Selection<SVGCircleElement, RankedBubbleValueDatum, any, any>
+  selection: d3.Selection<SVGCircleElement, RankBubbleValueDatum, any, any>
   ids: string[]
   unhighlightedOpacity: number
 }) {
@@ -319,14 +319,14 @@ function highlightBubbles ({
 
   selection.each((d, i, n) => {
     const datum = d._refDatum
-    d3.select<SVGCircleElement, RankedBubbleValueDatum>(n[i])
+    d3.select<SVGCircleElement, RankBubbleValueDatum>(n[i])
       .style('opacity', ids.includes(datum.id) ? d.opacity : unhighlightedOpacity)
   })
 }
 
 // ---- Main export ----
 
-export function createBaseRankedBubble ({
+export function createBaseRankBubble ({
   selection,
   pluginName,
   layerName,
@@ -345,7 +345,7 @@ export function createBaseRankedBubble ({
   layout$,
   ordinalScale$,
   eventTrigger$
-}: BaseRankedBubbleContext) {
+}: BaseRankBubbleContext) {
   const destroy$ = new Subject<void>()
 
   const clipPathID = createUniID(pluginName, layerName, 'clipPath-box')
@@ -383,7 +383,7 @@ export function createBaseRankedBubble ({
   })
 
   // ---- bubble data with positions（與 canvas 版共用）----
-  const bubbleData$ = rankedBubbleDataObservable({
+  const bubbleData$ = rankBubbleDataObservable({
     rankedSeriesData$,
     fullParams$,
     rankingItemHeight$,
@@ -448,7 +448,7 @@ export function createBaseRankedBubble ({
     switchMap(async d => d)
   ).subscribe(data => {
     data.graphicSelection
-      .on('mouseover', (event: MouseEvent, valueDatum: RankedBubbleValueDatum) => {
+      .on('mouseover', (event: MouseEvent, valueDatum: RankBubbleValueDatum) => {
         eventTrigger$.next({
           eventName: 'mouseover',
           pluginName,
@@ -457,7 +457,7 @@ export function createBaseRankedBubble ({
           event
         })
       })
-      .on('mousemove', (event: MouseEvent, valueDatum: RankedBubbleValueDatum) => {
+      .on('mousemove', (event: MouseEvent, valueDatum: RankBubbleValueDatum) => {
         eventTrigger$.next({
           eventName: 'mousemove',
           pluginName,
@@ -466,7 +466,7 @@ export function createBaseRankedBubble ({
           event
         })
       })
-      .on('mouseout', (event: MouseEvent, valueDatum: RankedBubbleValueDatum) => {
+      .on('mouseout', (event: MouseEvent, valueDatum: RankBubbleValueDatum) => {
         eventTrigger$.next({
           eventName: 'mouseout',
           pluginName,
@@ -475,7 +475,7 @@ export function createBaseRankedBubble ({
           event
         })
       })
-      .on('click', (event: MouseEvent, valueDatum: RankedBubbleValueDatum) => {
+      .on('click', (event: MouseEvent, valueDatum: RankBubbleValueDatum) => {
         eventTrigger$.next({
           eventName: 'click',
           pluginName,

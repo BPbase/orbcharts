@@ -27,7 +27,7 @@ export default function RacingBubblePage () {
   const [renderer, setRenderer] = useState<'svg' | 'canvas'>('canvas')
 
   useEffect(() => {
-    const plot = new RacingPlot({ RacingBubble: {}, CounterText: {}, graphicRenderer: 'canvas', autoplay: true, loop: true })
+    const plot = new RacingPlot({ RacingBubble: {}, FrameLabel: {}, graphicRenderer: 'canvas', autoplay: true, loop: true })
     const chart = new OrbCharts(domRef.current!, {
       theme: classic,
       data,

@@ -1,6 +1,6 @@
 import * as d3 from 'd3'
 
-// 堆疊計算：StackedBar、StackedLineArea、StackedValueAxis 共用（svg 與 canvas 版共用），與 Plugin 無關
+// 堆疊計算：StackedBar、StackedArea、StackedValueAxis 共用（svg 與 canvas 版共用），與 Plugin 無關
 // 輸入為 [series][category] 的資料，輸出每筆資料堆疊後的起點與終點（數值單位）
 
 /**

@@ -28,7 +28,7 @@ import {
 import type { GridCanvasTransform } from '../utils/gridCanvasLineUtils'
 
 /**
- * Line、LineArea canvas 版共用：每個 series 依無值資料分段，每段一條路徑（同 SVG 版每段一個 <path>）
+ * Line、Area canvas 版共用：每個 series 依無值資料分段，每段一條路徑（同 SVG 版每段一個 <path>）
  * - 路徑立即套用（SVG 版的 d 屬性沒有補間）
  * - 進場動畫：同 SVG 版 clipPath 的 rect，裁切寬度從 0 補間到軸寬（transitionDuration / transitionEase），只在 layer 建立時播放一次
  * - highlight（highlightTarget 為 'series' 時）：整個 series 的透明度，套用時立即改變，清除時以 200ms 補間回 1

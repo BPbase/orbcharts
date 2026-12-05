@@ -55,16 +55,16 @@ const viewConfig: Record<
     // 改用 category 分組著色可讓全部 5 個類別都正確顯示（見 home-demo-data.ts 註解）
     encoding: categoricalEncoding,
     plugins: () => [
-      new CategoricalPlot({ RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new CategoricalPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} }),
       new Tooltip(),
       new Legend(),
     ],
   },
-  rankedBubble: {
+  rankBubble: {
     data: entities,
     encoding: defaultEncoding,
     plugins: () => [
-      new RankedPlot({ RankedBubble: {}, RankAxis: {}, CategoryAxis: {} }),
+      new RankedPlot({ RankBubble: {}, RankAxis: {}, CategoryAxis: {} }),
       new Tooltip(),
       new Legend(),
     ],

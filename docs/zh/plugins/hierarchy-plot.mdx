@@ -1,6 +1,6 @@
 ---
 title: HierarchyPlot
-description: HierarchyPlot 是 tree 資料格式的核心 Plugin，支援矩形樹狀圖（TreeMap）、旭日圖（Sunburst）、冰柱圖（Icicle）、樹狀圖（Tree）、圓形打包圖（CirclePack）與力導向樹（ForceTree）。
+description: HierarchyPlot 是 tree 資料格式的核心 Plugin，支援矩形樹狀圖（Treemap）、旭日圖（Sunburst）、冰柱圖（Icicle）、樹狀圖（Tree）、圓形打包圖（CirclePack）與力導向樹（ForceTree）。
 nav:
   group: Plugins
   order: 5
@@ -19,13 +19,13 @@ related:
 
 # HierarchyPlot
 
-`HierarchyPlot` 是處理 `tree` 資料格式的核心 Plugin。同一份階層資料可以自由切換矩形樹狀圖（TreeMap）、旭日圖（Sunburst）、冰柱圖（Icicle）、樹狀圖（Tree / Radial Tree）與圓形打包圖（CirclePack），並支援下鑽與縮放互動。
+`HierarchyPlot` 是處理 `tree` 資料格式的核心 Plugin。同一份階層資料可以自由切換矩形樹狀圖（Treemap）、旭日圖（Sunburst）、冰柱圖（Icicle）、樹狀圖（Tree / Radial Tree）與圓形打包圖（CirclePack），並支援下鑽與縮放互動。
 
 **資料格式：** `tree`
 
 ## 支援的圖表
 
-- [矩形樹狀圖（TreeMap）](#矩形樹狀圖) — `TreeMap` Layer（支援 `drilldown` 下鑽模式）
+- [矩形樹狀圖（Treemap）](#矩形樹狀圖) — `Treemap` Layer（支援 `drilldown` 下鑽模式）
 - [旭日圖（Sunburst）](#旭日圖) — `Sunburst` Layer
 - [冰柱圖（Icicle）](#冰柱圖) — `Icicle` Layer
 - [樹狀圖 / 放射樹狀圖（Tree）](#樹狀圖) — `Tree` Layer（支援 `horizontal` / `vertical` / `radial`）
@@ -34,7 +34,7 @@ related:
 
 ## 快速開始
 
-最少的設定就能畫出一張矩形樹狀圖。HierarchyPlot 預設會顯示 `TreeMap` Layer：
+最少的設定就能畫出一張矩形樹狀圖。HierarchyPlot 預設會顯示 `Treemap` Layer：
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -70,15 +70,15 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 ### 矩形樹狀圖
 
 ```ts
-new HierarchyPlot({ TreeMap: {} })
+new HierarchyPlot({ Treemap: {} })
 ```
 
-`TreeMap` 依階層將空間遞迴切分為巢狀矩形，矩形面積對應 `value`，適合在有限空間中比較大量具階層關係的數值。
+`Treemap` 依階層將空間遞迴切分為巢狀矩形，矩形面積對應 `value`，適合在有限空間中比較大量具階層關係的數值。
 
 #### 可下鑽矩形樹狀圖
 
 ```ts
-new HierarchyPlot({ TreeMap: { drilldown: true } })
+new HierarchyPlot({ Treemap: { drilldown: true } })
 ```
 
 啟用 `drilldown: true` 後，畫面只顯示目前焦點節點的直接子節點；點擊具有子節點的區塊可平滑下鑽進入下一層，點擊上方麵包屑即可返回任意上層。
@@ -144,7 +144,7 @@ new HierarchyPlot({ ForceTree: { expandDepth: 1 } })
 
 ## Layer 顯示機制
 
-HierarchyPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。預設僅 `TreeMap` 顯示，因此 `new HierarchyPlot()` 會繪製矩形樹狀圖；傳入 `{ Sunburst: {} }` 則只顯示旭日圖。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
+HierarchyPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。預設僅 `Treemap` 顯示，因此 `new HierarchyPlot()` 會繪製矩形樹狀圖；傳入 `{ Sunburst: {} }` 則只顯示旭日圖。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 
@@ -155,7 +155,7 @@ HierarchyPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名�
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`TreeMap`、`Sunburst`、`Icicle`、`Tree`、`CirclePack`、`ForceTree`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`Treemap`、`Sunburst`、`Icicle`、`Tree`、`CirclePack`、`ForceTree`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
@@ -167,7 +167,7 @@ HierarchyPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名�
 
 > **關於 `ColorType`**：顏色相關參數使用 `ColorType`（`'data'`、`'primary'` 等），對應 Theme 中定義的色彩。完整說明見 [Theme](/docs/api/theme)。
 
-### TreeMap（矩形樹狀圖）
+### Treemap（矩形樹狀圖）
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
@@ -262,7 +262,7 @@ interface HierarchyPlotPluginParams {
 }
 
 interface HierarchyPlotAllLayerParams {
-  TreeMap: HierarchyPlotTreeMapParams
+  Treemap: HierarchyPlotTreemapParams
   Sunburst: HierarchyPlotSunburstParams
   Icicle: HierarchyPlotIcicleParams
   Tree: HierarchyPlotTreeParams

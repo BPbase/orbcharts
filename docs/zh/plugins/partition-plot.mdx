@@ -86,7 +86,7 @@ new PartitionPlot({ Bubble: {} })  // 泡泡圖
 new PartitionPlot({ Pie: {} })
 ```
 
-`Pie` 負責繪製扇形。可再加上 `PieLabel` 顯示標籤、`PieEventText` 在圓餅中央顯示文字。將 `Pie` 的 `innerRadius` 設為大於 `0` 即成為環圈（甜甜圈）圖。
+`Pie` 負責繪製扇形。可再加上 `PieLabel` 顯示標籤、`CenterText` 在圓餅中央顯示文字。將 `Pie` 的 `innerRadius` 設為大於 `0` 即成為環圈（甜甜圈）圖。
 
 ```ts
 new PartitionPlot({ Pie: { innerRadius: 0.5 }, PieLabel: {} })  // 環圈圖
@@ -170,7 +170,7 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `centerOffset` | `'auto' \| [number, number]` | `'auto'` | 預設 `auto` 將部分圓弧、標籤與指針在扣除 Legend 的區域內置中。傳入 `[x, y]` 從原始中心以像素向右、向下移動；`[0, 0]` 保留原始中心。 |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Waffle、Funnel、ProgressRing、LiquidFill 與 Indicator 的繪製方式，可在執行期切換。Bubble、Pie、Rose 僅支援 svg。 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Waffle、Funnel、ProgressRing、LiquidFill 與 GaugeNeedle 的繪製方式，可在執行期切換。Bubble、Pie、Rose 僅支援 svg。 |
 | `sort` | `((a, b) => number) \| null` | `null` | 資料排序函式；`null` 為不排序 |
 | `separateBy` | `'none' \| 'series' \| 'category' \| 'name'` | `'none'` | 選擇每格的分圖欄位。預設合併。 |
 | `separateSeries` (不建議使用) | `boolean` | `false` | 是否將各系列分開繪製 |
@@ -261,7 +261,7 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 | `labelColorType` | `ColorType` | `'primary'` | 標籤文字顏色 |
 | `sizeScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
 
-### PieEventText（圓餅中央文字）
+### CenterText（圓餅中央文字）
 
 在圓餅中央顯示文字，常用於環圈圖中央的合計或標題。
 
@@ -299,7 +299,7 @@ new PartitionPlot({ Funnel: {} })
 new PartitionPlot({ ProgressRing: { targetValue: 250 } })
 ```
 
-### Indicator（指針）
+### GaugeNeedle（指針）
 
 以儀表般的指針呈現單一數值，常搭配環圈圖使用。
 
@@ -313,7 +313,7 @@ new PartitionPlot({ ProgressRing: { targetValue: 250 } })
 | `colorType` | `ColorType` | `'data'` | 指針顏色 |
 | `value` | `number` | `0` | 指針指向的數值 |
 
-將 Pie 與 Indicator 的起訖角設為相同值，兩者會共用刻度方向。讀值限制在零與面板可見正值總和之間。半圓環使用 −π/2 到 π/2。多層甜甜圈可疊合兩個 PartitionPlot，分別指定 datasetIndex 與不重疊的 Pie 半徑。
+將 Pie 與 GaugeNeedle 的起訖角設為相同值，兩者會共用刻度方向。讀值限制在零與面板可見正值總和之間。半圓環使用 −π/2 到 π/2。多層甜甜圈可疊合兩個 PartitionPlot，分別指定 datasetIndex 與不重疊的 Pie 半徑。
 
 ## 完整 TypeScript 介面
 
@@ -334,12 +334,12 @@ interface PartitionPlotPluginParams {
 interface PartitionPlotAllLayerParams {
   Bubble: PartitionPlotBubbleParams
   Pie: PartitionPlotPieParams
-  PieEventText: PartitionPlotPieEventTextParams
+  CenterText: PartitionPlotCenterTextParams
   PanelLabel: PartitionPlotPanelLabelParams
   PieLabel: PartitionPlotPieLabelParams
   Rose: PartitionPlotRoseParams
   RoseLabel: PartitionPlotRoseLabelParams
-  Indicator: PartitionPlotIndicatorParams
+  GaugeNeedle: PartitionPlotGaugeNeedleParams
   Waffle: PartitionPlotWaffleParams
   Funnel: PartitionPlotFunnelParams
   ProgressRing: PartitionPlotProgressRingParams

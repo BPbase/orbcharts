@@ -3940,7 +3940,7 @@ export default function GridPlotPage() {
     // console.log(domRef.current)
 
     const rankedPlot = new RankedPlot({
-        RankedBubble: {
+        RankBubble: {
             // bubble: {
             //     showZeroValue: true
             // }

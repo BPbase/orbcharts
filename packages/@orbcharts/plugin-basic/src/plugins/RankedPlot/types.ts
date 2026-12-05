@@ -84,7 +84,7 @@ export interface RankedPlotPluginParams {
   /**
    * 資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 目前支援 canvas 的 Layer：RankedBubble、RankLine。
+   * 目前支援 canvas 的 Layer：RankBubble、RankLine。
    */
   graphicRenderer: 'svg' | 'canvas'
 }
@@ -92,7 +92,7 @@ export interface RankedPlotPluginParams {
 // ---- all layer params ----
 
 export interface RankedPlotAllLayerParams {
-  RankedBubble: RankedPlotRankedBubbleParams
+  RankBubble: RankedPlotRankBubbleParams
   RankAxis: RankedPlotRankAxisParams
   CategoryGuide: RankedPlotCategoryGuideParams
   CategoryAxis: RankedPlotCategoryAxisParams
@@ -102,7 +102,7 @@ export interface RankedPlotAllLayerParams {
 
 // ---- layer params ----
 
-export interface RankedPlotRankedBubbleParams {
+export interface RankedPlotRankBubbleParams {
   /** 最大泡泡直徑相對於排名列高的倍率。 */
   sizeFactor: number
   /** area 按面積映射數值，radius 按半徑映射數值。 */
@@ -180,6 +180,6 @@ export interface RankedPlotRankLineParams {
   lineWidth: number
   /** 線條透明度（0–1），預設 `0.85` */
   opacity: number
-  /** 是否連接數值為 0 的資料點（與 `RankedBubble.showZeroValue` 一致），預設 `false` */
+  /** 是否連接數值為 0 的資料點（與 `RankBubble.showZeroValue` 一致），預設 `false` */
   showZeroValue: boolean
 }

@@ -86,7 +86,7 @@ All examples below use the same `series` data—just swap the Layer to change th
 new PartitionPlot({ Pie: {} })
 ```
 
-`Pie` draws the slices. Add `PieLabel` to show labels and `PieEventText` to display text in the center. Set `Pie`'s `innerRadius` greater than `0` to turn it into a donut chart.
+`Pie` draws the slices. Add `PieLabel` to show labels and `CenterText` to display text in the center. Set `Pie`'s `innerRadius` greater than `0` to turn it into a donut chart.
 
 ```ts
 new PartitionPlot({ Pie: { innerRadius: 0.5 }, PieLabel: {} })  // donut chart
@@ -170,7 +170,7 @@ These parameters affect the whole PartitionPlot's behavior, listed alongside Lay
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `centerOffset` | `'auto' \| [number, number]` | `'auto'` | Defaults to `auto` to center partial arcs and their annotations after legend padding. Pass `[x, y]` to shift right and down in pixels from the panel center, or `[0, 0]` for the original center. |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for Waffle, Funnel, ProgressRing, LiquidFill and Indicator. Can be switched at runtime. Bubble, Pie and Rose support svg only. |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for Waffle, Funnel, ProgressRing, LiquidFill and GaugeNeedle. Can be switched at runtime. Bubble, Pie and Rose support svg only. |
 | `sort` | `((a, b) => number) \| null` | `null` | Data sort function; `null` means no sorting |
 | `separateBy` | `'none' \| 'series' \| 'category' \| 'name'` | `'none'` | Select the grouping field for each panel. Defaults to one combined panel. |
 | `separateSeries` (deprecated) | `boolean` | `false` | Whether to draw each series separately |
@@ -261,7 +261,7 @@ Shows the grouping value above each panel. `labelColorType` defaults to `'primar
 | `labelColorType` | `ColorType` | `'primary'` | Label text color |
 | `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
 
-### PieEventText
+### CenterText
 
 Displays text in the center of the pie, often used for a total or title in the center of a donut chart.
 
@@ -299,7 +299,7 @@ new PartitionPlot({ Funnel: {} })
 new PartitionPlot({ ProgressRing: { targetValue: 250 } })
 ```
 
-### Indicator
+### GaugeNeedle
 
 Renders a single value as a gauge-like needle, often paired with a donut chart.
 
@@ -308,12 +308,12 @@ Renders a single value as a gauge-like needle, often paired with a donut chart.
 | `startAngle` | `number` | `-1.5707963267948966` | Start angle (radians, default -π/2) |
 | `endAngle` | `number` | `1.5707963267948966` | End angle (radians, default π/2) |
 | `radius` | `number` | `0.6` | Needle radius (ratio) |
-| `indicatorType` | `'line' \| 'needle' \| 'pin' \| 'triangle'` | `'needle'` | Indicator type |
-| `size` | `number` | `10` | Indicator size |
-| `colorType` | `ColorType` | `'data'` | Indicator color |
+| `indicatorType` | `'line' \| 'needle' \| 'pin' \| 'triangle'` | `'needle'` | GaugeNeedle type |
+| `size` | `number` | `10` | GaugeNeedle size |
+| `colorType` | `ColorType` | `'data'` | GaugeNeedle color |
 | `value` | `number` | `0` | The value the indicator points to |
 
-Set matching start and end angles on Pie and Indicator to align their scales. The reading is clamped between zero and the sum of visible positive values in the panel. Use −π/2 to π/2 for a half donut. For concentric donuts, overlay two PartitionPlot instances with separate datasetIndex values and non-overlapping Pie radii.
+Set matching start and end angles on Pie and GaugeNeedle to align their scales. The reading is clamped between zero and the sum of visible positive values in the panel. Use −π/2 to π/2 for a half donut. For concentric donuts, overlay two PartitionPlot instances with separate datasetIndex values and non-overlapping Pie radii.
 
 ## Full TypeScript interface
 
@@ -334,12 +334,12 @@ interface PartitionPlotPluginParams {
 interface PartitionPlotAllLayerParams {
   Bubble: PartitionPlotBubbleParams
   Pie: PartitionPlotPieParams
-  PieEventText: PartitionPlotPieEventTextParams
+  CenterText: PartitionPlotCenterTextParams
   PanelLabel: PartitionPlotPanelLabelParams
   PieLabel: PartitionPlotPieLabelParams
   Rose: PartitionPlotRoseParams
   RoseLabel: PartitionPlotRoseLabelParams
-  Indicator: PartitionPlotIndicatorParams
+  GaugeNeedle: PartitionPlotGaugeNeedleParams
   Waffle: PartitionPlotWaffleParams
   Funnel: PartitionPlotFunnelParams
   ProgressRing: PartitionPlotProgressRingParams

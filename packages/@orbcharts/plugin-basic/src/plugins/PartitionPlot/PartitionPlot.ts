@@ -34,11 +34,11 @@ import {
 import { PanelLabel } from './layers/PanelLabel'
 import { Bubble } from './layers/Bubble'
 import { Pie } from './layers/Pie'
-import { PieEventText } from './layers/PieEventText'
+import { CenterText } from './layers/CenterText'
 import { PieLabel } from './layers/PieLabel'
 import { Rose } from './layers/Rose'
 import { RoseLabel } from './layers/RoseLabel'
-import { Indicator } from './layers/Indicator'
+import { GaugeNeedle } from './layers/GaugeNeedle'
 import { Waffle } from './layers/Waffle'
 import { Funnel } from './layers/Funnel'
 import { ProgressRing } from './layers/ProgressRing'
@@ -54,7 +54,7 @@ export const PartitionPlot = defineSVGPlugin<
 >({
   name: 'PartitionPlot',
   defaultParams: DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS,
-  layers: [PanelLabel, Bubble, Pie, PieEventText, PieLabel, Rose, RoseLabel, Waffle, Indicator, Funnel, ProgressRing, LiquidFill],
+  layers: [PanelLabel, Bubble, Pie, CenterText, PieLabel, Rose, RoseLabel, Waffle, GaugeNeedle, Funnel, ProgressRing, LiquidFill],
   layerRenderer: params => params.graphicRenderer,
   setup: (props) => {
     // props.context.seriesData$.subscribe(seriesData => {

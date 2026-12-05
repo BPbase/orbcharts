@@ -1,6 +1,6 @@
 import type {
   HierarchyPlotPluginParams,
-  HierarchyPlotTreeMapParams,
+  HierarchyPlotTreemapParams,
   HierarchyPlotSunburstParams,
   HierarchyPlotIcicleParams,
   HierarchyPlotTreeParams,
@@ -27,7 +27,7 @@ export const DEFAULT_HIERARCHY_PLOT_PLUGIN_PARAMS: HierarchyPlotPluginParams = {
   graphicRenderer: 'canvas'
 }
 
-export const DEFAULT_HIERARCHY_PLOT_TREE_MAP_PARAMS: HierarchyPlotTreeMapParams = {
+export const DEFAULT_HIERARCHY_PLOT_TREEMAP_PARAMS: HierarchyPlotTreemapParams = {
   paddingInner: 2,
   paddingOuter: 2,
   labelColorType: 'dataContrast',
@@ -35,7 +35,7 @@ export const DEFAULT_HIERARCHY_PLOT_TREE_MAP_PARAMS: HierarchyPlotTreeMapParams 
   sort: (a, b) => b.value - a.value,
   drilldown: false
 }
-DEFAULT_HIERARCHY_PLOT_TREE_MAP_PARAMS.sort.toString = () => `(a, b) => b.value - a.value`
+DEFAULT_HIERARCHY_PLOT_TREEMAP_PARAMS.sort.toString = () => `(a, b) => b.value - a.value`
 
 export const DEFAULT_HIERARCHY_PLOT_SUNBURST_PARAMS: HierarchyPlotSunburstParams = {
   outerRadius: 0.95,

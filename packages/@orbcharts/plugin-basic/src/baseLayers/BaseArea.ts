@@ -20,12 +20,12 @@ import { getD3TransitionEase } from '../utils/d3Utils'
 import { createClassName, createUniID, getMinMaxValue } from '../utils/orbchartsUtils'
 import { gridCategoryPositionFnObservable, gridSelectionsObservable, gridSeriesPointerEnabledObservable } from '../utils/gridObservables'
 
-export interface BaseLineAreaParams {
+export interface BaseAreaParams {
     lineCurve: AreaCurve;
     linearGradientOpacity: [number, number];
 }
 
-interface BaseLineAreaContext {
+interface BaseAreaContext {
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
@@ -37,7 +37,7 @@ interface BaseLineAreaContext {
   SeriesDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   CategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   pluginParams$: Observable<GridPlotPluginParams>
-  baseLineAreaParams$: Observable<BaseLineAreaParams>
+  baseAreaParams$: Observable<BaseAreaParams>
   styles$: Observable<GraphicStyles>
   gridAxesTransform$: Observable<TransformData>
   gridGraphicTransform$: Observable<TransformData>
@@ -50,7 +50,7 @@ interface BaseLineAreaContext {
   allContainerPosition$: Observable<ContainerPositionScaled[]>
   layout$: Observable<Layout>
   eventTrigger$: Subject<EventData<'grid'>>
-  // 面積下緣的座標（StackedLineArea 為堆疊的起點）；未提供時為數值軸的起點
+  // 面積下緣的座標（StackedArea 為堆疊的起點）；未提供時為數值軸的起點
   getAreaStartY?: (d: ComputedLayoutDatumGrid) => number
 }
 
@@ -97,13 +97,13 @@ export function makeSegmentData (data: ComputedLayoutDatumGrid[]): ComputedLayou
 }
 
 
-function renderLineArea ({ selection, pathClassName, segmentData, areaPath, linearGradientIds, params }: {
+function renderArea ({ selection, pathClassName, segmentData, areaPath, linearGradientIds, params }: {
   selection: d3.Selection<SVGGElement, unknown, any, unknown>
   pathClassName: string
   segmentData: ComputedLayoutDatumGrid[][]
   areaPath: d3.Line<ComputedLayoutDatumGrid>
   linearGradientIds: string[]
-  params: BaseLineAreaParams
+  params: BaseAreaParams
 }): d3.Selection<SVGPathElement, ComputedLayoutDatumGrid[], any, any> {
   // if (!data[0]) {
   //   return undefined
@@ -135,7 +135,7 @@ function renderLineArea ({ selection, pathClassName, segmentData, areaPath, line
   return lineArea
 }
 
-function highlightLineArea ({ selection, seriesLabel, styles }: {
+function highlightArea ({ selection, seriesLabel, styles }: {
   selection: d3.Selection<any, string, any, any>
   seriesLabel: string | null
   styles: GraphicStyles
@@ -168,7 +168,7 @@ function renderLinearGradient ({ defsSelection, computedData, linearGradientIds,
   defsSelection: d3.Selection<SVGDefsElement, any, any, any>
   computedData: ComputedData<'grid'>
   linearGradientIds: string[]
-  params: BaseLineAreaParams
+  params: BaseAreaParams
 }) {
   defsSelection!
     .selectAll<SVGLinearGradientElement, ComputedDatumGrid>('linearGradient')
@@ -256,7 +256,7 @@ function renderClipPath ({ defsSelection, clipPathData, transitionDuration, tran
 
 }
 
-export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
+export const createBaseArea: BaseLayerFn<BaseAreaContext> = ({
   selection,
   pluginName,
   layerName,
@@ -266,7 +266,7 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
   SeriesDataMap$,
   CategoryDataMap$,
   pluginParams$,
-  baseLineAreaParams$,
+  baseAreaParams$,
   styles$,
   gridAxesTransform$,
   gridGraphicTransform$,
@@ -310,13 +310,13 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
 
   const areaPath$: Observable<d3.Line<ComputedLayoutDatumGrid>> = new Observable(subscriber => {
     const paramsSubscription = combineLatest({
-      baseLineAreaParams: baseLineAreaParams$,
+      baseAreaParams: baseAreaParams$,
       valueAxisStart: valueAxisStart$
     }).pipe(
       takeUntil(destroy$)
     )
     .subscribe(d => {
-      const areaPath = createAreaPath(d.baseLineAreaParams.lineCurve, d.valueAxisStart, getAreaStartY)
+      const areaPath = createAreaPath(d.baseAreaParams.lineCurve, d.valueAxisStart, getAreaStartY)
       subscriber.next(areaPath)
     })
     return () => {
@@ -434,7 +434,7 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
     visibleComputedAxesData: visibleComputedAxesData$,
     linearGradientIds: linearGradientIds$,
     areaPath: areaPath$,
-    params: baseLineAreaParams$,
+    params: baseAreaParams$,
   }).pipe(
     takeUntil(destroy$),
     switchMap(async (d) => d),
@@ -455,7 +455,7 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
         // 將資料分段
         const segmentData = makeSegmentData(data.visibleComputedAxesData[i] ?? [])
 
-        pathSelectionArr[i] = renderLineArea({
+        pathSelectionArr[i] = renderArea({
           selection: d3.select(all[i]),
           pathClassName,
           areaPath: data.areaPath,
@@ -638,7 +638,7 @@ export const createBaseLineArea: BaseLayerFn<BaseLineAreaContext> = ({
     ))
   ).subscribe(data => {
     const seriesLabel = data.gridHighlight[0] ? data.gridHighlight[0].series : null
-    highlightLineArea({
+    highlightArea({
       selection: data.graphicGSelection,
       seriesLabel,
       styles: data.styles

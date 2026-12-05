@@ -37,7 +37,7 @@ import {
   valueScaleObservable,
   categoryLabelsObservable
 } from './contextObservables'
-import { RaisedBubble } from './layers/RaisedBubble'
+import { CategoryBubble } from './layers/CategoryBubble'
 import { CategoryGuide } from './layers/CategoryGuide'
 import { CategoryAxis } from './layers/CategoryAxis'
 import { CategoryZoom } from './layers/CategoryZoom'
@@ -55,7 +55,7 @@ export const CategoricalPlot = defineSVGPlugin<
   defaultParams: DEFAULT_CATEGORICAL_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [CategoryAxis, CategoryGuide, CategoryZoom, RaisedBubble, ValueAxis],
+  layers: [CategoryAxis, CategoryGuide, CategoryZoom, CategoryBubble, ValueAxis],
   setup: (props) => {
 
     // ---- chart position ----

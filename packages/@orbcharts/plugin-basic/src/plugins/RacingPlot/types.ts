@@ -56,7 +56,7 @@ export interface RacingPlotPluginParams {
   frameInterval: number
   /**
    * 資料圖形（長條、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
-   * 座標軸、標籤（SeriesLabel、ValueLabel、CounterText）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
+   * 座標軸、標籤（SeriesLabel、ValueLabel、FrameLabel）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
    * 目前支援 canvas 的 Layer：RacingBar、RacingBubble。
    */
   graphicRenderer: 'svg' | 'canvas'
@@ -68,7 +68,7 @@ export interface RacingPlotAllLayerParams {
   RacingBar: RacingPlotRacingBarParams
   ValueLabel: RacingPlotValueLabelParams
   SeriesLabel: RacingPlotSeriesLabelParams
-  CounterText: RacingPlotCounterTextParams
+  FrameLabel: RacingPlotFrameLabelParams
   ValueAxis: RacingPlotValueAxisParams
   RacingBubble: RacingPlotRacingBubbleParams
 }
@@ -97,7 +97,7 @@ export interface RacingPlotSeriesLabelParams {
   seriesLabelColorType: ColorType
 }
 
-export interface RacingPlotCounterTextParams {
+export interface RacingPlotFrameLabelParams {
   renderFn: (
     categoryLabel: string,
     frameIndex: number,

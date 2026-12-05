@@ -4,10 +4,10 @@ import type { RawData, RawDataColumn, DeepPartial, Encoding } from '@orbcharts/c
  * 首頁「快速展示」共用資料 ——
  * entities 是唯一的資料來源：Bar / Bubble / XY Bubble / Categorical Bubble / Ranked Bubble
  * 這 5 種圖表直接原封不動共用這份陣列（只是 Plugin 讀取的欄位不同）。
- * Network Bubble / TreeMap 需要「關聯」而非「數值」，資料模型本質不同，
+ * Network Bubble / Treemap 需要「關聯」而非「數值」，資料模型本質不同，
  * 因此在 entities 之外，各自只附加極少量的結構資料（邊 / 分組節點）。
  *
- * entities 裡的 parent 欄位只有 TreeMap（tree 格式）會讀取，其餘 5 種圖表完全不理會它——
+ * entities 裡的 parent 欄位只有 Treemap（tree 格式）會讀取，其餘 5 種圖表完全不理會它——
  * 但為了讓「資料」面板顯示的內容跟實際餵給圖表的資料一字不差，
  * 這裡直接把 parent 寫死在 entities 本身，不在執行期另外用 .map() 動態補上。
  */
@@ -19,7 +19,7 @@ export const entities: RawDataColumn[] = [
   { id: 'tv', name: 'TV', series: 'Shared', category: 'TV', parent: 'Shared', value: 10, x: 8.0, y: 1.2, z: 10 },
 ]
 
-/** TreeMap 專用：一個根節點 + 2 個分組節點，讓 entities 掛在自己的 parent 底下 */
+/** Treemap 專用：一個根節點 + 2 個分組節點，讓 entities 掛在自己的 parent 底下 */
 export const treeGroups: RawDataColumn[] = [
   { id: 'root', name: 'All Devices', value: null },
   { id: 'Personal', name: 'Personal', parent: 'root', value: null },
@@ -74,14 +74,14 @@ export const demoViews = [
   {
     key: 'categoricalBubble',
     dataset: 'flat',
-    code: 'new CategoricalPlot({ RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })',
+    code: 'new CategoricalPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} })',
     encoding: categoricalEncoding,
     encodingCode: "chart.updateEncoding({ series: { ignore: true }, color: { by: 'category' } })",
   },
   {
-    key: 'rankedBubble',
+    key: 'rankBubble',
     dataset: 'flat',
-    code: 'new RankedPlot({ RankedBubble: {}, RankAxis: {}, CategoryAxis: {} })',
+    code: 'new RankedPlot({ RankBubble: {}, RankAxis: {}, CategoryAxis: {} })',
   },
   {
     key: 'networkBubble',

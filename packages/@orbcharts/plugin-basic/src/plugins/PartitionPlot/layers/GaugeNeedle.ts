@@ -1,12 +1,12 @@
 import { validateObject } from '@orbcharts/core'
 import { LAYER_INDEX_OF_GRAPHIC_COVER } from '../../../const/layerIndex'
 import { getDatumColor } from '../../../utils/orbchartsUtils'
-import { DEFAULT_PARTITION_PLOT_INDICATOR_PARAMS } from '../defaults'
+import { DEFAULT_PARTITION_PLOT_GAUGE_NEEDLE_PARAMS } from '../defaults'
 import { partitionLayer } from '../partitionMarks'
 import { indicatorGeometry } from '../indicatorGeometry'
 
-export const Indicator = partitionLayer({
-  name: 'Indicator', defaultParams: DEFAULT_PARTITION_PLOT_INDICATOR_PARAMS, initShow: false, layerIndex: LAYER_INDEX_OF_GRAPHIC_COVER,
+export const GaugeNeedle = partitionLayer({
+  name: 'GaugeNeedle', defaultParams: DEFAULT_PARTITION_PLOT_GAUGE_NEEDLE_PARAMS, initShow: false, layerIndex: LAYER_INDEX_OF_GRAPHIC_COVER,
   validator: params => validateObject(params, {
     startAngle: { toBeTypes: ['number'] }, endAngle: { toBeTypes: ['number'] },
     radius: { toBe: 'non-negative number', test: v => Number.isFinite(v) && v >= 0 },

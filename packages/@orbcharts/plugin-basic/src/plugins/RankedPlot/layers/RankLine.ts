@@ -44,7 +44,7 @@ const RANK_LINE_CURVES: RankLineCurve[] = [
 export const RankLine = defineLayer<RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotRankLineParams>({
   name: layerName,
   defaultParams: DEFAULT_RANKED_PLOT_RANK_LINE_PARAMS,
-  // 繪製於 RankedBubble（LAYER_INDEX_OF_GRAPHIC）下方，確保泡泡疊在連線之上
+  // 繪製於 RankBubble（LAYER_INDEX_OF_GRAPHIC）下方，確保泡泡疊在連線之上
   layerIndex: LAYER_INDEX_OF_GRAPHIC_GROUND,
   initShow: false,
   validator: (params) => {

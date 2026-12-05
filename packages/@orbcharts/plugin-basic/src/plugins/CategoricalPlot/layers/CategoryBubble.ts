@@ -4,20 +4,20 @@ import {
   map,
   takeUntil
 } from 'rxjs'
-import type { CategoricalPlotRaisedBubblesParams, CategoricalPlotPluginParams } from '../types'
-import { DEFAULT_CATEGORICAL_PLOT_RAISED_BUBBLES_PARAMS } from '../defaults'
+import type { CategoricalPlotCategoryBubbleParams, CategoricalPlotPluginParams } from '../types'
+import { DEFAULT_CATEGORICAL_PLOT_CATEGORY_BUBBLE_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { defineLayer, validateObject } from '@orbcharts/core'
 import type { CategoricalPlotExtendContext } from '../types'
-import { createBaseRaisedBubble } from '../../../baseLayers/BaseRaisedBubble'
-import { createBaseRaisedBubbleCanvas } from '../../../baseLayers/BaseRaisedBubbleCanvas'
+import { createBaseCategoryBubble } from '../../../baseLayers/BaseCategoryBubble'
+import { createBaseCategoryBubbleCanvas } from '../../../baseLayers/BaseCategoryBubbleCanvas'
 
 const pluginName = 'CategoricalPlot'
-const layerName = 'RaisedBubble'
+const layerName = 'CategoryBubble'
 
-export const RaisedBubble = defineLayer<CategoricalPlotExtendContext, CategoricalPlotPluginParams, CategoricalPlotRaisedBubblesParams>({
+export const CategoryBubble = defineLayer<CategoricalPlotExtendContext, CategoricalPlotPluginParams, CategoricalPlotCategoryBubbleParams>({
   name: layerName,
-  defaultParams: DEFAULT_CATEGORICAL_PLOT_RAISED_BUBBLES_PARAMS,
+  defaultParams: DEFAULT_CATEGORICAL_PLOT_CATEGORY_BUBBLE_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
   initShow: true,
   validator: (params) => {
@@ -55,7 +55,7 @@ export const RaisedBubble = defineLayer<CategoricalPlotExtendContext, Categorica
         d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
       })
 
-      const unsubscribe = createBaseRaisedBubble({
+      const unsubscribe = createBaseCategoryBubble({
         selection: d3.select(svgG),
         pluginName,
         layerName,
@@ -79,7 +79,7 @@ export const RaisedBubble = defineLayer<CategoricalPlotExtendContext, Categorica
       }
     },
     canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
-      return createBaseRaisedBubbleCanvas({
+      return createBaseCategoryBubbleCanvas({
         canvas,
         pluginName,
         layerName,

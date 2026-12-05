@@ -72,7 +72,7 @@ export default function RacingPlotPage() {
         // seriesLabelPosition: 'inside-right',
         // seriesLabelPadding: 16,
       },
-      CounterText: {
+      FrameLabel: {
         // renderFn 預設顯示 categoryLabel（即幀標籤 "2000/01" 等）
         textStyles: [
           {

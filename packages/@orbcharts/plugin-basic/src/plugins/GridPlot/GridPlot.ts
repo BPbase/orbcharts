@@ -63,16 +63,16 @@ import { ValueLabel, EndLabel } from './layers/labels'
 import type { GridPlotBarParams } from './types'
 import { CategoryZoom } from './layers/CategoryZoom'
 import { Point } from './layers/Point'
-import { LineArea } from './layers/LineArea'
+import { Area } from './layers/Area'
 import { Line } from './layers/Line'
 import { StackedBar } from './layers/StackedBar'
 import { StackedValueAxis } from './layers/StackedValueAxis'
 import { ValueAxis } from './layers/ValueAxis'
-import { BarsPN } from './layers/BarsPN'
-import { StackedLineArea } from './layers/StackedLineArea'
+import { DivergingBar } from './layers/DivergingBar'
+import { StackedArea } from './layers/StackedArea'
 
 let scaleOwnerId = 0
-const timeLayers = new Set(['Line', 'LineArea', 'Point', 'CategoryAxis', 'CategoryGuide', 'CategoryZoom', 'ValueAxis'])
+const timeLayers = new Set(['Line', 'Area', 'Point', 'CategoryAxis', 'CategoryGuide', 'CategoryZoom', 'ValueAxis'])
 
 // layers 傳入「建構子」，由 createPlugin 在每個 plugin 實例建立時各自實例化
 //（不可在 module 層級共用 layer 單例，否則同頁多個 plugin 實例會互搶 layer）
@@ -85,7 +85,7 @@ export const GridPlot = defineSVGPlugin<
   defaultParams: DEFAULT_SERIES_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（如 Bar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, LineArea, Line, StackedBar, StackedValueAxis, ValueAxis, BarsPN, StackedLineArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel, WaterfallBar, Lollipop, Dumbbell, Marimekko],
+  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, Area, Line, StackedBar, StackedValueAxis, ValueAxis, DivergingBar, StackedArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel, WaterfallBar, Lollipop, Dumbbell, Marimekko],
   setup: (props) => {
     
     // 縮放範圍：由 categoryLink 同步（同組任一 Plugin 的縮放手勢），見 utils/categoryLink.ts

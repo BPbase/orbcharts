@@ -1,4 +1,4 @@
-import type { PartitionPlotLiquidFillParams, PartitionPlotWaffleParams, PartitionPlotFunnelParams, PartitionPlotProgressRingParams, PartitionPlotBubbleParams, PartitionPlotPieEventTextParams, PartitionPlotPieLabelParams, PartitionPlotRoseLabelParams, PartitionPlotRoseParams, PartitionPlotPluginParams, PartitionPlotPieParams, PartitionPlotIndicatorParams, } from './types'
+import type { PartitionPlotLiquidFillParams, PartitionPlotWaffleParams, PartitionPlotFunnelParams, PartitionPlotProgressRingParams, PartitionPlotBubbleParams, PartitionPlotCenterTextParams, PartitionPlotPieLabelParams, PartitionPlotRoseLabelParams, PartitionPlotRoseParams, PartitionPlotPluginParams, PartitionPlotPieParams, PartitionPlotGaugeNeedleParams, } from './types'
 import type { EventData, ModelDatumSeries } from '@orbcharts/core'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 
@@ -71,7 +71,7 @@ export const DEFAULT_PIE_PARAMS: PartitionPlotPieParams = {
 }
 
 
-export const DEFAULT_PARTITION_PLOT_PIE_EVENT_TEXT_PARAMS: PartitionPlotPieEventTextParams = {
+export const DEFAULT_PARTITION_PLOT_CENTER_TEXT_PARAMS: PartitionPlotCenterTextParams = {
   renderFn: (eventData: EventData) => {
     // 沒有 hover 的資料時（例如進場動畫期間 target 為 null）不顯示
     if ((eventData.eventName === 'mouseover' || eventData.eventName === 'mousemove') && eventData.target) {
@@ -105,7 +105,7 @@ export const DEFAULT_PARTITION_PLOT_PIE_EVENT_TEXT_PARAMS: PartitionPlotPieEvent
     }
   ]
 }
-DEFAULT_PARTITION_PLOT_PIE_EVENT_TEXT_PARAMS.renderFn.toString = () => `(eventData) => {
+DEFAULT_PARTITION_PLOT_CENTER_TEXT_PARAMS.renderFn.toString = () => `(eventData) => {
   if ((eventData.eventName === 'mouseover' || eventData.eventName === 'mousemove') && eventData.target) {
     return [String(eventData.target.value)]
   }
@@ -147,7 +147,7 @@ export const DEFAULT_PARTITION_PLOT_ROSE_LABEL_PARAMS: PartitionPlotRoseLabelPar
 }
 DEFAULT_PARTITION_PLOT_ROSE_LABEL_PARAMS.labelFn.toString = () => `d => String(d.name)`
 
-export const DEFAULT_PARTITION_PLOT_INDICATOR_PARAMS: PartitionPlotIndicatorParams = {
+export const DEFAULT_PARTITION_PLOT_GAUGE_NEEDLE_PARAMS: PartitionPlotGaugeNeedleParams = {
   // startAngle: 0,
   // endAngle: Math.PI * 2,
   startAngle: - Math.PI / 2,

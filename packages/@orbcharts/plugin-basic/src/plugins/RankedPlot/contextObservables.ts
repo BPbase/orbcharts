@@ -482,7 +482,7 @@ export const rankedCategoryPositionObservable = ({
   )
 }
 
-// 依每個類別各自的數值計算 0-based 排名對照表（供凹凸圖 RankLine / RankedBubble 共用）
+// 依每個類別各自的數值計算 0-based 排名對照表（供凹凸圖 RankLine / RankBubble 共用）
 export const categoryRankMapObservable = ({
   rankedSeriesData$
 }: {

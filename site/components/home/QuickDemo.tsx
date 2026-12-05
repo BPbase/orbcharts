@@ -72,9 +72,9 @@ export function QuickDemo() {
     bubble: t('viewBubble'),
     xyBubble: t('viewXYBubble'),
     categoricalBubble: t('viewCategoricalBubble'),
-    rankedBubble: t('viewRankedBubble'),
+    rankBubble: t('viewRankBubble'),
     networkBubble: t('viewNetworkBubble'),
-    treeMap: t('viewTreeMap'),
+    treeMap: t('viewTreemap'),
   }
   const view = demoViews[viewIndex]
 

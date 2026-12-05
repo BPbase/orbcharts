@@ -31,7 +31,7 @@ export interface ComputedLayoutDatumGrid extends ComputedDatumGrid {
 }
 export type ComputedAxesDataGrid = ComputedLayoutDatumGrid[][]
 
-// 堆疊後有座標的資料（StackedBar、StackedLineArea 使用；座標為 stackedGraphicTransform$ 的圖形群組座標）
+// 堆疊後有座標的資料（StackedBar、StackedArea 使用；座標為 stackedGraphicTransform$ 的圖形群組座標）
 export interface ComputedStackedLayoutDatumGrid extends ComputedLayoutDatumGrid {
   /** 堆疊起點（靠近基準線的一端，數值單位；stackNormalize 時為比例） */
   stackStart: number
@@ -81,7 +81,7 @@ export interface GridPlotExtendContext {
   // CategoryAxis 刻度文字的排版（未顯示 CategoryAxis 時為 null），供 CategoryGuide 的 labelRotate: 'auto' 對齊軸上的刻度文字
   categoryAxisTickLabelLayout$: Observable<CategoryAxisTickLabelLayout | null>
   updateCategoryAxisTickLabelLayout: (layout: CategoryAxisTickLabelLayout | null) => void
-  // -- 堆疊（stackNormalize、stackOffset、stackGroups），StackedBar、StackedLineArea、StackedValueAxis 共用 --
+  // -- 堆疊（stackNormalize、stackOffset、stackGroups），StackedBar、StackedArea、StackedValueAxis 共用 --
   // 堆疊後有座標的資料（含隱藏的資料）
   stackedAxesData$: Observable<ComputedStackedAxesDataGrid>
   // 每個類別並排的堆疊數量（stackGroups）
@@ -142,11 +142,11 @@ export interface GridPlotPluginParams {
   /**
    * 資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
    * 座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 支援 canvas 的 Layer：Bar、BarsPN、StackedBar、TriangleBar、Line、LineArea、StackedLineArea、Point、WaterfallBar、Lollipop、Dumbbell、Marimekko。
+   * 支援 canvas 的 Layer：Bar、DivergingBar、StackedBar、TriangleBar、Line、Area、StackedArea、Point、WaterfallBar、Lollipop、Dumbbell、Marimekko。
    */
   graphicRenderer: 'svg' | 'canvas'
   /**
-   * 堆疊的 Layer（StackedBar、StackedLineArea）與 StackedValueAxis 是否將每個類別正規化為加總 100%（百分比堆疊）。
+   * 堆疊的 Layer（StackedBar、StackedArea）與 StackedValueAxis 是否將每個類別正規化為加總 100%（百分比堆疊）。
    * 負值以絕對值計算比例；StackedValueAxis 的 tickFormat 為 'auto' 時顯示百分比
    */
   stackNormalize: boolean
@@ -175,7 +175,7 @@ export interface GridPlotPluginParams {
 // all layer params
 export interface GridPlotAllLayerParams {
   Line: GridPlotLineParams
-  LineArea: GridPlotLineAreaParams
+  Area: GridPlotAreaParams
   Point: GridPlotPointParams
   CategoryGuide: GridPlotCategoryGuideParams
   Bar: GridPlotBarParams
@@ -185,8 +185,8 @@ export interface GridPlotAllLayerParams {
   ValueAxis: GridPlotValueAxisParams
   StackedValueAxis: GridPlotStackedValueAxisParams
   CategoryZoom: GridPlotCategoryZoomParams
-  BarsPN: GridPlotBarPNParams
-  StackedLineArea: GridPlotStackedLineAreaParams
+  DivergingBar: GridPlotDivergingBarParams
+  StackedArea: GridPlotStackedAreaParams
   ReferenceLine: GridPlotReferenceLineParams
   ReferenceArea: GridPlotReferenceAreaParams
   ValueLabel: GridPlotValueLabelParams
@@ -228,7 +228,7 @@ export interface GridPlotLineParams {
   // labelPadding: number
 }
 
-export interface GridPlotLineAreaParams {
+export interface GridPlotAreaParams {
   /** 面積邊界的 D3 曲線名稱，預設 curveLinear。 */
   lineCurve: AreaCurve
   linearGradientOpacity: [number, number]
@@ -274,8 +274,8 @@ export interface GridPlotBarParams {
   barRadius: number | boolean
 }
 
-/** BarsPN：所有 series 的長條畫在類別的同一個位置（正負值長條、搭配 GridPlot 的 mirrorSeries 畫人口金字塔），參數同 Bar */
-export interface GridPlotBarPNParams extends GridPlotBarParams {}
+/** DivergingBar：所有 series 的長條畫在類別的同一個位置（正負值長條、搭配 GridPlot 的 mirrorSeries 畫人口金字塔），參數同 Bar */
+export interface GridPlotDivergingBarParams extends GridPlotBarParams {}
 
 export interface GridPlotStackedBarParams {
   /** 長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'） */
@@ -287,7 +287,7 @@ export interface GridPlotStackedBarParams {
   barPadding: number
 }
 
-export interface GridPlotStackedLineAreaParams {
+export interface GridPlotStackedAreaParams {
   /** 曲線，d3 的曲線名稱（如 'curveLinear'、'curveMonotoneX'、'curveStepAfter'） */
   lineCurve: AreaCurve
   /** 填色的透明度 [底部, 頂部]（每一層各自由下往上漸層）；預設 [1, 1] 為不漸層 */

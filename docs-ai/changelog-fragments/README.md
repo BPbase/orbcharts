@@ -6,7 +6,7 @@
 
 ```markdown
 ### Added
-- GridPlot 新增 `StackedLineArea` Layer：...
+- GridPlot 新增 `StackedArea` Layer：...
 
 ### Changed
 - ...（改變預設行為時寫明對既有使用者的影響）

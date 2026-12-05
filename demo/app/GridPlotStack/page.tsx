@@ -1,7 +1,7 @@
 'use client'
 
 // GridPlot 堆疊與長條變型（T-GRID-1，範例 #22–#28）：
-// BarsPN、StackedBar（stackNormalize、stackGroups、stackOffset）、StackedLineArea、mirrorSeries、階梯折線
+// DivergingBar、StackedBar（stackNormalize、stackGroups、stackOffset）、StackedArea、mirrorSeries、階梯折線
 // 可在執行期切換 graphicRenderer（svg / canvas）與堆疊參數，確認兩版一致、切換沒有殘留
 import { useEffect, useRef, useState } from 'react'
 import type { RawData } from '@orbcharts/core'
@@ -57,7 +57,7 @@ interface Example {
 }
 
 const examples: Example[] = [
-  { id: '22', title: '#22 正負值長條圖（BarsPN）', data: profitLossData, params: { BarsPN: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} } },
+  { id: '22', title: '#22 正負值長條圖（DivergingBar）', data: profitLossData, params: { DivergingBar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} } },
   { id: '23', title: '#23 橫向堆疊長條圖', data: channelData, params: { StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryZoom: {}, direction: 'left-right' } },
   { id: '24', title: '#24 百分比堆疊長條圖（stackNormalize）', data: channelData, params: { StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryZoom: {}, stackNormalize: true, valueScale: { scaleDomain: ['auto', 'auto'], scaleRange: [0, 1] } } },
   {
@@ -66,11 +66,11 @@ const examples: Example[] = [
     data: groupedStackData,
     params: { StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryZoom: {}, stackGroups: [['North-Online', 'North-Retail'], ['South-Online', 'South-Retail']] }
   },
-  { id: '26', title: '#26 人口金字塔（BarsPN + mirrorSeries）', data: populationData, params: { BarsPN: {}, CategoryAxis: {}, ValueAxis: {}, direction: 'left-right', mirrorSeries: ['Male'] } },
-  { id: '27', title: '#27 堆疊區域圖（StackedLineArea）', data: channelData, params: { StackedLineArea: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} } },
+  { id: '26', title: '#26 人口金字塔（DivergingBar + mirrorSeries）', data: populationData, params: { DivergingBar: {}, CategoryAxis: {}, ValueAxis: {}, direction: 'left-right', mirrorSeries: ['Male'] } },
+  { id: '27', title: '#27 堆疊區域圖（StackedArea）', data: channelData, params: { StackedArea: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} } },
   { id: '28', title: '#28 階梯折線圖（curveStepAfter）', data: channelData, params: { Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {}, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {} } },
   { id: 'mixed-bar', title: '負值與缺值的堆疊長條', data: mixedData, params: { StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryZoom: {} } },
-  { id: 'mixed-area', title: '負值與缺值的堆疊區域', data: mixedData, params: { StackedLineArea: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryZoom: {} } }
+  { id: 'mixed-area', title: '負值與缺值的堆疊區域', data: mixedData, params: { StackedArea: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryZoom: {} } }
 ]
 
 const offsets = ['none', 'expand', 'wiggle', 'silhouette'] as const

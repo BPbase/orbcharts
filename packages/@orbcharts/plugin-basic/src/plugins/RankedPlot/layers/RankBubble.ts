@@ -4,20 +4,20 @@ import {
   map,
   takeUntil
 } from 'rxjs'
-import type { RankedPlotRankedBubbleParams, RankedPlotPluginParams } from '../types'
-import { DEFAULT_RANKED_PLOT_RANKED_BUBBLE_PARAMS } from '../defaults'
+import type { RankedPlotRankBubbleParams, RankedPlotPluginParams } from '../types'
+import { DEFAULT_RANKED_PLOT_RANK_BUBBLE_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { defineLayer, validateObject } from '@orbcharts/core'
 import type { RankedPlotExtendContext } from '../types'
-import { createBaseRankedBubble } from '../../../baseLayers/BaseRankedBubble'
-import { createBaseRankedBubbleCanvas } from '../../../baseLayers/BaseRankedBubbleCanvas'
+import { createBaseRankBubble } from '../../../baseLayers/BaseRankBubble'
+import { createBaseRankBubbleCanvas } from '../../../baseLayers/BaseRankBubbleCanvas'
 
 const pluginName = 'RankedPlot'
-const layerName = 'RankedBubble'
+const layerName = 'RankBubble'
 
-export const RankedBubble = defineLayer<RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotRankedBubbleParams>({
+export const RankBubble = defineLayer<RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotRankBubbleParams>({
   name: layerName,
-  defaultParams: DEFAULT_RANKED_PLOT_RANKED_BUBBLE_PARAMS,
+  defaultParams: DEFAULT_RANKED_PLOT_RANK_BUBBLE_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
   initShow: true,
   validator: (params) => {
@@ -55,7 +55,7 @@ export const RankedBubble = defineLayer<RankedPlotExtendContext, RankedPlotPlugi
         d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
       })
 
-      const unsubscribe = createBaseRankedBubble({
+      const unsubscribe = createBaseRankBubble({
         selection: d3.select(svgG),
         pluginName,
         layerName,
@@ -82,7 +82,7 @@ export const RankedBubble = defineLayer<RankedPlotExtendContext, RankedPlotPlugi
       }
     },
     canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
-      return createBaseRankedBubbleCanvas({
+      return createBaseRankBubbleCanvas({
         canvas,
         pluginName,
         layerName,

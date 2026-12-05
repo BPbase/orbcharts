@@ -2,7 +2,7 @@ import * as d3 from 'd3'
 import type { ComputedData, ComputedDatumTree } from '../../types/ComputedData'
 import type { Layout } from '../../types/PluginParams'
 import type {
-  HierarchyPlotTreeMapParams,
+  HierarchyPlotTreemapParams,
   HierarchyPlotSunburstParams,
   HierarchyPlotIcicleParams,
   HierarchyPlotTreeParams,
@@ -123,7 +123,7 @@ export interface ProjectedCirclePackNode extends CirclePackNodeDatum {
   screenR: number
 }
 
-export interface DrilldownTreeMapCell {
+export interface DrilldownTreemapCell {
   id: string
   x: number
   y: number
@@ -135,10 +135,10 @@ export interface DrilldownTreeMapCell {
   datum: ComputedDatumTree
 }
 
-export interface DrilldownTreeMapResult {
+export interface DrilldownTreemapResult {
   focusNode: d3.HierarchyNode<ComputedDatumTree>
   ancestors: d3.HierarchyNode<ComputedDatumTree>[]
-  cells: DrilldownTreeMapCell[]
+  cells: DrilldownTreemapCell[]
 }
 
 /**
@@ -230,7 +230,7 @@ export function estimateTextWidth (text: string, fontSizePx: number): number {
 }
 
 /**
- * 麵包屑導覽列的版面計算（TreeMap drilldown 與 CirclePack zoomable 共用，SVG 與 Canvas 共用）
+ * 麵包屑導覽列的版面計算（Treemap drilldown 與 CirclePack zoomable 共用，SVG 與 Canvas 共用）
  */
 export function computeBreadcrumbLayout ({ ancestors, width, fontSizePx, measure }: {
   ancestors: d3.HierarchyNode<ComputedDatumTree>[]
@@ -796,16 +796,16 @@ export function hitTestCirclePack (
 }
 
 /**
- * TreeMap 下鑽模式的版面計算：
+ * Treemap 下鑽模式的版面計算：
  * 顯示 focusNode 的直接子節點（各自以子樹加總作為面積），填滿 [0, headerHeight, layout.width, layout.height]
  */
-export function computeDrilldownTreeMap ({ layout, visibleComputedData, layerParams, focusId, headerHeight }: {
+export function computeDrilldownTreemap ({ layout, visibleComputedData, layerParams, focusId, headerHeight }: {
   layout: Layout
   visibleComputedData: ComputedData<'tree'>
-  layerParams: HierarchyPlotTreeMapParams
+  layerParams: HierarchyPlotTreemapParams
   focusId: string | null
   headerHeight: number
-}): DrilldownTreeMapResult {
+}): DrilldownTreemapResult {
   const fullRoot = buildHierarchyRoot(visibleComputedData, layerParams.sort)
   const focusNode = findHierarchyNodeById(fullRoot, focusId)
   const ancestors = getAncestorPath(focusNode)
@@ -838,7 +838,7 @@ export function computeDrilldownTreeMap ({ layout, visibleComputedData, layerPar
 
   const rectRoot = treemap(shallowRoot)
 
-  const cells: DrilldownTreeMapCell[] = (rectRoot.children ?? []).map(leaf => {
+  const cells: DrilldownTreemapCell[] = (rectRoot.children ?? []).map(leaf => {
     const targetNode = leaf.data.node as d3.HierarchyNode<ComputedDatumTree>
     const childCount = targetNode.children ? targetNode.children.length : 0
     return {

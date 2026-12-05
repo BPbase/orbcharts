@@ -10,7 +10,7 @@ import {
 } from 'rxjs'
 import type { ComputedDatumGrid } from '../types/ComputedData'
 import type { ContainerPositionScaled, ContainerSize } from '../types'
-import type { RacingPlotCounterTextParams } from '../plugins/RacingPlot/types'
+import type { RacingPlotFrameLabelParams } from '../plugins/RacingPlot/types'
 import { createClassName } from '../utils/orbchartsUtils'
 
 // ---- Types ----
@@ -21,14 +21,14 @@ type TextDatum = {
   style: { [key: string]: any }
 }
 
-export interface BaseCounterTextContext {
+export interface BaseFrameLabelContext {
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
   computedData$: Observable<ComputedDatumGrid[][]>
   currentFrameIndex$: BehaviorSubject<number>
   currentFrameLabel$: Observable<string>
-  fullParams$: Observable<RacingPlotCounterTextParams>
+  fullParams$: Observable<RacingPlotFrameLabelParams>
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>
 }
@@ -70,7 +70,7 @@ function renderText ({
   textClassName: string
   textData: TextDatum[]
   containerSize: ContainerSize
-  fullParams: RacingPlotCounterTextParams
+  fullParams: RacingPlotFrameLabelParams
 }) {
   const x = containerSize.width - fullParams.paddingRight
   const y = containerSize.height - fullParams.paddingBottom
@@ -96,7 +96,7 @@ function renderText ({
 
 // ---- Main export ----
 
-export function createBaseCounterText ({
+export function createBaseFrameLabel ({
   selection,
   pluginName,
   layerName,
@@ -106,7 +106,7 @@ export function createBaseCounterText ({
   fullParams$,
   containerPosition$,
   containerSize$
-}: BaseCounterTextContext) {
+}: BaseFrameLabelContext) {
   const destroy$ = new Subject<void>()
 
   const containerClassName = createClassName(pluginName, layerName, 'container')
