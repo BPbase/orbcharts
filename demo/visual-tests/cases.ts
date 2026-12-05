@@ -342,7 +342,7 @@ export const visualCases: VisualCase[] = [
       { series: 'Store', category: 'South', name: 'Shop B', value: 35 },
     ],
     renderers: null,
-    createPlugins: () => [new PartitionPlot({ ...noAnimation, separateBy: 'category', PanelLabel: {}, Pie: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 }, PieLabel: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 } }), new Legend()]
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, graphicRenderer: 'svg', separateBy: 'category', PanelLabel: {}, Pie: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 }, PieLabel: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 } }), new Legend()]
   },
   {
     id: 'partition-donut',
@@ -984,6 +984,19 @@ export const visualCases: VisualCase[] = [
     ],
     renderers: BOTH,
     createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: {} } as any)]
+  },
+  {
+    id: 'partition-waffle-count',
+    data: [
+      { series: 'A', category: 'North', name: 'One', value: 3 },
+      { series: 'B', category: 'South', name: 'Two', value: 7 }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), separateBy: 'series',
+        Waffle: { gridColumns: 5, gridRows: 4, valueMode: 'count' }, PanelLabel: {} }),
+      new Tooltip()
+    ]
   },
   {
     id: 'partition-waffle',

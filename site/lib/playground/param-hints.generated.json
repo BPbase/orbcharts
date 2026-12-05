@@ -1393,9 +1393,25 @@
       "Waffle": {
         "type": "PartitionPlotWaffleParams"
       },
+      "Waffle.gridColumns": {
+        "type": "number",
+        "doc": "每個面板的欄數，預設 10。"
+      },
+      "Waffle.gridRows": {
+        "type": "number",
+        "doc": "每個面板的列數，預設 10。"
+      },
       "Waffle.iconPath": {
         "type": "string",
         "doc": "每格的 SVG 路徑，座標範圍為 0 至 1。auto 使用方格。"
+      },
+      "Waffle.valueMode": {
+        "type": "'percentage' | 'count'",
+        "doc": "percentage 依所有可見正值的占比分配格數；count 每一單位填一格。",
+        "options": [
+          "percentage",
+          "count"
+        ]
       },
       "centerOffset": {
         "type": "'auto' | [number, number]",

@@ -273,7 +273,11 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 
 ### Waffle
 
-每個面板以 10 × 10 格顯示可見正值的占比，從左下角開始排列。格數依累計占比四捨五入。設定 `iconPath` 可將方格換成圖示，預設值 `'auto'` 使用方格。自訂值是 SVG 路徑字串，座標範圍為 0 到 1。
+以 `gridColumns` 和 `gridRows` 設定欄列數，預設各 10。格子由左下往右逐列填入。`valueMode` 預設為 'percentage'，每格代表全部面板可見正值總和的相同占比。以 10 × 10 格為例，兩組總量 30 和 70 會分別填 30 和 70 格。設為 'count' 時每單位填一格，按資料順序填到面板容量為止。小數依累計值四捨五入。剩餘格使用主題的 secondary 色，不觸發 Tooltip。iconPath 預設 auto 為方形，也可設定 0–1 座標的 SVG 路徑。
+
+```ts
+new PartitionPlot({ separateBy: 'series', Waffle: { gridColumns: 8, gridRows: 4, valueMode: 'count' } })
+```
 
 ### Funnel
 

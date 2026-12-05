@@ -273,7 +273,11 @@ Displays text in the center of the pie, often used for a total or title in the c
 
 ### Waffle
 
-Each panel distributes 100 cells across positive visible values, starting at the bottom left. Cell boundaries are rounded from cumulative shares. The default `iconPath` of `'auto'` draws squares. Supply an SVG path string in a 0–1 coordinate system to draw a pictogram.
+Set `gridColumns` and `gridRows` (both default to 10). Cells fill from the bottom left, row by row. The default `valueMode` is 'percentage': all panels share the sum of visible positive values as their denominator. With a 10 × 10 grid, groups totaling 30 and 70 fill 30 and 70 cells. In 'count' mode each unit fills one cell, up to capacity in data order. Fractional cumulative totals round to the nearest cell. Spare cells use the secondary theme color and have no tooltip. The default iconPath of auto draws squares; custom paths use 0–1 coordinates.
+
+```ts
+new PartitionPlot({ separateBy: 'series', Waffle: { gridColumns: 8, gridRows: 4, valueMode: 'count' } })
+```
 
 ### Funnel
 

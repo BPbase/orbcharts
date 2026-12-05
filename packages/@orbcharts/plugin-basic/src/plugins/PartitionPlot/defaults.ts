@@ -159,7 +159,7 @@ export const DEFAULT_PARTITION_PLOT_GAUGE_NEEDLE_PARAMS: PartitionPlotGaugeNeedl
   // autoHighlight: false,
   value: 0,
 }
-export const DEFAULT_WAFFLE_PARAMS: PartitionPlotWaffleParams = { iconPath: 'auto' }
+export const DEFAULT_WAFFLE_PARAMS: PartitionPlotWaffleParams = { gridColumns: 10, gridRows: 10, valueMode: 'percentage', iconPath: 'auto' }
 
 export const DEFAULT_FUNNEL_PARAMS: PartitionPlotFunnelParams = { labelVisible: true }
 

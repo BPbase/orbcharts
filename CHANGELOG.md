@@ -56,6 +56,8 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Added
 
+- Waffle 新增 gridColumns、gridRows（預設 10 × 10）與 valueMode（percentage 或 count）。
+
 - RankPlot 新增預設半徑為 8 px、依資料色填滿的 RankPoint，可與 RankLine 組成凹凸圖。原泡泡版本以凹凸泡泡圖保留。
 
 - `PartitionPlot.separateBy` 支援依名稱、類別或系列分圖。圓餅圖與鬆餅圖可用共用的 `PanelLabel` 顯示各格的分圖值。
@@ -142,6 +144,8 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 - PartitionPlot 的 `Bubble` 與 NetworkPlot 的 `ForceDirectedBubble` 共用力導向模擬、拖曳與清理機制。
 
 ### Fixed
+
+- Waffle 分組時共用可見正值總量計算占比，各面板未填滿的格子顯示主題 secondary 色。
 - 力導向網路的新節點從繪圖區中心附近、群組中心附近或指定版面位置開始，減少載入時的跳動。
 - Tooltip 在缺少資料名稱、系列或類別時略過空標題列，系列標題顯示系列名稱。
 

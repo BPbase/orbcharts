@@ -827,7 +827,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'partitionData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Waffle: {} } },
+        { type: 'PartitionPlot', params: { Waffle: { gridColumns: 10, gridRows: 10, valueMode: 'percentage' } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },

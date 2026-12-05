@@ -169,6 +169,12 @@ export interface PartitionPlotGaugeNeedleParams {
 }
 
 export interface PartitionPlotWaffleParams {
+  /** 每個面板的欄數，預設 10。 */
+  gridColumns: number
+  /** 每個面板的列數，預設 10。 */
+  gridRows: number
+  /** percentage 依所有可見正值的占比分配格數；count 每一單位填一格。 */
+  valueMode: 'percentage' | 'count'
   /** 每格的 SVG 路徑，座標範圍為 0 至 1。auto 使用方格。 */
   iconPath: string
 }
