@@ -86,6 +86,7 @@
 - PartitionPlot 的 `Bubble` 與 NetworkPlot 的 `ForceDirectedBubble` 共用力導向模擬、拖曳與清理機制。
 
 ### Fixed
+- 力導向網路的新節點從繪圖區中心附近、群組中心附近或指定版面位置開始，減少載入時的跳動。
 - Tooltip 在缺少資料名稱、系列或類別時略過空標題列，系列標題顯示系列名稱。
 
 - WordCloudPlot 首次排字會先扣除可見圖例的留白，避免文字與圖例重疊。

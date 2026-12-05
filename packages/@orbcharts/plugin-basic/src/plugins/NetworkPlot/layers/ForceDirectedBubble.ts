@@ -30,7 +30,7 @@ import { renderCircleText } from '../../../utils/d3Graphics'
 import { getMinMax } from '../../../utils/commonUtils'
 import { createForceDirectedBubbleCanvas } from './ForceDirectedBubbleCanvas'
 import { getEdgeNodeId } from './forceNetworkCanvas'
-import { applyForceLayoutForces } from '../networkLayout'
+import { applyForceLayoutForces, seedNetworkPositions } from '../networkLayout'
 
 // interface BubblesDatum extends ComputedDatumGraphNode {
 //   x: number
@@ -1065,10 +1065,12 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
     ).subscribe(data => {
       currentNodes = data.renderData.nodes
 
+      seedNetworkPositions(data.renderData.nodes, data.renderData.edges, data.layout,
+        data.layerParams.layout, data.layerParams.focusNode, data.clusterStrength)
       nodeGSelection = renderNodeG({
         nodeListGSelection: nodeListGSelection,
         nodes: data.renderData.nodes,
-      })
+      }).attr('transform', translateFn)
 
       nodeCircleSelection = renderNodeCircle({
         nodeGSelection: nodeGSelection,
