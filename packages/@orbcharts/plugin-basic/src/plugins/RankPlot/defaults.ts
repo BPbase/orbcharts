@@ -13,6 +13,8 @@ import { DEFAULT_CATEGORY_AXIS } from '../../const/sharedPluginParams'
 
 export const DEFAULT_RANK_PLOT_RANK_POINT_PARAMS: RankPlotRankPointParams = {
   ...DEFAULT_DOTS_PARAMS,
+  radius: 8,
+  fillColorType: 'data',
   showZeroValue: false
 }
 

@@ -134,12 +134,12 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 ### RankPoint
 
-Draw fixed-radius points on the same ranks as RankLine. Radius, fillColorType, strokeColorType, strokeWidth and onlyShowHighlighted follow GridPlot.Point. Enable showZeroValue on both layers to include zeros. For a **Bubble Bump Chart**, use `RankBubble: { sizeFactor: 0.65, opacityRange: [1, 1] }` in place of RankPoint.
+Draw fixed-radius points on the same ranks as RankLine. Radius, fillColorType, strokeColorType, strokeWidth and onlyShowHighlighted use the same options as GridPlot.Point. Enable showZeroValue on both layers to include zeros. For a **Bubble Bump Chart**, use `RankBubble: { sizeFactor: 0.65, opacityRange: [1, 1] }` in place of RankPoint.
 
 | Parameter | Default |
 | --- | --- |
-| `radius` | `4` px |
-| `fillColorType` | `'background'` |
+| `radius` | `8` px |
+| `fillColorType` | `'data'` |
 | `strokeColorType` | `'data'` |
 | `strokeWidth` | `2` px |
 | `onlyShowHighlighted` | `false` |

@@ -134,12 +134,12 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 
 ### RankPoint
 
-在 RankLine 的名次位置繪製固定半徑的點。radius、fillColorType、strokeColorType、strokeWidth 與 onlyShowHighlighted 沿用 GridPlot.Point 的樣式與預設值。要顯示零值，在點和線兩層都開啟 showZeroValue。**凹凸泡泡圖**則用 `RankBubble: { sizeFactor: 0.65, opacityRange: [1, 1] }` 取代 RankPoint。
+在 RankLine 的名次位置繪製固定半徑的點。radius、fillColorType、strokeColorType、strokeWidth 與 onlyShowHighlighted 與 GridPlot.Point 使用相同的參數設計。要顯示零值，在點和線兩層都開啟 showZeroValue。**凹凸泡泡圖**則用 `RankBubble: { sizeFactor: 0.65, opacityRange: [1, 1] }` 取代 RankPoint。
 
 | 參數 | 預設值 |
 | --- | --- |
-| `radius` | `4` px |
-| `fillColorType` | `'background'` |
+| `radius` | `8` px |
+| `fillColorType` | `'data'` |
 | `strokeColorType` | `'data'` |
 | `strokeWidth` | `2` px |
 | `onlyShowHighlighted` | `false` |
