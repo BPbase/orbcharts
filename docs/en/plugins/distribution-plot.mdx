@@ -98,3 +98,13 @@ Stacks per-series kernel density curves vertically with configurable overlap (jo
 | `overlap` | `number` | `1.5` | Vertical overlap multiplier (`0.5`–`4`) between adjacent ridges. |
 | `fillOpacity` | `number` | `0.72` | Area fill opacity (`0`–`1`). |
 | `strokeWidth` | `number` | `1.5` | Outline stroke width (px). |
+
+## Statistic labels
+
+Each label defaults to `auto`, using Chinese for Chinese locales and English otherwise. Override individual fields with e.g. `new DistributionPlot({ Histogram: { countLabel: 'Observations' } })`.
+
+| Layer | Label parameters |
+|---|---|
+| Histogram | `fromLabel`, `toLabel`, `countLabel` |
+| BoxPlot | `lowLabel`, `q1Label`, `medianLabel`, `q3Label`, `highLabel` |
+| Violin / Ridgeline | `countLabel`, `meanLabel`, `medianLabel`, `minLabel`, `maxLabel` |

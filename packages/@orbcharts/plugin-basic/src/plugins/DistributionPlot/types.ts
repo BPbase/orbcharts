@@ -16,10 +16,26 @@ export interface DistributionPlotPluginParams {
   styles: GraphicStyles
 }
 export interface DistributionPlotHistogramParams {
+  /** 下界的統計欄名；auto 依圖表語系顯示。 */
+  fromLabel: string
+  /** 上界的統計欄名；auto 依圖表語系顯示。 */
+  toLabel: string
+  /** 筆數的統計欄名；auto 依圖表語系顯示。 */
+  countLabel: string
   /** d3.bin 的分箱數量提示。auto 依所有可見樣本使用 Sturges 法則。 */
   binCount: number | 'auto'
 }
 export interface DistributionPlotBoxPlotParams {
+  /** 下鬚的統計欄名；auto 依圖表語系顯示。 */
+  lowLabel: string
+  /** 第一四分位數的統計欄名；auto 依圖表語系顯示。 */
+  q1Label: string
+  /** 中位數的統計欄名；auto 依圖表語系顯示。 */
+  medianLabel: string
+  /** 第三四分位數的統計欄名；auto 依圖表語系顯示。 */
+  q3Label: string
+  /** 上鬚的統計欄名；auto 依圖表語系顯示。 */
+  highLabel: string
   /** auto 由樣本計算。五個維度依序為下鬚、Q1、中位數、Q3、上鬚，每列提供一個箱體。 */
   boxDimensions: 'auto' | [string | number, string | number, string | number, string | number, string | number]
 }
@@ -51,6 +67,16 @@ export interface DistributionPlotBeeswarmParams {
   collisionSpacing: number
 }
 export interface DistributionPlotViolinParams {
+  /** 筆數的統計欄名；auto 依圖表語系顯示。 */
+  countLabel: string
+  /** 平均值的統計欄名；auto 依圖表語系顯示。 */
+  meanLabel: string
+  /** 中位數的統計欄名；auto 依圖表語系顯示。 */
+  medianLabel: string
+  /** 最小值的統計欄名；auto 依圖表語系顯示。 */
+  minLabel: string
+  /** 最大值的統計欄名；auto 依圖表語系顯示。 */
+  maxLabel: string
   /** 核密度估計頻寬；`'auto'` 使用 Silverman 經驗法則。 */
   bandwidth: number | 'auto'
   /** 小提琴區域填色透明度（0 至 1），預設 0.35。 */
@@ -59,6 +85,16 @@ export interface DistributionPlotViolinParams {
   strokeWidth: number
 }
 export interface DistributionPlotRidgelineParams {
+  /** 筆數的統計欄名；auto 依圖表語系顯示。 */
+  countLabel: string
+  /** 平均值的統計欄名；auto 依圖表語系顯示。 */
+  meanLabel: string
+  /** 中位數的統計欄名；auto 依圖表語系顯示。 */
+  medianLabel: string
+  /** 最小值的統計欄名；auto 依圖表語系顯示。 */
+  minLabel: string
+  /** 最大值的統計欄名；auto 依圖表語系顯示。 */
+  maxLabel: string
   /** 核密度估計頻寬；`'auto'` 使用 Silverman 經驗法則。 */
   bandwidth: number | 'auto'
   /** 相鄰山脊的重疊高度倍數（0.5 至 4），預設 1.5。 */

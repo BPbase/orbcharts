@@ -4987,6 +4987,26 @@
           "auto"
         ]
       },
+      "BoxPlot.highLabel": {
+        "type": "string",
+        "doc": "上鬚的統計欄名；auto 依圖表語系顯示。"
+      },
+      "BoxPlot.lowLabel": {
+        "type": "string",
+        "doc": "下鬚的統計欄名；auto 依圖表語系顯示。"
+      },
+      "BoxPlot.medianLabel": {
+        "type": "string",
+        "doc": "中位數的統計欄名；auto 依圖表語系顯示。"
+      },
+      "BoxPlot.q1Label": {
+        "type": "string",
+        "doc": "第一四分位數的統計欄名；auto 依圖表語系顯示。"
+      },
+      "BoxPlot.q3Label": {
+        "type": "string",
+        "doc": "第三四分位數的統計欄名；auto 依圖表語系顯示。"
+      },
       "Histogram": {
         "type": "DistributionPlotHistogramParams"
       },
@@ -4996,6 +5016,18 @@
         "options": [
           "auto"
         ]
+      },
+      "Histogram.countLabel": {
+        "type": "string",
+        "doc": "筆數的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Histogram.fromLabel": {
+        "type": "string",
+        "doc": "下界的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Histogram.toLabel": {
+        "type": "string",
+        "doc": "上界的統計欄名；auto 依圖表語系顯示。"
       },
       "Ridgeline": {
         "type": "DistributionPlotRidgelineParams"
@@ -5007,9 +5039,29 @@
           "auto"
         ]
       },
+      "Ridgeline.countLabel": {
+        "type": "string",
+        "doc": "筆數的統計欄名；auto 依圖表語系顯示。"
+      },
       "Ridgeline.fillOpacity": {
         "type": "number",
         "doc": "山脊區域填色透明度（0 至 1），預設 0.72。"
+      },
+      "Ridgeline.maxLabel": {
+        "type": "string",
+        "doc": "最大值的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Ridgeline.meanLabel": {
+        "type": "string",
+        "doc": "平均值的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Ridgeline.medianLabel": {
+        "type": "string",
+        "doc": "中位數的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Ridgeline.minLabel": {
+        "type": "string",
+        "doc": "最小值的統計欄名；auto 依圖表語系顯示。"
       },
       "Ridgeline.overlap": {
         "type": "number",
@@ -5070,9 +5122,29 @@
           "auto"
         ]
       },
+      "Violin.countLabel": {
+        "type": "string",
+        "doc": "筆數的統計欄名；auto 依圖表語系顯示。"
+      },
       "Violin.fillOpacity": {
         "type": "number",
         "doc": "小提琴區域填色透明度（0 至 1），預設 0.35。"
+      },
+      "Violin.maxLabel": {
+        "type": "string",
+        "doc": "最大值的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Violin.meanLabel": {
+        "type": "string",
+        "doc": "平均值的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Violin.medianLabel": {
+        "type": "string",
+        "doc": "中位數的統計欄名；auto 依圖表語系顯示。"
+      },
+      "Violin.minLabel": {
+        "type": "string",
+        "doc": "最小值的統計欄名；auto 依圖表語系顯示。"
       },
       "Violin.strokeWidth": {
         "type": "number",

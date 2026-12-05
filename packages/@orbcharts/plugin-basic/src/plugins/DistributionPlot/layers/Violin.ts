@@ -2,7 +2,7 @@ import { mean, median, min, max } from 'd3'
 import { validateObject } from '@orbcharts/core'
 import { LAYER_INDEX_OF_GRAPHIC_GROUND } from '../../../const/layerIndex'
 import { DEFAULT_VIOLIN_PARAMS } from '../defaults'
-import { distributionLayer, summaryDatum, valueScale, type Mark } from '../graphics'
+import { distributionLayer, labelValidator, summaryDatum, valueScale, type Mark } from '../graphics'
 import {
   buildViolinPath,
   createDensityThresholds,
@@ -17,6 +17,7 @@ export const Violin = distributionLayer(
     initShow: false,
     layerIndex: LAYER_INDEX_OF_GRAPHIC_GROUND,
     validator: p => validateObject(p, {
+      countLabel: labelValidator, meanLabel: labelValidator, medianLabel: labelValidator, minLabel: labelValidator, maxLabel: labelValidator,
       bandwidth: {
         toBe: 'positive number | "auto"',
         test: v => v === 'auto' || (typeof v === 'number' && Number.isFinite(v) && v > 0)
@@ -31,7 +32,7 @@ export const Violin = distributionLayer(
       }
     })
   },
-  (data, layout, params) => {
+  (data, layout, params, locale) => {
     if (!data.groups.length) return []
     const scale = valueScale(data.domain, layout.width)
     const thresholds = createDensityThresholds(data.domain, 64)
@@ -60,7 +61,7 @@ export const Violin = distributionLayer(
       const firstDatum = group.samples[0].datum
       marks.push({
         key: `violin/${group.name}`,
-        datum: summaryDatum(firstDatum, group.name, {
+        datum: summaryDatum(firstDatum, group.name, params, locale, {
           Count: vals.length,
           Mean: Number((mean(vals) ?? 0).toFixed(2)),
           Median: Number((median(vals) ?? 0).toFixed(2)),

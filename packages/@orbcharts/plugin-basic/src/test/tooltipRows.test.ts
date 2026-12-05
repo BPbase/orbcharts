@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_TOOLTIP_TOOLTIP_PARAMS } from '../plugins/Tooltip/defaults'
 
+import { summaryDatum } from '../plugins/DistributionPlot/graphics'
+
 const render = DEFAULT_TOOLTIP_TOOLTIP_PARAMS.renderFn
 const context: Parameters<typeof render>[1] = {
   styles: {
@@ -32,3 +34,13 @@ describe('default tooltip rows', () => {
     expect(svg).toContain('>7</tspan>')
   })
 })
+
+it.each([['zh-TW', '中位數'], ['und', 'Median'], ['fr-FR', 'Median']])(
+  'keeps automatic labels alongside a custom count in %s', (locale, median) => {
+    const datum = { ...target, modelType: 'multivariate' as const, multivariate: [] }
+    const result = summaryDatum(datum, 'A', { countLabel: 'Samples' }, locale, { Count: 3, Median: 7 })
+    expect(result.multivariate).toEqual([
+      { index: 0, name: 'Samples', value: 3 }, { index: 1, name: median, value: 7 }
+    ])
+  }
+)
