@@ -138,7 +138,6 @@
       "hierarchyRadialTree": "放射樹狀圖（Radial Tree）",
       "hierarchyTreeMapDrilldown": "可下鑽矩形樹狀圖（Drilldown TreeMap）",
       "hierarchyCirclePack": "圓形打包圖（Circle Packing）",
-      "hierarchyCirclePackZoomable": "可縮放圓形打包圖（Zoomable Circle Packing）",
       "partitionWaffle": "鬆餅圖",
       "partitionFunnel": "轉換漏斗",
       "partitionProgressRing": "進度環",

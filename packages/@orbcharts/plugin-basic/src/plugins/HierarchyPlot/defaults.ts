@@ -77,7 +77,7 @@ DEFAULT_HIERARCHY_PLOT_TREE_PARAMS.sort.toString = () => `(a, b) => b.value - a.
 
 export const DEFAULT_HIERARCHY_PLOT_CIRCLE_PACK_PARAMS: HierarchyPlotCirclePackParams = {
   padding: 4,
-  zoomable: false,
+  zoomable: true,
   strokeColorType: 'primary',
   strokeWidth: 1,
   labelVisible: true,

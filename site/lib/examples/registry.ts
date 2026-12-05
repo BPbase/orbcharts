@@ -1027,15 +1027,6 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    id: 'hierarchy-plot-circle-pack-zoomable',
-    plugin: 'HierarchyPlot',
-    titleKey: 'hierarchyCirclePackZoomable',
-    dataKey: 'treeData',
-    chart: {
-      plugins: [{ type: 'HierarchyPlot', params: { CirclePack: { zoomable: true } } }, { type: 'Tooltip' }],
-    },
-  },
-  {
     // #77 力導向樹：點擊有子節點的節點收合或展開；expandDepth 改為 1 可讓產品線一開始收合
     id: 'hierarchy-plot-force-tree',
     plugin: 'HierarchyPlot',
@@ -1602,7 +1593,8 @@ export const exampleRegistry: ExampleSpec[] = [
 
 /** 以 id 取得範例（找不到回傳 undefined） */
 export function getExampleById(id: string): ExampleSpec | undefined {
-  return exampleRegistry.find((spec) => spec.id === id)
+  const exampleId = id === 'hierarchy-plot-circle-pack-zoomable' ? 'hierarchy-plot-circle-pack' : id
+  return exampleRegistry.find((spec) => spec.id === exampleId)
 }
 
 /** 預設範例（遊樂場無 URL 參數時使用） */

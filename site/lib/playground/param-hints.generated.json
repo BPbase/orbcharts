@@ -2664,7 +2664,7 @@
       },
       "CirclePack.zoomable": {
         "type": "boolean",
-        "doc": "是否啟用點擊縮放互動：點擊群組圓放大進入子層，點擊焦點圓或上方麵包屑可返回上層"
+        "doc": "是否啟用點擊縮放互動（預設 true）：點擊群組圓放大進入子層，點擊焦點圓或上方麵包屑可返回上層"
       },
       "ForceTree": {
         "type": "HierarchyPlotForceTreeParams"

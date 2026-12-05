@@ -117,7 +117,7 @@ export interface HierarchyPlotTreeParams {
 export interface HierarchyPlotCirclePackParams {
   /** 同層圓形之間的間距（像素） */
   padding: number
-  /** 是否啟用點擊縮放互動：點擊群組圓放大進入子層，點擊焦點圓或上方麵包屑可返回上層 */
+  /** 是否啟用點擊縮放互動（預設 true）：點擊群組圓放大進入子層，點擊焦點圓或上方麵包屑可返回上層 */
   zoomable: boolean
   /** 圓形邊框顏色 */
   strokeColorType: ColorType
