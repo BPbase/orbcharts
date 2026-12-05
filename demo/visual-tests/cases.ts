@@ -915,7 +915,7 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), TreeMap: { drilldown: true } } as any)]
   },
   {
-    id: 'hierarchy-circle-pack-static',
+    id: 'hierarchy-circle-pack',
     data: [
       { id: 'root', name: 'Acme', value: null, series: '' },
       { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },
@@ -933,7 +933,7 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: { zoomable: false } } as any)]
   },
   {
-    id: 'hierarchy-circle-pack',
+    id: 'hierarchy-circle-pack-zoomable',
     data: [
       { id: 'root', name: 'Acme', value: null, series: '' },
       { id: 'sw', name: 'Software', parent: 'root', value: null, series: 'Software' },

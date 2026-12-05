@@ -1023,6 +1023,15 @@ export const exampleRegistry: ExampleSpec[] = [
     titleKey: 'hierarchyCirclePack',
     dataKey: 'treeData',
     chart: {
+      plugins: [{ type: 'HierarchyPlot', params: { CirclePack: { zoomable: false } } }, { type: 'Tooltip' }],
+    },
+  },
+  {
+    id: 'hierarchy-plot-circle-pack-zoomable',
+    plugin: 'HierarchyPlot',
+    titleKey: 'hierarchyCirclePackZoomable',
+    dataKey: 'treeData',
+    chart: {
       plugins: [{ type: 'HierarchyPlot', params: { CirclePack: {} } }, { type: 'Tooltip' }],
     },
   },
@@ -1593,8 +1602,7 @@ export const exampleRegistry: ExampleSpec[] = [
 
 /** 以 id 取得範例（找不到回傳 undefined） */
 export function getExampleById(id: string): ExampleSpec | undefined {
-  const exampleId = id === 'hierarchy-plot-circle-pack-zoomable' ? 'hierarchy-plot-circle-pack' : id
-  return exampleRegistry.find((spec) => spec.id === exampleId)
+  return exampleRegistry.find((spec) => spec.id === id)
 }
 
 /** 預設範例（遊樂場無 URL 參數時使用） */

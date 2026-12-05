@@ -138,6 +138,7 @@
       "hierarchyRadialTree": "Radial Tree Diagram",
       "hierarchyTreeMapDrilldown": "Drilldown TreeMap",
       "hierarchyCirclePack": "Circle Packing",
+      "hierarchyCirclePackZoomable": "Zoomable Circle Packing",
       "partitionWaffle": "Waffle",
       "partitionFunnel": "Conversion Funnel",
       "partitionProgressRing": "Progress Ring",
