@@ -427,6 +427,7 @@ export const scatterPlotConfig: DefinePluginConfig<
       shareReplay({ bufferSize: 1, refCount: true })
     )
     const extendsContext: ScatterPlotExtendContext = {
+      setCountDomain: countDomain => props.updateShared({ countDomain }),
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,

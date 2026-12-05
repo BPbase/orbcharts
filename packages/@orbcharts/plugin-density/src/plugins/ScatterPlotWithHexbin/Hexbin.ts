@@ -18,6 +18,7 @@ function setup (props: Props) {
   let styles = DEFAULT_SCATTER_PLOT_PARAMS.styles
   let progress = 1
   let frame = 0
+  let previousMax = -1
 
   function draw () {
     renderer.draw(cell => {
@@ -50,6 +51,12 @@ function setup (props: Props) {
     cancelAnimationFrame(frame)
     clearHover()
     const scene = buildHexPanels(panels, params.radius, theme, locale, params.countLabel)
+    let max = 0
+    for (const panel of scene) for (const cell of panel.cells) max = Math.max(max, cell.members.length)
+    if (max !== previousMax) {
+      previousMax = max
+      context.setCountDomain?.(max ? [0, max] : null)
+    }
     renderer.update(scene, size, params.radius)
     const duration = styles.transitionDuration
     const start = performance.now()
@@ -64,6 +71,7 @@ function setup (props: Props) {
     destroy$.next()
     cancelAnimationFrame(frame)
     clearHover()
+    context.setCountDomain?.(null)
     renderer.destroy()
   }
 }

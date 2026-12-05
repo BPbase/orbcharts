@@ -19,6 +19,8 @@
 - **直接在瀏覽器載入 ES 模組**：若原本只複製單一 `dist/*.es.js`，請改用 bundler 從套件名稱匯入，或改載入自帶相依套件的 UMD 檔。新的 ES 入口會引用 `dist/es/` 下的模組與外部套件。
 
 ### Added
+- Legend 新增 `items`，可指定分類圖例的文字與主題色，例如 K 線圖的上漲、下跌與平盤。
+- Hexbin 搭配 Legend 時顯示目前六角箱計數的連續色階，縮放與篩選時同步更新。
 - 六角密度圖新增 `Hexbin.countLabel`，可自訂 Tooltip 計數欄名；預設依圖表語系顯示「筆數」或 `Count`。
 - `orbcharts` 統一匯出 core、theme-basic 與 plugin-basic；density、flow、set、wordcloud 維持按需安裝。
 - 新增 `@orbcharts/theme-basic`，具名匯出 17 組可共用的唯讀主題，每組含淺色與深色各 20 個類別色。官網展示以 `pulsar` 起始。

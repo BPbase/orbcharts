@@ -265,6 +265,8 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 
 ## Hexbin density layer
 
+Add `new Legend()` to show the count scale of the visible bins.
+
 The `Hexbin` layer from `@orbcharts/plugin-density` uses the same multivariate data and X and Y axes as ScatterPlot. Each visible observation with valid coordinates counts once, including observations at identical positions. With `separateSeries`, each panel has its own bins and equal counts have the same color across panels.
 
 | Parameter | Default | Purpose |

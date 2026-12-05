@@ -4604,6 +4604,13 @@
       "Legend.gap": {
         "type": "number"
       },
+      "Legend.items": {
+        "type": "'auto' | { label: string; colorType: ColorType }[]",
+        "doc": "分類圖例項目。auto 依資料產生；自訂項目以主題色描述圖形的語意。",
+        "options": [
+          "auto"
+        ]
+      },
       "Legend.legendType": {
         "type": "'auto' | 'category' | 'continuous'",
         "doc": "圖例類型：'auto'（預設）在 encoding.color.by 為 'value' 時顯示連續色條，其餘顯示分類圖例；\n'category' 一律顯示分類圖例；'continuous' 顯示連續色條（沒有依數值上色時改為分類圖例）",

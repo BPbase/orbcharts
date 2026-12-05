@@ -27,3 +27,15 @@ for (const renderer of ['svg', 'canvas']) {
     expect(errors).toEqual([])
   })
 }
+
+test('Hexbin 的色階依可見箱的筆數更新', async ({ page }) => {
+  await page.goto('/visual?case=scatter-hexbin&renderer=svg')
+  const labels = page.locator('.orbcharts-Legend-Legend__continuous-card text.value')
+  await expect(labels).toHaveCount(2)
+  await page.evaluate(() => window.__visualSetData!([]))
+  await expect(labels).toHaveCount(0)
+  await page.evaluate(() => window.__visualSetData!([1, 2, 3].map(id => ({
+    id: String(id), series: 'A', x: 20, y: 30, value: 1
+  }))))
+  await expect(labels).toHaveText(['0', '3'])
+})

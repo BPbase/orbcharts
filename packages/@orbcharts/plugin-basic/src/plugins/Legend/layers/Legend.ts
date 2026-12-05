@@ -1,3 +1,4 @@
+import { getColor } from '../../../utils/orbchartsUtils'
 import { withNumberFormats } from '../../../utils/format'
 import * as d3 from 'd3'
 import {
@@ -14,7 +15,7 @@ import {
   BehaviorSubject} from 'rxjs'
 import type { LegendExtendContext, LegendPluginParams, LegendLegendParams } from "../types"
 import { defineSVGLayer } from '@orbcharts/core'
-import { validateObject } from '@orbcharts/core'
+import { resolveThemeColors, validateObject } from '@orbcharts/core'
 import { createBaseLegend } from "../../../baseLayers/BaseLegend"
 import { createBaseContinuousLegend } from '../../../baseLayers/BaseContinuousLegend'
 import type { ContinuousLegendScale } from '../../../baseLayers/BaseContinuousLegend'
@@ -70,6 +71,12 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
       textColorType: {
         toBeOption: 'ColorType',
       },
+      items: {
+        toBe: 'auto | { label, colorType }[]',
+        test: value => value === 'auto' || Array.isArray(value) && value.every(item =>
+          item && typeof item.label === 'string' && typeof item.colorType === 'string' &&
+          validateObject({ colorType: item.colorType }, { colorType: { toBeOption: 'ColorType' } }).status === 'success')
+      },
       legendType: {
         toBe: '"auto" | "category" | "continuous"',
         test: (value: any) => value === 'auto' || value === 'category' || value === 'continuous'
@@ -90,12 +97,15 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
     // 其他情況（'series'、'dataset'、'index'）沒有對應的離散分組可用，一律 fallback 依系列分組，
     // 確保跟圖表實際的上色依據（datum.color）一致，而不是自己另外算一套顏色。
     const legendItems$: Observable<{ label: string; color: string }[]> = combineLatest({
+      items: layerParams$.pipe(map(p => p.items)),
+      theme: context.theme$,
       colorBy: context.encoding$.pipe(map(encoding => encoding.color.by), distinctUntilChanged()),
       seriesDataMap: context.SeriesDataMap$,
       categoryDataMap: context.CategoryDataMap$,
     }).pipe(
       takeUntil(destroy$),
-      map(({ colorBy, seriesDataMap, categoryDataMap }) => {
+      map(({ items, theme, colorBy, seriesDataMap, categoryDataMap }) => {
+        if (Array.isArray(items)) return items.map(item => ({ label: item.label, color: getColor(item.colorType, theme) }))
         const dataMap = colorBy === 'category' ? categoryDataMap : seriesDataMap
         return Array.from(dataMap.entries()).map(([label, items]) => ({
           label,
@@ -125,10 +135,19 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
     // 圖例類型：依數值上色（encoding.color.by: 'value'）時顯示連續色條，否則顯示分類圖例
     const continuousScale$: Observable<ContinuousLegendScale | null> = combineLatest({
       colorScale: context.colorScale$,
+      theme: context.theme$,
+      domains: context.plugins$.pipe(
+        map(plugins => plugins.filter(p => Array.isArray(p.shared?.countDomain))
+          .map(p => ({ dataset: p.params.datasetIndex ?? 0, domain: p.shared.countDomain as [number, number] }))),
+        distinctUntilChanged((a, b) => a.length === b.length && a.every((v, i) =>
+          v.dataset === b[i].dataset && v.domain[0] === b[i].domain[0] && v.domain[1] === b[i].domain[1]))
+      ),
       datasetIndex: pluginParams$.pipe(map(params => params.datasetIndex), distinctUntilChanged())
     }).pipe(
       takeUntil(destroy$),
-      map(({ colorScale, datasetIndex }) => {
+      map(({ colorScale, datasetIndex, domains, theme }): ContinuousLegendScale | null => {
+        const counts = domains.find(d => d.dataset === datasetIndex)
+        if (counts) return { domain: counts.domain, scale: 'sequential', colors: resolveThemeColors(theme).sequential, midpoint: 0 }
         if (!colorScale) {
           return null
         }
