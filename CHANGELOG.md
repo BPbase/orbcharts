@@ -13,15 +13,17 @@
 
 從 4.1.1 升級至 5.0.0 時，請檢查以下用法。
 
+- **建立圖表時必須指定主題**：安裝 `@orbcharts/theme`，加入 `import { classic } from '@orbcharts/theme'`，再用 `new OrbCharts(el, { theme: classic, data, plugins })` 沿用 4.x 的前 10 個類別色。原本只傳局部主題時，可在建立後用 `chart.updateTheme(原設定)` 套用；只改明暗模式也可直接傳 `theme: { ...classic, colorScheme: 'dark' }`。
 - **自行呼叫格式函式**：類別軸的 `tickFormat` 與輔助線的 `labelTextFormat` 預設為 `'auto'`。若從 `getParams()` 取出 formatter，請先用 `typeof formatter === 'function'` 判斷再呼叫；若只需顯示圖表標籤，可直接交由圖層格式化。
 - **隱藏類別軸但保留游標標籤**：在該 Plugin 明確設定 `CategoryGuide: { showLabel: true }`。預設的 `'auto'` 會跟隨 CategoryAxis 的顯示狀態。
 - **直接在瀏覽器載入 ES 模組**：若原本只複製單一 `dist/*.es.js`，請改用 bundler 從套件名稱匯入，或改載入自帶相依套件的 UMD 檔。新的 ES 入口會引用 `dist/es/` 下的模組與外部套件。
 
 ### Added
+- 新增 `@orbcharts/theme`，具名匯出 17 組可共用的唯讀主題，每組含淺色與深色各 20 個類別色。官網展示以 `pulsar` 起始。
 - **依數值上色**：`encoding.color.by` 新增 `'value'`，搭配 `scale`（`'sequential'` / `'diverging'`）、`domain`（`'auto'` 或 `[min, max]`）、`midpoint`、`dimension`（multivariate 使用的維度）。core 依數值算出每筆資料的顏色，既有以 `'data'` 取色的 Layer 不需修改即可套用，可用於熱力圖、依數值深淺上色的 TreeMap、泡泡等。色票之間在 OKLab 色彩空間插值。
-- Theme 的 `colors` 新增選填的 `sequential`、`diverging`（連續色階）與 `positive`、`negative`（漲跌、正負的語意色），light / dark 各有預設值；Theme 新增 `trendColor: 'auto' | 'redUp' | 'greenUp'`（紅漲綠跌或綠漲紅跌，決定語意色的預設值）。`ColorType` 新增 `'positive'`、`'negative'`。
+- Theme 的 `colors` 新增 `sequential`、`diverging` 色階與 `trendColors` 紅綠語意色，並可用 `positive`、`negative` 個別覆寫，各主題均提供亮暗兩套設定；Theme 新增 `trendColor: 'auto' | 'redUp' | 'greenUp'`（紅漲綠跌或綠漲紅跌，決定語意色的預設值）。`ColorType` 新增 `'positive'`、`'negative'`。
 - Legend 新增連續色條：`legendType: 'auto' | 'category' | 'continuous'`（預設 `'auto'`，依數值上色時自動顯示色條）、`valueFormat`（色條的數值格式）。
-- **語系**：`new OrbCharts(el, { locale })`（預設 `'auto'`，使用瀏覽器語系）、`chart.updateLocale()`、`chart.getLocale()`，以及 `ChartContext.locale$`。語系決定數字的預設格式，並讓 Theme 的 `trendColor: 'auto'` 在台灣、中國語系使用紅漲綠跌。
+- **語系**：`new OrbCharts(el, { theme: classic, locale })`（預設 `'auto'`，使用瀏覽器語系）、`chart.updateLocale()`、`chart.getLocale()`，以及 `ChartContext.locale$`。語系決定數字的預設格式，並讓 Theme 的 `trendColor: 'auto'` 在台灣、中國語系使用紅漲綠跌。
 - **數字格式**：數值類格式參數（數值軸的 `tickFormat`、RacingPlot `ValueLabel` 與 Legend 的 `valueFormat`、ScatterPlot `XYGuide` 的 `labelTextFormat`）新增預設格式 `'auto'`、`'compact'`（依語系縮寫，如「1234.6萬」、「12.3M」）、`'percent'`、`'integer'`，以及 `Intl.NumberFormatOptions` 物件寫法；字串與物件寫法可序列化。新增型別 `NumberFormat`、`DateFormat`。
 - Tooltip `renderFn` 的 `utils` 新增 `formatNumber(value, format?)`，依圖表語系格式化數字。
 - core 新增 `ChartContext.colorScale$`（依數值上色的色階資訊）與色彩工具 `createColorScale`、`createColorInterpolator`、`resolveThemeColors`、`resolveColorScheme`。
@@ -66,10 +68,11 @@
   - `@orbcharts/plugin-set` 提供 `SetPlot` 的 `Venn`，以 venn.js 繪製 series 資料。系列名稱以分隔符號（預設 `&`）標示交集，支援單一集合與高階交集的命中及高亮。
 
 ### Changed
+- `OrbCharts` 建構式要求完整的 `theme`，core 移除內建配色。
 - GridPlot 的 `Bar`、`BarsPN`、`TriangleBar`、`StackedBar` 的 `barGroupPadding` 新增 `'auto'` 並設為預設值（原本為固定的 40、20、10px）：群組間距為類別寬度的 30%，但不超過原本的預設值；`barWidth` 也是 `'auto'` 時，群組內的 `barPadding` 不超過每根長條可用寬度的 20%。修正類別多（或 series 多）時長條被壓到 1px 的問題。對既有使用者的影響：類別寬度夠大時（Bar 約 133px 以上）外觀不變；類別較多的圖表長條變寬、間距變小。要維持原本的外觀，請明確設定 `barGroupPadding: 40`（TriangleBar 為 20、StackedBar 為 10）。
 - GridPlot、CategoricalPlot、RankedPlot 類別軸的 `tickFormat` 與 GridPlot、CategoricalPlot CategoryGuide 的 `labelTextFormat` 預設值由函式 `text => text` 改為 `'auto'`（文字類別同樣原樣顯示，輸出不變）；讀取預設參數的程式會取得字串 `'auto'`。
 - `DateFormat` 的 `'auto'` 在時間不是午夜時加上時、分。
-- 預設 Theme 的 `data` 色票由 10 色擴充為 20 色（淺色、深色各新增 10 色，原本的 10 色不變）。對既有使用者的影響：超過 10 個 series（或類別、dataset）的圖表，第 11 個以後原本會循環回到第 1 色，現在使用新的顏色；使用自訂 Theme 時不受影響。
+- `classic` 的 `data` 色票由 10 色擴充為 20 色（淺色、深色各新增 10 色，原本的 10 色不變）。對既有使用者的影響：超過 10 個 series（或類別、dataset）的圖表，第 11 個以後原本會循環回到第 1 色，現在使用新的顏色；使用自訂 Theme 時不受影響。
 - GridPlot、CategoricalPlot、RankedPlot、RangePlot 的 CategoryGuide `showLabel` 預設值由 `true` 改為 `'auto'`：此 Plugin 有顯示 CategoryAxis 時才顯示標籤。對既有使用者的影響：沒有顯示 CategoryAxis 的 Plugin 不再顯示輔助線標籤，需要時設 `showLabel: true`。
 - CategoryGuide 輔助線改為滑鼠在同一個 `categoryLink` 群組的繪圖區內才顯示（原本滑鼠在整張圖任何位置都顯示，包含留白與 Legend 上）。
 - 同一張圖中不同名的類別軸 Plugin（例如 RangePlot 與 GridPlot）預設會對齊繪圖區（原本只有同名 Plugin 對齊）。對既有使用者的影響：混用這些 Plugin 的圖表，繪圖區可能因此變窄；不需要時設 `categoryLink: 'none'`。

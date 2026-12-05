@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { RawData } from '@orbcharts/core'
+import { classic } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { RacingPlot, Tooltip } from '@orbcharts/plugin-basic'
 
@@ -109,6 +110,7 @@ export default function RacingPlotPage() {
     const tooltip = new Tooltip()
 
     const chart = new OrbCharts(domRef.current, {
+      theme: classic,
       data,
       encoding: {},
       plugins: [racingPlot],

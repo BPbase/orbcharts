@@ -63,7 +63,10 @@ const data: RawData = [
 上例會產生 **3 個** 資料點。若你希望把相同 `series` 的數值加總成一筆，請設定 Encoding：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
+
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data,
   encoding: {
     value: { aggregate: 'sum' },  // 相同分組加總
@@ -110,6 +113,7 @@ interface ModelDatumSeries {
 以下是一個最小的圓餅圖，使用 `PartitionPlot` 的 `Pie` Layer：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { PartitionPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -122,6 +126,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new PartitionPlot({ Pie: {} }),

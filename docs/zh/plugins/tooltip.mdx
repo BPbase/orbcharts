@@ -21,6 +21,7 @@ Tooltip 只有單一 Layer（同名的 `Tooltip`），預設即會顯示，因�
 Tooltip 與圖表 Plugin 一起放入 `plugins` 陣列即可。以下是 GridPlot 搭配 Tooltip 的完整範例：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot, Tooltip } from '@orbcharts/plugin-basic'
@@ -33,6 +34,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),

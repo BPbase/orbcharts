@@ -7078,7 +7078,7 @@
     },
     "colors.dark.diverging": {
       "type": "string[]",
-      "doc": "發散色階（負 → 中點 → 正）的色票，奇數個，中間為中點的顏色；未設定時使用預設值"
+      "doc": "發散色階（負 → 中點 → 正）的色票，奇數個，中間為中點的顏色"
     },
     "colors.dark.negative": {
       "type": "string",
@@ -7096,7 +7096,17 @@
     },
     "colors.dark.sequential": {
       "type": "string[]",
-      "doc": "連續色階（低 → 高）的色票，2 個以上，中間的顏色以 OKLab 插值；未設定時使用預設值（`encoding.color.by: 'value'` 時使用）"
+      "doc": "連續色階（低 → 高）的色票，2 個以上，中間的顏色以 OKLab 插值（`encoding.color.by: 'value'` 時使用）"
+    },
+    "colors.dark.trendColors": {
+      "type": "{ red: string; green: string }",
+      "doc": "由 trendColor 與語系決定漲跌方向時使用的兩色"
+    },
+    "colors.dark.trendColors.green": {
+      "type": "string"
+    },
+    "colors.dark.trendColors.red": {
+      "type": "string"
     },
     "colors.light": {
       "type": "Colors"
@@ -7112,7 +7122,7 @@
     },
     "colors.light.diverging": {
       "type": "string[]",
-      "doc": "發散色階（負 → 中點 → 正）的色票，奇數個，中間為中點的顏色；未設定時使用預設值"
+      "doc": "發散色階（負 → 中點 → 正）的色票，奇數個，中間為中點的顏色"
     },
     "colors.light.negative": {
       "type": "string",
@@ -7130,7 +7140,17 @@
     },
     "colors.light.sequential": {
       "type": "string[]",
-      "doc": "連續色階（低 → 高）的色票，2 個以上，中間的顏色以 OKLab 插值；未設定時使用預設值（`encoding.color.by: 'value'` 時使用）"
+      "doc": "連續色階（低 → 高）的色票，2 個以上，中間的顏色以 OKLab 插值（`encoding.color.by: 'value'` 時使用）"
+    },
+    "colors.light.trendColors": {
+      "type": "{ red: string; green: string }",
+      "doc": "由 trendColor 與語系決定漲跌方向時使用的兩色"
+    },
+    "colors.light.trendColors.green": {
+      "type": "string"
+    },
+    "colors.light.trendColors.red": {
+      "type": "string"
     },
     "fontSize": {
       "type": "string | number"

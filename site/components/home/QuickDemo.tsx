@@ -143,7 +143,7 @@ export function QuickDemo() {
         </DemoPanel>
         <DemoPanel title={t('codeTitle')}>
           <code>
-            {'const chart = new OrbCharts(el, { data })\n\n'}
+            {'import { pulsar } from \'@orbcharts/theme\'\n\nconst chart = new OrbCharts(el, { theme: pulsar, data })\n\n'}
             {'encodingCode' in view ? (
               <>
                 <span className="rounded bg-brand/10 px-1 py-0.5 font-semibold text-brand">

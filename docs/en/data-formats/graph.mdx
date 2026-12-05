@@ -119,6 +119,7 @@ The `graph` format works with the following Plugins:
 Below is a relationship chart using `NetworkPlot` (which shows a force-directed graph by default):
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { NetworkPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -132,6 +133,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new NetworkPlot(),

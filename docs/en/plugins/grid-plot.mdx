@@ -42,6 +42,7 @@ GridPlot renders different charts through different Layer combinations:
 A minimal configuration draws a bar chart. GridPlot shows three Layers by default: `Bar`, `CategoryAxis`, and `ValueAxis`:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -56,6 +57,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),

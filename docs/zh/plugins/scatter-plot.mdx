@@ -31,6 +31,7 @@ ScatterPlot 透過不同的 Layer 組合呈現不同圖表：
 最少的設定就能畫出一張散佈圖。ScatterPlot 預設會顯示 `Point`、`XYAxes` 兩個 Layer：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { ScatterPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -42,6 +43,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new ScatterPlot({ Point: {}, XYAxes: {} }),
@@ -272,11 +274,12 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 縮放、調整尺寸或篩選後會重新分箱。顏色依目前可見箱的筆數套用佈景的 `sequential` 色票。Tooltip 顯示筆數，事件的 `target.value` 是該箱筆數，`target.data.members` 保留箱內每一筆模型資料。
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts, Tooltip } from 'orbcharts'
 import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
 
 const plot = new ScatterPlotWithHexbin({ Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} })
-const chart = new OrbCharts(el, { data, plugins: [plot, new Tooltip()] })
+const chart = new OrbCharts(el, { theme: orionSpur, data, plugins: [plot, new Tooltip()] })
 plot.updateParams({ Hexbin: { radius: 16 } })
 ```
 

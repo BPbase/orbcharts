@@ -4,6 +4,7 @@
 // 可在執行期切換 graphicRenderer（svg / canvas），也可暫停自動播放後逐幀檢查
 import { useEffect, useRef, useState } from 'react'
 import type { RawData } from '@orbcharts/core'
+import { classic } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { RacingPlot, Tooltip } from '@orbcharts/plugin-basic'
 
@@ -28,6 +29,7 @@ export default function RacingBubblePage () {
   useEffect(() => {
     const plot = new RacingPlot({ RacingBubble: {}, CounterText: {}, graphicRenderer: 'canvas', autorun: true, loop: true })
     const chart = new OrbCharts(domRef.current!, {
+      theme: classic,
       data,
       plugins: [plot, new Tooltip()]
     })

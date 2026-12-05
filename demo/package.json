@@ -19,7 +19,8 @@
     "next": "16.1.1",
     "orbcharts": "workspace:*",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "@orbcharts/theme": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

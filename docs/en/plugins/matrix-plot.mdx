@@ -17,11 +17,13 @@ related:
 `MatrixPlot` positions each grid datum by `series` and `category`. Its `value` controls the color or bubble size. This example switches a heatmap to a calendar using the same observations and encoding.
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { MatrixPlot, Legend, Tooltip } from '@orbcharts/plugin-basic'
 
 const plot = new MatrixPlot({ HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} })
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data: [
     { series: 'Visits', category: '2025-01-05', value: 17 },
     { series: 'Visits', category: '2025-01-06', value: 32 },

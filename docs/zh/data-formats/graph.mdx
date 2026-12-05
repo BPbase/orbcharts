@@ -119,6 +119,7 @@ interface ModelDatumGraphEdge {
 以下是一個關係圖，使用 `NetworkPlot`（預設顯示力導向圖）：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { NetworkPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -132,6 +133,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new NetworkPlot(),

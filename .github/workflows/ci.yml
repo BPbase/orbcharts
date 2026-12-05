@@ -37,6 +37,7 @@ jobs:
       - name: Build packages
         run: |
           pnpm --dir packages/@orbcharts/core build
+          pnpm --dir packages/@orbcharts/theme build
           pnpm --dir packages/@orbcharts/plugin-basic build
           pnpm --dir packages/@orbcharts/plugin-wordcloud build
           pnpm --dir packages/@orbcharts/plugin-flow build
@@ -46,6 +47,7 @@ jobs:
 
       - name: Check package dist
         run: |
+          (cd packages/@orbcharts/theme && node ../../../scripts/check-package-dist.mjs)
           (cd packages/@orbcharts/core && node ../../../scripts/check-package-dist.mjs)
           (cd packages/@orbcharts/plugin-basic && node ../../../scripts/check-package-dist.mjs)
           (cd packages/@orbcharts/plugin-wordcloud && node ../../../scripts/check-package-dist.mjs)

@@ -45,10 +45,12 @@ OrbCharts 預設就是響應式的。圖表會**自動填滿它所在的容器**
 ```
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })],
 })
@@ -61,7 +63,10 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 若不想跟著容器,可在建立時帶入固定尺寸,或之後呼叫 `chart.resize()`:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
+
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data,
   size: { width: 800, height: 400 },
   plugins: [/* ... */],

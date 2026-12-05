@@ -13,6 +13,8 @@ related:
 
 `Theme` 控制整張圖表的色彩、明暗模式與字級。它在建立圖表時透過 `theme` 選項傳入，也可之後用 `chart.updateTheme()` 動態調整。
 
+v5 建立圖表時須傳入完整的 `ThemePreset`。可從 `@orbcharts/theme` 匯入[17 款主題](/docs/guides/demo-palettes)，或提供符合此型別的自訂物件。
+
 ## Theme 結構
 
 ```ts
@@ -32,8 +34,9 @@ interface Colors {
   secondary: string       // 次要色（格線等）
   dataContrast: string[]  // 高對比色（用於資料上的文字）
   background: string      // 背景色
-  sequential?: string[]   // 連續色階（低 → 高），依數值上色時使用
-  diverging?: string[]    // 發散色階（負 → 中點 → 正），依數值上色時使用
+  sequential: string[]   // 連續色階（低 → 高），依數值上色時使用
+  diverging: string[]    // 發散色階（負 → 中點 → 正），依數值上色時使用
+  trendColors: { red: string; green: string }
   positive?: string       // 語意色：正向（漲、增加）
   negative?: string       // 語意色：負向（跌、減少）
 }
@@ -47,11 +50,11 @@ interface Colors {
 
 `colorScheme` 為 `'auto'` 時依系統的深色模式設定（`prefers-color-scheme`）切換，資料圖形、文字與軸都使用同一組色彩。
 
-`sequential`、`diverging`、`positive`、`negative` 為選填，未設定時使用預設值。
+亮暗模式各自提供連續色階、發散色階與紅綠兩色。`positive`、`negative` 可個別覆寫 `trendColor` 從紅綠兩色選出的語意色。
 
-## 預設色盤
+## Classic 色盤
 
-OrbCharts 預設採用低調的 Tableau 風格色彩，避免過度鮮豔搶走資料焦點。`data` 色票有 20 色，超過 20 個 series（或類別、dataset）時循環使用；要讓某個名稱固定使用某個顏色，請用 Encoding 的 [`color.assign`](/docs/api/encoding#指定顏色)。
+`classic` 保留 4.x 的 Tableau 風格配色。`data` 色票有 20 色，超過 20 個 series（或類別、dataset）時循環使用；要讓某個名稱固定使用某個顏色，請用 Encoding 的 [`color.assign`](/docs/api/encoding#指定顏色)。
 
 > 20 色無法保證色覺障礙者都能區分，series 很多時建議搭配 `color.assign`、資料標籤，或拆成多張圖。
 
@@ -98,7 +101,7 @@ type ColorType = 'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'b
 
 `encoding.color.by` 設為 `'value'` 時，資料依數值取連續色階的顏色（見 [Encoding](/docs/api/encoding) 的「依數值上色」）：
 
-| 色階 | Light 預設 | Dark 預設 |
+| 色階 | Classic 淺色 | Classic 深色 |
 |---|---|---|
 | `sequential`（低 → 高） | `#DCE9F5` → `#4E79A7` → `#1E3A5F` | `#1F2D3D` → `#7EA6E0` → `#D6E6FA` |
 | `diverging`（負 → 中點 → 正） | `#E15759` → `#F2F2F2` → `#4E79A7` | `#FF7A7A` → `#3A3A3A` → `#7EA6E0` |
@@ -106,10 +109,14 @@ type ColorType = 'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'b
 色票之間在 OKLab 色彩空間插值，深淺變化在感知上較均勻。可在 Theme 自訂色票（2 個以上）：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
+
 const chart = new OrbCharts(el, {
   theme: {
+    ...orionSpur,
     colors: {
-      light: { sequential: ['#f7fbff', '#08306b'] }
+      ...orionSpur.colors,
+      light: { ...orionSpur.colors.light, sequential: ['#f7fbff', '#08306b'] }
     }
   }
 })
@@ -117,16 +124,21 @@ const chart = new OrbCharts(el, {
 
 ## 自訂主題
 
-只需覆寫想改的部分，其餘沿用預設（深層合併）：
+從完整主題開始，展開要自訂的欄位。
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
+
 const chart = new OrbCharts(element, {
   data,
   theme: {
+    ...orionSpur,
     colorScheme: 'dark',
     fontSize: '1rem',
     colors: {
+      ...orionSpur.colors,
       dark: {
+        ...orionSpur.colors.dark,
         data: ['#7EA6E0', '#FFB86B', '#FF7A7A'],
       },
     },

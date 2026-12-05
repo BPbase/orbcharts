@@ -187,9 +187,11 @@ export const MyPlugin = defineSVGPlugin<
 Usage is identical to the built-in Plugins:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [new MyPlugin({ padding: 30 })],
 })

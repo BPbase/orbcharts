@@ -27,6 +27,7 @@ related:
 A minimal configuration draws a categorical bubble chart. CategoricalPlot shows three Layers by default: `RaisedBubble`, `CategoryAxis`, and `ValueAxis`:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { CategoricalPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -38,6 +39,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new CategoricalPlot({ RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} }),

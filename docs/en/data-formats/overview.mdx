@@ -118,7 +118,10 @@ const defaultEncoding = {
 If your data uses different field names (e.g. `amount` instead of `value`), you can remap them through Encoding:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
+
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data,
   encoding: {
     value: { from: 'amount' },   // use the amount field as the value

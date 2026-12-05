@@ -21,6 +21,7 @@ Legend 只有單一 Layer（同名的 `Legend`），預設即會顯示，因此�
 Legend 與圖表 Plugin 一起放入 `plugins` 陣列即可。以下是 GridPlot 搭配 Legend 的完整範例：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot, Legend } from '@orbcharts/plugin-basic'
@@ -33,6 +34,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),

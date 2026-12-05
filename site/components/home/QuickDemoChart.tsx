@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { OrbCharts } from '@orbcharts/core'
+import { pulsar } from '@orbcharts/theme'
 import type { RawData, PluginEntity } from '@orbcharts/core'
 import {
   GridPlot,
@@ -96,10 +97,7 @@ export default function QuickDemoChart({ view }: Props) {
     const chart = new OrbCharts(domRef.current, {
       data: viewConfig[view].data,
       encoding: viewConfig[view].encoding,
-      theme: {
-        // 網站目前僅有 light 配色，鎖定避免與使用者 OS 偏好衝突
-        colorScheme: 'light',
-      },
+      theme: pulsar,
       plugins: viewConfig[view].plugins(),
     })
     chartRef.current = chart

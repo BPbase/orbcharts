@@ -15,15 +15,17 @@ All of OrbCharts' colors, light/dark mode, and font sizing live in the `Theme`. 
 
 ## Passing a theme at creation
 
-The theme is passed through the `theme` option when creating the chart. Override only what you want to change; the rest keeps its defaults (deep merge):
+A complete `theme` is required when creating a chart. Pass `theme: orionSpur` directly or customize it. Start from a complete preset and copy the fields you want to customize.
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   data,
   theme: {
+    ...orionSpur,
     colorScheme: 'dark',
     fontSize: '1rem',
   },
@@ -33,7 +35,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 `colorScheme` can be `'light'`, `'dark'`, or `'auto'` (follows the system preference). `fontSize` sets the chart's base font size.
 
-> **Tip**: OrbCharts uses an understated, Tableau-style palette by default, so the colors don't overpower the data.
+All 17 presets are deeply readonly objects. Charts sharing a preset can be updated independently. The website uses `pulsar`. Choose `classic` for the 4.x colors. See the [theme catalog](/docs/guides/demo-palettes).
 
 ## Switching to dark mode
 
@@ -86,5 +88,5 @@ chart.forceReplaceTheme(fullTheme) // fully replace the entire theme
 
 ## Related
 
-- [Theme](/docs/api/theme) — `Theme` structure, default palette, and `ColorType`
+- [Theme](/docs/api/theme) — `Theme` structure, Classic palette, and `ColorType`
 - [OrbCharts Class](/docs/api/orbcharts-class) — `updateTheme` / `getTheme` / `forceReplaceTheme`

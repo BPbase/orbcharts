@@ -3,7 +3,12 @@ import type { Theme } from '@orbcharts/core'
 import type { ComputedDatumMultivariate } from '../types/ComputedData'
 import { bandMarks, candleMarks, candleOutline, type Projection } from '../plugins/RangePlot/rangeGeometry'
 
-const colors = { data: ['blue'], dataContrast: ['white'], positive: 'green', negative: 'red', primary: 'gray', secondary: 'silver', background: 'white' }
+const colors = {
+  sequential: ['#fff', '#00f'],
+  diverging: ['#f00', '#fff', '#00f'],
+  trendColors: { red: 'red', green: 'green' },
+  data: ['blue'], dataContrast: ['white'], positive: 'green', negative: 'red', primary: 'gray', secondary: 'silver', background: 'white'
+}
 const theme: Theme = { colorScheme: 'light', colors: { light: colors, dark: colors }, fontSize: 12 }
 
 function datum(categoryIndex: number, values: (number | null)[]): ComputedDatumMultivariate {

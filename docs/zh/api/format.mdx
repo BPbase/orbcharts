@@ -16,7 +16,10 @@ related:
 語系是圖表層級的設定，決定數字、日期的預設格式（千分位、小數點、縮寫單位、月份名稱），以及 Theme 的 `trendColor: 'auto'` 採用紅漲綠跌或綠漲紅跌。
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
+
 const chart = new OrbCharts(el, {
+  theme: orionSpur,
   locale: 'zh-TW', // 預設 'auto'
   data,
   plugins

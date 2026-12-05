@@ -45,10 +45,12 @@ The most common setup is a full-width container with a fixed height:
 ```
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })],
 })
@@ -61,7 +63,10 @@ The `100%` width follows the parent and the chart redraws along with it; the hei
 If you don't want to follow the container, pass a fixed size at creation, or call `chart.resize()` later:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
+
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data,
   size: { width: 800, height: 400 },
   plugins: [/* ... */],

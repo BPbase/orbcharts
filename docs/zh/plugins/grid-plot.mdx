@@ -42,6 +42,7 @@ GridPlot 透過不同的 Layer 組合呈現不同圖表：
 最少的設定就能畫出一張長條圖。GridPlot 預設會顯示 `Bar`、`CategoryAxis`、`ValueAxis` 三個 Layer：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -56,6 +57,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),

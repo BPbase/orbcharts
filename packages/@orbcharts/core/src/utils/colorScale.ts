@@ -1,4 +1,4 @@
-import type { Colors, ColorScheme, Encoding, EncodingColor, ModelDatumBase, ModelDatumTree, ModelType, Theme, TrendColor } from '../types'
+import type { Colors, ColorScheme, Encoding, EncodingColor, ModelDatumBase, ModelDatumTree, ModelType, Theme, ThemePreset, TrendColor } from '../types'
 
 // ---- 色彩模式 ----
 
@@ -14,25 +14,6 @@ export function resolveColorScheme (colorScheme: ColorScheme | 'auto'): ColorSch
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   }
   return 'light'
-}
-
-// ---- 預設的連續色階與語意色 ----
-
-const DEFAULT_SCALE_COLORS: Record<ColorScheme, { sequential: string[], diverging: string[] }> = {
-  light: {
-    sequential: ['#DCE9F5', '#4E79A7', '#1E3A5F'],
-    diverging: ['#E15759', '#F2F2F2', '#4E79A7']
-  },
-  dark: {
-    sequential: ['#1F2D3D', '#7EA6E0', '#D6E6FA'],
-    diverging: ['#FF7A7A', '#3A3A3A', '#7EA6E0']
-  }
-}
-
-// 漲跌語意色使用的紅、綠（與分類色的紅、綠一致）
-const TREND_COLORS: Record<ColorScheme, { red: string, green: string }> = {
-  light: { red: '#E15759', green: '#59A14F' },
-  dark: { red: '#FF7A7A', green: '#7ED97A' }
 }
 
 // 預設紅漲綠跌的語系（其他語系為綠漲紅跌）；無法確認習慣的語系不列入，使用者可明確設定 trendColor
@@ -66,17 +47,17 @@ export function resolveLocale (locale: 'auto' | string | undefined): string {
 }
 
 /**
- * 取得目前色彩模式下的完整色票：補上未設定的 sequential、diverging、positive、negative
+ * 取得目前色彩模式下的完整色票：補上未指定的漲跌語意色
  */
-export function resolveThemeColors (theme: Theme): Required<Colors> & { scheme: ColorScheme } {
+export function resolveThemeColors (theme: Theme): Required<Colors> & { scheme: ColorScheme }
+export function resolveThemeColors (theme: ThemePreset): Required<ThemePreset['colors']['light']> & { scheme: ColorScheme }
+export function resolveThemeColors (theme: ThemePreset) {
   const scheme = resolveColorScheme(theme.colorScheme)
   const colors = theme.colors[scheme]
-  const trend = TREND_COLORS[scheme]
+  const trend = colors.trendColors
   const isRedUp = resolveTrendColor(theme.trendColor) === 'redUp'
   return {
     ...colors,
-    sequential: colors.sequential && colors.sequential.length >= 2 ? colors.sequential : DEFAULT_SCALE_COLORS[scheme].sequential,
-    diverging: colors.diverging && colors.diverging.length >= 2 ? colors.diverging : DEFAULT_SCALE_COLORS[scheme].diverging,
     positive: colors.positive ?? (isRedUp ? trend.red : trend.green),
     negative: colors.negative ?? (isRedUp ? trend.green : trend.red),
     scheme
@@ -143,7 +124,7 @@ const toHex = ([r, g, b]: RGB) => '#' + [r, g, b].map(c => c.toString(16).padSta
 /**
  * 建立色票插值函式：t 為 0 ~ 1（超出範圍取兩端），色票之間在 OKLab 色彩空間分段插值，回傳 hex 色碼
  */
-export function createColorInterpolator (colors: string[]): (t: number) => string {
+export function createColorInterpolator (colors: readonly string[]): (t: number) => string {
   const labs = colors.map(color => rgbToOklab(parseColor(color) ?? [0, 0, 0]))
   if (labs.length === 0) {
     return () => '#000000'
@@ -178,7 +159,7 @@ export interface ColorScaleOptions {
  * - diverging：domain[0] → 第一個色票，midpoint → 中間色票，domain[1] → 最後一個色票
  * 超出 domain 的值取兩端顏色；null 回傳 null
  */
-export function createColorScale (colors: string[], domain: [number, number], options: ColorScaleOptions = {}): (value: number | null) => string | null {
+export function createColorScale (colors: readonly string[], domain: [number, number], options: ColorScaleOptions = {}): (value: number | null) => string | null {
   const interpolate = createColorInterpolator(colors)
   const [min, max] = domain
   const midpoint = options.midpoint ?? 0

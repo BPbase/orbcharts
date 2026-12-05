@@ -50,10 +50,13 @@
     }
   },
   "Demo": {
+    "palette": { "label": "Chart theme", "mode": "Chart appearance", "light": "Light", "dark": "Dark", "catalog": "Theme catalog", "swatches": "20 series colors in order" },
     "title": "Demo",
     "description": "Live previews of every chart example — click any card to open and edit it in the playground.",
     "openInPlayground": "Open {title} in playground",
     "Plugins": {
+      "FlowPlot": "Link widths show how quantities flow between nodes.",
+      "SetPlot": "Explore set membership and intersections.",
       "GridPlot": "Axis-based charts of category × value: bar, line, area, stacked and more — switch freely on the same data.",
       "PartitionPlot": "Proportional views of categorical data: pie, rose, bubble.",
       "ScatterPlot": "Multivariate scatter rendering with X / Y / Z axes.",

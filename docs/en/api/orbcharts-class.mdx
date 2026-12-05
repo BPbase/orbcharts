@@ -15,28 +15,29 @@ related:
 `OrbCharts` is the entry point to the library. You create an instance from a DOM container and an options object, then use its methods to dynamically update data, Encoding, Plugins, Theme, and size—and release resources when you no longer need it.
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 
-const chart = new OrbCharts(element, options)
+const chart = new OrbCharts(element, { theme: orionSpur })
 ```
 
 ## Constructor
 
 ```ts
-new OrbCharts(element: HTMLElement | Element, options?: PartialChartOptions)
+new OrbCharts(element: HTMLElement | Element, options: PartialChartOptions)
 ```
 
 | Parameter | Type | Description |
 |---|---|---|
 | `element` | `HTMLElement \| Element` | The chart's container DOM. Must have an explicit width and height, or the chart won't render. |
-| `options` | `PartialChartOptions` | Optional initial configuration; any field not provided uses its default. |
+| `options` | `PartialChartOptions` | Initial configuration with a required theme. |
 
-All fields of `PartialChartOptions` are optional:
+Only `theme` is required in `PartialChartOptions`.
 
 ```ts
 interface PartialChartOptions {
   size?:     SizeConfig
-  theme?:    DeepPartial<Theme>
+  theme:     ThemePreset
   data?:     RawData
   encoding?: DeepPartial<Encoding>
   plugins?:  PluginEntity[]
@@ -54,6 +55,7 @@ interface PartialChartOptions {
 | `locale` | Locale, defaults to `'auto'` (browser locale) | [`updateLocale`](#updatelocale), [Locale and Number Formats](/docs/api/format) |
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'
@@ -65,12 +67,12 @@ const data: RawData = [
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   data,
-  theme: { colorScheme: 'dark' },
+  theme: { ...orionSpur, colorScheme: 'dark' },
   plugins: [new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })],
 })
 ```
 
-> **Tip**: `theme` and `encoding` accept a `DeepPartial`, so you only override the fields you want to change; the rest keep their defaults (deep merge).
+Use `updateTheme(patch)` to change individual fields or `forceReplaceTheme(preset)` to switch to another complete theme.
 
 ## Data
 
@@ -183,7 +185,7 @@ chart.updateTheme({ colorScheme: 'dark' })
 ### `forceReplaceTheme`
 
 ```ts
-forceReplaceTheme(full: Theme): void
+forceReplaceTheme(full: ThemePreset): void
 ```
 
 Replaces the current theme entirely with a complete `Theme` object.

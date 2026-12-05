@@ -38,6 +38,7 @@ NetworkPlot renders different network visualizations through Layers and layout o
 A minimal configuration draws a force graph. NetworkPlot shows the `ForceDirected` Layer by default:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { NetworkPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -49,6 +50,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new NetworkPlot(),

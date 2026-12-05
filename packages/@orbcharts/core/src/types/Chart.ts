@@ -4,7 +4,8 @@ import type {
   Encoding,
   PluginEntity,
   RawData,
-  Theme
+  Theme,
+  ThemePreset
 } from './index'
 
 export interface SizeConfig {
@@ -14,14 +15,14 @@ export interface SizeConfig {
 }
 
 // export interface ChartDefaults {
-//   theme: Theme
+//   theme: ThemePreset
 //   encoding: Encoding
 // }
 
 export interface ChartOptions {
   size: SizeConfig
   // defaults: ChartDefaults
-  theme: Theme
+  theme: ThemePreset
   data: RawData
   encoding: Encoding
   plugins: PluginEntity<any, any, any>[]
@@ -30,7 +31,7 @@ export interface ChartOptions {
 
 export interface PartialChartOptions {
   size?: Partial<SizeConfig>
-  theme?: DeepPartial<Theme>
+  theme: ThemePreset
   data?: RawData
   encoding?: DeepPartial<Encoding>
   plugins?: PluginEntity<any, any, any>[]
@@ -42,7 +43,7 @@ export interface PartialChartOptions {
 }
 
 export interface CreateChart {
-  (element: HTMLElement | Element, options?: PartialChartOptions): ChartEntity
+  (element: HTMLElement | Element, options: PartialChartOptions): ChartEntity
 }
 
 export interface ChartEntity {
@@ -58,7 +59,7 @@ export interface ChartEntity {
   removePlugin(id: string): void
   // setTheme(theme: Theme): void // replace all
   updateTheme(patch: DeepPartial<Theme>): void // deep-merge with previous
-  forceReplaceTheme(full: Theme): void // replace all
+  forceReplaceTheme(full: ThemePreset): void // replace all
   getTheme(): Readonly<Theme>
   // 語系（'auto' 或 BCP 47 語系標籤），切換後所有數字、日期格式隨之更新
   updateLocale(locale: 'auto' | string): void

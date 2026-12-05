@@ -36,6 +36,7 @@ PartitionPlot 透過不同的 Layer 組合呈現不同圖表：
 最少的設定就能畫出一張泡泡圖。PartitionPlot 預設只顯示 `Bubble` 一個 Layer：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { PartitionPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -48,6 +49,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new PartitionPlot({ Bubble: {} }),

@@ -24,6 +24,7 @@ related:
 ## 快速開始
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { OrbitPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -37,6 +38,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new OrbitPlot({ OrbitRing: {}, OrbitBubble: {} }),

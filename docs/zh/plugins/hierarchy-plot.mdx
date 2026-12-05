@@ -37,6 +37,7 @@ related:
 最少的設定就能畫出一張矩形樹狀圖。HierarchyPlot 預設會顯示 `TreeMap` Layer：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { HierarchyPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -48,6 +49,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new HierarchyPlot(),

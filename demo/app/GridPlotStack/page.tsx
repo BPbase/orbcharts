@@ -5,6 +5,7 @@
 // 可在執行期切換 graphicRenderer（svg / canvas）與堆疊參數，確認兩版一致、切換沒有殘留
 import { useEffect, useRef, useState } from 'react'
 import type { RawData } from '@orbcharts/core'
+import { classic } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 
@@ -86,6 +87,7 @@ export default function GridPlotStackPage () {
   useEffect(() => {
     const gridPlot = new GridPlot({ ...example.params, graphicRenderer: renderer })
     const chart = new OrbCharts(domRef.current!, {
+      theme: classic,
       data: example.data,
       plugins: [gridPlot, new Tooltip(), new Legend()]
     })

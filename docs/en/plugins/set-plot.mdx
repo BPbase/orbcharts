@@ -34,6 +34,7 @@ pnpm add @orbcharts/core @orbcharts/plugin-set
 `SetPlot` enables the `Venn` Layer by default:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme'
 import { OrbCharts } from '@orbcharts/core'
 import { Tooltip } from '@orbcharts/plugin-basic'
 import { SetPlot } from '@orbcharts/plugin-set'
@@ -49,6 +50,7 @@ const data = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new SetPlot({ Venn: {} }),
