@@ -161,7 +161,7 @@ const chart = new OrbCharts(el, {
 
 - 每一列依 `fold` 的順序展開成多筆，series 為 `name`、value 為 `from` 欄位的值（非數字為 `null`）；此時忽略 `value.from`。顏色、[Legend](/docs/plugins/legend)、[Tooltip](/docs/plugins/tooltip) 都依數值的種類區分。
 - 搭配 `visibleFilter` 讓不同 Plugin 畫不同的數值；GridPlot 的數值軸只依顯示中的資料計算，所以能做成雙軸圖（第二個 ValueAxis 設 `opposite: true`）。
-- 只影響 series、grid 資料（GridPlot、CategoricalPlot、PartitionPlot、RacingPlot、RankPlot 等）；multivariate（ScatterPlot、RangePlot）、graph、tree 資料不受影響。例如股票圖可以同時用 `multivariate` 宣告開高低收給 K 線，用 `fold` 展開成交量與均線。
+- 只影響 series、grid 資料（GridPlot、PartitionPlot、RacingPlot、RankPlot 等）；multivariate（ScatterPlot、RangePlot）、graph、tree 資料不受影響。例如股票圖可以同時用 `multivariate` 宣告開高低收給 K 線，用 `fold` 展開成交量與均線。
 - 資料本身也有 series 欄位時（例如同一張表有多檔股票），series 名稱為「原本的 series + 空白 + name」，例如 `'2330 MA20'`；`series.ignore: true` 時只用 `name`。
 - `series.sort` 為 `'original'` 時依 `fold` 的順序；指定陣列時以展開後的名稱指定。`value.aggregate`、`value.sort` 照常在各 series 中計算。
 - 原始資料有 `id` 時，展開後的 id 為 `` `${id}-${name}` ``。跨 Plugin 依 id 的 highlight（`highlightTarget: 'datum'`）因此不會與 multivariate 的資料互相對應，股票圖建議用 `'category'`。

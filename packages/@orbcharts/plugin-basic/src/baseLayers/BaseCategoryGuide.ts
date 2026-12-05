@@ -20,7 +20,7 @@ import { measureTextWidth } from '../utils/commonUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
 
 // Shared rendering logic for the category guide (hover line + label).
-// Used by GridPlot/CategoryGuide and CategoricalPlot/CategoryGuide.
+// Shared SVG renderer for category guides.
 // Each plugin computes categoryPosition$ (mouse → category) externally and passes it in.
 
 export interface BaseCategoryGuideParams {

@@ -14,7 +14,6 @@ export type PluginKey =
   | 'HierarchyPlot'
   | 'RacingPlot'
   | 'RankPlot'
-  | 'CategoricalPlot'
   | 'RangePlot'
   | 'Legend'
   | 'Tooltip'
@@ -123,7 +122,6 @@ export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSl
   HierarchyPlot: { dataFormat: 'tree', docsSlug: 'hierarchy-plot' },
   RacingPlot: { dataFormat: 'grid', docsSlug: 'racing-plot' },
   RankPlot: { dataFormat: 'grid', docsSlug: 'ranked-plot' },
-  CategoricalPlot: { dataFormat: 'series', docsSlug: 'categorical-plot' },
   RangePlot: { dataFormat: 'multivariate', docsSlug: 'range-plot' },
   WordCloudPlot: { dataFormat: 'series', docsSlug: 'word-cloud-plot' },
   FlowPlot: { dataFormat: 'graph', docsSlug: 'flow-plot' },

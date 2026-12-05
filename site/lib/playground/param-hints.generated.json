@@ -159,6 +159,29 @@
           "all"
         ]
       },
+      "CategoryBubble": {
+        "type": "GridPlotCategoryBubbleParams"
+      },
+      "CategoryBubble.opacityRange": {
+        "type": "[number, number]",
+        "doc": "數值範圍兩端對應的不透明度。"
+      },
+      "CategoryBubble.showZeroValue": {
+        "type": "boolean",
+        "doc": "Draw measured zero values; missing observations are always omitted."
+      },
+      "CategoryBubble.sizeFactor": {
+        "type": "number",
+        "doc": "最大泡泡直徑相對於類別間距的倍率。"
+      },
+      "CategoryBubble.sizeScaleType": {
+        "type": "'area' | 'radius'",
+        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
+        "options": [
+          "area",
+          "radius"
+        ]
+      },
       "CategoryGuide": {
         "type": "GridPlotCategoryGuideParams"
       },
@@ -897,7 +920,7 @@
       },
       "graphicRenderer": {
         "type": "'svg' | 'canvas'",
-        "doc": "資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Bar、DivergingBar、StackedBar、TriangleBar、Line、Area、StackedArea、Point、WaterfallBar、Lollipop、Dumbbell、Marimekko。",
+        "doc": "資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n支援 canvas 的 Layer：Bar、DivergingBar、StackedBar、TriangleBar、Line、Area、StackedArea、Point、CategoryBubble、WaterfallBar、Lollipop、Dumbbell、Marimekko。",
         "options": [
           "svg",
           "canvas"
@@ -3966,406 +3989,6 @@
       },
       "visibleFilter": {
         "type": "VisibleFilter<'grid'>"
-      }
-    },
-    "CategoricalPlot": {
-      "CategoryAxis": {
-        "type": "CategoricalPlotCategoryAxisParams"
-      },
-      "CategoryAxis.axisLineColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "CategoryAxis.axisLineVisible": {
-        "type": "boolean"
-      },
-      "CategoryAxis.label": {
-        "type": "string"
-      },
-      "CategoryAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "CategoryAxis.labelOffset": {
-        "type": "[number, number]"
-      },
-      "CategoryAxis.tickColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "CategoryAxis.tickFormat": {
-        "type": "BaseCategoryAxisParams['tickFormat']",
-        "doc": "刻度文字格式：'auto' 文字類別原樣顯示、時間類別依刻度單位與語系顯示日期；時間類別可用 DateFormat",
-        "expanded": "string | DateTimeFormatOptions | (text: any) => string | NumberValue"
-      },
-      "CategoryAxis.tickFullLine": {
-        "type": "boolean"
-      },
-      "CategoryAxis.tickLineDashArray": {
-        "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
-      },
-      "CategoryAxis.tickLineVisible": {
-        "type": "boolean"
-      },
-      "CategoryAxis.tickPadding": {
-        "type": "number"
-      },
-      "CategoryAxis.tickTextColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "CategoryAxis.tickTextRotate": {
-        "type": "number | 'auto'",
-        "doc": "刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0）",
-        "options": [
-          "auto"
-        ]
-      },
-      "CategoryAxis.ticks": {
-        "type": "BaseCategoryAxisParams['ticks']",
-        "doc": "刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'）。\n類別為時間時，'auto' 依時間單位選擇刻度，也可以用 { every: 'month', step?: number } 指定時間間隔",
-        "expanded": "null | number | 'auto' | 'all' | TimeTicksEvery",
-        "options": [
-          "auto",
-          "all"
-        ]
-      },
-      "CategoryBubble": {
-        "type": "CategoricalPlotCategoryBubbleParams"
-      },
-      "CategoryBubble.opacityRange": {
-        "type": "[number, number]",
-        "doc": "數值範圍兩端對應的不透明度。"
-      },
-      "CategoryBubble.showZeroValue": {
-        "type": "boolean"
-      },
-      "CategoryBubble.sizeFactor": {
-        "type": "number",
-        "doc": "最大泡泡直徑相對於類別間距的倍率。"
-      },
-      "CategoryBubble.sizeScaleType": {
-        "type": "'area' | 'radius'",
-        "doc": "area 按面積映射數值，radius 按半徑映射數值。",
-        "options": [
-          "area",
-          "radius"
-        ]
-      },
-      "CategoryGuide": {
-        "type": "CategoricalPlotCategoryGuideParams"
-      },
-      "CategoryGuide.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "CategoryGuide.labelPadding": {
-        "type": "number"
-      },
-      "CategoryGuide.labelRotate": {
-        "type": "number | 'auto'",
-        "doc": "標籤的旋轉角度（度）。'auto'（預設）：與 CategoryAxis 的刻度文字使用相同的角度、位置與對齊方式，\n讓標籤蓋住軸上對應的刻度文字（此時 labelPadding 不使用，改依 CategoryAxis 的 tickPadding）；\n未顯示 CategoryAxis 時視為 0",
-        "options": [
-          "auto"
-        ]
-      },
-      "CategoryGuide.labelTextColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "CategoryGuide.labelTextFormat": {
-        "type": "BaseCategoryGuideParams['labelTextFormat']",
-        "doc": "標籤文字格式：'auto' 文字類別原樣顯示、時間類別依語系顯示日期；時間類別可用 DateFormat",
-        "expanded": "string | DateTimeFormatOptions | (text: any) => string"
-      },
-      "CategoryGuide.labelVisible": {
-        "type": "boolean | 'auto'",
-        "doc": "是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上）",
-        "options": [
-          "auto"
-        ]
-      },
-      "CategoryGuide.lineColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "CategoryGuide.lineDashArray": {
-        "type": "string"
-      },
-      "CategoryGuide.lineVisible": {
-        "type": "boolean",
-        "doc": "是否顯示游標輔助線。"
-      },
-      "CategoryZoom": {
-        "type": "CategoricalPlotCategoryZoomParams"
-      },
-      "ValueAxis": {
-        "type": "CategoricalPlotValueAxisParams"
-      },
-      "ValueAxis.axisLineColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "ValueAxis.axisLineVisible": {
-        "type": "boolean"
-      },
-      "ValueAxis.label": {
-        "type": "string"
-      },
-      "ValueAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "ValueAxis.labelOffset": {
-        "type": "[number, number]"
-      },
-      "ValueAxis.tickColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "ValueAxis.tickFormat": {
-        "type": "NumberFormat",
-        "expanded": "'auto' | 'compact' | 'percent' | 'integer' | (string & {}) | Intl.NumberFormatOptions | ((value: number) => string | number)",
-        "options": [
-          "auto",
-          "compact",
-          "percent",
-          "integer"
-        ]
-      },
-      "ValueAxis.tickFullLine": {
-        "type": "boolean"
-      },
-      "ValueAxis.tickLineDashArray": {
-        "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
-      },
-      "ValueAxis.tickLineVisible": {
-        "type": "boolean"
-      },
-      "ValueAxis.tickPadding": {
-        "type": "number"
-      },
-      "ValueAxis.tickTextColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "ValueAxis.tickTextRotate": {
-        "type": "number"
-      },
-      "ValueAxis.ticks": {
-        "type": "number | 'auto' | null",
-        "doc": "刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'）",
-        "options": [
-          "auto"
-        ]
-      },
-      "categoryLink": {
-        "type": "CategoryLinkParam",
-        "doc": "與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：\n- 'auto'（預設）：與同一張圖中其他 'auto' 的類別軸 Plugin 同一組\n- 'none'：不與其他 Plugin 同步\n- 其他字串：自訂群組名稱，相同名稱的 Plugin 同一組\n同一組的 Plugin 應有相同的類別（縮放範圍以類別索引同步）",
-        "expanded": "'auto' | 'none' | string",
-        "options": [
-          "auto",
-          "none"
-        ]
-      },
-      "categoryScale": {
-        "type": "CategoricalPlotCategoryAxis"
-      },
-      "categoryScale.scaleDomain": {
-        "type": "[number, number | 'max']",
-        "expanded": "[number, number | \"max\"]"
-      },
-      "categoryScale.scalePadding": {
-        "type": "number"
-      },
-      "datasetIndex": {
-        "type": "number"
-      },
-      "graphicRenderer": {
-        "type": "'svg' | 'canvas'",
-        "doc": "資料圖形的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。\n座標軸、輔助線、標籤、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。\n目前支援 canvas 的 Layer：CategoryBubble。",
-        "options": [
-          "svg",
-          "canvas"
-        ]
-      },
-      "styles": {
-        "type": "GraphicStyles"
-      },
-      "styles.highlightDefault": {
-        "type": "string | null"
-      },
-      "styles.highlightTarget": {
-        "type": "HighlightTarget",
-        "expanded": "'series' | 'category' | 'datum' | 'none'",
-        "options": [
-          "series",
-          "category",
-          "datum",
-          "none"
-        ]
-      },
-      "styles.padding": {
-        "type": "PaddingParam",
-        "doc": "留白：像素或百分比（例如 '30%'，相對於圖表的寬或高），可用來把多個 Plugin 排成不同的面板"
-      },
-      "styles.padding.bottom": {
-        "type": "PaddingValue",
-        "expanded": "number | `${number}%`"
-      },
-      "styles.padding.left": {
-        "type": "PaddingValue",
-        "expanded": "number | `${number}%`"
-      },
-      "styles.padding.right": {
-        "type": "PaddingValue",
-        "expanded": "number | `${number}%`"
-      },
-      "styles.padding.top": {
-        "type": "PaddingValue",
-        "expanded": "number | `${number}%`"
-      },
-      "styles.transitionDuration": {
-        "type": "number"
-      },
-      "styles.transitionEase": {
-        "type": "string"
-      },
-      "styles.unhighlightedOpacity": {
-        "type": "number"
-      },
-      "valueAxisPosition": {
-        "type": "CategoricalPlotPosition",
-        "expanded": "'left' | 'right'",
-        "options": [
-          "left",
-          "right"
-        ]
-      },
-      "valueScale": {
-        "type": "ValueAxis"
-      },
-      "valueScale.scaleDomain": {
-        "type": "[number | 'min' | 'auto', number | 'max' | 'auto']",
-        "expanded": "[number | \"auto\" | \"min\", number | \"auto\" | \"max\"]"
-      },
-      "valueScale.scaleRange": {
-        "type": "[number, number]"
-      },
-      "visibleFilter": {
-        "type": "VisibleFilter<'series'>"
       }
     },
     "RangePlot": {
