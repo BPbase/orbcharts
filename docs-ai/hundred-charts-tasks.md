@@ -123,7 +123,7 @@
 | T-RANGE-1 | 2 | RangePlot：K 線、範圍面積 | 46、47、49 | INF-4、INF-5、INF-6 | Claude | 已完成 | [#9](https://github.com/upstairs0102/orbcharts/pull/9) |
 | T-POLAR-1 | 2 | PolarPlot（新） | 68、69、95 | T-GRID-1 | Gemini | 已完成 | [#19](https://github.com/upstairs0102/orbcharts/pull/19) |
 | T-TIME-1 | 2 | TimelinePlot（新） | 70、71 | INF-4、T-GRID-2 | GPT | 已完成 | [#28](https://github.com/upstairs0102/orbcharts/pull/28) |
-| T-RANK-1 | 2 | RankedPlot 凹凸圖 | 53 | Wave 0 | GPT | 已完成 | [#8](https://github.com/upstairs0102/orbcharts/pull/8) |
+| T-RANK-1 | 2 | RankPlot 凹凸圖 | 53 | Wave 0 | GPT | 已完成 | [#8](https://github.com/upstairs0102/orbcharts/pull/8) |
 | T-FORCE-0 | 2 | 力導向泡泡共用核心 | — | Wave 0 | Claude | 已完成 | [#10](https://github.com/upstairs0102/orbcharts/pull/10) |
 | T-ORB-PART | 3 | 分群泡泡、水球、泡泡標籤雲 | 72、82、89 | T-FORCE-0、T-PART-1 | Claude | 已完成 | [#18](https://github.com/upstairs0102/orbcharts/pull/18) |
 | T-ORB-DIST | 3 | 蜂群、數值軸泡泡、小提琴、山脊 | 73、74、91、92 | T-FORCE-0、T-DIST-1 | Gemini | 已完成 | [#23](https://github.com/upstairs0102/orbcharts/pull/23) |
@@ -232,7 +232,7 @@ cd demo && pnpm test:visual:update
 - **資料格式**：grid（series × category）。
 - **依賴**：INF-3（依數值上色、連續色條 Legend）、INF-4（日曆模式的日期）。
 - **可修改範圍**：新目錄 `plugin-basic/src/plugins/MatrixPlot/`、`plugins/index.ts`、`baseLayers/` 新檔案、新文件 `docs/*/plugins/matrix-plot.mdx`、site 範例與 messages
-- **工作內容**：Layer `HeatCell`（顏色使用 INF-3 的連續色階：`encoding.color.by: 'value'`，Layer 以 `'data'` 取資料的顏色，不在 Layer 自訂色階）、`MatrixBubble`（泡泡尺度與 CategoricalPlot、RankedPlot 一致）、`SeriesAxis`；參數 `layout: 'grid' | 'calendar'`。
+- **工作內容**：Layer `HeatCell`（顏色使用 INF-3 的連續色階：`encoding.color.by: 'value'`，Layer 以 `'data'` 取資料的顏色，不在 Layer 自訂色階）、`MatrixBubble`（泡泡尺度與 CategoricalPlot、RankPlot 一致）、`SeriesAxis`；參數 `layout: 'grid' | 'calendar'`。
 - **驗收重點**：深色模式色階正確；Legend 顯示連續色條。
 
 ### T-HIER-1：HierarchyPlot 版面
@@ -287,7 +287,7 @@ cd demo && pnpm test:visual:update
 - **工作內容**：Layer `TimeAxis`、`TaskBar`（`intervalDimensions`）、`Milestone`（標籤避免重疊）。
 - **注意**：開始、結束為 multivariate 的時間維度（`type: 'time'`，值為 epoch 毫秒）；時間軸是**連續時間比例尺**，在 TimelinePlot 內以 `d3.scaleTime` 實作 `TimeAxis`，日期格式用 `DateFormat` 與 `createDateFormatter`。若發現需要 core 的支援，在 PR 說明中提出。
 
-### T-RANK-1：RankedPlot 凹凸圖
+### T-RANK-1：RankPlot 凹凸圖
 
 - **範例**：#53
 - **工作內容**：Layer `RankLine`（同 series 跨類別的排名連線，與 RankBubble 疊合）。

@@ -23,7 +23,7 @@ roadmap 中的「選取、刷選、下鑽」不在本次範圍（見第 10 節�
 
 | 項目 | 現況 | 問題 |
 |---|---|---|
-| 縮放 | CategoryZoom 發出 `event$` 的 `'zoom'` 事件（`data.scaleDomain` 為類別索引範圍）；GridPlot、CategoricalPlot、RankedPlot、RangePlot、ScatterPlot **收到任何 Plugin 的 `'zoom'` 事件都套用**。實測上下兩個面板一起縮放 | ① 無法不同步；② ScatterPlot 會把類別軸的縮放（類別索引）套到自己的 X 軸（依程式判斷，未實測）；③ 縮放狀態只存在事件中，之後才加入或重新開啟的 Plugin 不知道目前的縮放，會顯示全範圍；④ 五個 Plugin 的 `event$.subscribe` 沒有在 cleanup 解除訂閱 |
+| 縮放 | CategoryZoom 發出 `event$` 的 `'zoom'` 事件（`data.scaleDomain` 為類別索引範圍）；GridPlot、CategoricalPlot、RankPlot、RangePlot、ScatterPlot **收到任何 Plugin 的 `'zoom'` 事件都套用**。實測上下兩個面板一起縮放 | ① 無法不同步；② ScatterPlot 會把類別軸的縮放（類別索引）套到自己的 X 軸（依程式判斷，未實測）；③ 縮放狀態只存在事件中，之後才加入或重新開啟的 Plugin 不知道目前的縮放，會顯示全範圍；④ 五個 Plugin 的 `event$.subscribe` 沒有在 cleanup 解除訂閱 |
 | 縮放手勢 | CategoryZoom 把 `d3.zoom` 掛在整張圖共用的根 svg 上 | 多個 Plugin 都有 CategoryZoom 時，同一個元素上的 `d3.zoom` 互相覆蓋（事件命名空間與 `__zoom` 狀態共用），只有最後一個有效（依程式判斷）；也無法讓兩組不相關的圖各自縮放 |
 | 輔助線 | 每個 Plugin 的 CategoryGuide 都在 document 監聽滑鼠，只要滑鼠在整張圖上就依自己的比例尺換算類別。實測上下兩個面板都顯示輔助線 | ① 無法不同步；② 兩個面板的繪圖區左右留白不同，輔助線位置略為錯開；③ 沒有類別軸的面板（上方 RangePlot）仍在類別軸位置顯示標籤，蓋到下方面板 |
 | 對齊 | `createAutoPadding`：同名 Plugin（例如兩個 GridPlot）的軸留白取各邊最大值，繪圖區對齊 | 不同名的 Plugin（RangePlot 與 GridPlot）不對齊，數值軸寬度不同（`120` 與 `1,500`），類別位置越往右偏差越大 |
@@ -86,7 +86,7 @@ new GridPlot({ categoryLink: 'traffic', ... })   // 或 'none'
 categoryLink: 'auto' | 'none' | string
 ```
 
-- 加在有類別軸的 Plugin：GridPlot、CategoricalPlot、RankedPlot、RangePlot（同名參數、同型別、同預設值）。
+- 加在有類別軸的 Plugin：GridPlot、CategoricalPlot、RankPlot、RangePlot（同名參數、同型別、同預設值）。
 - 同一組的 Plugin 應有相同的類別（同一份資料、同一個 dataset，或類別相同的不同 dataset）；縮放範圍以類別索引同步（INF-6 起各資料模型共用類別順序）。文件說明。
 - 群組名稱剛好是 `'auto'`、`'none'` 時視為上述保留值（文件說明）。
 
@@ -151,7 +151,7 @@ export interface Padding {
 | ScatterPlot 套用類別軸的縮放 | 會（bug） | 不會（X 軸縮放只由自己的 XZoom 產生） | 修正 |
 | 輔助線 | 滑鼠在整張圖任何位置都顯示 | 滑鼠在同組的繪圖區內才顯示 | 滑鼠在 Legend 或留白上時不再顯示 |
 | 輔助線標籤 | 永遠顯示 | 有 CategoryAxis 時才顯示（`'auto'`） | 沒有 CategoryAxis 的 Plugin 不再顯示標籤；需要時設 `labelVisible: true` |
-| 不同名類別軸 Plugin 的留白 | 不對齊 | 對齊 | 同一張圖混用 GridPlot、CategoricalPlot、RankedPlot、RangePlot 時，繪圖區可能變窄 |
+| 不同名類別軸 Plugin 的留白 | 不對齊 | 對齊 | 同一張圖混用 GridPlot、CategoricalPlot、RankPlot、RangePlot 時，繪圖區可能變窄 |
 | 多個 CategoryZoom | 只有最後一個有效 | 依滑鼠所在的面板分派 | 修正 |
 
 以上屬預設行為改變，在 CHANGELOG 註明。
@@ -166,7 +166,7 @@ export interface Padding {
 | plugin-basic | `baseLayers/BaseCategoryGuide.ts`、各 Plugin 的 CategoryGuide、`utils/gridObservables.ts` 等 | 依同組繪圖區決定是否顯示；`labelVisible: 'auto'` |
 | plugin-basic | `utils/autoPadding.ts` | 對齊對象加入同組 Plugin |
 | plugin-basic | `utils/observables.ts`（`layoutObservable`）、`types/PluginParams.ts`、`utils/requiredPadding.ts` | 百分比留白 |
-| plugin-basic | GridPlot、CategoricalPlot、RankedPlot、RangePlot 的 `types.ts`、`defaults.ts`、validator、Plugin 主檔 | `categoryLink` 參數；改由 `shared` 取得縮放狀態；`event$` 訂閱改為 `takeUntil` |
+| plugin-basic | GridPlot、CategoricalPlot、RankPlot、RangePlot 的 `types.ts`、`defaults.ts`、validator、Plugin 主檔 | `categoryLink` 參數；改由 `shared` 取得縮放狀態；`event$` 訂閱改為 `takeUntil` |
 | plugin-basic | ScatterPlot | 只套用自己 XZoom 的縮放；訂閱改為 `takeUntil` |
 | docs | `docs/zh`、`docs/en`：`api/plugin-api.mdx`（百分比留白）、四個類別軸 Plugin 的文件（`categoryLink`、CategoryGuide `labelVisible`）、新增「多面板」說明（可放在 GridPlot 或 plugin-api） | |
 | demo、site | 新增 #47 型的兩面板範例（RangePlot 浮動長條 + GridPlot 長條，K 線完成後替換）；視覺回歸新增兩面板案例（縮放前）；更新 INF-7 的 `fold-with-multivariate` 基準圖（對齊後） | |
@@ -206,7 +206,7 @@ Wave 0 的最後一項。T-RANGE-1（#47）依賴本項；其他 Wave 1 任務�
 
 - **shared 的欄位**：`CategoryLinkShared` 另含 `categoryLinkId`（每個 controller 的識別字），用來在 `plugins$` 中找到自己，以取得自己的 `shownLayers`（判斷是否顯示 CategoryAxis，供 `labelVisible: 'auto'`）。
 - **縮放狀態**：同組的縮放來自三個來源，取 version 最大者：自己的手勢、同組的 `'zoom'` 事件（縮放過程即時同步）、同組的 `shared.categoryZoom`（寫入時 debounce 100ms，供之後加入的 Plugin）。`'none'` 只使用自己的手勢。
-- **縮放手勢**：`utils/zoomDispatcher.ts` 以根 svg 為 key 共用一個 `d3.zoom`，在 `filter` 中依滑鼠位置選擇目標並換上該目標的 `__zoom`。CategoricalPlot、RankedPlot、RangePlot 原本各自複製一份縮放程式，改為共用 `BaseCategoryZoom`。ScatterPlot 的 XZoom 也改用分派（以自己的繪圖區為範圍），避免與 CategoryZoom 互相覆蓋。
+- **縮放手勢**：`utils/zoomDispatcher.ts` 以根 svg 為 key 共用一個 `d3.zoom`，在 `filter` 中依滑鼠位置選擇目標並換上該目標的 `__zoom`。CategoricalPlot、RankPlot、RangePlot 原本各自複製一份縮放程式，改為共用 `BaseCategoryZoom`。ScatterPlot 的 XZoom 也改用分派（以自己的繪圖區為範圍），避免與 CategoryZoom 互相覆蓋。
 - **縮放中心的修正**：瀏覽器實測右側面板（左側留白 52%）縮放時跳到資料尾端，原因是縮放手勢的座標相對於根 svg、比例尺的範圍卻從 0 開始（原本就有，左側留白小時不明顯）。比例尺的範圍改為平移到繪圖區的位置，CategoryZoom 與 XZoom 都改為以滑鼠位置為中心。
 - **輔助線**：滑鼠位置一律在 document 的 capture 階段監聽（RangePlot、CategoricalPlot 原本在根 svg 監聽，滑鼠在其他 Plugin 的圖形上時可能收不到）；`categoryGuideLinkObservables` 統一處理顯示條件、清除與 `labelVisible: 'auto'`。
 - **百分比留白**：`PaddingParam`（參數）與 `Padding`（像素）分開；`createAutoPadding` 新增 `size$`，`layoutObservable` 也接受百分比。有檢查 `styles.padding` 的 7 個 Plugin 改用共用的 `PADDING_VALIDATOR_RULES`。

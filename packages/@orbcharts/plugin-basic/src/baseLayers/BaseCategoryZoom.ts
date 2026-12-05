@@ -14,7 +14,7 @@ import type { CategoryLinkController, PlotArea } from '../utils/categoryLink'
 import { isPointInPlotAreas } from '../utils/categoryLink'
 import { registerZoomTarget } from '../utils/zoomDispatcher'
 
-// 類別索引的縮放（GridPlot、CategoricalPlot、RankedPlot、RangePlot 的 CategoryZoom 共用）
+// 類別索引的縮放（GridPlot、CategoricalPlot、RankPlot、RangePlot 的 CategoryZoom 共用）
 // 手勢由根 svg 共用的縮放分派處理（見 utils/zoomDispatcher.ts）：滑鼠在同一個 categoryLink 群組的任一繪圖區時
 // 由此 Layer 處理，縮放結果透過 categoryLink 同步給同組的 Plugin
 

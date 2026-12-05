@@ -134,7 +134,7 @@
 ## 10. 實作紀錄
 
 - **產生腳本**：`scripts/generate-param-hints.mjs`。型別文字取原始碼的寫法；type alias（如 `CategoryLinkParam`、`ColorType`）另外記錄展開後的型別（`expanded`，與原寫法只差在引號或成員順序時省略）；字串常數依宣告順序（穿過 alias）列為 `options`。說明取 JSDoc 第一段（保留換行，tooltip 依換行顯示條列），沒有 JSDoc 時取宣告前的 `//` 註解（略過被註解掉的程式碼）。物件陣列的項目以 `[]` 表示（例如 `multivariate.[].type`）。
-- **檢查**：`--check` 比對對照表是否最新，並以各 Plugin 實例的 `getParams()`（含所有 Layer 的預設值）與 core 的 `DEFAULT_DATA_ENCODING`、`DEFAULT_THEME` 檢查每個預設欄位都有型別。首次執行就找到一個不一致：RankedPlot 的 `categoryScale` 預設值帶有 `reverse`（從共用常數展開而來），但型別與實作都不支援，已從 RankedPlot 的預設值移除。
+- **檢查**：`--check` 比對對照表是否最新，並以各 Plugin 實例的 `getParams()`（含所有 Layer 的預設值）與 core 的 `DEFAULT_DATA_ENCODING`、`DEFAULT_THEME` 檢查每個預設欄位都有型別。首次執行就找到一個不一致：RankPlot 的 `categoryScale` 預設值帶有 `reverse`（從共用常數展開而來），但型別與實作都不支援，已從 RankPlot 的預設值移除。
 - **缺少說明的欄位**：目前 649 個（`node scripts/generate-param-hints.mjs --list-missing-docs` 列出），不視為錯誤，之後逐步補齊。
 - **編輯器**：`ParamHintButton` 以 `position: fixed` 顯示，避免被捲動容器裁切；滑鼠可移入提示框點連結，也支援鍵盤聚焦與 Esc。Plugin 區段以實際的 Plugin 名稱（readback 的 key，去掉 `#2` 序號）查詢，使用者在程式碼中換了 Plugin 時仍正確。第一版只在葉節點顯示「?」。
 - **輸入建議的限制**：`<datalist>` 會依輸入框目前的文字過濾候選值（例如值為 `bottom-up` 時只顯示相符的項目），清空輸入框才會列出全部；所有選項也顯示在 tooltip 的型別中。

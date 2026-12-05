@@ -81,7 +81,7 @@ export const demoViews = [
   {
     key: 'rankBubble',
     dataset: 'flat',
-    code: 'new RankedPlot({ RankBubble: {}, RankAxis: {}, CategoryAxis: {} })',
+    code: 'new RankPlot({ RankBubble: {}, RankAxis: {}, CategoryAxis: {} })',
   },
   {
     key: 'networkBubble',

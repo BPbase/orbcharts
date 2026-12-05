@@ -85,7 +85,7 @@ encoding: {
 | plugin-basic | `utils/timeTicks.ts`（新）、`utils/format.ts` | 時間刻度、`DateFormat` 依刻度單位的 `'auto'` |
 | plugin-basic | `baseLayers/BaseCategoryAxis.ts` | `type: 'time'` 時使用時間刻度與日期格式 |
 | plugin-basic | `baseLayers/BaseCategoryGuide.ts`、Tooltip | 日期標籤、`utils.formatDate` |
-| plugin-basic | GridPlot、CategoricalPlot、RankedPlot 的 CategoryAxis 參數 | `tickFormat` 接受 `DateFormat`、`ticks` 新增 `{ every }` |
+| plugin-basic | GridPlot、CategoricalPlot、RankPlot 的 CategoryAxis 參數 | `tickFormat` 接受 `DateFormat`、`ticks` 新增 `{ every }` |
 | docs | `api/encoding.mdx`、`api/format.mdx`、各 Plugin 頁（zh / en） | 時間類別、日期格式、時間刻度 |
 | 視覺回歸 | `demo/visual-tests/cases.ts` | 日資料（含週末空檔）、月資料、日內資料、縮放後的刻度、zh-TW / en-US |
 

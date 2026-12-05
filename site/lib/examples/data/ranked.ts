@@ -1,7 +1,7 @@
 import type { ExampleDatum } from '../types'
 
 /**
- * RankedPlot 共用資料 — 觀光地每月旅客人次（單位：千人次）
+ * RankPlot 共用資料 — 觀光地每月旅客人次（單位：千人次）
  * 10 個目的地 × 12 個月（2025-01 – 2025-12）= 120 筆
  *
  * 設計重點：各目的地有不同的「季節性」曲線，因此縮放（CategoryZoom）到

@@ -10,9 +10,9 @@ import {
   BehaviorSubject
 } from 'rxjs'
 
-import type { RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotAllLayerParams } from './types'
+import type { RankPlotExtendContext, RankPlotPluginParams, RankPlotAllLayerParams } from './types'
 import { defineSVGPlugin, validateObject } from '@orbcharts/core'
-import { DEFAULT_RANKED_PLOT_PLUGIN_PARAMS } from './defaults'
+import { DEFAULT_RANK_PLOT_PLUGIN_PARAMS } from './defaults'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 import {
   categoryDataMapObservable,
@@ -47,25 +47,25 @@ import { RankLine } from './layers/RankLine'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/categoryLink'
 
-let rankedPlotIdSeq = 0
+let rankPlotIdSeq = 0
 
-export const RankedPlot = defineSVGPlugin<
-  RankedPlotExtendContext,
-  RankedPlotPluginParams,
-  RankedPlotAllLayerParams
+export const RankPlot = defineSVGPlugin<
+  RankPlotExtendContext,
+  RankPlotPluginParams,
+  RankPlotAllLayerParams
 >({
-  name: 'RankedPlot',
-  defaultParams: DEFAULT_RANKED_PLOT_PLUGIN_PARAMS,
+  name: 'RankPlot',
+  defaultParams: DEFAULT_RANK_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
   layers: [CategoryAxis, CategoryGuide, CategoryZoom, RankBubble, RankAxis, RankLine],
   setup: (props) => {
-    const rankedPlotId = `rankedPlot-${++rankedPlotIdSeq}`
-    props.updateShared({ rankedPlotId })
+    const rankPlotId = `rankPlot-${++rankPlotIdSeq}`
+    props.updateShared({ rankPlotId })
 
     const rankLineShown$ = props.context.plugins$.pipe(
       map(plugins => {
-        const self = plugins.find(p => (p.shared as { rankedPlotId?: string } | undefined)?.rankedPlotId === rankedPlotId)
+        const self = plugins.find(p => (p.shared as { rankPlotId?: string } | undefined)?.rankPlotId === rankPlotId)
         return !!self && self.shownLayers.includes('RankLine')
       }),
       distinctUntilChanged(),
@@ -123,7 +123,7 @@ export const RankedPlot = defineSVGPlugin<
     // -- 自動留白 --
     // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
     const autoPadding = createAutoPadding({
-      pluginName: 'RankedPlot',
+      pluginName: 'RankPlot',
       categoryLink$: categoryLinkParam$.pipe(map(resolveCategoryLinkGroup)),
       size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
@@ -138,7 +138,7 @@ export const RankedPlot = defineSVGPlugin<
 
     // 共用類別軸：公開繪圖區與縮放狀態，同組的 Plugin 同步縮放與輔助線
     const categoryLink = createCategoryLink({
-      pluginName: 'RankedPlot',
+      pluginName: 'RankPlot',
       categoryLink$: categoryLinkParam$,
       layout$,
       plugins$: props.context.plugins$,
@@ -232,7 +232,7 @@ export const RankedPlot = defineSVGPlugin<
     }).pipe(shareReplay(1))
 
     const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], RankAxis: ['RankAxis'] })
-    const extendsContext: RankedPlotExtendContext = {
+    const extendsContext: RankPlotExtendContext = {
       categoryLink,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
@@ -271,7 +271,7 @@ export const RankedPlot = defineSVGPlugin<
       categoryLink.destroy()
     }
   },
-  validator: (params: RankedPlotPluginParams) => {
+  validator: (params: RankPlotPluginParams) => {
     const result = validateObject(params, {
       categoryLink: { toBeTypes: ['string'] },
       styles: { toBeTypes: ['object'] },

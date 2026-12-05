@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import type { RawData } from '@orbcharts/core'
 import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
-import { RankedPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
+import { RankPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 
 
 const data: RawData = [
@@ -3939,7 +3939,7 @@ export default function GridPlotPage() {
     
     // console.log(domRef.current)
 
-    const rankedPlot = new RankedPlot({
+    const rankPlot = new RankPlot({
         RankBubble: {
             // bubble: {
             //     showZeroValue: true
@@ -3998,7 +3998,7 @@ export default function GridPlotPage() {
       },
       // plugins: [],
       theme: classic,
-      plugins: [rankedPlot, tooltip, legend]
+      plugins: [rankPlot, tooltip, legend]
     })
 
     // seriesPlugin.updateParams({

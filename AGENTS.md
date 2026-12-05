@@ -21,7 +21,7 @@
 - 改變預設行為時，視同 breaking change 評估，並在 PR 說明影響範圍。
 
 ## Plugin / Layer 命名
-- 圖表 Plugin **優先**以「資料結構或版面概念 + `Plot`」命名（如 `GridPlot`、`PartitionPlot`、`HierarchyPlot`），避免以單一圖表類型命名——一個 Plugin 應能透過 Layer 組合畫出多種圖。此為優先原則而非硬性規定，確有更清楚的命名時可例外（如 `RacingPlot`、`RankedPlot` 以呈現方式命名），但須在 PR 說明理由。
+- 圖表 Plugin **優先**以「資料結構或版面概念 + `Plot`」命名（如 `GridPlot`、`PartitionPlot`、`HierarchyPlot`），避免以單一圖表類型命名——一個 Plugin 應能透過 Layer 組合畫出多種圖。此為優先原則而非硬性規定，確有更清楚的命名時可例外（如 `RacingPlot`、`RankPlot` 以呈現方式命名），但須在 PR 說明理由。
 - 非繪圖功能的 Plugin 以功能名詞命名（如 `Legend`、`Tooltip`）。
 - Layer 以視覺元素命名（PascalCase，如 `Bar`、`ValueAxis`）。
 - 新增命名前，檢查是否與現有命名邏輯一致，並考量未來可能新增的圖表類型不會因此難以命名或產生歧義。

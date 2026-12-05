@@ -18,7 +18,7 @@ import type { ContainerSize, TransformData } from '../../types/Common'
 
 // ---- context ----
 
-export interface RankedPlotExtendContext {
+export interface RankPlotExtendContext {
   // 共用類別軸（縮放、輔助線、繪圖區對齊），見 utils/categoryLink.ts
   categoryLink: CategoryLinkController
   layout$: Observable<Layout>
@@ -67,7 +67,7 @@ export interface RankedAxis {
   rankBy: 'auto' | 'total' | 'category'
 }
 
-export interface RankedPlotPluginParams {
+export interface RankPlotPluginParams {
   /**
    * 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：
    * - 'auto'（預設）：與同一張圖中其他 'auto' 的類別軸 Plugin 同一組
@@ -91,18 +91,18 @@ export interface RankedPlotPluginParams {
 
 // ---- all layer params ----
 
-export interface RankedPlotAllLayerParams {
-  RankBubble: RankedPlotRankBubbleParams
-  RankAxis: RankedPlotRankAxisParams
-  CategoryGuide: RankedPlotCategoryGuideParams
-  CategoryAxis: RankedPlotCategoryAxisParams
-  CategoryZoom: RankedPlotCategoryZoomParams
-  RankLine: RankedPlotRankLineParams
+export interface RankPlotAllLayerParams {
+  RankBubble: RankPlotRankBubbleParams
+  RankAxis: RankPlotRankAxisParams
+  CategoryGuide: RankPlotCategoryGuideParams
+  CategoryAxis: RankPlotCategoryAxisParams
+  CategoryZoom: RankPlotCategoryZoomParams
+  RankLine: RankPlotRankLineParams
 }
 
 // ---- layer params ----
 
-export interface RankedPlotRankBubbleParams {
+export interface RankPlotRankBubbleParams {
   /** 最大泡泡直徑相對於排名列高的倍率。 */
   sizeFactor: number
   /** area 按面積映射數值，radius 按半徑映射數值。 */
@@ -112,7 +112,7 @@ export interface RankedPlotRankBubbleParams {
   showZeroValue: boolean
 }
 
-export interface RankedPlotRankAxisParams {
+export interface RankPlotRankAxisParams {
   label: string
   labelOffset: [number, number]
   labelColorType: ColorType
@@ -120,7 +120,7 @@ export interface RankedPlotRankAxisParams {
   seriesLabelColorType: ColorType
 }
 
-export interface RankedPlotCategoryGuideParams {
+export interface RankPlotCategoryGuideParams {
   /** 是否顯示游標輔助線。 */
   lineVisible: boolean
   /** 是否顯示類別標籤；'auto'（預設）為此 Plugin 顯示 CategoryAxis 時才顯示（避免沒有類別軸的面板把標籤畫到其他面板上） */
@@ -133,7 +133,7 @@ export interface RankedPlotCategoryGuideParams {
   labelPadding: number
 }
 
-export interface RankedPlotCategoryAxisParams {
+export interface RankPlotCategoryAxisParams {
   label: string
   labelOffset: [number, number]
   labelColorType: ColorType
@@ -158,7 +158,7 @@ export interface RankedPlotCategoryAxisParams {
   placement: 'top' | 'bottom'
 }
 
-export interface RankedPlotCategoryZoomParams {
+export interface RankPlotCategoryZoomParams {
   // empty
 }
 
@@ -173,7 +173,7 @@ export type RankLineCurve =
   | 'curveStepAfter'
   | 'curveStepBefore'
 
-export interface RankedPlotRankLineParams {
+export interface RankPlotRankLineParams {
   /** 曲線類型，預設 `'curveBumpX'`（凹凸圖專用的水平切線 S 型曲線） */
   lineCurve: RankLineCurve
   /** 線條寬度（px），預設 `3` */

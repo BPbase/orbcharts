@@ -32,11 +32,13 @@
 | PieLabel、RoseLabel 的質心倍率 | `labelCentroid` | `labelCentroidFactor` |
 | RacingPlot 自動播放 | `autorun` | `autoplay` |
 
+**排名 Plugin 更名**：將 import 與建構式的 `RankedPlot` 改為 `RankPlot`。公開型別前綴由 `RankedPlot` 改為 `RankPlot`（例如 `RankPlotPluginParams`），預設常數前綴改用 `DEFAULT_RANK_PLOT_`。事件的 `pluginName` 與儲存設定中的 Plugin 名稱也請改為 `RankPlot`。例如，4.x 的 `new RankedPlot({ RankedBubble: {} })` 在 v5 寫成 `new RankPlot({ RankBubble: {} })`。
+
 **Layer 更名**：建立圖表、更新設定或依名稱操作圖層時，請依下表替換鍵名。公開參數型別也採用新 Layer 名稱，既有設定值可沿用。
 
 | Plugin | 舊名稱 | 新名稱 |
 | --- | --- | --- |
-| RankedPlot | `RankedBubble` | `RankBubble` |
+| RankPlot | `RankedBubble` | `RankBubble` |
 | GridPlot | `BarsPN` | `DivergingBar` |
 | GridPlot | `LineArea` | `Area` |
 | GridPlot | `StackedLineArea` | `StackedArea` |
@@ -46,7 +48,7 @@
 | CategoricalPlot | `RaisedBubble` | `CategoryBubble` |
 | HierarchyPlot | `TreeMap` | `Treemap` |
 
-例如，`new RankedPlot({ RankedBubble: options })` 改寫為 `new RankedPlot({ RankBubble: options })`，`plot.showOnly('RankedBubble')` 改為 `plot.showOnly('RankBubble')`。已儲存的設定和事件處理器中比對的 `layerName` 也請一併替換。
+例如，`new RankPlot({ RankedBubble: options })` 改寫為 `new RankPlot({ RankBubble: options })`，`plot.showOnly('RankedBubble')` 改為 `plot.showOnly('RankBubble')`。已儲存的設定和事件處理器中比對的 `layerName` 也請一併替換。
 
 參數型別的新名稱為 `<Plugin><新 Layer 名稱>Params`。其中 `GridPlotBarPNParams` 改為 `GridPlotDivergingBarParams`，`CategoricalPlotRaisedBubblesParams` 改為 `CategoricalPlotCategoryBubbleParams`。若直接匯入預設值常數，請把名稱中的 `RANKED_BUBBLE`、`LINE_AREAS`、`INDICATOR`、`PIE_EVENT_TEXT`、`COUNTER_TEXT`、`RAISED_BUBBLES`、`TREE_MAP` 分別替換為 `RANK_BUBBLE`、`AREAS`、`GAUGE_NEEDLE`、`CENTER_TEXT`、`FRAME_LABEL`、`CATEGORY_BUBBLE`、`TREEMAP`。
 
@@ -66,14 +68,14 @@
 - **數字格式**：數值類格式參數（數值軸的 `tickFormat`、RacingPlot `ValueLabel` 與 Legend 的 `valueFormat`、ScatterPlot `XYGuide` 的 `labelTextFormat`）新增預設格式 `'auto'`、`'compact'`（依語系縮寫，如「1234.6萬」、「12.3M」）、`'percent'`、`'integer'`，以及 `Intl.NumberFormatOptions` 物件寫法；字串與物件寫法可序列化。新增型別 `NumberFormat`、`DateFormat`。
 - Tooltip `renderFn` 的 `utils` 新增 `formatNumber(value, format?)`，依圖表語系格式化數字。
 - core 新增 `ChartContext.colorScale$`（依數值上色的色階資訊）與色彩工具 `createColorScale`、`createColorInterpolator`、`resolveThemeColors`、`resolveColorScheme`。
-- **時間類別**：`encoding.category.type: 'time'`（預設 `'text'`），類別值可以是 `Date`、epoch 毫秒或 ISO 8601 字串（只有日期或沒有時區的字串視為當地時間）；解析結果寫入資料的 `categoryTime`，`category.sort` 新增 `'time'`（依時間先後）。資料依類別索引等距排列（跳過週末、休市等沒有資料的時間），GridPlot、CategoricalPlot、RankedPlot 的類別軸依時間單位選擇刻度（刻度落在每個單位開始後的第一筆資料，縮放後自動換成較細的單位），標籤依語系顯示日期；`ticks` 新增 `{ every, step? }` 指定時間間隔，`tickFormat` 與 CategoryGuide 的 `labelTextFormat` 接受 `DateFormat`。CategoryGuide 標籤與 Tooltip 標題也以日期顯示。core 新增 `parseTimeValue`、`formatTimeKey`、`sortNamesByTime`、`applyCategoryTime`。
+- **時間類別**：`encoding.category.type: 'time'`（預設 `'text'`），類別值可以是 `Date`、epoch 毫秒或 ISO 8601 字串（只有日期或沒有時區的字串視為當地時間）；解析結果寫入資料的 `categoryTime`，`category.sort` 新增 `'time'`（依時間先後）。資料依類別索引等距排列（跳過週末、休市等沒有資料的時間），GridPlot、CategoricalPlot、RankPlot 的類別軸依時間單位選擇刻度（刻度落在每個單位開始後的第一筆資料，縮放後自動換成較細的單位），標籤依語系顯示日期；`ticks` 新增 `{ every, step? }` 指定時間間隔，`tickFormat` 與 CategoryGuide 的 `labelTextFormat` 接受 `DateFormat`。CategoryGuide 標籤與 Tooltip 標題也以日期顯示。core 新增 `parseTimeValue`、`formatTimeKey`、`sortNamesByTime`、`applyCategoryTime`。
 - Tooltip `renderFn` 的 `utils` 新增 `formatDate(date, format?)`、`formatCategory(datum, format?)`。
 - **RangePlot**：新的圖表 Plugin，以類別軸與數值軸呈現 multivariate 資料的數值範圍。提供 `RangeBar`（浮動長條，例如每月最低～最高氣溫；svg 與 canvas）、`CategoryAxis`、`ValueAxis`、`CategoryGuide`、`CategoryZoom`。Layer 以 `rangeDimensions` 等維度參數指定使用的維度（`'auto'` 或維度的 `name`／索引），數值軸範圍依顯示中的 Layer 使用的維度計算，預設依資料的最小值～最大值（不從 0 開始）。
 - `encoding.multivariate` 的維度新增 `type: 'number' | 'time'`（預設 `'number'`）：`'time'` 時以日期解析（`Date`、epoch 毫秒、ISO 8601 字串），值為 epoch 毫秒。
 - **寬表格多數值展開**：`encoding.value.fold: 'none' | { from, name }[]`（預設 `'none'`）。一列有多個數值欄位時（例如 `month, revenue, growthRate`），series、grid 資料的每一列依序展開成多筆，series 為 `name`、value 為 `from` 欄位的值；資料本身也有 series 欄位時，series 名稱為「原本的 series + 空白 + name」。搭配各 Plugin 的 `visibleFilter` 可以用同一份寬表格畫雙軸圖、K 線加均線等；multivariate、graph、tree 資料不受影響。core 新增 `applyValueFold`、`resolveSeriesColorKeys`。
 - **指定顏色**：`encoding.color.assign: 'auto' | Record<名稱, 色票索引 | 色碼>`（預設 `'auto'`），`color.by` 為 `'series'`、`'category'`、`'dataset'` 時指定名稱的顏色；色票索引隨 Theme 的淺色、深色切換，未指定的名稱略過已被指定的色票索引。core 新增 `getDatumColor`、`resolveNamedColor`。
 
-- **共用類別軸（多面板）**：GridPlot、CategoricalPlot、RankedPlot、RangePlot 新增 `categoryLink: 'auto' | 'none' | string`（預設 `'auto'`）。同一組的 Plugin 同步縮放（在同組任一面板的繪圖區上都能縮放，之後加入的 Plugin 也套用目前的縮放）、同步 CategoryGuide 輔助線，並對齊繪圖區（不同名的 Plugin 也對齊）；`'none'` 或不同的群組名稱各自獨立。`'zoom'` 事件的 `data` 新增 `categoryLink`、`version`。
+- **共用類別軸（多面板）**：GridPlot、CategoricalPlot、RankPlot、RangePlot 新增 `categoryLink: 'auto' | 'none' | string`（預設 `'auto'`）。同一組的 Plugin 同步縮放（在同組任一面板的繪圖區上都能縮放，之後加入的 Plugin 也套用目前的縮放）、同步 CategoryGuide 輔助線，並對齊繪圖區（不同名的 Plugin 也對齊）；`'none'` 或不同的群組名稱各自獨立。`'zoom'` 事件的 `data` 新增 `categoryLink`、`version`。
 - 所有 Plugin 的 `styles.padding` 支援百分比字串（例如 `'30%'`，左右相對於圖表寬、上下相對於高），可把多個 Plugin 排成不同比例的面板。
 - CategoryGuide 的 `labelVisible` 新增 `'auto'`（見 Changed）。
 - GridPlot 新增 `categoryScale.scaleType: 'time'`。Line、Area、Point 可依實際經過時間定位，支援日曆刻度、縮放與輔助線。預設 `'band'` 維持等距排列。啟用不相容圖層時，GridPlot 會提示並暫時使用等距排列。
@@ -97,7 +99,7 @@
 - RangePlot 新增 `Candlestick` 與 `RangeArea`。開高低收與區間端點可依維度名稱或索引指定，支援 SVG、Canvas 與依語系決定的漲跌色。
 - 新增 `PolarPlot`，以 grid 資料繪製極座標圖表。`PolarAxis` 支援圓形或多邊形網格、放射軸線、徑向刻度與標籤自動留白。`Radar`、`RadialBar`、`RadialStackedBar` 支援 SVG 與 Canvas，放射堆疊可使用 `stackNormalize`、`stackOffset` 與 `stackGroups`。
 - 新增 `TimelinePlot`。甘特圖與里程碑共用 multivariate 時間維度，支援連續時間軸、今天參考線、語系刻度及 SVG／Canvas 執行期切換。`TimeBubble` 依時間與數值維度排列泡泡，並避讓同列事件。
-- RankedPlot 新增 `RankLine`，在 `RankBubble` 下方以 `curveBumpX` 連接各類別排名，支援 SVG、Canvas、系列高亮與類別 Tooltip。`rankedScale.rankBy` 新增 `'auto' | 'total' | 'category'`。預設 `'auto'` 在顯示 RankLine 時逐類別排名，其他情況沿用可見範圍總和排名。
+- RankPlot 新增 `RankLine`，在 `RankBubble` 下方以 `curveBumpX` 連接各類別排名，支援 SVG、Canvas、系列高亮與類別 Tooltip。`rankedScale.rankBy` 新增 `'auto' | 'total' | 'category'`。預設 `'auto'` 在顯示 RankLine 時逐類別排名，其他情況沿用可見範圍總和排名。
 - 新增 `OrbitPlot`，以 series 資料繪製軌道泡泡。`radiusBy: 'series'`（預設）依系列分軌，`'value'` 讓數值越大的泡泡越靠近中心。`OrbitBubble` 支援 SVG、Canvas、`force`（聚集強度、速度衰減、碰撞間距）及 `bubbleLabel`。`OrbitRing` 以 SVG 繪製軌道線、標籤與刻度。
 - RacingPlot 新增 `RacingBubble`，以當幀數值決定面積，全程沿用加總最大幀的比例尺。播放時泡泡會縮放並重新聚集。支援 SVG、Canvas，以及與 OrbitBubble 一致的 `force` 與 `bubbleLabel` 參數。
 - 新增四個獨立擴充套件，皆支援 SVG、Canvas 與 Tooltip。
@@ -107,6 +109,8 @@
   - `@orbcharts/plugin-set` 提供 `SetPlot` 的 `Venn`，以 venn.js 繪製 series 資料。系列名稱以分隔符號（預設 `&`）標示交集，支援單一集合與高階交集的命中及高亮。
 
 ### Changed
+
+- 排名圖 Plugin 由 `RankedPlot` 更名為 `RankPlot`，詳見「從 4.x 升級」。
 
 - 九個 Layer 的公開名稱與參數型別更名，對照見「從 4.x 升級」。
 
@@ -120,10 +124,10 @@
 - DistributionPlot 的 Histogram、BoxPlot、Violin、Ridgeline 統計欄名在中文語系改用中文，各欄可獨立覆寫；其他語系沿用英文。
 - `OrbCharts` 建構式要求完整的 `theme`，core 移除內建配色。
 - GridPlot 的 `Bar`、`DivergingBar`、`TriangleBar`、`StackedBar` 的 `barGroupPadding` 新增 `'auto'` 並設為預設值（原本為固定的 40、20、10px）：群組間距為類別寬度的 30%，但不超過原本的預設值；`barWidth` 也是 `'auto'` 時，群組內的 `barPadding` 不超過每根長條可用寬度的 20%。修正類別多（或 series 多）時長條被壓到 1px 的問題。對既有使用者的影響：類別寬度夠大時（Bar 約 133px 以上）外觀不變；類別較多的圖表長條變寬、間距變小。要維持原本的外觀，請明確設定 `barGroupPadding: 40`（TriangleBar 為 20、StackedBar 為 10）。
-- GridPlot、CategoricalPlot、RankedPlot 類別軸的 `tickFormat` 與 GridPlot、CategoricalPlot CategoryGuide 的 `labelTextFormat` 預設值由函式 `text => text` 改為 `'auto'`（文字類別同樣原樣顯示，輸出不變）；讀取預設參數的程式會取得字串 `'auto'`。
+- GridPlot、CategoricalPlot、RankPlot 類別軸的 `tickFormat` 與 GridPlot、CategoricalPlot CategoryGuide 的 `labelTextFormat` 預設值由函式 `text => text` 改為 `'auto'`（文字類別同樣原樣顯示，輸出不變）；讀取預設參數的程式會取得字串 `'auto'`。
 - `DateFormat` 的 `'auto'` 在時間不是午夜時加上時、分。
 - `classic` 的 `data` 色票由 10 色擴充為 20 色（淺色、深色各新增 10 色，原本的 10 色不變）。對既有使用者的影響：超過 10 個 series（或類別、dataset）的圖表，第 11 個以後原本會循環回到第 1 色，現在使用新的顏色；使用自訂 Theme 時不受影響。
-- GridPlot、CategoricalPlot、RankedPlot、RangePlot 的 CategoryGuide `labelVisible` 預設值由 `true` 改為 `'auto'`：此 Plugin 有顯示 CategoryAxis 時才顯示標籤。對既有使用者的影響：沒有顯示 CategoryAxis 的 Plugin 不再顯示輔助線標籤，需要時設 `labelVisible: true`。
+- GridPlot、CategoricalPlot、RankPlot、RangePlot 的 CategoryGuide `labelVisible` 預設值由 `true` 改為 `'auto'`：此 Plugin 有顯示 CategoryAxis 時才顯示標籤。對既有使用者的影響：沒有顯示 CategoryAxis 的 Plugin 不再顯示輔助線標籤，需要時設 `labelVisible: true`。
 - CategoryGuide 輔助線改為滑鼠在同一個 `categoryLink` 群組的繪圖區內才顯示（原本滑鼠在整張圖任何位置都顯示，包含留白與 Legend 上）。
 - 同一張圖中不同名的類別軸 Plugin（例如 RangePlot 與 GridPlot）預設會對齊繪圖區（原本只有同名 Plugin 對齊）。對既有使用者的影響：混用這些 Plugin 的圖表，繪圖區可能因此變窄；不需要時設 `categoryLink: 'none'`。
 - 類別軸與 ScatterPlot X 軸的縮放改以滑鼠所在的繪圖區為準：滑鼠不在繪圖區內時不攔截滾輪（頁面可正常捲動），縮放也改以滑鼠位置為中心（原本有繪圖區左側留白的偏移）。
@@ -141,16 +145,16 @@
 
 - RacingPlot 等候可見座標軸與排名標籤完成首次留白計算後才開始播放，第一個資料時間點也使用完整的 `frameInterval`。
 
-- GridPlot、RangePlot、ScatterPlot、CategoricalPlot、RankedPlot、TimelinePlot、MatrixPlot、DistributionPlot 與 PolarPlot 的資料圖層等待可見座標軸完成首次留白計算後再開始進場動畫，減少起始位置跳動。
+- GridPlot、RangePlot、ScatterPlot、CategoricalPlot、RankPlot、TimelinePlot、MatrixPlot、DistributionPlot 與 PolarPlot 的資料圖層等待可見座標軸完成首次留白計算後再開始進場動畫，減少起始位置跳動。
 - CategoricalPlot 的類別軸、縮放與類別輔助線只依第一個 series 的資料決定類別，第一個 series 缺少某些類別時，刻度文字錯位、其他類別沒有標籤；現在依所有 series 的 `categoryIndex` 決定。時間類別（`category.type: 'time'`）在 CategoricalPlot 也因此正確顯示日期刻度。
 - `encoding.multivariate` 的檢查要求值為物件、且檢查不存在的 `label` 欄位，傳入正確的陣列寫法（`{ from, name }[]`）會被視為錯誤；現在檢查 `{ from, name, type? }` 的陣列。
 - `theme.colorScheme` 為 `'auto'` 時，core 計算資料顏色一律使用 light 色盤，而文字、軸等依系統深色模式切換，深色模式下兩者不一致；現在資料顏色也依系統設定切換。對既有使用者的影響：`colorScheme: 'auto'` 且系統為深色模式時，資料圖形改用 dark 色盤（`colors.dark.data`）。
 - multivariate 資料的 `categoryIndex` 在各 series 中各自計算，同一個類別在不同 series 的索引可能不同（例如兩組資料的日期不完全相同時）；現在與 grid 相同，整個 dataset 共用同一個類別順序，`color.by: 'category'` 的顏色也因此在各 series 一致。各 series 內的資料改依此共用順序排列；series 沒有的類別不會補上空資料。
 - ScatterPlot 會把類別軸 Plugin（GridPlot 等）的縮放套用到自己的 X 軸；現在只套用自己 XZoom 的縮放。
 - 同一張圖有多個 CategoryZoom（或 CategoryZoom 與 ScatterPlot XZoom）時，縮放手勢互相覆蓋，只有最後一個有效；現在依滑鼠所在的繪圖區分派。
-- GridPlot、CategoricalPlot、RankedPlot、RangePlot、ScatterPlot 監聽縮放事件的訂閱在 Plugin 移除後沒有解除。
+- GridPlot、CategoricalPlot、RankPlot、RangePlot、ScatterPlot 監聽縮放事件的訂閱在 Plugin 移除後沒有解除。
 - 時間類別的類別軸在 `ticks: 'all'`（預設）或數字時，`tickTextRotate: 'auto'` 不會旋轉，類別多時刻度文字重疊；現在與文字類別相同，空間不足時依序嘗試 0° → -45° → -90°。
-- RankedPlot 的預設 `categoryScale` 帶有不支援的 `reverse`（型別與實作都沒有此參數，設定也沒有作用），`getParams()` 會回傳它；已從預設值移除。
+- RankPlot 的預設 `categoryScale` 帶有不支援的 `reverse`（型別與實作都沒有此參數，設定也沒有作用），`getParams()` 會回傳它；已從預設值移除。
 - GridPlot 以 `visibleFilter` 隱藏整個 series 時：`Bar`、`TriangleBar` 仍替隱藏的 series 保留並排位置（長條寬度卻依顯示中的 series 數量計算），長條沒有置中於類別；svg 版 `Point` 拋出錯誤、資料點沒有畫出。現在只依顯示中的 series 並排。
 - `orbcharts` 整合套件沒有 `exports` 欄位，Node.js 以 `import` 載入時讀到 UMD 檔而取不到任何匯出。
 - GridPlot 的 `StackedBar` 現在將正負值分開堆疊，`StackedValueAxis` 依兩側範圍計算刻度。修正負值長條僅有 1px 高，以及分系列時負值繪製錯誤的問題。

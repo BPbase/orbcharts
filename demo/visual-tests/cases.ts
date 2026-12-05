@@ -14,7 +14,7 @@ import {
   HierarchyPlot,
   Legend,
   RacingPlot,
-  RankedPlot,
+  RankPlot,
   CategoricalPlot,
   RangePlot,
   MatrixPlot,
@@ -406,7 +406,7 @@ export const visualCases: VisualCase[] = [
     id: 'ranked-bubble',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankBubble: {}, CategoryAxis: {}, RankAxis: {} } as any)]
+    createPlugins: r => [new RankPlot({ ...noAnimation, ...withRenderer(r), RankBubble: {}, CategoryAxis: {}, RankAxis: {} } as any)]
   },
   {
     id: 'categorical-bubble',
@@ -737,12 +737,12 @@ export const visualCases: VisualCase[] = [
       new Tooltip()
     ]
   },
-  // ---- RankedPlot 凹凸圖（T-RANK-1）----
+  // ---- RankPlot 凹凸圖（T-RANK-1）----
   {
     id: 'ranked-bump',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RankedPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankBubble: { sizeFactor: 0.65 }, CategoryAxis: {}, RankAxis: {} } as any)]
+    createPlugins: r => [new RankPlot({ ...noAnimation, ...withRenderer(r), RankLine: {}, RankBubble: { sizeFactor: 0.65 }, CategoryAxis: {}, RankAxis: {} } as any)]
   },
   {
     id: 'grid-value-label', data: weeklyOrders, renderers: BOTH,

@@ -113,7 +113,7 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 - **軸與標籤**：有軸的 Plugin 會計算刻度文字與軸標題需要的空間，軸排在 Legend 內側（兩者相加）：
   - GridPlot、CategoricalPlot：`ValueAxis`、`StackedValueAxis`、`CategoryAxis`（含 `tickFormat`、多行與 `tickTextRotate` 旋轉）
   - ScatterPlot：`XYAxes` 的 X、Y 軸
-  - RankedPlot：`RankAxis` 的 series 標籤、`CategoryAxis`
+  - RankPlot：`RankAxis` 的 series 標籤、`CategoryAxis`
   - RacingPlot：`ValueAxis`，以及 `seriesLabelPosition: 'outside'` 時的 `SeriesLabel`
 - **對齊**：同一張圖有多個同類 Plugin（例如兩個 GridPlot），或同一個 `categoryLink` 群組的類別軸 Plugin（例如 RangePlot 與 GridPlot）時，各側取最大值，讓繪圖區保持對齊。
 
@@ -162,7 +162,7 @@ new GridPlot({
 
 ## 多面板與共用類別軸（categoryLink）
 
-同一張圖可以放多個 Plugin，以 `styles.padding` 的百分比把它們排成不同的面板，例如上方 70% 是價格、下方 30% 是成交量。有類別軸的 Plugin（GridPlot、CategoricalPlot、RankedPlot、RangePlot）可以共用同一條類別軸：
+同一張圖可以放多個 Plugin，以 `styles.padding` 的百分比把它們排成不同的面板，例如上方 70% 是價格、下方 30% 是成交量。有類別軸的 Plugin（GridPlot、CategoricalPlot、RankPlot、RangePlot）可以共用同一條類別軸：
 
 ```ts
 import { orionSpur } from 'orbcharts'

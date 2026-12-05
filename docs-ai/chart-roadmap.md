@@ -46,7 +46,7 @@
 | 17 | 力導向泡泡圖 | NetworkPlot | ForceDirectedBubble |
 | 18 | 矩形樹狀圖 | HierarchyPlot | Treemap |
 | 19 | 競賽長條圖 | RacingPlot | RacingBar 等 |
-| 20 | 排名泡泡圖 | RankedPlot | RankBubble |
+| 20 | 排名泡泡圖 | RankPlot | RankBubble |
 | 21 | 類別泡泡圖 | CategoricalPlot | CategoryBubble |
 
 ---
@@ -128,7 +128,7 @@
 | 51 | 串流圖 | StackedArea、`stackOffset: 'wiggle'` | 參數 `stackOffset: 'none' \| 'expand' \| 'wiggle' \| 'silhouette'`（d3.stackOffset） |
 | 52 | 雙向橫條圖（李克特量表） | StackedBar（`direction: 'left-right'`）、`mirrorSeries` | 共用 #26 參數，中性值置中 |
 
-### RankedPlot
+### RankPlot
 
 | # | 範例 | 組成 | 新增 |
 |---|---|---|---|
@@ -146,7 +146,7 @@
 
 | # | 範例 | 組成 | 新增 |
 |---|---|---|---|
-| 57 | 打卡圖（週 × 時段） | MatrixBubble | 新 Layer `MatrixBubble`（與 CategoricalPlot、RankedPlot 的泡泡尺度共用） |
+| 57 | 打卡圖（週 × 時段） | MatrixBubble | 新 Layer `MatrixBubble`（與 CategoricalPlot、RankPlot 的泡泡尺度共用） |
 | 58 | 日曆熱力圖 | HeatCell、`layout: 'calendar'` | 參數 `layout: 'grid' \| 'calendar'`（類別為日期時依週排列） |
 
 ### HierarchyPlot（tree）

@@ -119,7 +119,7 @@ encoding: {
 |---|---|---|
 | core | `types/Encoding.ts`、`chart/createMultivariateData.ts`、`chart/createChart.ts`（validator）、`chart/defaults.ts` | multivariate 維度的 `type: 'number' \| 'time'` |
 | plugin-basic | `utils/categoryList.ts`（新）、`baseLayers/BaseCategoryAxis.ts`、`BaseCategoryGuide.ts` | 依 `categoryIndex` 取類別 |
-| plugin-basic | GridPlot、CategoricalPlot、RankedPlot 的類別軸 Layer | 改傳 `categoryList$` |
+| plugin-basic | GridPlot、CategoricalPlot、RankPlot 的類別軸 Layer | 改傳 `categoryList$` |
 | plugin-basic | `utils/dimensions.ts`（新） | `resolveDimensions` |
 | plugin-basic | `plugins/RangePlot/`（新：`RangePlot.ts`、`types.ts`、`defaults.ts`、`contextObservables.ts`、`layers/`） | 骨架、`RangeBar`（svg + canvas） |
 | plugin-basic、orbcharts | `index.ts` | 匯出 RangePlot |
