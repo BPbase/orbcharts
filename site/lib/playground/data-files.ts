@@ -49,6 +49,11 @@ export async function readRows(file: File, existingRows: ExampleDatum[]): Promis
   })
 }
 
+function csvCell(value: Value): string {
+  if (typeof value === 'string' && /^(?:\s*[=+@-]|[\t\r\n])/.test(value)) return "'" + value
+  return String(value ?? '')
+}
+
 export async function downloadRows(rows: ExampleDatum[], format: FileFormat, filename: string) {
   const columns = [...new Set(rows.flatMap(row => Object.keys(row)))]
   const values = rows.map(row => columns.map(key => row[key] ?? null))
@@ -59,7 +64,7 @@ export async function downloadRows(rows: ExampleDatum[], format: FileFormat, fil
     workbook.addWorksheet('Data').addRows([columns, ...values])
     blob = new Blob([await workbook.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
   } else if (format === 'csv') {
-    blob = new Blob(['\uFEFF', csvFormatRows([columns, ...values.map(row => row.map(v => String(v ?? '')))])], { type: 'text/csv;charset=utf-8' })
+    blob = new Blob(['\uFEFF', csvFormatRows([columns.map(csvCell), ...values.map(row => row.map(csvCell))])], { type: 'text/csv;charset=utf-8' })
   } else {
     blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' })
   }
