@@ -202,6 +202,13 @@
       "info": "Info"
     },
     "Data": {
+      "files": "Data files",
+      "fileScope": "Current dataset · Excel uses the first sheet",
+      "upload": "Upload {format}",
+      "download": "Download {format}",
+      "importError": "Import failed. Check the file format and use unique, non-empty column headers.",
+      "downloadError": "Download failed.",
+      "imported": "Imported {count} rows.",
       "dataset": "Dataset {index}",
       "addRow": "Add row",
       "deleteRow": "Delete row {index}",
@@ -218,6 +225,7 @@
       "clear": "Clear"
     },
     "Editor": {
+      "options": "Options for {name}",
       "hint": "Edits apply to the chart immediately and sync to the code.",
       "paramsHint": "Edits apply immediately and sync to the code (function-type params must be edited in Source Code).",
       "type": "Type",
@@ -225,6 +233,8 @@
       "typeOf": "Type of {name}"
     },
     "Info": {
+      "copy": "Copy code",
+      "copied": "Copied",
       "example": "Example",
       "plugin": "Plugin",
       "dataFormat": "Data format",

@@ -1,6 +1,8 @@
 'use client'
 
-import { useId } from 'react'
+import { useTranslations } from 'next-intl'
+import { ChevronDown } from 'lucide-react'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import type { TreePath } from '@/lib/playground/object-utils'
 import type { ParamHint, ParamHintLookup } from '@/lib/playground/param-hints'
@@ -30,7 +32,7 @@ interface Props {
  * - 函式 → 唯讀（請於 Source Code 編輯）
  * 輸入值的型別規則：原值為 number 只接受數字；原值為 null 時空字串維持 null；
  * 純數字字串會轉成 number（與資料表格一致）。
- * 提供 hintLookup 時，欄位名稱旁顯示「?」（型別、說明、文件連結），文字輸入依型別中的字串常數提供輸入建議（datalist）。
+ * 提供 hintLookup 時，欄位名稱旁顯示「?」（型別、說明、文件連結），文字輸入依型別中的字串常數提供輸入建議。
  */
 export function ObjectTreeEditor({
   value,
@@ -98,7 +100,7 @@ function LeafEditor({
   hint?: ParamHint | null
 }) {
   const dataPath = path.join('.')
-  const datalistId = useId()
+  const t = useTranslations('Playground.Editor')
   // 字串常數的輸入建議（例如 'auto'、'bottom-up'）；仍可自由輸入
   const options = hint?.options ?? []
 
@@ -124,13 +126,24 @@ function LeafEditor({
 
   // string / number / null：文字輸入（key 綁定值，readback 刷新後自動重新同步）
   const display = value === null || value === undefined ? '' : String(value)
+  const literalsOnly = options.length > 0 && (hint?.expanded ?? hint?.type ?? '')
+    .split('|').every(part => /^(['"]).*\1$/.test(part.trim()))
+  if (literalsOnly && options.includes(display)) {
+    return (
+      <select aria-label={dataPath} data-path={dataPath} value={display}
+        className="w-40 max-w-full rounded border bg-background px-1.5 py-0.5 font-mono text-xs"
+        onChange={e => onEdit(path, e.target.value)}>
+        {options.map(option => <option key={option}>{option}</option>)}
+      </select>
+    )
+  }
   return (
-    <>
+    <span className="inline-flex max-w-full items-center">
     <input
       key={display}
       type="text"
       data-path={dataPath}
-      list={options.length ? datalistId : undefined}
+      aria-label={dataPath}
       defaultValue={display}
       placeholder={value === null ? 'null' : undefined}
       onBlur={(e) => {
@@ -149,13 +162,18 @@ function LeafEditor({
       )}
     />
     {options.length > 0 && (
-      <datalist id={datalistId}>
-        {options.map((option) => (
-          <option key={option} value={option} />
-        ))}
-      </datalist>
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label={t('options', { name: dataPath })} className="rounded border p-0.5">
+          <ChevronDown className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuRadioGroup value={display} onValueChange={option => onEdit(path, option)}>
+            {options.map(option => <DropdownMenuRadioItem key={option} value={option}>{option}</DropdownMenuRadioItem>)}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
     )}
-    </>
+    </span>
   )
 }
 

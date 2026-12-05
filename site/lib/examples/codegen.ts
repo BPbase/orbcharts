@@ -27,7 +27,8 @@ export interface CodegenOptions {
 const IDENT_RE = /^[A-Za-z_$][\w$]*$/
 
 function serializeKey(key: string): string {
-  return IDENT_RE.test(key) ? key : `'${key.replace(/'/g, "\\'")}'`
+  if (key === "__proto__") return '["__proto__"]'
+  return IDENT_RE.test(key) ? key : JSON.stringify(key)
 }
 
 /** 將值序列化為 JS 字面值（支援函式：toString；設定檔內函式需為 self-contained arrow function） */
@@ -37,7 +38,7 @@ export function serializeValue(value: unknown, indentLevel = 0): string {
 
   if (value === null) return 'null'
   if (value === undefined) return 'undefined'
-  if (typeof value === 'string') return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
+  if (typeof value === 'string') return JSON.stringify(value)
   if (typeof value === 'number' || typeof value === 'boolean') return String(value)
   if (typeof value === 'function') return value.toString()
 
