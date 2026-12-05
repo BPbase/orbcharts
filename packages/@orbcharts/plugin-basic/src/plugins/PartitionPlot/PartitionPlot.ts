@@ -24,14 +24,14 @@ import {
 import {
   datumContainerPositionMapObservable,
   datumLabelsObservable,
-  separateNameObservable,
-  separateSeriesObservable,
+  partitionPanels,
+  panelMode,
   seriesComputedDataObservable,
-  seriesComputedSortedDataObservable,
   seriesContainerPositionObservable,
   seriesLabelsObservable,
   seriesVisibleComputedDataObservable
 } from './contextObservables'
+import { PanelLabel } from './layers/PanelLabel'
 import { Bubble } from './layers/Bubble'
 import { Pie } from './layers/Pie'
 import { PieEventText } from './layers/PieEventText'
@@ -54,7 +54,7 @@ export const PartitionPlot = defineSVGPlugin<
 >({
   name: 'PartitionPlot',
   defaultParams: DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS,
-  layers: [Bubble, Pie, PieEventText, PieLabel, Rose, RoseLabel, Waffle, Indicator, Funnel, ProgressRing, LiquidFill],
+  layers: [PanelLabel, Bubble, Pie, PieEventText, PieLabel, Rose, RoseLabel, Waffle, Indicator, Funnel, ProgressRing, LiquidFill],
   layerRenderer: params => params.graphicRenderer,
   setup: (props) => {
     // props.context.seriesData$.subscribe(seriesData => {
@@ -124,31 +124,11 @@ export const PartitionPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
-    const separateSeries$ = separateSeriesObservable({
-      pluginParams$: props.pluginParams$
-    }).pipe(
-      shareReplay(1)
-    )
-
-    const separateName$ = separateNameObservable({
-      pluginParams$: props.pluginParams$
-    }).pipe(
-      shareReplay(1)
-    )
-
-    // const sumSeries$ = sumSeriesObservable({
-    //   fullDataFormatter$: observer.fullDataFormatter$
-    // }).pipe(
-    //   shareReplay(1)
-    // )
-
-    const computedSortedData$ = seriesComputedSortedDataObservable({
-      seriesComputedData$: computedData$,
-      separateSeries$: separateSeries$,
-      separateName$: separateName$,
-      // sumSeries$: sumSeries$,
-      datumLabels$: datumLabels$,
-    }).pipe(
+    const mode$ = props.pluginParams$.pipe(map(panelMode), distinctUntilChanged<ReturnType<typeof panelMode>>())
+    const separateSeries$ = mode$.pipe(map(mode => mode === 'series' || mode === 'series-name'))
+    const separateName$ = mode$.pipe(map(mode => mode === 'name' || mode === 'series-name'))
+    const computedSortedData$ = combineLatest([computedData$, mode$]).pipe(
+      map(([series, mode]) => partitionPanels(series, mode)),
       shareReplay(1)
     )
 
@@ -206,7 +186,11 @@ export const PartitionPlot = defineSVGPlugin<
     const seriesContainerPosition$ = combineLatest({
       boxes: basePositions$, layers: layers$, params: props.pluginParams$, rows: visibleComputedSortedData$, font: fontSizePx$
     }).pipe(debounceTime(0), map(({ boxes, layers, params, rows, font }) =>
-      boxes.map((box, i) => centerPanel(box, params.centerOffset, layers, rows[i] ?? [], props.context.svg!, font))
+      boxes.map((box, i) => {
+        const header = layers.PanelLabel && panelMode(params) !== 'none' ? Math.min(box.height, font * 2) : 0
+        const plot = { ...box, height: box.height - header, startY: box.startY + header, centerY: box.centerY + header / 2 }
+        return centerPanel(plot, params.centerOffset, layers, rows[i] ?? [], props.context.svg!, font)
+      })
     ), shareReplay({ bufferSize: 1, refCount: true }))
 
     const DatumContainerPositionMap$ = datumContainerPositionMapObservable({
@@ -218,6 +202,7 @@ export const PartitionPlot = defineSVGPlugin<
 
     const extendsContext: PartitionPlotExtendContext = {
       layout$,
+      panelBoxes$: basePositions$,
       computedData$,
       fontSizePx$,
       datumLabels$,
@@ -262,6 +247,7 @@ export const PartitionPlot = defineSVGPlugin<
       container: {
         toBeTypes: ['object']
       },
+      separateBy: { toBe: 'none | series | name | category', test: v => ['none', 'series', 'name', 'category'].includes(v) },
       separateSeries: {
         toBeTypes: ['boolean']
       },

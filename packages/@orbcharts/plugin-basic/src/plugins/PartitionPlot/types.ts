@@ -19,6 +19,7 @@ export interface PartitionPlotExtendContext {
   seriesHighlight$: Observable<ComputedDatumSeries[]>
   seriesLabels$: Observable<string[]>
   SeriesDataMap$: Observable<Map<string, ComputedDatumSeries[]>>
+  panelBoxes$: Observable<ContainerPosition[]>
   seriesContainerPosition$: Observable<ContainerPosition[]>
   DatumContainerPositionMap$: Observable<Map<string, ContainerPosition>>
 }
@@ -34,7 +35,11 @@ export interface PartitionPlotPluginParams {
   sort: ((a: ModelDatumSeries, b: ModelDatumSeries) => number) | null
   // seriesLabels: string[]
   container: Container
+  /** 分圖依據，none 合併繪製；name、category、series 各值各佔一格。 */
+  separateBy: 'none' | 'name' | 'category' | 'series'
+  /** @deprecated 改用 separateBy: "series"。 */
   separateSeries: boolean
+  /** @deprecated 改用 separateBy: "name"。 */
   separateName: boolean
   // sumSeries: boolean
   datasetIndex: number
@@ -45,6 +50,7 @@ export interface PartitionPlotAllLayerParams {
   Bubble: PartitionPlotBubbleParams
   Pie: PartitionPlotPieParams
   PieEventText: PartitionPlotPieEventTextParams
+  PanelLabel: PartitionPlotPanelLabelParams
   PieLabel: PartitionPlotPieLabelParams
   Rose: PartitionPlotRoseParams
   RoseLabel: PartitionPlotRoseLabelParams
@@ -184,4 +190,9 @@ export interface PartitionPlotLiquidFillParams {
   waveDuration: number
   /** 是否在中央顯示百分比 */
   labelVisible: boolean
+}
+
+export interface PartitionPlotPanelLabelParams {
+  /** 面板標題文字顏色。 */
+  labelColorType: ColorType
 }

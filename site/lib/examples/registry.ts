@@ -632,7 +632,19 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'groupedPieData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { separateSeries: true, Pie: {}, PieLabel: {} } },
+        { type: 'PartitionPlot', params: { separateBy: 'series', Pie: {}, PieLabel: {} } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-category-pie',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionCategoryPie',
+    dataKey: 'categoryPieData',
+    chart: {
+      plugins: [
+        { type: 'PartitionPlot', params: { separateBy: 'category', PanelLabel: {}, Pie: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 }, PieLabel: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },

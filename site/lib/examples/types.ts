@@ -70,6 +70,7 @@ export type ExampleDataKey =
   | 'gridData'
   | 'partitionData'
   | 'groupedPieData'
+  | 'categoryPieData'
   | 'funnelData'
   | 'progressData'
   | 'gaugeData'

@@ -332,7 +332,18 @@ export const visualCases: VisualCase[] = [
       { series: '2025', name: 'Store', value: 20 },
     ],
     renderers: null,
-    createPlugins: () => [new PartitionPlot({ ...noAnimation, separateSeries: true, Pie: {}, PieLabel: {} }), new Legend()]
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, separateBy: 'series', Pie: {}, PieLabel: {} }), new Legend()]
+  },
+  {
+    id: 'partition-category-pie',
+    data: [
+      { series: 'Web', category: 'North', name: 'Site A', value: 45 },
+      { series: 'Store', category: 'North', name: 'Shop A', value: 55 },
+      { series: 'Web', category: 'South', name: 'Site B', value: 65 },
+      { series: 'Store', category: 'South', name: 'Shop B', value: 35 },
+    ],
+    renderers: null,
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, separateBy: 'category', PanelLabel: {}, Pie: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 }, PieLabel: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 } }), new Legend()]
   },
   {
     id: 'partition-donut',

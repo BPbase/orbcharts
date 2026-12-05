@@ -20,7 +20,7 @@ const groupData: RawData = [
 
 // 單一百分比（完成 68%）
 const liquidData: RawData = [{ series: '完成率', name: '已完成', value: 68 }]
-// 多個 series 時每個 series 一個水球（separateSeries）
+// 多個 series 時每個 series 一個水球（separateBy）
 const liquidMultiData: RawData = [
   { series: '北區', name: '北區', value: 82 },
   { series: '中區', name: '中區', value: 47 },
@@ -47,7 +47,7 @@ const examples: Example[] = [
   { id: 'ranked', title: '排名泡泡圖', data: groupData, params: { Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5 } } },
   { id: 'grouped-ranked', title: '分群排名泡泡圖', data: groupData, params: { Bubble: { groupBy: 'series', groupLayout: 'grid', gridRows: 1, gridColumns: 'auto' } } },
   { id: '82', title: '#82 水球圖（LiquidFill）', data: liquidData, params: { LiquidFill: {} } },
-  { id: '82-multi', title: '水球圖：多個 series（separateSeries）', data: liquidMultiData, params: { LiquidFill: {}, separateSeries: true, container: { columnAmount: 3, rowAmount: 1 } } },
+  { id: '82-multi', title: '水球圖：多個 series（separateBy）', data: liquidMultiData, params: { LiquidFill: {}, separateBy: 'series', container: { columnAmount: 3, rowAmount: 1 } } },
   // 只有一個 series：每個關鍵字為一個 category，依 category 上色讓每個關鍵字不同色
   { id: '89', title: '#89 泡泡標籤雲（labelOnly）', data: tagData, params: { Bubble: { labelOnly: true } }, encoding: { color: { by: 'category' } } }
 ]

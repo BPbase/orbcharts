@@ -9,7 +9,7 @@ test('pie slices keep their nodes and interpolate center and radius when series 
       const paths = nodes as SVGPathElement[]
       const centers = new Set<number>()
       const radii = new Set<string>()
-      window.__visualSetSeparateSeries!(separate)
+      window.__visualSetSeparateBy!(separate ? 'series' : 'none')
       const start = performance.now()
       do {
         await new Promise(requestAnimationFrame)
@@ -27,4 +27,20 @@ test('pie slices keep their nodes and interpolate center and radius when series 
     expect(result.centers).toBeGreaterThan(3)
     expect(result.radii).toBeGreaterThan(3)
   }
+})
+
+test('panel labels follow the grouping field for pie and waffle', async ({ page }) => {
+  await page.goto('/visual?case=partition-category-pie')
+  const labels = page.locator('.orbcharts-PartitionPlot-PanelLabel text')
+  await expect(labels).toHaveText(['North', 'South'])
+  await page.evaluate(() => window.__visualSetSeparateBy!('series'))
+  await expect(labels).toHaveText(['Web', 'Store'])
+  await page.evaluate(() => window.__visualShowWaffle!())
+  await expect(page.locator('.orbcharts-PartitionPlot-Pie')).toHaveCount(0)
+  await expect(labels).toHaveText(['Web', 'Store'])
+  await page.evaluate(() => window.__visualSetSeparateBy!('name'))
+  await expect(labels).toHaveCount(4)
+  expect((await labels.allTextContents()).sort()).toEqual(['Shop A', 'Shop B', 'Site A', 'Site B'])
+  await page.evaluate(() => window.__visualSetSeparateBy!('none'))
+  await expect(labels).toHaveCount(0)
 })

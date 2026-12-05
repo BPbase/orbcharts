@@ -24,6 +24,7 @@ export const DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS: PartitionPlotPluginParams = {
   container: {
     ...DEFAULT_CONTAINER
   },
+  separateBy: 'none',
   separateSeries: false,
   separateName: false,
   // sumSeries: false,

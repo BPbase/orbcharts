@@ -1168,6 +1168,24 @@
         "type": "number",
         "doc": "波浪移動一個波長所需的時間（毫秒）；0 為不播放波浪動畫"
       },
+      "PanelLabel": {
+        "type": "PartitionPlotPanelLabelParams"
+      },
+      "PanelLabel.labelColorType": {
+        "type": "ColorType",
+        "doc": "面板標題文字顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
       "Pie": {
         "type": "PartitionPlotPieParams"
       },
@@ -1383,6 +1401,16 @@
         "options": [
           "svg",
           "canvas"
+        ]
+      },
+      "separateBy": {
+        "type": "'none' | 'name' | 'category' | 'series'",
+        "doc": "分圖依據，none 合併繪製；name、category、series 各值各佔一格。",
+        "options": [
+          "none",
+          "name",
+          "category",
+          "series"
         ]
       },
       "separateName": {

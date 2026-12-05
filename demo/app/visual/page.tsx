@@ -22,7 +22,8 @@ function createSeededRandom (seed: number) {
 
 declare global {
   interface Window {
-    __visualSetSeparateSeries?: (separate: boolean) => void
+    __visualSetSeparateBy?: (mode: 'none' | 'category' | 'name' | 'series') => void
+    __visualShowWaffle?: () => void
     __visualSetData?: OrbCharts['setData']
   }
 }
@@ -63,8 +64,9 @@ export default function VisualPage () {
       locale: visualCase.locale,
       plugins
     })
-    if (visualCase.id === 'partition-grouped-pie') {
-      window.__visualSetSeparateSeries = separateSeries => plugins[0].updateParams({ separateSeries })
+    if (['partition-grouped-pie', 'partition-category-pie'].includes(visualCase.id)) {
+      window.__visualSetSeparateBy = separateBy => plugins[0].updateParams({ separateBy })
+      window.__visualShowWaffle = () => plugins[0].showOnly(['Waffle', 'PanelLabel'])
     }
     window.__visualSetData = chart.setData
     const timer = window.setTimeout(() => {
@@ -72,7 +74,8 @@ export default function VisualPage () {
     }, visualCase.settleMs ?? 1500)
     return () => {
       window.clearTimeout(timer)
-      delete window.__visualSetSeparateSeries
+      delete window.__visualSetSeparateBy
+      delete window.__visualShowWaffle
       delete window.__visualSetData
       chart.destroy()
       Math.random = originalRandom

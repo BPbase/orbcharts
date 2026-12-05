@@ -13,12 +13,15 @@
 
 從 4.1.1 升級至 5.0.0 時，請檢查以下用法。
 
+- PartitionPlot 的 `separateSeries: true`、`separateName: true` 分別改用 `separateBy: 'series'`、`separateBy: 'name'`。舊參數仍相容。
 - **建立圖表時必須指定主題**：使用整合套件時加入 `import { classic } from 'orbcharts'`；分開安裝時則從 `@orbcharts/theme-basic` 匯入，再用 `new OrbCharts(el, { theme: classic, data, plugins })` 沿用 4.x 的前 10 個類別色。原本只傳局部主題時，可在建立後用 `chart.updateTheme(原設定)` 套用；只改明暗模式也可直接傳 `theme: { ...classic, colorScheme: 'dark' }`。
 - **自行呼叫格式函式**：類別軸的 `tickFormat` 與輔助線的 `labelTextFormat` 預設為 `'auto'`。若從 `getParams()` 取出 formatter，請先用 `typeof formatter === 'function'` 判斷再呼叫；若只需顯示圖表標籤，可直接交由圖層格式化。
 - **隱藏類別軸但保留游標標籤**：在該 Plugin 明確設定 `CategoryGuide: { showLabel: true }`。預設的 `'auto'` 會跟隨 CategoryAxis 的顯示狀態。
 - **直接在瀏覽器載入 ES 模組**：若原本只複製單一 `dist/*.es.js`，請改用 bundler 從套件名稱匯入，或改載入自帶相依套件的 UMD 檔。新的 ES 入口會引用 `dist/es/` 下的模組與外部套件。
 
 ### Added
+
+- `PartitionPlot.separateBy` 支援依名稱、類別或系列分圖。圓餅圖與鬆餅圖可用共用的 `PanelLabel` 顯示各格的分圖值。
 - `PartitionPlot.Bubble` 支援個別泡泡與系列群的自然或棋盤排列，可設定棋盤列數（`gridRows`）、欄數（`gridColumns`）及升降冪。排名預設由大到小，分群排名依系列內可見泡泡的數值總和排列，切換排序時整群一起移動。切換分群、排列與半徑比例尺時，既有泡泡從目前位置與尺寸接續動畫。
 - Legend 新增 `items`，可指定分類圖例的文字與主題色，例如 K 線圖的上漲、下跌與平盤。
 - Hexbin 搭配 Legend 時顯示目前六角箱計數的連續色階，縮放與篩選時同步更新。

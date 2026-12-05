@@ -85,6 +85,7 @@
       "gridHorizontalBar": "橫向長條圖（Horizontal Bar）",
       "gridMultipleBar": "多組長條圖（Multiple Bar）",
       "gridMultipleLine": "多組折線圖（Multiple Line）",
+      "partitionCategoryPie": "分類分面圓餅圖",
       "partitionGroupedPie": "分群圓餅圖",
       "partitionPie": "圓餅圖（Pie Chart）",
       "partitionDonut": "甜甜圈圖（Donut Chart）",

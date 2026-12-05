@@ -85,6 +85,7 @@
       "gridHorizontalBar": "Horizontal Bar Chart",
       "gridMultipleBar": "Multiple Bar Chart",
       "gridMultipleLine": "Multiple Line Chart",
+      "partitionCategoryPie": "Category Faceted Pie Chart",
       "partitionGroupedPie": "Grouped Pie Chart",
       "partitionPie": "Pie Chart",
       "partitionDonut": "Donut Chart",

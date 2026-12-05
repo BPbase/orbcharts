@@ -94,11 +94,20 @@ new PartitionPlot({ Pie: { innerRadius: 0.5 }, PieLabel: {} })  // donut chart
 
 ### Grouped pie chart
 
-Toggle `separateSeries` to move and resize each slice between a combined pie and one pie per series.
+Toggle `separateBy` to move and resize each slice between a combined pie and one pie per series.
 
 ```ts
-const plot = new PartitionPlot({ separateSeries: true, Pie: {}, PieLabel: {} })
-plot.updateParams({ separateSeries: false })
+const plot = new PartitionPlot({ separateBy: 'series', Pie: {}, PieLabel: {} })
+plot.updateParams({ separateBy: 'none' })
+```
+
+### Category faceted pie chart
+
+Enable `PanelLabel` to reserve a heading above each panel showing the selected grouping value. Pie and Waffle share this layer.
+
+```ts
+new PartitionPlot({ separateBy: 'category', Pie: {}, PanelLabel: {} })
+new PartitionPlot({ separateBy: 'name', Waffle: {}, PanelLabel: {} })
 ```
 
 ### Rose Chart
@@ -150,7 +159,7 @@ new PartitionPlot({ Bubble: { labelOnly: true } })
 new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 ```
 
-`LiquidFill` shows a single percentage as a round container with a moving wave: the water level is the total of the visible positive values ÷ `targetValue` (same as `ProgressRing`). Above 100% the container stays full and the label shows the actual percentage. The percentage in the center changes color above and below the water line, and the water level animates when the data changes. With `separateSeries` each series gets its own container.
+`LiquidFill` shows a single percentage as a round container with a moving wave: the water level is the total of the visible positive values ÷ `targetValue` (same as `ProgressRing`). Above 100% the container stays full and the label shows the actual percentage. The percentage in the center changes color above and below the water line, and the water level animates when the data changes. With `separateBy: 'series'` each series gets its own container.
 
 > **Tip**: Pair with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity, added the same way as in [GridPlot](/docs/plugins/grid-plot).
 
@@ -163,8 +172,9 @@ These parameters affect the whole PartitionPlot's behavior, listed alongside Lay
 | `centerOffset` | `'auto' \| [number, number]` | `'auto'` | Defaults to `auto` to center partial arcs and their annotations after legend padding. Pass `[x, y]` to shift right and down in pixels from the panel center, or `[0, 0]` for the original center. |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for Waffle, Funnel, ProgressRing, LiquidFill and Indicator. Can be switched at runtime. Bubble, Pie and Rose support svg only. |
 | `sort` | `((a, b) => number) \| null` | `null` | Data sort function; `null` means no sorting |
-| `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
-| `separateName` | `boolean` | `false` | Whether to draw separately by name |
+| `separateBy` | `'none' \| 'series' \| 'category' \| 'name'` | `'none'` | Select the grouping field for each panel. Defaults to one combined panel. |
+| `separateSeries` (deprecated) | `boolean` | `false` | Whether to draw each series separately |
+| `separateName` (deprecated) | `boolean` | `false` | Whether to draw separately by name |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
@@ -224,6 +234,10 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `gridColumns` | `'auto' \| number` | `'auto'` | Choose columns automatically or set a positive integer. Auto fits the groups into the requested rows. If both are auto, the panel aspect ratio determines the layout. |
 | `sortOrder` | `'asc' \| 'desc'` | `'desc'` | Grid order by value or series total, preserving input order for ties |
 | `labelOnly` | `boolean` | `false` | Whether to show only the text (see [Bubble Tag Cloud](#bubble-tag-cloud)); when `true`, the text uses the data color and is not broken per character |
+
+### PanelLabel
+
+Shows the grouping value above each panel. `labelColorType` defaults to `'primary'`. Combining the panels also removes the headings and their reserved space.
 
 ### PieLabel
 
@@ -311,6 +325,7 @@ interface PartitionPlotPluginParams {
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   container: Container
   sort: ((a: ComputedDatumSeries, b: ComputedDatumSeries) => number) | null
+  separateBy: 'none' | 'series' | 'category' | 'name'
   separateSeries: boolean
   separateName: boolean
   datasetIndex: number
@@ -320,6 +335,7 @@ interface PartitionPlotAllLayerParams {
   Bubble: PartitionPlotBubbleParams
   Pie: PartitionPlotPieParams
   PieEventText: PartitionPlotPieEventTextParams
+  PanelLabel: PartitionPlotPanelLabelParams
   PieLabel: PartitionPlotPieLabelParams
   Rose: PartitionPlotRoseParams
   RoseLabel: PartitionPlotRoseLabelParams
