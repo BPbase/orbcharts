@@ -53,7 +53,7 @@ export function ExampleSwitcher({ currentId, currentTitle }: Props) {
               </div>
               {/* 點擊卡片（Link 導航）後關閉 DropdownMenu */}
               <div
-                className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3"
+                className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
                 onClick={() => setOpen(false)}
               >
                 {examples.map((spec) => {

@@ -336,7 +336,7 @@ export function PlaygroundShell() {
     <div className="flex flex-col lg:h-[calc(100dvh-4rem)]">
       {/* Playground header：範例切換 + 功能按鈕（內容寬度與 SiteHeader 一致） */}
       <div className="shrink-0 border-b bg-background">
-        <div className="mx-auto flex h-14 w-full max-w-screen-2xl items-center gap-2 overflow-x-auto px-4 md:px-6">
+        <div className="mx-auto flex h-14 w-full max-w-site items-center gap-2 overflow-x-auto px-4 md:px-6">
           <DemoThemeContext.Provider value={theme}><ExampleSwitcher currentId={spec.id} currentTitle={exampleTitle} /></DemoThemeContext.Provider>
           <PaletteControls />
           <div className="ml-auto flex items-center gap-2">
@@ -376,7 +376,7 @@ export function PlaygroundShell() {
       {/* Main：左功能區（桌機）/ 右顯示區（圖表單一實例，跨斷點共用）；寬度與 header 一致 */}
       <div
         ref={mainRef}
-        className="mx-auto flex min-h-0 w-full max-w-screen-2xl flex-1 px-4 md:px-6"
+        className="mx-auto flex min-h-0 w-full max-w-site flex-1 px-4 md:px-6"
       >
         <div className="hidden h-full min-h-0 lg:block" style={{ width: `${ratio * 100}%` }}>
           <PanelTabs {...panelProps} />

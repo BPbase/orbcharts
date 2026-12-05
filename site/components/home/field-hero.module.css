@@ -1,0 +1,54 @@
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 650px; height: min(82vh, 850px); background: #fff; color: #000; }
+.plate { position: absolute; inset: 0 0 3% 34%; z-index: -1; }
+.plate canvas { display: block; width: 100%; height: 100%; }
+.top, .bottom { position: absolute; right: 5vw; color: #bcb6d8; }
+.top { top: 24px; }
+.bottom { bottom: 45px; }
+/* Keep the artwork anchored to the centred 1920px composition on wider displays. */
+@media (min-width: 1921px) {
+  .plate {
+    left: calc(50% - 307.2px);
+    width: 1267.2px;
+    right: auto;
+  }
+}
+@media (max-width: 750px) {
+  .hero { height: auto; min-height: 790px; }
+  .plate { inset: 41% -9% 4% -9%; }
+  .top, .bottom { display: none; }
+}
+
+.copy {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding: clamp(54px, 7vh, 110px) 5vw 0;
+  padding-inline-start: max(5vw, calc((100% - 1680px) / 2));
+  pointer-events: none;
+}
+.copy a { pointer-events: auto; }
+.copy h1 {
+  margin: 40px 0 27px;
+  font: 900 clamp(90px, 10.9vw, 185px)/.78 Arial, sans-serif;
+  letter-spacing: -.083em;
+  white-space: nowrap;
+}
+
+.subtitle {
+  max-width: 22ch;
+  font-size: clamp(29px, 3vw, 48px);
+  font-weight: 700;
+  letter-spacing: -.05em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+.description {
+  max-width: min(39vw, 36rem);
+  margin: 8px 0 27px;
+  line-height: 1.55;
+}
+@media (max-width: 750px) {
+  .copy { padding-top: 30px; }
+  .copy h1 { font-size: clamp(54px, 17vw, 125px); margin: 25px 0 15px; }
+  .description { max-width: min(90vw, 36rem); }
+}

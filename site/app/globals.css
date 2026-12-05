@@ -234,3 +234,5 @@
   87.5% { transform: translate( 28.3px, -28.3px); }
   100%  { transform: translate( 40px,    0px);   }
 }
+
+.max-w-site { max-width: 1920px; }

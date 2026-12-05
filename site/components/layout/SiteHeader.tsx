@@ -1,7 +1,6 @@
 'use client'
 
 import Image from 'next/image'
-import { usePathname } from 'next/navigation'
 import { Link } from '@/lib/i18n/navigation'
 import { Button } from '@/components/ui/button'
 import { GitHubIcon } from '@/components/icons/GitHubIcon'
@@ -11,8 +10,6 @@ import { LocaleSwitcher } from './LocaleSwitcher'
 import { cn } from '@/lib/utils'
 
 export function SiteHeader() {
-  const pathname = usePathname()
-  const isHome = /^\/(en|zh)\/?$/.test(pathname)
 
   return (
     <header
@@ -22,7 +19,7 @@ export function SiteHeader() {
         'supports-[backdrop-filter]:bg-background/60',
       )}
     >
-      <div className="container max-w-screen-2xl mx-auto flex h-16 items-center px-4 md:px-6">
+      <div className="mx-auto flex h-16 w-full max-w-site items-center px-4 md:px-6 lg:px-8">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 mr-8 shrink-0">
           <Image
