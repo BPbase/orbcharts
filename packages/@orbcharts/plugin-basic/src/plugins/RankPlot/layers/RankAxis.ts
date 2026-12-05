@@ -4,19 +4,19 @@ import {
   map,
   takeUntil
 } from 'rxjs'
-import type { RankedPlotRankAxisParams, RankedPlotPluginParams } from '../types'
-import { DEFAULT_RANKED_PLOT_RANK_AXIS_PARAMS } from '../defaults'
+import type { RankPlotRankAxisParams, RankPlotPluginParams } from '../types'
+import { DEFAULT_RANK_PLOT_RANK_AXIS_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_AXIS } from '../../../const/layerIndex'
 import { defineSVGLayer, validateObject } from '@orbcharts/core'
-import type { RankedPlotExtendContext } from '../types'
+import type { RankPlotExtendContext } from '../types'
 import { createBaseRankAxis } from '../../../baseLayers/BaseRankAxis'
 
-const pluginName = 'RankedPlot'
+const pluginName = 'RankPlot'
 const layerName = 'RankAxis'
 
-export const RankAxis = defineSVGLayer<RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotRankAxisParams>({
+export const RankAxis = defineSVGLayer<RankPlotExtendContext, RankPlotPluginParams, RankPlotRankAxisParams>({
   name: layerName,
-  defaultParams: DEFAULT_RANKED_PLOT_RANK_AXIS_PARAMS,
+  defaultParams: DEFAULT_RANK_PLOT_RANK_AXIS_PARAMS,
   layerIndex: LAYER_INDEX_OF_AXIS,
   initShow: true,
   validator: (params) => {

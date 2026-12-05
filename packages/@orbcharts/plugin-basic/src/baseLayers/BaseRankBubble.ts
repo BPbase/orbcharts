@@ -13,10 +13,10 @@ import {
 import type { EventData, ColorType, Theme } from '@orbcharts/core'
 import type { ComputedDatumGrid } from '../types/ComputedData'
 import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout } from '../types'
-import type { RankedPlotRankBubbleParams } from '../plugins/RankedPlot/types'
+import type { RankPlotRankBubbleParams } from '../plugins/RankPlot/types'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../utils/d3Utils'
-import { getRankSlotY, makeCategoryRankKey } from '../plugins/RankedPlot/rankedLayout'
+import { getRankSlotY, makeCategoryRankKey } from '../plugins/RankPlot/rankedLayout'
 
 // ---- Internal types ----
 
@@ -48,7 +48,7 @@ export interface BaseRankBubbleContext {
   computedData$: Observable<ComputedDatumGrid[][]>
   rankedSeriesData$: Observable<ComputedDatumGrid[][]>
   CategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
-  fullParams$: Observable<RankedPlotRankBubbleParams>
+  fullParams$: Observable<RankPlotRankBubbleParams>
   styles$: Observable<GraphicStyles>
   gridHighlight$: Observable<ComputedDatumGrid[]>
   rankingItemHeight$: Observable<number>
@@ -78,7 +78,7 @@ export function rankBubbleDataObservable ({
   destroy$
 }: {
   rankedSeriesData$: Observable<ComputedDatumGrid[][]>
-  fullParams$: Observable<RankedPlotRankBubbleParams>
+  fullParams$: Observable<RankPlotRankBubbleParams>
   rankingItemHeight$: Observable<number>
   rankingScaleList$: Observable<d3.ScalePoint<string>[]>
   rankMode$?: Observable<'total' | 'category'>

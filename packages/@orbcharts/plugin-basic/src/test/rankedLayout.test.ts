@@ -7,7 +7,7 @@ import {
   computeCategoryRankMap,
   computeRankLineSeries,
   findNearestRankLinePoint
-} from '../plugins/RankedPlot/rankedLayout'
+} from '../plugins/RankPlot/rankedLayout'
 
 function makeDatum (
   series: string,

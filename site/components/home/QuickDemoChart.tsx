@@ -8,7 +8,7 @@ import {
   GridPlot,
   PartitionPlot,
   ScatterPlot,
-  RankedPlot,
+  RankPlot,
   NetworkPlot,
   HierarchyPlot,
   Tooltip,
@@ -61,7 +61,7 @@ const viewConfig: Record<
     data: entities,
     encoding: defaultEncoding,
     plugins: () => [
-      new RankedPlot({ RankBubble: {}, RankAxis: {}, CategoryAxis: {} }),
+      new RankPlot({ RankBubble: {}, RankAxis: {}, CategoryAxis: {} }),
       new Tooltip(),
       new Legend(),
     ],

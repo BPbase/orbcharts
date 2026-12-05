@@ -1,15 +1,15 @@
 import type {
-  RankedPlotPluginParams,
-  RankedPlotRankBubbleParams,
-  RankedPlotRankAxisParams,
-  RankedPlotCategoryGuideParams,
-  RankedPlotCategoryAxisParams,
-  RankedPlotCategoryZoomParams,
-  RankedPlotRankLineParams
+  RankPlotPluginParams,
+  RankPlotRankBubbleParams,
+  RankPlotRankAxisParams,
+  RankPlotCategoryGuideParams,
+  RankPlotCategoryAxisParams,
+  RankPlotCategoryZoomParams,
+  RankPlotRankLineParams
 } from './types'
 import { DEFAULT_CATEGORY_AXIS } from '../../const/sharedPluginParams'
 
-export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
+export const DEFAULT_RANK_PLOT_PLUGIN_PARAMS: RankPlotPluginParams = {
   styles: {
     padding: {
       top: 20,
@@ -24,7 +24,7 @@ export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum) => true,
-  // RankedPlot 的類別軸不支援 reverse（型別為 CategoryAxis），只取範圍相關的預設值
+  // RankPlot 的類別軸不支援 reverse（型別為 CategoryAxis），只取範圍相關的預設值
   categoryScale: {
     scaleDomain: DEFAULT_CATEGORY_AXIS.scaleDomain,
     scalePadding: DEFAULT_CATEGORY_AXIS.scalePadding,
@@ -37,16 +37,16 @@ export const DEFAULT_RANKED_PLOT_PLUGIN_PARAMS: RankedPlotPluginParams = {
   categoryLink: 'auto',
   graphicRenderer: 'canvas'
 }
-DEFAULT_RANKED_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
+DEFAULT_RANK_PLOT_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
-export const DEFAULT_RANKED_PLOT_RANK_BUBBLE_PARAMS: RankedPlotRankBubbleParams = {
+export const DEFAULT_RANK_PLOT_RANK_BUBBLE_PARAMS: RankPlotRankBubbleParams = {
   sizeFactor: 0.8,
   sizeScaleType: 'area',
   opacityRange: [0.5, 1],
   showZeroValue: false
 }
 
-export const DEFAULT_RANKED_PLOT_RANK_AXIS_PARAMS: RankedPlotRankAxisParams = {
+export const DEFAULT_RANK_PLOT_RANK_AXIS_PARAMS: RankPlotRankAxisParams = {
   label: '',
   labelOffset: [0, 0],
   labelColorType: 'primary',
@@ -54,7 +54,7 @@ export const DEFAULT_RANKED_PLOT_RANK_AXIS_PARAMS: RankedPlotRankAxisParams = {
   seriesLabelColorType: 'primary'
 }
 
-export const DEFAULT_RANKED_PLOT_CATEGORY_GUIDE_PARAMS: RankedPlotCategoryGuideParams = {
+export const DEFAULT_RANK_PLOT_CATEGORY_GUIDE_PARAMS: RankPlotCategoryGuideParams = {
   lineVisible: true,
   labelVisible: 'auto',
   lineDashArray: '3, 3',
@@ -64,9 +64,9 @@ export const DEFAULT_RANKED_PLOT_CATEGORY_GUIDE_PARAMS: RankedPlotCategoryGuideP
   labelTextFormat: text => text,
   labelPadding: 20
 }
-DEFAULT_RANKED_PLOT_CATEGORY_GUIDE_PARAMS.labelTextFormat.toString = () => `text => text`
+DEFAULT_RANK_PLOT_CATEGORY_GUIDE_PARAMS.labelTextFormat.toString = () => `text => text`
 
-export const DEFAULT_RANKED_PLOT_CATEGORY_AXIS_PARAMS: RankedPlotCategoryAxisParams = {
+export const DEFAULT_RANK_PLOT_CATEGORY_AXIS_PARAMS: RankPlotCategoryAxisParams = {
   label: '',
   labelOffset: [0, 0],
   labelColorType: 'primary',
@@ -84,9 +84,9 @@ export const DEFAULT_RANKED_PLOT_CATEGORY_AXIS_PARAMS: RankedPlotCategoryAxisPar
   placement: 'top'
 }
 
-export const DEFAULT_RANKED_PLOT_CATEGORY_ZOOM_PARAMS: RankedPlotCategoryZoomParams = {}
+export const DEFAULT_RANK_PLOT_CATEGORY_ZOOM_PARAMS: RankPlotCategoryZoomParams = {}
 
-export const DEFAULT_RANKED_PLOT_RANK_LINE_PARAMS: RankedPlotRankLineParams = {
+export const DEFAULT_RANK_PLOT_RANK_LINE_PARAMS: RankPlotRankLineParams = {
   lineCurve: 'curveBumpX',
   lineWidth: 3,
   opacity: 0.85,

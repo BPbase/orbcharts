@@ -1174,17 +1174,17 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
 
-  // ---- RankedPlot（grid）----
+  // ---- RankPlot（grid）----
   {
     id: 'ranked-plot-bubble',
-    plugin: 'RankedPlot',
+    plugin: 'RankPlot',
     titleKey: 'rankBubble',
     dataKey: 'rankedData',
     chart: {
       // 明確指定 Layer，確保圖軸顯示（與其他範例一致）
       plugins: [
         {
-          type: 'RankedPlot',
+          type: 'RankPlot',
           params: {
             RankBubble: {},
             RankAxis: {},
@@ -1358,16 +1358,16 @@ export const exampleRegistry: ExampleSpec[] = [
       ],
     },
   },
-  // ---- RankedPlot 凹凸圖（T-RANK-1）----
+  // ---- RankPlot 凹凸圖（T-RANK-1）----
   {
     id: 'ranked-plot-bump',
-    plugin: 'RankedPlot',
+    plugin: 'RankPlot',
     titleKey: 'rankedBump',
     dataKey: 'rankedData',
     chart: {
       plugins: [
         {
-          type: 'RankedPlot',
+          type: 'RankPlot',
           params: {
             styles: { highlightTarget: 'series' },
             RankLine: {},

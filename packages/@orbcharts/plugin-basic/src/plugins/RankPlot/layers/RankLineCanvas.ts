@@ -11,7 +11,7 @@ import type { EventData, Size } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
 import type { ComputedDatumGrid } from '../../../types/ComputedData'
 import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout } from '../../../types'
-import type { RankedPlotRankLineParams } from '../types'
+import type { RankPlotRankLineParams } from '../types'
 import type { RankLinePoint, RankLineSeriesDatum } from '../rankedLayout'
 import {
   computeRankLineSeries,
@@ -36,7 +36,7 @@ export interface RankLineCanvasContext {
   rankedScaleList$: import('rxjs').Observable<d3.ScalePoint<string>[]>
   rankedItemHeight$: import('rxjs').Observable<number>
   ordinalScale$: import('rxjs').Observable<d3.ScaleLinear<number, number>>
-  layerParams$: import('rxjs').Observable<RankedPlotRankLineParams>
+  layerParams$: import('rxjs').Observable<RankPlotRankLineParams>
   styles$: import('rxjs').Observable<GraphicStyles>
   gridHighlight$: import('rxjs').Observable<ComputedDatumGrid[]>
   eventTrigger$: Subject<EventData<'grid'>>
@@ -115,7 +115,7 @@ export function createRankLineCanvas ({
   let size: Size = { width: 0, height: 0 }
   let offset: [number, number] = [0, 0]
   let clipSize: ContainerSize = { width: 0, height: 0 }
-  let currentParams: RankedPlotRankLineParams = {
+  let currentParams: RankPlotRankLineParams = {
     lineCurve: 'curveBumpX',
     lineWidth: 3,
     opacity: 0.85,

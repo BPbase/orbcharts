@@ -5,7 +5,7 @@ const cases = [
   ['range-candlestick', 'RangePlot-CategoryAxis'],
   ['scatter-bubble', 'ScatterPlot-XYAxes'],
   ['categorical-bubble', 'GridPlot-CategoryAxis'],
-  ['ranked-bubble', 'RankedPlot-CategoryAxis']
+  ['ranked-bubble', 'RankPlot-CategoryAxis']
 ]
 
 for (const [id, axis] of cases) {

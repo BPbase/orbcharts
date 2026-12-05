@@ -18,7 +18,7 @@ import type { ComputedData } from '../../types/ComputedData'
 import type { CategoryAxis } from '../../types/PluginParams'
 import type { Layout, ContainerPositionScaled } from '../../types/PluginParams'
 import type { ContainerSize, TransformData } from '../../types/Common'
-import type { RankedPlotPluginParams } from './types'
+import type { RankPlotPluginParams } from './types'
 import { createValueToAxisScale, createAxisToLabelIndexScale, createLabelToAxisScale } from '../../utils/d3Scale'
 import { getMinMaxValue } from '../../utils/orbchartsUtils'
 import { d3EventObservable } from '../../utils/observables'
@@ -31,7 +31,7 @@ export const gridComputedDataObservable = ({
   pluginParams$
 }: {
   selectedGridData$: Observable<ModelDataGrid>
-  pluginParams$: Observable<RankedPlotPluginParams>
+  pluginParams$: Observable<RankPlotPluginParams>
 }): Observable<ComputedDatumGrid[][]> => {
   // 只依賴會影響資料計算的欄位（visibleFilter），避免 styles 之類的樣式更新
   // 也觸發整份資料重新計算，造成不必要的重繪與動畫
@@ -83,7 +83,7 @@ export const gridVisibleComputedDataObservable = ({ computedData$ }: {
   )
 }
 
-// RankedPlot always uses a single container (no separateSeries)
+// RankPlot always uses a single container (no separateSeries)
 export const gridContainerPositionObservable = ({
   selectedGridData$,
   layout$

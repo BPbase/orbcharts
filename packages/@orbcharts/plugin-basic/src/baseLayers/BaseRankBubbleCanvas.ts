@@ -12,7 +12,7 @@ import type { EventData, Size } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
 import type { ComputedDatumGrid } from '../types/ComputedData'
 import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout } from '../types'
-import type { RankedPlotRankBubbleParams } from '../plugins/RankedPlot/types'
+import type { RankPlotRankBubbleParams } from '../plugins/RankPlot/types'
 import type { RankBubbleValueDatum } from './BaseRankBubble'
 import { rankBubbleDataObservable } from './BaseRankBubble'
 import { getD3TransitionEase } from '../utils/d3Utils'
@@ -35,7 +35,7 @@ export interface BaseRankBubbleCanvasContext {
   layerName: string
   size$: Observable<Size>
   rankedSeriesData$: Observable<ComputedDatumGrid[][]>
-  fullParams$: Observable<RankedPlotRankBubbleParams>
+  fullParams$: Observable<RankPlotRankBubbleParams>
   styles$: Observable<GraphicStyles>
   gridHighlight$: Observable<ComputedDatumGrid[]>
   rankingItemHeight$: Observable<number>

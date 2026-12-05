@@ -4,20 +4,20 @@ import {
   map,
   takeUntil
 } from 'rxjs'
-import type { RankedPlotRankBubbleParams, RankedPlotPluginParams } from '../types'
-import { DEFAULT_RANKED_PLOT_RANK_BUBBLE_PARAMS } from '../defaults'
+import type { RankPlotRankBubbleParams, RankPlotPluginParams } from '../types'
+import { DEFAULT_RANK_PLOT_RANK_BUBBLE_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { defineLayer, validateObject } from '@orbcharts/core'
-import type { RankedPlotExtendContext } from '../types'
+import type { RankPlotExtendContext } from '../types'
 import { createBaseRankBubble } from '../../../baseLayers/BaseRankBubble'
 import { createBaseRankBubbleCanvas } from '../../../baseLayers/BaseRankBubbleCanvas'
 
-const pluginName = 'RankedPlot'
+const pluginName = 'RankPlot'
 const layerName = 'RankBubble'
 
-export const RankBubble = defineLayer<RankedPlotExtendContext, RankedPlotPluginParams, RankedPlotRankBubbleParams>({
+export const RankBubble = defineLayer<RankPlotExtendContext, RankPlotPluginParams, RankPlotRankBubbleParams>({
   name: layerName,
-  defaultParams: DEFAULT_RANKED_PLOT_RANK_BUBBLE_PARAMS,
+  defaultParams: DEFAULT_RANK_PLOT_RANK_BUBBLE_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
   initShow: true,
   validator: (params) => {
@@ -46,7 +46,7 @@ export const RankBubble = defineLayer<RankedPlotExtendContext, RankedPlotPluginP
     })
     return result
   },
-  // 依 RankedPlot 的 graphicRenderer 參數使用 svg 或 canvas 繪製
+  // 依 RankPlot 的 graphicRenderer 參數使用 svg 或 canvas 繪製
   setup: {
     svg: ({ svgG, pluginParams$, layerParams$, context }) => {
       const destroy$ = new Subject()

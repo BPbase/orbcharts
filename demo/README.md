@@ -32,7 +32,7 @@ pnpm --filter demo dev
 | `NetworkPlot` | NetworkPlot |
 | `PartitionPlot` | PartitionPlot |
 | `RacingPlot` | RacingPlot |
-| `RankedPlot` | RankedPlot |
+| `RankPlot` | RankPlot |
 | `ScatterPlot` | ScatterPlot |
 | `DebugLog` | 臨時除錯頁，用來驗證資料流的 emission 行為 |
 

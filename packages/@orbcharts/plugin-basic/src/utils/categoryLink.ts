@@ -18,7 +18,7 @@ import type { EventData, PluginInfo } from '@orbcharts/core'
 import type { Layout } from '../types/PluginParams'
 
 /**
- * 共用類別軸（categoryLink）：同一個群組的類別軸 Plugin（GridPlot、RankedPlot、RangePlot）
+ * 共用類別軸（categoryLink）：同一個群組的類別軸 Plugin（GridPlot、RankPlot、RangePlot）
  * 共用縮放、輔助線，並對齊繪圖區。
  * 資訊透過 Plugin 的 shared 公開（低頻：群組、繪圖區、縮放結果）；縮放過程以 'zoom' 事件即時同步。
  */

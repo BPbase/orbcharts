@@ -1,6 +1,6 @@
 ---
-title: RankedPlot
-description: RankedPlot is the ranking Plugin for the grid data format, drawing ranked bubble charts and bump charts that track rank changes across categories.
+title: RankPlot
+description: RankPlot is the ranking Plugin for the grid data format, drawing ranked bubble charts and bump charts that track rank changes across categories.
 nav:
   group: Plugins
   order: 7
@@ -14,9 +14,9 @@ related:
   - /docs/plugins/tooltip
 ---
 
-# RankedPlot
+# RankPlot
 
-`RankedPlot` is the ranking Plugin for the `grid` data format. It sorts data by `value` and renders the ranking as bubbles (circles), paired with a rank axis and a category axis.
+`RankPlot` is the ranking Plugin for the `grid` data format. It sorts data by `value` and renders the ranking as bubbles (circles), paired with a rank axis and a category axis.
 
 **Data format:** `grid`
 
@@ -27,13 +27,13 @@ related:
 
 ## Quick start
 
-A minimal configuration draws a ranked bubble chart. RankedPlot shows three Layers by default: `RankBubble`, `RankAxis`, and `CategoryAxis`:
+A minimal configuration draws a ranked bubble chart. RankPlot shows three Layers by default: `RankBubble`, `RankAxis`, and `CategoryAxis`:
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
-import { RankedPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
+import { RankPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 
 const data: RawData = [
   { series: 'A', category: '0', value: 5 },
@@ -45,7 +45,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new RankedPlot({ RankBubble: {} }),
+    new RankPlot({ RankBubble: {} }),
     new Tooltip(),
     new Legend(),
   ],
@@ -56,7 +56,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 > **Tip**: The chart fills its container by default, so set a width and height on the `#chart` container. See [Core Concepts](/docs/getting-started/core-concepts).
 
-Each record in this `grid` data has `series`, `category`, and `value`: RankedPlot ranks the data by `value`, bubble size maps to the value, and `series` is used for grouping and coloring.
+Each record in this `grid` data has `series`, `category`, and `value`: RankPlot ranks the data by `value`, bubble size maps to the value, and `series` is used for grouping and coloring.
 
 ## Bump chart
 
@@ -69,7 +69,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new RankedPlot({
+    new RankPlot({
       styles: { highlightTarget: 'series' },
       RankLine: {},
       RankBubble: { sizeFactor: 0.65 },
@@ -84,19 +84,19 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## How layer visibility works
 
-RankedPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. If you specify no Layers (`new RankedPlot()`), it shows `RankBubble`, `RankAxis`, `CategoryAxis` by default (a ranked bubble chart). `RankLine`, `CategoryGuide`, and `CategoryZoom` are hidden by default and must be listed explicitly. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
+RankPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. If you specify no Layers (`new RankPlot()`), it shows `RankBubble`, `RankAxis`, `CategoryAxis` by default (a ranked bubble chart). `RankLine`, `CategoryGuide`, and `CategoryZoom` are hidden by default and must be listed explicitly. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
 
 ```ts
-new RankedPlot({ RankBubble: {} })                                    // ranked bubble chart (ranked by sum)
-new RankedPlot({ RankLine: {}, RankBubble: {} })                      // bump chart (ranked per category)
-new RankedPlot({ RankBubble: {}, CategoryZoom: {} })                  // also enable zoom
+new RankPlot({ RankBubble: {} })                                    // ranked bubble chart (ranked by sum)
+new RankPlot({ RankLine: {}, RankBubble: {} })                      // bump chart (ranked per category)
+new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // also enable zoom
 ```
 
 > **Tip**: Layer visibility and the `show`/`hide`/`showOnly`/`toggle` methods are common to all Plugins. See [Plugin API](/docs/api/plugin-api) for the full explanation.
 
 ## Plugin parameters
 
-These parameters affect the whole RankedPlot's behavior, listed alongside Layer names in the same params object:
+These parameters affect the whole RankPlot's behavior, listed alongside Layer names in the same params object:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -108,7 +108,7 @@ These parameters affect the whole RankedPlot's behavior, listed alongside Layer 
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }`, `transitionDuration` is `100` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
-> **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only RankedPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`, and `transitionDuration` defaults to `100`).
+> **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only RankPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`, and `transitionDuration` defaults to `100`).
 
 ### `rankedScale`
 
@@ -193,7 +193,7 @@ Hidden by default; enabled when listed.
 Hidden by default. When enabled, allows zooming and panning along the category axis. This Layer has no extra parameters:
 
 ```ts
-new RankedPlot({ RankBubble: {}, CategoryZoom: {} })
+new RankPlot({ RankBubble: {}, CategoryZoom: {} })
 ```
 
 Plugins in the same `categoryLink` group zoom together, and zooming works over any plot area in the group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)). The wheel isn't captured outside the plot areas, so the page scrolls normally.
@@ -201,7 +201,7 @@ Plugins in the same `categoryLink` group zoom together, and zooming works over a
 ## Full TypeScript interface
 
 ```ts
-interface RankedPlotPluginParams {
+interface RankPlotPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   categoryScale: CategoryAxis
@@ -211,17 +211,17 @@ interface RankedPlotPluginParams {
   graphicRenderer: 'svg' | 'canvas'
 }
 
-interface RankedPlotAllLayerParams {
-  RankBubble: RankedPlotRankBubbleParams
-  RankAxis: RankedPlotRankAxisParams
-  CategoryAxis: RankedPlotCategoryAxisParams
-  CategoryGuide: RankedPlotCategoryGuideParams
-  CategoryZoom: RankedPlotCategoryZoomParams
-  RankLine: RankedPlotRankLineParams
+interface RankPlotAllLayerParams {
+  RankBubble: RankPlotRankBubbleParams
+  RankAxis: RankPlotRankAxisParams
+  CategoryAxis: RankPlotCategoryAxisParams
+  CategoryGuide: RankPlotCategoryGuideParams
+  CategoryZoom: RankPlotCategoryZoomParams
+  RankLine: RankPlotRankLineParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)
-new RankedPlot(params?: DeepPartial<RankedPlotPluginParams & RankedPlotAllLayerParams>)
+new RankPlot(params?: DeepPartial<RankPlotPluginParams & RankPlotAllLayerParams>)
 ```
 
 ## Related
