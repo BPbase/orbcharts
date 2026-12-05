@@ -69,6 +69,7 @@
   - `@orbcharts/plugin-set` 提供 `SetPlot` 的 `Venn`，以 venn.js 繪製 series 資料。系列名稱以分隔符號（預設 `&`）標示交集，支援單一集合與高階交集的命中及高亮。
 
 ### Changed
+- 六角密度圖的 Tooltip 計數欄名預設為 `Count`，所有語系一致；中文可設定 `Hexbin.countLabel: '筆數'`。
 - `OrbCharts` 建構式要求完整的 `theme`，core 移除內建配色。
 - GridPlot 的 `Bar`、`BarsPN`、`TriangleBar`、`StackedBar` 的 `barGroupPadding` 新增 `'auto'` 並設為預設值（原本為固定的 40、20、10px）：群組間距為類別寬度的 30%，但不超過原本的預設值；`barWidth` 也是 `'auto'` 時，群組內的 `barPadding` 不超過每根長條可用寬度的 20%。修正類別多（或 series 多）時長條被壓到 1px 的問題。對既有使用者的影響：類別寬度夠大時（Bar 約 133px 以上）外觀不變；類別較多的圖表長條變寬、間距變小。要維持原本的外觀，請明確設定 `barGroupPadding: 40`（TriangleBar 為 20、StackedBar 為 10）。
 - GridPlot、CategoricalPlot、RankedPlot 類別軸的 `tickFormat` 與 GridPlot、CategoricalPlot CategoryGuide 的 `labelTextFormat` 預設值由函式 `text => text` 改為 `'auto'`（文字類別同樣原樣顯示，輸出不變）；讀取預設參數的程式會取得字串 `'auto'`。
@@ -83,6 +84,7 @@
 - PartitionPlot 的 `Bubble` 與 NetworkPlot 的 `ForceDirectedBubble` 共用力導向模擬、拖曳與清理機制。
 
 ### Fixed
+- Tooltip 在缺少資料名稱、系列或類別時略過空標題列，系列標題顯示系列名稱。
 
 - WordCloudPlot 首次排字會先扣除可見圖例的留白，避免文字與圖例重疊。
 

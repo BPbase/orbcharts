@@ -28,6 +28,11 @@ for (const example of [
       await mark.hover()
       await expect(tooltip).toContainText(example.text, { timeout: 300 })
     }).toPass({ timeout: 5000 })
+    if (example.id === 'scatter-hexbin') {
+      const row = tooltip.locator('text')
+      await expect(row).toHaveCount(1)
+      await expect(row).toHaveAttribute('y', '0')
+    }
     expect(errors).toEqual([])
   })
 }

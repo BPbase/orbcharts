@@ -45,11 +45,11 @@ function setup (props: Props) {
 
   combineLatest({
     panels: scatterPlotPanels(context), params: props.layerParams$, theme: context.theme$,
-    size: context.size$, locale: context.locale$
-  }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(({ panels, params, theme, size, locale }) => {
+    size: context.size$
+  }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(({ panels, params, theme, size }) => {
     cancelAnimationFrame(frame)
     clearHover()
-    const scene = buildHexPanels(panels, params.radius, theme, locale)
+    const scene = buildHexPanels(panels, params.radius, theme, params.countLabel)
     renderer.update(scene, size, params.radius)
     const duration = styles.transitionDuration
     const start = performance.now()
@@ -72,6 +72,7 @@ function setup (props: Props) {
 export const Hexbin = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginParams, HexbinParams>({
   name: 'Hexbin', layerIndex: 3, initShow: false, defaultParams: DEFAULT_HEXBIN_PARAMS,
   validator: p => validateObject(p, {
+    countLabel: { toBe: 'string', test: value => typeof value === 'string' },
     radius: { toBe: '有限正數', test: value => Number.isFinite(value) && value > 0 }
   }),
   setup: { svg: setup, canvas: setup }

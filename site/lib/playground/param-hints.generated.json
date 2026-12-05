@@ -6337,6 +6337,10 @@
       "Hexbin": {
         "type": "HexbinParams"
       },
+      "Hexbin.countLabel": {
+        "type": "string",
+        "doc": "Tooltip 與事件資料中顯示的計數欄名，預設為 Count。"
+      },
       "Hexbin.radius": {
         "type": "number",
         "doc": "六角箱中心到頂點的距離（CSS px），需為有限正數。放大時以相同像素半徑重新分箱。"

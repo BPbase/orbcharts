@@ -270,6 +270,7 @@ The `Hexbin` layer from `@orbcharts/plugin-density` uses the same multivariate d
 | Parameter | Default | Purpose |
 |---|---|---|
 | `Hexbin.radius` | `12` | Distance from a hexagon’s center to a vertex in CSS pixels. Accepts a finite positive number. |
+| `Hexbin.countLabel` | `'Count'` | Count label in the tooltip and event data. Set it to a translated label if needed. |
 
 Zooming, resizing, and filtering recompute the bins. Counts use the theme’s `sequential` palette across all visible bins. The tooltip shows the count. The event exposes the count in `target.value` and the model records in `target.data.members`.
 
@@ -279,7 +280,7 @@ import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
 
 const plot = new ScatterPlotWithHexbin({ Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} })
 const chart = new OrbCharts(el, { theme: orionSpur, data, plugins: [plot, new Tooltip()] })
-plot.updateParams({ Hexbin: { radius: 16 } })
+plot.updateParams({ Hexbin: { radius: 16, countLabel: 'Observations' } })
 ```
 
 Custom layers can import `scatterPlotConfig` and `scatterPlotPanels(context)` from `@orbcharts/plugin-basic`. Copy the config and its `layers` array to add a layer with the same axes, panel positions, and scales.

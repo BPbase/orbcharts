@@ -28,7 +28,7 @@ export interface HexPanel {
   cells: HexCell[]
 }
 
-export function buildHexPanels (inputs: PanelInput[], radius: number, theme: Theme, locale: string): HexPanel[] {
+export function buildHexPanels (inputs: PanelInput[], radius: number, theme: Theme, countLabel: string): HexPanel[] {
   const panels = inputs.map(({ left, top, width, height, points, xScale, yScale }) => {
     const projected = points.map(p => ({ x: xScale(p.x), y: yScale(p.y), datum: p.datum }))
     return { left, top, width, height, ...binPanel(projected, width, height, radius) }
@@ -38,7 +38,6 @@ export function buildHexPanels (inputs: PanelInput[], radius: number, theme: The
     for (const cell of panel.cells) maxCount = Math.max(maxCount, cell.members.length)
   }
   const color = createColorScale(resolveThemeColors(theme).sequential, [0, maxCount])
-  const countLabel = locale.toLowerCase().startsWith('zh') ? '筆數' : 'Count'
   return panels.map((panel, i) => ({
     ...panel,
     cells: panel.cells.map(({ x, y, members }, index) => {
