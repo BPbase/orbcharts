@@ -2,7 +2,7 @@ import { Suspense } from 'react'
 import { GalleryNav } from '@/components/examples/GalleryNav'
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { groupExamplesByPlugin } from '@/lib/examples/registry'
+import { groupExamplesByModule } from '@/lib/examples/registry'
 import { ExampleCard } from '@/components/examples/ExampleCard'
 import { DemoThemes } from '@/components/examples/DemoThemes'
 
@@ -21,12 +21,7 @@ export default async function DemoPage({ params }: Props) {
   setRequestLocale(locale)
   const t = await getTranslations('Demo')
 
-  const groups = groupExamplesByPlugin()
-
-  const special: Record<string, string> = { ScatterPlotWithHexbin: 'density', FlowPlot: 'flow', SetPlot: 'set', WordCloudPlot: 'wordcloud' }
-  const modules = Array.from(new Set(groups.map(g => special[g.plugin] ?? 'basic'))).map(key => ({
-    name: 'plugin-' + key, groups: groups.filter(g => (special[g.plugin] ?? 'basic') === key)
-  }))
+  const modules = groupExamplesByModule()
   return (
     // 寬度與 SiteHeader 的 container 一致（max-w-screen-2xl + px-4 md:px-6）
     <div className="container max-w-screen-2xl mx-auto px-4 md:px-6 py-16">
@@ -36,9 +31,9 @@ export default async function DemoPage({ params }: Props) {
       </div>
 
       <Suspense><DemoThemes>
-        <div className="lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-6">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-6">
           <GalleryNav modules={modules.map(m => ({ name: m.name, plugins: m.groups.map(g => g.plugin) }))} />
-          <div className="min-w-0">
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           {modules.map(m => <section key={m.name} id={'module-' + m.name} className="mb-12 scroll-mt-48 lg:scroll-mt-16">
             <div className="sticky top-44 z-20 h-7 bg-background pt-1 font-mono text-xs text-muted-foreground lg:top-16">@orbcharts/{m.name}</div>
               {m.groups.map(({ plugin, examples, dataFormats }) => (

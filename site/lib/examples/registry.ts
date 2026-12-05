@@ -1618,3 +1618,12 @@ export function groupExamplesByPlugin() {
   }
   return groups.map(group => ({ ...group, dataFormats: [...new Set(group.examples.map(getExampleDataFormat))] }))
 }
+
+export function groupExamplesByModule() {
+  const groups = groupExamplesByPlugin()
+
+  const special: Record<string, string> = { ScatterPlotWithHexbin: 'density', FlowPlot: 'flow', SetPlot: 'set', WordCloudPlot: 'wordcloud' }
+  return Array.from(new Set(groups.map(g => special[g.plugin] ?? 'basic'))).map(key => ({
+    name: 'plugin-' + key, groups: groups.filter(g => (special[g.plugin] ?? 'basic') === key)
+  }))
+}

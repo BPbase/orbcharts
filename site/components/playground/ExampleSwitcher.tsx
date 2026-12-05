@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ExampleCard } from '@/components/examples/ExampleCard'
-import { groupExamplesByPlugin } from '@/lib/examples/registry'
+import { groupExamplesByModule } from '@/lib/examples/registry'
 
 interface Props {
   currentId: string
@@ -25,7 +25,7 @@ export function ExampleSwitcher({ currentId, currentTitle }: Props) {
   const t = useTranslations('Playground')
   const tDemo = useTranslations('Demo')
   const [open, setOpen] = useState(false)
-  const groups = groupExamplesByPlugin()
+  const modules = groupExamplesByModule()
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -40,11 +40,13 @@ export function ExampleSwitcher({ currentId, currentTitle }: Props) {
         <header className="border-b px-5 py-4">
           <h2>{t('selectExampleTitle')}</h2>
         </header>
-        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5">
-          {groups.map(({ plugin, examples, dataFormats }) => (
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 pb-5">
+          {modules.map(module => <section key={module.name} aria-label={module.name}>
+            <h3 className="sticky top-0 z-20 flex h-7 items-center bg-popover font-mono text-xs text-muted-foreground">@orbcharts/{module.name}</h3>
+            {module.groups.map(({ plugin, examples, dataFormats }) => (
             <section key={plugin} aria-label={plugin}>
-              <div className="mb-2 flex items-baseline gap-2">
-                <h3 className="text-sm font-bold">{plugin}</h3>
+              <div className="sticky top-7 z-10 mb-2 flex items-baseline gap-2 bg-popover py-1">
+                <h4 className="text-sm font-bold">{plugin}</h4>
                 <span className="font-mono text-xs text-muted-foreground">
                   {dataFormats.join(' / ')}
                 </span>
@@ -69,7 +71,8 @@ export function ExampleSwitcher({ currentId, currentTitle }: Props) {
                 })}
               </div>
             </section>
-          ))}
+            ))}
+          </section>)}
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

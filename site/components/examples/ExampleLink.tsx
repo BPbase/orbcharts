@@ -1,7 +1,7 @@
 'use client'
 
 import type { ComponentProps } from 'react'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { Item as DropdownMenuItem } from '@radix-ui/react-dropdown-menu'
 import { Link } from '@/lib/i18n/navigation'
 import { usePalette } from './usePalette'
 

@@ -21,7 +21,7 @@ export function GalleryNav({ modules }: { modules: { name: string; plugins: stri
     window.addEventListener('resize', sync)
     return () => { window.removeEventListener('scroll', sync); window.removeEventListener('resize', sync) }
   }, [modules])
-  return <nav aria-label="Plugin modules" className="sticky top-16 z-30 max-h-28 overflow-auto border-b bg-background py-2 lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:border-0 lg:pr-3">
+  return <nav aria-label="Plugin modules" className="sticky top-16 z-30 max-h-28 overflow-auto border-b bg-background py-2 lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:border-0 lg:col-start-2 lg:row-start-1 lg:pl-3">
     {modules.map(m => <div key={m.name} className="mb-3">
       <a href={'#module-' + m.name} className="font-mono text-xs text-muted-foreground">{m.name}</a>
       {m.plugins.map(p => <a key={p} href={'#plugin-' + p} aria-current={p === active ? 'location' : undefined}
