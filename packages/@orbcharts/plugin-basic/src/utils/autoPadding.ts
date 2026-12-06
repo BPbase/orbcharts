@@ -24,6 +24,8 @@ let nextPaddingOwner = 0
 export interface AutoPaddingShared {
   // 此 Plugin 的軸等元素在各邊需要的留白；同名的多個 Plugin 取各邊最大值以對齊繪圖區
   requiredPadding?: Padding
+  // 對齊群組在 Legend 等已佔用邊緣需要的額外間距
+  occupiedGap?: number
   // 佔用圖表邊緣的空間（如 Legend）；所有圖表 Plugin 都會避開
   occupiedPadding?: Padding
   // 共用類別軸的群組（見 categoryLink.ts）；同一組的 Plugin 即使名稱不同也對齊繪圖區
@@ -79,10 +81,10 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
     shareReplay(1)
   )
 
-  ownRequiredPadding$.pipe(
+  combineLatest([ownRequiredPadding$, occupiedGap$]).pipe(
     takeUntil(destroy$)
-  ).subscribe(requiredPadding => {
-    const shared: AutoPaddingShared = { requiredPadding }
+  ).subscribe(([requiredPadding, occupiedGap]) => {
+    const shared: AutoPaddingShared = { requiredPadding, occupiedGap }
     updateShared({ ...shared })
   })
 
@@ -94,17 +96,17 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
   )
 
   // 同名 Plugin（含自己）與同一個 categoryLink 群組的 Plugin 公開的需求，取各邊最大值讓繪圖區對齊
-  const sameNameRequiredPadding$ = combineLatest({
-    list: sharedList$,
-    categoryLink: categoryLink$
-  }).pipe(
-    map(({ list, categoryLink }) => maxPadding(
-      list
-        .filter(d => d.name === pluginName || (categoryLink != null && d.shared.categoryLink === categoryLink))
-        .map(d => d.shared.requiredPadding)
-        .filter((padding): padding is Padding => !!padding)
-    )),
+  const alignedPlugins$ = combineLatest([sharedList$, categoryLink$]).pipe(
+    map(([list, link]) => list.filter(d => d.name === pluginName || (link != null && d.shared.categoryLink === link))),
+    shareReplay({ bufferSize: 1, refCount: true })
+  )
+  const sameNameRequiredPadding$ = alignedPlugins$.pipe(
+    map(list => maxPadding(list.map(d => d.shared.requiredPadding).filter((p): p is Padding => !!p))),
     distinctUntilChanged(isSamePadding)
+  )
+  const groupGap$ = alignedPlugins$.pipe(
+    map(list => list.reduce((gap, d) => Math.max(gap, d.shared.occupiedGap ?? 0), 0)),
+    distinctUntilChanged()
   )
 
   // 所有 Plugin（如 Legend）佔用圖表邊緣的空間
@@ -135,7 +137,7 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
     ownRequiredPadding: ownRequiredPadding$,
     sameNameRequiredPadding: sameNameRequiredPadding$,
     occupiedPadding: occupiedPadding$,
-    gap: occupiedGap$
+    gap: groupGap$
   }).pipe(
     debounceTime(0),
     map(data => {
