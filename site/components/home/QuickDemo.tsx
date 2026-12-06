@@ -33,7 +33,9 @@ export function QuickDemo() {
     bubble: t('viewBubble'),
     xyBubble: t('viewXYBubble'),
     categoricalBubble: t('viewCategoricalBubble'),
-    rankBubble: t('viewRankBubble'),
+    radar: t('viewRadar'),
+    waffle: t('viewWaffle'),
+    rose: t('viewRose'),
     networkBubble: t('viewNetworkBubble'),
     treeMap: t('viewTreemap'),
   }

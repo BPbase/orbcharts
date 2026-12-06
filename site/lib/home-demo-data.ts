@@ -75,9 +75,25 @@ export const demoViews = [
     encodingCode: "chart.updateEncoding({ series: { ignore: true }, color: { by: 'category' } })",
   },
   {
-    key: 'rankBubble',
+    key: 'radar',
     dataset: 'flat',
-    code: 'new RankPlot({ RankBubble: {}, RankAxis: {}, CategoryAxis: {} })',
+    code: 'new PolarPlot({ Radar: {}, PolarAxis: {} })',
+    encoding: categoricalEncoding,
+    encodingCode: "chart.updateEncoding({ series: { ignore: true }, color: { by: 'category' } })",
+  },
+  {
+    key: 'waffle',
+    dataset: 'flat',
+    code: 'new PartitionPlot({ Waffle: {} })',
+    encoding: categoricalEncoding,
+    encodingCode: "chart.updateEncoding({ series: { ignore: true }, color: { by: 'category' } })",
+  },
+  {
+    key: 'rose',
+    dataset: 'flat',
+    code: 'new PartitionPlot({ Rose: {}, RoseLabel: {} })',
+    encoding: categoricalEncoding,
+    encodingCode: "chart.updateEncoding({ series: { ignore: true }, color: { by: 'category' } })",
   },
   {
     key: 'networkBubble',

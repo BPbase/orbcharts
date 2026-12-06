@@ -21,9 +21,9 @@ function barView(index: number) {
   const split = index === 2
   return {
     encoding: {
-      series: { from: index === 1 ? 'region' : 'product', ignore: index === 0 },
+      series: { from: index === 1 ? 'region' : 'product', ignore: index === 0 || index === 3 },
       category: { from: index === 1 ? 'product' : 'region' },
-      value: { from: 'amount', aggregate: 'sum' as const },
+      value: { from: 'amount', aggregate: index === 3 ? 'mean' as const : 'sum' as const },
     },
     params: { separateSeries: split, direction: split ? 'left-right' as const : 'bottom-up' as const },
   }
@@ -56,25 +56,35 @@ export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
 
   useEffect(() => {
     if (!el.current) return
-    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
     const initial = barView(0)
     const plot = motion
-      ? new PartitionPlot({ graphicRenderer: 'svg', Bubble: { ...layouts[0], gridRows: 1 }, styles: { transitionDuration: duration } })
-      : new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {}, ...initial.params })
+      ? new PartitionPlot({ graphicRenderer: 'svg', Bubble: { ...layouts[0], gridRows: 1 }, styles: { transitionDuration: reducedMotion ? 0 : 600 } })
+      : new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {}, ...initial.params,
+          // Reserve the largest axis and legend gutters across the four views.
+          styles: { ...(reducedMotion ? { transitionDuration: 0 } : {}), padding: { top: 40, right: 20, bottom: 88, left: 72 } } })
     const legend = new Legend()
     if (!motion) legend.hide('Legend')
     const chart = new OrbCharts(el.current, { data, theme: pulsar,
       encoding: motion ? { color: { by: 'series' } } : initial.encoding,
       plugins: [plot, legend, new Tooltip()] })
+    let previous = 0
     update.current = i => {
+      if (previous === i) return
       if (motion) plot.updateParams({ Bubble: layouts[i] })
       else {
         const view = barView(i)
-        if (i === 0) legend.hide('Legend')
-        else legend.show('Legend')
+        const last = barView(previous)
+        if (view.encoding.series.ignore !== last.encoding.series.ignore) {
+          if (view.encoding.series.ignore) legend.hide('Legend')
+          else legend.show('Legend')
+        }
         chart.updateEncoding(view.encoding)
-        plot.updateParams(view.params)
+        if (view.params.separateSeries !== last.params.separateSeries || view.params.direction !== last.params.direction) {
+          plot.updateParams(view.params)
+        }
       }
+      previous = i
     }
     return () => chart.destroy()
   }, [motion, data])

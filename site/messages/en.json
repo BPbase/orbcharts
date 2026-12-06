@@ -30,7 +30,8 @@
       "labels": [
         "Regional totals",
         "Compare regions by product",
-        "Split by product"
+        "Split by product",
+        "Average sale by region"
       ],
       "code": "Current configuration"
     },
@@ -47,14 +48,16 @@
     },
     "QuickDemo": {
       "heading": "One data format, many ways to chart",
-      "description": "Switch views to explore the same devices. Follow the data and configuration alongside the chart.",
+      "description": "Start by switching charts with the same data. Then explore different field mappings and follow the bubbles from clusters to rankings.",
       "dataTitle": "Data",
       "codeTitle": "Code (Plugin changes)",
       "viewBar": "Bar chart",
       "viewBubble": "Bubble chart",
       "viewXYBubble": "XY Bubble chart",
       "viewCategoricalBubble": "Categorical Bubble",
-      "viewRankBubble": "Ranked Bubble",
+      "viewRadar": "Radar",
+      "viewWaffle": "Waffle",
+      "viewRose": "Rose",
       "viewNetworkBubble": "Network Bubble",
       "viewTreemap": "Treemap",
       "extraTree": "Treemap only: a root node + 2 group nodes",

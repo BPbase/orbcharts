@@ -11,7 +11,7 @@ export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, cha
   children: ReactNode
 }) {
   return (
-    <div ref={rootRef} className="grid items-start gap-6 lg:grid-cols-5">
+    <div ref={rootRef} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
       {/* 圖表卡片（毛玻璃容器） */}
       <div className="rounded-xl border bg-background/60 p-4 backdrop-blur-sm sm:p-6 lg:col-span-3">
         <div
@@ -47,7 +47,7 @@ export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, cha
       </div>
 
       {/* 資料 / 程式碼面板 */}
-      <div className="flex flex-col gap-4 lg:col-span-2">
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
         {children}
       </div>
     </div>

@@ -30,7 +30,8 @@
       "labels": [
         "各區總營收",
         "依產品比較地區",
-        "各產品獨立分圖"
+        "各產品獨立分圖",
+        "各區平均交易額"
       ],
       "code": "目前設定"
     },
@@ -47,14 +48,16 @@
     },
     "QuickDemo": {
       "heading": "一種資料格式，畫所有的圖",
-      "description": "切換圖表，從不同角度看同一批裝置。右側面板列出每種畫法用到的資料與設定。",
+      "description": "先用同一份資料切換圖表，再試著改變欄位對應，最後跟著泡泡從分群走到排名。",
       "dataTitle": "資料",
       "codeTitle": "程式碼（切換 Plugin）",
       "viewBar": "長條圖",
       "viewBubble": "泡泡圖",
       "viewXYBubble": "XY 泡泡圖",
       "viewCategoricalBubble": "分類泡泡圖",
-      "viewRankBubble": "排名泡泡圖",
+      "viewRadar": "雷達圖",
+      "viewWaffle": "鬆餅圖",
+      "viewRose": "玫瑰圖",
       "viewNetworkBubble": "關聯泡泡圖",
       "viewTreemap": "矩形樹狀圖",
       "extraTree": "僅 Treemap 需要：一個根節點 + 2 個分組節點",
