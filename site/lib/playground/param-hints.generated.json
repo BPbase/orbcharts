@@ -2086,6 +2086,10 @@
       "XZoom": {
         "type": "ScatterPlotXZoomParams"
       },
+      "autoplay": {
+        "type": "boolean",
+        "doc": "資料就緒後是否自動開始播放影格，預設 true。"
+      },
       "container": {
         "type": "Container"
       },
@@ -2123,6 +2127,10 @@
           "svg",
           "canvas"
         ]
+      },
+      "loop": {
+        "type": "boolean",
+        "doc": "到最後一幀後是否回到第一幀繼續播放，預設 false。"
       },
       "separateSeries": {
         "type": "boolean"
@@ -3282,6 +3290,13 @@
         "type": "Array<{ [key: string]: string | number }>",
         "expanded": "{ [key: string]: string | number }[]"
       },
+      "RacingAxes": {
+        "type": "RacingPlotRacingAxesParams"
+      },
+      "RacingAxes.tickPadding": {
+        "type": "number",
+        "doc": "Distance in pixels from each axis to its tick labels."
+      },
       "RacingBar": {
         "type": "RacingPlotRacingBarParams"
       },
@@ -3341,6 +3356,63 @@
       "RacingBubble.force.velocityDecay": {
         "type": "number",
         "doc": "速度衰減"
+      },
+      "RacingLine": {
+        "type": "RacingPlotRacingLineParams"
+      },
+      "RacingLine.labelVisible": {
+        "type": "boolean",
+        "doc": "顯示線尾的系列名稱與目前數值。"
+      },
+      "RacingLine.pointFillColorType": {
+        "type": "ColorType",
+        "doc": "線尾圓點的填色來源。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RacingLine.pointOnlyShowHighlighted": {
+        "type": "boolean",
+        "doc": "只在所屬系列反白時顯示線尾圓點。"
+      },
+      "RacingLine.pointRadius": {
+        "type": "number",
+        "doc": "線尾圓點半徑（px）。"
+      },
+      "RacingLine.pointStrokeColorType": {
+        "type": "ColorType",
+        "doc": "線尾圓點的外框顏色來源。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RacingLine.pointStrokeWidth": {
+        "type": "number",
+        "doc": "線尾圓點的外框寬度（px）。"
+      },
+      "RacingLine.pointVisible": {
+        "type": "boolean",
+        "doc": "顯示目前線尾的圓點。"
+      },
+      "RacingLine.strokeWidth": {
+        "type": "number",
+        "doc": "折線寬度（px）。"
       },
       "SeriesLabel": {
         "type": "RacingPlotSeriesLabelParams"
@@ -6873,6 +6945,10 @@
       "XZoom": {
         "type": "ScatterPlotXZoomParams"
       },
+      "autoplay": {
+        "type": "boolean",
+        "doc": "資料就緒後是否自動開始播放影格，預設 true。"
+      },
       "container": {
         "type": "Container"
       },
@@ -6910,6 +6986,10 @@
           "svg",
           "canvas"
         ]
+      },
+      "loop": {
+        "type": "boolean",
+        "doc": "到最後一幀後是否回到第一幀繼續播放，預設 false。"
       },
       "separateSeries": {
         "type": "boolean"

@@ -397,6 +397,13 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Treemap: {} } as any)]
   },
   {
+    id: 'racing-line',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new RacingPlot({ ...withRenderer(r), autoplay: false, frameInterval: 500,
+      RacingLine: {}, RacingAxes: {}, FrameLabel: {} }), new Tooltip()]
+  },
+  {
     id: 'racing-bar',
     data: gridData,
     renderers: BOTH,
@@ -1444,7 +1451,7 @@ export const visualCases: VisualCase[] = [
   {
     id: 'scatter-frame-player', data: regionalHistory, encoding: regionalEncoding, renderers: BOTH,
     createPlugins: r => [
-      new ScatterPlot({ ...noAnimation, ...withRenderer(r), frameDimension: 'year', FramePlayer: {}, Bubble: {}, XYAxes: {} }),
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), autoplay: false, frameDimension: 'year', FramePlayer: {}, Bubble: {}, XYAxes: {} }),
       new Tooltip()
     ]
   },

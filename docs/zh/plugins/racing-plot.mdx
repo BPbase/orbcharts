@@ -22,6 +22,7 @@ related:
 
 - [競賽長條圖（Racing Chart）](#競賽長條圖) — `RacingBar`、`ValueLabel`、`SeriesLabel`、`FrameLabel`、`ValueAxis` Layer
 - [競賽泡泡圖（Racing Bubble）](#競賽泡泡圖) — `RacingBubble`、`FrameLabel` Layer
+- [競賽折線圖](#競賽折線圖) — `RacingLine`, `RacingAxes`, `FrameLabel`
 
 ## 快速開始
 
@@ -73,6 +74,8 @@ new RacingPlot({ autoplay: true, loop: true, frameInterval: 300 })
 
 `autoplay`、`loop`、`frameInterval` 三個 Plugin 參數控制播放行為：`autoplay` 決定載入後是否自動開始播放、`loop` 決定播放至最後一幀後是否循環、`frameInterval` 則是每一幀停留的毫秒數。上例會在載入後自動以每幀 300 毫秒的速度循環播放。
 
+啟用 `FrameLabel` 可透過右上角按鈕播放或暫停，支援滑鼠、Enter 與空白鍵。暫停後會從目前影格繼續；非循環模式播放完畢後，再按播放會從第一幀重播。
+
 ### 競賽泡泡圖
 
 ```ts
@@ -82,6 +85,27 @@ new RacingPlot({ RacingBubble: {}, FrameLabel: {}, autoplay: true, loop: true })
 `RacingBubble` 為每個系列畫一個泡泡，面積依目前這一幀的數值。換幀時半徑以動畫變化（時間為 `styles.transitionDuration`），並以力導向重新聚集在繪圖區中央。泡泡大小的比例尺以加總最大的那一幀為準，因此數值成長時泡泡會逐幀變大。沒有值或數值不大於 0 的系列不顯示（縮小後消失）。`rankedScale.limit` 只影響 `RacingBar`，`RacingBubble` 顯示所有系列。
 
 > **提示**：可搭配 [Legend](/docs/plugins/legend) 與 [Tooltip](/docs/plugins/tooltip) 增加互動，加入方式與 [GridPlot](/docs/plugins/grid-plot) 相同。
+
+## 競賽折線圖
+
+`RacingLine` 使用與競賽長條相同的 grid 資料，保留已揭露的歷史，依影格進度延伸線尾。橫軸是有序類別，縱軸是原始數值，使用全期可見資料範圍。缺值會斷線，零值照常繪製。以 `RacingAxes` 顯示對應座標軸，搭配 `FrameLabel` 可暫停、續播、重播。支援 SVG 與 Canvas。可設 `RacingLine.strokeWidth`（預設 2）及 `labelVisible`（預設 true）。
+
+橫軸使用短刻度，縱軸使用橫跨繪圖區的輔助線。兩軸沿用主題文字與線條色。以 `RacingAxes.tickPadding` 設定軸線到刻度文字的距離（預設 20 px），以 `styles.padding` 設定繪圖區的最小外距。圖軸會為刻度文字及 Legend 自動預留空間。
+
+線尾圓點預設顯示，樣式與 GridPlot.Point 一致。
+
+| 圓點參數 | 預設值 |
+|---|---|
+| `pointVisible` | `true` |
+| `pointRadius` | `4` |
+| `pointFillColorType` | `'background'` |
+| `pointStrokeColorType` | `'data'` |
+| `pointStrokeWidth` | `2` |
+| `pointOnlyShowHighlighted` | `false` |
+
+```ts
+new RacingPlot({ RacingLine: {}, RacingAxes: {}, FrameLabel: {} })
+```
 
 ## Plugin 參數
 
@@ -196,6 +220,8 @@ interface RacingPlotAllLayerParams {
   SeriesLabel: RacingPlotSeriesLabelParams
   FrameLabel: RacingPlotFrameLabelParams
   ValueAxis: RacingPlotValueAxisParams
+  RacingLine: RacingPlotRacingLineParams
+  RacingAxes: { tickPadding: number }
   RacingBubble: RacingPlotRacingBubbleParams
 }
 

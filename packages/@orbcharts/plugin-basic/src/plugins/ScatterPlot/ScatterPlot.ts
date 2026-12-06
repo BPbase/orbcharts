@@ -488,6 +488,8 @@ export const scatterPlotConfig: DefinePluginConfig<
       datasetIndex: {
         toBeTypes: ['number']
       },
+      loop: { toBeTypes: ['boolean'] },
+      autoplay: { toBeTypes: ['boolean'] },
       frameDimension: { toBe: 'dimension name or index', test: isDimension },
       graphicRenderer: {
         toBe: '"svg" | "canvas"',

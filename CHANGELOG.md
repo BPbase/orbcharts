@@ -56,6 +56,8 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Added
 
+- RacingPlot 新增 RacingLine、RacingAxes 與競賽折線圖範例，雙軸依主題繪製並可用 tickPadding 調整刻度文字間距，線尾圓點可切換顯示並調整半徑、填色及外框，支援 SVG、Canvas、線尾延伸與暫停續播。
+
 - Waffle 新增 gridColumns、gridRows（預設 10 × 10）、valueMode（percentage 或 count）與 fillDirection（預設 horizontal，可設為 vertical 逐欄填色）。每面板最多 10,000 格，超過時提示並略過繪製。
 
 - RankPlot 新增預設半徑為 8 px、依資料色填滿的 RankPoint，可與 RankLine 組成凹凸圖。原泡泡版本以凹凸泡泡圖保留。
@@ -115,6 +117,8 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
   - `@orbcharts/plugin-set` 提供 `SetPlot` 的 `Venn`，以 venn.js 繪製 series 資料。系列名稱以分隔符號（預設 `&`）標示交集，支援單一集合與高階交集的命中及高亮。
 
 ### Changed
+
+- ScatterPlot 的 FramePlayer 預設自動播放；可用 `loop: true` 循環播放。原先需要手動開始的圖請設定 `autoplay: false`。RacingPlot 的 FrameLabel 新增相同的播放／暫停按鈕。
 
 - 排名圖 Plugin 由 `RankedPlot` 更名為 `RankPlot`，詳見「從 4.x 升級」。
 

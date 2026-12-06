@@ -25,6 +25,9 @@ export interface RacingPlotExtendContext {
   SeriesDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   CategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   visibleComputedData$: Observable<ComputedDatumGrid[][]>
+  playing$: Observable<boolean>
+  frameProgress: () => number
+  togglePlayback: () => void
   // racing-specific
   currentFrameIndex$: BehaviorSubject<number>
   maxFrameIndex$: Observable<number>
@@ -65,6 +68,8 @@ export interface RacingPlotPluginParams {
 // ---- all layer params ----
 
 export interface RacingPlotAllLayerParams {
+  RacingLine: RacingPlotRacingLineParams
+  RacingAxes: RacingPlotRacingAxesParams
   RacingBar: RacingPlotRacingBarParams
   ValueLabel: RacingPlotValueLabelParams
   SeriesLabel: RacingPlotSeriesLabelParams
@@ -144,4 +149,29 @@ export interface RacingPlotRacingBubbleParams {
     /** 文字寬度占泡泡直徑的比例；文字小於 6px 時不顯示 */
     fillRate: number
   }
+}
+
+
+export interface RacingPlotRacingAxesParams {
+  /** Distance in pixels from each axis to its tick labels. */
+  tickPadding: number
+}
+
+export interface RacingPlotRacingLineParams {
+  /** 顯示目前線尾的圓點。 */
+  pointVisible: boolean
+  /** 線尾圓點半徑（px）。 */
+  pointRadius: number
+  /** 線尾圓點的填色來源。 */
+  pointFillColorType: ColorType
+  /** 線尾圓點的外框顏色來源。 */
+  pointStrokeColorType: ColorType
+  /** 線尾圓點的外框寬度（px）。 */
+  pointStrokeWidth: number
+  /** 只在所屬系列反白時顯示線尾圓點。 */
+  pointOnlyShowHighlighted: boolean
+  /** 折線寬度（px）。 */
+  strokeWidth: number
+  /** 顯示線尾的系列名稱與目前數值。 */
+  labelVisible: boolean
 }

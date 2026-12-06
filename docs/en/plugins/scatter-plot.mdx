@@ -102,6 +102,8 @@ These parameters affect the whole ScatterPlot's behavior, listed alongside Layer
 | `yScale` | `XYAxis` | see below | Y axis settings |
 | `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
+| `loop` | `boolean` | `false` | Repeat after the last frame. |
+| `autoplay` | `boolean` | `true` | Start automatically when FramePlayer has multiple frames. |
 | `frameDimension` | `string \| number` | `'none'` | Dimension name or zero-based index used by FramePlayer. |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `Point`, `Bubble`, `TrendLine`, `DensityContour`, `ConnectedLine`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
@@ -197,7 +199,7 @@ new ScatterPlot({ Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} })
 
 ### FramePlayer
 
-Enable `FramePlayer` and set `frameDimension` to the name or index of a numeric or time dimension. Playback starts paused on the earliest frame. Press play to advance, pause to hold a frame, or play again at the end to restart. The default `frameInterval` is 1000 milliseconds. Axes and bubble sizes use data across frames so successive observations remain comparable. Observations with missing frame values are skipped. Hiding the player or setting the dimension to `'none'` restores all observations.
+Enable `FramePlayer` and set `frameDimension` to the name or index of a numeric or time dimension. Playback starts automatically from the earliest frame. Set `autoplay: false` to start manually. Use the upper-right control with a pointer, Enter or Space. Press play to advance, pause to hold a frame, or play again at the end to restart. The default `frameInterval` is 1000 milliseconds. Axes and bubble sizes use data across frames so successive observations remain comparable. Observations with missing frame values are skipped. Hiding the player or setting the dimension to `'none'` restores all observations.
 
 ```ts
 // encoding.multivariate = ['income', 'health', 'population', 'year'].map(from => ({ from, name: from }))

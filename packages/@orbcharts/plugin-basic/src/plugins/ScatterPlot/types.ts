@@ -77,6 +77,10 @@ export interface ScatterPlotPluginParams {
   graphicRenderer: 'svg' | 'canvas'
   /** FramePlayer 分幀的維度名稱或從 0 起算的索引；'none' 關閉分幀。 */
   frameDimension: number | string
+  /** 資料就緒後是否自動開始播放影格，預設 true。 */
+  autoplay: boolean
+  /** 到最後一幀後是否回到第一幀繼續播放，預設 false。 */
+  loop: boolean
 }
 
 // all layer params

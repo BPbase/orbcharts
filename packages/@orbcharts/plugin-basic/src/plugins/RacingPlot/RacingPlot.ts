@@ -1,3 +1,5 @@
+import type { ComputedDatumGrid } from '../../types/ComputedData'
+import { createFramePlayback } from '../../utils/framePlayback'
 import {
   shareReplay,
   map,
@@ -35,6 +37,7 @@ import {
   rankedScaleListObservable
 } from './contextObservables'
 import { RacingBar } from './layers/RacingBar'
+import { RacingLine, RacingAxes } from './layers/RacingLine'
 import { RacingBubble } from './layers/RacingBubble'
 import { SeriesLabel } from './layers/SeriesLabel'
 import { FrameLabel } from './layers/FrameLabel'
@@ -51,7 +54,7 @@ export const RacingPlot = defineSVGPlugin<
   defaultParams: DEFAULT_RACING_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（RacingBar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [ValueAxis, RacingBar, ValueLabel, SeriesLabel, FrameLabel, RacingBubble],
+  layers: [ValueAxis, RacingBar, ValueLabel, SeriesLabel, FrameLabel, RacingBubble, RacingLine, RacingAxes],
   setup: (props) => {
     const destroy$ = new Subject<void>()
 
@@ -164,50 +167,22 @@ export const RacingPlot = defineSVGPlugin<
     }).pipe(shareReplay(1))
 
     // ---- autoplay ----
-    let autoplayTimer: ReturnType<typeof setTimeout> | null = null
-
-    const stopAutoplay = () => {
-      if (autoplayTimer != null) {
-        clearTimeout(autoplayTimer)
-        autoplayTimer = null
-      }
-    }
-
-    // When data changes (new dataset selected), reset frame index to 0
-    computedData$.pipe(takeUntil(destroy$)).subscribe(() => {
-      stopAutoplay()
-      currentFrameIndex$.next(0)
-    })
-
+    const player = createFramePlayback(() => currentFrameIndex$.value, i => currentFrameIndex$.next(i))
+    let previousData: ComputedDatumGrid[][] | undefined
     combineLatest({
-      pluginParams: props.pluginParams$,
-      initialRanking: rankedScaleList$.pipe(take(1)),
-      maxFrameIndex: maxFrameIndex$
-    }).pipe(
-      takeUntil(destroy$)
-    ).subscribe(({ pluginParams, maxFrameIndex }) => {
-      stopAutoplay()
-
-      if (!pluginParams.autoplay) return
-
-      const advance = () => {
-        autoplayTimer = setTimeout(() => {
-          const current = currentFrameIndex$.getValue()
-          if (current < maxFrameIndex) {
-            currentFrameIndex$.next(current + 1)
-            advance()
-          } else if (pluginParams.loop) {
-            currentFrameIndex$.next(0)
-            advance()
-          }
-        }, pluginParams.frameInterval)
-      }
-
-      advance()
+      data: computedData$, params: props.pluginParams$, ready: rankedScaleList$.pipe(take(1))
+    }).pipe(takeUntil(destroy$)).subscribe(({ data, params }) => {
+      const reset = previousData !== data
+      previousData = data
+      if (reset) currentFrameIndex$.next(0)
+      player.configure((data[0]?.length ?? 0) - 1, params.frameInterval, params.loop, params.autoplay, reset)
     })
 
     // ---- extend context ----
     const extendsContext: RacingPlotExtendContext = {
+      playing$: player.playing$,
+      frameProgress: player.progress,
+      togglePlayback: player.toggle,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
@@ -236,7 +211,7 @@ export const RacingPlot = defineSVGPlugin<
 
     return () => {
       autoPadding.destroy()
-      stopAutoplay()
+      player.destroy()
       destroy$.next()
       destroy$.complete()
     }

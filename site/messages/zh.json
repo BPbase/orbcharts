@@ -168,6 +168,7 @@
       "orbitRadialBubble": "中心輻射泡泡圖（Radial Bubble）",
       "hierarchyForceTree": "力導向樹（Force Tree）",
       "networkGroupHull": "分群力導向（Group Hull）",
+      "racingLine": "競賽折線圖",
       "racingBubble": "競賽泡泡圖（Racing Bubble）",
       "gridWaterfall": "瀑布圖",
       "gridPareto": "柏拉圖",

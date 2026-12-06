@@ -22,6 +22,8 @@ export const DEFAULT_SCATTER_PLOT_PARAMS: ScatterPlotPluginParams = {
   separateSeries: false,
   datasetIndex: 0,
   graphicRenderer: 'canvas',
+  autoplay: true,
+  loop: false,
   frameDimension: 'none'
 }
 DEFAULT_SCATTER_PLOT_PARAMS.visibleFilter.toString = () => '(datum) => true'

@@ -959,7 +959,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       encoding: regionalEncoding,
       plugins: [
-        { type: 'ScatterPlot', params: { frameDimension: 'year', FramePlayer: {}, Bubble: {}, XYAxes: {} } },
+        { type: 'ScatterPlot', params: { frameDimension: 'year', autoplay: true, loop: true, FramePlayer: {}, Bubble: {}, XYAxes: {} } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
@@ -1183,6 +1183,19 @@ export const exampleRegistry: ExampleSpec[] = [
             frameInterval: 600,
           },
         },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+
+  {
+    id: 'racing-plot-line',
+    plugin: 'RacingPlot',
+    titleKey: 'racingLine',
+    dataKey: 'racingData',
+    chart: {
+      plugins: [
+        { type: 'RacingPlot', params: { RacingLine: {}, RacingAxes: {}, FrameLabel: {}, loop: true, frameInterval: 600 } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
