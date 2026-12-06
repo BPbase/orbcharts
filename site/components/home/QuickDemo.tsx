@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useDemoCarousel } from './useDemoCarousel'
 import { useTranslations } from 'next-intl'
 import { DemoLayout, DemoPanel } from './DemoLayout'
 import { demoViews, entities, treeGroups, edges, type DemoViewKey } from '@/lib/home-demo-data'
@@ -13,10 +13,6 @@ const QuickDemoChart = dynamic(() => import('./QuickDemoChart'), {
     <div aria-hidden="true" className="h-full w-full animate-pulse rounded-lg bg-muted/50" />
   ),
 })
-
-const AUTOPLAY_INTERVAL = 3500
-/** 手動切換後暫停自動輪播的時間 */
-const INTERACTION_PAUSE = 8000
 
 /** 將資料物件格式化為 TS 物件字面值文字，用於程式碼面板顯示 */
 function toObjectLiteral(record: Record<string, unknown>): string {
@@ -30,42 +26,7 @@ function toObjectLiteral(record: Record<string, unknown>): string {
 
 export function QuickDemo() {
   const t = useTranslations('Home.QuickDemo')
-  const [viewIndex, setViewIndex] = useState(0)
-  const [inView, setInView] = useState(false)
-  const [hasEnteredView, setHasEnteredView] = useState(false)
-  const rootRef = useRef<HTMLDivElement | null>(null)
-  const lastInteractionRef = useRef(0)
-
-  // 進入視口才載入圖表；離開視口暫停輪播
-  useEffect(() => {
-    const el = rootRef.current
-    if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setInView(entry.isIntersecting)
-        if (entry.isIntersecting) setHasEnteredView(true)
-      },
-      { rootMargin: '200px 0px', threshold: 0.1 }
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
-  // 自動輪播：reduced-motion 時不啟動；手動切換後暫停一段時間
-  useEffect(() => {
-    if (!inView) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setInterval(() => {
-      if (Date.now() - lastInteractionRef.current < INTERACTION_PAUSE) return
-      setViewIndex((i) => (i + 1) % demoViews.length)
-    }, AUTOPLAY_INTERVAL)
-    return () => window.clearInterval(id)
-  }, [inView])
-
-  const select = useCallback((index: number) => {
-    lastInteractionRef.current = Date.now()
-    setViewIndex(index)
-  }, [])
+  const { viewIndex, rootRef, select, hasEnteredView } = useDemoCarousel(demoViews.length)
 
   const viewLabels: Record<DemoViewKey, string> = {
     bar: t('viewBar'),

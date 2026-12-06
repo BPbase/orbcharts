@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot, PartitionPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 import { pulsar } from '@orbcharts/theme-basic'
+import { useDemoCarousel } from './useDemoCarousel'
 import { entities } from '@/lib/home-demo-data'
 import { DemoLayout, DemoPanel } from './DemoLayout'
 
@@ -36,13 +37,21 @@ const layouts = [
   { groupBy: 'series', groupLayout: 'grid' },
 ] as const
 
+function demoCode(motion: boolean, index: number) {
+  const view = barView(index)
+  return motion
+    ? 'plot.updateParams(' + JSON.stringify({ Bubble: { ...layouts[index], gridRows: 1 } }, null, 2) + ')'
+    : 'chart.updateEncoding(' + JSON.stringify(view.encoding, null, 2) + ')\nplot.updateParams(' + JSON.stringify(view.params, null, 2) + ')'
+}
+
 export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
   const t = useTranslations(`Home.${kind}`)
   const common = useTranslations('Home.QuickDemo')
-  const [index, setIndex] = useState(0)
   const el = useRef<HTMLDivElement>(null)
   const update = useRef<(index: number) => void>(() => {})
   const motion = kind === 'motion'
+  const labels: string[] = t.raw('labels')
+  const { viewIndex: index, rootRef, select } = useDemoCarousel(labels.length)
   const data = motion ? bubbles : sales
 
   useEffect(() => {
@@ -70,16 +79,25 @@ export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
     return () => chart.destroy()
   }, [motion, data])
 
-  const view = barView(index)
-  const code = motion
-    ? 'plot.updateParams(' + JSON.stringify({ Bubble: { ...layouts[index], gridRows: 1 } }, null, 2) + ')'
-    : 'chart.updateEncoding(' + JSON.stringify(view.encoding, null, 2) + ')\nplot.updateParams(' + JSON.stringify(view.params, null, 2) + ')'
+  useEffect(() => {
+    update.current(index)
+  }, [index])
+
+  const variants = labels.map((_, i) => demoCode(motion, i).split('\n'))
+  const lines = variants[index]
   return (
-    <DemoLayout labels={t.raw('labels')} groupLabel={t('heading')} viewIndex={index}
-      select={i => { setIndex(i); update.current(i) }}
+    <DemoLayout rootRef={rootRef} labels={labels} groupLabel={t('heading')} viewIndex={index}
+      select={select}
       chart={<div ref={el} className="relative h-full w-full" />}>
       <DemoPanel title={common('dataTitle')}><code>{data.map(row => JSON.stringify(row)).join('\n')}</code></DemoPanel>
-      <DemoPanel title={t('code')}><code>{code}</code></DemoPanel>
+      <DemoPanel title={t('code')}><code>{lines.map((line, i) => (
+        <Fragment key={i}>
+          {i > 0 && '\n'}
+          {variants.some(other => other[i] !== line)
+            ? <span className="rounded bg-brand/10 px-1 py-0.5 font-semibold text-brand">{line}</span>
+            : line}
+        </Fragment>
+      ))}</code></DemoPanel>
     </DemoLayout>
   )
 }
