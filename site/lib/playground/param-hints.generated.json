@@ -57,6 +57,14 @@
           "auto"
         ]
       },
+      "Bar.groupLayout": {
+        "type": "'compact' | 'fixed'",
+        "doc": "並排方式：'compact' 依各類別有值的系列置中排列，所有長條等寬；'fixed' 為每個可見系列保留固定位置。數值 0 會佔位。",
+        "options": [
+          "compact",
+          "fixed"
+        ]
+      },
       "CategoryAxis": {
         "type": "GridPlotCategoryAxisParams"
       },
@@ -76,26 +84,6 @@
       },
       "CategoryAxis.axisLineVisible": {
         "type": "boolean"
-      },
-      "CategoryAxis.label": {
-        "type": "string"
-      },
-      "CategoryAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "CategoryAxis.labelOffset": {
-        "type": "[number, number]"
       },
       "CategoryAxis.tickColorType": {
         "type": "ColorType",
@@ -158,6 +146,29 @@
           "auto",
           "all"
         ]
+      },
+      "CategoryAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "CategoryAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CategoryAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "CategoryBubble": {
         "type": "GridPlotCategoryBubbleParams"
@@ -595,26 +606,6 @@
       "StackedValueAxis.axisLineVisible": {
         "type": "boolean"
       },
-      "StackedValueAxis.label": {
-        "type": "string"
-      },
-      "StackedValueAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "StackedValueAxis.labelOffset": {
-        "type": "[number, number]"
-      },
       "StackedValueAxis.opposite": {
         "type": "boolean | 'auto'",
         "options": [
@@ -682,6 +673,29 @@
           "auto"
         ]
       },
+      "StackedValueAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "StackedValueAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "StackedValueAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
       "TriangleBar": {
         "type": "GridPlotTriangleBarParams"
       },
@@ -725,26 +739,6 @@
       },
       "ValueAxis.axisLineVisible": {
         "type": "boolean"
-      },
-      "ValueAxis.label": {
-        "type": "string"
-      },
-      "ValueAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "ValueAxis.labelOffset": {
-        "type": "[number, number]"
       },
       "ValueAxis.opposite": {
         "type": "boolean | 'auto'",
@@ -812,6 +806,29 @@
         "options": [
           "auto"
         ]
+      },
+      "ValueAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "ValueAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "ValueLabel": {
         "type": "GridPlotValueLabelParams"
@@ -1747,7 +1764,7 @@
         "type": "ScatterPlotXYAxesParams"
       },
       "XYAxes.xAxis": {
-        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; /** 刻度線的 SVG 虛線樣式。 */ tickLineDashArray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
+        "type": "ScatterPlotAxisParams"
       },
       "XYAxes.xAxis.axisLineColorType": {
         "type": "ColorType",
@@ -1765,26 +1782,6 @@
       },
       "XYAxes.xAxis.axisLineVisible": {
         "type": "boolean"
-      },
-      "XYAxes.xAxis.label": {
-        "type": "string"
-      },
-      "XYAxes.xAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "XYAxes.xAxis.labelOffset": {
-        "type": "[number, number]"
       },
       "XYAxes.xAxis.tickColorType": {
         "type": "ColorType",
@@ -1844,8 +1841,31 @@
           "auto"
         ]
       },
+      "XYAxes.xAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "XYAxes.xAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.xAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
       "XYAxes.yAxis": {
-        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; /** 刻度線的 SVG 虛線樣式。 */ tickLineDashArray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
+        "type": "ScatterPlotAxisParams"
       },
       "XYAxes.yAxis.axisLineColorType": {
         "type": "ColorType",
@@ -1863,26 +1883,6 @@
       },
       "XYAxes.yAxis.axisLineVisible": {
         "type": "boolean"
-      },
-      "XYAxes.yAxis.label": {
-        "type": "string"
-      },
-      "XYAxes.yAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "XYAxes.yAxis.labelOffset": {
-        "type": "[number, number]"
       },
       "XYAxes.yAxis.tickColorType": {
         "type": "ColorType",
@@ -1941,6 +1941,29 @@
         "options": [
           "auto"
         ]
+      },
+      "XYAxes.yAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "XYAxes.yAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.yAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "XYGuide": {
         "type": "ScatterPlotXYGuideParams"
@@ -3297,6 +3320,58 @@
         "type": "number",
         "doc": "Distance in pixels from each axis to its tick labels."
       },
+      "RacingAxes.xAxis": {
+        "type": "AxisTitleParams"
+      },
+      "RacingAxes.xAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "RacingAxes.xAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RacingAxes.xAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "RacingAxes.yAxis": {
+        "type": "AxisTitleParams"
+      },
+      "RacingAxes.yAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "RacingAxes.yAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RacingAxes.yAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
       "RacingBar": {
         "type": "RacingPlotRacingBarParams"
       },
@@ -3417,26 +3492,6 @@
       "SeriesLabel": {
         "type": "RacingPlotSeriesLabelParams"
       },
-      "SeriesLabel.label": {
-        "type": "string"
-      },
-      "SeriesLabel.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "SeriesLabel.labelOffset": {
-        "type": "[number, number]"
-      },
       "SeriesLabel.seriesLabelColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -3462,6 +3517,29 @@
           "outside"
         ]
       },
+      "SeriesLabel.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "SeriesLabel.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "SeriesLabel.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
       "ValueAxis": {
         "type": "RacingPlotValueAxisParams"
       },
@@ -3481,23 +3559,6 @@
       },
       "ValueAxis.axisLineVisible": {
         "type": "boolean"
-      },
-      "ValueAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "ValueAxis.labelOffset": {
-        "type": "[number, number]"
       },
       "ValueAxis.placement": {
         "type": "'top' | 'bottom'",
@@ -3563,6 +3624,29 @@
         "options": [
           "auto"
         ]
+      },
+      "ValueAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "ValueAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "ValueLabel": {
         "type": "RacingPlotValueLabelParams"
@@ -3694,26 +3778,6 @@
       "CategoryAxis.axisLineVisible": {
         "type": "boolean"
       },
-      "CategoryAxis.label": {
-        "type": "string"
-      },
-      "CategoryAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "CategoryAxis.labelOffset": {
-        "type": "[number, number]"
-      },
       "CategoryAxis.placement": {
         "type": "'top' | 'bottom'",
         "options": [
@@ -3782,6 +3846,29 @@
           "auto",
           "all"
         ]
+      },
+      "CategoryAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "CategoryAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CategoryAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "CategoryGuide": {
         "type": "RankPlotCategoryGuideParams"
@@ -3855,26 +3942,6 @@
       "RankAxis": {
         "type": "RankPlotRankAxisParams"
       },
-      "RankAxis.label": {
-        "type": "string"
-      },
-      "RankAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "RankAxis.labelOffset": {
-        "type": "[number, number]"
-      },
       "RankAxis.seriesLabelColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -3891,6 +3958,29 @@
       },
       "RankAxis.seriesLabelPadding": {
         "type": "number"
+      },
+      "RankAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "RankAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RankAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "RankBubble": {
         "type": "RankPlotRankBubbleParams"
@@ -4118,26 +4208,6 @@
       "CategoryAxis.axisLineVisible": {
         "type": "boolean"
       },
-      "CategoryAxis.label": {
-        "type": "string"
-      },
-      "CategoryAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "CategoryAxis.labelOffset": {
-        "type": "[number, number]"
-      },
       "CategoryAxis.tickColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -4199,6 +4269,29 @@
           "auto",
           "all"
         ]
+      },
+      "CategoryAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "CategoryAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CategoryAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "CategoryGuide": {
         "type": "RangePlotCategoryGuideParams"
@@ -4344,26 +4437,6 @@
       "ValueAxis.axisLineVisible": {
         "type": "boolean"
       },
-      "ValueAxis.label": {
-        "type": "string"
-      },
-      "ValueAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "ValueAxis.labelOffset": {
-        "type": "[number, number]"
-      },
       "ValueAxis.tickColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -4424,6 +4497,29 @@
         "options": [
           "auto"
         ]
+      },
+      "ValueAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "ValueAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "categoryLink": {
         "type": "CategoryLinkParam",
@@ -4804,7 +4900,30 @@
     },
     "MatrixPlot": {
       "CategoryAxis": {
-        "type": "{}"
+        "type": "AxisTitleParams"
+      },
+      "CategoryAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "CategoryAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CategoryAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "HeatCell": {
         "type": "MatrixPlotHeatCellParams"
@@ -4837,7 +4956,30 @@
         ]
       },
       "SeriesAxis": {
-        "type": "{}"
+        "type": "AxisTitleParams"
+      },
+      "SeriesAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "SeriesAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "SeriesAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "categoryLink": {
         "type": "string",
@@ -5061,6 +5203,29 @@
           "percent",
           "integer"
         ]
+      },
+      "ValueAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "ValueAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "Violin": {
         "type": "DistributionPlotViolinParams"
@@ -5451,6 +5616,29 @@
           "auto"
         ]
       },
+      "PolarAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "PolarAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "PolarAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
       "Radar": {
         "type": "PolarPlotRadarParams"
       },
@@ -5747,29 +5935,6 @@
           "auto"
         ]
       },
-      "TimeAxis.label": {
-        "type": "string",
-        "doc": "時間軸標題。"
-      },
-      "TimeAxis.labelColorType": {
-        "type": "ColorType",
-        "doc": "軸標題的主題色。",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "TimeAxis.labelOffset": {
-        "type": "[number, number]",
-        "doc": "軸標題的水平、垂直位移（px）。"
-      },
       "TimeAxis.tickColorType": {
         "type": "ColorType",
         "doc": "刻度線的主題色。",
@@ -5838,6 +6003,29 @@
           "auto",
           "all"
         ]
+      },
+      "TimeAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "TimeAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TimeAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "TimeBubble": {
         "type": "TimelinePlotTimeBubbleParams"
@@ -6610,7 +6798,7 @@
         "type": "ScatterPlotXYAxesParams"
       },
       "XYAxes.xAxis": {
-        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; /** 刻度線的 SVG 虛線樣式。 */ tickLineDashArray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
+        "type": "ScatterPlotAxisParams"
       },
       "XYAxes.xAxis.axisLineColorType": {
         "type": "ColorType",
@@ -6628,26 +6816,6 @@
       },
       "XYAxes.xAxis.axisLineVisible": {
         "type": "boolean"
-      },
-      "XYAxes.xAxis.label": {
-        "type": "string"
-      },
-      "XYAxes.xAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "XYAxes.xAxis.labelOffset": {
-        "type": "[number, number]"
       },
       "XYAxes.xAxis.tickColorType": {
         "type": "ColorType",
@@ -6707,8 +6875,31 @@
           "auto"
         ]
       },
+      "XYAxes.xAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "XYAxes.xAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.xAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
       "XYAxes.yAxis": {
-        "type": "{ label: string; labelOffset: [number, number]; labelColorType: ColorType; axisLineVisible: boolean; axisLineColorType: ColorType; /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */ ticks: number | 'auto' | null; tickFormat: NumberFormat; tickLineVisible: boolean; tickPadding: number; tickFullLine: boolean; /** 刻度線的 SVG 虛線樣式。 */ tickLineDashArray: string; tickColorType: ColorType; tickTextColorType: ColorType }"
+        "type": "ScatterPlotAxisParams"
       },
       "XYAxes.yAxis.axisLineColorType": {
         "type": "ColorType",
@@ -6726,26 +6917,6 @@
       },
       "XYAxes.yAxis.axisLineVisible": {
         "type": "boolean"
-      },
-      "XYAxes.yAxis.label": {
-        "type": "string"
-      },
-      "XYAxes.yAxis.labelColorType": {
-        "type": "ColorType",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "XYAxes.yAxis.labelOffset": {
-        "type": "[number, number]"
       },
       "XYAxes.yAxis.tickColorType": {
         "type": "ColorType",
@@ -6804,6 +6975,29 @@
         "options": [
           "auto"
         ]
+      },
+      "XYAxes.yAxis.title": {
+        "type": "string",
+        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
+      },
+      "XYAxes.yAxis.titleColorType": {
+        "type": "ColorType",
+        "doc": "標題使用的主題色，例如 primary 或 secondary。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.yAxis.titleOffset": {
+        "type": "[number, number]",
+        "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
       "XYGuide": {
         "type": "ScatterPlotXYGuideParams"

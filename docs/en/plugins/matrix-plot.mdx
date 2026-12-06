@@ -71,3 +71,7 @@ Pass the same nodes and edges used by NetworkPlot to `new MatrixPlot({ layout: '
 | `CategoryAxis` | Categories along the bottom, or localized month labels in a calendar. |
 
 The default view shows `HeatCell` and both axes. Call `plot.showOnly(['MatrixBubble', 'SeriesAxis', 'CategoryAxis'])` to switch to bubbles. Both axes render in SVG.
+
+## Axis titles
+
+`SeriesAxis`, `CategoryAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).

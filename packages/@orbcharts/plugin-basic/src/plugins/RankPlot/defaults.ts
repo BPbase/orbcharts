@@ -56,9 +56,9 @@ export const DEFAULT_RANK_PLOT_RANK_BUBBLE_PARAMS: RankPlotRankBubbleParams = {
 }
 
 export const DEFAULT_RANK_PLOT_RANK_AXIS_PARAMS: RankPlotRankAxisParams = {
-  label: '',
-  labelOffset: [0, 0],
-  labelColorType: 'primary',
+  title: '',
+  titleOffset: [0, 0],
+  titleColorType: 'primary',
   seriesLabelPadding: 20,
   seriesLabelColorType: 'primary'
 }
@@ -76,9 +76,9 @@ export const DEFAULT_RANK_PLOT_CATEGORY_GUIDE_PARAMS: RankPlotCategoryGuideParam
 DEFAULT_RANK_PLOT_CATEGORY_GUIDE_PARAMS.labelTextFormat.toString = () => `text => text`
 
 export const DEFAULT_RANK_PLOT_CATEGORY_AXIS_PARAMS: RankPlotCategoryAxisParams = {
-  label: '',
-  labelOffset: [0, 0],
-  labelColorType: 'primary',
+  title: '',
+  titleOffset: [0, 0],
+  titleColorType: 'primary',
   axisLineVisible: true,
   axisLineColorType: 'primary',
   ticks: 'all',

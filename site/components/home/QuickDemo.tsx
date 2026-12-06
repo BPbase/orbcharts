@@ -2,9 +2,9 @@
 
 import dynamic from 'next/dynamic'
 import { useDemoCarousel } from './useDemoCarousel'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { DemoLayout, DemoPanel } from './DemoLayout'
-import { demoViews, entities, treeGroups, edges, type DemoViewKey } from '@/lib/home-demo-data'
+import { demoViews, homeDemoData, defaultEncoding, type DemoViewKey } from '@/lib/home-demo-data'
 
 // 圖表僅在 client 渲染（orbcharts 操作 DOM），並隨本區塊進入視口才載入
 const QuickDemoChart = dynamic(() => import('./QuickDemoChart'), {
@@ -40,6 +40,9 @@ export function QuickDemo() {
     treeMap: t('viewTreemap'),
   }
   const view = demoViews[viewIndex]
+  const locale = useLocale()
+  const { entities, treeGroups, edges } = homeDemoData(locale)
+  const encoding = 'encoding' in view ? view.encoding : defaultEncoding
 
   const baseDataText = `const data = [\n${entities.map((d) => `  ${toObjectLiteral(d)},`).join('\n')}\n]`
   const extraData =
@@ -52,6 +55,7 @@ export function QuickDemo() {
   return (
     <DemoLayout rootRef={rootRef} labels={demoViews.map(v => viewLabels[v.key])}
       groupLabel={t('tablistAriaLabel')} viewIndex={viewIndex} select={select}
+      caption={view.key === 'networkBubble' ? t('ownership') : view.key === 'xyBubble' ? t('financialAxes') : view.key === 'radar' ? t('radarAxes') : undefined}
       chart={hasEnteredView ? <QuickDemoChart view={view.key} /> : null}>
         <DemoPanel title={t('dataTitle')}>
           <code>
@@ -72,18 +76,13 @@ export function QuickDemo() {
         </DemoPanel>
         <DemoPanel title={t('codeTitle')}>
           <code>
-            {'import { OrbCharts, pulsar } from \'orbcharts\'\n\nconst chart = new OrbCharts(el, { theme: pulsar, data })\n\n'}
-            {'encodingCode' in view ? (
-              <>
-                <span className="rounded bg-brand/10 px-1 py-0.5 font-semibold text-brand">
-                  {view.encodingCode}
-                </span>
-                {'\n\n'}
-              </>
-            ) : null}
+            {"import { OrbCharts, pulsar } from 'orbcharts'\n\n"}
+            {'const encoding = '}
+            <span className="rounded bg-brand/10 px-1 py-0.5 font-semibold text-brand">{JSON.stringify(encoding, null, 2)}</span>
+            {'\nconst chart = new OrbCharts(el, { theme: pulsar, data, encoding })\n\n'}
             {'chart.setPlugins([\n  '}
             <span className="rounded bg-brand/10 px-1 py-0.5 font-semibold text-brand">
-              {view.code}
+              {typeof view.code === 'function' ? view.code(locale) : view.code}
             </span>
             {',\n  new Tooltip(),\n  new Legend(),\n])'}
           </code>

@@ -26,6 +26,10 @@ export const Bar = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Grid
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
+      groupLayout: {
+        toBe: "'compact' | 'fixed'",
+        test: value => value === 'compact' || value === 'fixed'
+      },
       barWidth: {
         toBe: 'number | "auto"',
         test: (value: any) => typeof value === 'number' || value === 'auto'

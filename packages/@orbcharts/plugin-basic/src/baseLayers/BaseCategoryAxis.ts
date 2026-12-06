@@ -36,9 +36,9 @@ import type { TimeTicksEvery } from '../utils/timeTicks'
 import type { DateFormat } from '../types/PluginParams'
 
 export interface BaseCategoryAxisParams {
-    label: string;
-    labelOffset: [number, number];
-    labelColorType: ColorType;
+    title: string;
+    titleOffset: [number, number];
+    titleColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
     /**
@@ -203,8 +203,8 @@ function renderAxisLabel ({ selection, categoryLabelClassName, baseCategoryAxisP
   textReverseTransform: string
 }) {
   
-  const offsetX = baseCategoryAxisParams.tickPadding + baseCategoryAxisParams.labelOffset[0]
-  const offsetY = baseCategoryAxisParams.tickPadding + baseCategoryAxisParams.labelOffset[1]
+  const offsetX = baseCategoryAxisParams.tickPadding + baseCategoryAxisParams.titleOffset[0]
+  const offsetY = baseCategoryAxisParams.tickPadding + baseCategoryAxisParams.titleOffset[1]
   let labelX = 0
   let labelY = 0
   if (categoryAxisPosition === 'bottom') {
@@ -258,7 +258,7 @@ function renderAxisLabel ({ selection, categoryLabelClassName, baseCategoryAxisP
         .attr('text-anchor', axisLabelAlign.textAnchor)
         .attr('dominant-baseline', axisLabelAlign.dominantBaseline)
         .attr('font-size', theme.fontSize)
-        .style('fill', getColor(baseCategoryAxisParams.labelColorType, theme))
+        .style('fill', getColor(baseCategoryAxisParams.titleColorType, theme))
         .style('transform', textReverseTransform)
         // 偏移使用 x, y 而非 transform 才不會受到外層 scale 變形影響
         .attr('x', labelX)
@@ -266,7 +266,7 @@ function renderAxisLabel ({ selection, categoryLabelClassName, baseCategoryAxisP
         .text(d => categoryAxisLabel)
     })
     .attr('transform', d => `translate(${gridAxesSize.width}, 0)`)
-    // .attr('transform', d => `translate(${gridAxesSize.width + d.tickPadding + baseCategoryAxisParams.labelOffset[0]}, ${- d.tickPadding - baseCategoryAxisParams.labelOffset[1]})`)
+    // .attr('transform', d => `translate(${gridAxesSize.width + d.tickPadding + baseCategoryAxisParams.titleOffset[0]}, ${- d.tickPadding - baseCategoryAxisParams.titleOffset[1]})`)
 
 }
 
@@ -828,7 +828,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
     const labelRequiredPadding$ = labelOverflowPaddingObservable({
       rendered$: labelRendered$,
       layout$,
-      label$: baseCategoryAxisParams$.pipe(map(params => params.label)),
+      label$: baseCategoryAxisParams$.pipe(map(params => params.title)),
       getSvgG: () => selection.node(),
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${categoryLabelClassName} text`).nodes()
     })
@@ -904,7 +904,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       gridAxesSize: data.gridAxesSize,
       categoryAxisPosition: data.categoryAxisPosition,
       valueAxisPosition: data.valueAxisPosition,
-      categoryAxisLabel: data.baseCategoryAxisParams.label,
+      categoryAxisLabel: data.baseCategoryAxisParams.title,
       theme: data.theme,
       styles: data.styles,
       textReverseTransform: data.textReverseTransform,

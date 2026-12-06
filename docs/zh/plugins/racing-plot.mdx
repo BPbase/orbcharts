@@ -150,9 +150,9 @@ new RacingPlot({ RacingLine: {}, RacingAxes: {}, FrameLabel: {} })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `label` | `string` | `''` | 軸標籤 |
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `seriesLabelPosition` | `'inside-left' \| 'inside-right' \| 'outside'` | `'inside-right'` | 項目標籤位置 |
 | `seriesLabelPadding` | `number` | `20` | 項目標籤內距 |
 | `seriesLabelColorType` | `ColorType` | `'dataContrast'` | 項目標籤文字顏色 |
@@ -173,8 +173,9 @@ new RacingPlot({ RacingLine: {}, RacingAxes: {}, FrameLabel: {} })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
@@ -221,7 +222,7 @@ interface RacingPlotAllLayerParams {
   FrameLabel: RacingPlotFrameLabelParams
   ValueAxis: RacingPlotValueAxisParams
   RacingLine: RacingPlotRacingLineParams
-  RacingAxes: { tickPadding: number }
+  RacingAxes: RacingPlotRacingAxesParams
   RacingBubble: RacingPlotRacingBubbleParams
 }
 
@@ -234,3 +235,7 @@ new RacingPlot(params?: DeepPartial<RacingPlotPluginParams & RacingPlotAllLayerP
 - [資料格式概述](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
+
+## 圖軸標題
+
+`SeriesLabel`、`ValueAxis`、`RacingAxes.xAxis`、`RacingAxes.yAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。

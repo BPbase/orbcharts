@@ -1,3 +1,4 @@
+import type { AxisTitleParams } from '../../utils/axisTitle'
 import type { LineCurve } from '../../utils/d3Registry'
 import type { Observable } from 'rxjs'
 import type { ColorType, ModelDatumGrid } from '@orbcharts/core'
@@ -116,7 +117,7 @@ export interface PolarPlotAllLayerParams {
 
 // -- layer params --
 
-export interface PolarPlotPolarAxisParams {
+export interface PolarPlotPolarAxisParams extends AxisTitleParams {
   /**
    * 同心網格線的形狀：
    * - `'auto'`（預設）：Radar 顯示時為多邊形（polygon），否則為同心圓（circle）

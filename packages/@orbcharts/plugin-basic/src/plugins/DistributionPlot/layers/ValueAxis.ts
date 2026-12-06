@@ -1,3 +1,4 @@
+import { axisTitleRules, renderAxisTitle } from '../../../utils/axisTitle'
 import { axisBottom, axisLeft, scaleLinear, select } from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineSVGLayer, validateObject } from '@orbcharts/core'
@@ -12,7 +13,7 @@ import type { DistributionPlotExtendContext, DistributionPlotPluginParams, Distr
 
 export const ValueAxis = defineSVGLayer<DistributionPlotExtendContext, DistributionPlotPluginParams, DistributionPlotValueAxisParams>({
   name: 'ValueAxis', defaultParams: DEFAULT_DISTRIBUTION_VALUE_AXIS_PARAMS, initShow: true, layerIndex: LAYER_INDEX_OF_AXIS,
-  validator: p => validateObject(p, { tickFormat: { toBeTypes: ['string', 'Function', 'object'] } }),
+  validator: p => validateObject(p, { ...axisTitleRules, tickFormat: { toBeTypes: ['string', 'Function', 'object'] } }),
   setup: ({ context, svgG, layerParams$ }) => {
     const destroy$ = new Subject<void>()
     const root = select(svgG).append('g').attr('pointer-events', 'none')
@@ -25,7 +26,7 @@ export const ValueAxis = defineSVGLayer<DistributionPlotExtendContext, Distribut
         const countGutter = data.maxCount ? measureTextWidth(String(data.maxCount), fontSize) + 10 : 0
         const namesWidth = data.groups.reduce((max, g) => Math.max(max, measureTextWidth(g.name, fontSize)), 0)
         const right = measureTextWidth(format(data.domain[1]), fontSize) / 2
-        context.updateAxisRequiredPadding('ValueAxis', { left: Math.ceil(Math.max(namesWidth + countGutter + 10, measureTextWidth(format(data.domain[0]), fontSize) / 2)), bottom: fontSize + 12, right: Math.ceil(right), top: 0 })
+        context.updateAxisRequiredPadding('ValueAxis', renderAxisTitle(root.node()!, params, theme, { ...layout, left: 0, top: 0 }, { left: Math.ceil(Math.max(namesWidth + countGutter + 10, measureTextWidth(format(data.domain[0]), fontSize) / 2)), bottom: fontSize + 12, right: Math.ceil(right), top: 0 }, 'bottom'))
         root.attr('transform', `translate(${layout.left},${layout.top})`).attr('color', color)
         const scale = valueScale(data.domain, Math.max(0, layout.width))
         axis.attr('transform', `translate(0,${layout.height})`).call(axisBottom(scale)

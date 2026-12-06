@@ -1,3 +1,4 @@
+import type { AxisTitleParams } from '../../utils/axisTitle'
 import type { Observable } from 'rxjs'
 import type { ModelDatumMultivariate } from '@orbcharts/core'
 import type { GraphicStyles, Layout, NumberFormat, Padding } from '../../types/PluginParams'
@@ -43,7 +44,7 @@ export interface DistributionPlotStripParams {
   /** 抖動點半徑，單位為像素。 */
   radius: number
 }
-export interface DistributionPlotValueAxisParams {
+export interface DistributionPlotValueAxisParams extends AxisTitleParams {
   /** 水平數值軸的刻度文字格式，auto 依圖表語系。 */
   tickFormat: NumberFormat
 }

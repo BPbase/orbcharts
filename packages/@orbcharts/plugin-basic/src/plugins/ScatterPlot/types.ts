@@ -1,3 +1,4 @@
+import type { AxisTitleParams } from '../../utils/axisTitle'
 import type { NumberFormat } from '../../types/PluginParams'
 import type { Padding } from '../../types/PluginParams'
 
@@ -168,49 +169,25 @@ export interface ScatterPlotXYGuideParams {
   }
 }
 
-export interface ScatterPlotXYAxesParams {
-  xAxis: {
-    label: string
-    labelOffset: [number, number]
-    labelColorType: ColorType
-    axisLineVisible: boolean
-    axisLineColorType: ColorType
-    /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
-    ticks: number | 'auto' | null
-    tickFormat: NumberFormat
-    tickLineVisible: boolean
-    tickPadding: number
-    tickFullLine: boolean
-    /** 刻度線的 SVG 虛線樣式。 */
-    tickLineDashArray: string
-    tickColorType: ColorType
-    // axisLineColor: string
-    // axisLabelColor: string
-    // tickTextRotate: number
-    tickTextColorType: ColorType
-  }
-  yAxis: {
-    label: string
-    labelOffset: [number, number]
-    labelColorType: ColorType
-    axisLineVisible: boolean
-    axisLineColorType: ColorType
-    /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
-    ticks: number | 'auto' | null
-    tickFormat: NumberFormat
-    tickLineVisible: boolean
-    tickPadding: number
-    tickFullLine: boolean
-    /** 刻度線的 SVG 虛線樣式。 */
-    tickLineDashArray: string
-    tickColorType: ColorType
-    // axisLineColor: string
-    // axisLabelColor: string
-    // tickTextRotate: number
-    tickTextColorType: ColorType
-  }
+export interface ScatterPlotAxisParams extends AxisTitleParams {
+  axisLineVisible: boolean
+  axisLineColorType: ColorType
+  /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
+  ticks: number | 'auto' | null
+  tickFormat: NumberFormat
+  tickLineVisible: boolean
+  tickPadding: number
+  tickFullLine: boolean
+  /** 刻度線的 SVG 虛線樣式。 */
+  tickLineDashArray: string
+  tickColorType: ColorType
+  tickTextColorType: ColorType
 }
 
+export interface ScatterPlotXYAxesParams {
+  xAxis: ScatterPlotAxisParams
+  yAxis: ScatterPlotAxisParams
+}
 
 export interface ScatterPlotXZoomParams {
 

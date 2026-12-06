@@ -1,12 +1,13 @@
 import { cn } from '@/lib/utils'
 import type { ReactNode, Ref } from 'react'
 
-export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, chart, children }: {
+export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, chart, caption, children }: {
   rootRef?: Ref<HTMLDivElement>
   labels: string[]
   groupLabel: string
   viewIndex: number
   select: (index: number) => void
+  caption?: string
   chart: ReactNode
   children: ReactNode
 }) {
@@ -44,6 +45,7 @@ export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, cha
         >
           {chart}
         </div>
+        {caption && <p className="mt-2 text-center text-sm text-muted-foreground">{caption}</p>}
       </div>
 
       {/* 資料 / 程式碼面板 */}

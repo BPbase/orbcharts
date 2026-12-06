@@ -27,10 +27,10 @@ export const DEFAULT_CONTAINER: Container = {
 }
 
 export const DEFAULT_CATEGORY_AXIS_STYLE = {
-  label: '',
+  title: '',
   // labelAnchor: 'start',
-  labelOffset: [0, 0] as [number, number],
-  labelColorType: 'primary',
+  titleOffset: [0, 0] as [number, number],
+  titleColorType: 'primary',
   axisLineVisible: true,
   axisLineColorType: 'primary',
   ticks: 'all',

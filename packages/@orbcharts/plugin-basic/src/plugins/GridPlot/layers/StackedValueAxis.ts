@@ -1,3 +1,4 @@
+import { axisTitleRules } from '../../../utils/axisTitle'
 import * as d3 from 'd3'
 import {
   Subject,
@@ -28,21 +29,7 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
   initShow: false,
   validator: (params) => {
     const result = validateObject(params, {
-      label: {
-        toBeTypes: ['string']
-      },
-      labelOffset: {
-        toBe: '[number, number]',
-        test: (value: any) => {
-          return Array.isArray(value)
-            && value.length === 2
-            && typeof value[0] === 'number'
-            && typeof value[1] === 'number'
-        }
-      },
-      labelColorType: {
-        toBeOption: 'ColorType',
-      },
+      ...axisTitleRules,
       axisLineVisible: {
         toBeTypes: ['boolean']
       },

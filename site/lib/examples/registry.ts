@@ -28,7 +28,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'gridData',
     chart: {
       plugins: [
-        { type: 'GridPlot', params: { Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} } },
+        { type: 'GridPlot', params: { Bar: {}, CategoryAxis: { title: 'Quarter' }, ValueAxis: { title: 'Revenue (USD thousands)' }, CategoryZoom: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
@@ -106,7 +106,7 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [
         {
           type: 'GridPlot',
-          params: { StackedBar: {}, CategoryAxis: {}, StackedValueAxis: {}, CategoryZoom: {} },
+          params: { StackedBar: {}, CategoryAxis: {}, StackedValueAxis: { title: 'Total revenue (USD thousands)' }, CategoryZoom: {} },
         },
         { type: 'Tooltip' },
         { type: 'Legend' },
@@ -891,7 +891,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'scatterData',
     chart: {
       plugins: [
-        { type: 'ScatterPlot', params: { Bubble: {}, XYAxes: {}, XYGuide: {}, XZoom: {} } },
+        { type: 'ScatterPlot', params: { Bubble: {}, XYAxes: { xAxis: { title: 'Unit price (USD)' }, yAxis: { title: 'Monthly sales (units)' } }, XYGuide: {}, XZoom: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
@@ -944,7 +944,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'densityData',
     chart: {
       plugins: [
-        { type: 'ScatterPlotWithHexbin', params: { Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} } },
+        { type: 'ScatterPlotWithHexbin', params: { Hexbin: { radius: 12 }, XYAxes: { xAxis: { title: 'X measurement' }, yAxis: { title: 'Y measurement' } }, XZoom: {} } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
@@ -1152,9 +1152,9 @@ export const exampleRegistry: ExampleSpec[] = [
           params: {
             RacingBar: { barRadius: 4 },
             ValueLabel: {},
-            SeriesLabel: {},
+            SeriesLabel: { title: 'Language' },
             FrameLabel: {},
-            ValueAxis: {},
+            ValueAxis: { title: 'Popularity index' },
             autoplay: true,
             loop: true,
             frameInterval: 600,
@@ -1194,7 +1194,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'racingData',
     chart: {
       plugins: [
-        { type: 'RacingPlot', params: { RacingLine: {}, RacingAxes: {}, FrameLabel: {}, loop: true, frameInterval: 600 } },
+        { type: 'RacingPlot', params: { RacingLine: {}, RacingAxes: { xAxis: { title: 'Quarter' }, yAxis: { title: 'Popularity index' } }, FrameLabel: {}, loop: true, frameInterval: 600 } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
@@ -1213,8 +1213,8 @@ export const exampleRegistry: ExampleSpec[] = [
           type: 'RankPlot',
           params: {
             RankBubble: {},
-            RankAxis: {},
-            CategoryAxis: {},
+            RankAxis: { title: 'Destination rank' },
+            CategoryAxis: { title: 'Month' },
             CategoryZoom: {},
           },
         },
@@ -1234,8 +1234,8 @@ export const exampleRegistry: ExampleSpec[] = [
           type: 'RangePlot',
           params: {
             RangeBar: { rangeDimensions: ['low', 'high'], barRadius: true },
-            CategoryAxis: {},
-            ValueAxis: {},
+            CategoryAxis: { title: 'Month' },
+            ValueAxis: { title: 'Temperature (°C)' },
             CategoryGuide: {},
             CategoryZoom: {},
           },
@@ -1441,7 +1441,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       encoding: { color: { by: 'value' } },
       plugins: [
-        { type: 'MatrixPlot', params: { HeatCell: {}, SeriesAxis: {}, CategoryAxis: {} } },
+        { type: 'MatrixPlot', params: { HeatCell: {}, SeriesAxis: { title: 'Sales channel' }, CategoryAxis: { title: 'Quarter' } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
@@ -1494,7 +1494,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
       plugins: [
-        { type: 'DistributionPlot', params: { Histogram: {}, ValueAxis: {} } },
+        { type: 'DistributionPlot', params: { Histogram: {}, ValueAxis: { title: 'Inspection time (s)' } } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
@@ -1593,7 +1593,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'gridData',
     chart: {
       plugins: [
-        { type: 'PolarPlot', params: { Radar: {}, PolarAxis: {} } },
+        { type: 'PolarPlot', params: { Radar: {}, PolarAxis: { title: 'Revenue (USD thousands)' } } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
@@ -1686,7 +1686,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       encoding: timelineEncoding,
       plugins: [
-        { type: 'TimelinePlot', params: { TaskBar: { intervalDimensions: ['start', 'end'] }, TimeAxis: {}, ReferenceLine: { label: 'Today' } } },
+        { type: 'TimelinePlot', params: { TaskBar: { intervalDimensions: ['start', 'end'] }, TimeAxis: { title: 'Project date' }, ReferenceLine: { label: 'Today' } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },

@@ -1,3 +1,4 @@
+import { defaultAxisTitle } from '../../utils/axisTitle'
 import type {
   PolarPlotPluginParams,
   PolarPlotPolarAxisParams,
@@ -37,6 +38,7 @@ export const DEFAULT_POLAR_PLOT_PARAMS: PolarPlotPluginParams = {
 DEFAULT_POLAR_PLOT_PARAMS.visibleFilter.toString = () => '(_datum) => true'
 
 export const DEFAULT_POLAR_AXIS_PARAMS: PolarPlotPolarAxisParams = {
+  ...defaultAxisTitle,
   gridShape: 'auto',
   gridLineVisible: true,
   spokeLineVisible: true,

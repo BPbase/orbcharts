@@ -1,3 +1,4 @@
+import type { AxisTitleParams } from '../../utils/axisTitle'
 import type { Observable } from 'rxjs'
 import type { TimeTicksEvery } from '../../utils/timeTicks'
 import type { ColorType, ModelDatumMultivariate } from '@orbcharts/core'
@@ -24,13 +25,7 @@ export interface TimelinePlotMilestoneParams {
   /** 顯示可容納的事件名稱。 */
   labelVisible: boolean
 }
-export interface TimelinePlotTimeAxisParams {
-  /** 時間軸標題。 */
-  label: string
-  /** 軸標題的水平、垂直位移（px）。 */
-  labelOffset: [number, number]
-  /** 軸標題的主題色。 */
-  labelColorType: ColorType
+export interface TimelinePlotTimeAxisParams extends AxisTitleParams {
   /** 是否顯示時間軸基線。 */
   axisLineVisible: boolean
   /** 時間軸基線的主題色。 */

@@ -21,8 +21,8 @@ export const TimeAxis = defineSVGLayer<Context, Plugin, TimelinePlotTimeAxisPara
       toBe: 'auto | all | count | { every, step? }', test: v => v === 'auto' || v === 'all' || Number.isSafeInteger(v) && v >= 0 ||
         v && TIME_UNITS.includes(v.every) && (v.step === undefined || Number.isSafeInteger(v.step) && v.step > 0)
     },
-    label: { toBeTypes: ['string'] }, labelOffset: { toBe: '[x, y]', test: v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) },
-    labelColorType: { toBeOption: 'ColorType' }, axisLineVisible: { toBeTypes: ['boolean'] }, axisLineColorType: { toBeOption: 'ColorType' },
+    title: { toBeTypes: ['string'] }, titleOffset: { toBe: '[x, y]', test: v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) },
+    titleColorType: { toBeOption: 'ColorType' }, axisLineVisible: { toBeTypes: ['boolean'] }, axisLineColorType: { toBeOption: 'ColorType' },
     tickLineVisible: { toBeTypes: ['boolean'] }, tickFullLine: { toBeTypes: ['boolean'] }, tickLineDashArray: { toBeTypes: ['string'] },
     tickPadding: { toBe: 'non-negative number', test: v => Number.isFinite(v) && v >= 0 },
     tickTextRotate: { toBe: 'auto | number', test: v => v === 'auto' || Number.isFinite(v) },
@@ -77,14 +77,14 @@ export const TimeAxis = defineSVGLayer<Context, Plugin, TimelinePlotTimeAxisPara
         const categories = data.categories.map((label, row) => ({ label, y: bounds.y(row) }))
         const widest = categories.reduce((w, c) => Math.max(w, measureTextWidth(c.label, fontSize)), 0)
         const margin = footprint(texts, angle) / 2
-        context.updateAxisRequiredPadding('TimeAxis', { left: Math.ceil(Math.max(widest + 8, margin)), right: Math.ceil(Math.max(margin, p.label ? p.labelOffset[0] : 0)),
-          top: 0, bottom: Math.ceil(p.tickPadding + height + (p.label ? fontSize + Math.max(0, p.labelOffset[1]) + 4 : 0)) }, layout)
+        context.updateAxisRequiredPadding('TimeAxis', { left: Math.ceil(Math.max(widest + 8, margin)), right: Math.ceil(Math.max(margin, p.title ? p.titleOffset[0] : 0)),
+          top: 0, bottom: Math.ceil(p.tickPadding + height + (p.title ? fontSize + Math.max(0, p.titleOffset[1]) + 4 : 0)) }, layout)
         root.attr('font-size', fontSize).attr('fill', getColor(p.tickTextColorType, theme))
         grid.selectAll('line').data(p.tickLineVisible ? visible : []).join('line')
           .attr('x1', t => t.x).attr('x2', t => t.x).attr('y1', y).attr('y2', p.tickFullLine ? layout.top : y + 6)
           .attr('stroke', getColor(p.tickColorType, theme)).attr('stroke-dasharray', p.tickLineDashArray)
-        title.attr('x', layout.left + layout.width + p.labelOffset[0]).attr('y', textY + height / 2 + fontSize / 2 + 4 + p.labelOffset[1])
-          .attr('fill', getColor(p.labelColorType, theme)).text(data.domain ? p.label : '')
+        title.attr('x', layout.left + layout.width + p.titleOffset[0]).attr('y', textY + height / 2 + fontSize / 2 + 4 + p.titleOffset[1])
+          .attr('fill', getColor(p.titleColorType, theme)).text(data.domain ? p.title : '')
         time.selectAll('text').data(visible).join('text').attr('x', t => t.x)
           .attr('y', textY).attr('transform', t => angle ? `rotate(${angle},${t.x},${textY})` : null)
           .each(function (tick) {

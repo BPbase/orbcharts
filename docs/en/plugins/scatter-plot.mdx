@@ -153,9 +153,9 @@ Contains an `xAxis` and a `yAxis` config with the same structure:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `''` | Axis label |
-| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
-| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `title` | `string` | `''` | Axis title |
+| `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
+| `titleColorType` | `ColorType` | `'primary'` | Axis title color |
 | `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
 | `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (see [Locale and Number Formats](/docs/api/format)) |
@@ -304,3 +304,7 @@ const subscription = chart.context.event$.subscribe(event => {
 // When disposing of the chart
 subscription.unsubscribe()
 ```
+
+## Axis titles
+
+`XYAxes.xAxis`, `XYAxes.yAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).

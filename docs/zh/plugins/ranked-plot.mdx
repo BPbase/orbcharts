@@ -160,9 +160,9 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `label` | `string` | `''` | 軸標籤 |
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `seriesLabelPadding` | `number` | `20` | 系列標籤內距 |
 | `seriesLabelColorType` | `ColorType` | `'primary'` | 系列標籤顏色 |
 
@@ -170,9 +170,9 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `label` | `string` | `''` | 軸標籤 |
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)）。類別為時間時 `'auto'` 依時間單位選擇刻度，`{ every: 'month', step?: number }` 指定時間間隔（見 [日期格式](/docs/api/format#日期格式)） |
@@ -244,3 +244,7 @@ new RankPlot(params?: DeepPartial<RankPlotPluginParams & RankPlotAllLayerParams>
 - [GridPlot](/docs/plugins/grid-plot) — 同為 `grid` 資料格式的核心 Plugin
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
+
+## 圖軸標題
+
+`CategoryAxis`、`RankAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。

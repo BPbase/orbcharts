@@ -1,3 +1,4 @@
+import { axisTitleRules, renderAxisTitle } from '../../../utils/axisTitle'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineSVGLayer, validateObject } from '@orbcharts/core'
@@ -45,6 +46,7 @@ export const PolarAxis = defineSVGLayer<
         toBe: '"auto" | "circle" | "polygon"',
         test: v => v === 'auto' || v === 'circle' || v === 'polygon'
       },
+      ...axisTitleRules,
       gridLineVisible: { toBeTypes: ['boolean'] },
       spokeLineVisible: { toBeTypes: ['boolean'] },
       gridLineColorType: { toBeTypes: ['string'] },
@@ -77,28 +79,25 @@ export const PolarAxis = defineSVGLayer<
     combineLatest({
       categoryLabels: context.categoryLabels$,
       fontSizePx: context.fontSizePx$,
-      layerParams: layerParams$
+      layerParams: layerParams$, layout: context.layout$, theme: context.theme$
     }).pipe(
       debounceTime(0),
       takeUntil(destroy$)
-    ).subscribe(({ categoryLabels, fontSizePx, layerParams }) => {
-      if (!layerParams.categoryLabelVisible || categoryLabels.length === 0) {
-        context.updateAxisRequiredPadding(layerName, { top: 0, right: 0, bottom: 0, left: 0 })
-        return
-      }
+    ).subscribe(({ categoryLabels, fontSizePx, layerParams, layout, theme }) => {
       const maxLabelW = categoryLabels.reduce(
         (max, label) => Math.max(max, estimateTextWidth(label, fontSizePx)),
         0
       )
       const pad = Math.max(0, layerParams.categoryLabelPadding)
-      const vPad = Math.ceil(pad + fontSizePx * 1.25)
-      const hPad = Math.ceil(pad + Math.min(maxLabelW, 96) * 0.72)
-      context.updateAxisRequiredPadding(layerName, {
+      const showLabels = layerParams.categoryLabelVisible && categoryLabels.length > 0
+      const vPad = showLabels ? Math.ceil(pad + fontSizePx * 1.25) : 0
+      const hPad = showLabels ? Math.ceil(pad + Math.min(maxLabelW, 96) * 0.72) : 0
+      context.updateAxisRequiredPadding(layerName, renderAxisTitle(rootG.node()!, layerParams, theme, layout, {
         top: vPad,
         bottom: vPad,
         left: hPad,
         right: hPad
-      })
+      }, 'top'))
     })
 
     combineLatest({

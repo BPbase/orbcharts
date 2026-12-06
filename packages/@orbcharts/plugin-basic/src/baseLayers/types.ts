@@ -31,9 +31,9 @@ export interface BaseDotsParams {
     onlyShowHighlighted: boolean;
 }
 export interface BaseCategoryAxisParams {
-    label: string;
-    labelOffset: [number, number];
-    labelColorType: ColorType;
+    title: string;
+    titleOffset: [number, number];
+    titleColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
     /** 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'） */
@@ -142,9 +142,9 @@ export type BaseTooltipParams = {
     }) => string[] | string);
 };
 export interface BaseValueAxisParams {
-    label: string;
-    labelOffset: [number, number];
-    labelColorType: ColorType;
+    title: string;
+    titleOffset: [number, number];
+    titleColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
@@ -159,9 +159,9 @@ export interface BaseValueAxisParams {
     tickTextColorType: ColorType;
 }
 export interface BaseXAxisParams {
-    label: string;
-    labelOffset: [number, number];
-    labelColorType: ColorType;
+    title: string;
+    titleOffset: [number, number];
+    titleColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
@@ -175,9 +175,9 @@ export interface BaseXAxisParams {
     tickTextColorType: ColorType;
 }
 export interface BaseYAxisParams {
-    label: string;
-    labelOffset: [number, number];
-    labelColorType: ColorType;
+    title: string;
+    titleOffset: [number, number];
+    titleColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */

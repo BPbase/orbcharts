@@ -74,9 +74,9 @@ export const DEFAULT_SCATTER_PLOT_X_Y_GUIDE_PARAMS: ScatterPlotXYGuideParams = {
 
 export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
   xAxis: {
-    label: '',
-    labelOffset: [0, 0],
-    labelColorType: 'primary',
+    title: '',
+    titleOffset: [0, 0],
+    titleColorType: 'primary',
     axisLineVisible: false,
     axisLineColorType: 'primary',
     ticks: 'auto',
@@ -89,9 +89,9 @@ export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
     tickTextColorType: 'primary'
   },
   yAxis: {
-    label: '',
-    labelOffset: [0, 0],
-    labelColorType: 'primary',
+    title: '',
+    titleOffset: [0, 0],
+    titleColorType: 'primary',
     axisLineVisible: false,
     axisLineColorType: 'primary',
     ticks: 'auto',

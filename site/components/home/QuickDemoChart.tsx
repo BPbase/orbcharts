@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useLocale } from 'next-intl'
 import { OrbCharts } from '@orbcharts/core'
 import { pulsar } from '@orbcharts/theme-basic'
-import type { RawData, PluginEntity } from '@orbcharts/core'
+import type { PluginEntity } from '@orbcharts/core'
 import {
   GridPlot,
   PartitionPlot,
@@ -14,13 +15,12 @@ import {
   Tooltip,
   Legend,
 } from '@orbcharts/plugin-basic'
-import type { DeepPartial, Encoding } from '@orbcharts/core'
 import {
-  entities,
-  treeData,
-  graphData,
+  homeDemoData,
+  demoViews,
+  companyAxes,
+  financialAxes,
   defaultEncoding,
-  categoricalEncoding,
   type DemoViewKey,
 } from '@/lib/home-demo-data'
 
@@ -31,55 +31,37 @@ interface Props {
 /** 每個展示視圖對應的資料 + Encoding + Plugin 組合；切換視圖時一併替換 */
 const viewConfig: Record<
   DemoViewKey,
-  { data: RawData; encoding: DeepPartial<Encoding>; plugins: () => PluginEntity<any, any, any>[] }
+  { plugins: (locale: string) => PluginEntity<any, any, any>[] }
 > = {
   bar: {
-    data: entities,
-    encoding: defaultEncoding,
-    plugins: () => [new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }), new Tooltip(), new Legend()],
+    plugins: locale => [new GridPlot({ Bar: {}, ...companyAxes(locale) }), new Tooltip(), new Legend()],
   },
   bubble: {
-    data: entities,
-    encoding: defaultEncoding,
     plugins: () => [new PartitionPlot({ Bubble: {} }), new Tooltip(), new Legend()],
   },
   xyBubble: {
-    data: entities,
-    encoding: defaultEncoding,
-    plugins: () => [new ScatterPlot({ Bubble: {}, XYAxes: {} }), new Tooltip(), new Legend()],
+    plugins: locale => [new ScatterPlot({ Bubble: {}, ...financialAxes(locale) }), new Tooltip(), new Legend()],
   },
   categoricalBubble: {
-    data: entities,
-    encoding: categoricalEncoding,
-    plugins: () => [
-      new GridPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} }),
+    plugins: locale => [
+      new GridPlot({ CategoryBubble: {}, ...companyAxes(locale) }),
       new Tooltip(),
       new Legend(),
     ],
   },
   radar: {
-    data: entities,
-    encoding: categoricalEncoding,
-    plugins: () => [new PolarPlot({ Radar: {}, PolarAxis: {} }), new Tooltip(), new Legend()],
+    plugins: locale => [new PolarPlot({ Radar: {}, PolarAxis: companyAxes(locale).ValueAxis }), new Tooltip(), new Legend()],
   },
   waffle: {
-    data: entities,
-    encoding: categoricalEncoding,
     plugins: () => [new PartitionPlot({ Waffle: {} }), new Tooltip(), new Legend()],
   },
   rose: {
-    data: entities,
-    encoding: categoricalEncoding,
     plugins: () => [new PartitionPlot({ Rose: {}, RoseLabel: {} }), new Tooltip(), new Legend()],
   },
   networkBubble: {
-    data: graphData,
-    encoding: defaultEncoding,
-    plugins: () => [new NetworkPlot({ ForceDirectedBubble: {} }), new Tooltip(), new Legend()],
+    plugins: () => [new NetworkPlot({ graphicRenderer: 'svg', ForceDirectedBubble: {} }), new Tooltip(), new Legend()],
   },
   treeMap: {
-    data: treeData,
-    encoding: defaultEncoding,
     plugins: () => [new HierarchyPlot(), new Tooltip(), new Legend()],
   },
 }
@@ -87,10 +69,14 @@ const viewConfig: Record<
 /**
  * 快速展示圖表本體：建立一次 OrbCharts 實例，
  * 切換視圖時以 setData() + setPlugins() 同時換資料與圖表類型——
- * 具象化「同一組資料，切換出 7 種圖表」。
+ * 具象化「同一組資料，切換出 9 種圖表」。
  * 本元件以 next/dynamic（ssr: false）載入，僅在 client 執行。
  */
 export default function QuickDemoChart({ view }: Props) {
+  const viewInfo = demoViews.find(item => item.key === view)!
+  const locale = useLocale()
+  const data = homeDemoData(locale)[viewInfo.dataset]
+  const encoding = 'encoding' in viewInfo ? viewInfo.encoding : defaultEncoding
   const domRef = useRef<HTMLDivElement | null>(null)
   const chartRef = useRef<InstanceType<typeof OrbCharts> | null>(null)
 
@@ -98,10 +84,10 @@ export default function QuickDemoChart({ view }: Props) {
   useEffect(() => {
     if (!domRef.current) return
     const chart = new OrbCharts(domRef.current, {
-      data: viewConfig[view].data,
-      encoding: viewConfig[view].encoding,
+      data,
+      encoding,
       theme: pulsar,
-      plugins: viewConfig[view].plugins(),
+      plugins: viewConfig[view].plugins(locale),
     })
     chartRef.current = chart
     return () => {
@@ -121,10 +107,10 @@ export default function QuickDemoChart({ view }: Props) {
     }
     const chart = chartRef.current
     if (!chart) return
-    chart.setData(viewConfig[view].data)
-    chart.updateEncoding(viewConfig[view].encoding)
-    chart.setPlugins(viewConfig[view].plugins())
-  }, [view])
+    chart.setData(data)
+    chart.updateEncoding(encoding)
+    chart.setPlugins(viewConfig[view].plugins(locale))
+  }, [view, data, encoding, locale])
 
   // relative：OrbCharts 的 SVG 為 position:absolute，容器必須是 positioned ancestor
   return <div ref={domRef} className="relative h-full w-full" />

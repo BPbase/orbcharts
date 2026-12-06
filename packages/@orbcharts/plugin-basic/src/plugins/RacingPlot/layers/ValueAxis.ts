@@ -1,3 +1,4 @@
+import { axisTitleRules } from '../../../utils/axisTitle'
 import { withNumberFormats } from '../../../utils/format'
 import * as d3 from 'd3'
 import {
@@ -23,18 +24,7 @@ export const ValueAxis = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlugi
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
-      labelOffset: {
-        toBe: '[number, number]',
-        test: (value: any) => {
-          return Array.isArray(value)
-            && value.length === 2
-            && typeof value[0] === 'number'
-            && typeof value[1] === 'number'
-        }
-      },
-      labelColorType: {
-        toBeOption: 'ColorType',
-      },
+      ...axisTitleRules,
       axisLineVisible: {
         toBeTypes: ['boolean']
       },
