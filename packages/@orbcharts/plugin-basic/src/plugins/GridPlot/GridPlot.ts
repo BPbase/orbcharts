@@ -12,7 +12,7 @@ import {
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import type { GridPlotExtendContext, GridPlotPluginParams, GridPlotAllLayerParams } from './types'
 import type { CategoryAxisTickLabelLayout } from '../../baseLayers/BaseCategoryAxis'
-import { defineSVGPlugin } from '@orbcharts/core'
+import { definePlotPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_SERIES_PLOT_PARAMS } from './defaults'
 import {
@@ -77,7 +77,7 @@ const timeLayers = new Set(['Line', 'Area', 'Point', 'CategoryAxis', 'CategoryGu
 
 // layers 傳入「建構子」，由 createPlugin 在每個 plugin 實例建立時各自實例化
 //（不可在 module 層級共用 layer 單例，否則同頁多個 plugin 實例會互搶 layer）
-export const GridPlot = defineSVGPlugin<
+export const GridPlot = definePlotPlugin<
   GridPlotExtendContext,
   GridPlotPluginParams,
   GridPlotAllLayerParams

@@ -12,7 +12,7 @@ related:
 
 # 自訂 Plugin
 
-OrbCharts 內建的 `GridPlot`、`PartitionPlot` 等 Plugin 都是用 `defineSVGPlugin` 建立的。當內建 Plugin 無法滿足需求時，你可以用同一套 API 打造自己的 Plugin。
+內建的繪圖 Plugin 使用 `definePlotPlugin`，沿用 `defineSVGPlugin` 的設定與生命週期。自訂繪圖 Plugin 如需參與跨資料集的高亮，可使用此工廠，提供 `datasetIndex` 與 `styles.unhighlightedOpacity`。它以 Plugin 的 `shared.hoveredDataset` 公開來源，僅對資料圖形與標籤層（layerIndex 3、4、6、7）套用跨資料集淡出。
 
 > **注意**：這是**進階 API**，假設你已熟悉 [核心概念](/docs/getting-started/core-concepts) 與 [Plugin 通用 API](/docs/api/plugin-api)，並對 RxJS Observable 與 D3.js 有基本了解。一般使用情境通常不需要自訂 Plugin。
 

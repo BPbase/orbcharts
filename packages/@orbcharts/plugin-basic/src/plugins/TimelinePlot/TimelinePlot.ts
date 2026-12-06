@@ -1,5 +1,5 @@
 import { BehaviorSubject, combineLatest, distinctUntilChanged, map, shareReplay } from 'rxjs'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { layoutObservable, highlightObservable } from '../../utils/observables'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
@@ -11,7 +11,7 @@ import { TimeAxis, ReferenceLine } from './layers/axes'
 import type { TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotAllLayerParams } from './types'
 
 /** 依連續時間與類別排列任務區間及里程碑。 */
-export const TimelinePlot = defineSVGPlugin<TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotAllLayerParams>({
+export const TimelinePlot = definePlotPlugin<TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotAllLayerParams>({
   name: 'TimelinePlot',
   defaultParams: DEFAULT_TIMELINE_PLOT_PARAMS,
   layers: [TimeAxis, TaskBar, Milestone, ReferenceLine, TimeBubble],

@@ -374,6 +374,13 @@ export const createPlugin = <
     // 更新 layer elements
     const { layerElements } = updateLayerElements(pluginSetupProps, shownLayerNamesSeq, currentRenderer)
 
+    const layerGroups = layers.flatMap(layer => {
+      const node = layerElements[layer._name]
+      if (!node) return []
+      const element = node.tagName.toLowerCase() === 'canvas' ? node.parentNode?.parentNode as SVGElement : node as SVGElement
+      return element ? [{ element, layerIndex: layer._layerIndex }] : []
+    })
+    pluginSetupProps = { ...pluginSetupProps, layerGroups }
     // init plugin
     if (config.setup) {
       destroySetup = config.setup(pluginSetupProps)

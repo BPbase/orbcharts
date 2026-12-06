@@ -13,6 +13,8 @@ related:
 
 OrbCharts 的所有色彩、明暗模式與字級都集中在 `Theme`。本篇示範常見的兩件事:**切換深色模式**與**換掉資料色盤**。完整的 `Theme` 結構與欄位說明請見 [Theme](/docs/api/theme)。
 
+同一張圖依 dataset 順序為不同系列分配色票，同名系列跨 dataset 共用顏色。預設移入單筆資料時，其他 dataset 的資料圖形與標籤使用各自的 `styles.unhighlightedOpacity`。
+
 ## 建立時帶入主題
 
 建立圖表時必須傳入完整的 `theme`。可直接使用 `theme: orionSpur`，也可展開主題調整字級或明暗模式。

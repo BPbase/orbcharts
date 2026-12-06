@@ -706,12 +706,13 @@ export const createChart: CreateChart = (element, options) => {
     const graphData$ = combineLatest([
       rawData$,
       currentEncoding$,
-      currentTheme$
+      currentTheme$,
+      seriesColorKeys$
     ]).pipe(
       debounceTime(0),
-      map(([rawData, encoding, theme]) => {
+      map(([rawData, encoding, theme, keys]) => {
         try {
-          const data = createGraphData(rawData, encoding, theme)
+          const data = createGraphData(rawData, encoding, theme, keys)
           updateColorDomains('graph', data, encoding)
           return data
         } catch (e) {
@@ -730,12 +731,13 @@ export const createChart: CreateChart = (element, options) => {
     const treeData$ = combineLatest([
       rawData$,
       currentEncoding$,
-      currentTheme$
+      currentTheme$,
+      seriesColorKeys$
     ]).pipe(
       debounceTime(0),
-      map(([rawData, encoding, theme]) => {
+      map(([rawData, encoding, theme, keys]) => {
         try {
-          const data = createTreeData(rawData, encoding, theme)
+          const data = createTreeData(rawData, encoding, theme, keys)
           updateColorDomains('tree', data, encoding)
           return data
         } catch (e) {

@@ -5,7 +5,7 @@ import {
   map,
   shareReplay
 } from 'rxjs'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import {
   fontSizePxObservable,
@@ -38,7 +38,7 @@ import type {
 let polarPlotIdSeq = 0
 
 /** 以 grid 資料繪製極座標圖表（雷達圖、放射長條圖、放射堆疊長條圖）。 */
-export const PolarPlot = defineSVGPlugin<
+export const PolarPlot = definePlotPlugin<
   PolarPlotExtendContext,
   PolarPlotPluginParams,
   PolarPlotAllLayerParams

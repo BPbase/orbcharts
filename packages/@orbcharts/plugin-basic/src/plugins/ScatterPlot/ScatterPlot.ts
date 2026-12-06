@@ -14,7 +14,7 @@ import {
 } from 'rxjs'
 
 import type { ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotAllLayerParams } from './types'
-import { defineSVGPlugin, type DefinePluginConfig } from '@orbcharts/core'
+import { definePlotPlugin, type DefinePluginConfig } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_SCATTER_PLOT_PARAMS } from './defaults'
 import {
@@ -586,4 +586,4 @@ export const scatterPlotConfig: DefinePluginConfig<
   },
 }
 
-export const ScatterPlot = defineSVGPlugin(scatterPlotConfig)
+export const ScatterPlot = definePlotPlugin(scatterPlotConfig)

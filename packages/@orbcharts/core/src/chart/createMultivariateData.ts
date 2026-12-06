@@ -188,7 +188,7 @@ export const createMultivariateData = (rawData: RawData, encoding: Encoding, the
               series: seriesName,
               category: categoryName,
               dataset: datasetName
-            }, theme, colorKeys?.get(datasetName)),
+            }, theme, colorKeys),
             multivariate,
             series: seriesName,
             seriesIndex: seriesIndex,

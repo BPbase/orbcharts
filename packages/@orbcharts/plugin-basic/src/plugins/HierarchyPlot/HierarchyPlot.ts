@@ -14,7 +14,7 @@ import {
 } from 'rxjs'
 
 import type { HierarchyPlotExtendContext, HierarchyPlotPluginParams, HierarchyPlotAllLayerParams } from './types'
-import { defineSVGPlugin } from '@orbcharts/core'
+import { definePlotPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_HIERARCHY_PLOT_PLUGIN_PARAMS } from './defaults'
 import {
@@ -38,7 +38,7 @@ import { Tree } from './layers/Tree'
 import { CirclePack } from './layers/CirclePack'
 import { ForceTree } from './layers/ForceTree'
 import { createAutoPadding } from '../../utils/autoPadding'
-export const HierarchyPlot = defineSVGPlugin<
+export const HierarchyPlot = definePlotPlugin<
   HierarchyPlotExtendContext,
   HierarchyPlotPluginParams,
   HierarchyPlotAllLayerParams

@@ -11,7 +11,7 @@ import {
 } from 'rxjs'
 
 import type { RankPlotExtendContext, RankPlotPluginParams, RankPlotAllLayerParams } from './types'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_RANK_PLOT_PLUGIN_PARAMS } from './defaults'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 import {
@@ -50,7 +50,7 @@ import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/catego
 
 let rankPlotIdSeq = 0
 
-export const RankPlot = defineSVGPlugin<
+export const RankPlot = definePlotPlugin<
   RankPlotExtendContext,
   RankPlotPluginParams,
   RankPlotAllLayerParams

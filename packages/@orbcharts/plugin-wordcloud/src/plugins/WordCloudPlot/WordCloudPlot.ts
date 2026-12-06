@@ -1,9 +1,9 @@
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS } from './defaults'
 import type { WordCloudPlotPluginParams, WordCloudPlotAllLayerParams } from './types'
 import { Words } from './layers/Words'
 
-export const WordCloudPlot = defineSVGPlugin<{}, WordCloudPlotPluginParams, WordCloudPlotAllLayerParams>({
+export const WordCloudPlot = definePlotPlugin<{}, WordCloudPlotPluginParams, WordCloudPlotAllLayerParams>({
   name: 'WordCloudPlot',
   layers: [Words],
   layerRenderer: params => params.graphicRenderer,

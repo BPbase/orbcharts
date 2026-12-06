@@ -509,6 +509,12 @@ function createEachPieLabel (context: {
       fontSizePx: data.fontSizePx
     })
 
+    for (const eventName of ['mouseover', 'mousemove', 'mouseout', 'click'] as const) {
+      textSelection.on(eventName, (event: MouseEvent, datum) => {
+        context.eventTrigger$.next({ eventName, pluginName, layerName, target: datum.pieDatum.data, event })
+      })
+    }
+
     // 等 label 本身的 transition 結束後再進行碰撞檢測
     setTimeout(() => {
       // resolveCollisions(labelSelection, renderData)

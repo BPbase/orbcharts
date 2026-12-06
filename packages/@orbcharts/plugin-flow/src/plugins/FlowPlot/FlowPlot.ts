@@ -5,7 +5,7 @@ import {
   map,
   shareReplay
 } from 'rxjs'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import type {
   FlowPlotAllLayerParams,
   FlowPlotExtendContext,
@@ -27,7 +27,7 @@ import {
 import { Sankey } from './layers/Sankey'
 import { Alluvial } from './layers/Alluvial'
 
-export const FlowPlot = defineSVGPlugin<
+export const FlowPlot = definePlotPlugin<
   FlowPlotExtendContext,
   FlowPlotPluginParams,
   FlowPlotAllLayerParams

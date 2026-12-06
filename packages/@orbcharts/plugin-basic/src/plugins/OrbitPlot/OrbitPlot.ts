@@ -1,5 +1,5 @@
 import { combineLatest, debounceTime, distinctUntilChanged, map, shareReplay } from 'rxjs'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { layoutObservable, highlightObservable } from '../../utils/observables'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
@@ -15,7 +15,7 @@ import type { OrbitPlotExtendContext, OrbitPlotPluginParams, OrbitPlotAllLayerPa
  * - radiusBy 'series'：每個 series 一個軌道（軌道泡泡圖）
  * - radiusBy 'value'：數值越大越靠近中心（中心輻射泡泡圖）
  */
-export const OrbitPlot = defineSVGPlugin<OrbitPlotExtendContext, OrbitPlotPluginParams, OrbitPlotAllLayerParams>({
+export const OrbitPlot = definePlotPlugin<OrbitPlotExtendContext, OrbitPlotPluginParams, OrbitPlotAllLayerParams>({
   name: 'OrbitPlot',
   defaultParams: DEFAULT_ORBIT_PLOT_PARAMS,
   layers: [OrbitRing, OrbitBubble],

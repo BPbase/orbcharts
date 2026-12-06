@@ -55,6 +55,8 @@ export interface PluginInfo extends PluginStateInfo {
 export interface PluginSetupProps<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>> {
   context: ChartContext<ExtendContext>
   pluginParams$: Observable<PluginParams>
+  /** SVG group containing each enabled layer, including Canvas layers. */
+  layerGroups?: ReadonlyArray<{ element: SVGElement; layerIndex: number }>
   /**
    * 公開此 plugin 執行期的狀態（淺層合併），會出現在 context.plugins$ 中該 plugin 的 `shared` 欄位，
    * 讓同一張圖的其他 plugin 能讀取（例如 GridPlot 公開軸所需的留白，讓多個 GridPlot 對齊）。

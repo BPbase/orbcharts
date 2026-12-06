@@ -14,7 +14,7 @@ import {
 } from 'rxjs'
 
 import type { NetworkPlotExtendContext, NetworkPlotPluginParams, NetworkPlotAllLayerParams } from './types'
-import { defineSVGPlugin } from '@orbcharts/core'
+import { definePlotPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS } from './defaults'
 import {
@@ -39,7 +39,7 @@ import { ArcDiagram } from './layers/ArcDiagram'
 import { GroupHull } from './layers/GroupHull'
 import { createAutoPadding } from '../../utils/autoPadding'
 import type { ForceSceneState } from './types'
-export const NetworkPlot = defineSVGPlugin<
+export const NetworkPlot = definePlotPlugin<
   NetworkPlotExtendContext,
   NetworkPlotPluginParams,
   NetworkPlotAllLayerParams

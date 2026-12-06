@@ -1190,10 +1190,10 @@ export const visualCases: VisualCase[] = [
   {
     id: 'partition-nested-donut',
     data: ringData,
-    renderers: null,
-    createPlugins: () => [
-      new PartitionPlot({ ...noAnimation, datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 }, PieLabel: { outerRadius: 0.88, outerRadiusWhileHighlight: 0.9, labelCentroidFactor: 1.7 } }),
-      new PartitionPlot({ ...noAnimation, datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 }, PieLabel: { outerRadius: 0.6, outerRadiusWhileHighlight: 0.62, labelCentroidFactor: 1.4 } }),
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 }, PieLabel: { outerRadius: 0.88, outerRadiusWhileHighlight: 0.9, labelCentroidFactor: 1.7 } }),
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 }, PieLabel: { outerRadius: 0.6, outerRadiusWhileHighlight: 0.62, labelCentroidFactor: 1.4 } }),
       new Tooltip(), new Legend()
     ]
   },

@@ -120,18 +120,18 @@ function sortSeriesNames (rows: RawDataColumn[], encoding: Encoding): string[] {
   return names
 }
 
-/** 各 dataset（以 dataset 名稱為 key）的 series 顏色順序 */
-export type SeriesColorKeys = Map<string, string[]>
+/** 跨 dataset 共用的系列色票順序。 */
+export type SeriesColorKeys = string[]
 
 /**
  * 整張圖共用的 series 顏色順序（encoding.color.by 為 'series' 時，各資料模型依 series 名稱在此順序中的位置取色）：
  * 1. 先放 value 那一側（series、grid 資料）的 series：有 fold 時為展開後的名稱，沒有時為原本的 series
  * 2. 再接上 multivariate 那一側（原本的 series）中還沒出現過的名稱
  * 只依原始資料與 encoding 計算，與畫面上有哪些 Plugin 無關；沒有 fold 時順序與各資料模型的 series 順序相同。
- * 依 dataset 分開計算（不同 dataset 的 series 各自從第一個顏色開始，同既有規則）
+ * 各 dataset 依序共用一份去重的系列順序。
  */
 export function resolveSeriesColorKeys (rawData: RawData, encoding: Encoding): SeriesColorKeys {
-  const result: SeriesColorKeys = new Map()
+  const result = new Map<string, string[]>()
   const folded = applyValueFold(rawData, encoding)
   groupRowsByDataset(folded.rawData, folded.encoding).forEach((rows, datasetName) => {
     result.set(datasetName, sortSeriesNames(rows, folded.encoding))
@@ -149,5 +149,9 @@ export function resolveSeriesColorKeys (rawData: RawData, encoding: Encoding): S
       result.set(datasetName, keys)
     })
   }
-  return result
+  const names = Array.from(result.keys())
+  const order = encoding.dataset.sort
+  const datasets = Array.isArray(order) ? sortNamesBySpecifiedOrder(order, names)
+    : order === 'alphabetical' ? names.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) : names
+  return Array.from(new Set(datasets.flatMap(name => result.get(name) ?? [])))
 }

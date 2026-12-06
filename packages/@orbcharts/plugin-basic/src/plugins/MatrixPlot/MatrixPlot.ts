@@ -1,5 +1,5 @@
 import { type Observable, combineLatest, distinctUntilChanged, map, shareReplay, switchMap } from 'rxjs'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/categoryLink'
 import { layoutObservable, highlightObservable } from '../../utils/observables'
@@ -12,7 +12,7 @@ import { CategoryAxis, SeriesAxis } from './layers/axes'
 import type { MatrixPlotExtendContext, MatrixPlotPluginParams, MatrixPlotAllLayerParams } from './types'
 
 /** 以 grid 資料繪製系列 × 類別矩陣或日曆，以 graph 資料繪製鄰接矩陣。 */
-export const MatrixPlot = defineSVGPlugin<MatrixPlotExtendContext, MatrixPlotPluginParams, MatrixPlotAllLayerParams>({
+export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPluginParams, MatrixPlotAllLayerParams>({
   name: 'MatrixPlot',
   defaultParams: DEFAULT_MATRIX_PLOT_PARAMS,
   layers: [HeatCell, MatrixBubble, SeriesAxis, CategoryAxis],

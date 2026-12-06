@@ -5,7 +5,7 @@ import {
   map,
   shareReplay
 } from 'rxjs'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import type {
   SetPlotAllLayerParams,
   SetPlotExtendContext,
@@ -24,7 +24,7 @@ import {
 } from './contextObservables'
 import { Venn } from './layers/Venn'
 
-export const SetPlot = defineSVGPlugin<
+export const SetPlot = definePlotPlugin<
   SetPlotExtendContext,
   SetPlotPluginParams,
   SetPlotAllLayerParams

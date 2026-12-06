@@ -12,7 +12,7 @@ import {
   takeUntil
 } from 'rxjs'
 import type { RacingPlotExtendContext, RacingPlotPluginParams, RacingPlotAllLayerParams } from './types'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_RACING_PLOT_PLUGIN_PARAMS } from './defaults'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 import {
@@ -45,7 +45,7 @@ import { ValueAxis } from './layers/ValueAxis'
 import { ValueLabel } from './layers/ValueLabel'
 import { createAutoPadding } from '../../utils/autoPadding'
 
-export const RacingPlot = defineSVGPlugin<
+export const RacingPlot = definePlotPlugin<
   RacingPlotExtendContext,
   RacingPlotPluginParams,
   RacingPlotAllLayerParams
