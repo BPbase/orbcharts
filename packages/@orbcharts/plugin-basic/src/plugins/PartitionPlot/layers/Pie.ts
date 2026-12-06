@@ -25,6 +25,7 @@ export const Pie = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPlugi
   defaultParams: DEFAULT_PIE_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
   initShow: false,
+  reuseSetupOnParamsChange: true,
   validator: (params) => {
     const result = validateObject(params, {
       outerRadius: {

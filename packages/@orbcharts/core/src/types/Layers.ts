@@ -77,6 +77,8 @@ export interface DefineLayerConfig<ElementType extends 'svg' | 'canvas', ExtendC
   defaultParams: LayerParams
   layerIndex: number
   initShow: boolean
+  /** Keep the active setup on Layer parameter changes and handle updates through layerParams$. Defaults to false. */
+  reuseSetupOnParamsChange?: boolean
   validator?: (params: DeepPartial<LayerParams>) => ValidatorResult
   setup: (setupProps: LayerSetupProps<ElementType, ExtendContext, PluginParams, LayerParams>) => () => void
 }
@@ -93,6 +95,8 @@ export interface DefineMultiRendererLayerConfig<ExtendContext extends Extendable
   defaultParams: LayerParams
   layerIndex: number
   initShow: boolean
+  /** Keep the active setup on Layer parameter changes and handle updates through layerParams$. Defaults to false. */
+  reuseSetupOnParamsChange?: boolean
   validator?: (params: DeepPartial<LayerParams>) => ValidatorResult
   setup: LayerSetups<ExtendContext, PluginParams, LayerParams>
 }

@@ -1,3 +1,4 @@
+import { createMarkEnter } from '../../../../../shared/markEnter'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineLayer, validateObject } from '@orbcharts/core'
 import type { EventType, LayerSetupProps } from '@orbcharts/core'
@@ -5,6 +6,7 @@ import { DEFAULT_SCATTER_PLOT_PARAMS, scatterPlotPanels } from '@orbcharts/plugi
 import type { ScatterPlotExtendContext, ScatterPlotPluginParams } from '@orbcharts/plugin-basic'
 import { DEFAULT_HEXBIN_PARAMS } from './defaults'
 import { buildHexPanels, type HexCell } from './scene'
+import { createBinKeys } from './binKeys'
 import { svgRenderer, canvasRenderer } from './renderers'
 import type { HexbinParams } from './types'
 
@@ -16,8 +18,9 @@ function setup (props: Props) {
   let hover: { cell: HexCell, event: MouseEvent } | undefined
   let highlighted = new Set<string>()
   let styles = DEFAULT_SCATTER_PLOT_PARAMS.styles
-  let progress = 1
-  let frame = 0
+  const enter = createMarkEnter(draw)
+  const binKeys = createBinKeys()
+  let keys = new Map<HexCell, string>()
   let previousMax = -1
 
   function draw () {
@@ -25,7 +28,7 @@ function setup (props: Props) {
       const binHover = hover && styles.highlightTarget === 'datum'
       const dimmed = binHover ? hover.cell !== cell
         : highlighted.size > 0 && !cell.members.some(d => highlighted.has(d.id))
-      return progress * (dimmed ? styles.unhighlightedOpacity : 1)
+      return enter.alpha(keys.get(cell)!) * (dimmed ? styles.unhighlightedOpacity : 1)
     })
   }
   function emit (eventName: EventType, cell: HexCell, event: MouseEvent) {
@@ -48,7 +51,9 @@ function setup (props: Props) {
     panels: scatterPlotPanels(context), params: props.layerParams$, theme: context.theme$,
     size: context.size$, locale: context.locale$
   }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(({ panels, params, theme, size, locale }) => {
-    cancelAnimationFrame(frame)
+    // Scale and viewport updates can arrive separately. A stale scale would
+    // temporarily clip edge observations and make their bins appear new.
+    if (panels.some(panel => panel.xScale.range()[1] !== panel.width || panel.yScale.range()[0] !== panel.height)) return
     clearHover()
     const scene = buildHexPanels(panels, params.radius, theme, locale, params.countLabel)
     let max = 0
@@ -58,18 +63,12 @@ function setup (props: Props) {
       context.setCountDomain?.(max ? [0, max] : null)
     }
     renderer.update(scene, size, params.radius)
-    const duration = styles.transitionDuration
-    const start = performance.now()
-    function paint (now: number) {
-      progress = duration > 0 ? Math.min(1, (now - start) / duration) : 1
-      draw()
-      if (progress < 1) frame = requestAnimationFrame(paint)
-    }
-    paint(start)
+    keys = binKeys(scene)
+    enter.update([...keys.values()], styles.transitionDuration, t => t)
   })
   return () => {
     destroy$.next()
-    cancelAnimationFrame(frame)
+    enter.stop()
     clearHover()
     context.setCountDomain?.(null)
     renderer.destroy()

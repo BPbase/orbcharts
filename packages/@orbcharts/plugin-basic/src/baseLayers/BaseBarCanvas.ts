@@ -1,7 +1,7 @@
 import * as d3 from 'd3'
 import { bindCanvasHoverEvents } from '../utils/canvasHoverEvents'
 import {
-  combineLatest,
+  animationFrameScheduler, auditTime, combineLatest,
   map,
   debounceTime,
   takeUntil,
@@ -23,11 +23,12 @@ import type { BaseBarParams } from './BaseBar'
 import { groupedBarLayout, calcDelayGroup, calctransitionItem } from './BaseBar'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { resolveDeprecatedZero } from '../utils/autoTicks'
-import { createCanvasTransition, interpolateMatrix } from '../utils/canvasTransition'
+import { barTransitionForLayer, type BarRect } from '../utils/barTransition'
+import { interpolateMatrix } from '../utils/canvasTransition'
 
 /**
  * 長條圖的 canvas 版本：資料計算、幾何與動畫規則皆與 SVG 版（BaseBar）相同
- * - 進場：高度從 1 開始；更新：x、y、寬度立即改變，只有高度補間（依類別索引延遲）；消失：立即移除
+ * - 首次進場依類別錯開；更新時從目前矩形接續變化位置與尺寸
  * - 圖形群組的變形（縮放）以 50ms 補間，同 SVG 群組 transform 的 transition
  * - highlight：套用時立即改變透明度，清除時以 200ms 淡回
  * - 事件：以座標判斷命中的長條，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click
@@ -55,17 +56,14 @@ interface BaseBarCanvasContext {
 }
 
 // 每根長條在「圖形群組座標」中的狀態
-interface BarState {
-  id: string
+interface BarState extends BarRect {
   seriesIndex: number
-  x: number
-  y: number
-  width: number
-  height: number
   radius: [number, number]
   color: string
   datum: ComputedLayoutDatumGrid
 }
+
+const canvasBarMotion = barTransitionForLayer<BarState>()
 
 // 圖形群組變形的補間時間（同 SVG 版 gridSelectionsObservable 中群組 transform 的 transition）
 const GRAPHIC_TRANSFORM_DURATION = 50
@@ -164,7 +162,7 @@ export function createBaseBarCanvas ({
           if (data.params.groupLayout && d.value == null) return
           states.push({
             id: d.id,
-            seriesIndex,
+            seriesIndex, baseline: zeroY,
             x: d.axisX - barHalfWidth + offset(d),
             y: d.axisY < zeroY ? d.axisY : zeroY,
             width,
@@ -260,13 +258,7 @@ export function createBaseBarCanvas ({
     })
   }
 
-  const transition = createCanvasTransition<BarState>({
-    key: bar => bar.id,
-    enter: target => ({ ...target, height: Math.min(1, target.height) }),
-    // 只有高度補間（x、y、寬度立即改變，同 SVG 版）；高度相同時直接使用目標狀態
-    interpolate: (from, to, t) => from.height === to.height ? to : ({ ...to, height: from.height + (to.height - from.height) * t }),
-    draw
-  })
+  const transition = canvasBarMotion(canvas, draw)
 
   // 長條資料改變：補間到新的狀態
   combineLatest({
@@ -274,8 +266,8 @@ export function createBaseBarCanvas ({
     styles: styles$,
     categoryAmount: categoryAmount$
   }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
+    auditTime(0, animationFrameScheduler),
+    takeUntil(destroy$)
   ).subscribe(data => {
     const delayGroup = calcDelayGroup(data.categoryAmount, data.styles.transitionDuration)
     transition.update(data.barStates, {

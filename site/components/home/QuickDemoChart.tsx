@@ -77,7 +77,7 @@ export default function QuickDemoChart({ view }: Props) {
   const viewInfo = demoViews.find(item => item.key === view)!
   const locale = useLocale()
   const data = useHomeData().datasets[viewInfo.dataset]
-  const encoding = homeEncoding(locale, view)
+  const installed = useRef<{ locale: string, view: DemoViewKey } | null>(null)
   const domRef = useRef<HTMLDivElement | null>(null)
   const chartRef = useRef<InstanceType<typeof OrbCharts> | null>(null)
 
@@ -85,11 +85,11 @@ export default function QuickDemoChart({ view }: Props) {
   useEffect(() => {
     if (!domRef.current) return
     const chart = new OrbCharts(domRef.current, {
-      data,
-      encoding,
+      encoding: homeEncoding(locale, view),
       theme: pulsar,
       plugins: viewConfig[view].plugins(locale),
     })
+    installed.current = { locale, view }
     chartRef.current = chart
     return () => {
       chartRef.current = null
@@ -100,7 +100,8 @@ export default function QuickDemoChart({ view }: Props) {
   useEffect(() => { chartRef.current?.setData(data) }, [data])
   useEffect(() => {
     const chart = chartRef.current
-    if (!chart) return
+    if (!chart || (installed.current?.locale === locale && installed.current.view === view)) return
+    installed.current = { locale, view }
     chart.updateEncoding(homeEncoding(locale, view))
     chart.setPlugins(viewConfig[view].plugins(locale))
   }, [locale, view])

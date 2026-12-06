@@ -85,6 +85,7 @@ const chart = new OrbCharts(element, {
 ```ts
 interface ModelDatumSeries {
   id: string            // 唯一識別
+  idGenerated?: boolean // 原始資料省略 id 而由 core 產生時為 true
   index: number         // 在同類別中的索引
   modelType: 'series'
   name: string          // 來自原始資料的 name

@@ -1,4 +1,4 @@
-import * as d3 from 'd3'
+import { createMarkEnter } from '../../../../../../shared/markEnter'
 import {
   combineLatest,
   debounceTime,
@@ -108,8 +108,7 @@ export function createFlowCanvas ({
 
   let nodes: FlowNodeDatum[] = []
   let builtLinks: BuiltFlowLink[] = []
-  let enterAlpha = 1
-  let enterTimer: d3.Timer | null = null
+  const enter = createMarkEnter(() => draw())
 
   let highlightNodeIds = new Set<string>()
   let highlightEdgeIds = new Set<string>()
@@ -178,7 +177,7 @@ export function createFlowCanvas ({
       }
 
       ctx.save()
-      ctx.globalAlpha = alpha * enterAlpha
+      ctx.globalAlpha = alpha * enter.alpha('link:' + link.id)
       ctx.strokeStyle = strokeStyle
       ctx.lineWidth = link.width
       ctx.stroke(item.path)
@@ -190,7 +189,7 @@ export function createFlowCanvas ({
       const alpha = !hasHl || activeNodeIds.has(node.id) ? 1 : unhighlightedOpacity
       const fillColor = getDatumColor({ colorType: currentParams.nodeColorType, datumColor: node.datum.color, theme: currentTheme })
       ctx.save()
-      ctx.globalAlpha = alpha * enterAlpha
+      ctx.globalAlpha = alpha * enter.alpha('node:' + node.id)
       ctx.fillStyle = fillColor
       drawRoundedRect(
         ctx,
@@ -214,7 +213,7 @@ export function createFlowCanvas ({
         const alpha = !hasHl || activeNodeIds.has(node.id) ? 1 : unhighlightedOpacity
         const pos = computeFlowLabelPosition(node, layout.width, currentParams.labelOffset, currentParams.labelPosition)
         ctx.save()
-        ctx.globalAlpha = alpha * enterAlpha
+        ctx.globalAlpha = alpha * enter.alpha('node:' + node.id)
         ctx.fillStyle = currentParams.labelColorType === 'data' ? node.datum.color : themeLabelColor
         ctx.textAlign = pos.anchor === 'start' ? 'left' : 'right'
         ctx.fillText(node.datum.name, pos.x, pos.y)
@@ -239,8 +238,6 @@ export function createFlowCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    enterTimer?.stop()
-    enterTimer = null
 
     size = data.size
     layout = data.layout
@@ -259,25 +256,10 @@ export function createFlowCanvas ({
       path: new Path2D(link.path)
     }))
 
-    const duration = data.styles.transitionDuration
-    if (duration > 0) {
-      const ease = getD3Ease(data.styles.transitionEase)
-      enterAlpha = 0
-      draw()
-      enterTimer = d3.timer(elapsed => {
-        const t = Math.min(1, elapsed / duration)
-        enterAlpha = ease(t)
-        draw()
-        if (t >= 1) {
-          enterTimer?.stop()
-          enterTimer = null
-          enterAlpha = 1
-        }
-      })
-    } else {
-      enterAlpha = 1
-      draw()
-    }
+    enter.update([
+      ...nodes.map(n => 'node:' + n.id),
+      ...builtLinks.map(l => 'link:' + l.link.id)
+    ], data.styles.transitionDuration, getD3Ease(data.styles.transitionEase))
   })
 
   combineLatest({
@@ -338,7 +320,7 @@ export function createFlowCanvas ({
   return () => {
     destroy$.next()
     destroy$.complete()
-    enterTimer?.stop()
+    enter.stop()
     scheduler.stop()
     events.destroy()
   }

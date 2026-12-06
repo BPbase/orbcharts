@@ -5,6 +5,7 @@ import type { WordCloudPlotWordsParams } from './types'
 
 export interface CloudWord {
   datum: ModelDatumSeries
+  enterKey: string
   text: string
   size: number
   rotate: number
@@ -14,6 +15,7 @@ export interface CloudWord {
 
 export function prepareWords (rows: ModelDatumSeries[], params: WordCloudPlotWordsParams): CloudWord[] {
   const words: CloudWord[] = []
+  const occurrences = new Map<string, number>()
   let min = Infinity
   let max = -Infinity
   for (const datum of rows) {
@@ -22,7 +24,14 @@ export function prepareWords (rows: ModelDatumSeries[], params: WordCloudPlotWor
     const weight = Math.sqrt(datum.value)
     min = Math.min(min, weight)
     max = Math.max(max, weight)
-    words.push({ datum, text, size: weight, rotate: params.rotationAngles[words.length % params.rotationAngles.length], x: 0, y: 0 })
+    let enterKey = 'id:' + datum.id
+    if (datum.idGenerated) {
+      const group = JSON.stringify([datum.series, datum.category, text])
+      const occurrence = occurrences.get(group) ?? 0
+      occurrences.set(group, occurrence + 1)
+      enterKey = `word:${group}:${occurrence}`
+    }
+    words.push({ datum, enterKey, text, size: weight, rotate: params.rotationAngles[words.length % params.rotationAngles.length], x: 0, y: 0 })
   }
   const [small, large] = params.fontSizeRange
   for (const word of words) {

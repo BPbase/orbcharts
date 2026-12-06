@@ -12,6 +12,8 @@ export interface ModelDatumBase {
 }
 
 export interface ModelDatumSeries extends ModelDatumBase {
+  /** True when core supplied the ID because the source row omitted it. */
+  idGenerated?: boolean
   series: string
   seriesIndex: number
   category: string

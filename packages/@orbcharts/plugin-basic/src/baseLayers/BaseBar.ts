@@ -1,6 +1,7 @@
+import { svgRectTransition, type SvgBar } from '../utils/barTransition'
 import * as d3 from 'd3'
 import {
-  combineLatest,
+  animationFrameScheduler, auditTime, combineLatest,
   map,
   debounceTime,
   switchMap,
@@ -60,6 +61,7 @@ interface BaseBarContext {
 }
 
 interface RenderBarParams {
+  motion: ReturnType<typeof svgRectTransition>
   graphicGSelection: d3.Selection<SVGGElement, string, any, any>
   rectClassName: string
   visibleComputedAxesData: ComputedAxesDataGrid
@@ -169,83 +171,23 @@ export function calctransitionItem (barGroupAmount: number, totalDuration: numbe
 }
 // let _data: ComputedDatumGrid[][] = []
 
-function renderRectBars ({ graphicGSelection, rectClassName, visibleComputedAxesData, zeroYArr, barScale, styles, barWidth, transformedBarRadius, delayGroup, transitionItem, isSeriesSeprate, zeroHeight }: RenderBarParams) {
-
-  const barHalfWidth = barWidth! / 2
-
-  graphicGSelection
-    .each((seriesData, seriesIndex, g) => {
-      d3.select(g[seriesIndex])
-        .selectAll<SVGGElement, ComputedDatumGrid>(`rect.${rectClassName}`)
-        .data(visibleComputedAxesData[seriesIndex] ?? [], d => d.id)
-        .join(
-          enter => {
-            // console.log('enter')
-            return enter
-              .append('rect')
-              .classed(rectClassName, true)
-              .attr('cursor', 'pointer')
-              .attr('height', d => d.value === 0 ? zeroHeight : 1)
-          },
-          update => update,
-          exit => exit.remove()
-        )
-        .attr('transform', (d, i) => `translate(${(d ? d.axisX : 0) - barHalfWidth}, ${0})`)
-        .attr('fill', d => d.color)
-        .attr('y', d => d.axisY < zeroYArr[seriesIndex] ? d.axisY : zeroYArr[seriesIndex])
-        .attr('x', d => isSeriesSeprate ? 0 : barScale(d))
-        .attr('width', barWidth!)
-        .attr('rx', (transformedBarRadius[seriesIndex] ?? transformedBarRadius[0])?.[0] ?? 1)
-        .attr('ry', (transformedBarRadius[seriesIndex] ?? transformedBarRadius[0])?.[1] ?? 1)
-        .transition()
-        .duration(transitionItem)
-        .ease(getD3TransitionEase(styles.transitionEase))
-        .delay((d, i) => d.categoryIndex * delayGroup)
-        .attr('height', d => Math.abs(d.axisYFromZero) || zeroHeight)
-    })
-
-
-  // graphicGSelection
-  //   .each((d, seriesIndex, g) => {
-  //     d3.select(g[seriesIndex])
-  //       .selectAll<SVGGElement, ComputedDatumGrid>(`g.${barClassName}`)
-  //       .data(computedData[seriesIndex], d => d.seriesIndex)
-  //       .join('g')
-  //       .classed(barClassName, true)
-  //       .attr('transform', (d, i) => `translate(${d ? d.axisX : 0}, ${0})`)
-  //       .each((datum, i, g) => {
-  //         d3.select(g[i])
-  //           .selectAll<SVGRectElement, ComputedDatumGrid>(`rect.${rectClassName}`)
-  //           .data([computedData[seriesIndex][i]], d => d.id)
-  //           .join(
-  //             enter => {
-  //               return enter
-  //                 .append('rect')
-  //                 .classed(rectClassName, true)
-  //                 .attr('height', d => 0)
-  //             },
-  //             update => update,
-  //             exit => exit.remove()
-  //           )
-  //           .attr('cursor', 'pointer')
-  //           .attr('fill', d => d.color)
-  //           .attr('y', d => d.axisY < zeroYArr[seriesIndex] ? d.axisY : zeroYArr[seriesIndex])
-  //           .attr('x', d => isSeriesSeprate ? 0 : barScale(d.seriesLabel)!)
-  //           .attr('width', barWidth!)
-  //           .attr('transform', `translate(${-barHalfWidth}, 0)`)
-  //           // .attr('rx', params.barRadius == true ? barHalfWidth
-  //           //   : params.barRadius == false ? 0
-  //           //   : typeof params.barRadius == 'number' ? params.barRadius
-  //           //   : 0)
-  //           .attr('rx', transformedBarRadius[0])
-  //           .attr('ry', transformedBarRadius[1])
-  //           .transition()
-  //           .duration(transitionItem)
-  //           .ease(getD3TransitionEase(chartParams.transitionEase))
-  //           .delay((d, i) => d.groupIndex * delayGroup)
-  //           .attr('height', d => Math.abs(d.axisYFromZero))
-  //       })
-  //   })
+function renderRectBars ({ motion, graphicGSelection, rectClassName, visibleComputedAxesData, zeroYArr, barScale, styles, barWidth, transformedBarRadius, delayGroup, transitionItem, isSeriesSeprate, zeroHeight }: RenderBarParams) {
+  const targets: SvgBar[] = []
+  graphicGSelection.each(function (_, seriesIndex) {
+    const baseline = zeroYArr[seriesIndex]
+    const radius = transformedBarRadius[seriesIndex] ?? transformedBarRadius[0] ?? [1, 1]
+    d3.select(this).selectAll<SVGRectElement, ComputedAxesDataGrid[number][number]>(`rect.${rectClassName}`)
+      .data(visibleComputedAxesData[seriesIndex] ?? [], d => d.id)
+      .join('rect').classed(rectClassName, true).attr('cursor', 'pointer')
+      .attr('fill', d => d.color).attr('rx', radius[0]).attr('ry', radius[1])
+      .each(function (d) {
+        targets.push({ node: this, id: d.id, categoryIndex: d.categoryIndex, baseline,
+          x: d.axisX - barWidth / 2 + (isSeriesSeprate ? 0 : barScale(d)), y: Math.min(d.axisY, baseline),
+          width: barWidth, height: Math.abs(d.axisYFromZero) || zeroHeight })
+      })
+  })
+  motion.update(targets, { duration: transitionItem, ease: getD3TransitionEase(styles.transitionEase),
+    delay: bar => bar.categoryIndex * delayGroup })
 
   const graphicBarSelection: d3.Selection<SVGRectElement, ComputedDatumGrid, SVGGElement, unknown> = graphicGSelection.selectAll(`rect.${rectClassName}`)
 
@@ -626,6 +568,7 @@ export const createBaseBar: BaseLayerFn<BaseBarContext> = ({
     distinctUntilChanged()
   )
 
+  const motion = svgRectTransition(selection.node()!)
   const barSelection$ = combineLatest({
     graphicGSelection: graphicGSelection$,
     visibleComputedAxesData: visibleComputedAxesData$,
@@ -642,10 +585,11 @@ export const createBaseBar: BaseLayerFn<BaseBarContext> = ({
     transitionItem: transitionItem$,
     isSeriesSeprate: isSeriesSeprate$
   }).pipe(
+    auditTime(0, animationFrameScheduler),
     takeUntil(destroy$),
-    switchMap(async (d) => d),
     map(data => {
       return renderRectBars({
+        motion,
         graphicGSelection: data.graphicGSelection,
         rectClassName,
         visibleComputedAxesData: data.params.groupLayout ? data.visibleComputedAxesData.map(rows => rows.filter(d => d.value != null)) : data.visibleComputedAxesData,
@@ -659,7 +603,8 @@ export const createBaseBar: BaseLayerFn<BaseBarContext> = ({
         transitionItem: data.transitionItem,
         isSeriesSeprate: data.isSeriesSeprate
       })
-    })
+    }),
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   combineLatest({
@@ -795,6 +740,7 @@ export const createBaseBar: BaseLayerFn<BaseBarContext> = ({
 
 
   return () => {
+    motion.stop()
     destroy$.next(undefined)
   }
 }

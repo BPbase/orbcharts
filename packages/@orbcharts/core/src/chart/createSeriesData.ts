@@ -195,6 +195,7 @@ export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encodin
           const value = (d as any)[encoding.value.from]
           seriesData.push({
             id: d.id || `${datasetName}-${seriesName}-${categoryName}-${index}`,
+            idGenerated: !d.id,
             index: categoryIndex, // Series 模式下 index 對應 categoryIndex
             modelType: 'series',
             name: d.name || '',
@@ -245,6 +246,7 @@ export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encodin
               const value = (d as any)[encoding.value.from]
               return {
                 id: d.id || `${datasetName}-${seriesName}-${categoryName}-${index}`,
+                idGenerated: !d.id,
                 index: categoryIndex, // Series 模式下 index 對應 categoryIndex
                 modelType: 'series',
                 name: d.name || '',
@@ -301,6 +303,7 @@ export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encodin
             const firstItem = categoryItems[0]
             const modelData: ModelDatumSeries = {
               id: firstItem.id || `${datasetName}-${seriesName}-${categoryName}-aggregated`,
+              idGenerated: !firstItem.id,
               index: categoryIndex, // Series 模式下 index 對應 categoryIndex
               modelType: 'series',
               name: firstItem.name || categoryName,

@@ -1,15 +1,4 @@
-import {
-  Subject,
-  BehaviorSubject,
-  filter,
-  takeUntil,
-  switchMap,
-  combineLatest,
-  of,
-  map,
-  shareReplay,
-  debounceTime,
-} from "rxjs"
+import { BehaviorSubject, combineLatest, debounceTime, map } from "rxjs"
 import type {
   DefineLayerConfig,
   DefineMultiRendererLayerConfig,
@@ -54,17 +43,12 @@ export const createMultiRendererLayer = <
 
   const enableProps$ = new BehaviorSubject<LayerEnableProps<'svg' | 'canvas', ExtendContext, PluginParams, LayerParams> | null>(null)
 
-  const enabledProps$ = enableProps$.pipe(
-    filter(enableProps => enableProps !== null)
-  )
+  const setupTrigger$ = config.reuseSetupOnParamsChange
+    ? enableProps$
+    : combineLatest([enableProps$, layerParams$]).pipe(map(([enabled]) => enabled))
 
-  // show
-  combineLatest({
-    layerParams: layerParams$,
-    enabledProps: enabledProps$
-  }).pipe(
-    debounceTime(0)
-  ).subscribe(({ layerParams, enabledProps }) => {
+  setupTrigger$.pipe(debounceTime(0)).subscribe(enabledProps => {
+    if (!enabledProps) return
     destroySetup()
     // 依 plugin 提供的元素決定使用哪一種 setup
     const canvas = (enabledProps as CanvasLayerEnableProps<ExtendContext, PluginParams, LayerParams>).canvas
@@ -87,10 +71,11 @@ export const createMultiRendererLayer = <
     }
   })
   
-  // hide
-  enableProps$.pipe(filter(enableProps => enableProps === null)).subscribe(() => {
+  function disable() {
+    enableProps$.next(null)
     destroySetup()
-  })
+    destroySetup = () => {}
+  }
 
   return {
     _name: config.name,
@@ -102,9 +87,7 @@ export const createMultiRendererLayer = <
     _enable: (enableProps) => {
       enableProps$.next(enableProps)
     },
-    _disable: () => {
-      enableProps$.next(null)
-    },
+    _disable: disable,
     // setParams: (partial) => {
     //   previousParams$.next(deepOverwrite(defaultParams$.getValue(), partial))
     // },
@@ -144,12 +127,7 @@ export const createMultiRendererLayer = <
     //   // re-setup layer with new context
     //   enableProps$.next(true)
     // },
-    _destroy: () => {
-      // 不能 complete() enableProps$/layerParams$：同一個 layer 物件（隨 plugin
-      // 物件）可能在 chart 銷毀後被沿用、重新 _enable() 到新的 chart instance
-      // （見 createPlugin.ts destroy() 的說明）。complete() 之後 .next() 會被
-      // 靜默忽略，之後的 _enable() 永遠無法讓這個 layer 重新畫出內容。
-      enableProps$.next(null)
-    }
+    // A plugin can be mounted again on another chart after destruction.
+    _destroy: disable
   }
 }

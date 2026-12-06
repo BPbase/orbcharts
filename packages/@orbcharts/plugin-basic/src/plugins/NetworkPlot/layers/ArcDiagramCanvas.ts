@@ -1,4 +1,4 @@
-import * as d3 from 'd3'
+import { createMarkEnter } from '../../../../../../shared/markEnter'
 import {
   combineLatest,
   map,
@@ -78,8 +78,7 @@ export function createArcDiagramCanvas ({
   let edges: ArcDiagramEdgeDatum[] = []
   let edgePaths: Array<{ edge: ArcDiagramEdgeDatum, path: Path2D }> = []
   let font = ''
-  let enterAlpha = 1
-  let enterTimer: d3.Timer | null = null
+  const enter = createMarkEnter(() => draw())
 
   let highlightNodeIds = new Set<string>()
   let highlightEdgeIds = new Set<string>()
@@ -127,7 +126,7 @@ export function createArcDiagramCanvas ({
           : currentParams.arcOpacity * unhighlightedOpacity
       }
       ctx.save()
-      ctx.globalAlpha = alpha * enterAlpha
+      ctx.globalAlpha = alpha * enter.alpha('edge:' + edge.id)
       ctx.strokeStyle = getDatumColor({ colorType: currentParams.arcColorType, datum: edge.source.datum, theme: currentTheme })
       ctx.lineWidth = edge.strokeWidth
       ctx.beginPath()
@@ -148,7 +147,7 @@ export function createArcDiagramCanvas ({
         ? 1
         : unhighlightedOpacity
       ctx.save()
-      ctx.globalAlpha = alpha * enterAlpha
+      ctx.globalAlpha = alpha * enter.alpha('node:' + node.id)
       ctx.beginPath()
       ctx.arc(node.x, node.y, currentParams.nodeRadius, 0, Math.PI * 2)
       ctx.fillStyle = node.datum.color
@@ -172,7 +171,7 @@ export function createArcDiagramCanvas ({
           ? 1
           : unhighlightedOpacity
         ctx.save()
-        ctx.globalAlpha = alpha * enterAlpha
+        ctx.globalAlpha = alpha * enter.alpha('node:' + node.id)
         ctx.fillStyle = getDatumColor({ colorType: currentParams.labelColorType, datum: node.datum, theme: currentTheme })
         if (isHorizontal) {
           ctx.translate(node.x, node.y + labelGap)
@@ -204,8 +203,6 @@ export function createArcDiagramCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    enterTimer?.stop()
-    enterTimer = null
 
     size = data.size
     layout = data.layout
@@ -227,25 +224,10 @@ export function createArcDiagramCanvas ({
       path: new Path2D(makeArcDiagramPath(edge, diagram.direction, diagram.baseline))
     }))
 
-    const duration = data.styles.transitionDuration
-    if (duration > 0) {
-      const ease = getD3TransitionEase(data.styles.transitionEase)
-      enterAlpha = 0
-      draw()
-      enterTimer = d3.timer(elapsed => {
-        const t = Math.min(1, elapsed / duration)
-        enterAlpha = ease(t)
-        draw()
-        if (t >= 1) {
-          enterTimer?.stop()
-          enterTimer = null
-          enterAlpha = 1
-        }
-      })
-    } else {
-      enterAlpha = 1
-      draw()
-    }
+    enter.update([
+      ...nodes.map(n => 'node:' + n.id),
+      ...edges.map(e => 'edge:' + e.id)
+    ], data.styles.transitionDuration, getD3TransitionEase(data.styles.transitionEase))
   })
 
   combineLatest({
@@ -311,7 +293,7 @@ export function createArcDiagramCanvas ({
 
   return () => {
     destroy$.next()
-    enterTimer?.stop()
+    enter.stop()
     scheduler.stop()
     events.destroy()
   }
