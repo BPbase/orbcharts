@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test'
 
-for (const layer of ['Hexbin', 'Words'] as const) {
+for (const scenario of ['Hexbin', 'Words', 'Words without IDs'] as const) {
   for (const renderer of ['canvas', 'svg'] as const) {
-    test(`${layer} ${renderer} retains entry progress through re-layout`, async ({ page }) => {
-      const hex = layer === 'Hexbin'
+    test(`${scenario} ${renderer} retains entry progress through re-layout`, async ({ page }) => {
+      const hex = scenario === 'Hexbin'
+      const prepend = scenario === 'Words without IDs'
       await page.goto(`/visual?case=${hex ? 'scatter-hexbin' : 'wordcloud-words'}&renderer=${renderer}`)
       await page.waitForFunction(() => Reflect.get(window, '__visualReady'))
-      const trace = await page.locator(hex ? '.orbcharts-ScatterPlot-Hexbin' : '.orbcharts-WordCloudPlot-Words').evaluate(async (el, hex) => {
+      const trace = await page.locator(hex ? '.orbcharts-ScatterPlot-Hexbin' : '.orbcharts-WordCloudPlot-Words').evaluate(async (el, { hex, prepend }) => {
         const chart = el.closest<HTMLElement>('[data-visual-chart]')!
         const ctx = el.querySelector('canvas')?.getContext('2d')
         const canvasMarks = new Map<string, number>()
@@ -32,6 +33,11 @@ for (const layer of ['Hexbin', 'Words'] as const) {
           return Object.fromEntries(marks.map(([, alpha], i) => [names[i], alpha]))
         }
         function data(extra: boolean, weight: number) {
+          if (prepend) {
+            const names = extra ? ['New', 'A', 'B'] : ['A', 'B']
+            window.__visualSetData!(names.map(name => ({ name, series: 's', value: name === 'A' ? weight : 10 })))
+            return
+          }
           const rows = ['A', 'B', ...(extra ? ['C'] : [])].map((name, i) => ({
             id: name, name, series: 's', x: [10,90,50][i], y: [10,90,50][i], value: i === 0 ? weight : 10
           }))
@@ -60,15 +66,16 @@ for (const layer of ['Hexbin', 'Words'] as const) {
         data(true, 30)
         const interrupted = await sample(1100)
         return { resize, update, added, interrupted }
-      }, hex)
+      }, { hex, prepend })
       for (const frame of [...trace.resize, ...trace.update, ...trace.added, ...trace.interrupted]) {
         expect(frame.A).toBe(1)
         expect(frame.B).toBe(1)
       }
-      expect(trace.added.some(f => f.C > 0 && f.C < 1)).toBe(true)
-      const mid = trace.added.at(-1)!.C
-      for (const frame of trace.interrupted) expect(frame.C).toBeGreaterThanOrEqual(mid - 0.001)
-      expect(trace.interrupted.at(-1)!.C).toBe(1)
+      const newMark = prepend ? 'New' : 'C'
+      expect(trace.added.some(f => f[newMark] > 0 && f[newMark] < 1)).toBe(true)
+      const mid = trace.added.at(-1)![newMark]
+      for (const frame of trace.interrupted) expect(frame[newMark]).toBeGreaterThanOrEqual(mid - 0.001)
+      expect(trace.interrupted.at(-1)![newMark]).toBe(1)
     })
   }
 }

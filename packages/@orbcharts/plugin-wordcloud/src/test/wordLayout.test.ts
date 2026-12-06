@@ -22,6 +22,15 @@ describe('文字雲', () => {
     const rows = [datum(' ', 3), datum(' Color ', 3), datum(' ', 9, ''), ...[null, 0, -1, NaN, Infinity].map(v => datum('invalid', v))]
     expect(prepareWords(rows, defaults).map(w => [w.text, w.size])).toEqual([['Design', 38], ['Color', 38]])
   })
+  it('preserves explicit IDs across renames and distinguishes repeated anonymous words', () => {
+    const explicit = datum('A', 10)
+    const anonymous = { ...explicit, idGenerated: true }
+    const keys = (rows: ModelDatumSeries[]) => prepareWords(rows, defaults).map(w => w.enterKey)
+    const initial = keys([explicit, anonymous, anonymous])
+    const after = keys([{ ...anonymous, name: 'New' }, { ...explicit, name: 'Renamed' }, anonymous, anonymous])
+    expect(after.slice(1)).toEqual(initial)
+    expect(new Set(after).size).toBe(4)
+  })
   it('空資料與過窄的畫布直接回傳空版面', async () => {
     expect(await firstValueFrom(layoutWords([], { width: 256, height: 100 }, defaults))).toEqual([])
     expect(await firstValueFrom(layoutWords([datum('Word', 9)], { width: 31, height: 100 }, defaults))).toEqual([])

@@ -85,6 +85,7 @@ After OrbCharts processes RawData, each record is converted into a `ModelDatumSe
 ```ts
 interface ModelDatumSeries {
   id: string            // unique identifier
+  idGenerated?: boolean // true when core generated the ID for a source row without one
   index: number         // index within the same category
   modelType: 'series'
   name: string          // from the original data's name

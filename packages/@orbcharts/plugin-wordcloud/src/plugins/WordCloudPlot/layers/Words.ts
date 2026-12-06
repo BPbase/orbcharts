@@ -28,7 +28,7 @@ function setup (props: Props) {
   const enter = createMarkEnter(draw)
   function draw () {
     const highlight = words.some(w => w.datum.id === highlightId)
-    renderer.draw(w => enter.alpha(w.datum.id) * (highlight && w.datum.id !== highlightId ? styles.unhighlightedOpacity : 1))
+    renderer.draw(w => enter.alpha(w.enterKey) * (highlight && w.datum.id !== highlightId ? styles.unhighlightedOpacity : 1))
   }
   pluginParams$.pipe(takeUntil(destroy$)).subscribe(params => {
     styles = params.styles
@@ -83,7 +83,7 @@ function setup (props: Props) {
     clearHover()
     words = placed
     renderer.setWords(placed, size, family)
-    enter.update(placed.map(word => word.datum.id), styles.transitionDuration, t => t)
+    enter.update(placed.map(word => word.enterKey), styles.transitionDuration, t => t)
   })
   return () => {
     destroy$.next()
