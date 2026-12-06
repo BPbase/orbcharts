@@ -30,6 +30,12 @@ export const categoryPieData: ExampleDatum[] = [
   { series: 'Store', category: 'South', name: 'Shop B', value: 35 },
 ]
 
+// Normalized silhouette for each cell of the pictogram example.
+export const personIconPath = [
+  'M.5,.02a.13,.13 0 1 1 0,.26a.13,.13 0 1 1 0,-.26Z',
+  'M.37,.32H.63Q.74,.32 .76,.45L.8,.64H.71L.65,.46V.96H.53L.5,.69L.47,.96H.35V.46L.29,.64H.2L.24,.45Q.26,.32 .37,.32Z',
+].join(' ')
+
 export const funnelData: ExampleDatum[] = [
   { series: 'Visitors', name: 'Visitors', value: 1200 },
   { series: 'Orders', name: 'Orders', value: 240 },

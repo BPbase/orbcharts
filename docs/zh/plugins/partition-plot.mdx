@@ -273,10 +273,10 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 
 ### Waffle
 
-以 `gridColumns` 和 `gridRows` 設定欄列數，預設各 10。格子由左下往右逐列填入。`valueMode` 預設為 'percentage'，每格代表全部面板可見正值總和的相同占比。以 10 × 10 格為例，兩組總量 30 和 70 會分別填 30 和 70 格。設為 'count' 時每單位填一格，按資料順序填到面板容量為止。小數依累計值四捨五入。剩餘格使用主題的 secondary 色，不觸發 Tooltip。iconPath 預設 auto 為方形，也可設定 0–1 座標的 SVG 路徑。
+以 `gridColumns` 和 `gridRows` 設定欄列數，預設各 10。填色從左下角開始。預設 `fillDirection: 'horizontal'` 由左往右填滿一列再往上，設為 `'vertical'` 則由下往上填滿一欄再往右。`valueMode` 預設為 'percentage'，每格代表全部面板可見正值總和的相同占比。以 10 × 10 格為例，兩組總量 30 和 70 會分別填 30 和 70 格。設為 'count' 時每單位填一格，按資料順序填到面板容量為止。小數依累計值四捨五入。剩餘格使用主題的 secondary 色，不觸發 Tooltip。iconPath 預設 auto 為方形，也可設定 0–1 座標的 SVG 路徑。
 
 ```ts
-new PartitionPlot({ separateBy: 'series', Waffle: { gridColumns: 8, gridRows: 4, valueMode: 'count' } })
+new PartitionPlot({ separateBy: 'series', Waffle: { gridColumns: 8, gridRows: 4, valueMode: 'count', fillDirection: 'vertical' } })
 ```
 
 ### Funnel

@@ -1393,6 +1393,14 @@
       "Waffle": {
         "type": "PartitionPlotWaffleParams"
       },
+      "Waffle.fillDirection": {
+        "type": "'horizontal' | 'vertical'",
+        "doc": "填色從左下角開始。horizontal 由左往右逐列向上，vertical 由下往上逐欄向右。",
+        "options": [
+          "horizontal",
+          "vertical"
+        ]
+      },
       "Waffle.gridColumns": {
         "type": "number",
         "doc": "每個面板的欄數，預設 10。"

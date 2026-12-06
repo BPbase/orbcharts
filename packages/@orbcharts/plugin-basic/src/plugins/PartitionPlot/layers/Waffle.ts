@@ -12,10 +12,12 @@ export const Waffle = partitionLayer({
   validator: params => validateObject(params, {
     gridColumns: dimension, gridRows: dimension,
     valueMode: { toBe: 'percentage | count', test: mode => mode === 'percentage' || mode === 'count' },
+    fillDirection: { toBe: 'horizontal | vertical', test: direction => direction === 'horizontal' || direction === 'vertical' },
     iconPath: { toBeTypes: ['string'] }
   })
 }, ({ data, box, params, theme, visibleTotal }) => {
   const { gridColumns, gridRows, valueMode } = params
+  const vertical = params.fillDirection === 'vertical'
   const capacity = gridColumns * gridRows
   const counts = waffleCounts(data.map(d => d.value ?? 0), capacity, valueMode, visibleTotal)
   const cell = Math.min(box.width / gridColumns, box.height / gridRows)
@@ -24,10 +26,12 @@ export const Waffle = partitionLayer({
   const marks: Mark[] = []
   function addCell(datum: Mark['datum']) {
     const slot = marks.length
+    const column = vertical ? Math.floor(slot / gridRows) : slot % gridColumns
+    const row = vertical ? slot % gridRows : Math.floor(slot / gridColumns)
     marks.push({ key: String(slot), datum, path, scale: cell * 0.9,
       color: datum?.color ?? secondary, passive: !datum,
-      x: (slot % gridColumns - gridColumns / 2 + 0.05) * cell,
-      y: (gridRows / 2 - 0.95 - Math.floor(slot / gridColumns)) * cell })
+      x: (column - gridColumns / 2 + 0.05) * cell,
+      y: (gridRows / 2 - 0.95 - row) * cell })
   }
   counts.forEach((count, i) => {
     for (let n = 0; n < count; n++) addCell(data[i])

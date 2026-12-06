@@ -56,7 +56,7 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Added
 
-- Waffle 新增 gridColumns、gridRows（預設 10 × 10）與 valueMode（percentage 或 count）。
+- Waffle 新增 gridColumns、gridRows（預設 10 × 10）、valueMode（percentage 或 count）與 fillDirection（預設 horizontal，可設為 vertical 逐欄填色）。
 
 - RankPlot 新增預設半徑為 8 px、依資料色填滿的 RankPoint，可與 RankLine 組成凹凸圖。原泡泡版本以凹凸泡泡圖保留。
 

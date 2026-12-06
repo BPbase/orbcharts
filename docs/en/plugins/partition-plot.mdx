@@ -273,10 +273,10 @@ Displays text in the center of the pie, often used for a total or title in the c
 
 ### Waffle
 
-Set `gridColumns` and `gridRows` (both default to 10). Cells fill from the bottom left, row by row. The default `valueMode` is 'percentage': all panels share the sum of visible positive values as their denominator. With a 10 × 10 grid, groups totaling 30 and 70 fill 30 and 70 cells. In 'count' mode each unit fills one cell, up to capacity in data order. Fractional cumulative totals round to the nearest cell. Spare cells use the secondary theme color and have no tooltip. The default iconPath of auto draws squares; custom paths use 0–1 coordinates.
+Set `gridColumns` and `gridRows` (both default to 10). Cells start at the bottom left. The default `fillDirection: 'horizontal'` fills each row from left to right before moving up. Set it to `'vertical'` to fill each column from bottom to top before moving right. The default `valueMode` is 'percentage': all panels share the sum of visible positive values as their denominator. With a 10 × 10 grid, groups totaling 30 and 70 fill 30 and 70 cells. In 'count' mode each unit fills one cell, up to capacity in data order. Fractional cumulative totals round to the nearest cell. Spare cells use the secondary theme color and have no tooltip. The default iconPath of auto draws squares; custom paths use 0–1 coordinates.
 
 ```ts
-new PartitionPlot({ separateBy: 'series', Waffle: { gridColumns: 8, gridRows: 4, valueMode: 'count' } })
+new PartitionPlot({ separateBy: 'series', Waffle: { gridColumns: 8, gridRows: 4, valueMode: 'count', fillDirection: 'vertical' } })
 ```
 
 ### Funnel
