@@ -38,7 +38,7 @@ import { createClassName } from './orbchartsUtils'
 import { d3EventObservable } from './observables'
 
 // 建立 multivariate 主要的 selection 
-export const multivariateSelectionsObservable = ({ selection, pluginName, layerName, clipPathID, seriesLabels$, containerPosition$, graphicTransform$ }: {
+export const multivariateSelectionsObservable = ({ selection, pluginName, layerName, clipPathID, seriesLabels$, containerPosition$, graphicTransform$, screenSpaceRadius = false }: {
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
@@ -47,6 +47,7 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
   seriesLabels$: Observable<string[]>
   containerPosition$: Observable<ContainerPositionScaled[]>
   // multivariateAxesTransform$: Observable<TransformData>
+  screenSpaceRadius?: boolean
   graphicTransform$: Observable<TransformData>
 }) => {
   const categoryClassName = createClassName(pluginName, layerName, 'category')
@@ -109,7 +110,7 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
   }).pipe(
     debounceTime(0)
   ).subscribe(data => {
-    data.seriesSelection
+    const move = data.seriesSelection
       .transition()
       .attr('transform', (d, i) => {
         const containerPosition = data.containerPosition[i] ?? data.containerPosition[0]
@@ -117,6 +118,12 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
         const scale = containerPosition.scale
         return `translate(${translate[0]}, ${translate[1]}) scale(${scale[0]}, ${scale[1]})`
       })
+    if (screenSpaceRadius) move.tween('counterScale', function () {
+      return () => {
+        const m = this.transform.baseVal.consolidate()?.matrix
+        if (m?.a && m.d) this.style.setProperty('--orb-series-inverse', `scale(${1 / m.a}, ${1 / m.d})`)
+      }
+    })
   })
 
   // <g> axes selection
@@ -145,10 +152,16 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
     map(data => {
       const graphicGSelection = data.axesSelection
         .select<SVGGElement>(`g.${graphicClassName}`)
-      graphicGSelection
+      const move = graphicGSelection
         .transition()
         .duration(50)
         .style('transform', data.graphicTransform.value)
+      if (screenSpaceRadius) move.tween('counterScale', function () {
+        return () => {
+          const m = new DOMMatrix(this.style.transform || undefined)
+          if (m.a && m.d) this.style.setProperty('--orb-graphic-inverse', `scale(${1 / m.a}, ${1 / m.d})`)
+        }
+      })
       return graphicGSelection
     }),
     shareReplay(1)

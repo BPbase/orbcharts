@@ -1,3 +1,4 @@
+import { GRID_TRANSFORM_DURATION } from '../const/gridMotion'
 import * as d3 from 'd3'
 import { registerCanvasPointerTarget as registerCorePointerTarget } from '@orbcharts/core'
 import {
@@ -24,8 +25,6 @@ import { interpolateMatrix } from './canvasTransition'
 
 // d3 transition 的預設值（SVG 版沒有指定 duration / ease 時使用）
 export const D3_DEFAULT_TRANSITION_DURATION = 250
-// SVG 版 graphic 群組 transform 的 transition 時間
-const GRAPHIC_TRANSFORM_DURATION = 50
 
 // -- 補間 --
 
@@ -192,7 +191,7 @@ export function observeGridCanvasTransform ({ destroy$, animator, size$, layout$
     const graphicTo = new DOMMatrix(data.gridGraphicTransform.value || 'none')
     if (graphicFrom.toString() !== graphicTo.toString()) {
       animator.animate('graphic', {
-        duration: GRAPHIC_TRANSFORM_DURATION,
+        duration: GRID_TRANSFORM_DURATION,
         step: t => { state.graphicMatrix = interpolateMatrix(graphicFrom, graphicTo, t) }
       })
     }

@@ -21,7 +21,12 @@ describe('GridPlot CategoryBubble', () => {
     const linear = categoryBubbleMarks(panel, { ...defaults, sizeScaleType: 'radius' })[0]
     expect(area.width).toBe(10)
     expect(linear.width).toBe(7)
-    const [zoomed] = categoryBubbleMarks({ ...panel, visible: i => i === 2 }, defaults)
+    const [zoomed, outside] = categoryBubbleMarks({ ...panel, visible: i => i === 2 }, defaults)
+    // The offscreen datum keeps its projected target for the return trip. Its
+    // magnitude must not inflate the radius scale of the remaining bubble.
+    expect(outside.datum.categoryIndex).toBe(3)
+    expect(outside.x + outside.width / 2).toBe(60)
+    expect(outside.width).toBe(zoomed.width)
     expect(zoomed.width).toBe(16)
     expect(zoomed.y + zoomed.height / 2).toBe(-4)
   })

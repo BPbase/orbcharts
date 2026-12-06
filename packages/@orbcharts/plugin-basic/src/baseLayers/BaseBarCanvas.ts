@@ -1,3 +1,4 @@
+import { GRID_TRANSFORM_DURATION } from '../const/gridMotion'
 import * as d3 from 'd3'
 import { bindCanvasHoverEvents } from '../utils/canvasHoverEvents'
 import {
@@ -65,8 +66,6 @@ interface BarState extends BarRect {
 
 const canvasBarMotion = barTransitionForLayer<BarState>()
 
-// 圖形群組變形的補間時間（同 SVG 版 gridSelectionsObservable 中群組 transform 的 transition）
-const GRAPHIC_TRANSFORM_DURATION = 50
 // 清除 highlight 時淡回的時間（同 SVG 版）
 const HIGHLIGHT_CLEAR_DURATION = 200
 
@@ -314,7 +313,7 @@ export function createBaseBarCanvas ({
       return
     }
     graphicTimer = d3.timer(elapsed => {
-      const t = d3.easeCubic(Math.min(1, elapsed / GRAPHIC_TRANSFORM_DURATION))
+      const t = d3.easeCubic(Math.min(1, elapsed / GRID_TRANSFORM_DURATION))
       graphicMatrix = interpolateMatrix(graphicMatrixFrom, graphicMatrixTo, t)
       transition.redraw()
       if (t >= 1) {

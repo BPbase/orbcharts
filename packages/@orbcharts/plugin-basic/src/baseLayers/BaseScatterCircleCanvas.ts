@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import { getD3TransitionEase } from '../utils/d3Utils'
 import { bindCanvasHoverEvents } from '../utils/canvasHoverEvents'
 import {
   combineLatest,
@@ -42,6 +43,7 @@ export interface ScatterCircleParams {
 
 interface BaseScatterCircleCanvasContext<T extends ComputedDatumMultivariate & { axisX: number, axisY: number }> {
   canvas: HTMLCanvasElement
+  animateRadius?: boolean
   pluginName: string
   layerName: string
   size$: Observable<Size>
@@ -60,6 +62,7 @@ interface BaseScatterCircleCanvasContext<T extends ComputedDatumMultivariate & {
 
 // 補間中的數值（start 為排程時間，同 d3 transition 的 delay 起算點）
 interface Tween {
+  ease?: (t: number) => number
   from: number
   to: number
   start: number
@@ -75,6 +78,7 @@ interface CircleState<T> {
   axisX: number
   axisY: number
   r: number
+  radiusTween: Tween | null
   targetOpacity: number
   fill: string
   stroke: string
@@ -107,13 +111,14 @@ const tweenValue = (tween: Tween, now: number) => {
   const progress = tween.duration > 0 ? (now - tween.start - tween.delay) / tween.duration : (now >= tween.start + tween.delay ? 1 : 0)
   if (progress <= 0) return { value: tween.from, done: false }
   if (progress >= 1) return { value: tween.to, done: true }
-  return { value: tween.from + (tween.to - tween.from) * DEFAULT_EASE(progress), done: false }
+  return { value: tween.from + (tween.to - tween.from) * (tween.ease ?? DEFAULT_EASE)(progress), done: false }
 }
 
 const isColorVisible = (color: string) => !!color && color !== 'none' && color !== 'transparent'
 
 export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariate & { axisX: number, axisY: number }> ({
   canvas,
+  animateRadius = false,
   pluginName,
   layerName,
   size$,
@@ -167,6 +172,12 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
     if (graphicTween && !tickMatrix(graphicTween, now)) done = false
     for (const list of categories) {
       for (const s of list) {
+        if (s.radiusTween) {
+          const radius = tweenValue(s.radiusTween, now)
+          s.r = radius.value
+          if (radius.done) s.radiusTween = null
+          else done = false
+        }
         if (s.attrTween) {
           const r = tweenValue(s.attrTween, now)
           s.attrOpacity = r.value
@@ -222,8 +233,8 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
       const m = deviceAxes.multiply(graphicTween!.current)
       const rs = reverseScale[categoryIndex] ?? reverseScale[0] ?? [1, 1]
       // 每個點的半徑在裝置座標的縮放（circle 的 scale(reverseScale) × 外層所有縮放）
-      const radiusScaleX = Math.abs(rs[0] * m.a)
-      const radiusScaleY = Math.abs(rs[1] * m.d)
+      const radiusScaleX = animateRadius ? dpr : Math.abs(rs[0] * m.a)
+      const radiusScaleY = animateRadius ? dpr : Math.abs(rs[1] * m.d)
 
       // 裁切範圍（裝置座標；變形只有 translate + scale，所以仍是矩形）
       const p0 = new DOMPoint(0, 0).matrixTransform(deviceAxes)
@@ -337,7 +348,6 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
         const previous = stateMap.get(id)
         const fill = getDatumColor({ datum: d.datum, colorType: data.params.fillColorType, theme: data.theme })
         const stroke = getDatumColor({ datum: d.datum, colorType: data.params.strokeColorType, theme: data.theme })
-        if (d.r > max) max = d.r
         let state: CircleState<T>
         if (previous && !nextMap.has(id)) {
           // 更新：attr opacity 以 transitionDuration 從目前的值補間到目標值
@@ -354,7 +364,8 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
             datum: d.datum,
             axisX: 0,
             axisY: 0,
-            r: 0,
+            r: d.r,
+            radiusTween: null,
             targetOpacity: d.opacity,
             fill,
             stroke,
@@ -369,7 +380,16 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
         state.datum = d.datum
         state.axisX = d.datum.axisX
         state.axisY = d.datum.axisY
-        state.r = d.r
+        if (animateRadius && data.styles.transitionDuration > 0) {
+          if ((state.radiusTween?.to ?? state.r) !== d.r) {
+            state.radiusTween = { from: state.r, to: d.r, start: now, delay: 0,
+              duration: data.styles.transitionDuration, ease: getD3TransitionEase(data.styles.transitionEase) }
+          }
+        } else {
+          state.radiusTween = null
+          state.r = d.r
+        }
+        max = Math.max(max, state.r, d.r)
         state.targetOpacity = d.opacity
         state.fill = fill
         state.stroke = stroke
@@ -508,8 +528,8 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
 
       const m = axesMatrix.multiply(graphicTween.current)
       const rs = reverseScale[categoryIndex] ?? reverseScale[0] ?? [1, 1]
-      const radiusScaleX = Math.abs(rs[0] * m.a)
-      const radiusScaleY = Math.abs(rs[1] * m.d)
+      const radiusScaleX = animateRadius ? 1 : Math.abs(rs[0] * m.a)
+      const radiusScaleY = animateRadius ? 1 : Math.abs(rs[1] * m.d)
       const point = new DOMPoint(mouseX, mouseY).matrixTransform(m.inverse())
       // 搜尋範圍（graphic 群組座標）
       const rangeX = ((maxRadius[categoryIndex] ?? 0) * radiusScaleX + pad) / Math.abs(m.a || 1)

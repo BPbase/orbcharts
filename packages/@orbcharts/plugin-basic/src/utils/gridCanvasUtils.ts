@@ -1,3 +1,4 @@
+import { GRID_TRANSFORM_DURATION } from '../const/gridMotion'
 import * as d3 from 'd3'
 import { bindCanvasHoverEvents } from './canvasHoverEvents'
 import {
@@ -24,8 +25,6 @@ import { interpolateMatrix } from './canvasTransition'
  * - 事件：以座標命中判斷，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click
  */
 
-// 圖形群組變形的補間時間（同 SVG 版 gridSelectionsObservable 中群組 transform 的 transition）
-const GRAPHIC_TRANSFORM_DURATION = 50
 // 清除 highlight 時淡回的時間（同 SVG 版）
 const HIGHLIGHT_CLEAR_DURATION = 200
 
@@ -99,7 +98,7 @@ export function observeGridCanvasFrame ({ destroy$, size$, layout$, gridContaine
       return
     }
     graphicTimer = d3.timer(elapsed => {
-      const t = d3.easeCubic(Math.min(1, elapsed / GRAPHIC_TRANSFORM_DURATION))
+      const t = d3.easeCubic(Math.min(1, elapsed / GRID_TRANSFORM_DURATION))
       frame.graphicMatrix = interpolateMatrix(graphicMatrixFrom, graphicMatrixTo, t)
       redraw()
       if (t >= 1) {

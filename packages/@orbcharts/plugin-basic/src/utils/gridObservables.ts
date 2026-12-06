@@ -1,3 +1,4 @@
+import { GRID_TRANSFORM_DURATION } from '../const/gridMotion'
 import { nearestTimeIndex, type GridCategoryScale } from './continuousTime'
 import * as d3 from 'd3'
 import {
@@ -140,7 +141,7 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
         .select<SVGGElement>(`g.${graphicClassName}`)
       graphicGSelection
         .transition()
-        .duration(50)
+        .duration(GRID_TRANSFORM_DURATION)
         .style('transform', data.gridGraphicTransform.value)
       return graphicGSelection
     }),
