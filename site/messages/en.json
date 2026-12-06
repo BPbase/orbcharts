@@ -168,6 +168,7 @@
       "orbitRadialBubble": "Radial Bubble Chart",
       "hierarchyForceTree": "Force-Directed Tree",
       "networkGroupHull": "Clustered Force Graph (Group Hull)",
+      "racingLine": "Line Race Chart",
       "racingBubble": "Racing Bubble Chart",
       "gridWaterfall": "Waterfall chart",
       "gridPareto": "Pareto chart",

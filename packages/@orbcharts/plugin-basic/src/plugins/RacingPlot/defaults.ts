@@ -97,3 +97,5 @@ export const DEFAULT_RACING_PLOT_RACING_BUBBLE_PARAMS: RacingPlotRacingBubblePar
   }
 }
 DEFAULT_RACING_PLOT_RACING_BUBBLE_PARAMS.bubbleLabel.labelFn.toString = () => 'd => d.series'
+
+export const DEFAULT_RACING_PLOT_RACING_LINE_PARAMS = { strokeWidth: 2, labelVisible: true }

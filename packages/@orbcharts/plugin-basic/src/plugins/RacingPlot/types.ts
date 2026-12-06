@@ -26,6 +26,7 @@ export interface RacingPlotExtendContext {
   CategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   visibleComputedData$: Observable<ComputedDatumGrid[][]>
   playing$: Observable<boolean>
+  frameProgress: () => number
   togglePlayback: () => void
   // racing-specific
   currentFrameIndex$: BehaviorSubject<number>
@@ -67,6 +68,8 @@ export interface RacingPlotPluginParams {
 // ---- all layer params ----
 
 export interface RacingPlotAllLayerParams {
+  RacingLine: RacingPlotRacingLineParams
+  RacingAxes: Record<string, never>
   RacingBar: RacingPlotRacingBarParams
   ValueLabel: RacingPlotValueLabelParams
   SeriesLabel: RacingPlotSeriesLabelParams
@@ -146,4 +149,12 @@ export interface RacingPlotRacingBubbleParams {
     /** 文字寬度占泡泡直徑的比例；文字小於 6px 時不顯示 */
     fillRate: number
   }
+}
+
+
+export interface RacingPlotRacingLineParams {
+  /** 折線寬度（px）。 */
+  strokeWidth: number
+  /** 顯示線尾的系列名稱與目前數值。 */
+  labelVisible: boolean
 }

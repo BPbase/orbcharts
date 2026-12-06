@@ -5,39 +5,56 @@ import { getColor } from './orbchartsUtils'
 
 export function createFramePlayback(index: () => number, move: (index: number) => void) {
   const playing$ = new BehaviorSubject(false)
-  let timer: ReturnType<typeof setInterval> | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
   let last = -1
   let interval = 1000
   let loop = false
   let autoplay: boolean | undefined
 
+  let elapsed = 0
+  let started = 0
+  function progress() {
+    const active = playing$.value ? performance.now() - started : 0
+    return Math.min(1, (elapsed + active) / interval)
+  }
   function stop() {
-    clearInterval(timer)
-    timer = undefined
+    elapsed = progress() * interval
+    clearTimeout(timer)
     if (playing$.value) playing$.next(false)
   }
-  function start() {
-    if (last < 1) return
-    if (index() >= last) move(0)
-    playing$.next(true)
-    timer = setInterval(() => {
+  function schedule() {
+    timer = setTimeout(() => {
+      elapsed = 0
+      started = performance.now()
       const next = index() >= last ? 0 : index() + 1
       move(next)
       if (next === last && !loop) stop()
-    }, interval)
+      else schedule()
+    }, Math.max(0, interval - elapsed))
+  }
+  function start() {
+    if (last < 1) return
+    if (index() >= last) {
+      elapsed = 0
+      move(0)
+    }
+    started = performance.now()
+    playing$.next(true)
+    schedule()
   }
   return {
-    playing$,
+    playing$, progress,
     configure(end: number, ms: number, repeat: boolean, auto: boolean, reset: boolean) {
       const restart = reset || auto !== autoplay || (last < 1 && end >= 1)
       const play = restart ? auto : playing$.value
       const reschedule = restart || ms !== interval || end < 1
       last = end
-      interval = ms
       loop = repeat
       autoplay = auto
       if (reschedule) {
         stop()
+        elapsed = restart ? 0 : elapsed * ms / interval
+        interval = ms
         if (play) start()
       }
     },

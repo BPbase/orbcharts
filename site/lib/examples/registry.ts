@@ -1188,6 +1188,19 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
 
+  {
+    id: 'racing-plot-line',
+    plugin: 'RacingPlot',
+    titleKey: 'racingLine',
+    dataKey: 'racingData',
+    chart: {
+      plugins: [
+        { type: 'RacingPlot', params: { RacingLine: {}, RacingAxes: {}, FrameLabel: {}, loop: true, frameInterval: 600 } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+
   // ---- RankPlot（grid）----
   {
     id: 'ranked-plot-bubble',

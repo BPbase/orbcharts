@@ -22,6 +22,7 @@ related:
 
 - [Racing Chart](#racing-chart) — `RacingBar`, `ValueLabel`, `SeriesLabel`, `FrameLabel`, `ValueAxis` Layers
 - [Racing Bubble](#racing-bubble) — `RacingBubble`, `FrameLabel` Layers
+- [Line race](#line-race) — `RacingLine`, `RacingAxes`, `FrameLabel`
 
 ## Quick start
 
@@ -84,6 +85,14 @@ new RacingPlot({ RacingBubble: {}, FrameLabel: {}, autoplay: true, loop: true })
 `RacingBubble` draws one bubble per series, with its area following the value of the current frame. On each frame the radius animates (over `styles.transitionDuration`) and a force layout gathers the bubbles in the center again. The size scale is based on the frame with the largest total, so bubbles grow frame by frame as the values grow. Series without a positive value are hidden (they shrink away). `rankedScale.limit` only affects `RacingBar`; `RacingBubble` shows every series.
 
 > **Tip**: Pair it with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity—added the same way as in [GridPlot](/docs/plugins/grid-plot).
+
+### Line race
+
+`RacingLine` uses the same grid records as a bar race. Each line retains its history while its tip advances between ordered categories. The value axis uses the full visible history. Missing observations break the line and zeros remain visible. Add `RacingAxes` for the axes and `FrameLabel` for playback controls. SVG and Canvas support `strokeWidth` (default 2) and `labelVisible` (default true).
+
+```ts
+new RacingPlot({ RacingLine: {}, RacingAxes: {}, FrameLabel: {} })
+```
 
 ## Plugin parameters
 
@@ -198,6 +207,8 @@ interface RacingPlotAllLayerParams {
   SeriesLabel: RacingPlotSeriesLabelParams
   FrameLabel: RacingPlotFrameLabelParams
   ValueAxis: RacingPlotValueAxisParams
+  RacingLine: RacingPlotRacingLineParams
+  RacingAxes: Record<string, never>
   RacingBubble: RacingPlotRacingBubbleParams
 }
 

@@ -397,6 +397,13 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), Treemap: {} } as any)]
   },
   {
+    id: 'racing-line',
+    data: gridData,
+    renderers: BOTH,
+    createPlugins: r => [new RacingPlot({ ...withRenderer(r), autoplay: false, frameInterval: 500,
+      RacingLine: {}, RacingAxes: {}, FrameLabel: {} })]
+  },
+  {
     id: 'racing-bar',
     data: gridData,
     renderers: BOTH,

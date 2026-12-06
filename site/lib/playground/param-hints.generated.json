@@ -3290,6 +3290,9 @@
         "type": "Array<{ [key: string]: string | number }>",
         "expanded": "{ [key: string]: string | number }[]"
       },
+      "RacingAxes": {
+        "type": "Record<string, never>"
+      },
       "RacingBar": {
         "type": "RacingPlotRacingBarParams"
       },
@@ -3349,6 +3352,17 @@
       "RacingBubble.force.velocityDecay": {
         "type": "number",
         "doc": "速度衰減"
+      },
+      "RacingLine": {
+        "type": "RacingPlotRacingLineParams"
+      },
+      "RacingLine.labelVisible": {
+        "type": "boolean",
+        "doc": "顯示線尾的系列名稱與目前數值。"
+      },
+      "RacingLine.strokeWidth": {
+        "type": "number",
+        "doc": "折線寬度（px）。"
       },
       "SeriesLabel": {
         "type": "RacingPlotSeriesLabelParams"

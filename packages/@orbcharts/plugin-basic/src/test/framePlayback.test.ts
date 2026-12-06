@@ -30,3 +30,25 @@ it('supports manual start, pause, resume, replay, looping and cleanup', () => {
     vi.useRealTimers()
   }
 })
+
+it('preserves fractional progress and schedules only the remaining interval on resume', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  let frame = 0
+  const player = createFramePlayback(() => frame, i => { frame = i })
+  try {
+    player.configure(3, 100, false, true, true)
+    vi.advanceTimersByTime(40)
+    player.toggle()
+    vi.advanceTimersByTime(200)
+    expect(player.progress()).toBeCloseTo(0.4)
+    player.toggle()
+    vi.advanceTimersByTime(59)
+    expect(frame).toBe(0)
+    vi.advanceTimersByTime(1)
+    expect(frame).toBe(1)
+    expect(player.progress()).toBe(0)
+  } finally {
+    player.destroy()
+    vi.useRealTimers()
+  }
+})
