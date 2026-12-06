@@ -40,8 +40,9 @@ export interface AutoPaddingShared {
  *
  * 只公開「需求」而非最終 layout，避免多個 Plugin 互相觸發
  */
-export function createAutoPadding ({ pluginName, padding$, size$, plugins$, updateShared, categoryLink$ = of(null), waitForInitialLegend = false }: {
+export function createAutoPadding ({ pluginName, padding$, size$, plugins$, updateShared, categoryLink$ = of(null), waitForInitialLegend = false, occupiedGap$ = of(0) }: {
   pluginName: string
+  occupiedGap$?: Observable<number>
   waitForInitialLegend?: boolean
   padding$: Observable<PaddingParam | Padding>
   size$: Observable<{ width: number, height: number }>
@@ -133,12 +134,19 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
     padding: userPadding$,
     ownRequiredPadding: ownRequiredPadding$,
     sameNameRequiredPadding: sameNameRequiredPadding$,
-    occupiedPadding: occupiedPadding$
+    occupiedPadding: occupiedPadding$,
+    gap: occupiedGap$
   }).pipe(
     debounceTime(0),
     map(data => {
       const requiredPadding = maxPadding([data.ownRequiredPadding, data.sameNameRequiredPadding])
-      return maxPadding([data.padding, addPadding(data.occupiedPadding, requiredPadding)])
+      const outer = addPadding(data.occupiedPadding, requiredPadding)
+      if (data.gap) {
+        for (const side of ['left', 'right', 'top', 'bottom'] as const) {
+          if (data.occupiedPadding[side] > 0) outer[side] += data.gap
+        }
+      }
+      return maxPadding([data.padding, outer])
     }),
     distinctUntilChanged(isSamePadding),
     shareReplay(1)
@@ -168,6 +176,7 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
 
   return {
     padding$: autoPadding$,
+    ownRequiredPadding$,
     afterInitialAxes,
     updateRequiredPadding,
     destroy: () => destroy$.next()

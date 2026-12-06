@@ -145,6 +145,8 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Fixed
 
+- GridPlot 分面時，自動欄列間距只保留相鄰軸標籤與間隔，Legend 留白只計入外側。
+
 - Waffle 分組時共用可見正值總量計算占比，各面板未填滿的格子顯示主題 secondary 色。
 - 力導向網路的新節點從繪圖區中心附近、群組中心附近或指定版面位置開始，減少載入時的跳動。
 - Tooltip 在缺少資料名稱、系列或類別時略過空標題列，系列標題顯示系列名稱。
