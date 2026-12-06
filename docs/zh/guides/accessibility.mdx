@@ -1,0 +1,52 @@
+---
+title: 圖表無障礙支援與指南
+description: 了解 SVG、Canvas、色彩與互動的支援範圍，為圖表提供文字摘要、等價資料與鍵盤操作。
+nav:
+  group: 指南
+  order: 7
+related:
+  - /docs/guides/theming
+  - /docs/guides/animation
+---
+
+# 圖表無障礙支援與指南
+
+## 目前的支援程度
+
+OrbCharts 提供亮暗主題、指定系列顏色，以及依圖種選用的標籤與分面。這些功能可改善辨識度。整張圖是否可存取，仍取決於資料如何呈現、使用者能否操作，以及頁面提供哪些替代內容。目前沒有涵蓋全部圖種的 WCAG 符合性驗證。
+
+- **SVG 與 Canvas**：SVG 的座標軸和圖例可包含文字，Canvas 則以像素畫出資料。兩種繪製方式都需要應用端提供有意義的圖名與摘要；套件不會自動產生可供讀屏使用者查閱的等價資料表。
+- **色彩**：部分色票在選色時考慮了色覺差異。20 個系列色仍可能難以區分。先嘗試拿掉顏色，看讀者能否從直接標籤、位置或分面辨認各系列。檢查亮暗模式下細線、標籤與背景的對比，也要檢查半透明填色疊加後的效果。
+- **互動**：ScatterPlot 的 FramePlayer 支援鍵盤播放與暫停。其他圖層的 Tooltip、圖例篩選與縮放須逐項檢查。讓只能用鍵盤的人也能查到滑鼠懸停時顯示的數值；若圖例能篩選資料，可另提供有名稱的原生核取方塊來執行同一動作。
+
+## 為圖表提供等價內容
+
+下面的靜態長條圖用一句話說明比較結果，並提供可展開的資料表。圖形容器只負責呈現影像，標題、摘要和表格都在容器外，讀屏使用者可以分別瀏覽。
+
+```html
+<h2 id="sales-title">各區總營收</h2>
+<p id="sales-summary">北區營收 72 萬元，高於南區的 61 萬元。</p>
+<div id="sales-chart" role="img" aria-labelledby="sales-title"
+     aria-describedby="sales-summary" style="height: 280px"></div>
+<details>
+  <summary>查看各區數值</summary>
+  <table>
+    <caption>各區總營收</caption>
+    <thead><tr><th scope="col">地區</th><th scope="col">營收（萬元）</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">北區</th><td>72</td></tr>
+      <tr><th scope="row">南區</th><td>61</td></tr>
+    </tbody>
+  </table>
+</details>
+```
+
+將圖表掛載到 `sales-chart`。若圖內含可操作的控制項，請將控制項放在具名影像容器之外，讓它們保有自己的角色與焦點。
+
+動態圖表應以**目前視圖**產生摘要與表格。從總營收切換成平均交易額時，同步更新標題、單位與彙總值；圖例篩選後，表格也應反映相同的可見系列。關聯圖可以用起點、終點及流量說明連線，並用短句點出重要關係。
+
+## 發布前怎麼檢查
+
+只用鍵盤走一次查值、篩選和播放流程，確認焦點可見。接著用讀屏軟體確認能找到圖名、了解重點，並讀出目前視圖的數值和單位。若頁面會自動播放，提供可操作的暫停控制，並依使用者的減少動態效果偏好調整播放與轉場。
+
+參考 [W3C 複雜圖像指南](https://www.w3.org/WAI/tutorials/images/complex/)、[顏色的使用](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)與[鍵盤操作](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html)。

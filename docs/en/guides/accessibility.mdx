@@ -1,0 +1,52 @@
+---
+title: Chart accessibility
+description: Understand support across SVG, Canvas, colors and controls, and provide equivalent access to chart information.
+nav:
+  group: Guides
+  order: 7
+related:
+  - /docs/guides/theming
+  - /docs/guides/animation
+---
+
+# Chart accessibility
+
+## Current support
+
+OrbCharts provides light and dark themes, explicit series colors, and labels and panels for applicable chart types. Accessibility also depends on the information shown, the controls users need and the alternatives the page supplies. WCAG conformance has not been verified across all chart types.
+
+- **SVG and Canvas**. SVG axes and legends may contain text. Canvas paints data marks as pixels. For either renderer, supply a meaningful chart name and summary. OrbCharts does not automatically generate an equivalent data table for screen readers.
+- **Color**. Some palette design work considered color vision differences. Readers may still have difficulty distinguishing 20 series colors. Check whether direct labels, positions or separate panels identify the series when color is removed. Check fine lines, text and translucent fills against their actual backgrounds in both themes.
+- **Interaction**. The ScatterPlot FramePlayer supports keyboard play and pause. Verify tooltips, legend filters and zoom for each chart. Make hover values available to keyboard users. If a legend filters the data, a labeled native checkbox can provide an equivalent control.
+
+## Provide equivalent content
+
+This static bar chart has a short comparison and an expandable table. The heading, summary and table are outside the image container so screen reader users can navigate them independently.
+
+```html
+<h2 id="sales-title">Revenue by region</h2>
+<p id="sales-summary">North earned $720,000 and South earned $610,000.</p>
+<div id="sales-chart" role="img" aria-labelledby="sales-title"
+     aria-describedby="sales-summary" style="height: 280px"></div>
+<details>
+  <summary>View regional values</summary>
+  <table>
+    <caption>Revenue by region</caption>
+    <thead><tr><th scope="col">Region</th><th scope="col">Revenue ($10,000s)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">North</th><td>72</td></tr>
+      <tr><th scope="row">South</th><td>61</td></tr>
+    </tbody>
+  </table>
+</details>
+```
+
+Mount the chart in `sales-chart`. Keep interactive controls outside an image-role container so they retain their own roles and focus behavior.
+
+Generate the summary and table from the **current view**. When switching from total revenue to average transaction value, update the heading, units and aggregated values together. Reflect legend filters in the table. For a network or flow diagram, describe important relationships and provide sources, destinations and flow values.
+
+## Check before publishing
+
+Use only the keyboard to look up a value, filter a series and operate playback. Verify that focus stays visible. With a screen reader, check that you can find the chart, understand its main point and read the current values and units. For autoplay, provide a pause control and respect reduced-motion preferences in playback and transitions.
+
+See the W3C guidance on [complex images](https://www.w3.org/WAI/tutorials/images/complex/), [use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) and [keyboard operation](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html).
