@@ -10,22 +10,29 @@ const companies = [
   { id: 'prism', names: ['稜鏡晶片', 'Prism Chips'], sector: 'hardware', market: 'business', capital: 20, revenue: 40, profit: 6, holdings: { lightbox: 25 } },
 ] as const
 
+export function fields(locale: string) {
+  return locale === 'zh'
+    ? { sector: '產業', market: '主要市場', capital: '資本額', profit: '營業利益', margin: '營業利益率', revenue: '數值' }
+    : { sector: 'sector', market: 'market', capital: 'capital', profit: 'profit', margin: 'margin', revenue: 'value' }
+}
+
 function buildDataset(language: 0 | 1) {
   const labels = { games: ['遊戲', 'Games'], platform: ['平台', 'Platforms'], hardware: ['硬體', 'Hardware'],
     business: ['企業客戶', 'Business'], consumer: ['消費者', 'Consumer'] }
+  const f = fields(language === 0 ? 'zh' : 'en')
   const entities = companies.map(c => ({
-    id: c.id, name: c.names[language], sector: labels[c.sector][language], market: labels[c.market][language],
-    parent: c.sector, value: c.revenue, capital: c.capital, profit: c.profit,
-    margin: Number((100 * c.profit / c.revenue).toFixed(1)),
+    id: c.id, name: c.names[language], [f.sector]: labels[c.sector][language], [f.market]: labels[c.market][language],
+    parent: c.sector, [f.revenue]: c.revenue, [f.capital]: c.capital, [f.profit]: c.profit,
+    [f.margin]: Number((100 * c.profit / c.revenue).toFixed(1)),
   }))
   const treeGroups = [
-    { id: 'root', name: ['全部公司', 'All companies'][language], value: null },
+    { id: 'root', name: ['全部公司', 'All companies'][language], [f.revenue]: null },
     ...Array.from(new Set(companies.map(c => c.sector)), sector => ({
-      id: sector, name: labels[sector][language], parent: 'root', value: null,
+      id: sector, name: labels[sector][language], parent: 'root', [f.revenue]: null,
     })),
   ]
   const edges = companies.flatMap(c => Object.entries(c.holdings).map(([target, pct]) => ({
-    source: c.id, target, name: pct + '%', value: pct,
+    source: c.id, target, name: pct + '%', [f.revenue]: pct,
   })))
   return { entities, edges, treeGroups, flat: entities, graph: [...entities, ...edges], tree: [...entities, ...treeGroups] }
 }
@@ -35,15 +42,16 @@ export function homeDemoData(locale: string) {
   return locale === 'en' ? datasets.en : datasets.zh
 }
 
-export const defaultEncoding: DeepPartial<Encoding> = {
-  series: { from: 'sector', ignore: false }, category: { from: 'name' }, color: { by: 'series' },
-  multivariate: [{ from: 'value', name: 'x' }, { from: 'margin', name: 'y' }, { from: 'capital', name: 'z' }],
-}
-export const categoricalEncoding: DeepPartial<Encoding> = {
-  ...defaultEncoding, series: { ignore: true }, color: { by: 'category' },
-}
-export const sectorEncoding: DeepPartial<Encoding> = {
-  ...categoricalEncoding, category: { from: 'sector' },
+export function homeEncoding(locale: string, view?: DemoViewKey): DeepPartial<Encoding> {
+  const f = fields(locale)
+  const categories = ['categoricalBubble', 'radar', 'waffle', 'rose'].includes(view ?? '')
+  return {
+    series: { from: f.sector, ignore: categories },
+    category: { from: view === 'waffle' ? f.sector : 'name' },
+    value: { from: f.revenue },
+    color: { by: categories ? 'category' : 'series' },
+    multivariate: [{ from: f.revenue, name: 'x' }, { from: f.margin, name: 'y' }, { from: f.capital, name: 'z' }],
+  }
 }
 const axisText = {
   zh: { company: '公司', sector: '產業', market: '主要市場', revenue: '年營收（億元）', average: '平均年營收（億元）', margin: '營業利益率（%）' },
@@ -86,25 +94,21 @@ export const demoViews = [
     key: 'categoricalBubble',
     dataset: 'flat',
     code: (locale: string) => 'new GridPlot(' + JSON.stringify({ CategoryBubble: {}, ...companyAxes(locale) }, null, 2) + ')',
-    encoding: categoricalEncoding,
   },
   {
     key: 'radar',
     dataset: 'flat',
     code: (locale: string) => 'new PolarPlot(' + JSON.stringify({ Radar: {}, PolarAxis: companyAxes(locale).ValueAxis }, null, 2) + ')',
-    encoding: categoricalEncoding,
   },
   {
     key: 'waffle',
     dataset: 'flat',
     code: 'new PartitionPlot({ Waffle: {} })',
-    encoding: sectorEncoding,
   },
   {
     key: 'rose',
     dataset: 'flat',
     code: 'new PartitionPlot({ Rose: {}, RoseLabel: {} })',
-    encoding: categoricalEncoding,
   },
   {
     key: 'treeMap',

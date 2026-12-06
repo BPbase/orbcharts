@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useHomeData } from './HomeData'
 import { useLocale } from 'next-intl'
 import { OrbCharts } from '@orbcharts/core'
 import { pulsar } from '@orbcharts/theme-basic'
@@ -16,11 +17,11 @@ import {
   Legend,
 } from '@orbcharts/plugin-basic'
 import {
-  homeDemoData,
+  homeEncoding,
   demoViews,
   companyAxes,
   financialAxes,
-  defaultEncoding,
+
   type DemoViewKey,
 } from '@/lib/home-demo-data'
 
@@ -75,8 +76,8 @@ const viewConfig: Record<
 export default function QuickDemoChart({ view }: Props) {
   const viewInfo = demoViews.find(item => item.key === view)!
   const locale = useLocale()
-  const data = homeDemoData(locale)[viewInfo.dataset]
-  const encoding = 'encoding' in viewInfo ? viewInfo.encoding : defaultEncoding
+  const data = useHomeData().datasets[viewInfo.dataset]
+  const encoding = homeEncoding(locale, view)
   const domRef = useRef<HTMLDivElement | null>(null)
   const chartRef = useRef<InstanceType<typeof OrbCharts> | null>(null)
 
@@ -96,21 +97,13 @@ export default function QuickDemoChart({ view }: Props) {
     }
   }, [])
 
-  // 切換視圖：同時替換資料與 Plugin（掛載後的初始視圖已由上方的建立效果處理，
-  // 這裡只處理「之後」的切換，藉此驗證 createChart.ts 的 destroy() 修正是否已
-  // 讓建構子自己的初始渲染變得可靠，不必再靠這個效果補一次）
-  const isFirstView = useRef(true)
+  useEffect(() => { chartRef.current?.setData(data) }, [data])
   useEffect(() => {
-    if (isFirstView.current) {
-      isFirstView.current = false
-      return
-    }
     const chart = chartRef.current
     if (!chart) return
-    chart.setData(data)
-    chart.updateEncoding(encoding)
+    chart.updateEncoding(homeEncoding(locale, view))
     chart.setPlugins(viewConfig[view].plugins(locale))
-  }, [view, data, encoding, locale])
+  }, [locale, view])
 
   // relative：OrbCharts 的 SVG 為 position:absolute，容器必須是 positioned ancestor
   return <div ref={domRef} className="relative h-full w-full" />

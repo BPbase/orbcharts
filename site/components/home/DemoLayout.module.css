@@ -1,0 +1,19 @@
+.content {
+  display: contents;
+}
+
+@media (min-width: 1440px) {
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+    min-width: 0;
+  }
+
+  .content[data-open="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .content { transition: grid-template-columns 300ms ease; }
+  }
+}

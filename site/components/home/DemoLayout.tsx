@@ -1,24 +1,32 @@
+import styles from './DemoLayout.module.css'
+import { useId } from 'react'
+import { Code2, ChevronDown } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import type { ReactNode, Ref } from 'react'
 
-export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, chart, caption, children }: {
+export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, chart, caption, codeOpen, setCodeOpen, children }: {
   rootRef?: Ref<HTMLDivElement>
   labels: string[]
   groupLabel: string
   viewIndex: number
   select: (index: number) => void
   caption?: string
+  codeOpen: boolean
+  setCodeOpen: (open: boolean) => void
   chart: ReactNode
   children: ReactNode
 }) {
+  const id = useId()
+  const t = useTranslations('Home.companyTable')
   return (
-    <div ref={rootRef} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
+    <div data-demo-card ref={rootRef} className="min-w-0">
       {/* 圖表卡片（毛玻璃容器） */}
-      <div className="rounded-xl border bg-background/60 p-4 backdrop-blur-sm sm:p-6 lg:col-span-3">
+      <div className="relative flex flex-col rounded-xl border bg-background/60 p-4 backdrop-blur-sm sm:p-6">
         <div
           role="group"
           aria-label={groupLabel}
-          className="flex flex-wrap justify-center gap-2"
+          className="flex flex-wrap justify-center gap-2 min-[1440px]:pr-32"
         >
           {labels.map((label, i) => (
             <button
@@ -38,6 +46,15 @@ export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, cha
             </button>
           ))}
         </div>
+        <div className="order-2 mt-2 flex justify-end min-[1440px]:absolute min-[1440px]:right-6 min-[1440px]:top-4">
+          <button type="button" aria-expanded={codeOpen} aria-controls={id} onClick={() => setCodeOpen(!codeOpen)}
+            className="inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted">
+            <Code2 size={15} />{t(codeOpen ? 'hide' : 'show')}
+            <ChevronDown size={14} className={cn('motion-safe:transition-transform', codeOpen && 'rotate-180')} />
+          </button>
+        </div>
+        <div className={styles.content} data-open={codeOpen}>
+          <div className="order-1 min-w-0">
         <div
           role="img"
           aria-label={labels[viewIndex]}
@@ -46,23 +63,15 @@ export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, cha
           {chart}
         </div>
         {caption && <p className="mt-2 text-center text-sm text-muted-foreground">{caption}</p>}
+          </div>
+        <div id={id} inert={!codeOpen} className={cn('order-3 grid min-w-0 min-[1440px]:grid-rows-[1fr] motion-safe:transition-[grid-template-rows] motion-safe:duration-300',
+          codeOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+          <div className="min-h-0 min-w-0 overflow-hidden">
+            <pre tabIndex={0} className="mt-3 min-[1440px]:ml-3 max-h-[min(22rem,50svh)] overflow-auto rounded-lg border bg-muted/30 p-4 font-mono text-xs leading-relaxed">{children}</pre>
+          </div>
+        </div>
+        </div>
       </div>
-
-      {/* 資料 / 程式碼面板 */}
-      <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-        {children}
-      </div>
-    </div>
-  )
-}
-
-export function DemoPanel({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="overflow-hidden rounded-xl border bg-card">
-      <div className="border-b bg-muted/50 px-4 py-2 text-xs font-medium text-muted-foreground">
-        {title}
-      </div>
-      <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed">{children}</pre>
     </div>
   )
 }

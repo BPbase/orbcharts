@@ -6,16 +6,18 @@ import { OrbCharts } from '@orbcharts/core'
 import { GridPlot, PartitionPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 import { pulsar } from '@orbcharts/theme-basic'
 import { useDemoCarousel } from './useDemoCarousel'
-import { homeDemoData, defaultEncoding, companyAxes } from '@/lib/home-demo-data'
-import { DemoLayout, DemoPanel } from './DemoLayout'
+import { fields, homeEncoding, companyAxes } from '@/lib/home-demo-data'
+import { useHomeData } from './HomeData'
+import { DemoLayout } from './DemoLayout'
 
 function barView(index: number, locale: string) {
+  const f = fields(locale)
   const split = index === 2
   return {
     encoding: {
-      series: { from: index === 1 ? 'market' : 'sector', ignore: index === 0 || index === 3 },
-      category: { from: split ? 'market' : 'sector' },
-      value: { from: 'value', aggregate: index === 3 ? 'mean' as const : 'sum' as const },
+      series: { from: index === 1 ? f.market : f.sector, ignore: index === 0 || index === 3 },
+      category: { from: split ? f.market : f.sector },
+      value: { from: f.revenue, aggregate: index === 3 ? 'mean' as const : 'sum' as const },
     },
     params: { ...companyAxes(locale, split ? 'market' : 'sector', index === 3), separateSeries: split, direction: split ? 'left-right' as const : 'bottom-up' as const },
   }
@@ -37,14 +39,15 @@ function demoCode(motion: boolean, index: number, locale: string) {
 
 export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
   const t = useTranslations(`Home.${kind}`)
-  const common = useTranslations('Home.QuickDemo')
   const el = useRef<HTMLDivElement>(null)
   const update = useRef<(index: number) => void>(() => {})
   const motion = kind === 'motion'
   const labels: string[] = t.raw('labels')
-  const { viewIndex: index, rootRef, select } = useDemoCarousel(labels.length)
+  const { viewIndex: index, rootRef, select, codeOpen, setCodeOpen } = useDemoCarousel(labels.length)
   const locale = useLocale()
-  const data = homeDemoData(locale).entities
+  const { tables } = useHomeData()
+  const data = tables.entities
+  const chartRef = useRef<InstanceType<typeof OrbCharts> | null>(null)
 
   useEffect(() => {
     if (!el.current) return
@@ -57,9 +60,10 @@ export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
           styles: { ...(reducedMotion ? { transitionDuration: 0 } : {}), padding: { top: 40, right: 20, bottom: 88, left: 72 } } })
     const legend = new Legend()
     if (!motion) legend.hide('Legend')
-    const chart = new OrbCharts(el.current, { data, theme: pulsar,
-      encoding: motion ? defaultEncoding : initial.encoding,
+    const chart = new OrbCharts(el.current, { theme: pulsar,
+      encoding: motion ? homeEncoding(locale) : initial.encoding,
       plugins: [plot, legend, new Tooltip()] })
+    chartRef.current = chart
     let previous = 0
     update.current = i => {
       if (previous === i) return
@@ -79,27 +83,37 @@ export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
       previous = i
     }
     return () => chart.destroy()
-  }, [motion, data, locale])
+  }, [motion, locale])
 
   useEffect(() => {
     update.current(index)
   }, [index])
 
+  useEffect(() => { chartRef.current?.setData(data) }, [data, locale])
+
   const variants = labels.map((_, i) => demoCode(motion, i, locale).split('\n'))
   const lines = variants[index]
   return (
-    <DemoLayout rootRef={rootRef} labels={labels} groupLabel={t('heading')} viewIndex={index}
+    <DemoLayout codeOpen={codeOpen} setCodeOpen={setCodeOpen} rootRef={rootRef} labels={labels} groupLabel={t('heading')} viewIndex={index}
       select={select}
       chart={<div ref={el} className="relative h-full w-full" />}>
-      <DemoPanel title={common('dataTitle')}><code>{data.map(row => JSON.stringify(row)).join('\n')}</code></DemoPanel>
-      <DemoPanel title={t('code')}><code>{lines.map((line, i) => (
+      <code>
+        {`import { OrbCharts, pulsar, ${motion ? 'PartitionPlot' : 'GridPlot'}, Tooltip, Legend } from 'orbcharts'\n\n`}
+        {'const data = getData()\n\n'}
+        {motion ? 'const plot = new PartitionPlot({ graphicRenderer: "svg", Bubble: {}, styles: { transitionDuration: 600 } })\n'
+          : 'const plot = new GridPlot({ Bar: {}, styles: { padding: { top: 40, right: 20, bottom: 88, left: 72 } } })\n'}
+        {'const legend = new Legend()\n'}
+        {!motion && barView(index, locale).encoding.series.ignore && "legend.hide('Legend')\n"}
+        {'const chart = new OrbCharts(el, { data, theme: pulsar, ' + (motion ? 'encoding: ' + JSON.stringify(homeEncoding(locale)) + ', ' : '') + 'plugins: [plot, legend, new Tooltip()] })\n\n'}
+        {lines.map((line, i) => (
         <Fragment key={i}>
           {i > 0 && '\n'}
           {variants.some(other => other[i] !== line)
             ? <span className="rounded bg-brand/10 px-1 py-0.5 font-semibold text-brand">{line}</span>
             : line}
         </Fragment>
-      ))}</code></DemoPanel>
+      ))}{'\n\nfunction getData() {\n  return ' + JSON.stringify(data, null, 2).replace(/\n/g, '\n  ') + '\n}'}
+      </code>
     </DemoLayout>
   )
 }

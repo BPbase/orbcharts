@@ -6,6 +6,7 @@ const INTERACTION_PAUSE = 8000
 
 export function useDemoCarousel(count: number) {
   const [viewIndex, setViewIndex] = useState(0)
+  const [codeOpen, setCodeOpen] = useState(false)
   const [inView, setInView] = useState(false)
   const [hasEnteredView, setHasEnteredView] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
@@ -28,19 +29,19 @@ export function useDemoCarousel(count: number) {
 
   // 自動輪播：reduced-motion 時不啟動；手動切換後暫停一段時間
   useEffect(() => {
-    if (!inView) return
+    if (!inView || codeOpen) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = window.setInterval(() => {
       if (Date.now() - lastInteractionRef.current < INTERACTION_PAUSE) return
       setViewIndex((i) => (i + 1) % count)
     }, AUTOPLAY_INTERVAL)
     return () => window.clearInterval(id)
-  }, [inView, count])
+  }, [inView, count, codeOpen])
 
   const select = useCallback((index: number) => {
     lastInteractionRef.current = Date.now()
     setViewIndex(index)
   }, [])
 
-  return { viewIndex, rootRef, select, hasEnteredView }
+  return { viewIndex, rootRef, select, hasEnteredView, codeOpen, setCodeOpen }
 }
