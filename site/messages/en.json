@@ -24,9 +24,30 @@
       "f3Title": "Flexibility built for dashboards",
       "f3Body": "Dashboard requirements never stop changing: try a different chart for this metric, add a trend line to that panel. OrbCharts' composable design lets layers be plugged in and toggled at runtime, and combined with a unified data format, the cost of adding or adjusting a chart is minimal. The data pipeline stays stable while the presentation evolves freely — exactly the developer experience dashboard products need."
     },
+    "encoding": {
+      "heading": "One chart, different questions",
+      "description": "Sum sales by region, compare products, then swap the fields and split the chart by product.",
+      "labels": [
+        "Regional totals",
+        "Compare regions by product",
+        "Split by product"
+      ],
+      "code": "Current configuration"
+    },
+    "motion": {
+      "heading": "Follow each bubble from cluster to rank",
+      "description": "Follow one device as the layout changes. Rank devices by value or groups by their combined total.",
+      "labels": [
+        "All devices",
+        "Grouped",
+        "Ranked",
+        "Group ranking"
+      ],
+      "code": "Current configuration"
+    },
     "QuickDemo": {
-      "heading": "Same data, different views",
-      "description": "The chart below is rendered live by OrbCharts: the same 5 records stay untouched for 5 chart types — only the Plugin declaration changes. Network Bubble and Treemap describe relationships, not just values, so they append a handful of extra records to the same data.",
+      "heading": "One data format, many ways to chart",
+      "description": "Switch views to explore the same devices. Follow the data and configuration alongside the chart.",
       "dataTitle": "Data",
       "codeTitle": "Code (Plugin changes)",
       "viewBar": "Bar chart",

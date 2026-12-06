@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { HomeHero } from '@/components/home/HomeHero'
-import { FeatureSection } from '@/components/home/FeatureSection'
 import { QuickDemoSection } from '@/components/home/QuickDemoSection'
 import { CtaSection } from '@/components/home/CtaSection'
 
@@ -40,8 +39,9 @@ export default async function HomePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <HomeHero />
-      <FeatureSection />
       <QuickDemoSection />
+      <QuickDemoSection kind="encoding" />
+      <QuickDemoSection kind="motion" />
       <CtaSection />
     </>
   )
