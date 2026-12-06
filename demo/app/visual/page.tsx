@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
-import { Legend } from '@orbcharts/plugin-basic'
+import { GridPlot, Legend } from '@orbcharts/plugin-basic'
 import { visualCases } from '../../visual-tests/cases'
 import type { Renderer } from '../../visual-tests/cases'
 
@@ -48,6 +48,11 @@ export default function VisualPage () {
     }
     const renderer = (params.get('renderer') as Renderer | null) ?? null
     const plugins = visualCase.createPlugins(visualCase.renderers ? (renderer ?? 'canvas') : null)
+    if (params.has('overlayGrid') && visualCase.id === 'grid-multiple-bar') {
+      plugins.splice(0, plugins.length,
+        new GridPlot({ styles: { transitionDuration: 0 }, separateSeries: true, container: { columns: 1 }, Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+        new GridPlot({ styles: { transitionDuration: 0 }, Line: {}, CategoryAxis: {}, ValueAxis: {} }))
+    }
     if (params.get('legend') === 'left') plugins.push(new Legend({ Legend: { placement: 'left' } }))
     if (params.has('animatePie') && visualCase.id.startsWith('partition-')) {
       plugins[0].updateParams({ styles: { transitionDuration: 800 } })

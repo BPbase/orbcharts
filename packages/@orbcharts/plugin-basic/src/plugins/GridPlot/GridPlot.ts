@@ -178,8 +178,14 @@ export const GridPlot = defineSVGPlugin<
 
     // -- 自動留白 --
     // 軸 layer 透過 updateAxisRequiredPadding 回報需要的留白；同名 GridPlot 對齊、避開 Legend 等佔用的邊
+    const panelGap = 8
+    const splitPanels$ = combineLatest([selectedGridData$, props.pluginParams$]).pipe(
+      map(([series, params]) => params.separateSeries && series.length > 1),
+      distinctUntilChanged()
+    )
     const autoPadding = createAutoPadding({
       pluginName: 'GridPlot',
+      occupiedGap$: splitPanels$.pipe(map(split => split ? panelGap : 0)),
       categoryLink$: categoryLinkParam$.pipe(map(resolveCategoryLinkGroup)),
       size$: props.context.size$,
       padding$: props.pluginParams$.pipe(
@@ -258,9 +264,21 @@ export const GridPlot = defineSVGPlugin<
       shareReplay(1)
     )
     
+    // Only facing axes need room inside the grid. Legend and outer padding stay at the perimeter.
+    const panelParams$ = combineLatest([props.pluginParams$, splitPanels$, autoPadding.ownRequiredPadding$]).pipe(
+      map(([params, split, axes]) => split ? {
+        ...params,
+        container: {
+          ...params.container,
+          columnGap: params.container.columnGap === 'auto' ? axes.left + axes.right + panelGap : params.container.columnGap,
+          rowGap: params.container.rowGap === 'auto' ? axes.top + axes.bottom + panelGap : params.container.rowGap,
+        }
+      } : params),
+      shareReplay(1)
+    )
     const gridContainerPosition$ = gridContainerPositionObservable({
       selectedGridData$: selectedGridData$,
-      pluginParams$: props.pluginParams$,
+      pluginParams$: panelParams$,
       layout$: layout$,
     }).pipe(
       shareReplay(1)
@@ -269,7 +287,7 @@ export const GridPlot = defineSVGPlugin<
     const containerSize$ = containerSizeObservable({
       layout$: layout$,
       containerPosition$: gridContainerPosition$,
-      container$: props.pluginParams$.pipe(
+      container$: panelParams$.pipe(
         map(d => d.container)
       )
     }).pipe(
