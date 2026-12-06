@@ -76,8 +76,8 @@ function renderXAxisLabel ({ selection, position, xLabelClassName, layerParams, 
   theme: Theme
   // textReverseTransform: string,
 }) {
-  const offsetX = layerParams.tickPadding + layerParams.labelOffset[0]
-  // const offsetY = layerParams.tickPadding + layerParams.labelOffset[1]
+  const offsetX = layerParams.tickPadding + layerParams.titleOffset[0]
+  // const offsetY = layerParams.tickPadding + layerParams.titleOffset[1]
   let labelX = offsetX
   
 
@@ -85,10 +85,10 @@ function renderXAxisLabel ({ selection, position, xLabelClassName, layerParams, 
   let offsetY
   if (position === 'top') {
     y = 0
-    offsetY = -layerParams.tickPadding - layerParams.labelOffset[1]
+    offsetY = -layerParams.tickPadding - layerParams.titleOffset[1]
   } else {
     y = containerSize.height
-    offsetY = layerParams.tickPadding + layerParams.labelOffset[1]
+    offsetY = layerParams.tickPadding + layerParams.titleOffset[1]
   }
 
   let labelY = offsetY
@@ -114,12 +114,12 @@ function renderXAxisLabel ({ selection, position, xLabelClassName, layerParams, 
         .attr('text-anchor', xAxisLabelAnchor)
         .attr('dominant-baseline', xAxisLabelDominantBaseline)
         .attr('font-size', theme.fontSize)
-        .style('fill', getColor(layerParams.labelColorType, theme))
+        .style('fill', getColor(layerParams.titleColorType, theme))
         // .style('transform', textReverseTransform)
         // 偏移使用 x, y 而非 transform 才不會受到外層 scale 變形影響
         .attr('x', labelX)
         .attr('y', labelY)
-        .text(d => layerParams.label)
+        .text(d => layerParams.title)
     })
     .attr('transform', d => `translate(${containerSize.width}, ${y})`)
 }
@@ -467,7 +467,7 @@ export const createBaseXAxis: BaseLayerFn<BaseXAxisContext> = ({
     const labelRequiredPadding$ = labelOverflowPaddingObservable({
       rendered$: labelRendered$,
       layout$,
-      label$: layerParams$.pipe(map(params => params.label)),
+      label$: layerParams$.pipe(map(params => params.title)),
       getSvgG: () => selection.node(),
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${xLabelClassName} text`).nodes()
     })

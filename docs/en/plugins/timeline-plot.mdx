@@ -57,7 +57,7 @@ The time axis shows a baseline and short ticks by default.
 | `tickLineVisible`, `tickColorType`, `tickFullLine`, `tickLineDashArray` | Tick visibility, color, full-height grid lines and dash pattern |
 | `ticks` | Defaults to auto spacing. Use all sample times, a count, or { every, step } |
 | `tickFormat`, `tickTextRotate`, `tickTextColorType`, `tickPadding` | Date format (auto falls back to dateFormat), rotation, text color and spacing |
-| `label`, `labelOffset`, `labelColorType` | Axis title, pixel offset and color |
+| `title`, `titleOffset`, `titleColorType` | Axis title, pixel offset and color |
 
 
 The default layers are `TaskBar` and `TimeAxis`. Set `graphicRenderer` to `'canvas'` (default) or `'svg'` and switch at runtime with `updateParams`. The plugin selects dataset 0 by default through `datasetIndex`. The default `visibleFilter` includes every datum. Visible layers and filtered data determine the time domain. Set `styles` to control padding, highlighting and animation. Padding defaults to 20 px on every side and the transition duration to 300 ms. Declare time dimensions with `type: 'time'` so the encoding converts dates to epoch milliseconds. Marks use the encoded color and retain the datum for Tooltip events.
@@ -84,3 +84,7 @@ const plot = new TimelinePlot({ TimeBubble: {}, TimeAxis: {} })
 | `bubbleDimensions` | `'auto'` | Use the first two dimensions for time and size, or select a pair by name or index, such as `['date', 'users']`. Events require a valid timestamp and a finite size. |
 | `radiusRange` | `[5, 14]` | Minimum and maximum radii in pixels. A square-root scale maps visible absolute values to this range. Equal values use the midpoint radius. |
 | `collisionSpacing` | `1.5` | Gap between bubble edges in the same row, in pixels. When space is tight, all rows share a reduction in radii and vertical spacing so their sizes remain comparable. |
+
+## Axis titles
+
+`TimeAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).

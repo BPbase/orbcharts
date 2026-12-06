@@ -89,8 +89,8 @@ function renderAxisLabel ({
   containerSize: ContainerSize
   theme: Theme
 }) {
-  const offsetX = fullParams.labelOffset[0]
-  const offsetY = fullParams.labelOffset[1]
+  const offsetX = fullParams.titleOffset[0]
+  const offsetY = fullParams.titleOffset[1]
 
   labelSelection
     .attr('transform', `translate(0, ${containerSize.height})`)
@@ -106,7 +106,7 @@ function renderAxisLabel ({
     .attr('x', -offsetX)
     .attr('y', -offsetY)
     .attr('font-size', theme.fontSize)
-    .style('fill', getColor(fullParams.labelColorType, theme))
+    .style('fill', getColor(fullParams.titleColorType, theme))
     .text(d => d)
 }
 
@@ -219,7 +219,7 @@ export function createBaseRacingSeriesLabel ({
     .data([null])
     .join('g')
     .classed(containerClassName, true)
-    .attr('clip-path', `url(#${clipPathID})`)
+
 
   containerPosition$.pipe(takeUntil(destroy$)).subscribe(positions => {
     const pos = positions[0]
@@ -234,6 +234,7 @@ export function createBaseRacingSeriesLabel ({
     .data([null])
     .join('g')
     .classed('labels-g', true)
+    .attr('clip-path', `url(#${clipPathID})`)
 
   const axisLabelG = containerG
     .selectAll<SVGGElement, any>(`g.${axisLabelClassName}`)

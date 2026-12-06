@@ -139,9 +139,9 @@ Each series connects consecutive category indexes with a linear band. Missing en
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `''` | Axis label |
-| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
-| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `title` | `string` | `''` | Axis title |
+| `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
+| `titleColorType` | `ColorType` | `'primary'` | Axis title color |
 | `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
 | `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)). For time categories, `'auto'` picks ticks by time unit and `{ every: 'month', step?: number }` sets the interval (see [Date formats](/docs/api/format#date-formats)) |
@@ -158,9 +158,9 @@ Each series connects consecutive category indexes with a linear band. Missing en
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `''` | Axis label |
-| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
-| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `title` | `string` | `''` | Axis title |
+| `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
+| `titleColorType` | `ColorType` | `'primary'` | Axis title color |
 | `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
 | `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (see [Locale and Number Formats](/docs/api/format)) |
@@ -217,3 +217,7 @@ interface RangePlotAllLayerParams {
 
 new RangePlot(params?: DeepPartial<RangePlotPluginParams & RangePlotAllLayerParams>)
 ```
+
+## Axis titles
+
+`CategoryAxis`, `ValueAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).

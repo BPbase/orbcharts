@@ -1,3 +1,4 @@
+import type { AxisTitleParams } from '../../utils/axisTitle'
 import type { NumberFormat } from '../../types/PluginParams'
 import type { Padding } from '../../types/PluginParams'
 import * as d3 from 'd3'
@@ -93,10 +94,7 @@ export interface RacingPlotValueLabelParams {
   valueFormat: NumberFormat
 }
 
-export interface RacingPlotSeriesLabelParams {
-  label: string
-  labelOffset: [number, number]
-  labelColorType: ColorType
+export interface RacingPlotSeriesLabelParams extends AxisTitleParams {
   seriesLabelPosition: 'inside-left' | 'inside-right' | 'outside'
   seriesLabelPadding: number
   seriesLabelColorType: ColorType
@@ -114,9 +112,7 @@ export interface RacingPlotFrameLabelParams {
   paddingBottom: number
 }
 
-export interface RacingPlotValueAxisParams {
-  labelOffset: [number, number]
-  labelColorType: ColorType
+export interface RacingPlotValueAxisParams extends AxisTitleParams {
   axisLineVisible: boolean
   axisLineColorType: ColorType
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
@@ -153,6 +149,8 @@ export interface RacingPlotRacingBubbleParams {
 
 
 export interface RacingPlotRacingAxesParams {
+  xAxis: AxisTitleParams
+  yAxis: AxisTitleParams
   /** Distance in pixels from each axis to its tick labels. */
   tickPadding: number
 }

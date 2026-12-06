@@ -25,6 +25,7 @@ declare global {
     __visualSetSeparateBy?: (mode: 'none' | 'category' | 'name' | 'series') => void
     __visualShowWaffle?: () => void
     __visualShowLine?: (visible: boolean) => void
+    __visualUpdatePlot?: (params: Record<string, unknown>) => void
     __visualSetData?: OrbCharts['setData']
   }
 }
@@ -80,6 +81,7 @@ export default function VisualPage () {
     if (visualCase.id === 'grid-bar-line') {
       window.__visualShowLine = visible => plugins[1].showOnly(visible ? ['ValueAxis', 'Line'] : ['ValueAxis'])
     }
+    window.__visualUpdatePlot = params => plugins[0].updateParams(params)
     window.__visualSetData = chart.setData
     const timer = window.setTimeout(() => {
       (window as any).__visualReady = true
@@ -89,6 +91,7 @@ export default function VisualPage () {
       delete window.__visualSetSeparateBy
       delete window.__visualShowWaffle
       delete window.__visualShowLine
+      delete window.__visualUpdatePlot
       delete window.__visualSetData
       chart.destroy()
       Math.random = originalRandom

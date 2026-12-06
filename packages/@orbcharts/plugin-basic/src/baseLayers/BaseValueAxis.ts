@@ -35,9 +35,9 @@ import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTick
 import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
 
 export interface BaseValueAxisParams {
-    label: string;
-    labelOffset: [number, number];
-    labelColorType: ColorType;
+    title: string;
+    titleOffset: [number, number];
+    titleColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
@@ -105,8 +105,8 @@ function renderAxisLabel ({ selection, textClassName, baseValueAxisParams, axisL
   theme: Theme
   textReverseTransform: string,
 }) {
-  const offsetX = baseValueAxisParams.tickPadding - baseValueAxisParams.labelOffset[0]
-  const offsetY = baseValueAxisParams.tickPadding + baseValueAxisParams.labelOffset[1]
+  const offsetX = baseValueAxisParams.tickPadding - baseValueAxisParams.titleOffset[0]
+  const offsetY = baseValueAxisParams.tickPadding + baseValueAxisParams.titleOffset[1]
   let labelX = 0
   let labelY = 0
   if (categoryAxisPosition === 'bottom') {
@@ -163,7 +163,7 @@ function renderAxisLabel ({ selection, textClassName, baseValueAxisParams, axisL
         .attr('text-anchor', axisLabelAlign.textAnchor)
         .attr('dominant-baseline', axisLabelAlign.dominantBaseline)
         .attr('font-size', theme.fontSize)
-        .style('fill', getColor(baseValueAxisParams.labelColorType, theme))
+        .style('fill', getColor(baseValueAxisParams.titleColorType, theme))
         .style('transform', textReverseTransform)
         // 偏移使用 x, y 而非 transform 才不會受到外層 scale 變形影響
         .attr('x', labelX)
@@ -171,7 +171,7 @@ function renderAxisLabel ({ selection, textClassName, baseValueAxisParams, axisL
         .text(d => valueAxisLabel)
     })
     .attr('transform', d => `translate(0, ${gridAxesSize.height})`)
-    // .attr('transform', d => `translate(${- baseValueAxisParams.tickPadding + baseValueAxisParams.labelOffset[0]}, ${gridAxesSize.height + baseValueAxisParams.tickPadding + baseValueAxisParams.labelOffset[1]})`)
+    // .attr('transform', d => `translate(${- baseValueAxisParams.tickPadding + baseValueAxisParams.titleOffset[0]}, ${gridAxesSize.height + baseValueAxisParams.tickPadding + baseValueAxisParams.titleOffset[1]})`)
 
 
 }
@@ -582,7 +582,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     const labelRequiredPadding$ = labelOverflowPaddingObservable({
       rendered$: labelRendered$,
       layout$,
-      label$: baseValueAxisParams$.pipe(map(params => params.label)),
+      label$: baseValueAxisParams$.pipe(map(params => params.title)),
       getSvgG: () => selection.node(),
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${textClassName} text`).nodes()
     })
@@ -716,7 +716,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       gridAxesSize: data.gridAxesSize,
       categoryAxisPosition: data.categoryAxisPosition,
       valueAxisPosition: data.valueAxisPosition,
-      valueAxisLabel: data.baseValueAxisParams.label,
+      valueAxisLabel: data.baseValueAxisParams.title,
       theme: data.theme,
       textReverseTransform: data.textReverseTransform,
     })

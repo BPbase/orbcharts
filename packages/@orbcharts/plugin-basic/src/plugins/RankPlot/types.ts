@@ -1,3 +1,4 @@
+import type { AxisTitleParams } from '../../utils/axisTitle'
 import type { GridPlotPointParams } from '../GridPlot/types'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
 import type { BaseCategoryAxisParams } from '../../baseLayers/BaseCategoryAxis'
@@ -119,10 +120,7 @@ export interface RankPlotRankBubbleParams {
   showZeroValue: boolean
 }
 
-export interface RankPlotRankAxisParams {
-  label: string
-  labelOffset: [number, number]
-  labelColorType: ColorType
+export interface RankPlotRankAxisParams extends AxisTitleParams {
   seriesLabelPadding: number
   seriesLabelColorType: ColorType
 }
@@ -140,10 +138,7 @@ export interface RankPlotCategoryGuideParams {
   labelPadding: number
 }
 
-export interface RankPlotCategoryAxisParams {
-  label: string
-  labelOffset: [number, number]
-  labelColorType: ColorType
+export interface RankPlotCategoryAxisParams extends AxisTitleParams {
   axisLineVisible: boolean
   axisLineColorType: ColorType
   /**

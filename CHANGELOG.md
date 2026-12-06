@@ -13,6 +13,9 @@
 
 從 4.1.1 升級至 5.0.0 時，請檢查以下用法。
 
+- 需要保留 4.x 並排長條的固定系列位置時，請設定 `Bar: { groupLayout: 'fixed' }`。
+- 圖軸標題的 `label`、`labelOffset`、`labelColorType` 改為 `title`、`titleOffset`、`titleColorType`。例如 `CategoryAxis: { title: "季度" }`；雙軸分別設在 `xAxis` 和 `yAxis`。標題預設留空。競賽長條的 `SeriesLabel.title` 控制排名軸標題；每列系列名稱仍由 `seriesLabel…` 參數控制。
+
 - PartitionPlot 的 `separateSeries: true`、`separateName: true` 分別改用 `separateBy: 'series'`、`separateBy: 'name'`。舊參數仍相容。
 - **建立圖表時必須指定主題**：使用整合套件時加入 `import { classic } from 'orbcharts'`；分開安裝時則從 `@orbcharts/theme-basic` 匯入，再用 `new OrbCharts(el, { theme: classic, data, plugins })` 沿用 4.x 的前 10 個類別色。原本只傳局部主題時，可在建立後用 `chart.updateTheme(原設定)` 套用；只改明暗模式也可直接傳 `theme: { ...classic, colorScheme: 'dark' }`。
 - **自行呼叫格式函式**：類別軸的 `tickFormat` 與輔助線的 `labelTextFormat` 預設為 `'auto'`。若從 `getParams()` 取出 formatter，請先用 `typeof formatter === 'function'` 判斷再呼叫；若只需顯示圖表標籤，可直接交由圖層格式化。
@@ -117,6 +120,10 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
   - `@orbcharts/plugin-set` 提供 `SetPlot` 的 `Venn`，以 venn.js 繪製 series 資料。系列名稱以分隔符號（預設 `&`）標示交集，支援單一集合與高階交集的命中及高亮。
 
 ### Changed
+
+- GridPlot 的 Bar 預設為 `groupLayout: 'compact'`，依各類別的有效系列置中並共用寬度。缺值不佔位，實際的 0 保留位置。
+
+- 統一所有圖軸的標題參數，並補齊矩陣、分布、極座標與競賽圖的軸標題支援。
 
 - 多資料集依系列名稱接續取色，同名系列共用顏色；預設移入單筆資料時，其他資料集的圖形與資料標籤一併淡出。
 

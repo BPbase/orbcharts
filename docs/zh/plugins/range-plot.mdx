@@ -139,9 +139,9 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `label` | `string` | `''` | 軸標籤 |
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)）。類別為時間時 `'auto'` 依時間單位選擇刻度，`{ every: 'month', step?: number }` 指定時間間隔（見 [日期格式](/docs/api/format#日期格式)） |
@@ -158,9 +158,9 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `label` | `string` | `''` | 軸標籤 |
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `axisLineVisible` | `boolean` | `false` | 是否顯示軸線 |
 | `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `NumberFormat` | `'auto'` | 刻度數字格式（見[語系與數字格式](/docs/api/format)） |
@@ -217,3 +217,7 @@ interface RangePlotAllLayerParams {
 
 new RangePlot(params?: DeepPartial<RangePlotPluginParams & RangePlotAllLayerParams>)
 ```
+
+## 圖軸標題
+
+`CategoryAxis`、`ValueAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。

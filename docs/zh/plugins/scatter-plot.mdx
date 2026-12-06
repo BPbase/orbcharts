@@ -153,9 +153,9 @@ X 軸與 Y 軸各使用一組 `XYAxis` 設定，結構相同：
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `label` | `string` | `''` | 軸標籤 |
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `axisLineVisible` | `boolean` | `false` | 是否顯示軸線 |
 | `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `NumberFormat` | `'auto'` | 刻度數字格式（見[語系與數字格式](/docs/api/format)） |
@@ -304,3 +304,7 @@ const subscription = chart.context.event$.subscribe(event => {
 // 卸載圖表時
 subscription.unsubscribe()
 ```
+
+## 圖軸標題
+
+`XYAxes.xAxis`、`XYAxes.yAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。

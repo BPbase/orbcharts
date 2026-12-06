@@ -1,3 +1,4 @@
+import { axisTitleRules } from '../../../utils/axisTitle'
 import { withNumberFormats } from '../../../utils/format'
 import * as d3 from 'd3'
 import {
@@ -23,13 +24,7 @@ export const ValueAxis = defineSVGLayer<RangePlotExtendContext, RangePlotPluginP
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
-      label: { toBeTypes: ['string'] },
-      labelOffset: {
-        toBe: '[number, number]',
-        test: (value: any) => Array.isArray(value) && value.length === 2
-          && typeof value[0] === 'number' && typeof value[1] === 'number'
-      },
-      labelColorType: { toBeOption: 'ColorType' },
+      ...axisTitleRules,
       axisLineVisible: { toBeTypes: ['boolean'] },
       axisLineColorType: { toBeOption: 'ColorType' },
       ticks: {

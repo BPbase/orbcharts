@@ -1,5 +1,5 @@
 import type { GridPlotCategoryBubbleParams } from './types'
-import type { GridPlotWaterfallBarParams, GridPlotLollipopParams, GridPlotMarimekkoParams, GridPlotStackedAreaParams, GridPlotReferenceLineParams, GridPlotReferenceAreaParams, GridPlotValueLabelParams, GridPlotEndLabelParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
+import type { GridPlotDivergingBarParams, GridPlotWaterfallBarParams, GridPlotLollipopParams, GridPlotMarimekkoParams, GridPlotStackedAreaParams, GridPlotReferenceLineParams, GridPlotReferenceAreaParams, GridPlotValueLabelParams, GridPlotEndLabelParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
 import { DEFAULT_CATEGORY_AXIS_STYLE, DEFAULT_CATEGORY_AXIS, DEFAULT_CONTAINER, DEFAULT_VALUE_AXIS } from '../../const/sharedPluginParams'
 
 export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
@@ -66,17 +66,16 @@ export const DEFAULT_CATEGORY_AUX_PARAMS: GridPlotCategoryGuideParams = {
   labelRotate: 'auto'
 }
 
-export const DEFAULT_BARS_PARAMS: GridPlotBarParams = {
-  // barType: 'rect',
+export const DEFAULT_BARS_DIVERGING_PARAMS: GridPlotDivergingBarParams = {
   barWidth: 'auto',
   barPadding: 1,
   barGroupPadding: 'auto',
   barRadius: false,
 }
 
-// DivergingBar 的預設參數
-export const DEFAULT_BARS_DIVERGING_PARAMS: GridPlotBarParams = {
-  ...DEFAULT_BARS_PARAMS
+export const DEFAULT_BARS_PARAMS: GridPlotBarParams = {
+  ...DEFAULT_BARS_DIVERGING_PARAMS,
+  groupLayout: 'compact'
 }
 
 export const DEFAULT_STACKED_BARS_PARAMS: GridPlotStackedBarParams = {
@@ -96,10 +95,10 @@ export const DEFAULT_BARS_TRIANGLE_PARAMS: GridPlotTriangleBarParams = {
 export const DEFAULT_CATEGORY_AXIS_PARAMS: GridPlotCategoryAxisParams = { ...DEFAULT_CATEGORY_AXIS_STYLE }
 
 export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
-  label: '',
+  title: '',
   // labelAnchor: 'end',
-  labelOffset: [0, 0],
-  labelColorType: 'primary',
+  titleOffset: [0, 0],
+  titleColorType: 'primary',
   axisLineVisible: false,
   axisLineColorType: 'primary',
   ticks: 'auto',

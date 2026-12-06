@@ -1,3 +1,4 @@
+import { axisTitleRules } from '../../../utils/axisTitle'
 import * as d3 from 'd3'
 import {
   Subject,
@@ -22,21 +23,7 @@ export const SeriesLabel = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlu
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
-      label: {
-        toBeTypes: ['string']
-      },
-      labelOffset: {
-        toBe: '[number, number]',
-        test: (value: any) => {
-          return Array.isArray(value)
-            && value.length === 2
-            && typeof value[0] === 'number'
-            && typeof value[1] === 'number'
-        }
-      },
-      labelColorType: {
-        toBeOption: 'ColorType',
-      },
+      ...axisTitleRules,
       seriesLabelPosition: {
         toBe: '"inside-left" | "inside-right" | "outside"',
         test: (value: any) => {
@@ -68,7 +55,7 @@ export const SeriesLabel = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlu
       xScale$: context.xScale$,
       fullParams$: layerParams$,
       styles$: pluginParams$.pipe(map(p => p.styles)),
-      rankingAxisLabel$: layerParams$.pipe(map(p => p.label)),
+      rankingAxisLabel$: layerParams$.pipe(map(p => p.title)),
       rankedScaleList$: context.rankedScaleList$,
       containerPosition$: context.gridContainerPosition$,
       containerSize$: context.containerSize$,

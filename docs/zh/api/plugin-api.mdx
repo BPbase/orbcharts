@@ -218,3 +218,11 @@ const chart = new OrbCharts(el, {
 
 - [Theme](/docs/api/theme) — 主題與 `ColorType`
 - [GridPlot](/docs/plugins/grid-plot) — 以 GridPlot 為例的完整用法
+
+## 從 4.x 升級圖軸標題
+
+圖軸與競賽長條系列軸的 `label`、`labelOffset`、`labelColorType` 分別改為 `title`、`titleOffset`、`titleColorType`。例如 `CategoryAxis: { title: "季度" }`。雙軸在 `xAxis` 與 `yAxis` 各自設定。空字串會隱藏標題。
+
+## 從 4.x 升級並排長條圖
+
+`Bar` 預設依各類別的實際資料置中並排。若預算與實績等系列需要跨類別維持固定位置，請設定 `new GridPlot({ Bar: { groupLayout: 'fixed' } })`。

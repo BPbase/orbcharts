@@ -150,9 +150,9 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `''` | Axis label |
-| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
-| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `title` | `string` | `''` | Axis title |
+| `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
+| `titleColorType` | `ColorType` | `'primary'` | Axis title color |
 | `seriesLabelPosition` | `'inside-left' \| 'inside-right' \| 'outside'` | `'inside-right'` | Series label position |
 | `seriesLabelPadding` | `number` | `20` | Series label padding |
 | `seriesLabelColorType` | `ColorType` | `'dataContrast'` | Series label text color |
@@ -173,8 +173,9 @@ Typically used to show the current frame (`category`, e.g. a year).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
-| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `title` | `string` | `''` | Axis title |
+| `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
+| `titleColorType` | `ColorType` | `'primary'` | Axis title color |
 | `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
 | `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
 | `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
@@ -221,7 +222,7 @@ interface RacingPlotAllLayerParams {
   FrameLabel: RacingPlotFrameLabelParams
   ValueAxis: RacingPlotValueAxisParams
   RacingLine: RacingPlotRacingLineParams
-  RacingAxes: { tickPadding: number }
+  RacingAxes: RacingPlotRacingAxesParams
   RacingBubble: RacingPlotRacingBubbleParams
 }
 
@@ -234,3 +235,7 @@ new RacingPlot(params?: DeepPartial<RacingPlotPluginParams & RacingPlotAllLayerP
 - [Data Formats Overview](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — add an interactive legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip
+
+## Axis titles
+
+`SeriesLabel`, `ValueAxis`, `RacingAxes.xAxis`, `RacingAxes.yAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).

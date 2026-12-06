@@ -160,9 +160,9 @@ Hidden by default; enabled when listed. Renders beneath `RankBubble` to connect 
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `''` | Axis label |
-| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
-| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `title` | `string` | `''` | Axis title |
+| `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
+| `titleColorType` | `ColorType` | `'primary'` | Axis title color |
 | `seriesLabelPadding` | `number` | `20` | Series label padding |
 | `seriesLabelColorType` | `ColorType` | `'primary'` | Series label color |
 
@@ -170,9 +170,9 @@ Hidden by default; enabled when listed. Renders beneath `RankBubble` to connect 
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `''` | Axis label |
-| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
-| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `title` | `string` | `''` | Axis title |
+| `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
+| `titleColorType` | `ColorType` | `'primary'` | Axis title color |
 | `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
 | `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)). For time categories, `'auto'` picks ticks by time unit and `{ every: 'month', step?: number }` sets the interval (see [Date formats](/docs/api/format#date-formats)) |
@@ -244,3 +244,7 @@ new RankPlot(params?: DeepPartial<RankPlotPluginParams & RankPlotAllLayerParams>
 - [GridPlot](/docs/plugins/grid-plot) — the core Plugin for the same `grid` data format
 - [Legend](/docs/plugins/legend) — add an interactive legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip
+
+## Axis titles
+
+`CategoryAxis`, `RankAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).

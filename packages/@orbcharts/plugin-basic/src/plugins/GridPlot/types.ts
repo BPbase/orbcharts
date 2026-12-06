@@ -1,3 +1,4 @@
+import type { AxisTitleParams } from '../../utils/axisTitle'
 import type { LineCurve, AreaCurve } from '../../utils/d3Registry'
 import type { ReferenceValue } from '../../utils/referenceValues'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
@@ -264,8 +265,7 @@ export interface GridPlotCategoryGuideParams {
   labelRotate: number | 'auto'
 }
 
-export interface GridPlotBarParams {
-  // barType: BarType
+export interface GridPlotDivergingBarParams {
   /** 長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'） */
   barWidth: number | 'auto'
   /** 群組內長條之間的間距（px）；barWidth 與 barGroupPadding 皆為 'auto' 時，長條很窄時會同步縮小 */
@@ -275,8 +275,10 @@ export interface GridPlotBarParams {
   barRadius: number | boolean
 }
 
-/** DivergingBar：所有 series 的長條畫在類別的同一個位置（正負值長條、搭配 GridPlot 的 mirrorSeries 畫人口金字塔），參數同 Bar */
-export interface GridPlotDivergingBarParams extends GridPlotBarParams {}
+export interface GridPlotBarParams extends GridPlotDivergingBarParams {
+  /** 並排方式：'compact' 依各類別有值的系列置中排列，所有長條等寬；'fixed' 為每個可見系列保留固定位置。數值 0 會佔位。 */
+  groupLayout: 'compact' | 'fixed'
+}
 
 export interface GridPlotStackedBarParams {
   /** 長條寬度（px）；'auto' 為依空間自動計算。0 已不建議使用（視同 'auto'） */
@@ -305,11 +307,7 @@ export interface GridPlotTriangleBarParams {
   linearGradientOpacity: [number, number]
 }
 
-export interface GridPlotCategoryAxisParams {
-  label: string
-  // labelAnchor: 'start' | 'end'
-  labelOffset: [number, number]
-  labelColorType: ColorType
+export interface GridPlotCategoryAxisParams extends AxisTitleParams {
   axisLineVisible: boolean
   axisLineColorType: ColorType
   /**
@@ -332,11 +330,7 @@ export interface GridPlotCategoryAxisParams {
   tickTextColorType: ColorType
 }
 
-export interface GridPlotValueAxisParams {
-  label: string
-  // labelAnchor: 'start' | 'end'
-  labelOffset: [number, number]
-  labelColorType: ColorType
+export interface GridPlotValueAxisParams extends AxisTitleParams {
   axisLineVisible: boolean
   axisLineColorType: ColorType
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */

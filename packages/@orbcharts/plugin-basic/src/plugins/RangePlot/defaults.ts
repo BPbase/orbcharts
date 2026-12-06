@@ -49,9 +49,9 @@ export const DEFAULT_RANGE_PLOT_RANGE_BAR_PARAMS: RangePlotRangeBarParams = {
 }
 
 export const DEFAULT_RANGE_PLOT_CATEGORY_AXIS_PARAMS: RangePlotCategoryAxisParams = {
-  label: '',
-  labelOffset: [0, 0],
-  labelColorType: 'primary',
+  title: '',
+  titleOffset: [0, 0],
+  titleColorType: 'primary',
   axisLineVisible: true,
   axisLineColorType: 'primary',
   ticks: 'all',
@@ -66,9 +66,9 @@ export const DEFAULT_RANGE_PLOT_CATEGORY_AXIS_PARAMS: RangePlotCategoryAxisParam
 }
 
 export const DEFAULT_RANGE_PLOT_VALUE_AXIS_PARAMS: RangePlotValueAxisParams = {
-  label: '',
-  labelOffset: [0, 0],
-  labelColorType: 'primary',
+  title: '',
+  titleOffset: [0, 0],
+  titleColorType: 'primary',
   axisLineVisible: false,
   axisLineColorType: 'primary',
   ticks: 'auto',

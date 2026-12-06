@@ -218,3 +218,11 @@ Many Layer parameters use `ColorType` to specify colors (e.g. `'data'`, `'primar
 
 - [Theme](/docs/api/theme) — themes and `ColorType`
 - [GridPlot](/docs/plugins/grid-plot) — a complete example using GridPlot
+
+## Upgrading axis titles from 4.x
+
+Rename `label`, `labelOffset`, and `labelColorType` on axis layers (including the bar race series axis) to `title`, `titleOffset`, and `titleColorType`, respectively. For example, use `CategoryAxis: { title: "Quarter" }`. Configure each axis inside `xAxis` and `yAxis` on two-axis layers. An empty string hides the title.
+
+## Upgrading grouped bars from 4.x
+
+`Bar` now centers the series present in each category. To keep consistent slots across categories, for example for budget and actuals, set `new GridPlot({ Bar: { groupLayout: 'fixed' } })`.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { groupedBarLayout } from '../baseLayers/BaseBar'
 import { calcAutoBarWidth, resolveBarPadding, AUTO_BAR_GROUP_PADDING_MAX, getVisibleSeriesLabels } from '../utils/barLayout'
 
 // 軸長 730px，類別寬度 = 730 / (類別數 - 1)（縮放前的座標）
@@ -68,5 +69,22 @@ describe('getVisibleSeriesLabels', () => {
 
   it('全部顯示時與原本相同', () => {
     expect(getVisibleSeriesLabels(['A', 'B'], [[{ series: 'A' }], [{ series: 'B' }]])).toEqual(['A', 'B'])
+  })
+})
+
+describe('groupedBarLayout', () => {
+  it('uses the largest occupied group, counting zero and repeated series only once', () => {
+    const row = (series: string, categoryIndex: number, value: number | null) => ({ series, categoryIndex, value })
+    const data = [[row('A', 0, 0), row('A', 0, 5)], [row('B', 0, 8)], [row('C', 0, null), row('C', 1, 7)]]
+    const layout = (groupLayout: 'compact' | 'fixed') => groupedBarLayout(data, ['A', 'B', 'C'],
+      { groupLayout, barPadding: 0, barWidth: 'auto', barGroupPadding: 0, barRadius: false }, 120, 2, false)
+    const compact = layout('compact')
+    expect(compact.width).toBe(60)
+    expect(compact.offset(data[0][0])).toBe(-30)
+    expect(compact.offset(data[1][0])).toBe(30)
+    expect(compact.offset(data[2][1])).toBe(0)
+    const fixed = layout('fixed')
+    expect(fixed.width).toBe(40)
+    expect(fixed.offset(data[2][1])).toBe(40)
   })
 })

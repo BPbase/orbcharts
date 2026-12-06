@@ -26,29 +26,53 @@
     },
     "encoding": {
       "heading": "One chart, different questions",
-      "description": "Sum sales by region, compare products, then swap the fields and split the chart by product.",
+      "description": "Compare annual revenue for seven companies. Games lead by total revenue. Who leads by average revenue per company?",
       "labels": [
-        "Regional totals",
-        "Compare regions by product",
-        "Split by product",
-        "Average sale by region"
+        "Sector totals",
+        "Markets by sector",
+        "Split by sector",
+        "Average per company"
       ],
       "code": "Current configuration"
     },
     "motion": {
       "heading": "Follow each bubble from cluster to rank",
-      "description": "Follow one device as the layout changes. Rank devices by value or groups by their combined total.",
+      "description": "Follow Lightbox, the largest company by revenue. Rank by sector and the three game companies move into first place.",
       "labels": [
-        "All devices",
-        "Grouped",
-        "Ranked",
-        "Group ranking"
+        "All companies",
+        "By sector",
+        "Company ranking",
+        "Sector ranking"
       ],
       "code": "Current configuration"
     },
+    "companyTable": {
+      "entities": "Companies",
+      "edges": "Equity links",
+      "treeGroups": "Tree nodes",
+      "id": "ID",
+      "label": "Name",
+      "parent": "Parent",
+      "source": "Source",
+      "target": "Target",
+      "percentage": "Holding (%)",
+      "value": "Value",
+      "title": "Company data",
+      "units": "Amounts in NT$100m",
+      "name": "Company",
+      "sector": "Sector",
+      "revenue": "Revenue",
+      "holdings": "Equity holdings",
+      "market": "Market",
+      "capital": "Capital",
+      "profit": "Operating profit",
+      "margin": "Operating margin",
+      "show": "Show code",
+      "hide": "Hide code"
+    },
     "QuickDemo": {
       "heading": "One data format, many ways to chart",
-      "description": "Start by switching charts with the same data. Then explore different field mappings and follow the bubbles from clusters to rankings.",
+      "description": "Explore one year of financials and equity stakes for seven fictional digital entertainment companies. Compare revenue, then see who owns a stake in whom. Amounts are in NT$100 million.",
       "dataTitle": "Data",
       "codeTitle": "Code (Plugin changes)",
       "viewBar": "Bar chart",
@@ -60,8 +84,11 @@
       "viewRose": "Rose",
       "viewNetworkBubble": "Network Bubble",
       "viewTreemap": "Treemap",
-      "extraTree": "Treemap only: a root node + 2 group nodes",
-      "extraGraph": "Network Bubble only: a few relationship edges",
+      "extraTree": "Group companies by sector and size them by revenue.",
+      "ownership": "Arrows point from investor to investee. Percentages show direct year-end stakes. Bubble size shows annual revenue.",
+      "radarAxes": "Each spoke represents a company. Distance from the centre shows annual revenue (NT$100m).",
+      "financialAxes": "X shows annual revenue (NT$100m), Y shows operating margin (%), and bubble size shows share capital.",
+      "extraGraph": "Each edge runs from investor to investee. Its value is the direct ownership percentage.",
       "chartAriaLabel": "OrbCharts interactive demo chart, currently showing {view}",
       "tablistAriaLabel": "Switch chart presentation"
     },

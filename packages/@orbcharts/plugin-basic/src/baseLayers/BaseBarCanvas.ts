@@ -20,8 +20,7 @@ import type {
   GraphicStyles } from '../types'
 import type { ComputedAxesDataGrid, ComputedLayoutDatumGrid } from '../plugins/GridPlot/types'
 import type { BaseBarParams } from './BaseBar'
-import { calcBarWidth, makeBarScale, calcDelayGroup, calctransitionItem } from './BaseBar'
-import { getVisibleSeriesLabels } from '../utils/barLayout'
+import { groupedBarLayout, calcDelayGroup, calctransitionItem } from './BaseBar'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { resolveDeprecatedZero } from '../utils/autoTicks'
 import { createCanvasTransition, interpolateMatrix } from '../utils/canvasTransition'
@@ -98,30 +97,18 @@ export function createBaseBarCanvas ({
 
   // -- 與 SVG 版相同的衍生資料 --
 
-  const barWidth$ = combineLatest({
-    computedData: computedData$,
-    visibleComputedData: visibleComputedData$,
-    params: baseBarParams$,
-    gridAxesSize: gridAxesSize$,
-    isSeriesSeprate: isSeriesSeprate$
+  const groupLayout$ = combineLatest({
+    computed: computedData$, visible: visibleComputedData$, series: seriesLabels$,
+    params: baseBarParams$, size: gridAxesSize$, separate: isSeriesSeprate$
   }).pipe(
-    takeUntil(destroy$),
     debounceTime(0),
-    map(data => {
-      const barWidth = resolveDeprecatedZero(data.params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
-      if (typeof barWidth === 'number') {
-        return barWidth
-      }
-      return calcBarWidth({
-        axisWidth: data.gridAxesSize.width,
-        groupAmount: data.computedData[0] ? data.computedData[0].length : 0,
-        barAmountOfGroup: data.isSeriesSeprate ? 1 : data.visibleComputedData.length,
-        barPadding: data.params.barPadding,
-        barGroupPadding: data.params.barGroupPadding
-      })
+    map(({ computed, visible, series, params, size, separate }) => {
+      resolveDeprecatedZero(params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
+      return groupedBarLayout(visible, series, params, size.width, computed[0]?.length ?? 0, separate)
     }),
-    distinctUntilChanged()
+    shareReplay({ bufferSize: 1, refCount: true })
   )
+  const barWidth$ = groupLayout$.pipe(map(layout => layout.width), distinctUntilChanged())
 
   const radius$: Observable<[number, number][]> = combineLatest({
     computedData: computedData$,
@@ -158,8 +145,7 @@ export function createBaseBarCanvas ({
   // 長條的目標狀態
   const barStates$: Observable<BarState[]> = combineLatest({
     visibleComputedAxesData: visibleComputedAxesData$,
-    seriesLabels: seriesLabels$,
-    barWidth: barWidth$,
+    layout: groupLayout$,
     radius: radius$,
     params: baseBarParams$,
     isSeriesSeprate: isSeriesSeprate$
@@ -167,21 +153,22 @@ export function createBaseBarCanvas ({
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
-      const barScale = makeBarScale(data.barWidth, getVisibleSeriesLabels(data.seriesLabels, data.visibleComputedAxesData), data.params)
-      const barHalfWidth = data.barWidth / 2
+      const { width, offset } = data.layout
+      const barHalfWidth = width / 2
       const states: BarState[] = []
       data.visibleComputedAxesData.forEach((series, seriesIndex) => {
         if (!series[0]) return
         const zeroY = series[0].axisY - series[0].axisYFromZero
         const radius = data.radius[seriesIndex] ?? data.radius[0] ?? [0, 0]
         series.forEach(d => {
+          if (data.params.groupLayout && d.value == null) return
           states.push({
             id: d.id,
             seriesIndex,
-            x: d.axisX - barHalfWidth + (data.isSeriesSeprate ? 0 : (barScale(d.series) ?? 0)),
+            x: d.axisX - barHalfWidth + offset(d),
             y: d.axisY < zeroY ? d.axisY : zeroY,
-            width: data.barWidth,
-            height: Math.abs(d.axisYFromZero) || 1, // 無值還是給一個 1 的高度（同 SVG 版）
+            width,
+            height: Math.abs(d.axisYFromZero) || (data.params.groupLayout ? 0 : 1),
             radius,
             color: d.color,
             datum: d
@@ -275,7 +262,7 @@ export function createBaseBarCanvas ({
 
   const transition = createCanvasTransition<BarState>({
     key: bar => bar.id,
-    enter: target => ({ ...target, height: 1 }),
+    enter: target => ({ ...target, height: Math.min(1, target.height) }),
     // 只有高度補間（x、y、寬度立即改變，同 SVG 版）；高度相同時直接使用目標狀態
     interpolate: (from, to, t) => from.height === to.height ? to : ({ ...to, height: from.height + (to.height - from.height) * t }),
     draw

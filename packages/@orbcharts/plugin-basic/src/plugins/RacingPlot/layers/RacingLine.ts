@@ -1,3 +1,4 @@
+import { axisTitleRules, renderAxisTitle } from '../../../utils/axisTitle'
 import { axisBottom, axisLeft, extent, scaleLinear, select } from 'd3'
 import { combineLatest } from 'rxjs'
 import { defineLayer, defineSVGLayer, prepareCanvasContext, validateObject } from '@orbcharts/core'
@@ -23,11 +24,23 @@ function scales(data: Datum[][], layout: Layout) {
 
 export const RacingAxes = defineSVGLayer<Context, Plugin, RacingPlotRacingAxesParams>({
   name: 'RacingAxes', initShow: false, defaultParams: DEFAULT_RACING_PLOT_RACING_AXES_PARAMS, layerIndex: LAYER_INDEX_OF_AXIS,
-  validator: p => validateObject(p, {
-    tickPadding: { toBe: 'non-negative number', test: n => Number.isFinite(n) && n >= 0 }
-  }),
+  validator: p => {
+    const result = validateObject(p, {
+      xAxis: { toBeTypes: ['object'] }, yAxis: { toBeTypes: ['object'] },
+      tickPadding: { toBe: 'non-negative number', test: n => Number.isFinite(n) && n >= 0 }
+    })
+    if (result.status === 'error') return result
+    for (const axis of [p.xAxis, p.yAxis]) {
+      if (axis !== undefined) {
+        const result = validateObject(axis, axisTitleRules)
+        if (result.status === 'error') return result
+      }
+    }
+    return result
+  },
   setup: ({ svgG, context, layerParams$ }) => {
     const root = select(svgG)
+    const xTitle = root.append('g'), yTitle = root.append('g')
     const vertical = root.append('g')
     const horizontal = root.append('g')
     const sub = combineLatest([context.computedData$, context.layout$, context.theme$, layerParams$]).subscribe(([data, layout, theme, params]) => {
@@ -47,14 +60,17 @@ export const RacingAxes = defineSVGLayer<Context, Plugin, RacingPlotRacingAxesPa
       const h = horizontal.node()!.getBBox()
       const v = vertical.node()!.getBBox()
       const outerGap = 6
-      context.updateAxisRequiredPadding('RacingAxes', {
+      const ticks = {
         top: outerGap + Math.ceil(Math.max(0, layout.top - v.y)),
         right: outerGap + Math.ceil(Math.max(0, h.x + h.width - right)),
         left: outerGap + Math.ceil(Math.max(0, -v.x, layout.left - h.x)),
         bottom: outerGap + Math.ceil(Math.max(0, h.y + h.height, v.y + v.height - bottom))
-      })
+      }
+      const xPadding = renderAxisTitle(xTitle.node()!, params.xAxis, theme, layout, ticks, 'bottom')
+      const yPadding = renderAxisTitle(yTitle.node()!, params.yAxis, theme, layout, xPadding, 'left')
+      context.updateAxisRequiredPadding('RacingAxes', yPadding)
     })
-    return () => { sub.unsubscribe(); horizontal.remove(); vertical.remove(); context.updateAxisRequiredPadding('RacingAxes', null) }
+    return () => { sub.unsubscribe(); xTitle.remove(); yTitle.remove(); horizontal.remove(); vertical.remove(); context.updateAxisRequiredPadding('RacingAxes', null) }
   }
 })
 

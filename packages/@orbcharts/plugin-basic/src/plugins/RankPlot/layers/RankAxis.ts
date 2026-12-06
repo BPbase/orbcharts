@@ -1,3 +1,4 @@
+import { axisTitleRules } from '../../../utils/axisTitle'
 import * as d3 from 'd3'
 import {
   Subject,
@@ -21,21 +22,7 @@ export const RankAxis = defineSVGLayer<RankPlotExtendContext, RankPlotPluginPara
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
-      label: {
-        toBeTypes: ['string']
-      },
-      labelOffset: {
-        toBe: '[number, number]',
-        test: (value: any) => {
-          return Array.isArray(value)
-            && value.length === 2
-            && typeof value[0] === 'number'
-            && typeof value[1] === 'number'
-        }
-      },
-      labelColorType: {
-        toBeOption: 'ColorType',
-      },
+      ...axisTitleRules,
       seriesLabelPadding: {
         toBeTypes: ['number']
       },
@@ -60,7 +47,7 @@ export const RankAxis = defineSVGLayer<RankPlotExtendContext, RankPlotPluginPara
       rankedSeriesData$: context.rankedSeriesData$,
       fullParams$: layerParams$,
       styles$: pluginParams$.pipe(map(params => params.styles)),
-      rankingAxisLabel$: layerParams$.pipe(map(params => params.label)),
+      rankingAxisLabel$: layerParams$.pipe(map(params => params.title)),
       rankingScaleList$: context.rankedScaleList$,
       rankMode$: context.rankMode$,
       containerPosition$: context.gridContainerPosition$,

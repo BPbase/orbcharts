@@ -1,8 +1,7 @@
 import { select } from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import type { LayerSetupProps, Theme } from '@orbcharts/core'
-import { calcBarWidth, makeBarScale } from '../../../baseLayers/BaseBar'
-import { getVisibleSeriesLabels } from '../../../utils/barLayout'
+import { groupedBarLayout } from '../../../baseLayers/BaseBar'
 import { createValueToAxisScale } from '../../../utils/d3Scale'
 import type { ComputedLayoutDatumGrid, GridPlotExtendContext, GridPlotPluginParams } from '../types'
 
@@ -48,15 +47,7 @@ export function annotationSetup<P extends object>(props: Setup<P>,
   }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(state => {
     const { all, visible, domain, limits, layout, axes, graphic, size, containers, bar, series, plugin, params, theme, locale, fontSize } = state
     const count = all[0]?.length ?? 0
-    let offset = (_series: string) => 0
-    if (bar && !plugin.separateSeries && visible.length > 1) {
-      const width = typeof bar.barWidth === 'number' && bar.barWidth > 0 ? bar.barWidth : calcBarWidth({
-        axisWidth: size.width, groupAmount: count, barAmountOfGroup: visible.length,
-        barPadding: bar.barPadding, barGroupPadding: bar.barGroupPadding
-      })
-      const scale = makeBarScale(width, getVisibleSeriesLabels(series, visible), bar)
-      offset = name => (scale(name) ?? 0) * graphic.scale[0]
-    }
+    const barLayout = bar && groupedBarLayout(visible, series, bar, size.width, count, plugin.separateSeries)
     const panels = new Map<number, AnnotationPanel>()
     // 資料圖層依可見系列的順序配置容器，整個系列被篩掉時要使用同一索引。
     for (const [index, rows] of visible.entries()) {
@@ -72,7 +63,7 @@ export function annotationSetup<P extends object>(props: Setup<P>,
       for (const datum of rows) {
         if (datum.categoryIndex < domain[0] || datum.categoryIndex > domain[1] || datum.value == null || !Number.isFinite(datum.value)) continue
         panel.points.push({ datum, category: graphic.translate[0] + datum.axisX * graphic.scale[0],
-          value: graphic.translate[1] + datum.axisY * graphic.scale[1], barOffset: offset(datum.series) })
+          value: graphic.translate[1] + datum.axisY * graphic.scale[1], barOffset: (barLayout?.offset(datum) ?? 0) * graphic.scale[0] })
       }
     }
     const valueAt = createValueToAxisScale({ minValue: limits[0], maxValue: limits[1] === 0 && limits[0] === 0 ? 1 : limits[1],

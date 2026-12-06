@@ -228,7 +228,7 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 > **Automatic padding**: GridPlot's `styles.padding` is a **minimum**; a side is enlarged automatically when it is not enough, and `getParams()` still returns the value you set. What is accounted for:
 >
 > - **Tick text**: `ValueAxis`, `StackedValueAxis`, and `CategoryAxis` measure their tick text (including `tickFormat`, multi-line labels, and `tickTextRotate` rotation), including rotated or long end labels that extend past the ends of the axis. The value axis is measured from the ticks currently shown; the category axis is measured from all category labels, so zooming does not change it.
-> - **Axis titles** (`label`): measured from where they are actually drawn, i.e. how far they extend beyond the plot area (including `labelOffset`).
+> - **Axis titles** (`title`): measured from where they are actually drawn, i.e. how far they extend beyond the plot area (including `titleOffset`).
 > - **Legend**: a [Legend](/docs/plugins/legend) in the same chart exposes the edge it occupies, and GridPlot places its axes inside the Legend (the two spaces add up).
 >
 > When a chart has multiple GridPlots, each side uses the largest requirement so the plot areas stay aligned.
@@ -268,6 +268,7 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `barWidth` | `number \| 'auto'` | `'auto'` | Bar width (px); `'auto'` means auto-calculated |
+| `groupLayout` | `'compact' \| 'fixed'` | `'compact'` | Centers the series with values within each category. Auto width uses the largest group across all categories. Missing values take no slot, while zero keeps its slot. Use `'fixed'` to align each series in the same slot across categories. |
 | `barPadding` | `number` | `1` | Spacing between bars in a group (px); when `barWidth` and `barGroupPadding` are both `'auto'`, it shrinks with very narrow bars (at most 20% of each bar's available width) |
 | `barGroupPadding` | `number \| 'auto'` | `'auto'` | Spacing between groups: `'auto'` is 30% of the category width, capped at 40px (it shrinks together with the bars when there are many categories, so bars are not squeezed to 1px); a number is fixed pixels (set `40` to keep the look from before 4.1) |
 | `barRadius` | `number \| boolean` | `false` | Corner radius; `false` for none, or a number for the radius |
@@ -324,7 +325,7 @@ Use `sizeScaleType: "radius"` for linear radius scaling; the default scales by a
 
 ### DivergingBar
 
-Draws the bars of all series at the same position in each category (not side by side), for positive / negative bar charts and population pyramids with `mirrorSeries`. Same parameters as [`Bar`](#bar) (`barPadding` only affects the automatically calculated bar width).
+Draws the bars of all series at the same position in each category (not side by side), for positive / negative bar charts and population pyramids with `mirrorSeries`. Shares the [`Bar`](#bar) sizing parameters and does not use `groupLayout` (`barPadding` only affects the automatically calculated bar width).
 
 ### StackedArea
 
@@ -348,9 +349,9 @@ The stacking is controlled by the Plugin parameters `stackNormalize` and `stackO
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `''` | Axis label |
-| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
-| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `title` | `string` | `''` | Axis title |
+| `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
+| `titleColorType` | `ColorType` | `'primary'` | Axis title color |
 | `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
 | `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)). For time categories, `'auto'` picks ticks by time unit and `{ every: 'month', step?: number }` sets the interval (see [Date formats](/docs/api/format#date-formats)) |
@@ -367,9 +368,9 @@ The stacking is controlled by the Plugin parameters `stackNormalize` and `stackO
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `''` | Axis label |
-| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
-| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `title` | `string` | `''` | Axis title |
+| `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
+| `titleColorType` | `ColorType` | `'primary'` | Axis title color |
 | `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
 | `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (see [Locale and Number Formats](/docs/api/format)) |
@@ -513,3 +514,7 @@ For a 100% stacked area chart use `StackedArea`, `stackNormalize: true` and `Sta
 - [Data Formats Overview](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — add an interactive legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip
+
+## Axis titles
+
+`CategoryAxis`, `ValueAxis`, `StackedValueAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).

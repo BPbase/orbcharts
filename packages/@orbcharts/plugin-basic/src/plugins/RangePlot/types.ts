@@ -1,3 +1,4 @@
+import type { AxisTitleParams } from '../../utils/axisTitle'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
 import type { DimensionsParam } from '../../utils/dimensions'
 import type { CategoryListItem } from '../../utils/categoryList'
@@ -125,10 +126,7 @@ export interface RangePlotRangeBarParams {
   barRadius: number | boolean
 }
 
-export interface RangePlotCategoryAxisParams {
-  label: string
-  labelOffset: [number, number]
-  labelColorType: ColorType
+export interface RangePlotCategoryAxisParams extends AxisTitleParams {
   axisLineVisible: boolean
   axisLineColorType: ColorType
   /**
@@ -149,10 +147,7 @@ export interface RangePlotCategoryAxisParams {
   tickTextColorType: ColorType
 }
 
-export interface RangePlotValueAxisParams {
-  label: string
-  labelOffset: [number, number]
-  labelColorType: ColorType
+export interface RangePlotValueAxisParams extends AxisTitleParams {
   axisLineVisible: boolean
   axisLineColorType: ColorType
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */

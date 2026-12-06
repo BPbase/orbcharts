@@ -26,29 +26,53 @@
     },
     "encoding": {
       "heading": "同一張圖，換個問題看資料",
-      "description": "同一批交易，先加總各區營收，再按產品比較。切換問題，看看欄位和排列如何改變。",
+      "description": "看七家公司的年度營收。遊戲業總營收最高；換成每家公司平均，排名還會一樣嗎？",
       "labels": [
-        "各區總營收",
-        "依產品比較地區",
-        "各產品獨立分圖",
-        "各區平均交易額"
+        "各業總營收",
+        "各業的主要市場",
+        "按產業分圖",
+        "每家公司平均營收"
       ],
       "code": "目前設定"
     },
     "motion": {
       "heading": "從分群到排名，看見泡泡的去向",
-      "description": "挑一顆泡泡，跟著它移動。個別排名看裝置數值，分群排名則依系列總和由大到小排列。",
+      "description": "跟著光盒科技的泡泡。它是營收最高的公司；按產業總營收排名時，三家遊戲公司會一起移到第一組。",
       "labels": [
         "一般",
-        "分群",
-        "排名",
-        "分群排名"
+        "依產業分群",
+        "公司排名",
+        "產業排名"
       ],
       "code": "目前設定"
     },
+    "companyTable": {
+      "entities": "公司",
+      "edges": "持股關係",
+      "treeGroups": "樹狀節點",
+      "id": "識別碼",
+      "label": "名稱",
+      "parent": "父節點",
+      "source": "投資方",
+      "target": "被投資方",
+      "percentage": "持股比例（%）",
+      "value": "數值",
+      "title": "公司資料",
+      "units": "金額單位：新台幣億元",
+      "name": "公司",
+      "sector": "產業",
+      "revenue": "年營收",
+      "holdings": "持股對象與比例",
+      "market": "主要市場",
+      "capital": "資本額",
+      "profit": "營業利益",
+      "margin": "營業利益率",
+      "show": "展開程式碼",
+      "hide": "收合程式碼"
+    },
     "QuickDemo": {
       "heading": "一種資料格式，畫所有的圖",
-      "description": "先用同一份資料切換圖表，再試著改變欄位對應，最後跟著泡泡從分群走到排名。",
+      "description": "七家虛構的數位娛樂公司，一年的財務與投資關係。先看各家營收，再看看誰投資了誰。金額單位為新台幣億元。",
       "dataTitle": "資料",
       "codeTitle": "程式碼（切換 Plugin）",
       "viewBar": "長條圖",
@@ -60,8 +84,11 @@
       "viewRose": "玫瑰圖",
       "viewNetworkBubble": "關聯泡泡圖",
       "viewTreemap": "矩形樹狀圖",
-      "extraTree": "僅 Treemap 需要：一個根節點 + 2 個分組節點",
-      "extraGraph": "僅 Network Bubble 需要：少量關聯邊",
+      "extraTree": "以產業為父節點，依營收顯示公司占比",
+      "ownership": "箭頭由投資方指向被投資公司，百分比為年末直接持股；泡泡大小代表年營收。",
+      "radarAxes": "每條放射軸代表一家公司，離圓心越遠，年營收越高（單位：新台幣億元）。",
+      "financialAxes": "橫軸為年營收（億元），縱軸為營業利益率（%），泡泡大小代表資本額。",
+      "extraGraph": "source 是投資方，target 是被投資公司，value 是直接持股百分比",
       "chartAriaLabel": "OrbCharts 互動展示圖表，目前顯示{view}",
       "tablistAriaLabel": "切換圖表呈現方式"
     },

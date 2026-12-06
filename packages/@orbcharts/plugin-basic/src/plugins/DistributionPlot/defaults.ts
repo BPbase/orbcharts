@@ -1,3 +1,4 @@
+import { defaultAxisTitle } from '../../utils/axisTitle'
 import type {
   DistributionPlotPluginParams,
   DistributionPlotHistogramParams,
@@ -26,7 +27,7 @@ export const DEFAULT_BOX_PLOT_PARAMS: DistributionPlotBoxPlotParams = {
   boxDimensions: 'auto'
 }
 export const DEFAULT_STRIP_PARAMS: DistributionPlotStripParams = { radius: 4 }
-export const DEFAULT_DISTRIBUTION_VALUE_AXIS_PARAMS: DistributionPlotValueAxisParams = { tickFormat: 'auto' }
+export const DEFAULT_DISTRIBUTION_VALUE_AXIS_PARAMS: DistributionPlotValueAxisParams = { ...defaultAxisTitle, tickFormat: 'auto' }
 export const DEFAULT_SWARM_BUBBLE_PARAMS: DistributionPlotSwarmBubbleParams = {
   radiusRange: [5, 14],
   sizeDimension: 'auto',

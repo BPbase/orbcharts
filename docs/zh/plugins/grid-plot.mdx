@@ -228,7 +228,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 > **自動留白**：GridPlot 的 `styles.padding` 是**最小值**，不足時會自動加大該側留白；`getParams()` 仍回傳原本設定的值。納入計算的項目：
 >
 > - **刻度文字**：`ValueAxis`、`StackedValueAxis`、`CategoryAxis` 依刻度文字的寬度計算（含 `tickFormat`、多行與 `tickTextRotate` 旋轉），也包含旋轉或端點的長標籤往軸兩端超出的部分。數值軸依目前顯示的刻度計算；類別軸依所有類別標籤計算，縮放時不會變動。
-> - **軸標題**（`label`）：依實際繪製的位置計算超出繪圖區的距離（含 `labelOffset`）。
+> - **軸標題**（`title`）：依實際繪製的位置計算超出繪圖區的距離（含 `titleOffset`）。
 > - **Legend**：同一張圖的 [Legend](/docs/plugins/legend) 會公開它佔用的邊，GridPlot 的軸會排在 Legend 內側（兩者的空間相加）。
 >
 > 同一張圖有多個 GridPlot 時，會取各側需求的最大值，讓繪圖區保持對齊。
@@ -268,6 +268,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `barWidth` | `number \| 'auto'` | `'auto'` | 長條寬度（像素）；`'auto'` 為自動計算 |
+| `groupLayout` | `'compact' \| 'fixed'` | `'compact'` | 各類別依可見且有值的系列置中並排，自動寬度依系列最多的類別統一計算。缺值不佔位，數值 0 保留位置。選 `'fixed'` 可讓各系列跨類別對齊在固定槽位。 |
 | `barPadding` | `number` | `1` | 群組內長條之間的間距（px）；`barWidth` 與 `barGroupPadding` 皆為 `'auto'` 時，長條很窄會同步縮小（不超過每根長條可用寬度的 20%） |
 | `barGroupPadding` | `number \| 'auto'` | `'auto'` | 群組之間的間距：`'auto'` 為類別寬度的 30%，但不超過 40px（類別多時與長條同步縮小，避免長條被壓到 1px）；number 為固定像素（設定 `40` 可維持 4.1 以前的外觀） |
 | `barRadius` | `number \| boolean` | `false` | 圓角；`false` 為無圓角，或給數字指定半徑 |
@@ -324,7 +325,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 
 ### DivergingBar（正負值長條）
 
-所有系列的長條畫在類別的同一個位置（不並排），用於正負值長條圖、搭配 `mirrorSeries` 的人口金字塔。參數與 [`Bar`](#bar長條) 相同（`barPadding` 只影響自動計算的長條寬度）。
+所有系列的長條畫在類別的同一個位置（不並排），用於正負值長條圖、搭配 `mirrorSeries` 的人口金字塔。除 `groupLayout` 外，參數與 [`Bar`](#bar長條) 相同（`barPadding` 只影響自動計算的長條寬度）。
 
 ### StackedArea（堆疊區域）
 
@@ -348,9 +349,9 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `label` | `string` | `''` | 軸標籤 |
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)）。類別為時間時 `'auto'` 依時間單位選擇刻度，`{ every: 'month', step?: number }` 指定時間間隔（見 [日期格式](/docs/api/format#日期格式)） |
@@ -367,9 +368,9 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `label` | `string` | `''` | 軸標籤 |
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `axisLineVisible` | `boolean` | `false` | 是否顯示軸線 |
 | `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `NumberFormat` | `'auto'` | 刻度數字格式（見[語系與數字格式](/docs/api/format)） |
@@ -515,3 +516,7 @@ const cumulative = new GridPlot({
 - [資料格式概述](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
+
+## 圖軸標題
+
+`CategoryAxis`、`ValueAxis`、`StackedValueAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。

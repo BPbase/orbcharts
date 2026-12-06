@@ -1,3 +1,4 @@
+import type { AxisTitleParams } from '../../utils/axisTitle'
 import type { Observable } from 'rxjs'
 import type { ModelDatumGraphEdge, ModelDatumGrid } from '@orbcharts/core'
 import type { GraphicStyles, Layout, Padding } from '../../types/PluginParams'
@@ -34,8 +35,8 @@ export interface MatrixPlotMatrixBubbleParams {
 export interface MatrixPlotAllLayerParams {
   HeatCell: MatrixPlotHeatCellParams
   MatrixBubble: MatrixPlotMatrixBubbleParams
-  SeriesAxis: {}
-  CategoryAxis: {}
+  SeriesAxis: AxisTitleParams
+  CategoryAxis: AxisTitleParams
 }
 export interface MatrixPlotExtendContext {
   layout$: Observable<Layout>

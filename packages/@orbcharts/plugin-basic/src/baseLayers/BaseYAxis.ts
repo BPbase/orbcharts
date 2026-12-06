@@ -73,8 +73,8 @@ function renderYAxisLabel ({ selection, yLabelClassName, layerParams, yAxis, the
   // axisLabelAlign: TextAlign
   // textReverseTransform: string,
 }) {
-  const offsetX = layerParams.tickPadding - layerParams.labelOffset[0]
-  const offsetY = layerParams.tickPadding + layerParams.labelOffset[1]
+  const offsetX = layerParams.tickPadding - layerParams.titleOffset[0]
+  const offsetY = layerParams.tickPadding + layerParams.titleOffset[1]
   let labelX = - offsetX
   let labelY = - offsetY
 
@@ -99,12 +99,12 @@ function renderYAxisLabel ({ selection, yLabelClassName, layerParams, yAxis, the
         .attr('text-anchor', yAxisLabelAnchor)
         .attr('dominant-baseline', yAxisLabelDominantBaseline)
         .attr('font-size', theme.fontSize)
-        .style('fill', getColor(layerParams.labelColorType, theme))
+        .style('fill', getColor(layerParams.titleColorType, theme))
         // .style('transform', textReverseTransform)
         // 偏移使用 x, y 而非 transform 才不會受到外層 scale 變形影響
         .attr('x', labelX)
         .attr('y', labelY)
-        .text(d => layerParams.label)
+        .text(d => layerParams.title)
     })
     // .attr('transform', d => `translate(0, ${layout.height})`)
 }
@@ -427,7 +427,7 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
     const labelRequiredPadding$ = labelOverflowPaddingObservable({
       rendered$: labelRendered$,
       layout$,
-      label$: layerParams$.pipe(map(params => params.label)),
+      label$: layerParams$.pipe(map(params => params.title)),
       getSvgG: () => selection.node(),
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${yLabelClassName} text`).nodes()
     })
