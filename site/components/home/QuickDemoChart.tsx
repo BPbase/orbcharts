@@ -8,7 +8,7 @@ import {
   GridPlot,
   PartitionPlot,
   ScatterPlot,
-  RankPlot,
+  PolarPlot,
   NetworkPlot,
   HierarchyPlot,
   Tooltip,
@@ -57,14 +57,20 @@ const viewConfig: Record<
       new Legend(),
     ],
   },
-  rankBubble: {
+  radar: {
     data: entities,
-    encoding: defaultEncoding,
-    plugins: () => [
-      new RankPlot({ RankBubble: {}, RankAxis: {}, CategoryAxis: {} }),
-      new Tooltip(),
-      new Legend(),
-    ],
+    encoding: categoricalEncoding,
+    plugins: () => [new PolarPlot({ Radar: {}, PolarAxis: {} }), new Tooltip(), new Legend()],
+  },
+  waffle: {
+    data: entities,
+    encoding: categoricalEncoding,
+    plugins: () => [new PartitionPlot({ Waffle: {} }), new Tooltip(), new Legend()],
+  },
+  rose: {
+    data: entities,
+    encoding: categoricalEncoding,
+    plugins: () => [new PartitionPlot({ Rose: {}, RoseLabel: {} }), new Tooltip(), new Legend()],
   },
   networkBubble: {
     data: graphData,
