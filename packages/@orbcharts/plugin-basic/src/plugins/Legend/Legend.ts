@@ -1,4 +1,5 @@
 import {
+  distinctUntilChanged,
   shareReplay,
   map, 
   combineLatest,
@@ -32,15 +33,20 @@ export const Legend = defineSVGPlugin<
   layers: [LegendLayer],
   setup: (props) => {
 
-    const selectedSeriesData$ = combineLatest({
-      seriesData: props.context.seriesData$,
-      datasetIndex: props.pluginParams$.pipe(
-        map(pluginParams => pluginParams.datasetIndex)
-      )
-    }).pipe(
-      debounceTime(0),
-      map(({ seriesData, datasetIndex }) => seriesData[datasetIndex] ?? []),
-      shareReplay(1)
+    const datasetIndices$ = combineLatest([props.pluginParams$, props.context.plugins$]).pipe(
+      map(([params, plugins]) => {
+        if (params.datasetIndex !== 'auto') return [params.datasetIndex]
+        const indices = plugins
+          .filter(p => p.name !== 'Legend' && p.name !== 'Tooltip' && p.shownLayers.length > 0)
+          .map(p => p.params.datasetIndex)
+          .filter((index): index is number => Number.isInteger(index) && index >= 0)
+        return [...new Set(indices)].sort((a, b) => a - b)
+      }),
+      distinctUntilChanged((a, b) => a.length === b.length && a.every((v, i) => v === b[i])),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+    const selectedSeriesData$ = combineLatest([props.context.seriesData$, datasetIndices$]).pipe(
+      map(([datasets, indices]) => indices.map(index => datasets[index] ?? []))
     )
 
     const layout$ = layoutObservable({
@@ -93,6 +99,7 @@ export const Legend = defineSVGPlugin<
 
     const extendsContext: LegendExtendContext = {
       layout$,
+      datasetIndices$,
       fontSizePx$,
       SeriesDataMap$,
       CategoryDataMap$,
@@ -114,7 +121,8 @@ export const Legend = defineSVGPlugin<
         toBeTypes: ['object'],
       },
       datasetIndex: {
-        toBeTypes: ['number']
+        toBe: "non-negative integer | 'auto'",
+        test: value => value === 'auto' || (Number.isInteger(value) && value >= 0)
       }
     })
     if (params.styles) {

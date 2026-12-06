@@ -16,7 +16,7 @@ export const DEFAULT_LEGEND_PLUGIN_PARAMS: LegendPluginParams = {
   },
   visibleFilter: (datum) => true,
   sort: null,
-  datasetIndex: 0
+  datasetIndex: 'auto'
 }
 DEFAULT_LEGEND_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 

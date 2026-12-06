@@ -65,7 +65,7 @@ new Legend({ Legend: { placement: 'top' } })   // 置於上方
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `sort` | `((a, b) => number) \| null` | `null` | 圖例項目的排序函式；`null` 為不排序 |
-| `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `datasetIndex` | `number \| 'auto'` | `'auto'` | 自動合併啟用的繪圖 Plugin 使用的資料集，離散圖例依名稱去重。連續色條使用第一個選取的資料集；可指定數字固定來源。 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 60, 60, 60, 60 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | 過濾要顯示的 series（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
@@ -109,7 +109,7 @@ interface LegendPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   sort: ((a, b) => number) | null
-  datasetIndex: number
+  datasetIndex: number | 'auto'
 }
 
 interface LegendAllLayerParams {

@@ -65,7 +65,7 @@ These parameters affect the whole Legend's behavior, listed alongside Layer name
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `sort` | `((a, b) => number) \| null` | `null` | Sort function for legend items; `null` means no sorting |
-| `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
+| `datasetIndex` | `number \| 'auto'` | `'auto'` | Combine datasets used by active plot plugins and deduplicate discrete labels. A continuous scale uses the first selected dataset. Set a numeric index for a specific dataset. |
 | `styles` | `GraphicStyles` | `padding` is `{ 60, 60, 60, 60 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | Filter which series to show (see [Plugin API](/docs/api/plugin-api)) |
 
@@ -109,7 +109,7 @@ interface LegendPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   sort: ((a, b) => number) | null
-  datasetIndex: number
+  datasetIndex: number | 'auto'
 }
 
 interface LegendAllLayerParams {
