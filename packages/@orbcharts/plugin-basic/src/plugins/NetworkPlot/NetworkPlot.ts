@@ -14,7 +14,7 @@ import {
 } from 'rxjs'
 
 import type { NetworkPlotExtendContext, NetworkPlotPluginParams, NetworkPlotAllLayerParams } from './types'
-import { defineSVGPlugin } from '@orbcharts/core'
+import { definePlotPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS } from './defaults'
 import {
@@ -39,7 +39,7 @@ import { ArcDiagram } from './layers/ArcDiagram'
 import { GroupHull } from './layers/GroupHull'
 import { createAutoPadding } from '../../utils/autoPadding'
 import type { ForceSceneState } from './types'
-export const NetworkPlot = defineSVGPlugin<
+export const NetworkPlot = definePlotPlugin<
   NetworkPlotExtendContext,
   NetworkPlotPluginParams,
   NetworkPlotAllLayerParams
@@ -48,6 +48,7 @@ export const NetworkPlot = defineSVGPlugin<
   defaultParams: DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
+  dataLayers: ['ForceDirected', 'ForceDirectedBubble', 'Chord', 'ArcDiagram', 'GroupHull'],
   layers: [ForceDirected, ForceDirectedBubble, Chord, ArcDiagram, GroupHull],
   setup: (props) => {
 

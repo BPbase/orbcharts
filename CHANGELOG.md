@@ -118,6 +118,10 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Changed
 
+- 多資料集依系列名稱接續取色，同名系列共用顏色；預設移入單筆資料時，其他資料集的圖形與資料標籤一併淡出。
+
+- Legend 的 `datasetIndex` 預設改為 `'auto'`，離散圖例自動合併具有可見資料圖層的資料集。需要原行為可指定 `datasetIndex: 0`。
+
 - ScatterPlot 的 FramePlayer 預設自動播放；可用 `loop: true` 循環播放。原先需要手動開始的圖請設定 `autoplay: false`。RacingPlot 的 FrameLabel 新增相同的播放／暫停按鈕。
 
 - 排名圖 Plugin 由 `RankedPlot` 更名為 `RankPlot`，詳見「從 4.x 升級」。

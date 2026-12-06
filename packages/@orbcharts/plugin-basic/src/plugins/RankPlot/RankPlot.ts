@@ -11,7 +11,7 @@ import {
 } from 'rxjs'
 
 import type { RankPlotExtendContext, RankPlotPluginParams, RankPlotAllLayerParams } from './types'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_RANK_PLOT_PLUGIN_PARAMS } from './defaults'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 import {
@@ -50,7 +50,7 @@ import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/catego
 
 let rankPlotIdSeq = 0
 
-export const RankPlot = defineSVGPlugin<
+export const RankPlot = definePlotPlugin<
   RankPlotExtendContext,
   RankPlotPluginParams,
   RankPlotAllLayerParams
@@ -59,6 +59,7 @@ export const RankPlot = defineSVGPlugin<
   defaultParams: DEFAULT_RANK_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
+  dataLayers: ['RankBubble', 'RankPoint', 'RankLine'],
   layers: [CategoryAxis, CategoryGuide, CategoryZoom, RankBubble, RankPoint, RankAxis, RankLine],
   setup: (props) => {
     const rankPlotId = `rankPlot-${++rankPlotIdSeq}`

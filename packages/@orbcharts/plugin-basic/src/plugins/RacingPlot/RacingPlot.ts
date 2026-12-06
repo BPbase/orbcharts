@@ -12,7 +12,7 @@ import {
   takeUntil
 } from 'rxjs'
 import type { RacingPlotExtendContext, RacingPlotPluginParams, RacingPlotAllLayerParams } from './types'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_RACING_PLOT_PLUGIN_PARAMS } from './defaults'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 import {
@@ -45,7 +45,7 @@ import { ValueAxis } from './layers/ValueAxis'
 import { ValueLabel } from './layers/ValueLabel'
 import { createAutoPadding } from '../../utils/autoPadding'
 
-export const RacingPlot = defineSVGPlugin<
+export const RacingPlot = definePlotPlugin<
   RacingPlotExtendContext,
   RacingPlotPluginParams,
   RacingPlotAllLayerParams
@@ -54,6 +54,7 @@ export const RacingPlot = defineSVGPlugin<
   defaultParams: DEFAULT_RACING_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（RacingBar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
+  dataLayers: ['RacingBar', 'RacingBubble', 'RacingLine'],
   layers: [ValueAxis, RacingBar, ValueLabel, SeriesLabel, FrameLabel, RacingBubble, RacingLine, RacingAxes],
   setup: (props) => {
     const destroy$ = new Subject<void>()

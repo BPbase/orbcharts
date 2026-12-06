@@ -142,10 +142,11 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
         distinctUntilChanged((a, b) => a.length === b.length && a.every((v, i) =>
           v.dataset === b[i].dataset && v.domain[0] === b[i].domain[0] && v.domain[1] === b[i].domain[1]))
       ),
-      datasetIndex: pluginParams$.pipe(map(params => params.datasetIndex), distinctUntilChanged())
+      datasetIndex: context.datasetIndices$.pipe(map(indices => indices[0]), distinctUntilChanged())
     }).pipe(
       takeUntil(destroy$),
       map(({ colorScale, datasetIndex, domains, theme }): ContinuousLegendScale | null => {
+        if (datasetIndex === undefined) return null
         const counts = domains.find(d => d.dataset === datasetIndex)
         if (counts) return { domain: counts.domain, scale: 'sequential', colors: resolveThemeColors(theme).sequential, midpoint: 0 }
         if (!colorScale) {

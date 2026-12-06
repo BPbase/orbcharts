@@ -208,7 +208,7 @@ export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encodin
               series: seriesName,
               category: categoryName,
               dataset: datasetName
-            }, theme, colorKeys?.get(datasetName)),
+            }, theme, colorKeys),
             series: seriesName,
             seriesIndex,
             category: categoryName,
@@ -258,7 +258,7 @@ export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encodin
                   series: seriesName,
                   category: categoryName,
                   dataset: datasetName
-                }, theme, colorKeys?.get(datasetName)),
+                }, theme, colorKeys),
                 series: seriesName,
                 seriesIndex,
                 category: categoryName,
@@ -314,7 +314,7 @@ export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encodin
                 series: seriesName,
                 category: categoryName,
                 dataset: datasetName
-              }, theme, colorKeys?.get(datasetName)),
+              }, theme, colorKeys),
               series: seriesName,
               seriesIndex,
               category: categoryName,

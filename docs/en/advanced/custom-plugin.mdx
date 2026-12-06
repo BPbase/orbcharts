@@ -12,7 +12,9 @@ related:
 
 # Custom Plugin
 
-Built-in Plugins like `GridPlot` and `PartitionPlot` are all built with `defineSVGPlugin`. When the built-in Plugins don't fit your needs, you can use the same API to create your own.
+Built-in plot plugins use `definePlotPlugin`, which follows the `defineSVGPlugin` configuration and lifecycle. To participate in cross-dataset highlight, use this factory and supply `datasetIndex` and `styles.unhighlightedOpacity`. The source plot publishes `shared.hoveredDataset`; other plots dim their declared data layers and labels (layer index 7).
+
+Declare the names of layers that draw data marks in the plugin configuration’s `dataLayers` array to include their dataset in the automatic Legend while they are visible.
 
 > **Note**: This is an **advanced API**. It assumes you are comfortable with [Core Concepts](/docs/getting-started/core-concepts) and the [Plugin API](/docs/api/plugin-api), and have a basic understanding of RxJS Observables and D3.js. Most use cases never need a custom Plugin.
 

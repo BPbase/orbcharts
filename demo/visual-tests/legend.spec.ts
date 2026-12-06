@@ -39,3 +39,23 @@ test('Hexbin 的色階依可見箱的筆數更新', async ({ page }) => {
   }))))
   await expect(labels).toHaveText(['0', '3'])
 })
+
+for (const renderer of ['svg', 'canvas']) {
+  test(`Legend follows visible data layers with a retained value axis (${renderer})`, async ({ page }) => {
+    await page.goto(`/visual?case=grid-bar-line&renderer=${renderer}`)
+    await page.waitForFunction(() => typeof window.__visualShowLine === 'function')
+    await page.evaluate(() => {
+      window.__visualSetData!([['A', 'Shared'], ['B', 'Shared']].map(names =>
+        names.map(series => ({ series, category: 'Q1', value: 1 }))))
+      window.__visualShowLine!(true)
+    })
+    const labels = page.locator('.orbcharts-Legend-Legend__legend-item text')
+    const names = () => labels.evaluateAll(nodes => nodes.map(n => n.textContent).sort())
+    await expect.poll(names).toEqual(['A', 'B', 'Shared'])
+    await page.evaluate(() => window.__visualShowLine!(false))
+    await expect.poll(names).toEqual(['A', 'Shared'])
+    await expect(page.locator('[class="orbcharts-GridPlot[1]-ValueAxis"]')).toBeVisible()
+    await page.evaluate(() => window.__visualShowLine!(true))
+    await expect.poll(names).toEqual(['A', 'B', 'Shared'])
+  })
+}

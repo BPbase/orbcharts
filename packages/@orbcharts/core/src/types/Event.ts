@@ -16,6 +16,8 @@ export type EventType = 'click'
 export interface EventData<T extends ModelType = ModelType, ExtendTypes extends Record<string, any> = {}> {
   eventName: EventType
   pluginName: string
+  /** Dataset of the emitting plot, when provided by the plot factory. */
+  datasetIndex?: number
   layerName: string
   target: RenderDatumBase<T, ExtendTypes> | null
   data?: any

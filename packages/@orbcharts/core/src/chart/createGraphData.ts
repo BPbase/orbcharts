@@ -3,9 +3,9 @@ import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getDatumColor } from '../utils/colorUtils'
-import { resolveGroupKey } from '../utils/encodingUtils'
+import { resolveSeriesColorKeys, type SeriesColorKeys, resolveGroupKey } from '../utils/encodingUtils'
 
-export const createGraphData = (rawData: RawData, encoding: Encoding, theme: Theme): ModelDataGraph[] => {
+export const createGraphData = (rawData: RawData, encoding: Encoding, theme: Theme, seriesColorKeys?: SeriesColorKeys): ModelDataGraph[] => {
   // 判斷是一維陣列還是二維陣列
   const is2DArray = Array.isArray(rawData[0])
   
@@ -33,6 +33,7 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
     })
   }
 
+  const keys = encoding.color.by === 'series' ? seriesColorKeys ?? resolveSeriesColorKeys(rawData, encoding) : undefined
   // 依據 dataset 欄位將 node 資料分組
   const datasetMap = new Map<string, RawDataColumn[]>()
   
@@ -185,7 +186,7 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
                 series: seriesName,
                 category: categoryName,
                 dataset: datasetName
-              }, theme),
+              }, theme, keys),
               series: seriesName,
               seriesIndex,
               category: categoryName,
@@ -240,7 +241,7 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
               series: seriesName,
               category: categoryName,
               dataset: datasetName
-            }, theme),
+            }, theme, keys),
             series: seriesName,
             seriesIndex,
             category: categoryName,
@@ -354,7 +355,7 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
                 series: edgeSeries,
                 category: edgeCategory,
                 dataset: datasetName
-              }, theme),
+              }, theme, keys),
               series: edgeSeries,
               seriesIndex: edgeSeriesIndex,
               category: edgeCategory,
@@ -398,7 +399,7 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
               series: edgeSeries,
               category: edgeCategory,
               dataset: datasetName
-            }, theme),
+            }, theme, keys),
             series: edgeSeries,
             seriesIndex: edgeSeriesIndex,
             category: edgeCategory,

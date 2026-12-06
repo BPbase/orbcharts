@@ -3,9 +3,10 @@ import { applyValueColors, flattenTreeNodes } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getDatumColor } from '../utils/colorUtils'
-import { resolveGroupKey } from '../utils/encodingUtils'
+import { resolveSeriesColorKeys, type SeriesColorKeys, resolveGroupKey } from '../utils/encodingUtils'
 
-export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Theme): ModelDataTree[] => {
+export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Theme, seriesColorKeys?: SeriesColorKeys): ModelDataTree[] => {
+  const keys = encoding.color.by === 'series' ? seriesColorKeys ?? resolveSeriesColorKeys(rawData, encoding) : undefined
   // 依據 dataset 欄位將資料分組
   const datasetMap = new Map<string, RawDataColumn[]>()
   
@@ -166,7 +167,7 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
             series: seriesName,
             category: categoryName,
             dataset: datasetName
-          }, theme),
+          }, theme, keys),
           parent: firstItem.parent || null,
           parentIndex: null, // 稍後設定
           depth: 0, // 稍後計算
@@ -205,7 +206,7 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
             series: seriesName,
             category: categoryName,
             dataset: datasetName
-          }, theme),
+          }, theme, keys),
           parent: firstItem.parent || null,
           parentIndex: null, // 稍後設定
           depth: 0, // 稍後計算
@@ -303,7 +304,7 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
           datasetIndex,
           series: defaultSeriesName,
           dataset: datasetName
-        }, theme),
+        }, theme, keys),
         parent: null,
         parentIndex: null,
         depth: 0,
@@ -332,7 +333,7 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
           datasetIndex,
           series: defaultSeriesName,
           dataset: datasetName
-        }, theme),
+        }, theme, keys),
         parent: null,
         parentIndex: null,
         depth: 0,

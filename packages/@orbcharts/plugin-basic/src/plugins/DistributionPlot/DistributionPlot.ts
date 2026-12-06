@@ -1,5 +1,5 @@
 import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, map, shareReplay } from 'rxjs'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { isDimensionsParam } from '../../utils/dimensions'
 import { layoutObservable, highlightObservable } from '../../utils/observables'
@@ -16,8 +16,9 @@ import { Violin } from './layers/Violin'
 import { Ridgeline } from './layers/Ridgeline'
 import type { DistributionPlotExtendContext, DistributionPlotPluginParams, DistributionPlotAllLayerParams, DistributionPlotBoxPlotParams, DistributionPlotHistogramParams } from './types'
 
-export const DistributionPlot = defineSVGPlugin<DistributionPlotExtendContext, DistributionPlotPluginParams, DistributionPlotAllLayerParams>({
+export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, DistributionPlotPluginParams, DistributionPlotAllLayerParams>({
   name: 'DistributionPlot', defaultParams: DEFAULT_DISTRIBUTION_PLOT_PARAMS,
+  dataLayers: ['Histogram', 'BoxPlot', 'Strip', 'SwarmBubble', 'Beeswarm', 'Violin', 'Ridgeline'],
   layers: [Histogram, BoxPlot, Strip, ValueAxis, SwarmBubble, Beeswarm, Violin, Ridgeline],
   layerRenderer: p => p.graphicRenderer,
   validator: (p: DistributionPlotPluginParams) => {

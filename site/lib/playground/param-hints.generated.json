@@ -4629,7 +4629,11 @@
         ]
       },
       "datasetIndex": {
-        "type": "number"
+        "type": "number | 'auto'",
+        "doc": "'auto' 合併具有可見資料圖層的資料集；數字只使用指定資料集。",
+        "options": [
+          "auto"
+        ]
       },
       "sort": {
         "type": "((a: ModelDatumSeries, b: ModelDatumSeries) => number) | null",

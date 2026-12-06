@@ -13,6 +13,8 @@ related:
 
 All of OrbCharts' colors, light/dark mode, and font sizing live in the `Theme`. This guide covers the two most common tasks: **switching to dark mode** and **swapping out the data palette**. For the full `Theme` structure and field reference, see [Theme](/docs/api/theme).
 
+Series share one palette across datasets in dataset order, with the same color for repeated series names. With the default datum highlight, hovering a mark also dims the marks and data labels of other datasets using their respective `styles.unhighlightedOpacity`.
+
 ## Passing a theme at creation
 
 A complete `theme` is required when creating a chart. Pass `theme: orionSpur` directly or customize it. Start from a complete preset and copy the fields you want to customize.

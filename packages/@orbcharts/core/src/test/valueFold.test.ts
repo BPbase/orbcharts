@@ -120,17 +120,23 @@ describe('resolveSeriesColorKeys', () => {
       { series: 'B', category: 'c1', value: 1 },
       { series: 'A', category: 'c1', value: 2 }
     ]
-    expect(resolveSeriesColorKeys(data, createEncoding()).get('')).toEqual(['B', 'A'])
+    expect(resolveSeriesColorKeys(data, createEncoding())).toEqual(['B', 'A'])
   })
 
   it('fold 的名稱在前，multivariate 那一側的 series 接在後面', () => {
-    expect(resolveSeriesColorKeys(wideData, foldEncoding()).get('')).toEqual(['營收', '成長率', ''])
+    expect(resolveSeriesColorKeys(wideData, foldEncoding())).toEqual(['營收', '成長率', ''])
   })
 
-  it('依 dataset 分開計算', () => {
-    const keys = resolveSeriesColorKeys([[{ series: 'A', value: 1 }], [{ series: 'X', value: 2 }]], createEncoding())
-    expect(keys.get('dataset-0')).toEqual(['A'])
-    expect(keys.get('dataset-1')).toEqual(['X'])
+  it('不同 dataset 接續取色，同名系列共用位置', () => {
+    const rows = [[{ series: 'A', value: 1 }], [{ series: 'X', value: 2 }, { series: 'A', value: 3 }]]
+    const encoding = createEncoding()
+    expect(resolveSeriesColorKeys(rows, encoding)).toEqual(['A', 'X'])
+    for (const createData of [createSeriesData, createGridData]) {
+      const [first, second] = createData(rows, encoding, testTheme)
+      expect(first.flat()[0].color).toBe(C[0])
+      expect(second.flat().find(d => d.series === 'X')?.color).toBe(C[1])
+      expect(second.flat().find(d => d.series === 'A')?.color).toBe(C[0])
+    }
   })
 })
 

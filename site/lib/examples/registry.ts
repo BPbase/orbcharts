@@ -702,7 +702,6 @@ export const exampleRegistry: ExampleSpec[] = [
         { type: 'PartitionPlot', params: { datasetIndex: 0, Pie: { innerRadius: 0.64, outerRadius: 0.88, outerRadiusWhileHighlight: 0.9 }, PieLabel: { outerRadius: 0.88, outerRadiusWhileHighlight: 0.9, labelCentroidFactor: 1.7 } } },
         { type: 'PartitionPlot', params: { datasetIndex: 1, Pie: { innerRadius: 0.28, outerRadius: 0.6, outerRadiusWhileHighlight: 0.62 }, PieLabel: { outerRadius: 0.6, outerRadiusWhileHighlight: 0.62, labelCentroidFactor: 1.4 } } },
         { type: 'Tooltip' }, { type: 'Legend' },
-        { type: 'Legend', params: { datasetIndex: 1, Legend: { placement: 'top' } } },
       ],
     },
   },

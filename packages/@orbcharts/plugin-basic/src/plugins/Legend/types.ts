@@ -14,6 +14,7 @@ export interface LegendShared {
 
 // context
 export interface LegendExtendContext {
+  datasetIndices$: Observable<number[]>
   layout$: Observable<Layout>
   fontSizePx$: Observable<number>
   SeriesDataMap$: Observable<Map<string, ComputedDatumSeries[]>>
@@ -30,7 +31,8 @@ export interface LegendPluginParams {
   // container: Container
   // separateSeries: boolean
   // separateName: boolean
-  datasetIndex: number
+  /** 'auto' 合併具有可見資料圖層的資料集；數字只使用指定資料集。 */
+  datasetIndex: number | 'auto'
 }
 
 // all layer params

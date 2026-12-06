@@ -10,7 +10,7 @@ import {
   distinctUntilChanged} from 'rxjs'
 
 import type { PartitionPlotExtendContext, PartitionPlotPluginParams, PartitionPlotAllLayerParams } from './types'
-import { defineSVGPlugin } from '@orbcharts/core'
+import { definePlotPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS } from './defaults'
 import {
@@ -47,13 +47,14 @@ import { createAutoPadding } from '../../utils/autoPadding'
 
 let nextInstance = 0
 
-export const PartitionPlot = defineSVGPlugin<
+export const PartitionPlot = definePlotPlugin<
   PartitionPlotExtendContext,
   PartitionPlotPluginParams,
   PartitionPlotAllLayerParams
 >({
   name: 'PartitionPlot',
   defaultParams: DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS,
+  dataLayers: ['Bubble', 'Pie', 'Rose', 'Waffle', 'GaugeNeedle', 'Funnel', 'ProgressRing', 'LiquidFill'],
   layers: [PanelLabel, Bubble, Pie, CenterText, PieLabel, Rose, RoseLabel, Waffle, GaugeNeedle, Funnel, ProgressRing, LiquidFill],
   layerRenderer: params => params.graphicRenderer,
   setup: (props) => {

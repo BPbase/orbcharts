@@ -12,7 +12,7 @@ import {
 
 import type { RangePlotExtendContext, RangePlotPluginParams, RangePlotAllLayerParams } from './types'
 import type { CategoryAxisTickLabelLayout } from '../../baseLayers/BaseCategoryAxis'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_RANGE_PLOT_PLUGIN_PARAMS } from './defaults'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 import {
@@ -49,7 +49,7 @@ import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/catego
 import { categoryListObservable } from '../../utils/categoryList'
 import { getDimensionNames } from '../../utils/dimensions'
 
-export const RangePlot = defineSVGPlugin<
+export const RangePlot = definePlotPlugin<
   RangePlotExtendContext,
   RangePlotPluginParams,
   RangePlotAllLayerParams
@@ -58,6 +58,7 @@ export const RangePlot = defineSVGPlugin<
   defaultParams: DEFAULT_RANGE_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
+  dataLayers: ['RangeBar', 'Candlestick', 'RangeArea'],
   layers: [CategoryAxis, CategoryGuide, CategoryZoom, RangeBar, ValueAxis, Candlestick, RangeArea],
   setup: (props) => {
 
