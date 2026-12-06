@@ -169,7 +169,7 @@ export interface PartitionPlotGaugeNeedleParams {
 }
 
 export interface PartitionPlotWaffleParams {
-  /** 每個面板的欄數，預設 10。 */
+  /** 每個面板的欄數，預設 10。欄數乘列數上限為 10,000 格。 */
   gridColumns: number
   /** 每個面板的列數，預設 10。 */
   gridRows: number

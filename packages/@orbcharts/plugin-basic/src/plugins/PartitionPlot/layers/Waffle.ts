@@ -3,7 +3,7 @@ import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { getColor } from '../../../utils/orbchartsUtils'
 import { DEFAULT_WAFFLE_PARAMS } from '../defaults'
 import { partitionLayer, type Mark } from '../partitionMarks'
-import { waffleCounts } from '../partitionLayout'
+import { waffleCapacity, waffleCounts } from '../partitionLayout'
 
 const dimension = { toBe: 'positive integer', test: (n: number) => Number.isSafeInteger(n) && n > 0 }
 
@@ -18,7 +18,8 @@ export const Waffle = partitionLayer({
 }, ({ data, box, params, theme, visibleTotal }) => {
   const { gridColumns, gridRows, valueMode } = params
   const vertical = params.fillDirection === 'vertical'
-  const capacity = gridColumns * gridRows
+  const capacity = waffleCapacity(gridColumns, gridRows)
+  if (!capacity) return []
   const counts = waffleCounts(data.map(d => d.value ?? 0), capacity, valueMode, visibleTotal)
   const cell = Math.min(box.width / gridColumns, box.height / gridRows)
   const path = params.iconPath === 'auto' ? 'M0,0H1V1H0Z' : params.iconPath

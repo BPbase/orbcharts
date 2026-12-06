@@ -1,5 +1,17 @@
 import type { PartitionPlotWaffleParams } from './types'
 
+const MAX_WAFFLE_CELLS = 10_000
+
+export function waffleCapacity(columns: number, rows: number): number {
+  if (![columns, rows].every(n => Number.isSafeInteger(n) && n > 0)) return 0
+  const capacity = columns * rows
+  if (capacity > MAX_WAFFLE_CELLS) {
+    console.warn(`[OrbCharts] Waffle skipped: gridColumns × gridRows (${columns} × ${rows}) exceeds the limit of ${MAX_WAFFLE_CELLS} cells per panel. Reduce gridColumns or gridRows.`)
+    return 0
+  }
+  return capacity
+}
+
 /** Round cumulative boundaries so adjacent values share the same cell boundary. */
 export function waffleCounts(values: number[], capacity: number, mode: PartitionPlotWaffleParams['valueMode'], visibleTotal: number): number[] {
   let cumulative = 0

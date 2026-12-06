@@ -1403,7 +1403,7 @@
       },
       "Waffle.gridColumns": {
         "type": "number",
-        "doc": "每個面板的欄數，預設 10。"
+        "doc": "每個面板的欄數，預設 10。欄數乘列數上限為 10,000 格。"
       },
       "Waffle.gridRows": {
         "type": "number",
