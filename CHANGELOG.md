@@ -116,6 +116,8 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Changed
 
+- ScatterPlot 的 FramePlayer 預設自動播放；可用 `loop: true` 循環播放。原先需要手動開始的圖請設定 `autoplay: false`。RacingPlot 的 FrameLabel 新增相同的播放／暫停按鈕。
+
 - 排名圖 Plugin 由 `RankedPlot` 更名為 `RankPlot`，詳見「從 4.x 升級」。
 
 - CategoryBubble 移至 GridPlot，取代 CategoricalPlot。

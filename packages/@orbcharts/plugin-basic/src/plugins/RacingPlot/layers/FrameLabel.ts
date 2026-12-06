@@ -1,6 +1,7 @@
+import { createPlaybackButton } from '../../../utils/framePlayback'
 import * as d3 from 'd3'
 import {
-  Subject,
+  combineLatest, Subject,
   takeUntil
 } from 'rxjs'
 import type { RacingPlotFrameLabelParams, RacingPlotPluginParams } from '../types'
@@ -64,6 +65,12 @@ export const FrameLabel = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlug
       d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
     })
 
+    const button = createPlaybackButton(svgG, context.togglePlayback)
+    combineLatest([context.layout$, context.theme$, context.locale$, context.playing$, context.maxFrameIndex$])
+      .pipe(takeUntil(destroy$)).subscribe(([layout, theme, locale, playing, max]) => {
+        button.render(layout.width - 38, 5, theme, locale, max > 0, playing)
+      })
+
     const unsubscribe = createBaseFrameLabel({
       selection: d3.select(svgG),
       pluginName,
@@ -79,6 +86,7 @@ export const FrameLabel = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlug
     return () => {
       destroy$.next()
       unsubscribe()
+      button.remove()
     }
   }
 })

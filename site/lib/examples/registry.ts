@@ -959,7 +959,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       encoding: regionalEncoding,
       plugins: [
-        { type: 'ScatterPlot', params: { frameDimension: 'year', FramePlayer: {}, Bubble: {}, XYAxes: {} } },
+        { type: 'ScatterPlot', params: { frameDimension: 'year', autoplay: true, loop: true, FramePlayer: {}, Bubble: {}, XYAxes: {} } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },

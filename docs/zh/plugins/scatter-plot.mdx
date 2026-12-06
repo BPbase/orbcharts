@@ -102,6 +102,8 @@ new ScatterPlot({ Bubble: {}, XYAxes: {}, XYGuide: {}, XZoom: {} })
 | `yScale` | `XYAxis` | 見下表 | Y 軸設定 |
 | `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `loop` | `boolean` | `false` | 播放至最後一幀後循環播放。 |
+| `autoplay` | `boolean` | `true` | 啟用 FramePlayer 後自動播放。 |
 | `frameDimension` | `string \| number` | `'none'` | 依名稱或索引指定 FramePlayer 分幀維度。 |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`Point`、`Bubble`、`TrendLine`、`DensityContour`、`ConnectedLine`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
@@ -197,7 +199,7 @@ new ScatterPlot({ Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} })
 
 ### FramePlayer
 
-啟用 `FramePlayer` 後，將 `frameDimension` 設為數值或時間維度的名稱或索引。播放器先顯示最早的一幀，按播放可依序前進，再按一次可暫停。到最後一幀時停止，再次播放會從頭開始。`frameInterval` 預設為 1000 毫秒。軸域與氣泡大小依跨影格資料計算，年份之間可直接比較。缺少分幀值的觀測略過。隱藏播放器或設為 `'none'` 會恢復全部觀測。
+啟用 `FramePlayer` 後，將 `frameDimension` 設為數值或時間維度的名稱或索引。預設從第一幀自動播放；設 `autoplay: false` 可改為手動開始。右上角按鈕可暫停或繼續播放，也支援 Enter 和空白鍵。到最後一幀時停止，再次播放會從頭開始。`frameInterval` 預設為 1000 毫秒。軸域與氣泡大小依跨影格資料計算，年份之間可直接比較。缺少分幀值的觀測略過。隱藏播放器或設為 `'none'` 會恢復全部觀測。
 
 ```ts
 // encoding.multivariate = ['income', 'health', 'population', 'year'].map(from => ({ from, name: from }))

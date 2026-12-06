@@ -73,6 +73,8 @@ new RacingPlot({ autoplay: true, loop: true, frameInterval: 300 })
 
 `autoplay`、`loop`、`frameInterval` 三個 Plugin 參數控制播放行為：`autoplay` 決定載入後是否自動開始播放、`loop` 決定播放至最後一幀後是否循環、`frameInterval` 則是每一幀停留的毫秒數。上例會在載入後自動以每幀 300 毫秒的速度循環播放。
 
+啟用 `FrameLabel` 可透過右上角按鈕播放或暫停，支援滑鼠、Enter 與空白鍵。暫停後會從目前影格繼續；非循環模式播放完畢後，再按播放會從第一幀重播。
+
 ### 競賽泡泡圖
 
 ```ts

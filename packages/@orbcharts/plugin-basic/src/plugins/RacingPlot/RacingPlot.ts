@@ -1,3 +1,5 @@
+import type { ComputedDatumGrid } from '../../types/ComputedData'
+import { createFramePlayback } from '../../utils/framePlayback'
 import {
   shareReplay,
   map,
@@ -164,50 +166,21 @@ export const RacingPlot = defineSVGPlugin<
     }).pipe(shareReplay(1))
 
     // ---- autoplay ----
-    let autoplayTimer: ReturnType<typeof setTimeout> | null = null
-
-    const stopAutoplay = () => {
-      if (autoplayTimer != null) {
-        clearTimeout(autoplayTimer)
-        autoplayTimer = null
-      }
-    }
-
-    // When data changes (new dataset selected), reset frame index to 0
-    computedData$.pipe(takeUntil(destroy$)).subscribe(() => {
-      stopAutoplay()
-      currentFrameIndex$.next(0)
-    })
-
+    const player = createFramePlayback(() => currentFrameIndex$.value, i => currentFrameIndex$.next(i))
+    let previousData: ComputedDatumGrid[][] | undefined
     combineLatest({
-      pluginParams: props.pluginParams$,
-      initialRanking: rankedScaleList$.pipe(take(1)),
-      maxFrameIndex: maxFrameIndex$
-    }).pipe(
-      takeUntil(destroy$)
-    ).subscribe(({ pluginParams, maxFrameIndex }) => {
-      stopAutoplay()
-
-      if (!pluginParams.autoplay) return
-
-      const advance = () => {
-        autoplayTimer = setTimeout(() => {
-          const current = currentFrameIndex$.getValue()
-          if (current < maxFrameIndex) {
-            currentFrameIndex$.next(current + 1)
-            advance()
-          } else if (pluginParams.loop) {
-            currentFrameIndex$.next(0)
-            advance()
-          }
-        }, pluginParams.frameInterval)
-      }
-
-      advance()
+      data: computedData$, params: props.pluginParams$, ready: rankedScaleList$.pipe(take(1))
+    }).pipe(takeUntil(destroy$)).subscribe(({ data, params }) => {
+      const reset = previousData !== data
+      previousData = data
+      if (reset) currentFrameIndex$.next(0)
+      player.configure((data[0]?.length ?? 0) - 1, params.frameInterval, params.loop, params.autoplay, reset)
     })
 
     // ---- extend context ----
     const extendsContext: RacingPlotExtendContext = {
+      playing$: player.playing$,
+      togglePlayback: player.toggle,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
@@ -236,7 +209,7 @@ export const RacingPlot = defineSVGPlugin<
 
     return () => {
       autoPadding.destroy()
-      stopAutoplay()
+      player.destroy()
       destroy$.next()
       destroy$.complete()
     }

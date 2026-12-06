@@ -25,6 +25,8 @@ export interface RacingPlotExtendContext {
   SeriesDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   CategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   visibleComputedData$: Observable<ComputedDatumGrid[][]>
+  playing$: Observable<boolean>
+  togglePlayback: () => void
   // racing-specific
   currentFrameIndex$: BehaviorSubject<number>
   maxFrameIndex$: Observable<number>

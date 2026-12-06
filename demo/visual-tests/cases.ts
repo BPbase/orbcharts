@@ -1444,7 +1444,7 @@ export const visualCases: VisualCase[] = [
   {
     id: 'scatter-frame-player', data: regionalHistory, encoding: regionalEncoding, renderers: BOTH,
     createPlugins: r => [
-      new ScatterPlot({ ...noAnimation, ...withRenderer(r), frameDimension: 'year', FramePlayer: {}, Bubble: {}, XYAxes: {} }),
+      new ScatterPlot({ ...noAnimation, ...withRenderer(r), autoplay: false, frameDimension: 'year', FramePlayer: {}, Bubble: {}, XYAxes: {} }),
       new Tooltip()
     ]
   },

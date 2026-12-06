@@ -2086,6 +2086,10 @@
       "XZoom": {
         "type": "ScatterPlotXZoomParams"
       },
+      "autoplay": {
+        "type": "boolean",
+        "doc": "資料就緒後是否自動開始播放影格，預設 true。"
+      },
       "container": {
         "type": "Container"
       },
@@ -2123,6 +2127,10 @@
           "svg",
           "canvas"
         ]
+      },
+      "loop": {
+        "type": "boolean",
+        "doc": "到最後一幀後是否回到第一幀繼續播放，預設 false。"
       },
       "separateSeries": {
         "type": "boolean"
@@ -6873,6 +6881,10 @@
       "XZoom": {
         "type": "ScatterPlotXZoomParams"
       },
+      "autoplay": {
+        "type": "boolean",
+        "doc": "資料就緒後是否自動開始播放影格，預設 true。"
+      },
       "container": {
         "type": "Container"
       },
@@ -6910,6 +6922,10 @@
           "svg",
           "canvas"
         ]
+      },
+      "loop": {
+        "type": "boolean",
+        "doc": "到最後一幀後是否回到第一幀繼續播放，預設 false。"
       },
       "separateSeries": {
         "type": "boolean"
