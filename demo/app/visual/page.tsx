@@ -57,6 +57,9 @@ export default function VisualPage () {
       const [x, y] = offset.split(',').map(Number)
       if (Number.isFinite(x) && Number.isFinite(y)) plugins[0].updateParams({ centerOffset: [x, y] })
     }
+    if (visualCase.id === 'racing-line' && params.has('largeTip')) {
+      plugins[0].updateParams({ RacingLine: { pointRadius: 16 }, frameInterval: 2000 })
+    }
     const chart = new OrbCharts(domRef.current!, {
       data: visualCase.data,
       encoding: visualCase.encoding,

@@ -401,7 +401,7 @@ export const visualCases: VisualCase[] = [
     data: gridData,
     renderers: BOTH,
     createPlugins: r => [new RacingPlot({ ...withRenderer(r), autoplay: false, frameInterval: 500,
-      RacingLine: {}, RacingAxes: {}, FrameLabel: {} })]
+      RacingLine: {}, RacingAxes: {}, FrameLabel: {} }), new Tooltip()]
   },
   {
     id: 'racing-bar',

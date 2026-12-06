@@ -79,12 +79,13 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
   const { context } = props
   const svg = 'svgG' in props ? select(props.svgG).append('g') : null
   const canvas = 'canvas' in props ? props.canvas : null
-  let hits: Point[] = []
+  type Hit = Point & { key: string; radius: number }
+  let hits: Hit[] = []
   function emit(eventName: CanvasHoverEventName, datum: Datum, event: MouseEvent) {
     context.eventTrigger$.next({ eventName, target: datum, pluginName: 'RacingPlot', layerName: 'RacingLine', event })
   }
   const hover = canvas && bindCanvasHoverEvents<Point>({ canvas,
-    hitTest: (x, y) => hits.slice().reverse().find(p => Math.hypot(p.x - x, p.y - y) <= 6) ?? null,
+    hitTest: (x, y) => hits.slice().reverse().find(p => Math.hypot(p.x - x, p.y - y) <= p.radius) ?? null,
     isSameTarget: (a, b) => a.datum.id === b.datum.id, emit: (name, p, e) => emit(name, p.datum, e)
   })
   let raf = 0
@@ -118,7 +119,7 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
           if (!d.visible || d.value == null) { connected = false; tip = undefined; continue }
           tip = { x: x(i), y: y(d.value), datum: d }
           path += `${connected ? 'L' : 'M'}${tip.x},${tip.y}`
-          hits.push(tip)
+          hits.push({ ...tip, key: `history:${d.id}`, radius: 6 })
           connected = true
         }
         const next = row[frame + 1]
@@ -129,9 +130,12 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
           path += `L${tip.x},${tip.y}`
         }
         const datum = tip?.datum ?? row[0]
-        return { id: row[0].series, path, tip,
-          showPoint: !!tip && params.pointVisible && params.pointRadius > 0 &&
-            (!params.pointOnlyShowHighlighted || active.has(datum.series)),
+        const showPoint = !!tip && params.pointVisible && params.pointRadius > 0 &&
+          (!params.pointOnlyShowHighlighted || active.has(datum.series))
+        if (showPoint && tip) {
+          hits.push({ ...tip, key: `tip:${datum.series}`, radius: Math.max(6, params.pointRadius + params.pointStrokeWidth / 2) })
+        }
+        return { id: row[0].series, path, tip, showPoint,
           fill: getDatumColor({ datum, colorType: params.pointFillColorType, theme }),
           stroke: getDatumColor({ datum, colorType: params.pointStrokeColorType, theme }),
           labelY: tip?.y ?? 0,
@@ -160,8 +164,8 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
           .attr('stroke', d => d.stroke).attr('stroke-width', params.pointStrokeWidth)
         groups.select('text').attr('x', d => (d.tip?.x ?? 0) + labelOffset).attr('y', d => d.labelY)
           .attr('font-size', font).attr('fill', getColor('primary', theme)).text(d => params.labelVisible && d.tip ? d.label : '')
-        svg.selectAll<SVGCircleElement, Point>('circle.hit').data(hits, p => p.datum.id).join('circle')
-          .attr('class', 'hit').attr('r', 6).attr('fill', 'transparent').attr('cx', p => p.x).attr('cy', p => p.y)
+        svg.selectAll<SVGCircleElement, Hit>('circle.hit').data(hits, p => p.key).join('circle')
+          .attr('class', 'hit').attr('r', p => p.radius).attr('fill', 'transparent').attr('cx', p => p.x).attr('cy', p => p.y)
           .on('mouseover mousemove mouseout click', (event: MouseEvent, p) => emit(event.type as CanvasHoverEventName, p.datum, event))
       } else if (canvas) {
         const ctx = prepareCanvasContext(canvas, size)

@@ -50,3 +50,47 @@ for (const renderer of ['svg', 'canvas']) {
     expect(Number(await tip.getAttribute(attr))).toBeLessThan(origin + (end - origin) / 5)
   })
 }
+
+for (const renderer of ['svg', 'canvas']) {
+  test(`RacingLine ${renderer} paused tip and historical point trigger Tooltip`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const arc = CanvasRenderingContext2D.prototype.arc
+      CanvasRenderingContext2D.prototype.arc = function (...args) {
+        if (args[2] === 16) {
+          this.canvas.dataset.tipX = String(args[0])
+          this.canvas.dataset.tipY = String(args[1])
+        }
+        return arc.apply(this, args)
+      }
+    })
+    await page.goto(`/visual?case=racing-line&renderer=${renderer}&largeTip`)
+    const chart = page.locator('[data-visual-chart]')
+    const point = renderer === 'svg' ? chart.locator('g.series > circle').last() : chart.locator('canvas[data-tip-x]')
+    await expect(point).toBeVisible()
+    const position = () => point.evaluate(el => {
+      if (el instanceof SVGCircleElement) {
+        const r = el.getBoundingClientRect()
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
+      }
+      const canvas = el as HTMLCanvasElement
+      const r = canvas.getBoundingClientRect()
+      return { x: r.x + Number(canvas.dataset.tipX), y: r.y + Number(canvas.dataset.tipY) }
+    })
+    const origin = await position()
+    const button = chart.getByRole('button')
+    await button.click()
+    await expect.poll(async () => (await position()).x - origin.x).toBeGreaterThan(35)
+    await button.press('Space')
+    const tip = await position()
+    const tooltip = page.locator('.orbcharts-Tooltip-Tooltip__content')
+    for (const target of [{ x: tip.x + 12, y: tip.y }, origin]) {
+      await page.mouse.move(0, 0)
+      await expect(tooltip).toBeHidden()
+      await expect(async () => {
+        await page.mouse.move(target.x, target.y)
+        await page.mouse.move(target.x + 1, target.y)
+        await expect(tooltip).toContainText('c1', { timeout: 300 })
+      }).toPass({ timeout: 5000 })
+    }
+  })
+}
