@@ -3291,7 +3291,11 @@
         "expanded": "{ [key: string]: string | number }[]"
       },
       "RacingAxes": {
-        "type": "Record<string, never>"
+        "type": "RacingPlotRacingAxesParams"
+      },
+      "RacingAxes.tickPadding": {
+        "type": "number",
+        "doc": "Distance in pixels from each axis to its tick labels."
       },
       "RacingBar": {
         "type": "RacingPlotRacingBarParams"
@@ -3359,6 +3363,52 @@
       "RacingLine.labelVisible": {
         "type": "boolean",
         "doc": "顯示線尾的系列名稱與目前數值。"
+      },
+      "RacingLine.pointFillColorType": {
+        "type": "ColorType",
+        "doc": "線尾圓點的填色來源。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RacingLine.pointOnlyShowHighlighted": {
+        "type": "boolean",
+        "doc": "只在所屬系列反白時顯示線尾圓點。"
+      },
+      "RacingLine.pointRadius": {
+        "type": "number",
+        "doc": "線尾圓點半徑（px）。"
+      },
+      "RacingLine.pointStrokeColorType": {
+        "type": "ColorType",
+        "doc": "線尾圓點的外框顏色來源。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RacingLine.pointStrokeWidth": {
+        "type": "number",
+        "doc": "線尾圓點的外框寬度（px）。"
+      },
+      "RacingLine.pointVisible": {
+        "type": "boolean",
+        "doc": "顯示目前線尾的圓點。"
       },
       "RacingLine.strokeWidth": {
         "type": "number",

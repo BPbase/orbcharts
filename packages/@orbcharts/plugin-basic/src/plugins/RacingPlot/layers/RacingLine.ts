@@ -7,9 +7,9 @@ import type { Layout } from '../../../types/PluginParams'
 import { LAYER_INDEX_OF_AXIS, LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { bindCanvasHoverEvents, type CanvasHoverEventName } from '../../../utils/canvasHoverEvents'
 import { measureTextWidth } from '../../../utils/commonUtils'
-import { getColor } from '../../../utils/orbchartsUtils'
-import { DEFAULT_RACING_PLOT_RACING_LINE_PARAMS } from '../defaults'
-import type { RacingPlotExtendContext as Context, RacingPlotPluginParams as Plugin, RacingPlotRacingLineParams as Params } from '../types'
+import { getColor, getDatumColor } from '../../../utils/orbchartsUtils'
+import { DEFAULT_RACING_PLOT_RACING_AXES_PARAMS, DEFAULT_RACING_PLOT_RACING_LINE_PARAMS } from '../defaults'
+import type { RacingPlotExtendContext as Context, RacingPlotPluginParams as Plugin, RacingPlotRacingAxesParams, RacingPlotRacingLineParams as Params } from '../types'
 
 function scales(data: Datum[][], layout: Layout) {
   const [min, max] = extent(data.flat(), d => d.visible ? d.value ?? undefined : undefined)
@@ -21,23 +21,37 @@ function scales(data: Datum[][], layout: Layout) {
   }
 }
 
-export const RacingAxes = defineSVGLayer<Context, Plugin, Record<string, never>>({
-  name: 'RacingAxes', initShow: false, defaultParams: {}, layerIndex: LAYER_INDEX_OF_AXIS,
-  validator: p => validateObject(p, {}),
-  setup: ({ svgG, context }) => {
+export const RacingAxes = defineSVGLayer<Context, Plugin, RacingPlotRacingAxesParams>({
+  name: 'RacingAxes', initShow: false, defaultParams: DEFAULT_RACING_PLOT_RACING_AXES_PARAMS, layerIndex: LAYER_INDEX_OF_AXIS,
+  validator: p => validateObject(p, {
+    tickPadding: { toBe: 'non-negative number', test: n => Number.isFinite(n) && n >= 0 }
+  }),
+  setup: ({ svgG, context, layerParams$ }) => {
     const root = select(svgG)
-    const horizontal = root.append('g'), vertical = root.append('g')
-    const sub = combineLatest([context.computedData$, context.layout$, context.theme$]).subscribe(([data, layout, theme]) => {
+    const vertical = root.append('g')
+    const horizontal = root.append('g')
+    const sub = combineLatest([context.computedData$, context.layout$, context.theme$, layerParams$]).subscribe(([data, layout, theme, params]) => {
       const { x, y } = scales(data, layout)
       const labels = data[0] ?? []
       const stride = Math.max(1, Math.ceil(labels.length / Math.max(1, Math.floor(layout.width / 76))))
-      horizontal.attr('transform', `translate(0,${layout.top + layout.height})`)
-        .call(axisBottom(x).tickValues(labels.map((_, i) => i).filter(i => i % stride === 0)).tickFormat(i => labels[Number(i)].category))
-      vertical.attr('transform', `translate(${layout.left},0)`).call(axisLeft(y).ticks(5))
-      root.attr('color', getColor('primary', theme))
+      const bottom = layout.top + layout.height
+      const right = layout.left + layout.width
+      horizontal.attr('transform', `translate(0,${bottom})`)
+        .call(axisBottom(x).tickSizeOuter(0).tickSizeInner(6).tickPadding(params.tickPadding - 6)
+          .tickValues(labels.map((_, i) => i).filter(i => i % stride === 0)).tickFormat(i => labels[Number(i)].category))
+      vertical.attr('transform', `translate(${layout.left},0)`)
+        .call(axisLeft(y).ticks(5).tickSizeInner(-layout.width).tickSizeOuter(0).tickPadding(params.tickPadding))
+      root.selectAll('.domain').attr('stroke', getColor('primary', theme)).attr('shape-rendering', 'crispEdges')
+      root.selectAll('.tick line').attr('stroke', getColor('secondary', theme)).attr('pointer-events', 'none')
+      root.selectAll('.tick text').attr('font-size', theme.fontSize).attr('fill', getColor('primary', theme))
+      const h = horizontal.node()!.getBBox()
+      const v = vertical.node()!.getBBox()
+      const outerGap = 6
       context.updateAxisRequiredPadding('RacingAxes', {
-        top: 8, right: 24, left: Math.ceil(vertical.node()!.getBBox().width) + 4,
-        bottom: Math.ceil(horizontal.node()!.getBBox().height) + 4
+        top: outerGap + Math.ceil(Math.max(0, layout.top - v.y)),
+        right: outerGap + Math.ceil(Math.max(0, h.x + h.width - right)),
+        left: outerGap + Math.ceil(Math.max(0, -v.x, layout.left - h.x)),
+        bottom: outerGap + Math.ceil(Math.max(0, h.y + h.height, v.y + v.height - bottom))
       })
     })
     return () => { sub.unsubscribe(); horizontal.remove(); vertical.remove(); context.updateAxisRequiredPadding('RacingAxes', null) }
@@ -50,6 +64,12 @@ export const RacingLine = defineLayer<Context, Plugin, Params>({
   name: 'RacingLine', initShow: false, defaultParams: DEFAULT_RACING_PLOT_RACING_LINE_PARAMS, layerIndex: LAYER_INDEX_OF_GRAPHIC,
   validator: p => validateObject(p, {
     strokeWidth: { toBe: 'positive number', test: n => Number.isFinite(n) && n > 0 },
+    pointVisible: { toBeTypes: ['boolean'] },
+    pointOnlyShowHighlighted: { toBeTypes: ['boolean'] },
+    pointRadius: { toBe: 'non-negative number', test: n => Number.isFinite(n) && n >= 0 },
+    pointStrokeWidth: { toBe: 'non-negative number', test: n => Number.isFinite(n) && n >= 0 },
+    pointFillColorType: { toBeOption: 'ColorType' },
+    pointStrokeColorType: { toBeOption: 'ColorType' },
     labelVisible: { toBeTypes: ['boolean'] }
   }),
   setup: { svg: setup, canvas: setup }
@@ -76,11 +96,12 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
     cancelAnimationFrame(raf)
     const { x, y } = scales(data, layout)
     const active = new Set(highlight.map(d => d.series))
+    const labelOffset = params.pointVisible ? Math.max(6, params.pointRadius + params.pointStrokeWidth / 2 + 2) : 6
     let right = 0
     if (params.labelVisible) {
       for (const row of data) {
         for (const d of row) {
-          if (d.visible && d.value != null) right = Math.max(right, measureTextWidth(d.series + ' ' + d.value.toFixed(1), font) + 8)
+          if (d.visible && d.value != null) right = Math.max(right, measureTextWidth(d.series + ' ' + d.value.toFixed(1), font) + labelOffset + 2)
         }
       }
     }
@@ -107,7 +128,13 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
           tip = { ...tip, x: x(frame + fraction), y: y(value) }
           path += `L${tip.x},${tip.y}`
         }
-        return { id: row[0].series, path, tip, labelY: tip?.y ?? 0,
+        const datum = tip?.datum ?? row[0]
+        return { id: row[0].series, path, tip,
+          showPoint: !!tip && params.pointVisible && params.pointRadius > 0 &&
+            (!params.pointOnlyShowHighlighted || active.has(datum.series)),
+          fill: getDatumColor({ datum, colorType: params.pointFillColorType, theme }),
+          stroke: getDatumColor({ datum, colorType: params.pointStrokeColorType, theme }),
+          labelY: tip?.y ?? 0,
           label: row[0].series + ' ' + Number(value.toFixed(1)), color: row[0].color,
           opacity: !active.size || active.has(row[0].series) ? 1 : plugin.styles.unhighlightedOpacity }
       })
@@ -123,14 +150,15 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
           .join(enter => {
             const g = enter.append('g').attr('class', 'series')
             g.append('path').attr('fill', 'none')
-            g.append('circle').attr('r', 3)
+            g.append('circle')
             g.append('text').attr('dominant-baseline', 'middle')
             return g
           }).attr('opacity', d => d.opacity)
         groups.select('path').attr('d', d => d.path).attr('stroke', d => d.color).attr('stroke-width', params.strokeWidth)
-        groups.select('circle').attr('display', d => d.tip ? null : 'none').attr('cx', d => d.tip?.x ?? 0)
-          .attr('cy', d => d.tip?.y ?? 0).attr('fill', d => d.color)
-        groups.select('text').attr('x', d => (d.tip?.x ?? 0) + 6).attr('y', d => d.labelY)
+        groups.select('circle').attr('display', d => d.showPoint ? null : 'none').attr('r', params.pointRadius).attr('cx', d => d.tip?.x ?? 0)
+          .attr('cy', d => d.tip?.y ?? 0).attr('fill', d => d.fill)
+          .attr('stroke', d => d.stroke).attr('stroke-width', params.pointStrokeWidth)
+        groups.select('text').attr('x', d => (d.tip?.x ?? 0) + labelOffset).attr('y', d => d.labelY)
           .attr('font-size', font).attr('fill', getColor('primary', theme)).text(d => params.labelVisible && d.tip ? d.label : '')
         svg.selectAll<SVGCircleElement, Point>('circle.hit').data(hits, p => p.datum.id).join('circle')
           .attr('class', 'hit').attr('r', 6).attr('fill', 'transparent').attr('cx', p => p.x).attr('cy', p => p.y)
@@ -144,14 +172,24 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
           ctx.lineWidth = params.strokeWidth
           ctx.stroke(new Path2D(d.path))
           if (d.tip) {
-            ctx.beginPath()
-            ctx.arc(d.tip.x, d.tip.y, 3, 0, 2 * Math.PI)
-            ctx.fill()
+            if (d.showPoint) {
+              ctx.beginPath()
+              ctx.arc(d.tip.x, d.tip.y, params.pointRadius, 0, 2 * Math.PI)
+              if (d.fill !== 'none') {
+                ctx.fillStyle = d.fill
+                ctx.fill()
+              }
+              if (params.pointStrokeWidth > 0 && d.stroke !== 'none') {
+                ctx.strokeStyle = d.stroke
+                ctx.lineWidth = params.pointStrokeWidth
+                ctx.stroke()
+              }
+            }
             if (params.labelVisible) {
               ctx.fillStyle = getColor('primary', theme)
               ctx.font = font + 'px sans-serif'
               ctx.textBaseline = 'middle'
-              ctx.fillText(d.label, d.tip.x + 6, d.labelY)
+              ctx.fillText(d.label, d.tip.x + labelOffset, d.labelY)
             }
           }
           ctx.restore()

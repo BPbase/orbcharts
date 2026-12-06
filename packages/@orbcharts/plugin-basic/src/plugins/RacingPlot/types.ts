@@ -69,7 +69,7 @@ export interface RacingPlotPluginParams {
 
 export interface RacingPlotAllLayerParams {
   RacingLine: RacingPlotRacingLineParams
-  RacingAxes: Record<string, never>
+  RacingAxes: RacingPlotRacingAxesParams
   RacingBar: RacingPlotRacingBarParams
   ValueLabel: RacingPlotValueLabelParams
   SeriesLabel: RacingPlotSeriesLabelParams
@@ -152,7 +152,24 @@ export interface RacingPlotRacingBubbleParams {
 }
 
 
+export interface RacingPlotRacingAxesParams {
+  /** Distance in pixels from each axis to its tick labels. */
+  tickPadding: number
+}
+
 export interface RacingPlotRacingLineParams {
+  /** 顯示目前線尾的圓點。 */
+  pointVisible: boolean
+  /** 線尾圓點半徑（px）。 */
+  pointRadius: number
+  /** 線尾圓點的填色來源。 */
+  pointFillColorType: ColorType
+  /** 線尾圓點的外框顏色來源。 */
+  pointStrokeColorType: ColorType
+  /** 線尾圓點的外框寬度（px）。 */
+  pointStrokeWidth: number
+  /** 只在所屬系列反白時顯示線尾圓點。 */
+  pointOnlyShowHighlighted: boolean
   /** 折線寬度（px）。 */
   strokeWidth: number
   /** 顯示線尾的系列名稱與目前數值。 */

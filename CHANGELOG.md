@@ -56,7 +56,7 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Added
 
-- RacingPlot 新增 RacingLine、RacingAxes 與競賽折線圖範例，支援 SVG、Canvas、線尾延伸與暫停續播。
+- RacingPlot 新增 RacingLine、RacingAxes 與競賽折線圖範例，雙軸依主題繪製並可用 tickPadding 調整刻度文字間距，線尾圓點可切換顯示並調整半徑、填色及外框，支援 SVG、Canvas、線尾延伸與暫停續播。
 
 - Waffle 新增 gridColumns、gridRows（預設 10 × 10）、valueMode（percentage 或 count）與 fillDirection（預設 horizontal，可設為 vertical 逐欄填色）。每面板最多 10,000 格，超過時提示並略過繪製。
 

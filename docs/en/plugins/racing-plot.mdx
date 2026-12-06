@@ -90,6 +90,19 @@ new RacingPlot({ RacingBubble: {}, FrameLabel: {}, autoplay: true, loop: true })
 
 `RacingLine` uses the same grid records as a bar race. Each line retains its history while its tip advances between ordered categories. The value axis uses the full visible history. Missing observations break the line and zeros remain visible. Add `RacingAxes` for the axes and `FrameLabel` for playback controls. SVG and Canvas support `strokeWidth` (default 2) and `labelVisible` (default true).
 
+The category axis uses short ticks and the value axis draws horizontal grid lines. Both axes use theme colors and font size. Set `RacingAxes.tickPadding` for the distance from the axis to its tick labels (default 20 px), and `styles.padding` for the minimum outer margins. The layout reserves space for tick labels and the legend.
+
+The tip marker is visible by default and uses the same styling as GridPlot.Point.
+
+| Marker parameter | Default |
+|---|---|
+| `pointVisible` | `true` |
+| `pointRadius` | `4` |
+| `pointFillColorType` | `'background'` |
+| `pointStrokeColorType` | `'data'` |
+| `pointStrokeWidth` | `2` |
+| `pointOnlyShowHighlighted` | `false` |
+
 ```ts
 new RacingPlot({ RacingLine: {}, RacingAxes: {}, FrameLabel: {} })
 ```
@@ -208,7 +221,7 @@ interface RacingPlotAllLayerParams {
   FrameLabel: RacingPlotFrameLabelParams
   ValueAxis: RacingPlotValueAxisParams
   RacingLine: RacingPlotRacingLineParams
-  RacingAxes: Record<string, never>
+  RacingAxes: { tickPadding: number }
   RacingBubble: RacingPlotRacingBubbleParams
 }
 

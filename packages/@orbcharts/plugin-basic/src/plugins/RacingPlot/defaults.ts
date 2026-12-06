@@ -1,5 +1,6 @@
+import { DEFAULT_CATEGORY_AXIS_STYLE } from '../../const/sharedPluginParams'
 import type {
-  RacingPlotPluginParams,
+  RacingPlotPluginParams, RacingPlotRacingLineParams, RacingPlotRacingAxesParams,
   RacingPlotRacingBarParams,
   RacingPlotValueLabelParams,
   RacingPlotSeriesLabelParams,
@@ -98,4 +99,12 @@ export const DEFAULT_RACING_PLOT_RACING_BUBBLE_PARAMS: RacingPlotRacingBubblePar
 }
 DEFAULT_RACING_PLOT_RACING_BUBBLE_PARAMS.bubbleLabel.labelFn.toString = () => 'd => d.series'
 
-export const DEFAULT_RACING_PLOT_RACING_LINE_PARAMS = { strokeWidth: 2, labelVisible: true }
+export const DEFAULT_RACING_PLOT_RACING_AXES_PARAMS: RacingPlotRacingAxesParams = {
+  tickPadding: DEFAULT_CATEGORY_AXIS_STYLE.tickPadding
+}
+
+export const DEFAULT_RACING_PLOT_RACING_LINE_PARAMS: RacingPlotRacingLineParams = {
+  strokeWidth: 2, labelVisible: true,
+  pointVisible: true, pointRadius: 4, pointFillColorType: 'background',
+  pointStrokeColorType: 'data', pointStrokeWidth: 2, pointOnlyShowHighlighted: false
+}
