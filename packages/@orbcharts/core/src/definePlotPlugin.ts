@@ -36,7 +36,10 @@ export function definePlotPlugin<C extends ExtendableContext, P extends DatasetP
         chart.eventTrigger$.next({ ...event, datasetIndex })
       }))
       // Graphics and their labels follow the graphic layer order shared by the plot modules.
-      const groups = (props.layerGroups ?? []).filter(g => [3, 4, 6, 7].includes(g.layerIndex))
+      const groups = (props.layerGroups ?? []).filter(group =>
+        group.layerIndex === 7 || (config.dataLayers
+          ? config.dataLayers.includes(group.layerName)
+          : [3, 4, 6].includes(group.layerIndex)))
       subscriptions.add(combineLatest([chart.plugins$, props.pluginParams$]).pipe(
         map(([plugins, params]) => {
           const active = plugins.find(p => typeof p.shared.hoveredDataset === 'number')

@@ -18,6 +18,7 @@ import type { DistributionPlotExtendContext, DistributionPlotPluginParams, Distr
 
 export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, DistributionPlotPluginParams, DistributionPlotAllLayerParams>({
   name: 'DistributionPlot', defaultParams: DEFAULT_DISTRIBUTION_PLOT_PARAMS,
+  dataLayers: ['Histogram', 'BoxPlot', 'Strip', 'SwarmBubble', 'Beeswarm', 'Violin', 'Ridgeline'],
   layers: [Histogram, BoxPlot, Strip, ValueAxis, SwarmBubble, Beeswarm, Violin, Ridgeline],
   layerRenderer: p => p.graphicRenderer,
   validator: (p: DistributionPlotPluginParams) => {

@@ -58,6 +58,7 @@ export const RangePlot = definePlotPlugin<
   defaultParams: DEFAULT_RANGE_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
+  dataLayers: ['RangeBar', 'Candlestick', 'RangeArea'],
   layers: [CategoryAxis, CategoryGuide, CategoryZoom, RangeBar, ValueAxis, Candlestick, RangeArea],
   setup: (props) => {
 

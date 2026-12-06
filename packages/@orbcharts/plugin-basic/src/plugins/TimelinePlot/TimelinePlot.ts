@@ -14,6 +14,7 @@ import type { TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotA
 export const TimelinePlot = definePlotPlugin<TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotAllLayerParams>({
   name: 'TimelinePlot',
   defaultParams: DEFAULT_TIMELINE_PLOT_PARAMS,
+  dataLayers: ['TaskBar', 'Milestone', 'TimeBubble'],
   layers: [TimeAxis, TaskBar, Milestone, ReferenceLine, TimeBubble],
   layerRenderer: p => p.graphicRenderer,
   validator: (p: TimelinePlotPluginParams) => {

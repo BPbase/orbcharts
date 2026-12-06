@@ -59,6 +59,7 @@ export const RankPlot = definePlotPlugin<
   defaultParams: DEFAULT_RANK_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
+  dataLayers: ['RankBubble', 'RankPoint', 'RankLine'],
   layers: [CategoryAxis, CategoryGuide, CategoryZoom, RankBubble, RankPoint, RankAxis, RankLine],
   setup: (props) => {
     const rankPlotId = `rankPlot-${++rankPlotIdSeq}`

@@ -77,6 +77,7 @@ export const scatterPlotConfig: DefinePluginConfig<
   defaultParams: DEFAULT_SCATTER_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（Point、Bubble）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
+  dataLayers: ['Point', 'Bubble', 'TrendLine', 'DensityContour', 'ConnectedLine'],
   layers: [Point, Bubble, XYGuide, XYAxes, XZoom, QuadrantGuide, PointLabel, TrendLine, FramePlayer, DensityContour, ConnectedLine],
   setup: (props) => {
     

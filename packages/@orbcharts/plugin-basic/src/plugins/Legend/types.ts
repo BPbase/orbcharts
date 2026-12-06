@@ -31,7 +31,7 @@ export interface LegendPluginParams {
   // container: Container
   // separateSeries: boolean
   // separateName: boolean
-  /** 'auto' 依目前啟用的繪圖 Plugin 選擇資料集；數字只使用指定資料集。 */
+  /** 'auto' 合併具有可見資料圖層的資料集；數字只使用指定資料集。 */
   datasetIndex: number | 'auto'
 }
 

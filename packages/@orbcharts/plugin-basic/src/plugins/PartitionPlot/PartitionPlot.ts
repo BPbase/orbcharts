@@ -54,6 +54,7 @@ export const PartitionPlot = definePlotPlugin<
 >({
   name: 'PartitionPlot',
   defaultParams: DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS,
+  dataLayers: ['Bubble', 'Pie', 'Rose', 'Waffle', 'GaugeNeedle', 'Funnel', 'ProgressRing', 'LiquidFill'],
   layers: [PanelLabel, Bubble, Pie, CenterText, PieLabel, Rose, RoseLabel, Waffle, GaugeNeedle, Funnel, ProgressRing, LiquidFill],
   layerRenderer: params => params.graphicRenderer,
   setup: (props) => {

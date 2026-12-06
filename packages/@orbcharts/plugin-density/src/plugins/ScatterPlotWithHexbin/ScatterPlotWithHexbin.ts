@@ -9,5 +9,6 @@ export const ScatterPlotWithHexbin = definePlotPlugin<
   ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotWithHexbinAllLayerParams
 >({
   ...scatterPlotConfig,
+  dataLayers: [...(scatterPlotConfig.dataLayers ?? []), 'Hexbin'],
   layers: [...scatterPlotConfig.layers, Hexbin]
 })

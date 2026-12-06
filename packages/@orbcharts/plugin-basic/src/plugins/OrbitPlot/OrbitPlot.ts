@@ -18,6 +18,7 @@ import type { OrbitPlotExtendContext, OrbitPlotPluginParams, OrbitPlotAllLayerPa
 export const OrbitPlot = definePlotPlugin<OrbitPlotExtendContext, OrbitPlotPluginParams, OrbitPlotAllLayerParams>({
   name: 'OrbitPlot',
   defaultParams: DEFAULT_ORBIT_PLOT_PARAMS,
+  dataLayers: ['OrbitBubble'],
   layers: [OrbitRing, OrbitBubble],
   // OrbitBubble 依 graphicRenderer 選擇 svg 或 canvas；OrbitRing 只有 svg
   layerRenderer: params => params.graphicRenderer,

@@ -48,6 +48,7 @@ export const NetworkPlot = definePlotPlugin<
   defaultParams: DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
+  dataLayers: ['ForceDirected', 'ForceDirectedBubble', 'Chord', 'ArcDiagram', 'GroupHull'],
   layers: [ForceDirected, ForceDirectedBubble, Chord, ArcDiagram, GroupHull],
   setup: (props) => {
 

@@ -86,6 +86,7 @@ export const GridPlot = definePlotPlugin<
   defaultParams: DEFAULT_SERIES_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（如 Bar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
+  dataLayers: ['Bar', 'TriangleBar', 'Point', 'CategoryBubble', 'Area', 'Line', 'StackedBar', 'DivergingBar', 'StackedArea', 'WaterfallBar', 'Lollipop', 'Dumbbell', 'Marimekko'],
   layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, CategoryBubble, Area, Line, StackedBar, StackedValueAxis, ValueAxis, DivergingBar, StackedArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel, WaterfallBar, Lollipop, Dumbbell, Marimekko],
   setup: (props) => {
     

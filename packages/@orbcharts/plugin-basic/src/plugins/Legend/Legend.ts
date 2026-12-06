@@ -37,7 +37,7 @@ export const Legend = defineSVGPlugin<
       map(([params, plugins]) => {
         if (params.datasetIndex !== 'auto') return [params.datasetIndex]
         const indices = plugins
-          .filter(p => p.name !== 'Legend' && p.name !== 'Tooltip' && p.shownLayers.length > 0)
+          .filter(p => p.hasVisibleDataLayer)
           .map(p => p.params.datasetIndex)
           .filter((index): index is number => Number.isInteger(index) && index >= 0)
         return [...new Set(indices)].sort((a, b) => a - b)

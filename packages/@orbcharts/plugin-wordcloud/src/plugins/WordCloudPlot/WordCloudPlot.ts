@@ -5,6 +5,7 @@ import { Words } from './layers/Words'
 
 export const WordCloudPlot = definePlotPlugin<{}, WordCloudPlotPluginParams, WordCloudPlotAllLayerParams>({
   name: 'WordCloudPlot',
+  dataLayers: ['Words'],
   layers: [Words],
   layerRenderer: params => params.graphicRenderer,
   defaultParams: DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS,

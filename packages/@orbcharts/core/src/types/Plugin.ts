@@ -12,6 +12,8 @@ import { ValidatorResult } from '../types/Validator'
 export interface PluginStateInfo {
   // 目前顯示中的 layer 名稱
   shownLayers: string[]
+  /** Whether any declared data layer is currently visible. */
+  hasVisibleDataLayer?: boolean
   // 目前的參數（同 plugin.getParams()：plugin 參數與各 layer 參數）
   params: Record<string, any>
   // plugin 執行期主動公開的狀態（由 setup 中的 updateShared() 寫入），供同一張圖的其他 plugin 讀取
@@ -56,7 +58,7 @@ export interface PluginSetupProps<ExtendContext extends ExtendableContext, Plugi
   context: ChartContext<ExtendContext>
   pluginParams$: Observable<PluginParams>
   /** SVG group containing each enabled layer, including Canvas layers. */
-  layerGroups?: ReadonlyArray<{ element: SVGElement; layerIndex: number }>
+  layerGroups?: ReadonlyArray<{ element: SVGElement; layerIndex: number; layerName: string }>
   /**
    * 公開此 plugin 執行期的狀態（淺層合併），會出現在 context.plugins$ 中該 plugin 的 `shared` 欄位，
    * 讓同一張圖的其他 plugin 能讀取（例如 GridPlot 公開軸所需的留白，讓多個 GridPlot 對齊）。
@@ -70,6 +72,8 @@ export interface DefinePluginConfig<ExtendContext extends ExtendableContext, Plu
   defaultParams?: PluginParams
   validator?: (params: DeepPartial<AllLayerParams | PluginParams>) => ValidatorResult
     // { valid: boolean; errors?: string[] }
+  /** Layers that draw dataset marks and contribute their dataset to an automatic legend. */
+  dataLayers?: readonly (keyof AllLayerParams & string)[]
   // Layer 建構子陣列——由 createPlugin 在「每個 plugin 實例」建立時各自實例化。
   // （Layer 內部狀態（enableProps$ 等）不可跨 plugin 實例共用，否則同頁多個
   //   plugin 實例會互搶 layer，造成部分圖表不繪製）

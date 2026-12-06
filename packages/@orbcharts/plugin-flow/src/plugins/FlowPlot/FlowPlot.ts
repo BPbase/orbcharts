@@ -35,6 +35,7 @@ export const FlowPlot = definePlotPlugin<
   name: 'FlowPlot',
   defaultParams: DEFAULT_FLOW_PLOT_PLUGIN_PARAMS,
   layerRenderer: params => params.graphicRenderer,
+  dataLayers: ['Sankey', 'Alluvial'],
   layers: [Sankey, Alluvial],
   setup: (props) => {
     const selectedGraphData$ = combineLatest({

@@ -32,6 +32,7 @@ export const SetPlot = definePlotPlugin<
   name: 'SetPlot',
   defaultParams: DEFAULT_SET_PLOT_PLUGIN_PARAMS,
   layerRenderer: params => params.graphicRenderer,
+  dataLayers: ['Venn'],
   layers: [Venn],
   setup: (props) => {
     const selectedSeriesData$ = combineLatest({

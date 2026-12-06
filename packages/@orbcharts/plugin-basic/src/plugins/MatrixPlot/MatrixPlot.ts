@@ -15,6 +15,7 @@ import type { MatrixPlotExtendContext, MatrixPlotPluginParams, MatrixPlotAllLaye
 export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPluginParams, MatrixPlotAllLayerParams>({
   name: 'MatrixPlot',
   defaultParams: DEFAULT_MATRIX_PLOT_PARAMS,
+  dataLayers: ['HeatCell', 'MatrixBubble'],
   layers: [HeatCell, MatrixBubble, SeriesAxis, CategoryAxis],
   layerRenderer: p => p.graphicRenderer,
   validator: (p: MatrixPlotPluginParams) => {
