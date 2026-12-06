@@ -1,3 +1,4 @@
+import { createMarkEnter } from '../../../../../../shared/markEnter'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -81,8 +82,9 @@ export function createChordCanvas ({
   let ribbons: ChordRibbonDatum[] = []
   let ribbonPaths: Array<{ ribbon: ChordRibbonDatum, path: Path2D }> = []
   let font = ''
-  let enterAlpha = 1
-  let enterTimer: d3.Timer | null = null
+  // d3 can swap the source and target of a ribbon when their relative weights change.
+  const ribbonKey = (r: ChordRibbonDatum) => JSON.stringify([r.sourceNode.id, r.targetNode.id].sort())
+  const enter = createMarkEnter(() => draw())
 
   let highlightNodeIds = new Set<string>()
   let highlightEdgeIds = new Set<string>()
@@ -137,7 +139,7 @@ export function createChordCanvas ({
           : currentParams.ribbonOpacity * unhighlightedOpacity
       }
       ctx.save()
-      ctx.globalAlpha = alpha * enterAlpha
+      ctx.globalAlpha = alpha * enter.alpha(ribbonKey(r))
       ctx.beginPath()
       ribbonGen(r.chord)
       ctx.fillStyle = r.sourceNode.color
@@ -157,7 +159,7 @@ export function createChordCanvas ({
         ? 1
         : unhighlightedOpacity
       ctx.save()
-      ctx.globalAlpha = alpha * enterAlpha
+      ctx.globalAlpha = alpha * enter.alpha('group:' + g.id)
       ctx.beginPath()
       arcGen(g)
       ctx.fillStyle = g.datum.color
@@ -182,7 +184,7 @@ export function createChordCanvas ({
           : unhighlightedOpacity
         const t = computeChordLabelTransform(g, currentOuterR, currentParams.labelOffset)
         ctx.save()
-        ctx.globalAlpha = alpha * enterAlpha
+        ctx.globalAlpha = alpha * enter.alpha('group:' + g.id)
         ctx.translate(t.x, t.y)
         ctx.rotate(t.rotationRad)
         ctx.textAlign = t.anchor === 'start' ? 'left' : 'right'
@@ -209,8 +211,6 @@ export function createChordCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    enterTimer?.stop()
-    enterTimer = null
 
     size = data.size
     layout = data.layout
@@ -238,25 +238,10 @@ export function createChordCanvas ({
       path: new Path2D((svgRibbonGen(ribbon.chord) as unknown as string) ?? '')
     }))
 
-    const duration = data.styles.transitionDuration
-    if (duration > 0) {
-      const ease = getD3TransitionEase(data.styles.transitionEase)
-      enterAlpha = 0
-      draw()
-      enterTimer = d3.timer(elapsed => {
-        const t = Math.min(1, elapsed / duration)
-        enterAlpha = ease(t)
-        draw()
-        if (t >= 1) {
-          enterTimer?.stop()
-          enterTimer = null
-          enterAlpha = 1
-        }
-      })
-    } else {
-      enterAlpha = 1
-      draw()
-    }
+    enter.update([
+      ...groups.map(g => 'group:' + g.id),
+      ...ribbons.map(ribbonKey)
+    ], data.styles.transitionDuration, getD3TransitionEase(data.styles.transitionEase))
   })
 
   combineLatest({
@@ -317,7 +302,7 @@ export function createChordCanvas ({
 
   return () => {
     destroy$.next()
-    enterTimer?.stop()
+    enter.stop()
     scheduler.stop()
     events.destroy()
   }

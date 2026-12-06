@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createBinKeys } from '../plugins/ScatterPlotWithHexbin/binKeys'
 import type { Colors, ModelDatumMultivariate, Theme } from '@orbcharts/core'
 import { buildHexPanels } from '../plugins/ScatterPlotWithHexbin/scene'
 
@@ -62,5 +63,25 @@ describe('六角箱面板與事件資料', () => {
     expect(light[0].cells[0].target.color).not.toBe(dark[0].cells[0].target.color)
     expect(light[0].cells[0].target.multivariate[0].name).toBe('Count')
     expect(buildHexPanels([{ ...panel, points: [] }], 10, theme, 'en-US', 'auto')[0].cells).toEqual([])
+  })
+})
+
+describe('re-binned mark identity', () => {
+  it('follows members to new slots, with one successor per old bin on split and merge', () => {
+    const track = createBinKeys()
+    const build = (xs: number[]) => buildHexPanels([{ ...panel, points: xs.map((x, i) => ({
+      ...point(i, 'A'), x, y: 10
+    })) }], 4, theme, 'en', 'auto')
+    const initial = build([5, 5, 5])
+    const old = track(initial).get(initial[0].cells[0])
+    const split = build([5, 15, 15])
+    const keys = track(split)
+    expect(keys.get(split[0].cells[1])).toBe(old)
+    expect(keys.get(split[0].cells[0])).not.toBe(old)
+    const merged = build([20, 20, 20])
+    expect(track(merged).get(merged[0].cells[0])).toBe(old)
+    track([])
+    const restored = build([20, 20, 20])
+    expect(track(restored).get(restored[0].cells[0])).not.toBe(old)
   })
 })

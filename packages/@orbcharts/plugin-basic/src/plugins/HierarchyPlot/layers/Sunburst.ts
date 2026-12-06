@@ -100,6 +100,7 @@ export const Sunburst = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPlu
   name: layerName,
   defaultParams: DEFAULT_HIERARCHY_PLOT_SUNBURST_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
+  reuseSetupOnParamsChange: true,
   initShow: false,
   validator: (params) => {
     return validateObject(params, {
@@ -118,7 +119,7 @@ export const Sunburst = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPlu
     svg: ({ svgG, pluginParams$, layerParams$, context }) => {
       const destroy$ = new Subject<void>()
       const selection = d3.select(svgG)
-      const prevArcMap = new Map<string, SunburstArcDatum>()
+      const displayed = new WeakMap<SVGPathElement, SunburstArcDatum>()
 
       const centerG = selection
         .selectAll<SVGGElement, number>(`g.${centerClassName}`)
@@ -179,31 +180,24 @@ export const Sunburst = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPlu
               .attr('stroke', strokeColor)
               .attr('stroke-width', layerParams.strokeWidth)
 
-            const prev = prevArcMap.get(d.id) ?? {
-              ...d,
-              endAngle: d.startAngle
-            }
-
+            const node = path.node()!
             if (duration > 0) {
-              const iStart = d3.interpolateNumber(prev.startAngle, d.startAngle)
-              const iEnd = d3.interpolateNumber(prev.endAngle, d.endAngle)
-              const iInner = d3.interpolateNumber(prev.innerRadius, d.innerRadius)
-              const iOuter = d3.interpolateNumber(prev.outerRadius, d.outerRadius)
-
-              path
-                .transition()
-                .duration(duration)
-                .ease(ease)
-                .attrTween('d', () => (t: number) => {
-                  return arcGen({
-                    ...d,
-                    startAngle: iStart(t),
-                    endAngle: iEnd(t),
-                    innerRadius: iInner(t),
-                    outerRadius: iOuter(t)
-                  }) ?? ''
+              path.interrupt('geometry').transition('geometry').duration(duration).ease(ease)
+                .attrTween('d', () => {
+                  const from = displayed.get(node) ?? { ...d, endAngle: d.startAngle }
+                  const start = d3.interpolateNumber(from.startAngle, d.startAngle)
+                  const end = d3.interpolateNumber(from.endAngle, d.endAngle)
+                  const inner = d3.interpolateNumber(from.innerRadius, d.innerRadius)
+                  const outer = d3.interpolateNumber(from.outerRadius, d.outerRadius)
+                  return t => {
+                    const frame = { ...d, startAngle: start(t), endAngle: end(t), innerRadius: inner(t), outerRadius: outer(t) }
+                    displayed.set(node, frame)
+                    return arcGen(frame) ?? ''
+                  }
                 })
             } else {
+              path.interrupt('geometry')
+              displayed.set(node, d)
               path.attr('d', arcGen(d) ?? '')
             }
 
@@ -244,12 +238,6 @@ export const Sunburst = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPlu
                 .style('opacity', 1)
             }
           })
-
-          // 記錄此次幾何狀態供下次補間使用
-          prevArcMap.clear()
-          for (const arc of sunburst.arcs) {
-            prevArcMap.set(arc.id, arc)
-          }
 
           return groups
         })
@@ -315,6 +303,7 @@ export const Sunburst = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPlu
       })
 
       return () => {
+        selection.selectAll('path').interrupt('geometry')
         destroy$.next(undefined)
       }
     },

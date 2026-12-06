@@ -10,16 +10,35 @@ import { fields, homeEncoding, companyAxes } from '@/lib/home-demo-data'
 import { useHomeData } from './HomeData'
 import { DemoLayout } from './DemoLayout'
 
+// Measured with all four views, including wrapped tick labels and the bottom legend.
+const barLayout = {
+  en: { padding: { top: 44, right: 56, bottom: 124, left: 84 }, titleInset: 108, columnGap: 132, facetMinWidth: 600 },
+  zh: { padding: { top: 44, right: 40, bottom: 84, left: 72 }, titleInset: 72, columnGap: 112, facetMinWidth: 520 },
+}
+
+function barLayoutFor(locale: string) {
+  return barLayout[locale === 'en' ? 'en' : 'zh']
+}
+
 function barView(index: number, locale: string) {
   const f = fields(locale)
   const split = index === 2
+  const axes = companyAxes(locale, split ? 'market' : 'sector', index === 3)
+  const layout = barLayoutFor(locale)
+  const titleOffset: [number, number] = [layout.titleInset, 12]
   return {
     encoding: {
       series: { from: index === 1 ? f.market : f.sector, ignore: index === 0 || index === 3 },
       category: { from: split ? f.market : f.sector },
       value: { from: f.revenue, aggregate: index === 3 ? 'mean' as const : 'sum' as const },
     },
-    params: { ...companyAxes(locale, split ? 'market' : 'sector', index === 3), separateSeries: split, direction: split ? 'left-right' as const : 'bottom-up' as const },
+    params: {
+      CategoryAxis: { ...axes.CategoryAxis, tickPadding: 8 },
+      ValueAxis: { ...axes.ValueAxis, titleOffset, tickPadding: 8 },
+      container: { columnGap: layout.columnGap },
+      separateSeries: split,
+      direction: split ? 'left-right' as const : 'bottom-up' as const,
+    },
   }
 }
 
@@ -56,8 +75,7 @@ export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
     const plot = motion
       ? new PartitionPlot({ graphicRenderer: 'svg', Bubble: { ...layouts[0], gridRows: 1 }, styles: { transitionDuration: reducedMotion ? 0 : 600 } })
       : new GridPlot({ Bar: {}, ...initial.params,
-          // Reserve the largest axis and legend gutters across the four views.
-          styles: { ...(reducedMotion ? { transitionDuration: 0 } : {}), padding: { top: 40, right: 20, bottom: 88, left: 72 } } })
+          styles: { ...(reducedMotion ? { transitionDuration: 0 } : {}), padding: barLayoutFor(locale).padding } })
     const legend = new Legend()
     if (!motion) legend.hide('Legend')
     const chart = new OrbCharts(el.current, { theme: pulsar,
@@ -96,12 +114,15 @@ export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
   return (
     <DemoLayout codeOpen={codeOpen} setCodeOpen={setCodeOpen} rootRef={rootRef} labels={labels} groupLabel={t('heading')} viewIndex={index}
       select={select}
-      chart={<div ref={el} className="relative h-full w-full" />}>
+      chart={motion ? <div ref={el} className="relative h-full w-full" /> : <div className="h-full w-full overflow-x-auto">
+        <div ref={el} className="relative h-full w-full"
+          style={index === 2 ? { minWidth: barLayoutFor(locale).facetMinWidth } : undefined} />
+      </div>}>
       <code>
         {`import { OrbCharts, pulsar, ${motion ? 'PartitionPlot' : 'GridPlot'}, Tooltip, Legend } from 'orbcharts'\n\n`}
         {'const data = getData()\n\n'}
         {motion ? 'const plot = new PartitionPlot({ graphicRenderer: "svg", Bubble: {}, styles: { transitionDuration: 600 } })\n'
-          : 'const plot = new GridPlot({ Bar: {}, styles: { padding: { top: 40, right: 20, bottom: 88, left: 72 } } })\n'}
+          : `const plot = new GridPlot({ Bar: {}, styles: { padding: ${JSON.stringify(barLayoutFor(locale).padding)} } })\n`}
         {'const legend = new Legend()\n'}
         {!motion && barView(index, locale).encoding.series.ignore && "legend.hide('Legend')\n"}
         {'const chart = new OrbCharts(el, { data, theme: pulsar, ' + (motion ? 'encoding: ' + JSON.stringify(homeEncoding(locale)) + ', ' : '') + 'plugins: [plot, legend, new Tooltip()] })\n\n'}

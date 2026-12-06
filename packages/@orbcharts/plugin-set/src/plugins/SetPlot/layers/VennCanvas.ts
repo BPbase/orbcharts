@@ -1,4 +1,4 @@
-import * as d3 from 'd3'
+import { createMarkEnter } from '../../../../../../shared/markEnter'
 import {
   combineLatest,
   debounceTime,
@@ -80,8 +80,7 @@ export function createVennCanvas ({
 
   let circles: VennSetCircleDatum[] = []
   let builtIntersections: BuiltIntersection[] = []
-  let enterAlpha = 1
-  let enterTimer: d3.Timer | null = null
+  const enter = createMarkEnter(() => draw())
 
   let highlightIds = new Set<string>()
   let unhighlightedOpacity = 0.25
@@ -121,7 +120,7 @@ export function createVennCanvas ({
       ctx.beginPath()
       ctx.arc(c.cx, c.cy, c.r, 0, Math.PI * 2)
       ctx.fillStyle = c.datum.color
-      ctx.globalAlpha = fillAlpha * enterAlpha
+      ctx.globalAlpha = fillAlpha * enter.alpha('set:' + c.setName)
       ctx.fill()
 
       if (currentParams.strokeWidth > 0 && currentParams.strokeColorType !== 'none') {
@@ -131,7 +130,7 @@ export function createVennCanvas ({
           theme: currentTheme
         })
         ctx.lineWidth = currentParams.strokeWidth
-        ctx.globalAlpha = strokeAlpha * enterAlpha
+        ctx.globalAlpha = strokeAlpha * enter.alpha('set:' + c.setName)
         ctx.stroke()
       }
       ctx.restore()
@@ -143,11 +142,11 @@ export function createVennCanvas ({
       for (const bi of builtIntersections) {
         if (!activeIntersectionIds.has(bi.item.id)) continue
         ctx.save()
-        ctx.globalAlpha = 0.2 * enterAlpha
+        ctx.globalAlpha = 0.2 * enter.alpha('intersection:' + bi.item.id)
         ctx.fillStyle = highlightStrokeColor
         ctx.fill(bi.path)
         if (currentParams.intersectionHighlightStrokeWidth > 0) {
-          ctx.globalAlpha = 0.9 * enterAlpha
+          ctx.globalAlpha = 0.9 * enter.alpha('intersection:' + bi.item.id)
           ctx.strokeStyle = highlightStrokeColor
           ctx.lineWidth = currentParams.intersectionHighlightStrokeWidth
           ctx.stroke(bi.path)
@@ -164,7 +163,7 @@ export function createVennCanvas ({
 
     if (currentParams.labelVisible || currentParams.valueLabelVisible) {
       for (const c of circles) {
-        const alpha = (!hasHl || activeSetNames.has(c.setName) ? 1 : unhighlightedOpacity) * enterAlpha
+        const alpha = (!hasHl || activeSetNames.has(c.setName) ? 1 : unhighlightedOpacity) * enter.alpha('set:' + c.setName)
         const color = currentParams.labelColorType === 'data' ? c.datum.color : textColor
         ctx.save()
         ctx.globalAlpha = alpha
@@ -191,7 +190,7 @@ export function createVennCanvas ({
           const item = bi.item
           const isHighlighted = !hasHl || activeIntersectionIds.has(item.id) || item.sets.every(s => activeSetNames.has(s))
           ctx.save()
-          ctx.globalAlpha = (isHighlighted ? 0.9 : unhighlightedOpacity) * enterAlpha
+          ctx.globalAlpha = (isHighlighted ? 0.9 : unhighlightedOpacity) * enter.alpha('intersection:' + item.id)
           ctx.fillStyle = textColor
           ctx.font = valueFont
           ctx.fillText(formatVennValue(item.size), item.labelX, item.labelY)
@@ -217,8 +216,6 @@ export function createVennCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    enterTimer?.stop()
-    enterTimer = null
 
     size = data.size
     layout = data.layout
@@ -239,25 +236,10 @@ export function createVennCanvas ({
       path: new Path2D(item.path)
     }))
 
-    const duration = data.styles.transitionDuration
-    if (duration > 0) {
-      const ease = getD3Ease(data.styles.transitionEase)
-      enterAlpha = 0
-      draw()
-      enterTimer = d3.timer(elapsed => {
-        const t = Math.min(1, elapsed / duration)
-        enterAlpha = ease(t)
-        draw()
-        if (t >= 1) {
-          enterTimer?.stop()
-          enterTimer = null
-          enterAlpha = 1
-        }
-      })
-    } else {
-      enterAlpha = 1
-      draw()
-    }
+    enter.update([
+      ...circles.map(c => 'set:' + c.setName),
+      ...builtIntersections.map(i => 'intersection:' + i.item.id)
+    ], data.styles.transitionDuration, getD3Ease(data.styles.transitionEase))
   })
 
   combineLatest({
@@ -314,7 +296,7 @@ export function createVennCanvas ({
   return () => {
     destroy$.next()
     destroy$.complete()
-    enterTimer?.stop()
+    enter.stop()
     scheduler.stop()
     events.destroy()
   }

@@ -59,6 +59,8 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Added
 
+- 自訂 Layer 可在定義中設定 `reuseSetupOnParamsChange: true`，透過 `layerParams$` 接收更新並保留 setup 狀態。預設仍在參數變更時重建 setup。
+
 - RacingPlot 新增 RacingLine、RacingAxes 與競賽折線圖範例，雙軸依主題繪製並可用 tickPadding 調整刻度文字間距，線尾圓點可切換顯示並調整半徑、填色及外框，支援 SVG、Canvas、線尾延伸與暫停續播。
 
 - Waffle 新增 gridColumns、gridRows（預設 10 × 10）、valueMode（percentage 或 count）與 fillDirection（預設 horizontal，可設為 vertical 逐欄填色）。每面板最多 10,000 格，超過時提示並略過繪製。
@@ -159,6 +161,18 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 - PartitionPlot 的 `Bubble` 與 NetworkPlot 的 `ForceDirectedBubble` 共用力導向模擬、拖曳與清理機制。
 
 ### Fixed
+
+- Hexbin 與 Words 在 SVG、Canvas 重新分箱或排字後保留既有項目的淡入進度，只有新增的六角格與詞會播放進場動畫。
+
+- Sankey、Alluvial、Venn、Chord 與 ArcDiagram 的 Canvas 圖層在尺寸或資料更新時保留既有圖形的透明度，只有新增圖形播放進場淡入。
+
+- Rose 與 Sunburst 在動畫中連續變更資料、容器尺寸或外半徑時，既有扇形會從目前的半徑與角度接續。
+
+- PartitionPlot 的 Pie 在動畫途中修改 `outerRadius` 時，從目前扇形半徑接續過渡，保留已展開的張角。
+
+- GridPlot 的 StackedBar 在動畫中連續調整容器尺寸時，SVG 與 Canvas 都從目前的堆疊位置與長寬接續。
+
+- GridPlot 長條在動畫中調整尺寸或間距時，會從目前畫面接續移動與縮放，連續更新也會保留進行中的結束時間。
 
 - GridPlot 分面時，自動欄列間距只保留相鄰軸標籤與間隔，Legend 留白只計入外側。
 

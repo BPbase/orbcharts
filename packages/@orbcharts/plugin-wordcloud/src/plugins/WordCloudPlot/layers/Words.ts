@@ -1,3 +1,4 @@
+import { createMarkEnter } from '../../../../../../shared/markEnter'
 import { combineLatest, debounceTime, distinctUntilChanged, filter, map, skipWhile, Subject, switchMap, takeUntil } from 'rxjs'
 import { defineLayer, validateObject } from '@orbcharts/core'
 import type { EventType, LayerSetupProps } from '@orbcharts/core'
@@ -24,11 +25,10 @@ function setup (props: Props) {
   let highlightId: string | undefined
   let words: CloudWord[] = []
   let styles = DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS.styles
-  let progress = 1
-  let frame = 0
+  const enter = createMarkEnter(draw)
   function draw () {
     const highlight = words.some(w => w.datum.id === highlightId)
-    renderer.draw(w => progress * (highlight && w.datum.id !== highlightId ? styles.unhighlightedOpacity : 1))
+    renderer.draw(w => enter.alpha(w.datum.id) * (highlight && w.datum.id !== highlightId ? styles.unhighlightedOpacity : 1))
   }
   pluginParams$.pipe(takeUntil(destroy$)).subscribe(params => {
     styles = params.styles
@@ -80,22 +80,14 @@ function setup (props: Props) {
     }),
     takeUntil(destroy$)
   ).subscribe(({ placed, size, family }) => {
-    cancelAnimationFrame(frame)
     clearHover()
     words = placed
     renderer.setWords(placed, size, family)
-    const duration = styles.transitionDuration
-    const start = performance.now()
-    const paint = (now: number) => {
-      progress = duration > 0 && words.length ? Math.min(1, (now - start) / duration) : 1
-      draw()
-      if (progress < 1) frame = requestAnimationFrame(paint)
-    }
-    paint(start)
+    enter.update(placed.map(word => word.datum.id), styles.transitionDuration, t => t)
   })
   return () => {
     destroy$.next()
-    cancelAnimationFrame(frame)
+    enter.stop()
     clearHover()
     renderer.destroy()
   }

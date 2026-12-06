@@ -23,7 +23,7 @@ import {
   calctransitionItem,
   calcStackedGraphicData } from './BaseStackedBar'
 import { getD3TransitionEase } from '../utils/d3Utils'
-import { createCanvasTransition } from '../utils/canvasTransition'
+import { barTransitionForLayer, type BarRect } from '../utils/barTransition'
 import {
   observeGridCanvasFrame,
   observeGridCanvasHighlight,
@@ -64,13 +64,10 @@ interface BaseStackedBarCanvasContext {
 }
 
 // 每根長條在「圖形群組座標」中的狀態
-interface StackedBarState {
-  id: string
+const stackedBarMotion = barTransitionForLayer<StackedBarState>()
+
+interface StackedBarState extends BarRect {
   seriesIndex: number
-  x: number
-  y: number
-  width: number
-  height: number
   radius: [number, number]
   color: string
   datum: GraphicDatum
@@ -242,23 +239,8 @@ export function createBaseStackedBarCanvas ({
     })
   }
 
-  const transition = createCanvasTransition<StackedBarState>({
-    key: bar => bar.id,
-    enter: target => ({ ...target, height: 1 }),
-    // y 與高度補間；x、寬度、圓角、顏色立即改變（同 SVG 版）
-    interpolate: (from, to, t) => (from.y === to.y && from.height === to.height)
-      ? to
-      : ({
-        ...to,
-        y: from.y + (to.y - from.y) * t,
-        height: from.height + (to.height - from.height) * t
-      }),
-    draw
-  })
+  const transition = stackedBarMotion(canvas, draw)
 
-  // 長條資料改變：補間到新的狀態
-  // 觸發條件比照 SVG 版 barSelection$ 的來源（包含 series、軸與圖形群組的變形），
-  // 因為 SVG 版每次重新繪製都會讓 y 從零點重新補間
   combineLatest({
     graphicData: graphicData$,
     zeroY: zeroY$,
@@ -281,6 +263,7 @@ export function createBaseStackedBarCanvas ({
       series.forEach(d => {
         targets.push({
           id: d.id,
+          baseline: data.zeroY,
           seriesIndex,
           x: (d ? d.axisX + d._barOffsetX : 0) - barHalfWidth,
           y: d._barStartY,
@@ -293,18 +276,6 @@ export function createBaseStackedBarCanvas ({
       })
     })
 
-    // 先立即套用：y 回到零點、高度維持目前的值（進場為 1），其餘屬性為目標值
-    const currentMap = new Map(transition.getCurrent().map(bar => [bar.id, bar]))
-    transition.update(
-      targets.map(target => ({
-        ...target,
-        y: data.zeroY,
-        height: currentMap.get(target.id)?.height ?? 1
-      })),
-      { duration: 0, ease: t => t }
-    )
-
-    // 再補間到目標
     const delayGroup = calcDelayGroup(data.categoryAmount, data.styles.transitionDuration)
     transition.update(targets, {
       duration: calctransitionItem(data.categoryAmount, data.styles.transitionDuration),
