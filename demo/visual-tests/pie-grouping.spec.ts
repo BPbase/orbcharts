@@ -38,9 +38,23 @@ test('panel labels follow the grouping field for pie and waffle', async ({ page 
   await page.evaluate(() => window.__visualShowWaffle!())
   await expect(page.locator('.orbcharts-PartitionPlot-Pie')).toHaveCount(0)
   await expect(labels).toHaveText(['Web', 'Store'])
+  const cells = page.locator('.orbcharts-PartitionPlot-Waffle g[transform]')
+  const filledByPanel = () => cells.evaluateAll(nodes => {
+    const counts: number[] = []
+    for (let start = 0; start < nodes.length; start += 100) {
+      counts.push(nodes.slice(start, start + 100).filter(cell => getComputedStyle(cell).pointerEvents !== 'none').length)
+    }
+    return counts.sort((a, b) => a - b)
+  })
+  await expect(cells).toHaveCount(200)
+  await expect.poll(filledByPanel).toEqual([45, 55])
+  await page.evaluate(() => window.__visualSetSeparateBy!('category'))
+  await expect.poll(filledByPanel).toEqual([50, 50])
   await page.evaluate(() => window.__visualSetSeparateBy!('name'))
   await expect(labels).toHaveCount(4)
   expect((await labels.allTextContents()).sort()).toEqual(['Shop A', 'Shop B', 'Site A', 'Site B'])
+  await expect.poll(filledByPanel).toEqual([18, 23, 28, 33])
   await page.evaluate(() => window.__visualSetSeparateBy!('none'))
   await expect(labels).toHaveCount(0)
+  await expect.poll(filledByPanel).toEqual([100])
 })

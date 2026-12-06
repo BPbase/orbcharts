@@ -1,5 +1,5 @@
 import * as d3 from 'd3'
-import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
+import { combineLatest, debounceTime, map, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
 import type { DefineMultiRendererLayerConfig, LayerSetupProps, Theme } from '@orbcharts/core'
 import type { PartitionPlotExtendContext as Context, PartitionPlotPluginParams as Plugin } from './types'
@@ -11,7 +11,7 @@ import { getD3TransitionEase } from '../../utils/d3Utils'
 
 export interface Mark {
   key: string
-  datum: ComputedDatumSeries
+  datum: ComputedDatumSeries | null
   path: string
   color: string
   x: number
@@ -31,6 +31,7 @@ interface FrameMark extends Mark {
 
 export interface Panel<P> {
   data: ComputedDatumSeries[]
+  visibleTotal: number
   box: ContainerPosition
   params: P
   locale: string
@@ -50,6 +51,7 @@ export function partitionLayer<P extends object>(
     const destroy$ = new Subject<void>()
     let size = { width: 0, height: 0 }
     function emit(eventName: CanvasHoverEventName, mark: Mark, event: MouseEvent) {
+      if (mark.passive || !mark.datum) return
       context.eventTrigger$.next({ eventName, pluginName: 'PartitionPlot', layerName: config.name, target: mark.datum, event })
     }
     const transition = createCanvasTransition<FrameMark>({
@@ -119,20 +121,25 @@ export function partitionLayer<P extends object>(
       }
     })
     combineLatest({
-      panels: context.visibleComputedSortedData$, boxes: context.seriesContainerPosition$,
+      grouped: context.visibleComputedSortedData$.pipe(map(panels => ({
+        panels,
+        visibleTotal: d3.sum(panels, rows => d3.sum(rows, d => Math.max(0, d.value ?? 0)))
+      }))),
+      boxes: context.seriesContainerPosition$,
       layout: context.layout$, size: context.size$, highlighted: context.seriesHighlight$,
       params: props.layerParams$, plugin: props.pluginParams$, locale: context.locale$,
       theme: context.theme$, fontSize: context.fontSizePx$
     }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(state => {
       size = state.size
       const highlighted = new Set(state.highlighted.map(d => d.id))
-      const items = state.panels.flatMap((data, i) => {
+      const { panels, visibleTotal } = state.grouped
+      const items = panels.flatMap((data, i) => {
         const box = state.boxes[i]
-        if (!data.length || !box || box.width <= 0 || box.height <= 0) return []
-        return marks({ ...state, data, box }).map(m => ({
+        if (!box || box.width <= 0 || box.height <= 0) return []
+        return marks({ ...state, data, box, visibleTotal }).map(m => ({
           ...m, key: i + '/' + m.key, x: state.layout.left + box.centerX + m.x,
           y: state.layout.top + box.centerY + m.y, hitPath: new Path2D(m.path),
-          opacity: m.passive || !highlighted.size || highlighted.has(m.datum.id) ? 1 : state.plugin.styles.unhighlightedOpacity
+          opacity: m.passive || !highlighted.size || (m.datum && highlighted.has(m.datum.id)) ? 1 : state.plugin.styles.unhighlightedOpacity
         }))
       })
       transition.update(items, { duration: state.plugin.styles.transitionDuration, ease: getD3TransitionEase(state.plugin.styles.transitionEase) })

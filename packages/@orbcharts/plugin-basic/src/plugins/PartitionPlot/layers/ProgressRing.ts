@@ -12,6 +12,7 @@ export const ProgressRing = partitionLayer({
     targetValue: { toBe: 'positive number', test: v => Number.isFinite(v) && v > 0 }
   })
 }, ({ data, params, box, theme, locale }) => {
+  if (!data.length) return []
   const radius = Math.min(box.width, box.height) * 0.425
   const ring = arc()
   const path = (start: number, end: number) => ring({ innerRadius: radius * 0.76, outerRadius: radius, startAngle: start * 2 * Math.PI, endAngle: end * 2 * Math.PI }) ?? ''

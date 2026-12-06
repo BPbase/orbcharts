@@ -1,5 +1,6 @@
 // 視覺回歸測試的圖表案例：固定資料、關閉動畫，讓每次繪製結果相同
 // 由 app/visual/page.tsx 繪製（?case=<id>&renderer=<svg|canvas>），由 visual-tests/charts.spec.ts 截圖比對
+import { categoryPieData, personIconPath } from '../../site/lib/examples/data/partition'
 import { regionalHistory, regionalEncoding } from '../../site/lib/examples/data/scatterSequence'
 import { densityData } from '../../site/lib/examples/data/density'
 import { cashBridge, defectCounts, channelChange, trafficMix, surveyScores, channelRevenue } from '../../site/lib/examples/data/gridSpecial'
@@ -342,7 +343,7 @@ export const visualCases: VisualCase[] = [
       { series: 'Store', category: 'South', name: 'Shop B', value: 35 },
     ],
     renderers: null,
-    createPlugins: () => [new PartitionPlot({ ...noAnimation, separateBy: 'category', PanelLabel: {}, Pie: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 }, PieLabel: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 } }), new Legend()]
+    createPlugins: () => [new PartitionPlot({ ...noAnimation, graphicRenderer: 'svg', separateBy: 'category', PanelLabel: {}, Pie: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 }, PieLabel: { outerRadius: 0.7, outerRadiusWhileHighlight: 0.75 } }), new Legend()]
   },
   {
     id: 'partition-donut',
@@ -986,6 +987,29 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new HierarchyPlot({ ...noAnimation, ...withRenderer(r), CirclePack: {} } as any)]
   },
   {
+    id: 'partition-waffle-count',
+    data: [
+      { series: 'A', category: 'North', name: 'One', value: 3 },
+      { series: 'B', category: 'South', name: 'Two', value: 7 }
+    ],
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), separateBy: 'series',
+        Waffle: { gridColumns: 5, gridRows: 4, valueMode: 'count', fillDirection: 'vertical' }, PanelLabel: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'partition-grouped-waffle',
+    data: categoryPieData,
+    encoding: { color: { by: 'category' } },
+    renderers: BOTH,
+    createPlugins: r => [
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), separateBy: 'series', PanelLabel: {}, Waffle: { fillDirection: 'vertical' } }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
     id: 'partition-waffle',
     data: seriesData,
     renderers: BOTH,
@@ -1171,7 +1195,7 @@ export const visualCases: VisualCase[] = [
     data: seriesData,
     renderers: BOTH,
     createPlugins: r => [
-      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Waffle: { iconPath: 'M0.5,0.02L0.63,0.34L0.98,0.38L0.71,0.61L0.8,0.96L0.5,0.77L0.2,0.96L0.29,0.61L0.02,0.38L0.37,0.34Z' } }),
+      new PartitionPlot({ ...noAnimation, ...withRenderer(r), Waffle: { iconPath: personIconPath } }),
       new Tooltip()
     ]
   },

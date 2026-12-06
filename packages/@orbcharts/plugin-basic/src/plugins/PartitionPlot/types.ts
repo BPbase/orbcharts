@@ -169,6 +169,14 @@ export interface PartitionPlotGaugeNeedleParams {
 }
 
 export interface PartitionPlotWaffleParams {
+  /** 每個面板的欄數，預設 10。欄數乘列數上限為 10,000 格。 */
+  gridColumns: number
+  /** 每個面板的列數，預設 10。 */
+  gridRows: number
+  /** percentage 依所有可見正值的占比分配格數；count 每一單位填一格。 */
+  valueMode: 'percentage' | 'count'
+  /** 填色從左下角開始。horizontal 由左往右逐列向上，vertical 由下往上逐欄向右。 */
+  fillDirection: 'horizontal' | 'vertical'
   /** 每格的 SVG 路徑，座標範圍為 0 至 1。auto 使用方格。 */
   iconPath: string
 }

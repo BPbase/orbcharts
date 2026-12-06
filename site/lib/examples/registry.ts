@@ -1,5 +1,6 @@
 import { getExampleDataFormat, type ChartPluginKey, type ExampleSpec } from './types'
 
+import { personIconPath } from './data/partition'
 import { regionalEncoding } from './data/scatterSequence'
 
 const stockEncoding = {
@@ -824,10 +825,23 @@ export const exampleRegistry: ExampleSpec[] = [
     id: 'partition-plot-waffle',
     plugin: 'PartitionPlot',
     titleKey: 'partitionWaffle',
-    dataKey: 'partitionData',
+    dataKey: 'categoryPieData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Waffle: {} } },
+        { type: 'PartitionPlot', params: { PanelLabel: {}, Waffle: { gridColumns: 10, gridRows: 10, valueMode: 'percentage', fillDirection: 'horizontal' } } },
+        { type: 'Tooltip' }, { type: 'Legend' },
+      ],
+    },
+  },
+  {
+    id: 'partition-plot-grouped-waffle',
+    plugin: 'PartitionPlot',
+    titleKey: 'partitionGroupedWaffle',
+    dataKey: 'categoryPieData',
+    chart: {
+      encoding: { color: { by: 'category' } },
+      plugins: [
+        { type: 'PartitionPlot', params: { separateBy: 'series', PanelLabel: {}, Waffle: { fillDirection: 'vertical' } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
@@ -836,10 +850,10 @@ export const exampleRegistry: ExampleSpec[] = [
     id: 'partition-plot-pictogram',
     plugin: 'PartitionPlot',
     titleKey: 'partitionPictogram',
-    dataKey: 'partitionData',
+    dataKey: 'categoryPieData',
     chart: {
       plugins: [
-        { type: 'PartitionPlot', params: { Waffle: { iconPath: 'M0.5,0.02L0.63,0.34L0.98,0.38L0.71,0.61L0.8,0.96L0.5,0.77L0.2,0.96L0.29,0.61L0.02,0.38L0.37,0.34Z' } } },
+        { type: 'PartitionPlot', params: { PanelLabel: {}, Waffle: { iconPath: personIconPath } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
