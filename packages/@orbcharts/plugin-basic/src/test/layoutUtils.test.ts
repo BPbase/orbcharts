@@ -20,6 +20,16 @@ describe('calcContainerPositionScaled', () => {
     expect(positions[1].translate[0]).toBe((400 - 60) / 2 + 60)
   })
 
+  it('留白或間隔佔滿空間時，面板仍有有限且可逆的縮放', () => {
+    const container = { columns: 2, rows: 2, columnGap: 100, rowGap: 100 }
+    const empty = calcContainerPositionScaled({ ...layout, width: 0, height: 0 }, container, 4)
+    expect(empty[3].scale).toEqual([0.5, 0.5])
+    expect(empty[3].translate).toEqual([0, 0])
+    const small = calcContainerPositionScaled({ ...layout, width: 80, height: 60 }, container, 4)
+    expect(small[3].translate).toEqual([79, 59])
+    expect(small[3].scale).toEqual([1 / 80, 1 / 60])
+  })
+
   it('container 格數不足時自動計算欄列數', () => {
     const container = { columns: 1, rows: 1, columnGap: 0, rowGap: 0 }
     expect(calcContainerPositionScaled(layout as any, container, 4)).toHaveLength(4)

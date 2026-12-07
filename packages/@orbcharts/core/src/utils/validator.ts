@@ -54,10 +54,11 @@ function getInvalidProperty<T> (data: T, rules: Partial<ValidatorRule<T>>) {
     },
   }
 
+  if (data == null) throw new TypeError('Cannot convert undefined or null to object')
   const failProperty = Object.keys(data).find((columnName: string) => {
     // 有定義規則
-    if (rules[columnName as keyof T]) {
-      const rule: ValidatorRuleToBeTypes | ValidatorRuleToBe | ValidatorRuleToBeOption = rules[columnName as keyof T]
+    const rule = rules[columnName as keyof T]
+    if (rule) {
       const value = data[columnName as keyof T]
       // 明確傳入 undefined 視同「未提供該欄位」，不做驗證。
       // 常見於呼叫端用 spread/條件式建構 options（例如

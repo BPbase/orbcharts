@@ -52,9 +52,11 @@ describe('sortNamesByTime', () => {
 })
 
 describe('時間類別的資料模型', () => {
-  const rawData = [
+  const textCategories = [
     { series: 'A', category: '2026-01-03', value: 3 },
     { series: 'A', category: '2026-01-01', value: 1 },
+  ]
+  const rawData = [...textCategories,
     { series: 'B', category: new Date(2026, 0, 2), value: 2 }
   ]
   const timeEncoding = createEncoding({ category: { from: 'category', sort: 'time', type: 'time' } })
@@ -79,7 +81,7 @@ describe('時間類別的資料模型', () => {
   })
 
   it('預設（type text）categoryTime 為 null，sort time 不改變順序', () => {
-    const [dataset] = createGridData(rawData.slice(0, 2), createEncoding({ category: { from: 'category', sort: 'time' } }), testTheme)
+    const [dataset] = createGridData(textCategories, createEncoding({ category: { from: 'category', sort: 'time' } }), testTheme)
     expect(dataset[0].map(d => d.category)).toEqual(['2026-01-03', '2026-01-01'])
     expect(dataset[0].map(d => d.categoryTime)).toEqual([null, null])
   })

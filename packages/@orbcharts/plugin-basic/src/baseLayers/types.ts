@@ -137,8 +137,8 @@ export type BaseTooltipParams = {
     renderFn: ((eventData: EventData<any>, context: {
         styles: BaseTooltipStyle;
         utils: BaseTooltipUtils;
-        seriesData: ComputedDatum<any>[]
-        categoryData: ComputedDatum<any>[]
+        seriesData: ComputedDatum<'series'>[]
+        categoryData: ComputedDatum<'series'>[]
     }) => string[] | string);
 };
 export interface BaseValueAxisParams {

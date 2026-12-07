@@ -22,6 +22,7 @@ export const QuadrantGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlo
         panelViewports(svgG, panels.filter(p => p.points.length)).each(function(panel) {
           const { points, width, height } = panel
           const xs = extent(points, p => p.x), ys = extent(points, p => p.y)
+          if (xs[0] === undefined || ys[0] === undefined) return
           const x = panel.xScale(params.xValue === 'auto' ? (xs[0] + xs[1]) / 2 : params.xValue)
           const y = panel.yScale(params.yValue === 'auto' ? (ys[0] + ys[1]) / 2 : params.yValue)
           const edgesX = [0, Math.max(0, Math.min(width, x)), width]

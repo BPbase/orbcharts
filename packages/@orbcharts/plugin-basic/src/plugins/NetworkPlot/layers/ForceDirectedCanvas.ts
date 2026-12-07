@@ -47,7 +47,7 @@ export function createForceDirectedCanvas ({ canvas, pluginParams$, layerParams$
   pluginParams$: Observable<NetworkPlotPluginParams>
   layerParams$: Observable<ForceDirectedParams>
   context: ChartContext<NetworkPlotExtendContext>
-  createSimulation: (layout: Layout, layerParams: ForceDirectedParams) => d3.Simulation<d3.SimulationNodeDatum, undefined>
+  createSimulation: (layout: Layout, layerParams: ForceDirectedParams) => d3.Simulation<ForceNetworkNode, undefined>
   renderDataObservable: (props: {
     visibleComputedData$: NetworkPlotExtendContext['visibleComputedData$']
     NodeMap$: NetworkPlotExtendContext['NodeMap$']

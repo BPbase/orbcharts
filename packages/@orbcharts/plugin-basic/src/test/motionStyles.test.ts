@@ -13,9 +13,9 @@ describe('shared chart motion', () => {
       if (!name.endsWith('Plot') || typeof Plot !== 'function') continue
       const chart = new (Plot as typeof plugins.GridPlot)({})
       try {
-        expect(chart.getParams().styles, name).toMatchObject(expected)
+        expect(chart.getParams(), name).toMatchObject({ styles: expected })
         chart.updateParams({ styles: { viewportTransitionDuration: 0, highlightEnterDuration: 80 } })
-        expect(chart.getParams().styles, name).toMatchObject({ ...expected, viewportTransitionDuration: 0, highlightEnterDuration: 80 })
+        expect(chart.getParams(), name).toMatchObject({ styles: { ...expected, viewportTransitionDuration: 0, highlightEnterDuration: 80 } })
       } finally {
         chart.destroy()
       }

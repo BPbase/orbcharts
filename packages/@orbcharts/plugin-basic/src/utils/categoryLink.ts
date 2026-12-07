@@ -275,7 +275,8 @@ export function rootPointerMoveObservable (rootNode: Element | null): Observable
   return new Observable<{ x: number, y: number }>(subscriber => {
     if (!rootNode) return
     const source = rootNode.ownerDocument.defaultView ?? rootNode.ownerDocument
-    const handler = (event: MouseEvent) => {
+    const handler = (event: Event) => {
+      if (!(event instanceof MouseEvent)) return
       if (!(event.target instanceof Node) || !rootNode.contains(event.target)) return
       const rect = rootNode.getBoundingClientRect()
       subscriber.next({ x: event.clientX - rect.left, y: event.clientY - rect.top })

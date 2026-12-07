@@ -23,7 +23,7 @@ export function computeDistribution(rows: ModelDatumMultivariate[][], params: Di
       }
       if (boxIndexes) {
         const five = getDimensionValues(datum, boxIndexes)
-        if (five.every((v, i) => v != null && Number.isFinite(v) && (i === 0 || five[i - 1] <= v))) {
+        if (five.every((v): v is number => v != null && Number.isFinite(v)) && five.every((v, i) => i === 0 || five[i - 1] <= v)) {
           const [low, q1, median, q3, high] = five
           boxes.push({ summary: { low, q1, median, q3, high }, datum, outliers: [] })
           values.push(low, high)
@@ -40,9 +40,9 @@ export function computeDistribution(rows: ModelDatumMultivariate[][], params: Di
   if (count !== undefined && groups.some(g => g.samples.length)) {
     const bins = distributionBins(groups.flatMap(g => g.samples), count)
     const bySeries = new Map(groups.map(g => [g.name, g]))
-    for (const g of groups) g.bins = bins.map((b): DistributionSeries['bins'][number] => ({ low: b.x0, high: b.x1, samples: [] }))
+    for (const g of groups) g.bins = bins.map((b): DistributionSeries['bins'][number] => ({ low: b.x0!, high: b.x1!, samples: [] }))
     bins.forEach((b, i) => {
-      values.push(b.x0, b.x1)
+      values.push(b.x0!, b.x1!)
       for (const sample of b) {
         const members = bySeries.get(sample.datum.series)!.bins[i].samples
         members.push(sample)

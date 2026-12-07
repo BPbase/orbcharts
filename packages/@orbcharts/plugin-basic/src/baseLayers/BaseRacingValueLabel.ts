@@ -177,7 +177,7 @@ export function createBaseRacingValueLabel ({
     switchMap(async d => d)
   ).subscribe(data => {
     data.labelGSelection
-      .each((seriesData: ComputedDatumGrid[], _i: number, g: SVGGElement[]) => {
+      .each((seriesData: ComputedDatumGrid[], _i: number, g: ArrayLike<SVGGElement>) => {
         const currentDatum = seriesData[data.currentFrameIndex]
         if (!currentDatum) return
 

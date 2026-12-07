@@ -1,4 +1,4 @@
-import { gridViewportUpdates, trackPanDomain } from '../../utils/directPan'
+import { trackPanDomain } from '../../utils/directPan'
 import { scaleLinear } from 'd3'
 import type { GridCategoryScale } from '../../utils/continuousTime'
 import { centerStackSeries } from './specialLayout'
@@ -135,7 +135,7 @@ export const gridComputedDataObservable = ({ selectedGridData$, pluginParams$ }:
           return data.map((datum, index) => {
             return {
               ...datum,
-              visible: visibleFilter ? visibleFilter(datum) : true,
+              visible: visibleFilter ? Boolean(visibleFilter(datum)) : true,
             }
           })
         })
@@ -266,7 +266,6 @@ export const gridAxesSizeObservable = ({ direction$, layout$ }: {
     direction: direction$,
     layout: layout$
   }).pipe(
-    debounceTime(0),
     map(({ direction, layout }) => {
       if (isDirectionHorizontal(direction)) {
         return { width: layout.height, height: layout.width }
@@ -405,7 +404,7 @@ export const stackLayoutObservable = ({ computedData$, isSeriesSeprate$, pluginP
     debounceTime(0),
     map(data => {
       const mirrorSet = new Set(data.mirrorSeries)
-      const getValue = (datum: ComputedDatumGrid) => mirrorSet.has(datum.series)
+      const getValue = (datum: Pick<ComputedDatumGrid, 'value' | 'series'>) => mirrorSet.has(datum.series)
         ? -(datum.value as number)
         : datum.value as number
       if (data.isSeriesSeprate) {
@@ -701,7 +700,6 @@ export const gridAxesTransformObservable = ({ direction$, opposite$, layout$ }: 
     opposite: opposite$,
     layout: layout$
   }).pipe(
-    debounceTime(0),
     map(data => calcAxesTransform({
       direction: data.direction,
       opposite: data.opposite,
@@ -754,6 +752,7 @@ function calcGridDataAreaTransform ({ categoryAmount, originMinMax, categoryAxis
   const isHorizontal = isDirectionHorizontal(direction)
 
   // -- categoryScale --
+  // 在單位軸上計算比例，只有位移需要換算成像素。留白暫時佔滿容器時軸長可以為零。
   const categoryAxisWidth = isHorizontal ? height : width
   const categoryMin = 0
   const categoryMax = categoryAmount > 0 ? categoryAmount - 1 : 0
@@ -761,7 +760,7 @@ function calcGridDataAreaTransform ({ categoryAmount, originMinMax, categoryAxis
   const categoryScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
     maxValue: categoryMax,
     minValue: categoryMin,
-    axisWidth: categoryAxisWidth,
+    axisWidth: 1,
     scaleDomain: categoryScaleDomainValue,
     scaleRange: [0, 1],
     reverse: categoryAxis.reverse
@@ -775,9 +774,8 @@ function calcGridDataAreaTransform ({ categoryAmount, originMinMax, categoryAxis
     translateX = 0
     scaleX = 1
   } else {
-    translateX = rangeMinX
-    const gWidth = rangeMaxX - rangeMinX
-    scaleX = gWidth / categoryAxisWidth
+    translateX = rangeMinX * categoryAxisWidth
+    scaleX = rangeMaxX - rangeMinX
   }
 
   if (categoryAxis.scaleType === 'time') {
@@ -796,7 +794,7 @@ function calcGridDataAreaTransform ({ categoryAmount, originMinMax, categoryAxis
   const valueScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
     maxValue: filteredMax,
     minValue: filteredMin,
-    axisWidth: valueAxisWidth,
+    axisWidth: 1,
     scaleDomain: valueAxis.scaleDomain,
     scaleRange: valueAxis.scaleRange
   })
@@ -810,9 +808,8 @@ function calcGridDataAreaTransform ({ categoryAmount, originMinMax, categoryAxis
   }
   const rangeMinY = valueScale(minMax[0] > 0 ? 0 : minMax[0])
   const rangeMaxY = valueScale(Math.max(0, max))
-  translateY = rangeMinY
-  const gHeight = rangeMaxY - rangeMinY
-  scaleY = gHeight / valueAxisWidth
+  translateY = rangeMinY * valueAxisWidth
+  scaleY = rangeMaxY - rangeMinY
 
   return {
     translate: [translateX, translateY],
@@ -868,7 +865,6 @@ export const gridGraphicTransformObservable = ({ originCategoryAxis$, computedDa
           transform.value = `translate(${transform.translate[0]}px, ${transform.translate[1]}px) scale(${transform.scale[0]}, ${transform.scale[1]})`
         }
         trackPan(data.categoryAxis.scaleDomain, transform)
-        gridViewportUpdates.add(transform)
       }
       return transform
     })

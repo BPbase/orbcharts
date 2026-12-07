@@ -34,6 +34,7 @@ import type {
   HighlightTarget,
   Container
 } from '../types/PluginParams'
+import { panelTrack } from './orbchartsUtils'
 import { resolvePadding } from './requiredPadding'
 
 // interface DatumUnknown {
@@ -347,12 +348,9 @@ export const containerSizeObservable = ({ layout$, containerPosition$, container
       const rowGap = data.container.rowGap === 'auto'
         ? data.layout.top + data.layout.bottom
         : data.container.rowGap
-      const width = (data.layout.rootWidth - data.layout.left - data.layout.right - (columnGap * (data.columns - 1))) / data.columns
-      const height = (data.layout.rootHeight - data.layout.top - data.layout.bottom - (rowGap * (data.rows - 1))) / data.rows
-      
       return {
-        width,
-        height
+        width: panelTrack(data.layout.width, data.columns, columnGap).size,
+        height: panelTrack(data.layout.height, data.rows, rowGap).size
       }
     }),
     distinctUntilChanged((a, b) => a.width === b.width && a.height === b.height),

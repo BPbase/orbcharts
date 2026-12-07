@@ -196,7 +196,7 @@ export const NetworkPlot = definePlotPlugin<
       // layoutSubscription.unsubscribe()
     }
   },
-  validator: (params: NetworkPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       styles: {
         toBeTypes: ['object'],

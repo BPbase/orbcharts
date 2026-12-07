@@ -1,6 +1,8 @@
 # OrbCharts 圖表範例擴充規劃（21 → 100）
 
-> 用途：未來新圖表開發的規劃參考。列出 100 個代表性範例、每個範例由哪些 Plugin / Layer / 參數組成，以及需要新增的共用模組。
+> **已完成，歷史規劃。** 百張圖擴充任務已結束，後續開發與驗收請依根目錄 [AGENTS.md](../AGENTS.md)。以下保留當時的設計與取捨。
+>
+> 原規劃範圍：列出 100 個代表性範例、每個範例由哪些 Plugin / Layer / 參數組成，以及需要新增的共用模組。
 > 變型（例如 Line 轉向、平滑曲線）只以參數保留擴充性，不另列範例；只挑常見、具代表性的型式。
 
 ## 規劃原則
@@ -274,7 +276,6 @@
 
 ## 八、基礎架構前置工作（擴充圖表前完成）
 
-> 詳細任務卡見 [hundred-charts-tasks.md](hundred-charts-tasks.md) 的 Wave 0。這些工作會修改 core，依 AGENTS.md 需先提方案、確認後再實作。
 
 | ID | 項目 | 現況 | 為什麼要先做 |
 |---|---|---|---|
@@ -284,7 +285,7 @@
 | INF-4 | 時間軸 | 類別軸只有等距排列，程式中沒有時間比例尺 | 日期折線、K 線、燃盡圖、甘特圖、日曆熱力圖；需支援「連續時間」與「依資料點排列、跳過空檔（休市）」兩種模式 |
 | INF-5 ✅ | multivariate 類別對齊 | 已完成：各 series 共用全域類別順序（同 grid），series 沒有的類別不補空資料 | multivariate 搭配類別軸或時間軸時才不會錯位 |
 | INF-6 | 類別軸 + multivariate 的繪圖方式 | GridPlot 只吃 grid、ScatterPlot 沒有類別軸 | K 線、範圍面積、甘特圖的基礎；評估新 Plugin（暫稱 RangePlot）或讓 GridPlot 的軸與縮放 Layer 共用 |
-| INF-7 | Plugin 層級的 encoding 覆寫（評估；已改為 `encoding.value.fold`，見 [提案](proposals/INF-7-value-fold.md)） | encoding 整張圖共用一組，`value` 只能指定一個欄位 | 同一份資料，成交量長條取 `volume`、均線取 `close` |
+| INF-7 | Plugin 層級的 encoding 覆寫（評估；已改為 `encoding.value.fold`） | encoding 整張圖共用一組，`value` 只能指定一個欄位 | 同一份資料，成交量長條取 `volume`、均線取 `close` |
 | INF-8 | 數字與日期格式、語系 | `tickFormat` 為字串或函式，沒有 Intl | 千分位、百分比、日期、萬/億等縮寫 |
 | INF-9 | 跨 Plugin 互動狀態（評估） | 已有 highlight 與 `shared` | 多圖共用縮放與十字線、選取、刷選、下鑽 |
 
@@ -315,7 +316,6 @@
 4. **Wave 3**：Orb 特色系列與 P3 進階圖表。
 5. **Wave 4**：需外部函式庫的獨立 module。
 
-任務拆分、可並行的範圍、驗收標準與建議模型見 [hundred-charts-tasks.md](hundred-charts-tasks.md)。
 
 ## 待討論
 

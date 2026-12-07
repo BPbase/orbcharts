@@ -13,7 +13,7 @@ import type { ComputedDatumGrid } from '../types/ComputedData'
 import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout, Padding } from '../types'
 import { fontSizePxObservable } from '../utils/observables'
 import { measureTextWidth } from '../utils/commonUtils'
-import { ZERO_PADDING, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
+import { ZERO_PADDING, renderedAxisPaddingObservable, maxPadding } from '../utils/requiredPadding'
 import type { RacingPlotSeriesLabelParams } from '../plugins/RacingPlot/types'
 import { createClassName, createUniID, getColor, getDatumColor } from '../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../utils/d3Utils'
@@ -41,7 +41,7 @@ export interface BaseRacingSeriesLabelContext {
   containerSize$: Observable<ContainerSize>
   theme$: Observable<Theme>
   // Optional: 回報需要的留白（series 標籤在外側時的寬度、軸標題），供 plugin 自動調整 layout
-  onRequiredPaddingChange?: (padding: Padding) => void
+  onRequiredPaddingChange?: (padding: Padding, layout?: Layout) => void
   // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
   layout$?: Observable<Layout>
 }
@@ -206,7 +206,7 @@ export function createBaseRacingSeriesLabel ({
   const destroy$ = new Subject<void>()
 
   // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
-  const labelRendered$ = new Subject<void>()
+  const labelRendered$ = new Subject<number>()
 
   const clipPathID = createUniID(pluginName, layerName, 'clipPath-box')
   const containerClassName = createClassName(pluginName, layerName, 'container')
@@ -304,7 +304,7 @@ export function createBaseRacingSeriesLabel ({
       theme: data.theme
     })
 
-    labelRendered$.next()
+    labelRendered$.next(0)
   })
 
   // 計算需要的留白：
@@ -330,17 +330,10 @@ export function createBaseRacingSeriesLabel ({
       })
     )
 
-    const labelRequiredPadding$ = labelOverflowPaddingObservable({
-      rendered$: labelRendered$,
-      layout$,
-      label$: rankingAxisLabel$,
-      getSvgG: () => selection.node(),
-      getLabelNodes: () => axisLabelG.selectAll<SVGTextElement, unknown>('text').nodes()
-    })
-
-    combineRequiredPaddingObservable([seriesLabelRequiredPadding$, labelRequiredPadding$]).pipe(
-      takeUntil(destroy$)
-    ).subscribe(padding => onRequiredPaddingChange(padding))
+    const overflow$ = renderedAxisPaddingObservable(layout$, labelRendered$, () => selection.node(),
+      () => axisLabelG.selectAll<SVGTextElement, unknown>('text').nodes())
+    combineLatest([seriesLabelRequiredPadding$, overflow$]).pipe(takeUntil(destroy$))
+      .subscribe(([ticks, measured]) => onRequiredPaddingChange(maxPadding([ticks, measured.padding]), measured.layout))
   }
 
   return () => {

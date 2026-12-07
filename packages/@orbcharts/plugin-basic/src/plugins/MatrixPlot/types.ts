@@ -43,5 +43,5 @@ export interface MatrixPlotExtendContext {
   graphicLayout$: Observable<Layout>
   matrix$: Observable<MatrixLayout>
   highlight$: Observable<(ModelDatumGrid | ModelDatumGraphEdge)[]>
-  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
+  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout) => void
 }

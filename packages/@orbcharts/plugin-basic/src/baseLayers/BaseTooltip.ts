@@ -54,8 +54,8 @@ export type BaseTooltipParams = {
     renderFn: ((eventData: EventData<any>, context: {
         styles: BaseTooltipStyle;
         utils: BaseTooltipUtils;
-        seriesData: ComputedDatum<any>[]
-        categoryData: ComputedDatum<any>[]
+        seriesData: ComputedDatum<'series'>[]
+        categoryData: ComputedDatum<'series'>[]
     }) => string[] | string);
 };
 
@@ -67,8 +67,8 @@ interface BaseTooltipContext {
   theme$: Observable<Theme>
   layout$: Observable<Layout>
   event$: Observable<EventData<any>>
-  SeriesDataMap$: Observable<Map<string, ComputedDatum<any>[]>>
-  CategoryDataMap$: Observable<Map<string, ComputedDatum<any>[]>>
+  SeriesDataMap$: Observable<Map<string, ComputedDatum<'series'>[]>>
+  CategoryDataMap$: Observable<Map<string, ComputedDatum<'series'>[]>>
   // 圖表語系（utils.formatNumber 使用），未提供時為 'en-US'
   locale$?: Observable<string>
 }
@@ -345,7 +345,7 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
               measureTextWidth
             },
             styles: data.tooltipStyle,
-            seriesData: eventData.target.series ? (data.SeriesDataMap.get(eventData.target.series) ?? []) : [],
+            seriesData: eventData.target?.series ? (data.SeriesDataMap.get(eventData.target.series) ?? []) : [],
             categoryData: (eventData.target as RenderDatumBase<'grid'>).category ? (data.CategoryDataMap.get((eventData.target as RenderDatumBase<'grid'>).category) ?? []) : []
           }
         )

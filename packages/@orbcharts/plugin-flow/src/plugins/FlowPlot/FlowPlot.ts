@@ -103,7 +103,7 @@ export const FlowPlot = definePlotPlugin<
 
     return () => {}
   },
-  validator: (params: FlowPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       styles: { toBeTypes: ['object'] },
       visibleFilter: { toBeTypes: ['Function'] },

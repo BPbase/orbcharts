@@ -126,6 +126,7 @@ export const RankPlot = definePlotPlugin<
     // -- 自動留白 --
     // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
     const autoPadding = createAutoPadding({
+      waitForInitialLegend: true,
       pluginName: 'RankPlot',
       categoryLink$: categoryLinkParam$.pipe(map(resolveCategoryLinkGroup)),
       size$: props.context.size$,
@@ -234,7 +235,7 @@ export const RankPlot = definePlotPlugin<
       rankedSeriesData$
     }).pipe(shareReplay(1))
 
-    const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], RankAxis: ['RankAxis'] })
+    const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], RankAxis: ['RankAxis'] }, props.layerGroups)
     const extendsContext: RankPlotExtendContext = {
       categoryLink,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
@@ -274,7 +275,7 @@ export const RankPlot = definePlotPlugin<
       categoryLink.destroy()
     }
   },
-  validator: (params: RankPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       categoryLink: { toBeTypes: ['string'] },
       styles: { toBeTypes: ['object'] },

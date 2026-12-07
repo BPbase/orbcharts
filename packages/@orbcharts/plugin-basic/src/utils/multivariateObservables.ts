@@ -1,5 +1,5 @@
 import { rootPointerMoveObservable } from './categoryLink'
-import { createSvgViewportMotion } from './viewportMotion'
+import { createSvgViewportMotion, positionSeries } from './viewportMotion'
 import * as d3 from 'd3'
 import {
   Observable,
@@ -116,21 +116,7 @@ export const multivariateSelectionsObservable = ({ destroy$, selection, pluginNa
     debounceTime(0),
     takeUntil(destroy$)
   ).subscribe(data => {
-    const move = data.seriesSelection
-      .transition()
-      .duration(data.styles.viewportTransitionDuration)
-      .attr('transform', (d, i) => {
-        const containerPosition = data.containerPosition[i] ?? data.containerPosition[0]
-        const translate = containerPosition.translate
-        const scale = containerPosition.scale
-        return `translate(${translate[0]}, ${translate[1]}) scale(${scale[0]}, ${scale[1]})`
-      })
-    if (screenSpaceRadius) move.tween('counterScale', function () {
-      return () => {
-        const m = this.transform.baseVal.consolidate()?.matrix
-        if (m?.a && m.d) this.style.setProperty('--orb-series-inverse', `scale(${1 / m.a}, ${1 / m.d})`)
-      }
-    })
+    positionSeries(data.seriesSelection, data.containerPosition, data.styles.viewportTransitionDuration, screenSpaceRadius)
   })
 
   // <g> axes selection
@@ -246,10 +232,10 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
   // computedData$: Observable<ComputedData<'multivariate'>>
   // xyMinMax$: Observable<{ minX: number, maxX: number, minY: number, maxY: number }>
   filteredXYMinMaxData$: Observable<{
-    minXDatum: ComputedXYDatumMultivariate
-    maxXDatum: ComputedXYDatumMultivariate
-    minYDatum: ComputedXYDatumMultivariate
-    maxYDatum: ComputedXYDatumMultivariate
+    minXDatum: ComputedXYDatumMultivariate | null
+    maxXDatum: ComputedXYDatumMultivariate | null
+    minYDatum: ComputedXYDatumMultivariate | null
+    maxYDatum: ComputedXYDatumMultivariate | null
   }>
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>

@@ -85,7 +85,7 @@ export const SetPlot = definePlotPlugin<
 
     return () => {}
   },
-  validator: (params: SetPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       styles: { toBeTypes: ['object'] },
       visibleFilter: { toBeTypes: ['Function'] },

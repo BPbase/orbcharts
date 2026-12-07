@@ -8,23 +8,23 @@ export const defineCanvasPlugin = <
   AllLayerParams extends Record<string, any>,
 >(config: DefinePluginConfig<ExtendContext, PluginParams, AllLayerParams>) => {
   return class Plugin implements PluginEntity<'canvas', PluginParams, AllLayerParams> {
-    _name: string
-    _elementType: 'canvas'
-    _getId: () => string
-    _setId: (id: string) => void
-    _injectContext: (context: ChartContext<{}>) => void
-    _info$: Observable<PluginStateInfo>
-    show: (names: (keyof AllLayerParams) | (keyof AllLayerParams)[]) => void
-    showOnly: (names: (keyof AllLayerParams) | (keyof AllLayerParams)[]) => void
-    showAll: () => void
-    hide: (names: (keyof AllLayerParams) | (keyof AllLayerParams)[]) => void
-    hideAll: () => void
-    toggle: (names: (keyof AllLayerParams) | (keyof AllLayerParams)[]) => void
+    declare _name: string
+    declare _elementType: 'canvas'
+    declare _getId: () => string
+    declare _setId: (id: string) => void
+    declare _injectContext: (context: ChartContext<{}>) => void
+    declare _info$: Observable<PluginStateInfo>
+    declare show: (names: (keyof AllLayerParams) | (keyof AllLayerParams)[]) => void
+    declare showOnly: (names: (keyof AllLayerParams) | (keyof AllLayerParams)[]) => void
+    declare showAll: () => void
+    declare hide: (names: (keyof AllLayerParams) | (keyof AllLayerParams)[]) => void
+    declare hideAll: () => void
+    declare toggle: (names: (keyof AllLayerParams) | (keyof AllLayerParams)[]) => void
     // setLayers: (partial: DeepPartial<PluginParams>) => void
-    getShownLayerNames: () => (keyof AllLayerParams)[]
-    updateParams: (patch: DeepPartial<PluginParams | AllLayerParams>) => void
-    forceReplaceParams: (full: PluginParams | AllLayerParams) => void
-    getParams: () => Readonly<PluginParams | AllLayerParams>
+    declare getShownLayerNames: () => (keyof AllLayerParams)[]
+    declare updateParams: (patch: DeepPartial<PluginParams | AllLayerParams>) => void
+    declare forceReplaceParams: (full: PluginParams | AllLayerParams) => void
+    declare getParams: () => Readonly<PluginParams | AllLayerParams>
     // layer: <LayerName extends keyof PluginParams>(name: LayerName) => {
     //   // set: (partial: DeepPartial<PluginParams[LayerName]>) => void
     //   update: (patch: DeepPartial<PluginParams[LayerName]>) => void
@@ -33,7 +33,7 @@ export const defineCanvasPlugin = <
     //   hide: () => void
     //   toggle: () => void
     // }
-    destroy: () => void
+    declare destroy: () => void
     constructor (params?: DeepPartial<PluginParams | AllLayerParams>) {
       return createPlugin('canvas', config, params)
     }

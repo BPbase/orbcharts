@@ -304,8 +304,8 @@ export function seedNetworkPositions (
  * 套用 layout 與 focusNode 的力場至既有的 d3.forceSimulation（SVG 與 Canvas 共用）：
  * - layout === 'force' 且 focusNode == null 時完全維持原本預設力場，確保既有視覺基準圖零差異
  */
-export function applyForceLayoutForces (
-  simulation: d3.Simulation<d3.SimulationNodeDatum, undefined>,
+export function applyForceLayoutForces<N extends d3.SimulationNodeDatum> (
+  simulation: d3.Simulation<N, undefined>,
   {
     nodes,
     edges,

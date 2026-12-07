@@ -298,6 +298,13 @@ export function calcContainerPosition (layout: Layout, container: Container, amo
   })
 }
 
+// 過大的間隔會吃掉整個面板；保留最多一個像素的最小面板寬度，讓縮放可逆。
+export function panelTrack(length: number, count: number, requestedGap: number) {
+  const gap = count > 1 ? Math.min(requestedGap, Math.max(0, length - count) / (count - 1)) : 0
+  const size = (length - gap * (count - 1)) / count
+  return { gap, size, scale: length > 0 ? size / length : 1 / count }
+}
+
 export function calcContainerPositionScaled (layout: Layout, container: Container, amount: number): ContainerPositionScaled[] {
   // const { gap } = container
   const columnGap = container.columnGap === 'auto'
@@ -312,16 +319,14 @@ export function calcContainerPositionScaled (layout: Layout, container: Containe
     // 否則計算一個合適的預設值
     : calcGridDimensions(amount)
   
+  const column = panelTrack(layout.width, columns, columnGap)
+  const row = panelTrack(layout.height, rows, rowGap)
   return new Array(amount).fill(null).map((_, index) => {
     const columnIndex = index % columns
     const rowIndex = Math.floor(index / columns)
     
-    const width = (layout.width - (columnGap * (columns - 1))) / columns
-    const height = (layout.height - (rowGap * (rows - 1))) / rows
-    const x = columnIndex * width + (columnIndex * columnGap)
-    const y = rowIndex * height + (rowIndex * rowGap)
-    const translate: [number, number] = [x, y]
-    const scale: [number, number] = [width / layout.width, height / layout.height]
+    const translate: [number, number] = [columnIndex * (column.size + column.gap), rowIndex * (row.size + row.gap)]
+    const scale: [number, number] = [column.scale, row.scale]
 
     return {                      
       slotIndex: index,

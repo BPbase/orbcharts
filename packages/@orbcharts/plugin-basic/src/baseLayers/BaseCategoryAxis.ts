@@ -29,7 +29,7 @@ import type { BaseLayerFn } from '../types/BaseLayer'
 import { parseTickFormatValue, getTickTextTransform } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
-import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
+import { axisRequiredPadding, renderedAxisPaddingObservable, maxPadding } from '../utils/requiredPadding'
 import { resolveCategoryTicks, resolveDeprecatedNull } from '../utils/autoTicks'
 import type { GridCategoryScale } from '../utils/continuousTime'
 import { continuousTimeTicks, resolveTimeCategoryTicks } from '../utils/timeTicks'
@@ -107,7 +107,7 @@ interface BaseCategoryAxisContext {
   categoryAxisPosition$?: Observable<AxisPosition>
   valueAxisPosition$?: Observable<AxisPosition>
   // Optional: 回報此軸（刻度與軸標題）需要的留白，供 plugin 自動調整 layout
-  onRequiredPaddingChange?: (padding: Padding) => void
+  onRequiredPaddingChange?: (padding: Padding, layout?: Layout) => void
   // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
   layout$?: Observable<Layout>
   // Optional: 回報刻度文字的排版（角度、對齊、位置），layer 關閉時由呼叫端回報 null
@@ -299,7 +299,7 @@ function renderAxis ({ directPan, viewportDuration, selection, xAxisClassName, b
   const { tickPadding, tickSize, textX } = calcTickTextPosition(baseCategoryAxisParams, categoryAxisPosition, gridAxesSize.height)
 
   // 設定X軸刻度
-  const xAxis = d3.axisTop(categoryScale)
+  const xAxis = d3.axisTop<number>(categoryScale)
     .scale(categoryScale)
     .tickValues(baseCategoryAxisParams.tickValues) // 已依 ticks 參數（含 'auto'）解析出要顯示的類別索引
     .tickSize(tickSize)
@@ -314,7 +314,7 @@ function renderAxis ({ directPan, viewportDuration, selection, xAxisClassName, b
 
   const formatTicks = () => {
     xAxisSelection
-      .selectAll('.tick text')
+      .selectAll<SVGTextElement, number>('.tick text')
       .each((categoryIndex: number, i, n) => {
         const textArr = baseCategoryAxisParams.continuousLabels?.get(categoryIndex)?.split('\n') ?? categoryLabelData[categoryIndex]?.textArr ?? []
 
@@ -327,7 +327,7 @@ function renderAxis ({ directPan, viewportDuration, selection, xAxisClassName, b
         })
       })
   }
-  if (directPan) {
+  if (directPan || viewportDuration === 0) {
     xAxisSelection.selectAll('*').interrupt()
     xAxisSelection.interrupt().call(xAxis)
     formatTicks()
@@ -543,21 +543,6 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       // .attr('opacity', 0)
       // .transition()
       // .attr('opacity', 1)
-  })
-
-  combineLatest({
-    axisSelection: axisSelection$,
-    gridAxesTransform: gridAxesTransform$,
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
-  ).subscribe(data => {
-    data.axisSelection
-      .style('transform', data.gridAxesTransform.value)
-      // .attr('opacity', 0)
-      // .transition()
-      // .attr('opacity', 1)
-      
   })
 
 
@@ -804,7 +789,8 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
   // 計算刻度需要的留白：以「所有」類別標籤計算（不受 zoom 影響，避免縮放時繪圖區抖動），
   // 與軸長無關，因此不依賴 layout
   // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
-  const labelRendered$ = new Subject<void>()
+  const labelRendered$ = new Subject<number>()
+  let previousSize: { width: number, height: number } | undefined
 
   if (onRequiredPaddingChange) {
     const tickRequiredPadding$ = combineLatest({
@@ -824,32 +810,15 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       }))
     )
 
-    // 軸標題位於軸線末端，與繪圖區的相對位置不隨繪圖區大小改變，
-    // 因此以實際繪製結果量測超出繪圖區的距離，不會與自動留白互相觸發
-    const labelRequiredPadding$ = labelOverflowPaddingObservable({
-      rendered$: labelRendered$,
-      layout$,
-      label$: baseCategoryAxisParams$.pipe(map(params => params.title)),
-      getSvgG: () => selection.node(),
-      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${categoryLabelClassName} text`).nodes()
-    })
-
-    // 刻度文字往軸兩端的溢出（例如旋轉的標籤、端點的長標籤）：等 transition 結束後以實際繪製結果量測
-    const tickOverflowPadding$ = labelOverflowPaddingObservable({
-      rendered$: labelRendered$,
-      layout$,
-      getSvgG: () => selection.node(),
-      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${xAxisClassName} .tick text`).nodes(),
-      settleTime$: styles$.pipe(map(s => s.viewportTransitionDuration))
-    })
-
-    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(
-      takeUntil(destroy$)
-    ).subscribe(padding => onRequiredPaddingChange(padding))
+    const overflow$ = renderedAxisPaddingObservable(layout$, labelRendered$, () => selection.node(),
+      () => selection.selectAll<SVGTextElement, unknown>(`g.${categoryLabelClassName} text, g.${xAxisClassName} .tick text`).nodes())
+    combineLatest([tickRequiredPadding$, overflow$]).pipe(takeUntil(destroy$))
+      .subscribe(([ticks, measured]) => onRequiredPaddingChange(maxPadding([ticks, measured.padding]), measured.layout))
   }
 
   combineLatest({
     axisSelection: axisSelection$,
+    gridAxesTransform: gridAxesTransform$,
     baseCategoryAxisParams: baseCategoryAxisParams$,
     tickTextAlign: tickTextAlign$,
     axisLabelAlign: axisLabelAlign$,
@@ -869,9 +838,13 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
     switchMap(async (d) => d),
   ).subscribe(data => {
 
+    data.axisSelection.style('transform', data.gridAxesTransform.value)
+    const resized = previousSize?.width !== data.gridAxesSize.width || previousSize?.height !== data.gridAxesSize.height
+    previousSize = data.gridAxesSize
+    const duration = resized || selection.node()?.style.visibility === 'hidden' ? 0 : data.styles.viewportTransitionDuration
     renderAxis({
       directPan: directPanUpdates.has(data.categoryAxis.scaleDomain),
-      viewportDuration: data.styles.viewportTransitionDuration,
+      viewportDuration: duration,
       selection: data.axisSelection,
       xAxisClassName,
       baseCategoryAxisParams: data.baseCategoryAxisParams,
@@ -913,7 +886,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       textReverseTransform: data.textReverseTransform,
     })
 
-    labelRendered$.next()
+    labelRendered$.next(duration)
   })
 
   return () => {

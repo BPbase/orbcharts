@@ -100,7 +100,7 @@ export const Tooltip = defineSVGPlugin<
       // layoutSubscription.unsubscribe()
     }
   },
-  validator: (params: TooltipPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       styles: {
         toBeTypes: ['object'],

@@ -48,6 +48,7 @@ export type ComputedStackedAxesDataGrid = ComputedStackedLayoutDatumGrid[][]
 export interface GridPlotExtendContext {
   // 共用類別軸（縮放、輔助線、繪圖區對齊），見 utils/categoryLink.ts
   categoryLink: CategoryLinkController
+  measurementLayout$: Observable<Layout>
   layout$: Observable<Layout>
   computedData$: Observable<ComputedDatumGrid[][]>
   fontSizePx$: Observable<number>
@@ -78,7 +79,7 @@ export interface GridPlotExtendContext {
   zoomedCategoryAxis$: Observable<GridCategoryScale>
   categoryAxisPosition$: Observable<AxisPosition>
   // 軸 layer 回報自己需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
-  updateAxisRequiredPadding: (layerName: string, padding: Padding | null) => void
+  updateAxisRequiredPadding: (layerName: string, padding: Padding | null, measuredLayout?: Layout) => void
   // CategoryAxis 刻度文字的排版（未顯示 CategoryAxis 時為 null），供 CategoryGuide 的 labelRotate: 'auto' 對齊軸上的刻度文字
   categoryAxisTickLabelLayout$: Observable<CategoryAxisTickLabelLayout | null>
   updateCategoryAxisTickLabelLayout: (layout: CategoryAxisTickLabelLayout | null) => void

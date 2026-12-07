@@ -36,7 +36,7 @@ export const seriesComputedDataObservable = ({ selectedSeriesData$, pluginParams
             const visibleFilter = pluginParams.visibleFilter
             return {
               ...datum,
-              visible: visibleFilter ? visibleFilter(datum) : true,
+              visible: visibleFilter ? Boolean(visibleFilter(datum)) : true,
               seq: index
             }
           })

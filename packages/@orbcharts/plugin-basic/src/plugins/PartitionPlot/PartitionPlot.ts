@@ -230,7 +230,7 @@ export const PartitionPlot = definePlotPlugin<
       // layoutSubscription.unsubscribe()
     }
   },
-  validator: (params: PartitionPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       centerOffset: { toBe: 'auto | [x, y]', test: v => v === 'auto' || Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) },
       graphicRenderer: {

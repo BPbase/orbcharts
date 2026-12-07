@@ -71,7 +71,7 @@ function createEachRose (pluginName: string, context: {
           id: d.id,
           data: d,
           index: i,
-          value: d.value,
+          value: d.value ?? 0,
           startAngle: eachAngle * i,
           endAngle: eachAngle * (i + 1),
           padAngle: data.layerParams.padAngle,
@@ -87,7 +87,7 @@ function createEachRose (pluginName: string, context: {
   )
 
   const maxValue$ = context.visibleComputedSortedData$.pipe(
-    map(data => Math.max(...data.flat().map(d => d.value))),
+    map(data => Math.max(...data.flat().map(d => d.value ?? 0))),
     distinctUntilChanged()
   )
 

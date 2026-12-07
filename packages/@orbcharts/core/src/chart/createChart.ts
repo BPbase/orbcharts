@@ -27,6 +27,7 @@ import type {
   Encoding,
   ModelData,
   PluginInfo,
+  ChartEntity,
   PluginEntity,
   Theme,
   ThemePreset,
@@ -263,6 +264,8 @@ function dataValidator (data: RawData): ValidatorResult {
   return result
 }
 
+type ChartPlugins = Parameters<ChartEntity['setPlugins']>[0]
+
 function pluginsValidator (plugins: PluginEntity<any, any, any>[]): ValidatorResult {
   const result = validateObject({ plugins }, {
     plugins: {
@@ -382,7 +385,7 @@ function resizeCanvasLayerElement (canvas: HTMLCanvasElement, size: Size) {
 function createLayerElementsUpdater ({ svgElement$, size$, pluginsInstance$, destroy$ }:{
   svgElement$: BehaviorSubject<SVGElement | null>
   size$: Observable<Size>
-  pluginsInstance$: BehaviorSubject<PluginEntity<any, unknown, unknown>[]>
+  pluginsInstance$: BehaviorSubject<ChartPlugins>
   destroy$: Subject<unknown>
 }) {
   // 紀錄 layer 陣列的資訊（svg 與 canvas layer 共用同一個根 svg，依 layerIndex、pluginSeq 排序）
@@ -513,7 +516,7 @@ export const createChart: CreateChart = (element, options) => {
       }
     }
   } catch (e) {
-    throw new Error(e)
+    throw e instanceof Error ? e : new Error(String(e))
   }
 
   const destroy$ = new Subject()
@@ -530,7 +533,7 @@ export const createChart: CreateChart = (element, options) => {
   // locale（'auto' 或 BCP 47 語系標籤）
   const currentLocale$ = new BehaviorSubject<string>(options?.locale ?? 'auto')
   // plugins
-  const pluginsInstance$ = new BehaviorSubject<PluginEntity<'svg' | 'canvas', unknown, unknown>[]>(options?.plugins || [])
+  const pluginsInstance$ = new BehaviorSubject<ChartPlugins>(options?.plugins || [])
   // size
   const defaultSizeConfig = options && options.size
     ? deepOverwrite(DEFAULT_SIZE_CONFIG, options.size)
@@ -643,7 +646,7 @@ export const createChart: CreateChart = (element, options) => {
         } catch (e) {
           throw new Error(createUnexpectedErrorMessage({
             from: 'Chart.seriesData$',
-            systemMessage: e
+            systemMessage: String(e)
           }))
         }
       }),
@@ -668,7 +671,7 @@ export const createChart: CreateChart = (element, options) => {
         } catch (e) {
           throw new Error(createUnexpectedErrorMessage({
             from: 'Chart.gridData$',
-            systemMessage: e
+            systemMessage: String(e)
           }))
         }
       }),
@@ -693,7 +696,7 @@ export const createChart: CreateChart = (element, options) => {
         } catch (e) {
           throw new Error(createUnexpectedErrorMessage({
             from: 'Chart.multivariateData$',
-            systemMessage: e
+            systemMessage: String(e)
           }))
         }
       }),
@@ -718,7 +721,7 @@ export const createChart: CreateChart = (element, options) => {
         } catch (e) {
           throw new Error(createUnexpectedErrorMessage({
             from: 'Chart.graphData$',
-            systemMessage: e
+            systemMessage: String(e)
           }))
         }
       }),
@@ -743,7 +746,7 @@ export const createChart: CreateChart = (element, options) => {
         } catch (e) {
           throw new Error(createUnexpectedErrorMessage({
             from: 'Chart.treeData$',
-            systemMessage: e
+            systemMessage: String(e)
           }))
         }
       }),
@@ -864,7 +867,7 @@ export const createChart: CreateChart = (element, options) => {
   }
 
   // inject context into plugins
-  let previousPlugins: PluginEntity<any, unknown, unknown>[] = []
+  let previousPlugins: ChartPlugins = []
   pluginsInstance$.pipe(takeUntil(destroy$)).subscribe(plugins => {
     // -- 清理被移除的 plugin --
     // setPlugins()/removePlugin() 換掉的舊 plugin，若沒有新 plugin 用相同
@@ -996,7 +999,7 @@ export const createChart: CreateChart = (element, options) => {
     function getEncoding () {
       return currentEncoding$.getValue()
     }
-    function setPlugins (plugins: PluginEntity<any, unknown, unknown>[]) {
+    function setPlugins (plugins: ChartPlugins) {
       try {  
         const { status, columnName, expectToBe } = pluginsValidator(plugins)
         if (status === 'error') {
@@ -1019,7 +1022,7 @@ export const createChart: CreateChart = (element, options) => {
       // replace all
       pluginsInstance$.next(plugins)
     }
-    function addPlugin (plugin: PluginEntity<any, unknown, unknown>) {
+    function addPlugin (plugin: ChartPlugins[number]) {
       try {
         const { status, columnName, expectToBe } = pluginsValidator([plugin])
         if (status === 'error') {

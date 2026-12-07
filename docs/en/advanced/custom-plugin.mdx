@@ -50,12 +50,12 @@ const MyPlugin = defineSVGPlugin<ExtendContext, PluginParams, AllLayerParams>(co
 |---|---|---|---|
 | `name` | `string` | Yes | Plugin name, used as the default id |
 | `defaultParams` | `PluginParams` | No | Default values for the Plugin-level params |
-| `layers` | `LayerEntity[]` | No | Array of Layer instances this Plugin contains |
-| `validator` | `(params) => ValidatorResult` | No | Validates the params passed by the user |
+| `layers` | `Array<new () => LayerEntity>` | No | Layer constructors used by this Plugin |
+| `validator` | `(params) => ValidatorResult` | No | Validates a partial update that can include both Plugin and Layer params |
 | `setup` | `(props) => () => void` | No | Setup function that **returns a cleanup function** |
 | `layerRenderer` | `(params) => 'svg' \| 'canvas' \| undefined` | No | Decides from the Plugin params which rendering type Layers that support both svg and canvas (`defineLayer`) use, e.g. GridPlot uses `params => params.graphicRenderer` |
 
-> **Tip**: `config.layers` holds **Layer instances** (`new MyLayer()`), not the classes themselves. Which Layers show by default is determined by each Layer's `initShow`; users can override this by listing Layer names in the constructor params.
+> **Tip**: `config.layers` holds **Layer classes** (for example, `layers: [MyLayer]`). Each Plugin instance constructs its own Layers. Which Layers show by default is determined by each Layer's `initShow`; users can override this by listing Layer names in the constructor params.
 
 ### `setup` and ExtendContext
 
@@ -163,8 +163,6 @@ const MyRect = defineSVGLayer<MyExtendContext, MyPluginParams, MyAllLayerParams>
   },
 })
 
-const myRect = new MyRect()
-
 export const MyPlugin = defineSVGPlugin<
   MyExtendContext,
   MyPluginParams,
@@ -172,7 +170,7 @@ export const MyPlugin = defineSVGPlugin<
 >({
   name: 'MyPlugin',
   defaultParams: { padding: 20 },
-  layers: [myRect],
+  layers: [MyRect],
   setup: (props) => {
     const layout$ = props.context.size$.pipe(
       map((size) => ({ width: size.width, height: size.height })),

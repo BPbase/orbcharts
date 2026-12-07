@@ -36,14 +36,14 @@ export const seriesComputedDataObservable = ({ selectedSeriesData$, pluginParams
             const visibleFilter = pluginParams.visibleFilter
             return {
               ...datum,
-              visible: visibleFilter ? visibleFilter(datum) : true,
+              visible: visibleFilter ? Boolean(visibleFilter(datum)) : true,
               seq: index
             }
           })
           // 恢復原排序
           .sort((a, b) => a.index - b.index)
           // 依seriesIndex分組（二維陣列）
-          .reduce((acc, datum) => {
+          .reduce<ComputedDatumSeries[][]>((acc, datum) => {
             if (!acc[datum.seriesIndex]) {
               acc[datum.seriesIndex] = []
             }

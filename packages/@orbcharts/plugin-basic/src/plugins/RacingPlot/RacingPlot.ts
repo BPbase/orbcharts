@@ -78,6 +78,7 @@ export const RacingPlot = definePlotPlugin<
     // -- 自動留白 --
     // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
     const autoPadding = createAutoPadding({
+      waitForInitialLegend: true,
       pluginName: 'RacingPlot',
       size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
@@ -103,7 +104,7 @@ export const RacingPlot = definePlotPlugin<
 
     const afterAxes = autoPadding.afterInitialAxes(layout$, {
       ValueAxis: ['ValueAxis'], SeriesLabel: ['SeriesLabel']
-    })
+    }, props.layerGroups)
     // The axis measures the provisional container. Compute rank positions from
     // the settled layout so the first rank never sees a cached provisional size.
     const getContainerSize = (source: typeof layout$) => containerSizeObservable({
@@ -218,7 +219,7 @@ export const RacingPlot = definePlotPlugin<
       destroy$.complete()
     }
   },
-  validator: (params: RacingPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       styles: { toBeTypes: ['object'] },
       visibleFilter: { toBeTypes: ['Function'] },

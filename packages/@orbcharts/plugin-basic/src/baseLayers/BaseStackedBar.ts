@@ -77,7 +77,7 @@ export interface GraphicDatum extends ComputedStackedLayoutDatumGrid {
 
 interface RenderBarParams {
   motion: ReturnType<typeof svgRectTransition>
-  graphicGSelection: d3.Selection<SVGGElement, unknown, any, any>
+  graphicGSelection: d3.Selection<SVGGElement, string, any, any>
   rectClassName: string
   barData: GraphicDatum[][]
   zeroY: number
