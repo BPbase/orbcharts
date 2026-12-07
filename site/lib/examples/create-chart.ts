@@ -78,7 +78,8 @@ export function createExampleChart(
   const plugins = pluginSpecs.map((p) => {
     const Ctor = pluginConstructors[p.type]
     // 留白由各 Plugin 依軸、標籤與 Legend 自動計算，預覽卡片不需另外覆寫 padding
-    return new Ctor(p.params as never)
+    const params = options.preview ? { ...p.params, graphicRenderer: 'svg' } : p.params
+    return new Ctor(params as never)
   })
 
   const chart = new OrbCharts(el, {
