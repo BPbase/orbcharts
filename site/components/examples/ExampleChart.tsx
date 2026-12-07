@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useEffect, useEffectEvent, useRef } from 'react'
+import { useContext, useEffect, useRef } from 'react'
 import type { OrbCharts } from '@orbcharts/core'
 import { DemoThemeContext } from './DemoThemeContext'
 import { cn } from '@/lib/utils'
@@ -22,66 +22,133 @@ async function waitForWidth(el: HTMLElement): Promise<boolean> {
 
 /**
  * 範例圖表的縮小版即時預覽（展示頁卡片、遊樂場切換選單共用）。
- * - 進入視口才動態載入 orbcharts 並建立圖表，只載入一次
+ * - 首次接近視口時繪製，離開後保留 SVG 縮圖並釋放圖表
  * - 純展示：pointer-events-none、aria-hidden
  * - 與遊樂場共用 createExampleChart 工廠，保證呈現一致
- *
- * 先前這裡有一套「建立後驗證是否有實際圖形、空白即銷毀重建」的自癒機制，
- * 用來繞開 orbcharts 內部初始化訂閱的競態（多張卡片同時建立時偶發空白）。
- * 該競態的根因已在 @orbcharts/core 的 createChart.ts 的 destroy() 修正
- * （銷毀時一併 destroy 目前所有 plugin 實例，而非只清 DOM）——移除自癒機制
- * 以驗證修正後是否還會出現空白。
  */
 export function ExampleChart({ exampleId, className }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const chartRef = useRef<OrbCharts | null>(null)
   const theme = useContext(DemoThemeContext)
-  const currentTheme = useEffectEvent(() => theme)
-
-  useEffect(() => {
-    if (theme) chartRef.current?.forceReplaceTheme(theme)
-  }, [theme])
 
   useEffect(() => {
     const el = containerRef.current
     const spec = getExampleById(exampleId)
     if (!el || !spec) return
 
-    let unmounted = false
+    let chart: OrbCharts | undefined
+    let snapshot: { url: string; width: number; height: number } | undefined
+    let nearby = false
+    let generation = 0
+    let captureTimer = 0
+    let captureDeadline = 0
 
-    const create = async () => {
-      const { createExampleChart } = await import('@/lib/examples/create-chart')
-      if (unmounted) return
-      const hasWidth = await waitForWidth(el)
-      if (unmounted || !hasWidth) return
-      chartRef.current = createExampleChart(el, spec, { preview: true, theme: currentTheme() }).chart
+    const destroyChart = () => {
+      chart?.destroy()
+      chart = undefined
+      el.replaceChildren()
     }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        // 只觸發一次：載入後即停止觀察，捲動往返不重建
-        observer.disconnect()
-        create().catch(() => {
-          // 建立失敗保持空白（卡片標題與連結仍可用），不拋出未處理錯誤
+    const discardSnapshot = () => {
+      if (snapshot) URL.revokeObjectURL(snapshot.url)
+      snapshot = undefined
+    }
+
+    const create = async (request: number) => {
+      const { createExampleChart } = await import('@/lib/examples/create-chart')
+      if (request !== generation) return
+      const hasWidth = await waitForWidth(el)
+      if (!hasWidth || request !== generation) return
+      chart = createExampleChart(el, spec, { preview: true, theme }).chart
+    }
+
+    const show = () => {
+      if (snapshot && (snapshot.width !== el.clientWidth || snapshot.height !== el.clientHeight)) {
+        discardSnapshot()
+        el.replaceChildren()
+      }
+      if (snapshot) {
+        const img = new Image()
+        img.className = 'absolute inset-0 h-full w-full'
+        img.alt = ''
+        img.src = snapshot.url
+        el.replaceChildren(img)
+      } else if (!chart) {
+        create(++generation).catch(() => {
+          // 建立失敗時保留卡片標題與連結
         })
+      }
+    }
+
+    const capture = () => {
+      changes.disconnect()
+      window.clearTimeout(captureTimer)
+      window.clearTimeout(captureDeadline)
+      const svg = el.querySelector<SVGSVGElement>('svg.orbcharts-root-svg')
+      if (svg?.querySelector('path,rect,circle,line,text,polygon,ellipse,image')) {
+        const copy = svg.cloneNode(true) as SVGSVGElement
+        const inherited = getComputedStyle(svg)
+        copy.style.fontFamily = inherited.fontFamily
+        copy.style.color = inherited.color
+        const source = new XMLSerializer().serializeToString(copy)
+        snapshot = {
+          url: URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' })),
+          width: el.clientWidth,
+          height: el.clientHeight,
+        }
+      }
+      destroyChart()
+    }
+
+    // 靜態圖等進場與版面更新停下再取圖，避免快速捲動留下半透明的畫面。
+    // 播放中的範例則保留離開時的影格。
+    const playing = spec.chart.plugins.some(p => p.type === 'RacingPlot' || p.params?.FramePlayer)
+    const scheduleCapture = () => {
+      window.clearTimeout(captureTimer)
+      captureTimer = window.setTimeout(capture, 120)
+    }
+    const changes = new MutationObserver(scheduleCapture)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        nearby = entries[entries.length - 1].isIntersecting
+        generation++
+        changes.disconnect()
+        window.clearTimeout(captureTimer)
+        window.clearTimeout(captureDeadline)
+        if (nearby) {
+          show()
+        } else if (chart) {
+          if (playing) capture()
+          else {
+            changes.observe(el, { attributes: true, childList: true, subtree: true, characterData: true })
+            scheduleCapture()
+            // 持續更新的版面（例如力導向圖）也須限時釋放。
+            captureDeadline = window.setTimeout(capture, 1000)
+          }
+        } else {
+          el.replaceChildren()
+        }
       },
       { rootMargin: '100px 0px', threshold: 0 }
     )
+    const resize = new ResizeObserver(() => {
+      if (nearby && snapshot && (snapshot.width !== el.clientWidth || snapshot.height !== el.clientHeight)) {
+        show()
+      }
+    })
     observer.observe(el)
+    resize.observe(el)
 
     return () => {
-      unmounted = true
+      generation++
+      changes.disconnect()
       observer.disconnect()
-      try {
-        chartRef.current?.destroy()
-      } catch {
-        // 銷毀失敗不阻斷流程
-      }
-      chartRef.current = null
-      el.innerHTML = ''
+      resize.disconnect()
+      window.clearTimeout(captureTimer)
+      window.clearTimeout(captureDeadline)
+      destroyChart()
+      discardSnapshot()
     }
-  }, [exampleId])
+  }, [exampleId, theme])
 
   return (
     <div
