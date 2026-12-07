@@ -1,31 +1,68 @@
 import { expect, test } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  // 記錄 Canvas 實際畫出的橢圓，每次清除畫布就開始新的一幀。
+  await page.addInitScript(() => {
+    const proto = CanvasRenderingContext2D.prototype
+    const clear = proto.clearRect
+    const ellipse = proto.ellipse
+    proto.clearRect = function (...args) {
+      if (this.canvas.closest('.orbcharts-GridPlot-CategoryBubble')) {
+        this.canvas.dataset.bubbles = '[]'
+        this.canvas.dataset.colors = '[]'
+      }
+      return clear.apply(this, args)
+    }
+    proto.ellipse = function (...args) {
+      if (this.canvas.dataset.bubbles) {
+        const circles = JSON.parse(this.canvas.dataset.bubbles)
+        circles.push([...args.slice(0, 3), this.globalAlpha])
+        const colors = JSON.parse(this.canvas.dataset.colors!)
+        colors.push(this.fillStyle)
+        this.canvas.dataset.colors = JSON.stringify(colors)
+        this.canvas.dataset.bubbles = JSON.stringify(circles)
+      }
+      return ellipse.apply(this, args)
+    }
+  })
+})
+
 for (const renderer of ['svg', 'canvas']) {
-  test(`分類泡泡區別缺值與零，支援圖例、提示與縮放 (${renderer})`, async ({ page }) => {
-    // 記錄 Canvas 實際畫出的橢圓，每次清除畫布就開始新的一幀。
-    await page.addInitScript(() => {
-      const proto = CanvasRenderingContext2D.prototype
-      const clear = proto.clearRect
-      const ellipse = proto.ellipse
-      proto.clearRect = function (...args) {
-        if (this.canvas.closest('.orbcharts-GridPlot-CategoryBubble')) {
-          this.canvas.dataset.bubbles = '[]'
-          this.canvas.dataset.colors = '[]'
-        }
-        return clear.apply(this, args)
-      }
-      proto.ellipse = function (...args) {
-        if (this.canvas.dataset.bubbles) {
-          const circles = JSON.parse(this.canvas.dataset.bubbles)
-          circles.push(args.slice(0, 3))
-          const colors = JSON.parse(this.canvas.dataset.colors!)
-          colors.push(this.fillStyle)
-          this.canvas.dataset.colors = JSON.stringify(colors)
-          this.canvas.dataset.bubbles = JSON.stringify(circles)
-        }
-        return ellipse.apply(this, args)
-      }
+  test(`CategoryBubble uses absolute unhighlightedOpacity (${renderer})`, async ({ page }) => {
+    await page.goto(`/visual?case=categorical-bubble&renderer=${renderer}`)
+    await page.waitForFunction(() => Reflect.get(window, '__visualReady'))
+    await page.evaluate(() => {
+      window.__visualSetData!([
+        { series: 'Alpha', category: 'a', value: 10 },
+        { series: 'Beta', category: 'b', value: 20 }
+      ])
+      window.__visualUpdatePlot!({
+        CategoryBubble: { opacityRange: [0.5, 0.5] },
+        styles: { unhighlightedOpacity: 0.3, highlightEnterDuration: 100, highlightLeaveDuration: 200 }
+      })
     })
+    const layer = page.locator('.orbcharts-GridPlot-CategoryBubble')
+    const marks = () => layer.evaluate(el => {
+      const canvas = el.querySelector('canvas')
+      if (canvas) return (JSON.parse(canvas.dataset.bubbles ?? '[]') as number[][])
+        .map(([x, y, , opacity]) => ({ x, y, opacity }))
+      return Array.from(el.querySelectorAll('rect.mark'), rect => ({
+        x: Number(rect.getAttribute('x')) + Number(rect.getAttribute('width')) / 2,
+        y: Number(rect.getAttribute('y')) + Number(rect.getAttribute('height')) / 2,
+        opacity: Number(rect.getAttribute('opacity'))
+      }))
+    })
+    const opacities = async () => (await marks()).sort((a, b) => a.x - b.x).map(m => m.opacity)
+    await expect.poll(opacities).toEqual([0.5, 0.5])
+    const [target] = (await marks()).sort((a, b) => a.x - b.x)
+    const chart = (await page.locator('[data-visual-chart]').boundingBox())!
+    await page.mouse.move(chart.x + target.x, chart.y + target.y)
+    await expect.poll(opacities).toEqual([0.5, 0.3])
+    await page.mouse.move(chart.x + chart.width + 5, chart.y + chart.height / 2)
+    await expect.poll(opacities).toEqual([0.5, 0.5])
+  })
+
+  test(`分類泡泡區別缺值與零，支援圖例、提示與縮放 (${renderer})`, async ({ page }) => {
     await page.goto(`/visual?case=categorical-bubble&renderer=${renderer}`)
     await page.waitForFunction(() => Reflect.get(window, '__visualReady'))
     await page.evaluate(() => window.__visualSetData!([

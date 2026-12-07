@@ -87,7 +87,7 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
             .attr('class', 'mark').attr('x', m => m.x).attr('y', m => m.y)
             .attr('width', m => m.width).attr('height', m => m.height)
             .attr('rx', m => m.shape === 'circle' ? m.width / 2 : 0)
-            .attr('fill', m => m.color).attr('opacity', m => m.opacity * highlight.getOpacity(m.datum.id))
+            .attr('fill', m => m.color).attr('opacity', markOpacity)
             .attr('clip-path', m => 'url(#' + clipId + '-' + m.panel + ')')
             .on('mouseover mousemove mouseout click', (e: MouseEvent, m) => emit(e.type as CanvasHoverEventName, m, e))
         } else if (canvas) {
@@ -98,7 +98,7 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
             ctx.beginPath()
             ctx.rect(m.clip.x, m.clip.y, m.clip.width, m.clip.height)
             ctx.clip()
-            ctx.globalAlpha = m.opacity * highlight.getOpacity(m.datum.id)
+            ctx.globalAlpha = markOpacity(m)
             ctx.fillStyle = m.color
             if (m.shape === 'circle') {
               ctx.beginPath()
@@ -110,6 +110,10 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
         }
       }
     })
+    function markOpacity(mark: Frame) {
+      return isBubble ? highlight.getOpacity(mark.datum.id, mark.opacity)
+        : mark.opacity * highlight.getOpacity(mark.datum.id)
+    }
     const highlight = createHighlightMotion(() => transition.redraw())
     combineLatest([context.gridHighlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
       .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))

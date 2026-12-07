@@ -164,6 +164,8 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Fixed
 
+- 分類泡泡圖的未高亮泡泡直接使用 `styles.unhighlightedOpacity`，移出後恢復 `opacityRange` 對應的不透明度。
+
 - 游標輔助線與標籤直接定位。XY 點、氣泡的自動 Y 軸和 GridPlot 連續時間座標在縮放時平滑位移；力導向圖的滾輪縮放也套用視窗動畫時間。
 
 - ScatterPlot 的 XZoom 拖曳保留小數座標；散點、XY 氣泡與 X 軸刻度直接跟隨指標，平移到資料邊界時維持視窗寬度。
