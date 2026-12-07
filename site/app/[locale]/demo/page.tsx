@@ -35,11 +35,11 @@ export default async function DemoPage({ params }: Props) {
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-6">
           <GalleryNav modules={modules.map(m => ({ name: m.name, plugins: m.groups.map(g => g.plugin) }))} />
           <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-          {modules.map(m => <section key={m.name} id={'module-' + m.name} className="mb-12 scroll-mt-48 lg:scroll-mt-16">
-            <div className="sticky top-44 z-20 h-7 bg-background pt-1 font-mono text-xs text-muted-foreground lg:top-16">@orbcharts/{m.name}</div>
+          {modules.map(m => <section key={m.name} id={'module-' + m.name} className="mb-12 scroll-mt-28 lg:scroll-mt-16">
+            <div className="sticky top-28 z-20 h-7 bg-background pt-1 font-mono text-xs text-muted-foreground lg:top-16">@orbcharts/{m.name}</div>
               {m.groups.map(({ plugin, examples, dataFormats }) => (
-                <section key={plugin} id={`plugin-${plugin}`} className="mb-10 scroll-mt-52 lg:scroll-mt-24">
-                  <div className="sticky top-[12.75rem] z-10 flex flex-wrap items-baseline bg-background py-1 lg:top-[5.75rem] gap-x-3 gap-y-1">
+                <section key={plugin} id={`plugin-${plugin}`} className="mb-10 scroll-mt-[8.75rem] lg:scroll-mt-24">
+                  <div className="sticky top-[8.75rem] z-10 flex flex-wrap items-baseline bg-background py-1 lg:top-[5.75rem] gap-x-3 gap-y-1">
                     <h2 className="text-xl font-bold tracking-tight">
                       {plugin}
                     </h2>
