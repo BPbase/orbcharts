@@ -94,17 +94,17 @@ export const createMultiRendererLayer = <
     _updateParams: (patch) => {
       try {
         // 檢查 data$ 資料格式是否正確
-        const { status, columnName, expectToBe } = config.validator(patch)
-        if (status === 'error') {
+        const validation = config.validator?.(patch)
+        if (validation?.status === 'error') {
           throw new Error(createValidatorErrorMessage({
-            columnName,
-            expectToBe,
+            columnName: validation.columnName,
+            expectToBe: validation.expectToBe,
             from: `${config.name}.params$`
           }))
-        } else if (status === 'warning') {
+        } else if (validation?.status === 'warning') {
           console.warn(createValidatorWarningMessage({
-            columnName,
-            expectToBe,
+            columnName: validation.columnName,
+            expectToBe: validation.expectToBe,
             from: `${config.name}.params$`
           }))
         }

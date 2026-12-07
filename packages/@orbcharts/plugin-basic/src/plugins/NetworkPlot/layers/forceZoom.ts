@@ -6,7 +6,7 @@ import type { NetworkPlotPluginParams } from '../types'
 export function createForceZoom (params$: Observable<NetworkPlotPluginParams>, destroy$: Observable<unknown>) {
   let duration = 0
   let clock: Timer | undefined
-  let behavior: ZoomBehavior<Element, unknown> | undefined
+  let behavior: ZoomBehavior<SVGElement, unknown> | undefined
   let current = zoomIdentity
   params$.pipe(takeUntil(destroy$)).subscribe(p => { duration = p.styles.viewportTransitionDuration })
   destroy$.pipe(take(1)).subscribe(() => {
@@ -16,7 +16,7 @@ export function createForceZoom (params$: Observable<NetworkPlotPluginParams>, d
   return (enabled: boolean, draw: (transform: ZoomTransform) => void) => {
     clock?.stop()
     behavior?.on('zoom', null)
-    behavior = zoom<Element, unknown>().extent(function (): [[number, number], [number, number]] {
+    behavior = zoom<SVGElement, unknown>().extent(function (): [[number, number], [number, number]] {
       // The chart SVG uses percentage dimensions. Reading SVGLength.value can
       // throw before layout resolves them, particularly during mount/unmount.
       const viewBox = this instanceof SVGSVGElement ? this.viewBox.baseVal : undefined

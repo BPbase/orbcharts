@@ -469,7 +469,7 @@ export const scatterPlotConfig: DefinePluginConfig<
       // layoutSubscription.unsubscribe()
     }
   },
-  validator: (params: ScatterPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       styles: {
         toBeTypes: ['object'],

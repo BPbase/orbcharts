@@ -246,10 +246,10 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
   // computedData$: Observable<ComputedData<'multivariate'>>
   // xyMinMax$: Observable<{ minX: number, maxX: number, minY: number, maxY: number }>
   filteredXYMinMaxData$: Observable<{
-    minXDatum: ComputedXYDatumMultivariate
-    maxXDatum: ComputedXYDatumMultivariate
-    minYDatum: ComputedXYDatumMultivariate
-    maxYDatum: ComputedXYDatumMultivariate
+    minXDatum: ComputedXYDatumMultivariate | null
+    maxXDatum: ComputedXYDatumMultivariate | null
+    minYDatum: ComputedXYDatumMultivariate | null
+    maxYDatum: ComputedXYDatumMultivariate | null
   }>
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>

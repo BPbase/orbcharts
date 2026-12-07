@@ -49,7 +49,7 @@ export const PolarPlot = definePlotPlugin<
   layerRenderer: params => params.graphicRenderer,
   dataLayers: ['Radar', 'RadialBar', 'RadialStackedBar'],
   layers: [PolarAxis, Radar, RadialBar, RadialStackedBar],
-  validator: (params: PolarPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       styles: { toBeTypes: ['object'] },
       visibleFilter: { toBeTypes: ['Function'] },

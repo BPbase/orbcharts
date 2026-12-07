@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- 修正自訂 Plugin 的 validator 型別，讓 TypeScript 能推論 Plugin 與 Layer 的部分更新。修正 ScatterPlot 計算範圍時將缺值視為零的情形。
+
 - 修正公開宣告檔在嚴格 TypeScript 與 NodeNext 專案中的解析，以及個別套件的 CommonJS 入口。
 - 修正 NetworkPlot 初始化縮放時讀取未解析的 SVG 尺寸，以及玫瑰圖標籤更新後仍執行舊的碰撞計算。
 - SetPlot 改用維護中的 Venn 版面實作，移除舊依賴鏈；既有資料與參數可沿用。

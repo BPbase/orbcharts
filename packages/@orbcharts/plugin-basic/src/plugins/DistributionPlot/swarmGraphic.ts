@@ -136,10 +136,10 @@ export function settleSwarmNodes (
   ticks = 140
 ): SwarmNode[] {
   if (!nodes.length) return nodes
-  const sim = bubbleSimulation(0.35, {
-    x: d3.forceX<SwarmNode>(d => d.targetX).strength(0.95) as unknown as d3.Force<d3.SimulationNodeDatum, undefined>,
-    y: d3.forceY<SwarmNode>(d => d.targetY).strength(0.22) as unknown as d3.Force<d3.SimulationNodeDatum, undefined>,
-    collision: d3.forceCollide<SwarmNode>(d => d.radius + collisionSpacing).iterations(3) as unknown as d3.ForceCollide<d3.SimulationNodeDatum>
+  const sim = bubbleSimulation<SwarmNode>(0.35, {
+    x: d3.forceX<SwarmNode>(d => d.targetX).strength(0.95),
+    y: d3.forceY<SwarmNode>(d => d.targetY).strength(0.22),
+    collision: d3.forceCollide<SwarmNode>(d => d.radius + collisionSpacing).iterations(3)
   })
   sim.nodes(nodes).stop()
   for (let i = 0; i < ticks; i++) {
@@ -294,10 +294,10 @@ export function swarmDistributionLayer<P extends object> (
 
       // 動態模擬模式：使用 createForceBubbles
       bubbles.rebuild(() =>
-        bubbleSimulation(0.35, {
-          x: d3.forceX<SwarmNode>(d => d.targetX).strength(0.95) as unknown as d3.Force<d3.SimulationNodeDatum, undefined>,
-          y: d3.forceY<SwarmNode>(d => d.targetY).strength(0.22) as unknown as d3.Force<d3.SimulationNodeDatum, undefined>,
-          collision: d3.forceCollide<SwarmNode>(d => d.radius + spacing).iterations(3) as unknown as d3.ForceCollide<d3.SimulationNodeDatum>
+        bubbleSimulation<SwarmNode>(0.35, {
+          x: d3.forceX<SwarmNode>(d => d.targetX).strength(0.95),
+          y: d3.forceY<SwarmNode>(d => d.targetY).strength(0.22),
+          collision: d3.forceCollide<SwarmNode>(d => d.radius + spacing).iterations(3)
         })
       )
       bubbles.update(nodes, () => {

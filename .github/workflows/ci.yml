@@ -63,6 +63,12 @@ jobs:
         # 遊樂場的參數提示由型別產生（site/lib/playground/param-hints.generated.json），須與型別、預設參數一致
         run: node scripts/generate-param-hints.mjs --check
 
+      - name: Strict type check for package sources and tests
+        run: pnpm --dir site exec tsc -p ../tsconfig.packages.json
+
+      - name: Site type check
+        run: pnpm --dir site exec tsc --noEmit -p .
+
       - name: Unit tests
         run: pnpm -r --filter "./packages/**" test
 

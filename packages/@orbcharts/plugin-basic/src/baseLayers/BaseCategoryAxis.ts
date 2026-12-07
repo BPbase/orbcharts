@@ -299,7 +299,7 @@ function renderAxis ({ directPan, viewportDuration, selection, xAxisClassName, b
   const { tickPadding, tickSize, textX } = calcTickTextPosition(baseCategoryAxisParams, categoryAxisPosition, gridAxesSize.height)
 
   // 設定X軸刻度
-  const xAxis = d3.axisTop(categoryScale)
+  const xAxis = d3.axisTop<number>(categoryScale)
     .scale(categoryScale)
     .tickValues(baseCategoryAxisParams.tickValues) // 已依 ticks 參數（含 'auto'）解析出要顯示的類別索引
     .tickSize(tickSize)
@@ -314,7 +314,7 @@ function renderAxis ({ directPan, viewportDuration, selection, xAxisClassName, b
 
   const formatTicks = () => {
     xAxisSelection
-      .selectAll('.tick text')
+      .selectAll<SVGTextElement, number>('.tick text')
       .each((categoryIndex: number, i, n) => {
         const textArr = baseCategoryAxisParams.continuousLabels?.get(categoryIndex)?.split('\n') ?? categoryLabelData[categoryIndex]?.textArr ?? []
 

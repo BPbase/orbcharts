@@ -1,16 +1,16 @@
 import * as d3 from 'd3'
 
-type Simulation = d3.Simulation<d3.SimulationNodeDatum, undefined>
+type Simulation<N extends d3.SimulationNodeDatum> = d3.Simulation<N, undefined>
 type BubbleNode = d3.SimulationNodeDatum & { id: string }
 type DragPhase = 'start' | 'drag' | 'end'
 
 /** 力的註冊順序會影響每次 tick 的結果，由版面決定碰撞與其他力的順序。 */
-export function bubbleSimulation (
+export function bubbleSimulation<N extends d3.SimulationNodeDatum = d3.SimulationNodeDatum> (
   velocityDecay: number,
-  forces: Record<string, d3.Force<d3.SimulationNodeDatum, undefined>> & { collision: d3.ForceCollide<d3.SimulationNodeDatum> },
+  forces: Record<string, d3.Force<N, undefined>> & { collision: d3.ForceCollide<N> },
   alphaDecay?: number
-): Simulation {
-  const simulation = d3.forceSimulation().velocityDecay(velocityDecay)
+): Simulation<N> {
+  const simulation = d3.forceSimulation<N>().velocityDecay(velocityDecay)
   if (alphaDecay !== undefined) simulation.alphaDecay(alphaDecay)
   for (const [name, force] of Object.entries(forces)) simulation.force(name, force)
   return simulation
@@ -27,7 +27,7 @@ interface BubbleFrame<N> {
  * reheat 沿用 PartitionPlot 拖曳前後重新升溫的手感，hold 在 NetworkPlot 拖曳期間維持溫度。
  */
 export function createForceBubbles<N extends BubbleNode> (dragMode: 'reheat' | 'hold') {
-  let simulation: Simulation | undefined
+  let simulation: Simulation<N> | undefined
   const dragging = new Set<N>()
   let frames = new Map<string, BubbleFrame<N>>()
   let timer: d3.Timer | undefined
@@ -66,12 +66,12 @@ export function createForceBubbles<N extends BubbleNode> (dragMode: 'reheat' | '
   }
 
   return {
-    rebuild (create: () => Simulation) {
+    rebuild (create: () => Simulation<N>) {
       stopSimulation()
       simulation = create()
       return simulation
     },
-    update (nodes: N[], tick: () => void, alpha: number, configure?: (sim: Simulation) => void) {
+    update (nodes: N[], tick: () => void, alpha: number, configure?: (sim: Simulation<N>) => void) {
       if (!simulation) return
       dragging.forEach(node => {
         if (!nodes.includes(node)) release(node)
@@ -85,7 +85,7 @@ export function createForceBubbles<N extends BubbleNode> (dragMode: 'reheat' | '
     svgDrag (onPhase?: (phase: DragPhase) => void) {
       return d3.drag<SVGGElement, N>()
         .on('start', (event, node) => {
-          drag('start', node, event.active, node.x, node.y)
+          drag('start', node, event.active, node.x ?? event.x, node.y ?? event.y)
           onPhase?.('start')
         })
         .on('drag', (event, node) => {

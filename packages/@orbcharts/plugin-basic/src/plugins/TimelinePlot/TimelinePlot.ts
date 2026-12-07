@@ -18,7 +18,7 @@ export const TimelinePlot = definePlotPlugin<TimelinePlotExtendContext, Timeline
   dataLayers: ['TaskBar', 'Milestone', 'TimeBubble'],
   layers: [TimeAxis, TaskBar, Milestone, ReferenceLine, TimeBubble],
   layerRenderer: p => p.graphicRenderer,
-  validator: (p: TimelinePlotPluginParams) => {
+  validator: (p) => {
     const result = validateObject(p, {
       graphicRenderer: { toBe: 'svg | canvas', test: v => v === 'svg' || v === 'canvas' },
       datasetIndex: { toBe: 'non-negative integer', test: v => Number.isInteger(v) && v >= 0 },

@@ -146,7 +146,7 @@ export const HierarchyPlot = definePlotPlugin<
       // layoutSubscription.unsubscribe()
     }
   },
-  validator: (params: HierarchyPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       styles: {
         toBeTypes: ['object'],

@@ -135,7 +135,7 @@ export const gridComputedDataObservable = ({ selectedGridData$, pluginParams$ }:
           return data.map((datum, index) => {
             return {
               ...datum,
-              visible: visibleFilter ? visibleFilter(datum) : true,
+              visible: visibleFilter ? Boolean(visibleFilter(datum)) : true,
             }
           })
         })
@@ -405,7 +405,7 @@ export const stackLayoutObservable = ({ computedData$, isSeriesSeprate$, pluginP
     debounceTime(0),
     map(data => {
       const mirrorSet = new Set(data.mirrorSeries)
-      const getValue = (datum: ComputedDatumGrid) => mirrorSet.has(datum.series)
+      const getValue = (datum: Pick<ComputedDatumGrid, 'value' | 'series'>) => mirrorSet.has(datum.series)
         ? -(datum.value as number)
         : datum.value as number
       if (data.isSeriesSeprate) {

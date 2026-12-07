@@ -412,7 +412,7 @@ function createEachPieLabel (context: {
   )
 
   const maxValue$ = context.visibleComputedSortedData$.pipe(
-    map(data => Math.max(...data.flat().map(d => d.value))),
+    map(data => Math.max(...data.flat().map(d => d.value ?? 0))),
     distinctUntilChanged()
   )
 
@@ -448,7 +448,7 @@ function createEachPieLabel (context: {
         id: d.id,
         data: d,
         index: i,
-        value: d.value,
+        value: d.value ?? 0,
         startAngle: eachAngle * i,
         endAngle: eachAngle * (i + 1),
         padAngle: 0, 

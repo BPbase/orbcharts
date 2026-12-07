@@ -55,7 +55,7 @@ export const multivariateComputedDataObservable = ({ selectedMultivariateData$, 
           return data.map((datum, index) => {
             return {
               ...datum,
-              visible: visibleFilter ? visibleFilter(datum) : true,
+              visible: visibleFilter ? Boolean(visibleFilter(datum)) : true,
             }
           })
         })
@@ -254,7 +254,7 @@ export const visibleComputedSumDataObservable = ({ visibleComputedData$, ordinal
             newDatum.sum = newDatum.multivariate
               // 只加總範圍內的
               .filter((d, i) => i >= data.ordinalScaleDomain[0] && i <= data.ordinalScaleDomain[1])
-              .reduce((acc, curr) => acc + curr.value, 0)
+              .reduce((acc, curr) => acc + (curr.value ?? 0), 0)
             return newDatum
           })
       })
@@ -474,18 +474,18 @@ export const filteredXYMinMaxDataObservable = ({ visibleComputedXYData$, xyMinMa
           const xValue = datum.multivariate[data.xyValueIndex[0]].value
           const yValue = datum.multivariate[data.xyValueIndex[1]].value
           // 比較矩形範圍（所以 minX, maxX, minY, maxY 要同時比較）
-          if (xValue >= minX && xValue <= maxX && yValue >= minY && yValue <= maxY) {
+          if (xValue != null && yValue != null && xValue >= minX && xValue <= maxX && yValue >= minY && yValue <= maxY) {
             datumList.push(datum)
-            if (minXDatum == null || xValue < minXDatum.multivariate[data.xyValueIndex[0]].value) {
+            if (minXDatum == null || xValue < minXDatum.multivariate[data.xyValueIndex[0]].value!) {
               minXDatum = datum
             }
-            if (maxXDatum == null || xValue > maxXDatum.multivariate[data.xyValueIndex[0]].value) {
+            if (maxXDatum == null || xValue > maxXDatum.multivariate[data.xyValueIndex[0]].value!) {
               maxXDatum = datum
             }
-            if (minYDatum == null || yValue <  minYDatum.multivariate[data.xyValueIndex[1]].value) {
+            if (minYDatum == null || yValue <  minYDatum.multivariate[data.xyValueIndex[1]].value!) {
               minYDatum = datum
             }
-            if (maxYDatum == null || yValue > maxYDatum.multivariate[data.xyValueIndex[1]].value) {
+            if (maxYDatum == null || yValue > maxYDatum.multivariate[data.xyValueIndex[1]].value!) {
               maxYDatum = datum
             }
           }
@@ -507,10 +507,10 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
   xyMinMax$: Observable<{ minX: number, maxX: number, minY: number, maxY: number }>
   xyValueIndex$: Observable<[number, number]>
   filteredXYMinMaxData$: Observable<{
-    minXDatum: ComputedXYDatumMultivariate
-    maxXDatum: ComputedXYDatumMultivariate
-    minYDatum: ComputedXYDatumMultivariate
-    maxYDatum: ComputedXYDatumMultivariate
+    minXDatum: ComputedXYDatumMultivariate | null
+    maxXDatum: ComputedXYDatumMultivariate | null
+    minYDatum: ComputedXYDatumMultivariate | null
+    maxYDatum: ComputedXYDatumMultivariate | null
   }>
   xAxis$: Observable<XYAxis>
   yAxis$: Observable<XYAxis>
@@ -522,10 +522,10 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
     xyMinMax: { minX: number, maxX: number, minY: number, maxY: number }
     xyValueIndex: [number, number]
     filteredXYMinMaxData: {
-      minXDatum: ComputedXYDatumMultivariate
-      maxXDatum: ComputedXYDatumMultivariate
-      minYDatum: ComputedXYDatumMultivariate
-      maxYDatum: ComputedXYDatumMultivariate
+      minXDatum: ComputedXYDatumMultivariate | null
+      maxXDatum: ComputedXYDatumMultivariate | null
+      minYDatum: ComputedXYDatumMultivariate | null
+      maxYDatum: ComputedXYDatumMultivariate | null
     }
     xAxis: XYAxis
     yAxis: XYAxis
@@ -722,10 +722,10 @@ export const graphicReverseScaleObservable = ({ containerPosition$, graphicTrans
 export const xScaleObservable = ({ visibleComputedSumData$, filteredXYMinMaxData$, xAxis$, containerSize$ }: {
   visibleComputedSumData$: Observable<ComputedDatumMultivariate[][]>
   filteredXYMinMaxData$: Observable<{
-    minXDatum: ComputedXYDatumMultivariate
-    maxXDatum: ComputedXYDatumMultivariate
-    minYDatum: ComputedXYDatumMultivariate
-    maxYDatum: ComputedXYDatumMultivariate
+    minXDatum: ComputedXYDatumMultivariate | null
+    maxXDatum: ComputedXYDatumMultivariate | null
+    minYDatum: ComputedXYDatumMultivariate | null
+    maxYDatum: ComputedXYDatumMultivariate | null
   }>
   xAxis$: Observable<XYAxis>
   // layout$: Observable<Layout>
@@ -765,10 +765,10 @@ export const xScaleObservable = ({ visibleComputedSumData$, filteredXYMinMaxData
 export const yScaleObservable = ({ yAxis$, filteredXYMinMaxData$, containerSize$ }: {
   yAxis$: Observable<XYAxis>
   filteredXYMinMaxData$: Observable<{
-    minXDatum: ComputedXYDatumMultivariate
-    maxXDatum: ComputedXYDatumMultivariate
-    minYDatum: ComputedXYDatumMultivariate
-    maxYDatum: ComputedXYDatumMultivariate
+    minXDatum: ComputedXYDatumMultivariate | null
+    maxXDatum: ComputedXYDatumMultivariate | null
+    minYDatum: ComputedXYDatumMultivariate | null
+    maxYDatum: ComputedXYDatumMultivariate | null
   }>
   containerSize$: Observable<ContainerSize>
 }) => {

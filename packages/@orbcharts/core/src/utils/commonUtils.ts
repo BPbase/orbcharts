@@ -30,7 +30,7 @@ export function deepOverwrite<DeepRecord extends Record<string, any>>(full: Deep
       let objValue: any = undefined
       // 下一層的plain object
       if (isPlainObject(_options[key]) && isPlainObject(_full[key])) {
-        objValue = mergeObject(_full[key], _options[key])
+        objValue = mergeObject(_full[key], _options[key] ?? {})
         obj[key as keyof DeepRecord] = objValue
       }
       // 不是plain object直接賦值
@@ -52,6 +52,7 @@ export function formatCommaNumber (num = 0): string {
     return parts.join('.');
   } catch (e: any) {
     console.error(e)
+    return String(num)
   }
 }
 

@@ -22,7 +22,7 @@ export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, 
   dataLayers: ['Histogram', 'BoxPlot', 'Strip', 'SwarmBubble', 'Beeswarm', 'Violin', 'Ridgeline'],
   layers: [Histogram, BoxPlot, Strip, ValueAxis, SwarmBubble, Beeswarm, Violin, Ridgeline],
   layerRenderer: p => p.graphicRenderer,
-  validator: (p: DistributionPlotPluginParams) => {
+  validator: (p) => {
     const result = validateObject(p, {
       graphicRenderer: { toBe: 'svg | canvas', test: v => v === 'svg' || v === 'canvas' },
       datasetIndex: { toBe: 'non-negative integer', test: v => Number.isInteger(v) && v >= 0 },

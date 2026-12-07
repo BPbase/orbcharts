@@ -44,7 +44,7 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, vis
   theme: Theme
   graphicReverseScale: [number, number][]
 }) {
-  const createEnterDuration = (enter: d3.Selection<d3.EnterElement, ComputedDatumMultivariate, SVGGElement, any>) => {
+  const createEnterDuration = (enter: { size(): number }) => {
     const enterSize = enter.size()
     const eachDuration = styles.transitionDuration / Math.max(1, enterSize)
     return eachDuration
@@ -72,7 +72,7 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, vis
         .attr('transform', d => `translate(${d.axisX}, ${d.axisY})`)
         .each((d, i, g) => {
           const circle = d3.select(g[i])
-            .selectAll('circle')
+            .selectAll<SVGCircleElement, typeof d>('circle')
             .data([d])
             .join(
               enter => {
@@ -107,14 +107,14 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, vis
         })
     })
 
-  const graphicCircleSelection: d3.Selection<SVGRectElement, ComputedDatumMultivariate, SVGGElement, unknown>  = graphicGSelection.selectAll(`circle.${circleClassName}`)
+  const graphicCircleSelection: d3.Selection<SVGCircleElement, ComputedDatumMultivariate, SVGGElement, unknown>  = graphicGSelection.selectAll(`circle.${circleClassName}`)
 
   return graphicCircleSelection
 }
 
 
 function highlightDots ({ selection, ids, styles }: {
-  selection: d3.Selection<SVGGElement, ComputedDatumMultivariate, any, any>
+  selection: d3.Selection<SVGCircleElement, ComputedDatumMultivariate, any, any>
   ids: string[]
   styles: GraphicStyles
 }) {

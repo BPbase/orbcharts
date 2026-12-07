@@ -125,7 +125,7 @@ export function renderCircleText (selection: d3.Selection<any, any, any, any>, {
 }
 
 // 圖軸上的多行tspan
-export function renderTspansOnAxis (textSelection: d3.Selection<d3.BaseType, unknown, null, undefined>, {
+export function renderTspansOnAxis<E extends d3.BaseType, D> (textSelection: d3.Selection<E, D, null, undefined>, {
   textArr,
   textSizePx,
   categoryAxisPosition,
@@ -156,7 +156,7 @@ export function renderTspansOnAxis (textSelection: d3.Selection<d3.BaseType, unk
 }
 
 // 四象限上的多行tspan
-export function renderTspansOnQuadrant (textSelection: d3.Selection<d3.BaseType, unknown, null, undefined>, {
+export function renderTspansOnQuadrant<E extends d3.BaseType, D> (textSelection: d3.Selection<E, D, null, undefined>, {
   textArr,
   fontSizePx,
   quadrant

@@ -114,7 +114,7 @@ const nodeLabelClassName = createClassName(pluginName, layerName, 'node-label')
 // svg 與 canvas 版共用的模擬設定
 export function createSimulation (layout: Layout, layerParams: ForceDirectedBubbleParams) {
   const { velocityDecay, alphaDecay, linkDistance, nodeStrength } = layerParams.force
-  return bubbleSimulation(velocityDecay, {
+  return bubbleSimulation<RenderNode>(velocityDecay, {
     link: d3.forceLink<RenderNode, d3.SimulationLinkDatum<RenderNode>>()
       .id(node => node.id).strength(1).distance(linkDistance),
     charge: d3.forceManyBody().strength(nodeStrength),
@@ -417,7 +417,7 @@ function renderEdgeLabelG ({ edgeGSelection }: {
       )
   })
 
-  return edgeGSelection.select<SVGTextElement>(`g.${edgeLabelGClassName}`)
+  return edgeGSelection.select<SVGGElement>(`g.${edgeLabelGClassName}`)
 }
 
 function renderEdgeLabel ({ edgeLabelGSelection, layerParams, theme }: {
@@ -832,7 +832,7 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
     const destroy$ = new Subject()
     const bubbles = createForceBubbles<RenderNode>('hold')
 
-    const rootSelection = d3.select(context.svg)
+    const rootSelection = d3.select<SVGElement, unknown>(context.svg!)
     const selection = d3.select(svgG)
     const gSelection = selection.append('g').classed(gSelectionClassName, true)
     const defsSelection = gSelection.append('defs')
@@ -926,7 +926,7 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
       shareReplay(1)
     )
 
-    const simulation$: Observable<d3.Simulation<d3.SimulationNodeDatum, undefined>> = combineLatest({
+    const simulation$: Observable<d3.Simulation<RenderNode, undefined>> = combineLatest({
       layout: simLayout$,
       layerParams: layerParams$
     }).pipe(
@@ -1066,12 +1066,12 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
       // 放射／環形版面、聚焦節點或群組聚集需要較高的初始溫度，才能讓節點移到目標位置
       const initAlpha = data.layerParams.layout !== 'force' || data.layerParams.focusNode || data.clusterStrength > 0 ? 0.8 : 0.3
       bubbles.update(data.renderData.nodes, () => {
-        edgeArrowSelection.attr('d', linkArcFn)
-        nodeGSelection.attr('transform', translateFn)
-        edgeLabelGSelection.attr('transform', d => translateCenterFn(d))
+        edgeArrowSelection?.attr('d', linkArcFn)
+        nodeGSelection?.attr('transform', translateFn)
+        edgeLabelGSelection?.attr('transform', d => translateCenterFn(d))
         publishScene()
       }, initAlpha, simulation => {
-        simulation.force<d3.ForceLink<RenderNode, d3.SimulationLinkDatum<RenderNode>>>('link').links(data.renderData.edges)
+        simulation.force<d3.ForceLink<RenderNode, d3.SimulationLinkDatum<RenderNode>>>('link')?.links(data.renderData.edges)
         // 依 layout（force / radial / circular）、focusNode 與 clusterStrength 加上額外的定位力
         applyForceLayoutForces(simulation, {
           nodes: data.renderData.nodes as ComputedDatumGraphNode[],

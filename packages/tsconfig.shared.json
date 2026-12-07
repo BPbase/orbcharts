@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.strict.json",
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": []
+  }
+}

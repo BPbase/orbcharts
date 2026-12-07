@@ -12,18 +12,18 @@ export const defineLayer = <
   LayerParams extends Record<string, any>,
 >(config: DefineMultiRendererLayerConfig<ExtendContext, PluginParams, LayerParams>) => {
   return class Layer implements LayerEntity<ExtendContext, PluginParams, LayerParams> {
-    _name: string
-    _elementType: 'svg' | 'canvas'
-    _elementTypes: ('svg' | 'canvas')[]
-    _defaultParams: LayerParams
-    _layerIndex: number
-    _initShow: boolean
-    _enable: (enableProps: LayerEnableProps<'svg' | 'canvas', ExtendContext, PluginParams, LayerParams>) => void
-    _disable: () => void
-    _updateParams: (params: Partial<LayerParams>) => void
-    _forceReplaceParams: (params: LayerParams) => void
-    _getParams: () => Readonly<LayerParams>
-    _destroy: () => void
+    declare _name: string
+    declare _elementType: 'svg' | 'canvas'
+    declare _elementTypes: ('svg' | 'canvas')[]
+    declare _defaultParams: LayerParams
+    declare _layerIndex: number
+    declare _initShow: boolean
+    declare _enable: (enableProps: LayerEnableProps<'svg' | 'canvas', ExtendContext, PluginParams, LayerParams>) => void
+    declare _disable: () => void
+    declare _updateParams: (params: Partial<LayerParams>) => void
+    declare _forceReplaceParams: (params: LayerParams) => void
+    declare _getParams: () => Readonly<LayerParams>
+    declare _destroy: () => void
     constructor () {
       return createMultiRendererLayer<ExtendContext, PluginParams, LayerParams>(config)
     }

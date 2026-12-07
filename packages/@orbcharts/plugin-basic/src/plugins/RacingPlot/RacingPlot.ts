@@ -218,7 +218,7 @@ export const RacingPlot = definePlotPlugin<
       destroy$.complete()
     }
   },
-  validator: (params: RacingPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       styles: { toBeTypes: ['object'] },
       visibleFilter: { toBeTypes: ['Function'] },

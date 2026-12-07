@@ -116,7 +116,7 @@ export const Legend = defineSVGPlugin<
       // layoutSubscription.unsubscribe()
     }
   },
-  validator: (params: LegendPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       styles: {
         toBeTypes: ['object'],

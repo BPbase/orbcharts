@@ -612,7 +612,7 @@ export const GridPlot = definePlotPlugin<
       categoryLink.destroy()
     }
   },
-  validator: (params: GridPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       categoryLink: { toBeTypes: ['string'] },
       styles: {

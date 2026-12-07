@@ -277,7 +277,7 @@ export const RangePlot = definePlotPlugin<
       categoryLink.destroy()
     }
   },
-  validator: (params: RangePlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       categoryLink: { toBeTypes: ['string'] },
       styles: { toBeTypes: ['object'] },

@@ -274,7 +274,7 @@ export const RankPlot = definePlotPlugin<
       categoryLink.destroy()
     }
   },
-  validator: (params: RankPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       categoryLink: { toBeTypes: ['string'] },
       styles: { toBeTypes: ['object'] },

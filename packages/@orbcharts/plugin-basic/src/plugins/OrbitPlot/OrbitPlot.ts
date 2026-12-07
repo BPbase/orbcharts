@@ -23,7 +23,7 @@ export const OrbitPlot = definePlotPlugin<OrbitPlotExtendContext, OrbitPlotPlugi
   layers: [OrbitRing, OrbitBubble],
   // OrbitBubble 依 graphicRenderer 選擇 svg 或 canvas；OrbitRing 只有 svg
   layerRenderer: params => params.graphicRenderer,
-  validator: (params: OrbitPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       graphicRenderer: { toBe: '"svg" | "canvas"', test: (v: any) => v === 'svg' || v === 'canvas' },
       radiusBy: { toBe: '"series" | "value"', test: (v: any) => v === 'series' || v === 'value' },

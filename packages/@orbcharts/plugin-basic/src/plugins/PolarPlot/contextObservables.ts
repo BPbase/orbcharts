@@ -35,7 +35,7 @@ export const polarComputedDataObservable = ({
       return selectedGridData.map(seriesRow =>
         seriesRow.map(datum => ({
           ...datum,
-          visible: visibleFilter ? visibleFilter(datum) : true
+          visible: visibleFilter ? Boolean(visibleFilter(datum)) : true
         }))
       )
     }),

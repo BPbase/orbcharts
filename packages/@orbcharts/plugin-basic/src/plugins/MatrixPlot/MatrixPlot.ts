@@ -19,7 +19,7 @@ export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPl
   dataLayers: ['HeatCell', 'MatrixBubble'],
   layers: [HeatCell, MatrixBubble, SeriesAxis, CategoryAxis],
   layerRenderer: p => p.graphicRenderer,
-  validator: (p: MatrixPlotPluginParams) => {
+  validator: (p) => {
     const result = validateObject(p, {
       layout: { toBe: 'grid | calendar | adjacency', test: v => v === 'grid' || v === 'calendar' || v === 'adjacency' },
       categoryLink: { toBeTypes: ['string'] },

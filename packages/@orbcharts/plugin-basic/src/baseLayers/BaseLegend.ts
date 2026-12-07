@@ -324,7 +324,7 @@ export const createBaseLegend: BaseLayerFn<BaseLegendContext> = ({
         
         const textWidth = measureTextWidth(currentText, data.fontSizePx)
         const itemWidth = (data.fontSizePx * 1.5) + textWidth
-        const color = data.LabelColorMap.get(_current)
+        const color = data.LabelColorMap.get(_current) ?? 'currentColor'
         const lastItem: LegendItem | null = prev[0] && prev[0][0]
           ? prev[prev.length - 1][prev[prev.length - 1].length - 1]
           : null
@@ -340,7 +340,7 @@ export const createBaseLegend: BaseLayerFn<BaseLegendContext> = ({
               ? _lastItem.translateY + _data.fontSizePx + _data.baseLegendParams.gap
               : 0
             
-            if ((tempTranslateY + _data.fontSizePx) > _data.lineMaxSize) {
+            if (_lastItem && (tempTranslateY + _data.fontSizePx) > _data.lineMaxSize) {
               // 換行
               lineIndex = _lastItem.lineIndex + 1
               itemIndex = 0
@@ -360,7 +360,7 @@ export const createBaseLegend: BaseLayerFn<BaseLegendContext> = ({
             let tempTranslateX = _lastItem
               ? _lastItem.translateX + _lastItem.itemWidth + _data.baseLegendParams.gap
               : 0
-            if ((tempTranslateX + itemWidth) > _data.lineMaxSize) {
+            if (_lastItem && (tempTranslateX + itemWidth) > _data.lineMaxSize) {
               // 換行
               lineIndex = _lastItem.lineIndex + 1
               itemIndex = 0

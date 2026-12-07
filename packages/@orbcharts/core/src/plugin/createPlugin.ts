@@ -22,8 +22,8 @@ import { createOrbChartsErrorMessage, createValidatorErrorMessage, createValidat
 export const createPlugin = <
   ElementType extends 'svg' | 'canvas',
   ExtendContext extends ExtendableContext,
-  PluginParams,
-  AllLayerParams
+  PluginParams extends Record<string, any>,
+  AllLayerParams extends Record<string, any>
 >(elementType: ElementType, config: DefinePluginConfig<ExtendContext, PluginParams, AllLayerParams>, initPluginParams?: DeepPartial<PluginParams | AllLayerParams>): PluginEntity<ElementType, PluginParams, AllLayerParams> => {
   // const svgClassName = `${createPluginClassName(config.name)}__svg`
   // const svgGClassName = `${createPluginClassName(config.name)}__g`
@@ -47,7 +47,7 @@ export const createPlugin = <
   // Layer 內部狀態（enableProps$、setup 訂閱等）一次只能服務一個 plugin 實例，
   // 若跨實例共用（例如 module 層級的單例），同頁多個 plugin 會互搶 layer，
   // 造成部分圖表的 layer 不繪製或被銷毀。
-  const layers = config.layers.map((Layer) => new Layer())
+  const layers = (config.layers ?? []).map((Layer) => new Layer())
 
   // 全部的layers
   const allLayerInstances = {
@@ -99,7 +99,7 @@ export const createPlugin = <
     return prev
   }, [] as (keyof AllLayerParams)[])
   // 有設定 params 對應的 layers 名稱
-  const initLayerNames = getParamsKeys(initPluginParams)
+  const initLayerNames = getParamsKeys(initPluginParams ?? {})
   // const InitLayerNameSet$ = new BehaviorSubject<Set<keyof AllLayerParams>>(getParamsKeySet(initPluginParams))
   // 有設定 show/showOnly 等的 layers 名稱
   const ShownLayerNameSet$ = new BehaviorSubject<Set<keyof AllLayerParams>>(
@@ -185,7 +185,7 @@ export const createPlugin = <
   }
 
   // update plugin params
-  const patchPluginParams$ = new BehaviorSubject<DeepPartial<AllLayerParams | PluginParams> | undefined>(
+  const patchPluginParams$ = new BehaviorSubject<DeepPartial<AllLayerParams | PluginParams>>(
     initPluginParams ?? {}
   )
 
@@ -197,17 +197,17 @@ export const createPlugin = <
     patchPluginParams$.subscribe(patch => {
       try {
         // 檢查 data$ 資料格式是否正確
-        const { status, columnName, expectToBe } = config.validator(patch)
-        if (status === 'error') {
+        const validation = config.validator?.(patch as DeepPartial<PluginParams> & DeepPartial<AllLayerParams>)
+        if (validation?.status === 'error') {
           throw new Error(createValidatorErrorMessage({
-            columnName,
-            expectToBe,
+            columnName: validation.columnName,
+            expectToBe: validation.expectToBe,
             from: `${config.name}.params$`
           }))
-        } else if (status === 'warning') {
+        } else if (validation?.status === 'warning') {
           console.warn(createValidatorWarningMessage({
-            columnName,
-            expectToBe,
+            columnName: validation.columnName,
+            expectToBe: validation.expectToBe,
             from: `${config.name}.params$`
           }))
         }

@@ -50,12 +50,12 @@ const MyPlugin = defineSVGPlugin<ExtendContext, PluginParams, AllLayerParams>(co
 |---|---|---|---|
 | `name` | `string` | 是 | Plugin 名稱，作為預設 id |
 | `defaultParams` | `PluginParams` | 否 | Plugin 層級參數的預設值 |
-| `layers` | `LayerEntity[]` | 否 | 此 Plugin 包含的 Layer 實例陣列 |
-| `validator` | `(params) => ValidatorResult` | 否 | 驗證使用者傳入的參數 |
+| `layers` | `Array<new () => LayerEntity>` | 否 | 此 Plugin 使用的 Layer 建構子陣列 |
+| `validator` | `(params) => ValidatorResult` | 否 | 驗證使用者傳入的部分參數，可包含 Plugin 與 Layer 欄位 |
 | `setup` | `(props) => () => void` | 否 | 初始化函式，**回傳一個 cleanup 函式** |
 | `layerRenderer` | `(params) => 'svg' \| 'canvas' \| undefined` | 否 | 依 Plugin 參數決定「同時支援 svg 與 canvas 的 Layer」（`defineLayer`）使用哪一種繪圖類型，例如 GridPlot 為 `params => params.graphicRenderer` |
 
-> **提示**：`config.layers` 放的是 **Layer 實例**（`new MyLayer()`），不是類別本身。哪些 Layer 預設顯示，由各 Layer 的 `initShow` 決定；使用者也可在建構參數中列出 Layer 名稱來覆寫。
+> **提示**：`config.layers` 放的是 **Layer 類別**（例如 `layers: [MyLayer]`），每個 Plugin 實例會建立自己的 Layer。哪些 Layer 預設顯示，由各 Layer 的 `initShow` 決定；使用者也可在建構參數中列出 Layer 名稱來覆寫。
 
 ### `setup` 與 ExtendContext
 
@@ -163,8 +163,6 @@ const MyRect = defineSVGLayer<MyExtendContext, MyPluginParams, MyAllLayerParams>
   },
 })
 
-const myRect = new MyRect()
-
 export const MyPlugin = defineSVGPlugin<
   MyExtendContext,
   MyPluginParams,
@@ -172,7 +170,7 @@ export const MyPlugin = defineSVGPlugin<
 >({
   name: 'MyPlugin',
   defaultParams: { padding: 20 },
-  layers: [myRect],
+  layers: [MyRect],
   setup: (props) => {
     const layout$ = props.context.size$.pipe(
       map((size) => ({ width: size.width, height: size.height })),
