@@ -1,5 +1,5 @@
 import type { ExampleData, ExampleDataKey } from '../types'
-import { gridData } from './grid'
+import { gridData, companyRevenue } from './grid'
 import { partitionData, groupedPieData, categoryPieData, funnelData, progressData, gaugeData, ringData } from './partition'
 import { scatterData } from './scatter'
 import { networkData } from './network'
@@ -27,6 +27,7 @@ import { timelineData, releaseEvents } from './timeline'
 /** 共用資料總表 — ExampleSpec.dataKey 由此解析 */
 export const exampleDataMap: Record<ExampleDataKey, ExampleData> = {
   gridData,
+  companyRevenue,
   partitionData,
   groupedPieData,
   categoryPieData,

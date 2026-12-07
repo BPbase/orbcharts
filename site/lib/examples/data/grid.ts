@@ -47,3 +47,12 @@ export const gridData: ExampleDatum[][] = [
     { series: 'Orders', category: '2025Q2', value: 565 },
   ],
 ]
+
+export const companyRevenue: ExampleDatum[] = [
+  { category: 'Helio', series: 'Energy', value: 92 },
+  { category: 'Nimbus', series: 'Software', value: 84 },
+  { category: 'Cedar', series: 'Retail', value: 76 },
+  { category: 'Solara', series: 'Energy', value: 68 },
+  { category: 'Vector', series: 'Software', value: 57 },
+  { category: 'Maple', series: 'Retail', value: 43 },
+]

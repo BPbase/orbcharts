@@ -67,6 +67,7 @@ export interface ExampleSpec {
 /** 共用資料的 key（與 data/index.ts 的 exampleDataMap 對應） */
 export type ExampleDataKey =
   | 'gridData'
+  | 'companyRevenue'
   | 'partitionData'
   | 'groupedPieData'
   | 'categoryPieData'
