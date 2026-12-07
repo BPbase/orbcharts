@@ -1,6 +1,6 @@
 ---
 title: 文件總覽
-description: OrbCharts v4 文件首頁——圖表索引與快速導覽。
+description: OrbCharts v5 文件首頁——圖表索引與快速導覽。
 nav:
   group: 開始
   order: 1
@@ -14,6 +14,12 @@ related:
 OrbCharts 是一個**資料驅動**的 JavaScript 圖表函式庫，以 D3.js 與 RxJS 為基礎。它的核心概念是：先準備**資料格式**，再選擇 **Plugin** 來呈現；每個 Plugin 由可組合的 **Layer** 構成，同一份資料能對應多種視覺呈現。
 
 > **第一次使用？** 建議從 [安裝](/docs/getting-started/installation) 與 [第一個圖表](/docs/getting-started/first-chart) 開始，再閱讀 [核心概念](/docs/getting-started/core-concepts)。
+
+## v5 閱讀路線
+
+- [從 v4 遷移](/docs/advanced/migration-from-v4)：更新既有圖表的主題、Plugin 和 Layer 設定。
+- [多個 Plugin 如何對應資料](/docs/guides/combining-datasets)：把不同指標疊在同一張圖。
+- [主題與色彩](/docs/guides/theming)：選擇內建主題，對照亮暗色票。
 
 ## 圖表索引
 
@@ -30,6 +36,9 @@ OrbCharts 是一個**資料驅動**的 JavaScript 圖表函式庫，以 D3.js �
 | 三角長條圖 | `TriangleBar` | [GridPlot](/docs/plugins/grid-plot) |
 | 競速圖 | `RacingBar` | [RacingPlot](/docs/plugins/racing-plot) |
 | 排名泡泡圖 | `RankBubble` | [RankPlot](/docs/plugins/ranked-plot) |
+| 分類泡泡圖 | `CategoryBubble` | [GridPlot](/docs/plugins/grid-plot) |
+| 熱力圖 | `HeatCell` | [MatrixPlot](/docs/plugins/matrix-plot) |
+| 雷達圖 | `Radar` | [PolarPlot](/docs/plugins/polar-plot) |
 
 ### Series（分類數值）
 
@@ -38,7 +47,9 @@ OrbCharts 是一個**資料驅動**的 JavaScript 圖表函式庫，以 D3.js �
 | 圓餅圖 | `Pie` | [PartitionPlot](/docs/plugins/partition-plot) |
 | 玫瑰圖 | `Rose` | [PartitionPlot](/docs/plugins/partition-plot) |
 | 泡泡圖 | `Bubble` | [PartitionPlot](/docs/plugins/partition-plot) |
-| 分類泡泡圖 | `CategoryBubble` | [GridPlot](/docs/plugins/grid-plot) |
+| 軌道泡泡圖 | `OrbitBubble` | [OrbitPlot](/docs/plugins/orbit-plot) |
+| 文字雲 | `Words` | [WordCloudPlot](/docs/plugins/word-cloud-plot) |
+| 文氏圖 | `Venn` | [SetPlot](/docs/plugins/set-plot) |
 
 ### Multivariate（多維數值）
 
@@ -47,6 +58,9 @@ OrbCharts 是一個**資料驅動**的 JavaScript 圖表函式庫，以 D3.js �
 | 散佈圖 | `Point` | [ScatterPlot](/docs/plugins/scatter-plot) |
 | 泡泡圖（XY） | `Bubble` | [ScatterPlot](/docs/plugins/scatter-plot) |
 | 浮動長條圖 | `RangeBar` | [RangePlot](/docs/plugins/range-plot) |
+| 直方圖 | `Histogram` | [DistributionPlot](/docs/plugins/distribution-plot) |
+| 甘特圖 | `TaskBar` | [TimelinePlot](/docs/plugins/timeline-plot) |
+| 六角密度圖 | `Hexbin` | [ScatterPlotWithHexbin](/docs/plugins/scatter-plot) |
 
 ### Graph（節點與連線）
 
@@ -54,6 +68,7 @@ OrbCharts 是一個**資料驅動**的 JavaScript 圖表函式庫，以 D3.js �
 |---|---|---|
 | 力導向圖 | `ForceDirected` | [NetworkPlot](/docs/plugins/network-plot) |
 | 力導向泡泡圖 | `ForceDirectedBubble` | [NetworkPlot](/docs/plugins/network-plot) |
+| 桑基圖 | `Sankey` | [FlowPlot](/docs/plugins/flow-plot) |
 
 ### Tree（層級結構）
 

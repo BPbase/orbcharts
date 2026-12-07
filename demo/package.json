@@ -16,7 +16,7 @@
     "@orbcharts/plugin-basic": "workspace:*",
     "@orbcharts/plugin-flow": "workspace:*",
     "@orbcharts/plugin-set": "workspace:*",
-    "next": "16.1.1",
+    "next": "16.5.0",
     "orbcharts": "workspace:*",
     "react": "19.2.3",
     "react-dom": "19.2.3",

@@ -119,7 +119,7 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
   - `@orbcharts/plugin-wordcloud` 提供 `WordCloudPlot` 與 `Words`，以 series 資料繪製可依詞頻縮放及旋轉的文字雲。
   - `@orbcharts/plugin-flow` 提供 `FlowPlot` 的 `Sankey` 與 `Alluvial`，以 d3-sankey 繪製 graph 資料，自動過濾循環邊，支援節點與流量帶高亮。
   - `@orbcharts/plugin-density` 提供 ScatterPlot 的 `Hexbin`，依螢幕像素半徑聚合可見資料，依箱內筆數著色。`@orbcharts/plugin-basic` 另匯出 `scatterPlotConfig`、`scatterPlotPanels`，供自訂圖層沿用面板及比例尺。
-  - `@orbcharts/plugin-set` 提供 `SetPlot` 的 `Venn`，以 venn.js 繪製 series 資料。系列名稱以分隔符號（預設 `&`）標示交集，支援單一集合與高階交集的命中及高亮。
+  - `@orbcharts/plugin-set` 提供 `SetPlot` 的 `Venn`，以 `@upsetjs/venn.js` 繪製 series 資料。系列名稱以分隔符號（預設 `&`）標示交集，支援單一集合與高階交集的命中及高亮。
 
 ### Changed
 
@@ -163,6 +163,10 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 - PartitionPlot 的 `Bubble` 與 NetworkPlot 的 `ForceDirectedBubble` 共用力導向模擬、拖曳與清理機制。
 
 ### Fixed
+
+- 修正公開宣告檔在嚴格 TypeScript 與 NodeNext 專案中的解析，以及個別套件的 CommonJS 入口。
+- 修正 NetworkPlot 初始化縮放時讀取未解析的 SVG 尺寸，以及玫瑰圖標籤更新後仍執行舊的碰撞計算。
+- SetPlot 改用維護中的 Venn 版面實作，移除舊依賴鏈；既有資料與參數可沿用。
 
 - 分類泡泡圖的未高亮泡泡直接使用 `styles.unhighlightedOpacity`，移出後恢復 `opacityRange` 對應的不透明度。
 

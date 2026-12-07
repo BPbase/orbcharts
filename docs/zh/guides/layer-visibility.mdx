@@ -3,7 +3,7 @@ title: Layer 顯示控制
 description: 以「params 列出的 Layer = 顯示的 Layer」為核心,搭配 show/hide/showOnly/toggle 等方法在不同圖表型態間切換。
 nav:
   group: 指南
-  order: 5
+  order: 3
 related:
   - /docs/api/plugin-api
   - /docs/plugins/grid-plot
@@ -21,6 +21,8 @@ new GridPlot({ Line: {}, CategoryAxis: {}, ValueAxis: {} })  // 折線圖
 ```
 
 換掉列出的 Layer 名稱,就換了圖表型態。這是所有 Plugin 共通的行為,完整 API 見 [Plugin 通用 API](/docs/api/plugin-api)。
+
+在同一繪圖區改用折線或加上資料點，可切換 Layer。若要同時並排比較各系列，見[多圖表佈局](/docs/guides/multi-chart-layout)。
 
 ## 建立後動態切換
 

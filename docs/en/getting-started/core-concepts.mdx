@@ -17,16 +17,16 @@ This page explains the design ideas behind OrbCharts. Once you understand these 
 
 ## Data flow
 
-OrbCharts is **data-driven**: you provide raw data, and the library runs a series of transformations that ultimately output SVG. The flow is as follows:
+OrbCharts is **data-driven**: you provide raw data, and the library runs a series of transformations that produce SVG or Canvas graphics. The flow is as follows:
 
 ```text
-RawData ──(Encoding field mapping)──▶ ModelData ──(Plugin computes coordinates + Theme applies colors)──▶ SVG
+RawData ──(Encoding field mapping)──▶ ModelData ──(Plugin computes coordinates + Theme applies colors)──▶ SVG / Canvas
 ```
 
 1. **RawData**: the raw data array you provide.
 2. **Encoding**: maps your raw fields to the fields OrbCharts uses internally (for example which field is the `value`, and whether to aggregate).
 3. **ModelData**: the standardized data after mapping and computation. This is also the structure you receive in events (such as click or Tooltip).
-4. **Plugin + Theme**: the Plugin computes the coordinates and shapes for each record, the Theme determines colors, and the result is rendered as SVG.
+4. **Plugin + Theme**: the Plugin computes the coordinates and shapes for each record, the Theme determines colors, and the result is rendered as SVG or Canvas.
 
 ## The 5 data formats
 
@@ -34,10 +34,10 @@ OrbCharts uses `ModelType` to distinguish the "shape" of your data. Each data fo
 
 | ModelType | Description | Corresponding Plugins |
 |---|---|---|
-| `'series'` | Categorical values (one value per record) | PartitionPlot |
-| `'grid'` | Category axis × value axis | GridPlot, RacingPlot, RankPlot |
-| `'multivariate'` | Multivariate values (e.g. XY scatter) | ScatterPlot |
-| `'graph'` | Nodes and links | NetworkPlot |
+| `'series'` | Categorical values (one value per record) | PartitionPlot, OrbitPlot, WordCloudPlot, SetPlot |
+| `'grid'` | Category axis × value axis | GridPlot, RacingPlot, RankPlot, MatrixPlot, PolarPlot |
+| `'multivariate'` | Multivariate values (e.g. XY scatter) | ScatterPlot, RangePlot, DistributionPlot, TimelinePlot, ScatterPlotWithHexbin |
+| `'graph'` | Nodes and links | NetworkPlot, FlowPlot, MatrixPlot (adjacency matrix) |
 | `'tree'` | Hierarchical structure | HierarchyPlot |
 
 > **Tip**: First figure out "what shape is my data", then pick the matching format and Plugin. See [Data Formats Overview](/docs/data-formats/overview) for the full reference.

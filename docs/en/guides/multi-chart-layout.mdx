@@ -3,7 +3,7 @@ title: Multi-Chart Layout
 description: Use a Plugin's container parameter to arrange several subcharts of the same type in a grid within one chart.
 nav:
   group: Guides
-  order: 6
+  order: 4
 related:
   - /docs/api/plugin-api
   - /docs/plugins/grid-plot
@@ -11,7 +11,7 @@ related:
 
 # Multi-Chart Layout
 
-When your data has multiple datasets, you can arrange several subcharts of the same type in a grid **within one chart** (small multiples). This is controlled by a Plugin's `container` parameter.
+To compare several series side by side, give each series its own panel within one chart. In GridPlot, `separateSeries: true` splits the selected dataset by series; `container` arranges the resulting panels in a grid.
 
 ## The container parameter
 
@@ -22,11 +22,11 @@ When your data has multiple datasets, you can arrange several subcharts of the s
 | `columnGap` | `number \| 'auto'` | `'auto'` | column gap |
 | `rowGap` | `number \| 'auto'` | `'auto'` | row gap |
 
-The default is `{ columns: 1, rows: 1, columnGap: 'auto', rowGap: 'auto' }`, i.e. a single chart. For the full explanation of `container`, see [Plugin API](/docs/api/plugin-api).
+The default grid has one column and one row.
 
 ## Laying out two columns
 
-`container` sits alongside the Layer names in the same params object. Set `columns` to `2` and the subcharts arrange into two columns:
+The [multiple bar chart](/playground/grid-plot-multiple-bar) reads one dataset with four series. Enable faceting and arrange the four panels in two columns and two rows:
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -38,11 +38,13 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
   data,
   plugins: [
     new GridPlot({
+      separateSeries: true,
       Bar: {},
       CategoryAxis: {},
       ValueAxis: {},
       container: {
         columns: 2,
+        rows: 2,
         columnGap: 40,
       },
     }),
@@ -50,7 +52,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 })
 ```
 
-Each subchart shares the same Layer composition and styles—they just draw different datasets.
+Each panel shows bars and axes for one series. To switch between bars and lines in place, see [Layer visibility](/docs/guides/layer-visibility). To overlay two measures, see [Mapping data to multiple plugins](/docs/guides/combining-datasets).
 
 > **Tip**: Leaving `columnGap` and `rowGap` at the default `'auto'` distributes the gaps automatically; for precise control, set a number (pixels) instead.
 
@@ -58,5 +60,5 @@ Each subchart shares the same Layer composition and styles—they just draw diff
 
 ## Related
 
-- [Plugin API](/docs/api/plugin-api) — the full fields of `container` (Container)
+- [Plugin API](/docs/api/plugin-api) — shared plugin parameters
 - [GridPlot](/docs/plugins/grid-plot) — a chart Plugin that supports `container`

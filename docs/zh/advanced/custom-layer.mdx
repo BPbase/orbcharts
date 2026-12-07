@@ -12,7 +12,7 @@ related:
 
 # 自訂 Layer
 
-**Layer** 是真正在畫面上繪製視覺元素的單位。每個 Layer 對應一個 SVG `<g>` 元素，負責一種視覺呈現（例如只畫長條、只畫折線、只畫座標軸）。內建 GridPlot 的 `Bar`、`Line`、`CategoryAxis` 都是用 `defineSVGLayer` 建立的 Layer。
+每個 **Layer** 負責一種視覺元素。以 GridPlot 為例，長條和折線可用 SVG 或 Canvas 繪製，座標軸使用 SVG。自訂資料圖層可用 `defineLayer` 同時提供兩種 setup；只繪製 SVG 或 Canvas 時，可分別使用 `defineSVGLayer` 或 `defineCanvasLayer`。
 
 > **注意**：這是**進階 API**。Layer 通常隸屬於某個 Plugin（見 [自訂 Plugin](/docs/advanced/custom-plugin)），並依賴 Plugin 透過 ExtendContext 注入的 Observable。建議先閱讀 [架構總覽](/docs/advanced/architecture)。
 

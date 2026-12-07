@@ -306,6 +306,8 @@
     "runError": "Run error"
   },
   "Docs": {
+    "navigation": "Documentation navigation",
+    "menu": "Docs menu",
     "title": "Documentation",
     "description": "Learn how to use OrbCharts."
   },

@@ -8,7 +8,7 @@ OrbCharts is a **data-driven JavaScript chart library**. One data format for eve
 
 > In v5, every chart requires a theme. Import a preset from `orbcharts` and pass it as `theme` when creating the chart. `classic` preserves the first 10 colors from 4.x.
 
-> **Note:** `v4` is a major redesign of OrbCharts. The API differs significantly from v3.x — see the [migration guide](https://bpbase.github.io/orbcharts/docs/advanced/migration-from-v3) if you are upgrading.
+> Upgrading from 4.x? See the [v5 migration guide](https://bpbase.github.io/orbcharts/en/docs/advanced/migration-from-v4).
 
 ## Features
 

@@ -17,16 +17,16 @@ related:
 
 ## 資料流
 
-OrbCharts 是**資料驅動**的：你提供原始資料，函式庫負責一連串轉換，最終輸出 SVG。整個流程如下：
+OrbCharts 是**資料驅動**的：你提供原始資料，函式庫負責一連串轉換，最終渲染為 SVG 或 Canvas。整個流程如下：
 
 ```text
-RawData ──(Encoding 欄位對應)──▶ ModelData ──(Plugin 計算座標 + Theme 上色)──▶ SVG
+RawData ──(Encoding 欄位對應)──▶ ModelData ──(Plugin 計算座標 + Theme 上色)──▶ SVG / Canvas
 ```
 
 1. **RawData**：你提供的原始資料陣列。
 2. **Encoding**：把原始欄位對應到 OrbCharts 內部使用的欄位（例如指定哪個欄位作為 `value`、是否聚合）。
 3. **ModelData**：經過對應與計算後的標準化資料，這也是你在事件（如點擊、Tooltip）中拿到的結構。
-4. **Plugin + Theme**：Plugin 計算每筆資料的座標與形狀，Theme 決定顏色，最終渲染成 SVG。
+4. **Plugin + Theme**：Plugin 計算每筆資料的座標與形狀，Theme 決定顏色，最終渲染成 SVG 或 Canvas。
 
 ## 5 種資料格式
 
@@ -34,10 +34,10 @@ OrbCharts 用 `ModelType` 區分資料的「形狀」。不同的資料格式對
 
 | ModelType | 說明 | 對應 Plugin |
 |---|---|---|
-| `'series'` | 分類數值（每筆一個數值） | PartitionPlot |
-| `'grid'` | 類別軸 × 數值軸 | GridPlot、RacingPlot、RankPlot |
-| `'multivariate'` | 多維數值（如 XY 散佈） | ScatterPlot |
-| `'graph'` | 節點與連線 | NetworkPlot |
+| `'series'` | 分類數值（每筆一個數值） | PartitionPlot、OrbitPlot、WordCloudPlot、SetPlot |
+| `'grid'` | 類別軸 × 數值軸 | GridPlot、RacingPlot、RankPlot、MatrixPlot、PolarPlot |
+| `'multivariate'` | 多維數值（如 XY 散佈） | ScatterPlot、RangePlot、DistributionPlot、TimelinePlot、ScatterPlotWithHexbin |
+| `'graph'` | 節點與連線 | NetworkPlot、FlowPlot、MatrixPlot（鄰接矩陣） |
 | `'tree'` | 層級結構 | HierarchyPlot |
 
 > **提示**：先想清楚「我的資料是什麼形狀」，再選對應的格式與 Plugin。完整說明請見 [資料格式概述](/docs/data-formats/overview)。

@@ -177,8 +177,9 @@ function renderLabel ({ labelGSelection, data, layerParams, pluginParams, theme,
 }
 
 // 獲取每個文字元素的邊界框並檢查是否重疊
-function resolveCollisions(textSelection: d3.Selection<SVGTextElement, RenderDatum, any, any>, data: RenderDatum[], fontSizePx: number) {
+function resolveCollisions(textSelection: d3.Selection<SVGTextElement, RenderDatum, any, any>, fontSizePx: number) {
   const textArray = textSelection.nodes();
+  const data = textSelection.data()
   const padding = fontSizePx  // 調整文字間的間距
   
   // 存儲每個標籤的當前位置
@@ -391,6 +392,7 @@ function createEachPieLabel (context: {
   eventTrigger$: Subject<EventData>
 }) {
   const destroy$ = new Subject()
+  let collisionTimer: ReturnType<typeof setTimeout>
 
   context.containerSelection.selectAll('g').remove()
 
@@ -435,8 +437,8 @@ function createEachPieLabel (context: {
     fontSizePx: context.fontSizePx$,
     lineStartCentroid: lineStartCentroid$
   }).pipe(
-    takeUntil(destroy$),
     switchMap(async (d) => d),
+    takeUntil(destroy$),
   ).subscribe(data => {
 
     const eachAngle = Math.PI * 2 / data.containerVisibleComputedSortedData.length
@@ -478,9 +480,10 @@ function createEachPieLabel (context: {
     })
 
     // 等 label 本身的 transition 結束後再進行碰撞檢測
-    setTimeout(() => {
+    clearTimeout(collisionTimer)
+    collisionTimer = setTimeout(() => {
       // 偏移 label
-      resolveCollisions(textSelection, renderData, data.fontSizePx)
+      resolveCollisions(textSelection, data.fontSizePx)
 
       const lineSelection = renderLine({ lineGSelection, data: renderData, layerParams: data.layerParams, theme: data.theme })
 
@@ -512,6 +515,7 @@ function createEachPieLabel (context: {
   })
 
   return () => {
+    clearTimeout(collisionTimer)
     destroy$.next(undefined)
   }
 }

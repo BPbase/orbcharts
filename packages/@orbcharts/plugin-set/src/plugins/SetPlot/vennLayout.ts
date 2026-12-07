@@ -1,5 +1,4 @@
-// @ts-ignore venn.js 未隨附型別宣告，改引入其建置入口避免 jsnext:main 內部硬編碼 ../node_modules/fmin 在 pnpm 下解析失敗
-import * as vennNamespace from 'venn.js/build/venn.js'
+import * as vennApi from '@upsetjs/venn.js'
 import type { ComputedDatumSeries, Layout, SetPlotVennParams } from './types'
 
 /**
@@ -7,41 +6,6 @@ import type { ComputedDatumSeries, Layout, SetPlotVennParams } from './types'
  * - 解析 series 資料中的單一集合與交集（以 intersectionSeparator 分隔，如 'Web & Mobile'）
  * - 透過 venn.js 計算等面積比例的圓形位置、標準化方向、文字質心與交集區域路徑
  */
-
-interface VennCircle {
-  x: number
-  y: number
-  radius: number
-}
-
-interface VennAreaInput {
-  sets: string[]
-  size: number
-}
-
-interface VennApi {
-  venn: (areas: VennAreaInput[]) => Record<string, VennCircle>
-  normalizeSolution: (
-    solution: Record<string, VennCircle>,
-    orientation?: number,
-    orientationOrder?: null
-  ) => Record<string, VennCircle>
-  scaleSolution: (
-    solution: Record<string, VennCircle>,
-    width: number,
-    height: number,
-    padding: number
-  ) => Record<string, VennCircle>
-  computeTextCentres: (
-    circles: Record<string, VennCircle>,
-    areas: VennAreaInput[]
-  ) => Record<string, { x: number, y: number, disjoint?: boolean }>
-  intersectionAreaPath: (circles: VennCircle[]) => string
-}
-
-const vennApi: VennApi = ((vennNamespace as unknown as { default?: VennApi }).default?.venn
-  ? (vennNamespace as unknown as { default: VennApi }).default
-  : vennNamespace) as unknown as VennApi
 
 export interface ParsedSetArea {
   sets: string[]
@@ -188,12 +152,12 @@ export function computeVennLayout ({
     return { circles: [], intersections: [] }
   }
 
-  const vennInput: VennAreaInput[] = areas.map(a => ({ sets: a.sets, size: a.size }))
+  const vennInput: vennApi.ISetOverlap[] = areas.map(a => ({ sets: a.sets, size: a.size }))
 
-  let scaled: Record<string, VennCircle>
+  let scaled: vennApi.ISolution
   try {
     const raw = vennApi.venn(vennInput)
-    const normalized = vennApi.normalizeSolution(raw, layerParams.orientation, null)
+    const normalized = vennApi.normalizeSolution(raw, layerParams.orientation)
     const innerPad = Math.max(8, layerParams.strokeWidth * 2)
     scaled = vennApi.scaleSolution(normalized, width, height, innerPad)
   } catch {

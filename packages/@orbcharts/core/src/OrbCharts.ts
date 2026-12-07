@@ -2,7 +2,6 @@ import type {
   DeepPartial,
   Size,
   ChartEntity,
-  ChartContext,
   PartialChartOptions,
   Encoding,
   PluginEntity,
@@ -30,7 +29,7 @@ export class OrbCharts implements ChartEntity {
   updateLocale: (locale: 'auto' | string) => void
   getLocale: () => string
   destroy: () => void;
-  context: ChartContext<unknown>
+  context: ChartEntity['context']
 
   constructor(element: HTMLElement | Element, options: PartialChartOptions) {
     return createChart(element, options)

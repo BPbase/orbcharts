@@ -1,4 +1,4 @@
-import { createHighlightMotion } from '../../../../shared/highlightMotion'
+import { createCanvasBubbleHighlight } from '../baseLayers/bubbleCanvasUtils'
 import * as d3 from 'd3'
 import { bindCanvasHoverEvents } from './canvasHoverEvents'
 import {
@@ -125,7 +125,7 @@ export function observeGridCanvasHighlight ({ destroy$, gridHighlight$, styles$,
   styles$: Observable<GraphicStyles>
   redraw: () => void
 }) {
-  const motion = createHighlightMotion(redraw)
+  const motion = createCanvasBubbleHighlight(redraw)
   combineLatest({ highlight: gridHighlight$, styles: styles$ }).pipe(
     takeUntil(destroy$), debounceTime(0)
   ).subscribe(({ highlight, styles }) => motion.update(highlight.map(d => d.id), styles))

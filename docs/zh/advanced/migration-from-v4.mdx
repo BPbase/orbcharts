@@ -1,0 +1,54 @@
+---
+title: 從 v4 遷移
+nav:
+  group: 進階
+  order: 4
+---
+
+# 從 v4 遷移
+
+從 4.1.1 升級至 5.0.0 時，請檢查以下用法。
+
+- 需要保留 4.x 並排長條的固定系列位置時，請設定 `Bar: { groupLayout: 'fixed' }`。
+- 圖軸標題的 `label`、`labelOffset`、`labelColorType` 改為 `title`、`titleOffset`、`titleColorType`。例如 `CategoryAxis: { title: "季度" }`；雙軸分別設在 `xAxis` 和 `yAxis`。標題預設留空。競賽長條的 `SeriesLabel.title` 控制排名軸標題；每列系列名稱仍由 `seriesLabel…` 參數控制。
+
+- PartitionPlot 的 `separateSeries: true`、`separateName: true` 分別改用 `separateBy: 'series'`、`separateBy: 'name'`。舊參數仍相容。
+- **建立圖表時必須指定主題**：使用整合套件時加入 `import { classic } from 'orbcharts'`；分開安裝時則從 `@orbcharts/theme-basic` 匯入，再用 `new OrbCharts(el, { theme: classic, data, plugins })` 沿用 4.x 的前 10 個類別色。原本只傳局部主題時，可在建立後用 `chart.updateTheme(原設定)` 套用；只改明暗模式也可直接傳 `theme: { ...classic, colorScheme: 'dark' }`。
+- **自行呼叫格式函式**：類別軸的 `tickFormat` 與輔助線的 `labelTextFormat` 預設為 `'auto'`。若從 `getParams()` 取出 formatter，請先用 `typeof formatter === 'function'` 判斷再呼叫；若只需顯示圖表標籤，可直接交由圖層格式化。
+- **隱藏類別軸但保留游標標籤**：在該 Plugin 明確設定 `CategoryGuide: { labelVisible: true }`。預設的 `'auto'` 會跟隨 CategoryAxis 的顯示狀態。
+- **直接在瀏覽器載入 ES 模組**：若原本只複製單一 `dist/*.es.js`，請改用 bundler 從套件名稱匯入，或改載入自帶相依套件的 UMD 檔。新的 ES 入口會引用 `dist/es/` 下的模組與外部套件。
+
+**Plugin 與 Layer 參數更名**。建立圖表與呼叫 `updateParams()` 時都使用新鍵名，既有設定值可直接搬移。
+
+| 適用範圍 | 舊名稱 | v5 名稱 |
+| --- | --- | --- |
+| CategoryGuide、XYGuide | `showLabel`、`showLine` | `labelVisible`、`lineVisible` |
+| 座標軸刻度線 | `tickFullLineDasharray` | `tickLineDashArray` |
+| 泡泡的數值透明度範圍 | `valueLinearOpacity` | `opacityRange` |
+| 分面容器 | `container.columnAmount`、`container.rowAmount` | `container.columns`、`container.rows` |
+| 泡泡與玫瑰圖的大小映射 | `arcScaleType` | `sizeScaleType` |
+| 泡泡大小倍率 | `sizeAdjust` | `sizeFactor` |
+| PieLabel、RoseLabel 的質心倍率 | `labelCentroid` | `labelCentroidFactor` |
+| RacingPlot 自動播放 | `autorun` | `autoplay` |
+
+**排名 Plugin 更名**：將 import 與建構式的 `RankedPlot` 改為 `RankPlot`。公開型別前綴由 `RankedPlot` 改為 `RankPlot`（例如 `RankPlotPluginParams`），預設常數前綴改用 `DEFAULT_RANK_PLOT_`。事件的 `pluginName` 與儲存設定中的 Plugin 名稱也請改為 `RankPlot`。例如，4.x 的 `new RankedPlot({ RankedBubble: {} })` 在 v5 寫成 `new RankPlot({ RankBubble: {} })`。
+
+**Layer 更名**：建立圖表、更新設定或依名稱操作圖層時，請依下表替換鍵名。公開參數型別也採用新 Layer 名稱，既有設定值可沿用。
+
+| Plugin | 舊名稱 | 新名稱 |
+| --- | --- | --- |
+| RankPlot | `RankedBubble` | `RankBubble` |
+| GridPlot | `BarsPN` | `DivergingBar` |
+| GridPlot | `LineArea` | `Area` |
+| GridPlot | `StackedLineArea` | `StackedArea` |
+| PartitionPlot | `Indicator` | `GaugeNeedle` |
+| PartitionPlot | `PieEventText` | `CenterText` |
+| RacingPlot | `CounterText` | `FrameLabel` |
+| CategoricalPlot → GridPlot | `RaisedBubble` | `CategoryBubble` |
+| HierarchyPlot | `TreeMap` | `Treemap` |
+
+例如，`new RankPlot({ RankedBubble: options })` 改寫為 `new RankPlot({ RankBubble: options })`，`plot.showOnly('RankedBubble')` 改為 `plot.showOnly('RankBubble')`。已儲存的設定和事件處理器中比對的 `layerName` 也請一併替換。
+
+參數型別的新名稱為 `<Plugin><新 Layer 名稱>Params`。其中 `GridPlotBarPNParams` 改為 `GridPlotDivergingBarParams`，`CategoricalPlotRaisedBubblesParams` 改為 `GridPlotCategoryBubbleParams`。若直接匯入預設值常數，請把名稱中的 `RANKED_BUBBLE`、`LINE_AREAS`、`INDICATOR`、`PIE_EVENT_TEXT`、`COUNTER_TEXT`、`TREE_MAP` 分別替換為 `RANK_BUBBLE`、`AREAS`、`GAUGE_NEEDLE`、`CENTER_TEXT`、`FRAME_LABEL`、`TREEMAP`。
+
+v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({ CategoryBubble: {}, CategoryAxis: {}, ValueAxis: {} })`，資料與 encoding 可沿用。公開型別改用 `GridPlotCategoryBubbleParams`，預設常數改用 `DEFAULT_GRID_PLOT_CATEGORY_BUBBLE_PARAMS`。事件使用 `pluginName: "GridPlot"`，泡泡目標與 visibleFilter 的輸入為 grid 資料。原本使用右側數值軸時，將 `valueAxisPosition: 'right'` 改為 `ValueAxis: { opposite: true }`。若要維持 200 毫秒的動畫，請設 `styles.transitionDuration: 200`。

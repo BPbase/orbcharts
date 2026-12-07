@@ -1,5 +1,15 @@
-export { createHighlightMotion as createCanvasBubbleHighlight } from '../../../../shared/highlightMotion'
 import { bindCanvasHoverEvents } from '../utils/canvasHoverEvents'
+import { createHighlightMotion } from '../../../../shared/highlightMotion'
+import type { GraphicStyles } from '../types/PluginParams'
+
+export interface CanvasHighlightMotion {
+  update(keys: readonly string[], styles: Pick<GraphicStyles, 'unhighlightedOpacity' | 'highlightEnterDuration' | 'highlightLeaveDuration'>): void
+  getOpacity(id?: string, base?: number): number
+  isOpacityUniform(): boolean
+  stop(): void
+}
+
+export const createCanvasBubbleHighlight: (redraw: () => void) => CanvasHighlightMotion = createHighlightMotion
 
 /**
  * 泡泡類 canvas Layer（CategoryBubble、RankBubble）共用的工具

@@ -1,6 +1,6 @@
 ---
 title: Documentation
-description: OrbCharts v4 documentation home—chart index and quick navigation.
+description: OrbCharts v5 documentation home—chart index and quick navigation.
 nav:
   group: Start
   order: 1
@@ -14,6 +14,12 @@ related:
 OrbCharts is a **data-driven** JavaScript chart library built on D3.js and RxJS. Its core idea: prepare a **data format** first, then choose a **Plugin** to render it. Each Plugin is composed of composable **Layers**, and the same data can map to several different visualizations.
 
 > **First time here?** We recommend starting with [Installation](/docs/getting-started/installation) and [Your First Chart](/docs/getting-started/first-chart), then reading [Core Concepts](/docs/getting-started/core-concepts).
+
+## Finding your way in v5
+
+- [Migrating from v4](/docs/advanced/migration-from-v4) — update existing chart configurations.
+- [Mapping data to multiple plugins](/docs/guides/combining-datasets) — overlay measures on one chart.
+- [Themes and colors](/docs/guides/theming) — choose a preset and compare its light and dark palettes.
 
 ## Chart index
 
@@ -30,6 +36,9 @@ Find the right Plugin by "what chart do I want to draw". Each Plugin page has fu
 | Triangle bar | `TriangleBar` | [GridPlot](/docs/plugins/grid-plot) |
 | Racing chart | `RacingBar` | [RacingPlot](/docs/plugins/racing-plot) |
 | Ranked bubble | `RankBubble` | [RankPlot](/docs/plugins/ranked-plot) |
+| Categorical bubble | `CategoryBubble` | [GridPlot](/docs/plugins/grid-plot) |
+| Heatmap | `HeatCell` | [MatrixPlot](/docs/plugins/matrix-plot) |
+| Radar chart | `Radar` | [PolarPlot](/docs/plugins/polar-plot) |
 
 ### Series (categorical values)
 
@@ -38,7 +47,9 @@ Find the right Plugin by "what chart do I want to draw". Each Plugin page has fu
 | Pie chart | `Pie` | [PartitionPlot](/docs/plugins/partition-plot) |
 | Rose chart | `Rose` | [PartitionPlot](/docs/plugins/partition-plot) |
 | Bubble chart | `Bubble` | [PartitionPlot](/docs/plugins/partition-plot) |
-| Categorical bubble | `CategoryBubble` | [GridPlot](/docs/plugins/grid-plot) |
+| Orbit bubble chart | `OrbitBubble` | [OrbitPlot](/docs/plugins/orbit-plot) |
+| Word cloud | `Words` | [WordCloudPlot](/docs/plugins/word-cloud-plot) |
+| Venn diagram | `Venn` | [SetPlot](/docs/plugins/set-plot) |
 
 ### Multivariate (multi-dimensional values)
 
@@ -47,6 +58,9 @@ Find the right Plugin by "what chart do I want to draw". Each Plugin page has fu
 | Scatter plot | `Point` | [ScatterPlot](/docs/plugins/scatter-plot) |
 | Bubble chart (XY) | `Bubble` | [ScatterPlot](/docs/plugins/scatter-plot) |
 | Range bar | `RangeBar` | [RangePlot](/docs/plugins/range-plot) |
+| Histogram | `Histogram` | [DistributionPlot](/docs/plugins/distribution-plot) |
+| Gantt chart | `TaskBar` | [TimelinePlot](/docs/plugins/timeline-plot) |
+| Hexbin plot | `Hexbin` | [ScatterPlotWithHexbin](/docs/plugins/scatter-plot) |
 
 ### Graph (nodes and edges)
 
@@ -54,6 +68,7 @@ Find the right Plugin by "what chart do I want to draw". Each Plugin page has fu
 |---|---|---|
 | Force-directed graph | `ForceDirected` | [NetworkPlot](/docs/plugins/network-plot) |
 | Force-directed bubble | `ForceDirectedBubble` | [NetworkPlot](/docs/plugins/network-plot) |
+| Sankey diagram | `Sankey` | [FlowPlot](/docs/plugins/flow-plot) |
 
 ### Tree (hierarchy)
 

@@ -81,7 +81,7 @@ export function DemoThemes({ children }: { children: ReactNode }) {
       <div className="mt-6 space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <PaletteControls />
-          <Link className="text-sm underline underline-offset-4" href="/docs/guides/demo-palettes">{t('catalog')}</Link>
+          <Link className="text-sm underline underline-offset-4" href="/docs/guides/theming#palette-catalog">{t('catalog')}</Link>
         </div>
         <div role="group" aria-label={t('swatches')} className="flex w-fit max-w-full flex-wrap gap-1 rounded p-1.5" style={{ backgroundColor: background }}>
           {theme.colors[mode].data.map((color, i) =>

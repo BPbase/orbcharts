@@ -203,7 +203,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## Canvas variant
 
-`defineCanvasPlugin` takes exactly the same config fields as `defineSVGPlugin`. A Plugin's type is only the **default type** of its Layers: whether each Layer actually uses SVG or Canvas is decided by building it with `defineSVGLayer` or `defineCanvasLayer`, so one Plugin can mix both kinds of Layers (see the Canvas variant in [Custom Layer](/docs/advanced/custom-layer)).
+`defineCanvasPlugin` takes exactly the same config fields as `defineSVGPlugin`. A Plugin's type is only the **default type** of its Layers: whether each Layer actually uses SVG or Canvas depends on the setups supplied by the Layer and the Plugin’s `layerRenderer`, so one Plugin can mix both kinds of Layers (see the Canvas variant in [Custom Layer](/docs/advanced/custom-layer)).
 
 ```ts
 import { defineCanvasPlugin } from '@orbcharts/core'

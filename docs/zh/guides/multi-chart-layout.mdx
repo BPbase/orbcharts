@@ -3,7 +3,7 @@ title: 多圖表佈局
 description: 用 Plugin 的 container 參數在同一張圖以網格排列多個相同類型的子圖。
 nav:
   group: 指南
-  order: 6
+  order: 4
 related:
   - /docs/api/plugin-api
   - /docs/plugins/grid-plot
@@ -11,7 +11,7 @@ related:
 
 # 多圖表佈局
 
-當資料包含多個資料集時,你可以在**同一張圖**中,以網格排列多個相同類型的子圖(small multiples)。這由 Plugin 的 `container` 參數控制。
+要同時比較各系列的走勢，可以在一張圖內為每個系列保留獨立面板。以 GridPlot 為例，`separateSeries: true` 決定按系列分面，`container` 決定這些面板排成幾列、幾欄。單一 dataset 就能分面。
 
 ## container 參數
 
@@ -22,11 +22,11 @@ related:
 | `columnGap` | `number \| 'auto'` | `'auto'` | 欄間距 |
 | `rowGap` | `number \| 'auto'` | `'auto'` | 列間距 |
 
-預設 `{ columns: 1, rows: 1, columnGap: 'auto', rowGap: 'auto' }`,也就是單一圖表。`container` 的完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
+預設配置為一欄一列。
 
 ## 排成兩欄
 
-`container` 與 Layer 名稱並列在同一個參數物件中。把 `columns` 設為 `2`,子圖就會排成兩欄:
+[多組長條圖](/playground/grid-plot-multiple-bar) 使用一份包含四個系列的 dataset。啟用分面後，用兩欄兩列排列四個面板：
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -38,11 +38,13 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
   data,
   plugins: [
     new GridPlot({
+      separateSeries: true,
       Bar: {},
       CategoryAxis: {},
       ValueAxis: {},
       container: {
         columns: 2,
+        rows: 2,
         columnGap: 40,
       },
     }),
@@ -50,7 +52,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 })
 ```
 
-每個子圖共用相同的 Layer 組合與樣式,只是各自繪製不同的資料集。
+每個面板顯示該系列的長條與座標軸。若要在同一面板切換長條和折線，見 [Layer 顯示控制](/docs/guides/layer-visibility)；若要疊加兩個指標，見[多個 Plugin 如何對應資料](/docs/guides/combining-datasets)。
 
 > **提示**:`columnGap` 與 `rowGap` 留在預設的 `'auto'` 時會自動分配間距;若想精準控制,改填數字(像素)即可。
 
@@ -58,5 +60,5 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## 相關連結
 
-- [Plugin 通用 API](/docs/api/plugin-api) — `container`(Container)的完整欄位
+- [Plugin 通用 API](/docs/api/plugin-api) — 共用參數
 - [GridPlot](/docs/plugins/grid-plot) — 可套用 `container` 的圖表 Plugin

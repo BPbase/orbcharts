@@ -43,7 +43,7 @@
     "@types/d3": "^7.4.0",
     "ts-loader": "^9.4.2",
     "typescript": "^5.9.2",
-    "vite": "^5.3.5",
+    "vite": "^6.4.6",
     "vite-plugin-dts": "^3.7.3"
   },
   "dependencies": {

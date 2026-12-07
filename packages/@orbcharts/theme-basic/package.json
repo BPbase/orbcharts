@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "typescript": "^5.9.2",
-    "vite": "^5.3.5",
-    "vitest": "3.2.4"
+    "vite": "^6.4.6",
+    "vitest": "^4.1.0"
   }
 }

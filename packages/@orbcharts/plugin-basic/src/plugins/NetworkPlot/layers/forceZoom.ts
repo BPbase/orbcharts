@@ -16,7 +16,14 @@ export function createForceZoom (params$: Observable<NetworkPlotPluginParams>, d
   return (enabled: boolean, draw: (transform: ZoomTransform) => void) => {
     clock?.stop()
     behavior?.on('zoom', null)
-    behavior = zoom<Element, unknown>()
+    behavior = zoom<Element, unknown>().extent(function (): [[number, number], [number, number]] {
+      // The chart SVG uses percentage dimensions. Reading SVGLength.value can
+      // throw before layout resolves them, particularly during mount/unmount.
+      const viewBox = this instanceof SVGSVGElement ? this.viewBox.baseVal : undefined
+      return viewBox && viewBox.width && viewBox.height
+        ? [[viewBox.x, viewBox.y], [viewBox.x + viewBox.width, viewBox.y + viewBox.height]]
+        : [[0, 0], [this.clientWidth, this.clientHeight]]
+    })
     if (!enabled) return behavior
     const filter = behavior.filter()
     return behavior.filter(function (event, datum) {

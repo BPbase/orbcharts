@@ -56,6 +56,9 @@ jobs:
           (cd packages/@orbcharts/plugin-density && node ../../../scripts/check-package-dist.mjs)
           (cd packages/orbcharts && node ../../scripts/check-package-dist.mjs)
 
+      - name: Check packed packages in a consumer project
+        run: node scripts/check-packed-consumer.mjs
+
       - name: Check playground param hints
         # 遊樂場的參數提示由型別產生（site/lib/playground/param-hints.generated.json），須與型別、預設參數一致
         run: node scripts/generate-param-hints.mjs --check

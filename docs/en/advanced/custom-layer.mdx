@@ -12,7 +12,7 @@ related:
 
 # Custom Layer
 
-A **Layer** is the unit that actually draws visual elements on screen. Each Layer corresponds to one SVG `<g>` element and renders one kind of visual (e.g. just the bars, just the line, just an axis). GridPlot's built-in `Bar`, `Line`, and `CategoryAxis` are all Layers built with `defineSVGLayer`.
+Each **Layer** draws one visual element. In GridPlot, bars and lines support SVG and Canvas, while axes use SVG. Use `defineLayer` to supply both renderers for a custom data layer, or use `defineSVGLayer` or `defineCanvasLayer` for a single renderer.
 
 > **Note**: This is an **advanced API**. A Layer normally belongs to a Plugin (see [Custom Plugin](/docs/advanced/custom-plugin)) and relies on the Observables that Plugin injects via ExtendContext. We recommend reading the [Architecture Overview](/docs/advanced/architecture) first.
 

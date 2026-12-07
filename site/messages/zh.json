@@ -306,6 +306,8 @@
     "runError": "執行錯誤"
   },
   "Docs": {
+    "navigation": "文件導覽",
+    "menu": "文件選單",
     "title": "文件",
     "description": "學習如何使用 OrbCharts。"
   },

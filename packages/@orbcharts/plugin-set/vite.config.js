@@ -5,7 +5,7 @@ import dts from 'vite-plugin-dts'
 // - ES（預設）：保留模組結構（dist/es/），依賴設為 external，支援 tree-shaking；
 //   另輸出 dist/orbcharts-plugin-set.es.js 轉出 dist/es/index.js。宣告檔也在這次產生。
 // - UMD（--mode umd）：單一檔案、自帶依賴（除 @orbcharts/core 外），供 CDN 的 <script> 使用。
-const esExternal = (id) => /^(rxjs|d3|venn\.js)(-|\/|$)/.test(id) || id.startsWith('@orbcharts/')
+const esExternal = (id) => /^(rxjs|d3)(-|\/|$)/.test(id) || id.startsWith('@orbcharts/') || id === '@upsetjs/venn.js'
 
 const legacyEsEntry = () => ({
   name: 'legacy-es-entry',

@@ -21,10 +21,10 @@ OrbCharts 把所有資料歸納成 **5 種資料格式**，稱為 `ModelType`。
 
 | 資料格式 | 資料特性 | 對應 Plugin |
 |---|---|---|
-| `series` | 單純的分類數值，無 X 軸概念 | PartitionPlot |
-| `grid` | 具有「類別軸」與「數值軸」的二維資料 | GridPlot、RacingPlot、RankPlot |
-| `multivariate` | 多維度數值（X / Y / Z…） | ScatterPlot |
-| `graph` | 節點（nodes）與連線（edges） | NetworkPlot |
+| `series` | 單純的分類數值，無 X 軸概念 | PartitionPlot、OrbitPlot、WordCloudPlot、SetPlot |
+| `grid` | 具有「類別軸」與「數值軸」的二維資料 | GridPlot、RacingPlot、RankPlot、MatrixPlot、PolarPlot |
+| `multivariate` | 多維度數值（X / Y / Z…） | ScatterPlot、RangePlot、DistributionPlot、TimelinePlot、ScatterPlotWithHexbin |
+| `graph` | 節點（nodes）與連線（edges） | NetworkPlot、FlowPlot、MatrixPlot（鄰接矩陣） |
 | `tree` | 父子層級關係 | HierarchyPlot |
 
 > **提示**：你不需要在程式中手動指定 ModelType。當你選擇某個 Plugin（例如 `GridPlot`），OrbCharts 會自動以對應的資料格式（`grid`）來解讀你的資料。
@@ -38,7 +38,7 @@ RawData（你提供的原始資料）
    ↓ 透過 Encoding 對應欄位
 ModelData（標準化後的模型資料）
    ↓ Plugin 計算座標 + Theme 上色
-SVG 圖表（畫面輸出）
+SVG / Canvas（畫面輸出）
 ```
 
 你只需要負責**最上層的 RawData**，其餘轉換由 OrbCharts 完成。
@@ -62,7 +62,7 @@ const data: RawData = [
 | 欄位 | 型別 | 用途 |
 |---|---|---|
 | `value` | `number \| null` | 數值 |
-| `series` | `string` | 系列（常用於分組與上色） |
+| `series` | `string` | PartitionPlot、OrbitPlot、WordCloudPlot、SetPlot |
 | `category` | `string` | 類別（常用於軸標籤） |
 | `x` / `y` / `z` | `number \| null` | 多維度數值（multivariate 用） |
 | `dataset` | `string` | 資料集名稱 |

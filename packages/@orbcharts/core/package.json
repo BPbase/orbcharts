@@ -27,6 +27,7 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "import": "./dist/es/index.js",
+      "require": "./dist/orbcharts-core.umd.cjs",
       "default": "./dist/orbcharts-core.umd.js"
     },
     "./types": {
@@ -36,23 +37,23 @@
     "./types/*": "./dist/src/types/*.d.ts",
     "./*": "./dist/src/*.d.ts"
   },
-  "main": "./dist/orbcharts-core.umd.js",
+  "main": "./dist/orbcharts-core.umd.cjs",
   "module": "./dist/es/index.js",
   "types": "./dist/src/index.d.ts",
   "unpkg": "./dist/orbcharts-core.umd.js",
   "jsdelivr": "./dist/orbcharts-core.umd.js",
   "scripts": {
     "test": "vitest run",
-    "build": "vite build --mode production && vite build --mode umd",
+    "build": "vite build --mode production && vite build --mode umd && node ../../../scripts/finalize-scoped-dist.mjs",
     "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\" && node ../../../scripts/check-package-dist.mjs",
     "test:watch": "vitest"
   },
   "devDependencies": {
     "ts-loader": "^9.4.2",
     "typescript": "^5.9.2",
-    "vite": "^5.3.5",
+    "vite": "^6.4.6",
     "vite-plugin-dts": "^3.7.3",
-    "vitest": "3.2.4"
+    "vitest": "^4.1.0"
   },
   "dependencies": {
     "rxjs": "^7.8.2"

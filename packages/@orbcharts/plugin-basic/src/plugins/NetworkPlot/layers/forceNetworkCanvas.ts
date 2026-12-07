@@ -421,7 +421,7 @@ export function createForceNetworkCanvas<
     })
   )
 
-  // 參數的 transform（同 svg 版：對 layer 自身元素呼叫 zoom.transform）
+  // Apply the initial transform to the same element that receives zoom gestures.
   combineLatest({
     d3Zoom: d3Zoom$,
     transform: layerParams$.pipe(
@@ -429,10 +429,10 @@ export function createForceNetworkCanvas<
       map(d => d.transform),
     )
   }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
+    debounceTime(0),
+    takeUntil(destroy$)
   ).subscribe(data => {
-    d3.select(canvas as any).call(
+    (rootSelection ?? d3.select(canvas as any)).call(
       data.d3Zoom.transform as any, d3.zoomIdentity
         .translate(data.transform.x, data.transform.y)
         .scale(data.transform.scale)

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Menu, X } from 'lucide-react'
 import { Link } from '@/lib/i18n/navigation'
 import type { NavSection } from '@/lib/docs'
@@ -22,9 +22,10 @@ function NavList({
   homeLabel: string
   onNavigate?: () => void
 }) {
+  const t = useTranslations('Docs')
   const isHomeActive = pathname === `/${locale}/docs`
   return (
-    <nav className="flex flex-col gap-6" aria-label="文件導覽">
+    <nav className="flex flex-col gap-6" aria-label={t('navigation')}>
       {/* 文件首頁連結 */}
       <Link
         href="/docs"
@@ -75,6 +76,7 @@ export function DocsSidebar({ sections }: { sections: NavSection[] }) {
   const pathname = usePathname()
   const locale = useLocale()
   const [open, setOpen] = useState(false)
+  const t = useTranslations('Docs')
   const homeLabel = locale === 'zh' ? '總覽' : 'Overview'
 
   return (
@@ -85,10 +87,10 @@ export function DocsSidebar({ sections }: { sections: NavSection[] }) {
           variant="outline"
           size="sm"
           onClick={() => setOpen((v) => !v)}
-          aria-label="開啟文件選單"
+          aria-expanded={open}
         >
           {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          <span className="ml-1.5">文件選單</span>
+          <span className="ml-1.5">{t('menu')}</span>
         </Button>
       </div>
 

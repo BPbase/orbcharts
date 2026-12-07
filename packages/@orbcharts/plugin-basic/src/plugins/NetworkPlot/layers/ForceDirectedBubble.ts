@@ -909,11 +909,11 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
         map(d => d.transform),
       )
     }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0)
+      debounceTime(0),
+      takeUntil(destroy$)
     ).subscribe(data => {
       // console.log('call')
-      selection.call(
+      rootSelection.call(
         data.d3Zoom.transform, d3.zoomIdentity
           .translate(data.transform.x, data.transform.y)
           .scale(data.transform.scale)

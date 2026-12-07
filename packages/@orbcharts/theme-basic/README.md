@@ -15,4 +15,4 @@ chart.updateTheme({ colorScheme: 'dark' })
 chart.forceReplaceTheme(pulsar)
 ```
 
-A preset can be shared by any number of charts. `classic` starts with the original 10 colors from 4.x and adds 10 more before repeating. See the [theme catalog](https://bpbase.github.io/orbcharts/en/docs/guides/demo-palettes) for all palettes.
+A preset can be shared by any number of charts. `classic` starts with the original 10 colors from 4.x and adds 10 more before repeating. See the [theme catalog](https://bpbase.github.io/orbcharts/en/docs/guides/theming#palette-catalog) for all palettes.

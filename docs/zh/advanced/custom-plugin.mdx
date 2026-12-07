@@ -203,7 +203,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## Canvas 版本
 
-`defineCanvasPlugin` 的 config 欄位與 `defineSVGPlugin` 完全相同。Plugin 的類型只是旗下 Layer 的**預設類型**：每個 Layer 實際使用 SVG 或 Canvas，由該 Layer 以 `defineSVGLayer` 或 `defineCanvasLayer` 建立而定，因此同一個 Plugin 可以混用兩種 Layer（見 [自訂 Layer](/docs/advanced/custom-layer) 的 Canvas 版本）。
+`defineCanvasPlugin` 的 config 欄位與 `defineSVGPlugin` 完全相同。Plugin 的類型只是旗下 Layer 的**預設類型**：每個 Layer 實際使用 SVG 或 Canvas，由 Layer 提供的 setup 與 Plugin 的 `layerRenderer` 決定，因此同一個 Plugin 可以混用兩種 Layer（見 [自訂 Layer](/docs/advanced/custom-layer) 的 Canvas 版本）。
 
 ```ts
 import { defineCanvasPlugin } from '@orbcharts/core'

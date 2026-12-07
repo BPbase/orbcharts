@@ -21,10 +21,10 @@ OrbCharts groups all data into **5 data formats**, called `ModelType`. Each form
 
 | Data format | Characteristics | Plugins |
 |---|---|---|
-| `series` | Simple categorical values, no X-axis concept | PartitionPlot |
-| `grid` | Two-dimensional data with a "category axis" and a "value axis" | GridPlot, RacingPlot, RankPlot |
-| `multivariate` | Multi-dimensional numeric values (X / Y / Z…) | ScatterPlot |
-| `graph` | Nodes and edges | NetworkPlot |
+| `series` | Simple categorical values, no X-axis concept | PartitionPlot, OrbitPlot, WordCloudPlot, SetPlot |
+| `grid` | Two-dimensional data with a "category axis" and a "value axis" | GridPlot, RacingPlot, RankPlot, MatrixPlot, PolarPlot |
+| `multivariate` | Multi-dimensional numeric values (X / Y / Z…) | ScatterPlot, RangePlot, DistributionPlot, TimelinePlot, ScatterPlotWithHexbin |
+| `graph` | Nodes and edges | NetworkPlot, FlowPlot, MatrixPlot (adjacency matrix) |
 | `tree` | Parent-child hierarchy | HierarchyPlot |
 
 > **Tip**: You don't need to specify the ModelType manually in code. When you choose a Plugin (e.g. `GridPlot`), OrbCharts automatically interprets your data using the corresponding format (`grid`).
@@ -38,7 +38,7 @@ RawData (the raw data you provide)
    ↓ map fields via Encoding
 ModelData (normalized model data)
    ↓ Plugin computes coordinates + Theme applies colors
-SVG chart (rendered output)
+SVG / Canvas (rendered output)
 ```
 
 You are only responsible for the **top-level RawData**; OrbCharts handles the rest.
@@ -62,7 +62,7 @@ Each record may use the following fields:
 | Field | Type | Purpose |
 |---|---|---|
 | `value` | `number \| null` | Numeric value |
-| `series` | `string` | Series (commonly used for grouping and coloring) |
+| `series` | `string` | PartitionPlot, OrbitPlot, WordCloudPlot, SetPlot |
 | `category` | `string` | Category (commonly used for axis labels) |
 | `x` / `y` / `z` | `number \| null` | Multi-dimensional values (for multivariate) |
 | `dataset` | `string` | Dataset name |
