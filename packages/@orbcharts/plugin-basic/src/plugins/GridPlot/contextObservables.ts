@@ -1,3 +1,4 @@
+import { gridViewportUpdates, trackPanDomain } from '../../utils/directPan'
 import { scaleLinear } from 'd3'
 import type { GridCategoryScale } from '../../utils/continuousTime'
 import { centerStackSeries } from './specialLayout'
@@ -823,7 +824,8 @@ function calcGridDataAreaTransform ({ categoryAmount, originMinMax, categoryAxis
   }
 }
 
-export const gridGraphicTransformObservable = ({ computedData$, categoryScaleDomainValue$, filteredMinMaxValue$, categoryAxis$, valueAxis$, direction$, layout$ }: {
+export const gridGraphicTransformObservable = ({ originCategoryAxis$, computedData$, categoryScaleDomainValue$, filteredMinMaxValue$, categoryAxis$, valueAxis$, direction$, layout$ }: {
+  originCategoryAxis$: Observable<GridCategoryScale>
   computedData$: Observable<ComputedData<'grid'>>
   categoryScaleDomainValue$: Observable<[number, number]>
   filteredMinMaxValue$: Observable<[number, number]>
@@ -832,7 +834,9 @@ export const gridGraphicTransformObservable = ({ computedData$, categoryScaleDom
   direction$: Observable<AxisDirection>
   layout$: Observable<Layout>
 }): Observable<TransformData> => {
+  const trackPan = trackPanDomain()
   return combineLatest({
+    originAxis: originCategoryAxis$,
     computedData: computedData$,
     categoryScaleDomainValue: categoryScaleDomainValue$,
     filteredMinMaxValue: filteredMinMaxValue$,
@@ -842,17 +846,32 @@ export const gridGraphicTransformObservable = ({ computedData$, categoryScaleDom
     layout: layout$
   }).pipe(
     debounceTime(0),
-    map(data => calcGridDataAreaTransform({
-      categoryAmount: data.computedData[0] ? data.computedData[0].length : 0,
-      originMinMax: getMinMaxValue(data.computedData.flat()),
-      categoryAxis: data.categoryAxis,
-      valueAxis: data.valueAxis,
-      direction: data.direction,
-      categoryScaleDomainValue: data.categoryScaleDomainValue,
-      filteredMinMaxValue: data.filteredMinMaxValue,
-      width: data.layout.width,
-      height: data.layout.height
-    }))
+    map(data => {
+      const transform = calcGridDataAreaTransform({
+        categoryAmount: data.computedData[0] ? data.computedData[0].length : 0,
+        originMinMax: getMinMaxValue(data.computedData.flat()),
+        categoryAxis: data.categoryAxis,
+        valueAxis: data.valueAxis,
+        direction: data.direction,
+        categoryScaleDomainValue: data.categoryScaleDomainValue,
+        filteredMinMaxValue: data.filteredMinMaxValue,
+        width: data.layout.width,
+        height: data.layout.height
+      })
+      if (data.categoryAxis.scaleType === 'time') {
+        const [lo, hi] = data.categoryScaleDomainValue
+        const [a, b] = data.originAxis.scaleDomain as [number, number]
+        if (hi > lo && b > a) {
+          const width = isDirectionHorizontal(data.direction) ? data.layout.height : data.layout.width
+          transform.scale[0] = (b - a) / (hi - lo)
+          transform.translate[0] = width * (data.categoryAxis.reverse ? hi - b : a - lo) / (hi - lo)
+          transform.value = `translate(${transform.translate[0]}px, ${transform.translate[1]}px) scale(${transform.scale[0]}, ${transform.scale[1]})`
+        }
+        trackPan(data.categoryAxis.scaleDomain, transform)
+        gridViewportUpdates.add(transform)
+      }
+      return transform
+    })
   )
 }
 

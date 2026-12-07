@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { ScatterPlotFramePlayerParams, ScatterPlotDensityContourParams, ScatterPlotConnectedLineParams, ScatterPlotQuadrantGuideParams, ScatterPlotPointLabelParams, ScatterPlotTrendLineParams, ScatterPlotPluginParams, ScatterPlotXZoomParams, ScatterPlotXYAxesParams, ScatterPlotXYGuideParams, ScatterPlotBubbleParams, ScatterPlotPointParams } from './types'
 import { DEFAULT_X_Y_AXIS, DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 
@@ -12,7 +13,7 @@ export const DEFAULT_SCATTER_PLOT_PARAMS: ScatterPlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 100,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum) => true,

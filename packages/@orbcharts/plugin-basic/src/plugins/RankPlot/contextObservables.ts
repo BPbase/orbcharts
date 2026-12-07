@@ -1,3 +1,4 @@
+import { rootPointerMoveObservable } from '../../utils/categoryLink'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -21,7 +22,6 @@ import type { ContainerSize, TransformData } from '../../types/Common'
 import type { RankPlotPluginParams } from './types'
 import { createValueToAxisScale, createAxisToLabelIndexScale, createLabelToAxisScale } from '../../utils/d3Scale'
 import { getMinMaxValue } from '../../utils/orbchartsUtils'
-import { d3EventObservable } from '../../utils/observables'
 import { computeCategoryRankMap } from './rankedLayout'
 
 // ---- grid 基礎 ----
@@ -392,7 +392,7 @@ export const rankedCategoryPositionObservable = ({
   layout$: Observable<Layout>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
 }): Observable<{ categoryIndex: number; categoryLabel: string }> => {
-  const rootMousemove$ = d3EventObservable(rootSelection, 'mousemove')
+  const rootMousemove$ = rootPointerMoveObservable(rootSelection.node())
 
   const categoryScaleDomain$ = combineLatest({
     zoomedCategoryAxis: zoomedCategoryAxis$,
@@ -447,7 +447,7 @@ export const rankedCategoryPositionObservable = ({
   }).pipe(
     switchMap(async d => d),
     map(data => {
-      let x = data.rootMousemove.offsetX
+      let x = data.rootMousemove.x
       const rangeArr = data.gridContainerPosition
         .map((d, i) => [d.translate[0], data.gridContainerPosition[i + 1]?.translate[0] ?? data.layout.rootWidth])
         .filter(d => d[0] < d[1])

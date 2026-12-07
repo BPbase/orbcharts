@@ -259,7 +259,7 @@ export function createTreeCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    highlight.update(data.highlight, data.styles.unhighlightedOpacity)
+    highlight.update(data.highlight, data.styles)
   })
 
   const events = bindCanvasHoverEvents<TreeNodeRenderItem>({

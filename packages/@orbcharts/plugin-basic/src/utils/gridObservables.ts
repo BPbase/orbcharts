@@ -1,4 +1,6 @@
-import { GRID_TRANSFORM_DURATION } from '../const/gridMotion'
+import { createSvgViewportMotion } from './viewportMotion'
+import { gridViewportUpdates } from './directPan'
+import { rootPointerMoveObservable } from './categoryLink'
 import { nearestTimeIndex, type GridCategoryScale } from './continuousTime'
 import * as d3 from 'd3'
 import {
@@ -27,7 +29,8 @@ import { GridPlotPluginParams } from '../plugins/GridPlot/types'
 import type { ReversibleCategoryAxis } from '../types/PluginParams'
 
 // 建立 grid 主要的 selection 
-export const gridSelectionsObservable = ({ selection, pluginName, layerName, clipPathID, seriesLabels$, gridContainerPosition$, gridAxesTransform$, gridGraphicTransform$ }: {
+export const gridSelectionsObservable = ({ destroy$, selection, pluginName, layerName, clipPathID, seriesLabels$, gridContainerPosition$, gridAxesTransform$, styles$, gridGraphicTransform$ }: {
+  destroy$: Observable<unknown>
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
@@ -36,6 +39,7 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
   seriesLabels$: Observable<string[]>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   gridAxesTransform$: Observable<TransformData>
+  styles$: Observable<{ viewportTransitionDuration: number }>
   gridGraphicTransform$: Observable<TransformData>
 }) => {
   const seriesClassName = createClassName(pluginName, layerName, 'series')
@@ -88,18 +92,21 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
           exit => exit.remove()
         )
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <g> series selection
   combineLatest({
+    styles: styles$,
     seriesSelection: seriesSelection$,
     gridContainerPosition: gridContainerPosition$                                                                                                                                                                                       
   }).pipe(
-    switchMap(async d => d)
+    switchMap(async d => d),
+    takeUntil(destroy$)
   ).subscribe(data => {
     data.seriesSelection
       .transition()
+      .duration(data.styles.viewportTransitionDuration)
       .attr('transform', (d, i) => {
         const gridContainerPosition = data.gridContainerPosition[i] ?? data.gridContainerPosition[0]
         const translate = gridContainerPosition.translate
@@ -119,7 +126,7 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
         .select<SVGGElement>(`g.${axesClassName}`)
         .style('transform', data.gridAxesTransform.value)
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <defs> clipPath selection
@@ -127,25 +134,31 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
     map(axesSelection => {
       return axesSelection.select<SVGDefsElement>('defs')
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <g> graphic selection
+  const moveGraphic = createSvgViewportMotion(destroy$)
   const graphicGSelection$ = combineLatest({
     axesSelection: axesSelection$,
+    styles: styles$,
     gridGraphicTransform: gridGraphicTransform$
   }).pipe(
     switchMap(async d => d),
     map(data => {
       const graphicGSelection = data.axesSelection
         .select<SVGGElement>(`g.${graphicClassName}`)
+      if (gridViewportUpdates.has(data.gridGraphicTransform)) {
+        moveGraphic(graphicGSelection, data.gridGraphicTransform, data.styles.viewportTransitionDuration)
+        return graphicGSelection
+      }
       graphicGSelection
         .transition()
-        .duration(GRID_TRANSFORM_DURATION)
+        .duration(data.styles.viewportTransitionDuration)
         .style('transform', data.gridGraphicTransform.value)
       return graphicGSelection
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   return {
@@ -437,21 +450,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   layout$: Observable<Layout>
 }) => {
-  // 滑鼠在圖表上的位置（相對根 svg 左上角）。
-  // 在 document 的 capture 階段監聽：圖形（如長條）命中時會 stopPropagation，
-  // 若在根 svg 監聽，滑鼠移到圖形上時會收不到事件，輔助線會停在進入圖形前的類別
-  const rootMousemove$ = new Observable<{ offsetX: number, offsetY: number }>(subscriber => {
-    const rootNode = rootSelection.node() as Element | null
-    if (!rootNode) return
-    const doc = rootNode.ownerDocument
-    const handler = (event: MouseEvent) => {
-      if (!(event.target instanceof Node) || !rootNode.contains(event.target)) return
-      const rect = rootNode.getBoundingClientRect()
-      subscriber.next({ offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top })
-    }
-    doc.addEventListener('mousemove', handler, true)
-    return () => doc.removeEventListener('mousemove', handler, true)
-  })
+  const rootMousemove$ = rootPointerMoveObservable(rootSelection.node())
 
   const categoryScaleDomain$ = combineLatest({
     zoomedCategoryAxis: zoomedCategoryAxis$,
@@ -542,8 +541,8 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
     map(data => {
       // // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
       // const eventData = {
-      //   offsetX: data.rootMousemove.offsetX * data.panelColumnCount % data.layout.rootWidth,
-      //   offsetY: data.rootMousemove.offsetY * data.panelRowCount % data.layout.rootHeight
+      //   offsetX: data.rootMousemove.x * data.panelColumnCount % data.layout.rootWidth,
+      //   offsetY: data.rootMousemove.y * data.panelRowCount % data.layout.rootHeight
       // }
       // return data.pluginParams.categoryAxis.position === 'bottom'
       //     || data.pluginParams.categoryAxis.position === 'top'
@@ -551,7 +550,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
       //       : eventData.offsetY - data.layout.top
       
       if (data.pluginParams.direction === 'bottom-up' || data.pluginParams.direction === 'top-down') {
-        let x = data.rootMousemove.offsetX
+        let x = data.rootMousemove.x
         const rangeArr = data.gridContainerPosition
           .map((d, i) => [d.translate[0], data.gridContainerPosition[i + 1]?.translate[0] ?? data.layout.rootWidth])
           .filter(d => d[0] < d[1])
@@ -561,7 +560,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
         }
         return x - data.layout.left
       } else {
-        let y = data.rootMousemove.offsetY
+        let y = data.rootMousemove.y
         const rangeArr = data.gridContainerPosition
           .map((d, i) => [d.translate[1], data.gridContainerPosition[i + 1]?.translate[1] ?? data.layout.rootHeight])
           .filter(d => d[0] < d[1])

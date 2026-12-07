@@ -152,7 +152,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
       pluginName,
       layerName: `${layerName}-x`,
       position$: of('bottom'),
-      transitionDuration$: of(100),
+      transitionDuration$: pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration)),
       computedData$: context.computedData$,
       layerParams$: xAxisFullParams$,
       theme$: context.theme$,
@@ -170,6 +170,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
     })
 
     const unsubscribeBaseYAxis = createBaseYAxis({
+      viewportDuration$: pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration)),
       selection: d3.select(svgG),
       pluginName,
       layerName: `${layerName}-y`,

@@ -1,3 +1,5 @@
+import { createProjectionDuration } from '../../../utils/projectionDuration'
+import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { select } from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext, validateObject, type LayerSetupProps } from '@orbcharts/core'
@@ -15,7 +17,6 @@ interface Dot extends RankLinePoint {
   fill: string
   stroke: string
   strokeWidth: number
-  opacity: number
 }
 
 function setup(props: LayerSetupProps<'svg' | 'canvas', RankPlotExtendContext, RankPlotPluginParams, RankPlotRankPointParams>) {
@@ -37,11 +38,12 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', RankPlotExtendContext, R
     interpolate: (a, b, t) => ({ ...b, x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y),
       radius: a.radius + t * (b.radius - a.radius) }),
     draw(points) {
+      motion.beginFrame()
       if (group) {
         group.selectAll<SVGCircleElement, Dot>('circle').data(points, p => p.datum.id).join('circle')
           .attr('cx', p => p.x).attr('cy', p => p.y).attr('r', p => p.radius)
           .attr('fill', p => p.fill).attr('stroke', p => p.stroke).attr('stroke-width', p => p.strokeWidth)
-          .attr('opacity', p => p.opacity).attr('pointer-events', p => p.opacity ? 'auto' : 'none')
+          .attr('opacity', p => opacity(p)).attr('pointer-events', p => opacity(p) ? 'auto' : 'none')
           .on('mouseover mousemove mouseout click', (e: MouseEvent, p) => emit(e.type as CanvasHoverEventName, p, e))
       } else if (canvas) {
         const ctx = prepareCanvasContext(canvas, size)
@@ -51,7 +53,7 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', RankPlotExtendContext, R
         ctx.rect(clip.x, clip.y, clip.width, clip.height)
         ctx.clip()
         for (const p of points) {
-          ctx.globalAlpha = p.opacity
+          ctx.globalAlpha = opacity(p)
           ctx.beginPath()
           ctx.arc(p.x, p.y, p.radius, 0, 2 * Math.PI)
           if (p.fill !== 'none') { ctx.fillStyle = p.fill; ctx.fill() }
@@ -65,37 +67,48 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', RankPlotExtendContext, R
       }
     }
   })
+  const motion = createHighlightValues(() => transition.redraw())
+  let ids = new Set<string>()
+  let onlyHighlighted = false
+  let dimOpacity = 1
+  const opacity = (p: Dot) => motion.value(p.datum.id, ids.has(p.datum.id) ? 1 : onlyHighlighted ? 0 : ids.size ? dimOpacity : 1)
+  combineLatest([context.gridHighlight$, props.pluginParams$, props.layerParams$]).pipe(takeUntil(destroy$))
+    .subscribe(([rows, plugin, params]) => {
+      ids = new Set(rows.map(d => d.id))
+      onlyHighlighted = params.onlyShowHighlighted
+      dimOpacity = plugin.styles.unhighlightedOpacity
+      motion.update(ids.size ? plugin.styles.highlightEnterDuration : plugin.styles.highlightLeaveDuration)
+    })
   const events = canvas && bindCanvasHoverEvents<Dot>({ canvas, emit, isSameTarget: (a, b) => a.datum.id === b.datum.id,
     hitTest: (x, y) => {
       if (x < clip.x || y < clip.y || x > clip.x + clip.width || y > clip.y + clip.height) return
       return transition.getCurrent().findLast(p => {
         const distance = Math.hypot(x - p.x, y - p.y)
-        return p.opacity > 0 && ((p.fill !== 'none' && distance <= p.radius) ||
+        return opacity(p) > 0 && ((p.fill !== 'none' && distance <= p.radius) ||
           (p.stroke !== 'none' && p.strokeWidth > 0 && Math.abs(distance - p.radius) <= p.strokeWidth / 2))
       })
     }
   })
+  const projectionDuration = createProjectionDuration()
   combineLatest({
     rankedSeriesData: context.graphicRankedSeriesData$, rankMode: context.rankMode$, categoryRankMap: context.categoryRankMap$,
     scales: context.rankedScaleList$, rankingItemHeight: context.rankedItemHeight$, ordinalScale: context.ordinalScale$,
-    plugin: props.pluginParams$, params: props.layerParams$, theme: context.theme$, highlighted: context.gridHighlight$,
+    plugin: props.pluginParams$, params: props.layerParams$, theme: context.theme$,
     layout: context.layout$, positions: context.gridContainerPosition$, extent: context.containerSize$, size: context.size$
   }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(s => {
     size = s.size
     clip = { x: s.layout.left + (s.positions[0]?.translate[0] ?? 0), y: s.layout.top + (s.positions[0]?.translate[1] ?? 0),
       width: s.extent.width, height: s.extent.height }
     clipRect?.attr('x', clip.x).attr('y', clip.y).attr('width', clip.width).attr('height', clip.height)
-    const ids = new Set(s.highlighted.map(d => d.id))
     const points = computeRankLineSeries({ ...s, rankingScale: s.scales[0], showZeroValue: s.params.showZeroValue })
       .flatMap(series => series.segments.flat()).map(p => ({
         ...p, x: clip.x + p.x, y: clip.y + p.y, radius: s.params.radius, strokeWidth: s.params.strokeWidth,
         fill: getDatumColor({ datum: p.datum, theme: s.theme, colorType: s.params.fillColorType }),
         stroke: getDatumColor({ datum: p.datum, theme: s.theme, colorType: s.params.strokeColorType }),
-        opacity: ids.has(p.datum.id) ? 1 : s.params.onlyShowHighlighted ? 0 : ids.size ? s.plugin.styles.unhighlightedOpacity : 1
       }))
-    transition.update(points, { duration: s.plugin.styles.transitionDuration, ease: getD3TransitionEase(s.plugin.styles.transitionEase) })
+    transition.update(points, { duration: projectionDuration(s.plugin.styles, [...s.ordinalScale.domain(), ...s.ordinalScale.range(), s.extent.height]), ease: getD3TransitionEase(s.plugin.styles.transitionEase) })
   })
-  return () => { destroy$.next(); transition.stop(); events?.destroy(); root?.remove() }
+  return () => { destroy$.next(); motion.stop(); transition.stop(); events?.destroy(); root?.remove() }
 }
 
 export const RankPoint = defineLayer<RankPlotExtendContext, RankPlotPluginParams, RankPlotRankPointParams>({

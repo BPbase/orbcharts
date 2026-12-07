@@ -1,3 +1,5 @@
+import { createProjectionDuration } from '../../../utils/projectionDuration'
+import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -126,25 +128,12 @@ export function createRankLineCanvas ({
   let builtSegments: BuiltSegment[] = []
   let lineTimer: d3.Timer | null = null
 
-  // highlight 狀態（含 200ms 清除淡回，與 SVG 版一致）
+  // highlight 狀態（含清除淡回，與 SVG 版一致）
   let highlightedSeries = new Set<string>()
   let unhighlightedOpacity = 0.3
-  let fadeT = 1
-  let fadeFromSeries: Set<string> | null = null
-  let fadeFromUnhighlightedOpacity = 0.3
-  let highlightTimer: d3.Timer | null = null
-
-  const getSeriesOpacity = (series: string): number => {
-    const baseOpacity = currentParams.opacity
-    if (highlightedSeries.size > 0) {
-      return highlightedSeries.has(series) ? 1 : unhighlightedOpacity
-    }
-    if (fadeT < 1 && fadeFromSeries) {
-      const from = fadeFromSeries.has(series) ? 1 : fadeFromUnhighlightedOpacity
-      return from + (baseOpacity - from) * d3.easeCubic(fadeT)
-    }
-    return baseOpacity
-  }
+  const motion = createHighlightValues(() => draw())
+  const getSeriesOpacity = (series: string) => motion.value(series,
+    !highlightedSeries.size ? currentParams.opacity : highlightedSeries.has(series) ? 1 : unhighlightedOpacity)
 
   const rebuildPaths = (seriesList: RankLineSeriesDatum[]) => {
     const lineGen = createRankLineGenerator(currentParams.lineCurve)
@@ -166,6 +155,7 @@ export function createRankLineCanvas ({
   }
 
   const draw = () => {
+    motion.beginFrame()
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx) return
 
@@ -202,6 +192,7 @@ export function createRankLineCanvas ({
   const scheduler = createDrawScheduler(draw)
 
   // 資料與參數更新
+  const projectionDuration = createProjectionDuration()
   combineLatest({
     rankedSeriesData: rankedSeriesData$,
     rankMode: rankMode$,
@@ -210,7 +201,7 @@ export function createRankLineCanvas ({
     rankedItemHeight: rankedItemHeight$,
     ordinalScale: ordinalScale$,
     layerParams: layerParams$,
-    transitionDuration: styles$.pipe(map(d => d.transitionDuration), distinctUntilChanged()),
+    styles: styles$,
     transitionEase: styles$.pipe(map(d => d.transitionEase), distinctUntilChanged())
   }).pipe(
     takeUntil(destroy$),
@@ -230,7 +221,7 @@ export function createRankLineCanvas ({
       showZeroValue: data.layerParams.showZeroValue
     })
 
-    const duration = data.transitionDuration
+    const duration = projectionDuration(data.styles, [...data.ordinalScale.domain(), ...data.ordinalScale.range()])
     if (duration > 0 && renderedSeries.length > 0) {
       const fromSnapshot = renderedSeries
       const ease = getD3TransitionEase(data.transitionEase)
@@ -283,39 +274,9 @@ export function createRankLineCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    highlightTimer?.stop()
-    highlightTimer = null
-
-    const nextSet = new Set(data.highlightSeries)
+    highlightedSeries = new Set(data.highlightSeries)
     unhighlightedOpacity = data.styles.unhighlightedOpacity
-
-    if (nextSet.size > 0) {
-      highlightedSeries = nextSet
-      fadeT = 1
-      fadeFromSeries = null
-      scheduler.request()
-      return
-    }
-
-    if (highlightedSeries.size > 0) {
-      fadeFromSeries = new Set(highlightedSeries)
-      fadeFromUnhighlightedOpacity = unhighlightedOpacity
-      highlightedSeries = new Set()
-      fadeT = 0
-      const fadeDuration = 200
-      highlightTimer = d3.timer(elapsed => {
-        fadeT = Math.min(1, elapsed / fadeDuration)
-        scheduler.request()
-        if (fadeT >= 1) {
-          highlightTimer?.stop()
-          highlightTimer = null
-          fadeFromSeries = null
-        }
-      })
-    } else {
-      highlightedSeries = new Set()
-      scheduler.request()
-    }
+    motion.update(highlightedSeries.size ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration)
   })
 
   // 滑鼠事件（透過 core registerCanvasPointerTarget 分派）
@@ -373,7 +334,7 @@ export function createRankLineCanvas ({
     destroy$.next()
     destroy$.complete()
     lineTimer?.stop()
-    highlightTimer?.stop()
+    motion.stop()
     scheduler.stop()
     events.destroy()
   }

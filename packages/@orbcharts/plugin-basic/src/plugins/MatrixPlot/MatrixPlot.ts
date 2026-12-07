@@ -1,3 +1,4 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { type Observable, combineLatest, distinctUntilChanged, map, shareReplay, switchMap } from 'rxjs'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
@@ -30,7 +31,7 @@ export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPl
     const styles = validateObject(p.styles, {
       padding: { toBeTypes: ['object'] }, highlightTarget: { toBeTypes: ['string'] },
       highlightDefault: { toBeTypes: ['string', 'null'] }, unhighlightedOpacity: { toBeTypes: ['number'] },
-      transitionDuration: { toBeTypes: ['number'] }, transitionEase: { toBeTypes: ['string'] }
+      ...MOTION_VALIDATOR_RULES, transitionEase: { toBeTypes: ['string'] }
     })
     return styles.status === 'error' || !p.styles.padding ? styles : validateObject(p.styles.padding, PADDING_VALIDATOR_RULES)
   },

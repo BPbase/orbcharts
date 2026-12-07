@@ -1,3 +1,4 @@
+import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
 import * as d3 from 'd3'
 import {
@@ -84,6 +85,7 @@ export function createChordCanvas ({
   let font = ''
   // d3 can swap the source and target of a ribbon when their relative weights change.
   const ribbonKey = (r: ChordRibbonDatum) => JSON.stringify([r.sourceNode.id, r.targetNode.id].sort())
+  const motion = createHighlightValues(() => draw())
   const enter = createMarkEnter(() => draw())
 
   let highlightNodeIds = new Set<string>()
@@ -91,6 +93,7 @@ export function createChordCanvas ({
   let unhighlightedOpacity = 0.3
 
   const draw = () => {
+    motion.beginFrame()
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !layout || !currentParams || !currentTheme) return
 
@@ -139,7 +142,7 @@ export function createChordCanvas ({
           : currentParams.ribbonOpacity * unhighlightedOpacity
       }
       ctx.save()
-      ctx.globalAlpha = alpha * enter.alpha(ribbonKey(r))
+      ctx.globalAlpha = motion.value(ribbonKey(r), alpha) * enter.alpha(ribbonKey(r))
       ctx.beginPath()
       ribbonGen(r.chord)
       ctx.fillStyle = r.sourceNode.color
@@ -159,7 +162,7 @@ export function createChordCanvas ({
         ? 1
         : unhighlightedOpacity
       ctx.save()
-      ctx.globalAlpha = alpha * enter.alpha('group:' + g.id)
+      ctx.globalAlpha = motion.value('group:' + g.id, alpha) * enter.alpha('group:' + g.id)
       ctx.beginPath()
       arcGen(g)
       ctx.fillStyle = g.datum.color
@@ -184,7 +187,7 @@ export function createChordCanvas ({
           : unhighlightedOpacity
         const t = computeChordLabelTransform(g, currentOuterR, currentParams.labelOffset)
         ctx.save()
-        ctx.globalAlpha = alpha * enter.alpha('group:' + g.id)
+        ctx.globalAlpha = motion.value('group:' + g.id, alpha) * enter.alpha('group:' + g.id)
         ctx.translate(t.x, t.y)
         ctx.rotate(t.rotationRad)
         ctx.textAlign = t.anchor === 'start' ? 'left' : 'right'
@@ -255,7 +258,7 @@ export function createChordCanvas ({
     highlightNodeIds = new Set(data.highlightNodes)
     highlightEdgeIds = new Set(data.highlightEdges)
     unhighlightedOpacity = data.styles.unhighlightedOpacity
-    scheduler.request()
+    motion.update(data.highlightNodes.length || data.highlightEdges.length ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration)
   })
 
   const hitTestCtx = document.createElement('canvas').getContext('2d')
@@ -302,6 +305,7 @@ export function createChordCanvas ({
 
   return () => {
     destroy$.next()
+    motion.stop()
     enter.stop()
     scheduler.stop()
     events.destroy()

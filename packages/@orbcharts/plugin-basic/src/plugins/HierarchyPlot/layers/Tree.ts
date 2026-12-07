@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -69,28 +70,10 @@ function highlight ({
   styles: GraphicStyles
   linkOpacity: number
 }) {
-  nodeSelection.interrupt('highlight')
-  linkSelection.interrupt('highlight')
-
-  if (!ids.length) {
-    nodeSelection
-      .transition('highlight')
-      .duration(200)
-      .style('opacity', 1)
-    linkSelection
-      .transition('highlight')
-      .duration(200)
-      .style('opacity', linkOpacity)
-    return
-  }
-
-  nodeSelection.each((d, i, nodes) => {
-    d3.select(nodes[i]).style('opacity', ids.includes(d.id) ? 1 : styles.unhighlightedOpacity)
-  })
-  linkSelection.each((d, i, nodes) => {
-    const connected = ids.includes(d.source.id) || ids.includes(d.target.id)
-    d3.select(nodes[i]).style('opacity', connected ? linkOpacity : linkOpacity * styles.unhighlightedOpacity)
-  })
+  const active = new Set(ids)
+  highlightOpacity(nodeSelection, active.size > 0, styles, d => !active.size || active.has(d.id) ? 1 : styles.unhighlightedOpacity)
+  highlightOpacity(linkSelection, active.size > 0, styles, d =>
+    !active.size || active.has(d.source.id) || active.has(d.target.id) ? linkOpacity : linkOpacity * styles.unhighlightedOpacity)
 }
 
 export const Tree = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginParams, HierarchyPlotTreeParams>({

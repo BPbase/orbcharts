@@ -114,9 +114,9 @@ function highlightChord ({
   const hasEdgeHighlight = highlightEdgeIds.length > 0
 
   if (!hasNodeHighlight && !hasEdgeHighlight) {
-    groupSelection.transition('highlight').duration(200).style('opacity', 1)
-    ribbonSelection.transition('highlight').duration(200).style('opacity', ribbonOpacity)
-    labelSelection.transition('highlight').duration(200).style('opacity', 1)
+    groupSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', 1)
+    ribbonSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', ribbonOpacity)
+    labelSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', 1)
     return
   }
 
@@ -143,17 +143,17 @@ function highlightChord ({
   }
 
   groupSelection.each((d, i, nodes) => {
-    d3.select(nodes[i]).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
+    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
   })
   labelSelection.each((d, i, nodes) => {
-    d3.select(nodes[i]).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
+    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
   })
   ribbonSelection.each((d, i, nodes) => {
     const rEdgeId = d.edgeDatum?.id ?? d.id
     const isConnected = hasEdgeHighlight
       ? edgeIdSet.has(rEdgeId)
       : (nodeIdSet.has(d.sourceNode.id) || nodeIdSet.has(d.targetNode.id))
-    d3.select(nodes[i]).style(
+    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style(
       'opacity',
       isConnected ? Math.min(1, ribbonOpacity + 0.25) : ribbonOpacity * styles.unhighlightedOpacity
     )

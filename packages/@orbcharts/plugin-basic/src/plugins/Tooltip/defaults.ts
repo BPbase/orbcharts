@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { TooltipTooltipParams, TooltipPluginParams } from './types'
 import type { EventData, ModelDatumMultivariate, ModelDatumSeries } from '@orbcharts/core'
 
@@ -12,7 +13,7 @@ export const DEFAULT_TOOLTIP_PLUGIN_PARAMS: TooltipPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 800,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum: ModelDatumSeries) => true,

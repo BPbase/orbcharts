@@ -1,5 +1,6 @@
+import { createProjectionDuration } from '../../../utils/projectionDuration'
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import { easeCubic, now, select } from 'd3'
-import { GRID_TRANSFORM_DURATION } from '../../../const/gridMotion'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
 import type { LayerSetupProps, Theme, DefineMultiRendererLayerConfig } from '@orbcharts/core'
@@ -50,6 +51,8 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
     const clipId = createUniID('GridPlot', config.name, 'clip')
     const isBubble = config.name === 'CategoryBubble'
     let moveStart = 0
+    let moveDuration = 0
+    const projectionDuration = createProjectionDuration()
     let size = { width: 0, height: 0 }
 
     function emit(eventName: CanvasHoverEventName, m: Frame, event: MouseEvent) {
@@ -66,7 +69,7 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
         if (isBubble) {
           // The mark stores its bounding box; animate the center independently
           // so an ongoing radius transition cannot pull it off its target.
-          const progress = Math.min(1, (now() - moveStart) / GRID_TRANSFORM_DURATION)
+          const progress = moveDuration > 0 ? Math.min(1, (now() - moveStart) / moveDuration) : 1
           const move = easeCubic(progress)
           const fromX = a.x + a.width / 2, fromY = a.y + a.height / 2
           x = fromX + (b.x + b.width / 2 - fromX) * move - width / 2
@@ -84,7 +87,7 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
             .attr('class', 'mark').attr('x', m => m.x).attr('y', m => m.y)
             .attr('width', m => m.width).attr('height', m => m.height)
             .attr('rx', m => m.shape === 'circle' ? m.width / 2 : 0)
-            .attr('fill', m => m.color).attr('opacity', m => m.opacity)
+            .attr('fill', m => m.color).attr('opacity', markOpacity)
             .attr('clip-path', m => 'url(#' + clipId + '-' + m.panel + ')')
             .on('mouseover mousemove mouseout click', (e: MouseEvent, m) => emit(e.type as CanvasHoverEventName, m, e))
         } else if (canvas) {
@@ -95,7 +98,7 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
             ctx.beginPath()
             ctx.rect(m.clip.x, m.clip.y, m.clip.width, m.clip.height)
             ctx.clip()
-            ctx.globalAlpha = m.opacity
+            ctx.globalAlpha = markOpacity(m)
             ctx.fillStyle = m.color
             if (m.shape === 'circle') {
               ctx.beginPath()
@@ -107,6 +110,13 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
         }
       }
     })
+    function markOpacity(mark: Frame) {
+      return isBubble ? highlight.getOpacity(mark.datum.id, mark.opacity)
+        : mark.opacity * highlight.getOpacity(mark.datum.id)
+    }
+    const highlight = createHighlightMotion(() => transition.redraw())
+    combineLatest([context.gridHighlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
+      .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))
     const events = canvas && bindCanvasHoverEvents<Frame>({
       canvas, emit, isSameTarget: (a, b) => a.datum.id === b.datum.id,
       hitTest: (x, y) => transition.getCurrent().findLast(m => {
@@ -120,7 +130,7 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
     combineLatest({
       rows: context.visibleComputedData$, domain: context.categoryScaleDomainValue$, limits: context.filteredMinMaxValue$,
       layout: context.layout$, axes: context.gridAxesTransform$, extent: context.gridAxesSize$, containers: context.gridContainerPosition$,
-      theme: context.theme$, plugin: props.pluginParams$, params: props.layerParams$, size: context.size$, highlights: context.gridHighlight$
+      theme: context.theme$, plugin: props.pluginParams$, params: props.layerParams$, size: context.size$
     }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(s => {
       size = s.size
       const { width, height } = s.extent
@@ -138,7 +148,6 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
           .translate(s.layout.left + c.translate[0], s.layout.top + c.translate[1]).scale(...c.scale).multiply(new DOMMatrix(s.axes.value)) })
         panels.get(c.slotIndex)!.rows.push(row)
       }
-      const ids = new Set(s.highlights.map(d => d.id))
       const clips: { panel: number, clip: Rect }[] = []
       const marks: Frame[] = []
       const mirror = new Set(s.plugin.mirrorSeries)
@@ -151,23 +160,25 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
         for (const m of items) {
           if (!(m.width > 0 && m.height > 0)) continue
           marks.push({ ...m, key: m.datum.id + ':' + m.part, clip, panel,
-            opacity: ids.size && !ids.has(m.datum.id) ? s.plugin.styles.unhighlightedOpacity : (m.opacity ?? 1) })
+            opacity: m.opacity ?? 1 })
         }
       }
       defs?.selectAll<SVGClipPathElement, typeof clips[number]>('clipPath').data(clips, c => c.panel)
         .join('clipPath').attr('id', c => clipId + '-' + c.panel).selectAll('rect').data(c => [c.clip]).join('rect')
         .attr('x', c => c.x).attr('y', c => c.y).attr('width', c => c.width).attr('height', c => c.height)
       const styles = s.plugin.styles
+      moveDuration = projectionDuration(styles, [lo, hi, width, height, ...s.plugin.valueScale.scaleRange])
       if (isBubble) moveStart = now()
-      const duration = isBubble ? Math.max(styles.transitionDuration, GRID_TRANSFORM_DURATION) : styles.transitionDuration
+      const duration = isBubble ? Math.max(styles.transitionDuration, moveDuration) : moveDuration
       const ease = getD3TransitionEase(styles.transitionEase)
       // A shorter (or disabled) size transition must finish on its own clock.
       const shapeProgress = (t: number) => styles.transitionDuration > 0
         ? ease(Math.min(1, t * duration / styles.transitionDuration)) : 1
-      transition.update(marks, { duration, ease: duration > styles.transitionDuration ? shapeProgress : ease })
+      transition.update(marks, { duration, ease: isBubble && duration > styles.transitionDuration ? shapeProgress : ease })
     })
     return () => {
       destroy$.next()
+      highlight.stop()
       transition.stop()
       events?.destroy()
       root?.remove()

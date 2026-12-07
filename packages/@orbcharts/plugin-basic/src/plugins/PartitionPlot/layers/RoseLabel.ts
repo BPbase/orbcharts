@@ -322,20 +322,21 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
   ids: string[]
   pluginParams: PartitionPlotPluginParams
 }) {
+  const duration = ids.length ? pluginParams.styles.highlightEnterDuration : pluginParams.styles.highlightLeaveDuration
   textSelection.interrupt('highlight')
   lineSelection.interrupt('highlight')
   
   if (!ids.length) {
     textSelection
       .transition('highlight')
-      .duration(200)
+      .duration(duration)
       .attr('transform', (d) => {
         return `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
       })
       .style('opacity', 1)
     lineSelection
       .transition('highlight')
-      .duration(200)
+      .duration(duration)
       .style('opacity', 1)
     return
   }
@@ -345,17 +346,15 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
 
     if (ids.includes(d.pieDatum.data.id)) {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', 1)
-        .transition('highlight')
-        .duration(200)
         .attr('transform', (d) => {
           return `translate(${d.mouseoverX + d.collisionShiftX},${d.mouseoverY + d.collisionShiftY})`
         })
     } else {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', pluginParams.styles.unhighlightedOpacity)
-        .transition('highlight')
-        .duration(200)
         .attr('transform', (d) => {
           return `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
         })
@@ -366,14 +365,12 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
 
     if (ids.includes(d.pieDatum.data.id)) {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', 1)
-        .transition('highlight')
-        .duration(200)
     } else {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', pluginParams.styles.unhighlightedOpacity)
-        .transition('highlight')
-        .duration(200)
     }
   })
 }

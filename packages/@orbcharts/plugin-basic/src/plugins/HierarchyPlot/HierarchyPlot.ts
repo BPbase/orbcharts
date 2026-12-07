@@ -1,3 +1,4 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import * as d3 from 'd3'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
@@ -178,9 +179,7 @@ export const HierarchyPlot = definePlotPlugin<
         unhighlightedOpacity: {
           toBeTypes: ['number']
         },
-        transitionDuration: {
-          toBeTypes: ['number']
-        },
+        ...MOTION_VALIDATOR_RULES,
         transitionEase: {
           toBeTypes: ['string']
         }

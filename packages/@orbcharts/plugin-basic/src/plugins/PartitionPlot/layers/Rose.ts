@@ -288,8 +288,8 @@ function createEachRose (pluginName: string, context: {
       const active = ids.has(datum.id)
       const offset = active ? data.layerParams.angleIncreaseWhileHighlight : 0
       d3.select(this).interrupt('highlight')
-        .style('opacity', !ids.size || active ? 1 : data.pluginParams.styles.unhighlightedOpacity)
-        .transition('highlight').duration(active ? 500 : 250).ease(active ? d3.easeElastic : d3.easeCubic)
+        .transition('highlight').duration(ids.size ? data.pluginParams.styles.highlightEnterDuration : data.pluginParams.styles.highlightLeaveDuration)
+        .style('opacity', !ids.size || active ? 1 : data.pluginParams.styles.unhighlightedOpacity).ease(active ? d3.easeElastic : d3.easeCubic)
         .attrTween('d', () => data.tweenArc.call(this, {
           ...datum, startAngle: datum.startAngle - offset, endAngle: datum.endAngle + offset
         }))

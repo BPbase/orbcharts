@@ -74,7 +74,7 @@ export function createFlowSvg ({
   let highlightEdgeIds = new Set<string>()
   let unhighlightedOpacity = 0.25
 
-  const applyHighlight = (animateClear: boolean) => {
+  const applyHighlight = (duration: number) => {
     if (!currentParams) return
     const hasHl = highlightNodeIds.size > 0 || highlightEdgeIds.size > 0
 
@@ -107,10 +107,10 @@ export function createFlowSvg ({
     const hlLinkOpacity = currentParams.linkHighlightOpacity
 
     if (!hasHl) {
-      if (animateClear) {
-        linkPaths.transition('highlight').duration(200).attr('stroke-opacity', baseLinkOpacity)
-        nodeRects.transition('highlight').duration(200).attr('fill-opacity', 1)
-        labelTexts.transition('highlight').duration(200).attr('fill-opacity', 1)
+      if (duration) {
+        linkPaths.transition('highlight').duration(duration).attr('stroke-opacity', baseLinkOpacity)
+        nodeRects.transition('highlight').duration(duration).attr('fill-opacity', 1)
+        labelTexts.transition('highlight').duration(duration).attr('fill-opacity', 1)
       } else {
         linkPaths.attr('stroke-opacity', baseLinkOpacity)
         nodeRects.attr('fill-opacity', 1)
@@ -119,13 +119,14 @@ export function createFlowSvg ({
       return
     }
 
-    linkPaths
+    const linkPathsMotion = duration ? linkPaths.transition('highlight').duration(duration) : linkPaths
+    linkPathsMotion
       .attr('stroke-opacity', d => activeLinkIds.has(d.id) ? hlLinkOpacity : unhighlightedOpacity * baseLinkOpacity)
-      .each(function (d) {
-        if (activeLinkIds.has(d.id)) d3.select(this).raise()
-      })
-    nodeRects.attr('fill-opacity', d => activeNodeIds.has(d.id) ? 1 : unhighlightedOpacity)
-    labelTexts.attr('fill-opacity', d => activeNodeIds.has(d.id) ? 1 : unhighlightedOpacity)
+    linkPaths.each(function (d) { if (activeLinkIds.has(d.id)) d3.select(this).raise() })
+    const nodeRectsMotion = duration ? nodeRects.transition('highlight').duration(duration) : nodeRects
+    nodeRectsMotion.attr('fill-opacity', d => activeNodeIds.has(d.id) ? 1 : unhighlightedOpacity)
+    const labelTextsMotion = duration ? labelTexts.transition('highlight').duration(duration) : labelTexts
+    labelTextsMotion.attr('fill-opacity', d => activeNodeIds.has(d.id) ? 1 : unhighlightedOpacity)
   }
 
   layout$
@@ -335,7 +336,7 @@ export function createFlowSvg ({
         .attr('text-anchor', pos.anchor)
     })
 
-    applyHighlight(false)
+    applyHighlight(0)
   })
 
   combineLatest({
@@ -351,7 +352,7 @@ export function createFlowSvg ({
     highlightEdgeIds = new Set(data.highlightEdges)
     unhighlightedOpacity = data.styles.unhighlightedOpacity
     const nowHl = highlightNodeIds.size > 0 || highlightEdgeIds.size > 0
-    applyHighlight(hadHl && !nowHl)
+    applyHighlight(nowHl ? data.styles.highlightEnterDuration : hadHl ? data.styles.highlightLeaveDuration : 0)
   })
 
   return () => {

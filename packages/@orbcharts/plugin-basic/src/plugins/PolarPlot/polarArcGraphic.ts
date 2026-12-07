@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil, type Observable } from 'rxjs'
 import { prepareCanvasContext } from '@orbcharts/core'
@@ -96,10 +97,10 @@ export function setupPolarArcLayer<P extends PolarArcStyleParams> (
           .classed(createClassName('PolarPlot', layerName, 'bar'), true)
           .attr('d', d => arcGen(d) ?? '')
           .attr('fill', d => d.color)
-          .attr('fill-opacity', d => d.opacity)
+          .attr('fill-opacity', d => d.opacity * highlight.getOpacity(d.id))
           .attr('stroke', strokeColor)
           .attr('stroke-width', strokeWidth)
-          .attr('stroke-opacity', d => d.opacity)
+          .attr('stroke-opacity', d => d.opacity * highlight.getOpacity(d.id))
           .style('cursor', 'pointer')
           .on('mouseover mousemove mouseout click', (event: MouseEvent, d) => {
             event.stopPropagation()
@@ -124,7 +125,7 @@ export function setupPolarArcLayer<P extends PolarArcStyleParams> (
           }
           ctx.beginPath()
           canvasArc(item)
-          ctx.globalAlpha = item.opacity
+          ctx.globalAlpha = item.opacity * highlight.getOpacity(item.id)
           ctx.fillStyle = item.color
           ctx.fill()
           if (strokeWidth > 0 && strokeColor !== 'none') {
@@ -149,10 +150,12 @@ export function setupPolarArcLayer<P extends PolarArcStyleParams> (
       })
     : null
 
+  const highlight = createHighlightMotion(() => transition.redraw())
+  combineLatest([context.gridHighlight$, pluginParams$]).pipe(takeUntil(destroy$))
+    .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))
   combineLatest({
     items: items$,
     geometry: context.polarGeometry$,
-    highlight: context.gridHighlight$,
     pluginParams: pluginParams$,
     layerParams: layerParams$,
     theme: context.theme$,
@@ -161,22 +164,14 @@ export function setupPolarArcLayer<P extends PolarArcStyleParams> (
   }).pipe(
     debounceTime(0),
     takeUntil(destroy$)
-  ).subscribe(({ items, geometry, highlight, pluginParams, layerParams, theme, size, computedData }) => {
+  ).subscribe(({ items, geometry, pluginParams, layerParams, theme, size, computedData }) => {
     currentSize = size
     currentGeometry = geometry
     currentLayerParams = layerParams
     currentTheme = theme
     currentComputedData = computedData
 
-    const highlightedIds = new Set(highlight.map(d => d.id))
-    const unhighlightedOpacity = pluginParams.styles.unhighlightedOpacity
-    const drawItems: PolarArcDrawItem[] = items.map(item => ({
-      ...item,
-      opacity: highlightedIds.size > 0 && !highlightedIds.has(item.id)
-        ? unhighlightedOpacity
-        : 1
-    }))
-
+    const drawItems = items.map(item => ({ ...item, opacity: 1 }))
     transition.update(drawItems, {
       duration: pluginParams.styles.transitionDuration,
       ease: getD3TransitionEase(pluginParams.styles.transitionEase)
@@ -185,6 +180,7 @@ export function setupPolarArcLayer<P extends PolarArcStyleParams> (
 
   return () => {
     destroy$.next()
+    highlight.stop()
     transition.stop()
     pointer?.destroy()
     rootG?.remove()

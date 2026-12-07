@@ -1,3 +1,4 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { combineLatest, debounceTime, distinctUntilChanged, map, shareReplay } from 'rxjs'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
@@ -36,7 +37,7 @@ export const OrbitPlot = definePlotPlugin<OrbitPlotExtendContext, OrbitPlotPlugi
       highlightTarget: { toBeTypes: ['string'] },
       highlightDefault: { toBeTypes: ['string', 'null'] },
       unhighlightedOpacity: { toBeTypes: ['number'] },
-      transitionDuration: { toBeTypes: ['number'] },
+      ...MOTION_VALIDATOR_RULES,
       transitionEase: { toBeTypes: ['string'] }
     })
     if (stylesResult.status === 'error' || !params.styles.padding) return stylesResult

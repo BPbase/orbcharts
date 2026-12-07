@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import { DEFAULT_DOTS_PARAMS } from '../GridPlot/defaults'
 import type {
   RankPlotPluginParams,
@@ -29,7 +30,7 @@ export const DEFAULT_RANK_PLOT_PLUGIN_PARAMS: RankPlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 100,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum) => true,

@@ -100,10 +100,13 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 | `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | highlight 的觸發單位 |
 | `highlightDefault` | `string \| null` | 預設 highlight 的目標 id |
 | `unhighlightedOpacity` | `number` | 未被 highlight 時的透明度 |
-| `transitionDuration` | `number` | 動畫時間（毫秒） |
+| `transitionDuration` | `number` | 圖形進場、資料或參數改變造成的圖形變化 (500 ms) |
+| `viewportTransitionDuration` | `number` | 縮放或平移時，圖形與座標軸移到新位置 (100 ms) |
+| `highlightEnterDuration` | `number` | 移入資料或切換高亮目標 (0 ms) |
+| `highlightLeaveDuration` | `number` | 清除高亮後恢復原本的透明度 (200 ms) |
 | `transitionEase` | `string` | 動畫緩動函式（D3 ease 名稱，如 `'easeCubic'`） |
 
-> **注意**：`padding` 與 `transitionDuration` 的**預設值因 Plugin 而異**（例如 ScatterPlot 的動畫較短）。請以各 Plugin 頁面標示的預設值為準。
+> [動畫設定](/docs/guides/animation)
 
 #### 自動留白
 

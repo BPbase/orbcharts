@@ -1,4 +1,4 @@
-import { GRID_TRANSFORM_DURATION } from '../const/gridMotion'
+import { createHighlightMotion } from '../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { bindCanvasHoverEvents } from '../utils/canvasHoverEvents'
 import {
@@ -30,8 +30,8 @@ import { interpolateMatrix } from '../utils/canvasTransition'
 /**
  * 長條圖的 canvas 版本：資料計算、幾何與動畫規則皆與 SVG 版（BaseBar）相同
  * - 首次進場依類別錯開；更新時從目前矩形接續變化位置與尺寸
- * - 圖形群組的變形（縮放）以 50ms 補間，同 SVG 群組 transform 的 transition
- * - highlight：套用時立即改變透明度，清除時以 200ms 淡回
+ * - 圖形群組的變形（縮放）依 viewportTransitionDuration 補間，同 SVG 群組 transform 的 transition
+ * - highlight：進入與清除高亮的時間由 styles 控制
  * - 事件：以座標判斷命中的長條，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click
  */
 interface BaseBarCanvasContext {
@@ -66,8 +66,6 @@ interface BarState extends BarRect {
 
 const canvasBarMotion = barTransitionForLayer<BarState>()
 
-// 清除 highlight 時淡回的時間（同 SVG 版）
-const HIGHLIGHT_CLEAR_DURATION = 200
 
 export function createBaseBarCanvas ({
   canvas,
@@ -190,21 +188,8 @@ export function createBaseBarCanvas ({
 
   // -- highlight --
 
-  let highlightIds = new Set<string>()
-  let unhighlightedOpacity = 1
-  let highlightFade = 1 // 清除 highlight 時，未 highlight 的長條從 unhighlightedOpacity 淡回 1 的進度
-  let fadingFromIds = new Set<string>()
-  let highlightTimer: d3.Timer | null = null
-
-  const getOpacity = (id: string) => {
-    if (highlightIds.size) {
-      return highlightIds.has(id) ? 1 : unhighlightedOpacity
-    }
-    if (highlightFade < 1 && fadingFromIds.size && !fadingFromIds.has(id)) {
-      return unhighlightedOpacity + (1 - unhighlightedOpacity) * highlightFade
-    }
-    return 1
-  }
+  const highlight = createHighlightMotion(() => transition.redraw())
+  const getOpacity = highlight.getOpacity
 
   // -- 繪製 --
 
@@ -232,7 +217,7 @@ export function createBaseBarCanvas ({
       ctx.setTransform(pixelMatrix.multiply(seriesMatrix).multiply(graphicMatrix))
 
       // 依顏色與透明度分批填色，減少狀態切換（沒有 highlight 時只依顏色分批）
-      const isOpacityUniform = !highlightIds.size && (highlightFade >= 1 || !fadingFromIds.size)
+      const isOpacityUniform = highlight.isOpacityUniform()
       const batches = new Map<string, BarState[]>()
       for (const bar of seriesBars) {
         const key = isOpacityUniform ? bar.color : `${bar.color}|${getOpacity(bar.id)}`
@@ -276,13 +261,14 @@ export function createBaseBarCanvas ({
     })
   })
 
-  // 外層變形與尺寸改變：重新繪製；圖形群組的變形以 50ms 補間
+  // 外層變形與尺寸改變：重新繪製；圖形群組的變形依 viewportTransitionDuration 補間
   combineLatest({
     size: size$,
     layout: layout$,
     gridContainerPosition: gridContainerPosition$,
     gridAxesTransform: gridAxesTransform$,
     gridAxesSize: gridAxesSize$,
+    styles: styles$,
     gridGraphicTransform: gridGraphicTransform$
   }).pipe(
     takeUntil(destroy$),
@@ -302,7 +288,7 @@ export function createBaseBarCanvas ({
     graphicMatrixFrom = graphicMatrix
     graphicMatrixTo = nextGraphicMatrix
     // 第一次繪製直接套用（不從單位矩陣補間）
-    if (!hasGraphicMatrix) {
+    if (!hasGraphicMatrix || data.styles.viewportTransitionDuration === 0) {
       hasGraphicMatrix = true
       graphicMatrix = nextGraphicMatrix
       transition.redraw()
@@ -313,7 +299,7 @@ export function createBaseBarCanvas ({
       return
     }
     graphicTimer = d3.timer(elapsed => {
-      const t = d3.easeCubic(Math.min(1, elapsed / GRID_TRANSFORM_DURATION))
+      const t = d3.easeCubic(Math.min(1, elapsed / data.styles.viewportTransitionDuration))
       graphicMatrix = interpolateMatrix(graphicMatrixFrom, graphicMatrixTo, t)
       transition.redraw()
       if (t >= 1) {
@@ -331,27 +317,7 @@ export function createBaseBarCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    highlightTimer?.stop()
-    unhighlightedOpacity = data.styles.unhighlightedOpacity
-    if (data.highlight.length) {
-      highlightIds = new Set(data.highlight)
-      highlightFade = 1
-      transition.redraw()
-      return
-    }
-    // 清除 highlight：以 200ms 淡回
-    fadingFromIds = highlightIds
-    highlightIds = new Set()
-    highlightFade = 0
-    highlightTimer = d3.timer(elapsed => {
-      highlightFade = Math.min(1, elapsed / HIGHLIGHT_CLEAR_DURATION)
-      transition.redraw()
-      if (highlightFade >= 1) {
-        highlightTimer?.stop()
-        highlightTimer = null
-        fadingFromIds = new Set()
-      }
-    })
+    highlight.update(data.highlight, data.styles)
   })
 
   // -- 事件：以座標判斷命中的長條 --
@@ -397,7 +363,7 @@ export function createBaseBarCanvas ({
     destroy$.next()
     transition.stop()
     graphicTimer?.stop()
-    highlightTimer?.stop()
+    highlight.stop()
     events.destroy()
   }
 }

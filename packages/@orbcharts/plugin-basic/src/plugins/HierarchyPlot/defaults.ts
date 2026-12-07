@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type {
   HierarchyPlotPluginParams,
   HierarchyPlotTreemapParams,
@@ -19,7 +20,7 @@ export const DEFAULT_HIERARCHY_PLOT_PLUGIN_PARAMS: HierarchyPlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 800,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum) => true,

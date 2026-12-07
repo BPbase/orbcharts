@@ -1,3 +1,4 @@
+import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import * as d3 from 'd3'
 import { combineLatest, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext, validateObject } from '@orbcharts/core'
@@ -50,11 +51,17 @@ function setupGroupHull (
     context.setGroupClusterStrength(Math.max(0, Math.min(1, params.clusterStrength)))
   })
 
+  let redraw = () => {}
+  let highlightedSeries = new Set<string>()
+  const motion = createHighlightValues(() => redraw())
+  combineLatest([context.graphHighlightNodes$, pluginParams$]).pipe(takeUntil(destroy$)).subscribe(([nodes, plugin]) => {
+    highlightedSeries = new Set(nodes.map(n => n.series))
+    motion.update(highlightedSeries.size ? plugin.styles.highlightEnterDuration : plugin.styles.highlightLeaveDuration)
+  })
   combineLatest({
     scene: context.forceScene$,
     layout: context.layout$,
     size: context.size$,
-    highlightNodes: context.graphHighlightNodes$,
     pluginParams: pluginParams$,
     layerParams: layerParams$,
     theme: context.theme$,
@@ -65,127 +72,122 @@ function setupGroupHull (
     scene,
     layout,
     size,
-    highlightNodes,
     pluginParams,
     layerParams,
     theme,
     fontSizePx
   }) => {
     const hulls = computeGroupHulls(scene.nodes, layerParams.padding)
-    const highlightedSeries = new Set(highlightNodes.map(n => n.series))
-    const hasHighlight = highlightedSeries.size > 0
-    const unhighlightedOpacity = pluginParams.styles.unhighlightedOpacity
+    const fill = (series: string) => motion.value('fill:' + series, !highlightedSeries.size ? layerParams.fillOpacity :
+      highlightedSeries.has(series) ? Math.min(1, layerParams.fillOpacity * 1.6) : layerParams.fillOpacity * pluginParams.styles.unhighlightedOpacity)
+    const stroke = (series: string) => motion.value('stroke:' + series,
+      !highlightedSeries.size || highlightedSeries.has(series) ? 0.75 : pluginParams.styles.unhighlightedOpacity)
+    const label = (series: string) => motion.value('label:' + series,
+      !highlightedSeries.size || highlightedSeries.has(series) ? 1 : pluginParams.styles.unhighlightedOpacity)
     const bgColor = getColor('background', theme)
     const dashAttr = layerParams.strokeDashArray === 'none' ? null : layerParams.strokeDashArray
     const dashNums = parseDashArray(layerParams.strokeDashArray)
     const labelSize = Math.max(11, Math.round(fontSizePx * 0.92))
     const { x: tx, y: ty, k } = scene.transform
 
-    if (rootG && transformG && hullG && labelG) {
-      rootG.attr('transform', `translate(${layout.left}, ${layout.top})`)
-      transformG.attr('transform', `translate(${tx}, ${ty}) scale(${k})`)
+    redraw = () => {
+      motion.beginFrame()
+      if (rootG && transformG && hullG && labelG) {
+        rootG.attr('transform', `translate(${layout.left}, ${layout.top})`)
+        transformG.attr('transform', `translate(${tx}, ${ty}) scale(${k})`)
 
-      hullG
-        .selectAll<SVGPathElement, GroupHullItem>('path')
-        .data(hulls, d => d.series)
-        .join('path')
-        .classed(createClassName(pluginName, layerName, 'hull'), true)
-        .attr('d', d => d.path)
-        .attr('fill', d => d.color)
-        .attr('fill-opacity', d => {
-          if (!hasHighlight) return layerParams.fillOpacity
-          return highlightedSeries.has(d.series)
-            ? Math.min(1, layerParams.fillOpacity * 1.6)
-            : layerParams.fillOpacity * unhighlightedOpacity
-        })
-        .attr('stroke', d => d.color)
-        .attr('stroke-width', layerParams.strokeWidth / Math.max(0.25, k))
-        .attr('stroke-opacity', d => (!hasHighlight || highlightedSeries.has(d.series) ? 0.75 : unhighlightedOpacity))
-        .attr('stroke-dasharray', dashAttr)
+        hullG
+          .selectAll<SVGPathElement, GroupHullItem>('path')
+          .data(hulls, d => d.series)
+          .join('path')
+          .classed(createClassName(pluginName, layerName, 'hull'), true)
+          .attr('d', d => d.path)
+          .attr('fill', d => d.color)
+          .attr('fill-opacity', d => fill(d.series))
+          .attr('stroke', d => d.color)
+          .attr('stroke-width', layerParams.strokeWidth / Math.max(0.25, k))
+          .attr('stroke-opacity', d => stroke(d.series))
+          .attr('stroke-dasharray', dashAttr)
 
-      const labelData = layerParams.labelVisible ? hulls : []
-      labelG
-        .selectAll<SVGTextElement, GroupHullItem>('text')
-        .data(labelData, d => d.series)
-        .join('text')
-        .classed(createClassName(pluginName, layerName, 'label'), true)
-        .attr('x', d => d.labelX)
-        .attr('y', d => d.labelY)
-        .attr('text-anchor', 'middle')
-        .attr('dominant-baseline', 'auto')
-        .attr('font-size', `${labelSize / Math.max(0.5, k)}px`)
-        .attr('font-weight', '600')
-        .attr('fill', d => resolveLabelColor(d, layerParams.labelColorType, theme))
-        .attr('opacity', d => (!hasHighlight || highlightedSeries.has(d.series) ? 1 : unhighlightedOpacity))
-        .style('paint-order', 'stroke')
-        .style('stroke', bgColor)
-        .style('stroke-width', `${3 / Math.max(0.5, k)}px`)
-        .style('stroke-linejoin', 'round')
-        .text(d => d.series)
-    } else if (canvas) {
-      const ctx = prepareCanvasContext(canvas, size)
-      if (!ctx) return
-      const dpr = window.devicePixelRatio || 1
-      ctx.setTransform(
-        dpr * k, 0, 0, dpr * k,
-        dpr * (layout.left + tx),
-        dpr * (layout.top + ty)
-      )
+        const labelData = layerParams.labelVisible ? hulls : []
+        labelG
+          .selectAll<SVGTextElement, GroupHullItem>('text')
+          .data(labelData, d => d.series)
+          .join('text')
+          .classed(createClassName(pluginName, layerName, 'label'), true)
+          .attr('x', d => d.labelX)
+          .attr('y', d => d.labelY)
+          .attr('text-anchor', 'middle')
+          .attr('dominant-baseline', 'auto')
+          .attr('font-size', `${labelSize / Math.max(0.5, k)}px`)
+          .attr('font-weight', '600')
+          .attr('fill', d => resolveLabelColor(d, layerParams.labelColorType, theme))
+          .attr('opacity', d => label(d.series))
+          .style('paint-order', 'stroke')
+          .style('stroke', bgColor)
+          .style('stroke-width', `${3 / Math.max(0.5, k)}px`)
+          .style('stroke-linejoin', 'round')
+          .text(d => d.series)
+      } else if (canvas) {
+        const ctx = prepareCanvasContext(canvas, size)
+        if (!ctx) return
+        const dpr = window.devicePixelRatio || 1
+        ctx.setTransform(
+          dpr * k, 0, 0, dpr * k,
+          dpr * (layout.left + tx),
+          dpr * (layout.top + ty)
+        )
 
-      const lineGen = d3.line<[number, number]>()
-        .x(d => d[0])
-        .y(d => d[1])
-        .curve(d3.curveCatmullRomClosed.alpha(0.5))
-        .context(ctx)
+        const lineGen = d3.line<[number, number]>()
+          .x(d => d[0])
+          .y(d => d[1])
+          .curve(d3.curveCatmullRomClosed.alpha(0.5))
+          .context(ctx)
 
-      for (const h of hulls) {
-        const isActive = !hasHighlight || highlightedSeries.has(h.series)
-        const fillAlpha = !hasHighlight
-          ? layerParams.fillOpacity
-          : isActive
-            ? Math.min(1, layerParams.fillOpacity * 1.6)
-            : layerParams.fillOpacity * unhighlightedOpacity
-        const strokeAlpha = isActive ? 0.75 : unhighlightedOpacity
-
-        ctx.beginPath()
-        lineGen(h.polygon)
-        if (fillAlpha > 0) {
-          ctx.globalAlpha = fillAlpha
-          ctx.fillStyle = h.color
-          ctx.fill()
-        }
-        if (layerParams.strokeWidth > 0) {
-          ctx.globalAlpha = strokeAlpha
-          ctx.strokeStyle = h.color
-          ctx.lineWidth = layerParams.strokeWidth / Math.max(0.25, k)
-          ctx.setLineDash(dashNums)
-          ctx.stroke()
-          ctx.setLineDash([])
-        }
-      }
-
-      if (layerParams.labelVisible) {
-        const invScale = 1 / Math.max(0.5, k)
-        ctx.font = `600 ${labelSize * invScale}px sans-serif`
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'alphabetic'
-        ctx.lineJoin = 'round'
         for (const h of hulls) {
-          const isActive = !hasHighlight || highlightedSeries.has(h.series)
-          ctx.globalAlpha = isActive ? 1 : unhighlightedOpacity
-          ctx.lineWidth = 3 * invScale
-          ctx.strokeStyle = bgColor
-          ctx.strokeText(h.series, h.labelX, h.labelY)
-          ctx.fillStyle = resolveLabelColor(h, layerParams.labelColorType, theme)
-          ctx.fillText(h.series, h.labelX, h.labelY)
+          const fillAlpha = fill(h.series)
+          const strokeAlpha = stroke(h.series)
+          ctx.beginPath()
+          lineGen(h.polygon)
+          if (fillAlpha > 0) {
+            ctx.globalAlpha = fillAlpha
+            ctx.fillStyle = h.color
+            ctx.fill()
+          }
+          if (layerParams.strokeWidth > 0) {
+            ctx.globalAlpha = strokeAlpha
+            ctx.strokeStyle = h.color
+            ctx.lineWidth = layerParams.strokeWidth / Math.max(0.25, k)
+            ctx.setLineDash(dashNums)
+            ctx.stroke()
+            ctx.setLineDash([])
+          }
         }
-      }
 
-      ctx.globalAlpha = 1
+        if (layerParams.labelVisible) {
+          const invScale = 1 / Math.max(0.5, k)
+          ctx.font = `600 ${labelSize * invScale}px sans-serif`
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'alphabetic'
+          ctx.lineJoin = 'round'
+          for (const h of hulls) {
+            ctx.globalAlpha = label(h.series)
+            ctx.lineWidth = 3 * invScale
+            ctx.strokeStyle = bgColor
+            ctx.strokeText(h.series, h.labelX, h.labelY)
+            ctx.fillStyle = resolveLabelColor(h, layerParams.labelColorType, theme)
+            ctx.fillText(h.series, h.labelX, h.labelY)
+          }
+        }
+
+        ctx.globalAlpha = 1
+      }
     }
+    redraw()
   })
 
   return () => {
+    motion.stop()
     destroy$.next()
     context.setGroupClusterStrength(0)
     rootG?.remove()

@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../shared/highlightMotion'
 import { path, scaleLinear, select } from 'd3'
 import { combineLatest, debounceTime, map, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
@@ -79,6 +80,11 @@ export function distributionLayer<P extends object>(
     function emit(eventName: CanvasHoverEventName, m: Frame, event: MouseEvent) {
       context.eventTrigger$.next({ pluginName: 'DistributionPlot', layerName: config.name, eventName, target: m.datum, event })
     }
+    function opacity(mark: Frame) {
+      let alpha = highlight.getOpacity(mark.datum.id)
+      for (const member of mark.members ?? []) alpha = Math.max(alpha, highlight.getOpacity(member.id))
+      return mark.opacity * alpha
+    }
     const transition = createCanvasTransition<Frame>({
       key: m => m.key,
       enter: m => ({ ...m, opacity: 0 }),
@@ -88,7 +94,7 @@ export function distributionLayer<P extends object>(
         if (svg) {
           svg.selectAll<SVGPathElement, Frame>('path').data(marks, m => m.key).join('path')
             .attr('d', m => m.path).attr('transform', m => `translate(${m.x},${m.y})`)
-            .attr('opacity', m => m.opacity).attr('fill', m => m.datum.color).attr('fill-opacity', m => m.fillOpacity ?? 1)
+            .attr('opacity', m => opacity(m)).attr('fill', m => m.datum.color).attr('fill-opacity', m => m.fillOpacity ?? 1)
             .attr('stroke', m => m.datum.color).attr('stroke-width', m => m.strokeWidth ?? 0)
             .style('cursor', 'pointer').on('mouseover mouseout mousemove click', (e: MouseEvent, m) => emit(e.type as CanvasHoverEventName, m, e))
         } else if (canvas) {
@@ -98,11 +104,11 @@ export function distributionLayer<P extends object>(
             ctx.save()
             ctx.translate(m.x, m.y)
             ctx.fillStyle = m.datum.color
-            ctx.globalAlpha = m.opacity * (m.fillOpacity ?? 1)
+            ctx.globalAlpha = opacity(m) * (m.fillOpacity ?? 1)
             ctx.fill(m.shape)
             if (m.strokeWidth) {
               ctx.strokeStyle = m.datum.color
-              ctx.globalAlpha = m.opacity
+              ctx.globalAlpha = opacity(m)
               ctx.lineWidth = m.strokeWidth
               ctx.stroke(m.shape)
             }
@@ -111,6 +117,9 @@ export function distributionLayer<P extends object>(
         }
       }
     })
+    const highlight = createHighlightMotion(() => transition.redraw())
+    combineLatest([context.highlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
+      .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))
     const events = canvas && bindCanvasHoverEvents<Frame>({
       canvas, emit, isSameTarget: (a, b) => a.key === b.key,
       hitTest(x, y) {
@@ -135,17 +144,17 @@ export function distributionLayer<P extends object>(
         return marks.map(m => ({ ...m, x: layout.left + m.x, y: layout.top + m.y, shape: new Path2D(m.path) }))
       })
     )
-    combineLatest({ marks: geometry$, highlight: context.highlight$, params: props.pluginParams$, size: context.size$ })
-      .pipe(debounceTime(0), takeUntil(destroy$)).subscribe(({ marks, highlight, params, size: nextSize }) => {
+    combineLatest({ marks: geometry$, params: props.pluginParams$, size: context.size$ })
+      .pipe(debounceTime(0), takeUntil(destroy$)).subscribe(({ marks, params, size: nextSize }) => {
         size = nextSize
-        const ids = new Set(highlight.map(d => d.id))
         transition.update(marks.map(m => ({
           ...m,
-          opacity: !ids.size || ids.has(m.datum.id) || m.members?.some(d => ids.has(d.id)) ? 1 : params.styles.unhighlightedOpacity
+          opacity: 1
         })), { duration: params.styles.transitionDuration, ease: getD3TransitionEase(params.styles.transitionEase) })
       })
     return () => {
       destroy$.next()
+      highlight.stop()
       transition.stop()
       events?.destroy()
       svg?.remove()

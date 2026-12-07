@@ -199,8 +199,6 @@ function renderLine ({ selection, pluginName, lineData, theme }: {
       },
       update => {
         const updateSelection = update
-          .transition()
-          .duration(50)
           .attr('x1', d => d.x1)
           .attr('y1', d => d.y1)
           .attr('x2', d => d.x2)
@@ -249,8 +247,6 @@ function renderLabel ({ selection, labelData, layerParams, theme, textReverseTra
       },
       update => {
         const updateSelection = update
-          .transition()
-          .duration(50)
           .attr("transform", (d, i) => {
             return `translate(${d.x}, ${d.y})`
           })
@@ -436,6 +432,8 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
       defsSelection$,
       graphicGSelection$
     } = multivariateSelectionsObservable({
+      destroy$,
+      styles$: pluginParams$.pipe(map(p => p.styles)),
       selection: d3.select(svgG),
       pluginName,
       layerName,

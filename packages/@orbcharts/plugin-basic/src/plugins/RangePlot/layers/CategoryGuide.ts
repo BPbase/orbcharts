@@ -118,7 +118,6 @@ function renderLine ({ selection, lineData, layerParams, theme }: {
         .attr('x2', d => d.x2)
         .attr('y2', d => d.y2),
       update => update
-        .transition().duration(50)
         .attr('x1', d => d.x1)
         .attr('y1', d => d.y1)
         .attr('x2', d => d.x2)
@@ -152,7 +151,6 @@ function renderLabel ({ selection, labelData, layerParams, theme, textReverseTra
         .style('cursor', 'pointer')
         .attr('transform', d => `translate(${d.x}, ${d.y})`),
       update => update
-        .transition().duration(50)
         .attr('transform', d => `translate(${d.x}, ${d.y})`),
       exit => exit.remove()
     )
@@ -267,6 +265,8 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
       .attr('opacity', 0)
 
     const { axesSelection$ } = gridSelectionsObservable({
+      destroy$,
+      styles$: pluginParams$.pipe(map(p => p.styles)),
       selection: d3.select(svgG),
       pluginName,
       layerName,

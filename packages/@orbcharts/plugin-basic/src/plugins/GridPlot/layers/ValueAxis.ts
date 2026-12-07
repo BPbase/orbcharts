@@ -137,6 +137,7 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
     })
 
     const unsubscribeBaseValueAxis = createBaseValueAxis({
+      viewportDuration$: pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration)),
       selection: d3.select(svgG),
       pluginName,
       layerName,

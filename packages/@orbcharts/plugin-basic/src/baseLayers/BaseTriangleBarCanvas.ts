@@ -35,8 +35,8 @@ import {
  * - 三角形路徑：M(-w/2, zeroY) L(0, axisY) (w/2, zeroY)，填色為由下（linearGradientOpacity[0]）到上（[1]）的漸層，外框為 1px（non-scaling-stroke）
  * - 進場：頂點從零點開始；更新：位置立即改變，路徑的數值（半寬、零點、頂點）補間（同 d3 對 path d 字串的數值補間）；消失：立即移除
  * - SVG 版的 data join 沒有 key（依索引對應），canvas 版同樣以「series 位置 + 索引」對應
- * - 依類別索引延遲；圖形群組的變形以 50ms 補間
- * - highlight：套用時立即改變透明度，清除時以 200ms 淡回
+ * - 依類別索引延遲；圖形群組的變形依 viewportTransitionDuration 補間
+ * - highlight：進入與清除高亮的時間由 styles 控制
  * - 事件：以座標判斷命中的三角形，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click
  */
 interface BaseTriangleBarCanvasContext {
@@ -143,6 +143,7 @@ export function createBaseTriangleBarCanvas ({
 
   const redraw = () => transition.redraw()
   const frameState = observeGridCanvasFrame({
+    styles$,
     destroy$,
     size$,
     layout$,

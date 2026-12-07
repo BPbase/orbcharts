@@ -1,3 +1,4 @@
+import { directPanUpdates } from '../utils/directPan'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -28,7 +29,7 @@ import type { BaseLayerFn } from '../types/BaseLayer'
 import { parseTickFormatValue, getTickTextTransform } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
-import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
 import { resolveCategoryTicks, resolveDeprecatedNull } from '../utils/autoTicks'
 import type { GridCategoryScale } from '../utils/continuousTime'
 import { continuousTimeTicks, resolveTimeCategoryTicks } from '../utils/timeTicks'
@@ -270,7 +271,9 @@ function renderAxisLabel ({ selection, categoryLabelClassName, baseCategoryAxisP
 
 }
 
-function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTextAlign, gridAxesSize, categoryAxisPosition, categoryScale, categoryScaleDomain, categoryLabelData, textReverseTransform, theme, fontSizePx }: {
+function renderAxis ({ directPan, viewportDuration, selection, xAxisClassName, baseCategoryAxisParams, tickTextAlign, gridAxesSize, categoryAxisPosition, categoryScale, categoryScaleDomain, categoryLabelData, textReverseTransform, theme, fontSizePx }: {
+  directPan: boolean
+  viewportDuration: number
   selection: d3.Selection<SVGGElement, any, any, any>,
   xAxisClassName: string
   baseCategoryAxisParams: ResolvedCategoryAxisParams
@@ -309,39 +312,37 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
     })
     .tickPadding(tickPadding)
 
-  const xAxisEl = xAxisSelection
-    .transition()
-    .duration(100)
-    .ease(d3.easeLinear) // 線性的 - 當托曳或快速變動的時候比較滑順
-    .call(xAxis)
-    
-    .on('end', (self, t) => {
-      // 先等transition結束再處理文字，否則會被原本的文字覆蓋
-      xAxisSelection
-        .selectAll('.tick text')
-        .each((categoryIndex: number, i, n) => {
-          // const categoryLabel = categoryLabels[categoryIndex] ?? '' // 非整數index不顯示
-          // const categoryLabelText = parseTickFormatValue(categoryLabel, baseCategoryAxisParams.tickFormat)
-          const textArr = baseCategoryAxisParams.continuousLabels?.get(categoryIndex)?.split('\n') ?? categoryLabelData[categoryIndex]?.textArr ?? []
+  const formatTicks = () => {
+    xAxisSelection
+      .selectAll('.tick text')
+      .each((categoryIndex: number, i, n) => {
+        const textArr = baseCategoryAxisParams.continuousLabels?.get(categoryIndex)?.split('\n') ?? categoryLabelData[categoryIndex]?.textArr ?? []
 
-          // 將原本單行文字改為多行文字
-          renderTspansOnAxis(d3.select(n[i]), {
-            textArr,
-            textSizePx: fontSizePx,
-            categoryAxisPosition: categoryAxisPosition,
-            isContainerRotated: true
-          })
+        // 將原本單行文字改為多行文字
+        renderTspansOnAxis(d3.select(n[i]), {
+          textArr,
+          textSizePx: fontSizePx,
+          categoryAxisPosition: categoryAxisPosition,
+          isContainerRotated: true
         })
-    })
+      })
+  }
+  if (directPan) {
+    xAxisSelection.selectAll('*').interrupt()
+    xAxisSelection.interrupt().call(xAxis)
+    formatTicks()
+  } else {
+    xAxisSelection.transition().duration(viewportDuration).ease(d3.easeLinear).call(xAxis).on('end', formatTicks)
+  }
 
-  xAxisEl.selectAll('line')
+  xAxisSelection.selectAll('line')
     .style('fill', 'none')
     .style('stroke', baseCategoryAxisParams.tickLineVisible == true ? getColor(baseCategoryAxisParams.tickColorType, theme) : 'none')
     .style('stroke-dasharray', baseCategoryAxisParams.tickLineDashArray)
     .style('vector-effect', 'non-scaling-stroke') // 避免 scale 導致線條變形
     .attr('pointer-events', 'none')
 
-  xAxisEl.selectAll('path')
+  xAxisSelection.selectAll('path')
     .style('fill', 'none')
     .style('stroke', baseCategoryAxisParams.axisLineVisible == true ? getColor(baseCategoryAxisParams.axisLineColorType, theme) : 'none')
     .style('shape-rendering', 'crispEdges')
@@ -839,7 +840,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       layout$,
       getSvgG: () => selection.node(),
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${xAxisClassName} .tick text`).nodes(),
-      settleTime: TICK_SETTLE_TIME
+      settleTime$: styles$.pipe(map(s => s.viewportTransitionDuration))
     })
 
     combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(
@@ -869,6 +870,8 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
   ).subscribe(data => {
 
     renderAxis({
+      directPan: directPanUpdates.has(data.categoryAxis.scaleDomain),
+      viewportDuration: data.styles.viewportTransitionDuration,
       selection: data.axisSelection,
       xAxisClassName,
       baseCategoryAxisParams: data.baseCategoryAxisParams,

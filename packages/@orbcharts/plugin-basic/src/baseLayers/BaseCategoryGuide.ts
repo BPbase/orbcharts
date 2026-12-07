@@ -43,6 +43,7 @@ export interface BaseCategoryGuideParams {
 }
 
 export interface BaseCategoryGuideContext {
+
   // The D3 selection to render the guide line and label into
   selection$: Observable<d3.Selection<any, unknown, any, unknown>>
   pluginName: string
@@ -174,7 +175,6 @@ function renderLine({
         .attr('x1', d => d.x1).attr('y1', d => d.y1)
         .attr('x2', d => d.x2).attr('y2', d => d.y2),
       update => update
-        .transition().duration(50)
         .attr('x1', d => d.x1).attr('y1', d => d.y1)
         .attr('x2', d => d.x2).attr('y2', d => d.y2),
       exit => exit.remove()
@@ -217,7 +217,6 @@ function renderLabel({
         .style('cursor', 'pointer')
         .attr('transform', d => `translate(${d.x}, ${d.y})`),
       update => update
-        .transition().duration(50)
         .attr('transform', d => `translate(${d.x}, ${d.y})`),
       exit => exit.remove()
     )
@@ -328,7 +327,6 @@ export function renderAxisAlignedLabel({
         .style('cursor', 'pointer')
         .attr('transform', d => `translate(${d.x}, 0)`),
       update => update
-        .transition().duration(50)
         .attr('transform', d => `translate(${d.x}, 0)`),
       exit => exit.remove()
     )
@@ -397,6 +395,7 @@ function removeLabel(
 }
 
 export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
+
   selection$,
   pluginName,
   layerName,
@@ -425,6 +424,7 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
   // ---- Render guide on mouse move ----
   combineLatest({
     selection: selection$,
+
     categoryPosition: categoryPosition$,
     gridAxesSize: gridAxesSize$,
     layerParams: layerParams$,

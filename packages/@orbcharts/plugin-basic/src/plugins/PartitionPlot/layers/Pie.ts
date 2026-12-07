@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineSVGLayer, validateObject } from '@orbcharts/core'
@@ -66,7 +67,11 @@ export const Pie = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPlugi
     const pathClass = createClassName(pluginName, layerName, 'path')
     const displayed = new WeakMap<SVGGElement, Geometry>()
     let highlighted = new Set<string>()
-    let opacity = 1
+    const motion = createHighlightMotion(() => {
+      root.selectAll<SVGGElement, PieDatum>('g.' + className).each(function (slice) {
+        this.firstElementChild?.setAttribute('opacity', String(motion.getOpacity(slice.id)))
+      })
+    })
     const emphasis = new WeakMap<SVGGElement, number>()
     const arc = d3.arc<Geometry>().padRadius(d => d.outerRadius)
     function paint(group: SVGGElement, shape: Geometry, slice: PieDatum) {
@@ -74,15 +79,16 @@ export const Pie = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPlugi
       const path = group.firstElementChild!
       group.setAttribute('transform', `translate(${shape.x}, ${shape.y})`)
       path.setAttribute('d', arc({ ...shape, outerRadius: shape.outerRadius + mix * (shape.highlightedRadius - shape.outerRadius) }) ?? '')
-      path.setAttribute('opacity', !highlighted.size || highlighted.has(slice.id) ? '1' : String(opacity))
+      path.setAttribute('opacity', String(motion.getOpacity(slice.id)))
     }
-    context.seriesHighlight$.pipe(takeUntil(destroy$)).subscribe(data => {
+    combineLatest([context.seriesHighlight$, pluginParams$]).pipe(takeUntil(destroy$)).subscribe(([data, plugin]) => {
       highlighted = new Set(data.map(d => d.id))
+      motion.update([...highlighted], plugin.styles)
       root.selectAll<SVGGElement, PieDatum>('g.' + className).each(function (d) {
         const target = Number(highlighted.has(d.id))
         const from = emphasis.get(this) ?? 0
         d3.select(this).interrupt('highlight').transition('highlight')
-          .duration(target ? 500 : 250).ease(target ? d3.easeElastic : d3.easeCubic)
+          .duration(highlighted.size ? plugin.styles.highlightEnterDuration : plugin.styles.highlightLeaveDuration).ease(target ? d3.easeElastic : d3.easeCubic)
           .tween('emphasis', () => t => {
             emphasis.set(this, from + t * (target - from))
             const shape = displayed.get(this)
@@ -97,7 +103,6 @@ export const Pie = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPlugi
       if (panels.length !== series.length) return
       root.attr('transform', `translate(${layout.left}, ${layout.top})`)
       arc.cornerRadius(params.cornerRadius).padAngle(params.padAngle)
-      opacity = plugin.styles.unhighlightedOpacity
       const slices = series.flatMap((data, i) => {
         const panel = panels[i]
         const radius = Math.min(panel.width, panel.height) / 2
@@ -144,6 +149,7 @@ export const Pie = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPlugi
       }), () => {})
     })
     return () => {
+      motion.stop()
       destroy$.next()
       root.selectAll('g.' + className).interrupt('graphicMove').interrupt('highlight')
     }

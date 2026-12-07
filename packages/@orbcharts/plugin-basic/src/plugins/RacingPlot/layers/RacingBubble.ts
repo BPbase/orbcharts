@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext, validateObject } from '@orbcharts/core'
@@ -26,7 +27,6 @@ interface RacingNode extends d3.SimulationNodeDatum {
   fontSize: number
   color: string
   labelColor: string
-  opacity: number
 }
 
 /**
@@ -86,6 +86,8 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Racing
     context.eventTrigger$.next({ eventName, pluginName, layerName, target: node.datum, event })
   }
 
+  const motion = createHighlightMotion(() => draw())
+  let bySeries = false
   function draw () {
     if (svg) {
       const groups = svg.selectAll<SVGGElement, RacingNode>(`g.${bubbleClassName}`)
@@ -98,7 +100,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Racing
           return g
         })
         .attr('transform', d => `translate(${d.x ?? 0},${d.y ?? 0})`)
-        .attr('opacity', d => d.opacity)
+        .attr('opacity', d => motion.getOpacity(bySeries ? d.id : d.datum.id))
       groups.select('circle').attr('r', d => radii.get(d.id) ?? 0).attr('fill', d => d.color)
       groups.select('text')
         .text(d => d.fontSize ? d.label : '')
@@ -112,7 +114,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Racing
         const radius = radii.get(d.id) ?? 0
         if (radius <= 0) continue
         ctx.save()
-        ctx.globalAlpha = d.opacity
+        ctx.globalAlpha = motion.getOpacity(bySeries ? d.id : d.datum.id)
         ctx.translate(d.x ?? 0, d.y ?? 0)
         ctx.beginPath()
         ctx.arc(0, 0, radius, 0, Math.PI * 2)
@@ -165,8 +167,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Racing
       const node: RacingNode = existing ?? {
         id,
         x: cx + (Math.random() - 0.5) * layout.width * 0.5,
-        y: cy + (Math.random() - 0.5) * layout.height * 0.5,
-        opacity: 1
+        y: cy + (Math.random() - 0.5) * layout.height * 0.5
       } as RacingNode
       Object.assign(node, {
         datum,
@@ -206,16 +207,12 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Racing
     debounceTime(0),
     takeUntil(destroy$)
   ).subscribe(({ highlight, plugin }) => {
-    const ids = new Set(highlight.map(d => d.id))
-    const series = new Set(highlight.map(d => d.series))
-    nodeMap.forEach(node => {
-      const isHighlighted = !ids.size || ids.has(node.datum.id) || (plugin.styles.highlightTarget === 'series' && series.has(node.id))
-      node.opacity = isHighlighted ? 1 : plugin.styles.unhighlightedOpacity
-    })
-    draw()
+    bySeries = plugin.styles.highlightTarget === 'series'
+    motion.update(highlight.map(d => bySeries ? d.series : d.id), plugin.styles)
   })
 
   return () => {
+    motion.stop()
     destroy$.next()
     bubbles.destroy()
     events?.destroy()

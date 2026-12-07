@@ -28,7 +28,7 @@ import { calcRacingBarWidth, calcRacingBarRadius } from './BaseRacingBar'
  * 難以用自製補間逐一重現，直接使用 d3 transition 才能確保長條與 svg 的 ValueLabel、SeriesLabel 逐影格對齊。
  * - 群組（g.bar-g，每個 series 一個）：排名位置；進場立即定位，更新時以 styles 的 transitionDuration / transitionEase 補間，消失立即移除
  * - 長條（rect）：寬度＝數值長度、高度＝長條粗細；進場立即套用，更新時顏色與圓角立即改變，寬度、高度、位移以 easeLinear 補間
- * - highlight：以群組為單位設定透明度，套用時立即改變，清除時以 200ms 淡回（transition 名稱 'highlight'）
+ * - highlight：以群組為單位設定透明度，進入與清除高亮的時間由 styles 控制（transition 名稱 'highlight'）
  * - 事件：以座標判斷命中的長條，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click，target 為長條綁定的 datum
  *   （SVG 版沒有 stopPropagation，canvas 版同樣讓事件往上傳遞）
  */
@@ -68,8 +68,6 @@ interface DrawnBar {
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
-// 清除 highlight 時淡回的時間（同 SVG 版）
-const HIGHLIGHT_CLEAR_DURATION = 200
 
 // 圓角矩形的命中判斷（rx、ry 已依 SVG 規則限制在寬、高的一半以內）
 function isPointInRoundRect (px: number, py: number, bar: DrawnBar) {
@@ -324,19 +322,12 @@ export function createBaseRacingBarCanvas ({
     takeUntil(destroy$),
     switchMap(async d => d)
   ).subscribe(data => {
-    data.barGSelection.interrupt('highlight')
-    if (!data.highlight.length) {
-      data.barGSelection
-        .transition('highlight')
-        .duration(HIGHLIGHT_CLEAR_DURATION)
-        .attr('data-opacity', 1)
-        .tween('draw', drawTween)
-      return
-    }
-    data.barGSelection.each((seriesData: ComputedDatumGrid[], _i: number, g: SVGGElement[]) => {
-      const isHighlighted = data.highlight.some(id => seriesData.some(d => d.id === id))
-      d3.select(g[_i]).attr('data-opacity', isHighlighted ? 1 : data.styles.unhighlightedOpacity)
-    })
+    const ids = new Set(data.highlight)
+    const opacity = (series: ComputedDatumGrid[]) => !ids.size || series.some(d => ids.has(d.id)) ? 1 : data.styles.unhighlightedOpacity
+    const duration = ids.size ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration
+    const selection = data.barGSelection.interrupt('highlight')
+    if (duration) selection.transition('highlight').duration(duration).attr('data-opacity', opacity).tween('draw', drawTween)
+    else selection.attr('data-opacity', opacity)
     scheduleDraw()
   })
 

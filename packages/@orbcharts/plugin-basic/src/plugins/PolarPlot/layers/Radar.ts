@@ -1,3 +1,4 @@
+import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { isLineCurve } from '../../../utils/d3Registry'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
@@ -31,8 +32,6 @@ interface RadarDrawSeriesItem extends RadarSeriesItem {
   strokeOpacity: number
   fillOpacity: number
   lineWidth: number
-  highlightedIds: Set<string>
-  isSeriesDimmed: boolean
 }
 
 function setupRadar (
@@ -55,6 +54,13 @@ function setupRadar (
   let currentLayerParams: PolarPlotRadarParams = DEFAULT_POLAR_RADAR_PARAMS
   let currentTheme: Theme | null = null
   let currentComputedData: any = []
+  let activeIds = new Set<string>()
+  let activeSeries = new Set<string>()
+  const motion = createHighlightValues(() => transition.redraw())
+  const activeOpacity = (series: string) => motion.value('opacity:' + series,
+    !activeSeries.size || activeSeries.has(series) ? 1 : currentUnhighlightedOpacity)
+  const boost = (series: string) => motion.value('boost:' + series, activeSeries.has(series) ? 1 : 0)
+  const pointBoost = (id: string) => motion.value('point:' + id, activeIds.has(id) ? 1.8 : 0)
   let currentUnhighlightedOpacity = 0.3
 
   const emitVertexEvent = (eventName: CanvasHoverEventName, vertex: RadarVertexItem, event: MouseEvent) => {
@@ -99,6 +105,7 @@ function setupRadar (
       }
     },
     draw: seriesList => {
+      motion.beginFrame()
       const lp = currentLayerParams
       const theme = currentTheme
       if (!theme) return
@@ -122,10 +129,10 @@ function setupRadar (
           .classed(createClassName(pluginName, layerName, 'polygon'), true)
           .attr('d', d => radialLine(d.vertices) ?? '')
           .attr('fill', d => lp.fillVisible ? d.color : 'none')
-          .attr('fill-opacity', d => lp.fillVisible ? d.fillOpacity : 0)
+          .attr('fill-opacity', d => lp.fillVisible ? Math.min(1, d.fillOpacity * (1 + 0.35 * boost(d.series))) * activeOpacity(d.series) : 0)
           .attr('stroke', d => d.color)
-          .attr('stroke-width', d => d.lineWidth)
-          .attr('stroke-opacity', d => d.strokeOpacity)
+          .attr('stroke-width', d => d.lineWidth + 0.8 * boost(d.series))
+          .attr('stroke-opacity', d => d.strokeOpacity * activeOpacity(d.series))
           .attr('stroke-linejoin', 'round')
           .style('cursor', 'pointer')
           .on('mouseover mousemove mouseout click', (event: MouseEvent, seriesItem) => {
@@ -152,8 +159,8 @@ function setupRadar (
           ? seriesList.flatMap(s =>
               s.vertices.map(v => ({
                 vertex: v,
-                radius: s.highlightedIds.has(v.id) ? lp.pointRadius + 1.8 : lp.pointRadius,
-                opacity: s.isSeriesDimmed ? currentUnhighlightedOpacity : 1
+                radius: lp.pointRadius + pointBoost(v.id),
+                opacity: activeOpacity(s.series)
               }))
             )
           : []
@@ -194,14 +201,14 @@ function setupRadar (
           ctx.beginPath()
           radialLine(s.vertices)
           if (lp.fillVisible && s.fillOpacity > 0) {
-            ctx.globalAlpha = s.fillOpacity
+            ctx.globalAlpha = Math.min(1, s.fillOpacity * (1 + 0.35 * boost(s.series))) * activeOpacity(s.series)
             ctx.fillStyle = s.color
             ctx.fill()
           }
           if (s.lineWidth > 0) {
-            ctx.globalAlpha = s.strokeOpacity
+            ctx.globalAlpha = s.strokeOpacity * activeOpacity(s.series)
             ctx.strokeStyle = s.color
-            ctx.lineWidth = s.lineWidth
+            ctx.lineWidth = s.lineWidth + 0.8 * boost(s.series)
             ctx.lineJoin = 'round'
             ctx.stroke()
           }
@@ -210,9 +217,9 @@ function setupRadar (
         // 再畫所有頂點圓點，避免被其他系列的線遮住
         if (lp.pointVisible && lp.pointRadius > 0) {
           for (const s of seriesList) {
-            const opacity = s.isSeriesDimmed ? currentUnhighlightedOpacity : 1
+            const opacity = activeOpacity(s.series)
             for (const v of s.vertices) {
-              const r = s.highlightedIds.has(v.id) ? lp.pointRadius + 1.8 : lp.pointRadius
+              const r = lp.pointRadius + pointBoost(v.id)
               ctx.beginPath()
               ctx.arc(v.x - cx, v.y - cy, Math.max(0, r), 0, Math.PI * 2)
               ctx.globalAlpha = opacity
@@ -247,12 +254,17 @@ function setupRadar (
       })
     : null
 
+  combineLatest([context.gridHighlight$, pluginParams$]).pipe(takeUntil(destroy$)).subscribe(([rows, plugin]) => {
+    activeIds = new Set(rows.map(d => d.id))
+    activeSeries = new Set(rows.map(d => d.series))
+    currentUnhighlightedOpacity = plugin.styles.unhighlightedOpacity
+    motion.update(activeIds.size ? plugin.styles.highlightEnterDuration : plugin.styles.highlightLeaveDuration)
+  })
   combineLatest({
     visibleData: context.visibleComputedData$,
     categoryLabels: context.categoryLabels$,
     domain: context.unstackedValueDomain$,
     geometry: context.polarGeometry$,
-    highlight: context.gridHighlight$,
     pluginParams: pluginParams$,
     layerParams: layerParams$,
     theme: context.theme$,
@@ -266,7 +278,6 @@ function setupRadar (
     categoryLabels,
     domain,
     geometry,
-    highlight,
     pluginParams,
     layerParams,
     theme,
@@ -281,29 +292,10 @@ function setupRadar (
     currentUnhighlightedOpacity = pluginParams.styles.unhighlightedOpacity
 
     const baseSeries = computeRadarLayout(visibleData, categoryLabels.length, domain, geometry)
-    const highlightedIds = new Set(highlight.map(d => d.id))
-    const highlightedSeries = new Set(highlight.map(d => d.series))
-    const hasHighlight = highlightedIds.size > 0
-    const unhighlightedOpacity = pluginParams.styles.unhighlightedOpacity
-
-    const drawSeries: RadarDrawSeriesItem[] = baseSeries.map(s => {
-      const isActive = !hasHighlight || highlightedSeries.has(s.series)
-      const isHighlighted = hasHighlight && highlightedSeries.has(s.series)
-      return {
-        ...s,
-        strokeOpacity: isActive ? 1 : unhighlightedOpacity,
-        fillOpacity: !layerParams.fillVisible
-          ? 0
-          : isHighlighted
-            ? Math.min(1, layerParams.fillOpacity * 1.35)
-            : isActive
-              ? layerParams.fillOpacity
-              : layerParams.fillOpacity * unhighlightedOpacity,
-        lineWidth: isHighlighted ? layerParams.lineWidth + 0.8 : layerParams.lineWidth,
-        highlightedIds,
-        isSeriesDimmed: !isActive
-      }
-    })
+    const drawSeries = baseSeries.map(s => ({
+      ...s, strokeOpacity: 1, fillOpacity: layerParams.fillVisible ? layerParams.fillOpacity : 0,
+      lineWidth: layerParams.lineWidth
+    }))
 
     transition.update(drawSeries, {
       duration: pluginParams.styles.transitionDuration,
@@ -313,6 +305,7 @@ function setupRadar (
 
   return () => {
     destroy$.next()
+    motion.stop()
     transition.stop()
     pointer?.destroy()
     rootG?.remove()

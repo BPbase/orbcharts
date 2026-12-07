@@ -1,3 +1,5 @@
+import { createProjectionDuration } from '../../../utils/projectionDuration'
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import { select } from 'd3'
 import { combineLatest, debounceTime, distinctUntilChanged, map, shareReplay, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
@@ -54,7 +56,7 @@ export function rangeGraphic<P extends object>(
               .on('mouseover mouseout mousemove click', (e: MouseEvent, mark) => emit(e.type as CanvasHoverEventName, mark, e)))
             .attr('d', outline)
             .attr('fill', mark => mark.color)
-            .attr('opacity', mark => mark.opacity)
+            .attr('opacity', mark => mark.opacity * highlight.getOpacity(mark.datum.id))
         } else if (canvas) {
           const ctx = prepareCanvasContext(canvas, size)
           if (!ctx) return
@@ -65,7 +67,7 @@ export function rangeGraphic<P extends object>(
           ctx.clip()
           for (const m of marks) {
             ctx.fillStyle = m.color
-            ctx.globalAlpha = m.opacity
+            ctx.globalAlpha = m.opacity * highlight.getOpacity(m.datum.id)
             ctx.beginPath()
             ctx.moveTo(...m.points[0])
             for (let i = 1; i < m.points.length; i++) ctx.lineTo(...m.points[i])
@@ -107,20 +109,23 @@ export function rangeGraphic<P extends object>(
       map(([params, names]) => resolveDimensionIndexes(dimensions(params), names, count)),
       distinctUntilChanged((a, b) => a.every((v, i) => v === b[i])), shareReplay({ bufferSize: 1, refCount: true }))
     indexes$.pipe(takeUntil(destroy$)).subscribe(indexes => context.updateValueDimensions(config.name, indexes))
+    const highlight = createHighlightMotion(() => transition.redraw())
+    combineLatest([context.gridHighlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
+      .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))
     const marks$ = combineLatest([context.visibleComputedData$, indexes$, context.ordinalScale$, context.valueScale$, context.theme$, props.layerParams$])
       .pipe(debounceTime(0), map(([rows, indexes, x, y, theme, params]) => project({ rows, indexes, x, y, theme }, params)))
-    combineLatest([marks$, context.layout$, context.size$, context.gridHighlight$, props.pluginParams$])
-      .pipe(debounceTime(0), takeUntil(destroy$)).subscribe(([marks, nextLayout, nextSize, highlighted, { styles }]) => {
+    const projectionDuration = createProjectionDuration()
+    combineLatest([marks$, context.layout$, context.size$, props.pluginParams$, context.ordinalScale$])
+      .pipe(debounceTime(0), takeUntil(destroy$)).subscribe(([marks, nextLayout, nextSize, { styles }, scale]) => {
         size = nextSize
         layout = nextLayout
         root?.attr('transform', `translate(${layout.left}, ${layout.top})`)
         clip?.attr('width', Math.max(0, layout.width)).attr('height', Math.max(0, layout.height))
-        const ids = new Set(highlighted.map(d => d.id))
-        transition.update(marks.map(m => ids.size && !ids.has(m.datum.id) ? { ...m, opacity: m.opacity * styles.unhighlightedOpacity } : m),
-          { duration: styles.transitionDuration, ease: getD3TransitionEase(styles.transitionEase) })
+        transition.update(marks, { duration: projectionDuration(styles, [...scale.domain(), ...scale.range(), nextLayout.height]), ease: getD3TransitionEase(styles.transitionEase) })
       })
     return () => {
       destroy$.next()
+      highlight.stop()
       transition.stop()
       pointer?.destroy()
       root?.remove()

@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import { defaultAxisTitle } from '../../utils/axisTitle'
 import type {
   DistributionPlotPluginParams,
@@ -15,7 +16,7 @@ export const DEFAULT_DISTRIBUTION_PLOT_PARAMS: DistributionPlotPluginParams = {
   graphicRenderer: 'canvas', datasetIndex: 0, sampleDimensions: 'auto', visibleFilter: () => true,
   styles: {
     padding: { top: 20, right: 20, bottom: 20, left: 20 }, highlightTarget: 'datum',
-    highlightDefault: null, unhighlightedOpacity: 0.3, transitionDuration: 300, transitionEase: 'easeCubic'
+    highlightDefault: null, unhighlightedOpacity: 0.3, ...DEFAULT_MOTION_DURATIONS, transitionEase: 'easeCubic'
   }
 }
 export const DEFAULT_HISTOGRAM_PARAMS: DistributionPlotHistogramParams = {

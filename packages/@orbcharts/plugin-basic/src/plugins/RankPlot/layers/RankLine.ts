@@ -1,3 +1,4 @@
+import { createProjectionDuration } from '../../../utils/projectionDuration'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -126,15 +127,15 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
       let currentHighlightedSeries = new Set<string>()
       let currentUnhighlightedOpacity = 0.3
 
-      const applyHighlight = (animateClear: boolean) => {
+      const applyHighlight = (duration: number) => {
         const seriesGroups = containerG.selectAll<SVGGElement, RankLineSeriesDatum>(`g.${seriesGClassName}`)
         seriesGroups.interrupt('highlight')
 
         if (currentHighlightedSeries.size === 0) {
-          if (animateClear) {
+          if (duration) {
             seriesGroups
               .transition('highlight')
-              .duration(200)
+              .duration(duration)
               .style('opacity', currentOpacity)
           } else {
             seriesGroups.style('opacity', currentOpacity)
@@ -145,7 +146,9 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
         seriesGroups.each(function (d) {
           const isHighlighted = currentHighlightedSeries.has(d.series)
           const sel = d3.select(this)
-          sel.style('opacity', isHighlighted ? 1 : currentUnhighlightedOpacity)
+          const target = isHighlighted ? 1 : currentUnhighlightedOpacity
+          if (duration) sel.transition('highlight').duration(duration).style('opacity', target)
+          else sel.style('opacity', target)
           if (isHighlighted) {
             sel.raise()
           }
@@ -154,6 +157,7 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
 
       const styles$ = pluginParams$.pipe(map(p => p.styles))
 
+      const projectionDuration = createProjectionDuration()
       combineLatest({
         rankedSeriesData: context.graphicRankedSeriesData$,
         rankMode: context.rankMode$,
@@ -162,7 +166,7 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
         rankedItemHeight: context.rankedItemHeight$,
         ordinalScale: context.ordinalScale$,
         layerParams: layerParams$,
-        transitionDuration: styles$.pipe(map(d => d.transitionDuration), distinctUntilChanged()),
+        styles: styles$,
         transitionEase: styles$.pipe(map(d => d.transitionEase), distinctUntilChanged())
       }).pipe(
         takeUntil(destroy$),
@@ -179,7 +183,7 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
           showZeroValue: data.layerParams.showZeroValue
         })
         const lineGen = createRankLineGenerator(data.layerParams.lineCurve)
-        const duration = data.transitionDuration
+        const duration = projectionDuration(data.styles, [...data.ordinalScale.domain(), ...data.ordinalScale.range()])
         const ease = getD3TransitionEase(data.transitionEase)
 
         const seriesGroups = containerG
@@ -246,7 +250,7 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
             .on('click', (event: MouseEvent, seg) => emitPointer('click', event, seg))
         })
 
-        applyHighlight(false)
+        applyHighlight(0)
       })
 
       combineLatest({
@@ -259,7 +263,7 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
         const hadHighlight = currentHighlightedSeries.size > 0
         currentHighlightedSeries = new Set(data.highlightSeries)
         currentUnhighlightedOpacity = data.styles.unhighlightedOpacity
-        applyHighlight(hadHighlight && currentHighlightedSeries.size === 0)
+        applyHighlight(currentHighlightedSeries.size ? data.styles.highlightEnterDuration : hadHighlight ? data.styles.highlightLeaveDuration : 0)
       })
 
       return () => {

@@ -39,8 +39,14 @@ export interface GraphicStyles {
   highlightDefault: string | null
   /** 未被高亮項目的透明度（0–1） */
   unhighlightedOpacity: number
-  /** 轉場動畫時間（ms），`0` 表示關閉動畫 */
+  /** 圖形進場與資料變化的動畫時間（毫秒），預設 500。 */
   transitionDuration: number
+  /** 視窗縮放與平移的動畫時間（毫秒），預設 100。 */
+  viewportTransitionDuration: number
+  /** 進入或切換高亮目標的動畫時間（毫秒），預設 0。 */
+  highlightEnterDuration: number
+  /** 清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。 */
+  highlightLeaveDuration: number
   /** D3 緩動函式名稱 */
   transitionEase: string
 }

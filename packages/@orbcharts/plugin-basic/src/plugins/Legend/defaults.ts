@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { LegendLegendParams, LegendPluginParams } from './types'
 
 export const DEFAULT_LEGEND_PLUGIN_PARAMS: LegendPluginParams = {
@@ -11,7 +12,7 @@ export const DEFAULT_LEGEND_PLUGIN_PARAMS: LegendPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 800,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum) => true,

@@ -1,3 +1,4 @@
+import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
 import {
   combineLatest,
@@ -78,6 +79,7 @@ export function createArcDiagramCanvas ({
   let edges: ArcDiagramEdgeDatum[] = []
   let edgePaths: Array<{ edge: ArcDiagramEdgeDatum, path: Path2D }> = []
   let font = ''
+  const motion = createHighlightValues(() => draw())
   const enter = createMarkEnter(() => draw())
 
   let highlightNodeIds = new Set<string>()
@@ -85,6 +87,7 @@ export function createArcDiagramCanvas ({
   let unhighlightedOpacity = 0.3
 
   const draw = () => {
+    motion.beginFrame()
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !layout || !currentParams || !currentTheme) return
 
@@ -126,7 +129,7 @@ export function createArcDiagramCanvas ({
           : currentParams.arcOpacity * unhighlightedOpacity
       }
       ctx.save()
-      ctx.globalAlpha = alpha * enter.alpha('edge:' + edge.id)
+      ctx.globalAlpha = motion.value('edge:' + edge.id, alpha) * enter.alpha('edge:' + edge.id)
       ctx.strokeStyle = getDatumColor({ colorType: currentParams.arcColorType, datum: edge.source.datum, theme: currentTheme })
       ctx.lineWidth = edge.strokeWidth
       ctx.beginPath()
@@ -147,7 +150,7 @@ export function createArcDiagramCanvas ({
         ? 1
         : unhighlightedOpacity
       ctx.save()
-      ctx.globalAlpha = alpha * enter.alpha('node:' + node.id)
+      ctx.globalAlpha = motion.value('node:' + node.id, alpha) * enter.alpha('node:' + node.id)
       ctx.beginPath()
       ctx.arc(node.x, node.y, currentParams.nodeRadius, 0, Math.PI * 2)
       ctx.fillStyle = node.datum.color
@@ -171,7 +174,7 @@ export function createArcDiagramCanvas ({
           ? 1
           : unhighlightedOpacity
         ctx.save()
-        ctx.globalAlpha = alpha * enter.alpha('node:' + node.id)
+        ctx.globalAlpha = motion.value('node:' + node.id, alpha) * enter.alpha('node:' + node.id)
         ctx.fillStyle = getDatumColor({ colorType: currentParams.labelColorType, datum: node.datum, theme: currentTheme })
         if (isHorizontal) {
           ctx.translate(node.x, node.y + labelGap)
@@ -241,7 +244,7 @@ export function createArcDiagramCanvas ({
     highlightNodeIds = new Set(data.highlightNodes)
     highlightEdgeIds = new Set(data.highlightEdges)
     unhighlightedOpacity = data.styles.unhighlightedOpacity
-    scheduler.request()
+    motion.update(data.highlightNodes.length || data.highlightEdges.length ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration)
   })
 
   const hitTestCtx = document.createElement('canvas').getContext('2d')
@@ -293,6 +296,7 @@ export function createArcDiagramCanvas ({
 
   return () => {
     destroy$.next()
+    motion.stop()
     enter.stop()
     scheduler.stop()
     events.destroy()

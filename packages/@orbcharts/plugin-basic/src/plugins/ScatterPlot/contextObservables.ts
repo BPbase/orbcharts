@@ -1,3 +1,4 @@
+import { trackPanDomain } from '../../utils/directPan'
 import {
   combineLatest,
   distinctUntilChanged,
@@ -570,10 +571,10 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
 // console.log('filteredXYMinMaxData', filteredXYMinMaxData)
     let { minX, maxX, minY, maxY } = xyMinMax
     // console.log({ minX, maxX, minY, maxY })
-    let filteredMinX = filteredXYMinMaxData.minXDatum.multivariate[xyValueIndex[0]].value ?? 0
-    let filteredMaxX = filteredXYMinMaxData.maxXDatum.multivariate[xyValueIndex[0]].value ?? 0
-    let filteredMinY = filteredXYMinMaxData.minYDatum.multivariate[xyValueIndex[1]].value ?? 0
-    let filteredMaxY = filteredXYMinMaxData.maxYDatum.multivariate[xyValueIndex[1]].value ?? 0
+    let filteredMinX = filteredXYMinMaxData.minXDatum?.multivariate[xyValueIndex[0]]?.value ?? 0
+    let filteredMaxX = filteredXYMinMaxData.maxXDatum?.multivariate[xyValueIndex[0]]?.value ?? 0
+    let filteredMinY = filteredXYMinMaxData.minYDatum?.multivariate[xyValueIndex[1]]?.value ?? 0
+    let filteredMaxY = filteredXYMinMaxData.maxYDatum?.multivariate[xyValueIndex[1]]?.value ?? 0
 
     // if (yAxis.scaleDomain[0] === 'auto' && filteredMinY > 0) {
     //   filteredMinY = 0
@@ -651,6 +652,7 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
   }
 
   return new Observable(subscriber => {
+    const trackPan = trackPanDomain()
     combineLatest({
       xyMinMax: xyMinMax$,
       xyValueIndex: xyValueIndex$,
@@ -662,13 +664,6 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
       takeUntil(destroy$),
       debounceTime(0),
     ).subscribe(data => {
-      if (!data.filteredXYMinMaxData.minXDatum || !data.filteredXYMinMaxData.maxXDatum
-        || data.filteredXYMinMaxData.minXDatum.multivariate[data.xyValueIndex[0]].value == null || data.filteredXYMinMaxData.maxXDatum.multivariate[data.xyValueIndex[0]].value == null
-        || !data.filteredXYMinMaxData.minYDatum || !data.filteredXYMinMaxData.maxYDatum
-        || data.filteredXYMinMaxData.minYDatum.multivariate[data.xyValueIndex[1]].value == null || data.filteredXYMinMaxData.maxYDatum.multivariate[data.xyValueIndex[1]].value == null
-      ) {
-        return
-      }
       const dataAreaTransformData = calcDataAreaTransform({
         xyMinMax: data.xyMinMax,
         xyValueIndex: data.xyValueIndex,
@@ -681,6 +676,7 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
 
       // console.log('dataAreaTransformData', dataAreaTransformData)
     
+      trackPan(data.xAxis.scaleDomain, dataAreaTransformData)
       subscriber.next(dataAreaTransformData)
     })
 
@@ -735,6 +731,7 @@ export const xScaleObservable = ({ visibleComputedSumData$, filteredXYMinMaxData
   // layout$: Observable<Layout>
   containerSize$: Observable<ContainerSize>
 }) => {
+  const trackPan = trackPanDomain()
   return combineLatest({
     visibleComputedSumData: visibleComputedSumData$,
     xAxis: xAxis$,
@@ -759,6 +756,7 @@ export const xScaleObservable = ({ visibleComputedSumData$, filteredXYMinMaxData
         scaleDomain: data.xAxis.scaleDomain,
         scaleRange: data.xAxis.scaleRange,
       })
+      trackPan(data.xAxis.scaleDomain, xScale)
       return xScale
     })
   )

@@ -1,3 +1,4 @@
+import { createProjectionDuration } from '../utils/projectionDuration'
 import type { ScaleLinear } from 'd3'
 import {
   combineLatest,
@@ -105,16 +106,18 @@ export function createBaseRangeBarCanvas ({
     draw: scheduler.request
   })
 
+  const projectionDuration = createProjectionDuration()
   combineLatest({
     barData: barData$,
-    transitionDuration: styles$.pipe(map(d => d.transitionDuration), distinctUntilChanged()),
+    ordinalScale: ordinalScale$,
+    styles: styles$,
     transitionEase: styles$.pipe(map(d => d.transitionEase), distinctUntilChanged())
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
     transition.update(data.barData, {
-      duration: data.transitionDuration,
+      duration: projectionDuration(data.styles, [...data.ordinalScale.domain(), ...data.ordinalScale.range()]),
       ease: getD3TransitionEase(data.transitionEase)
     })
   })
@@ -145,7 +148,7 @@ export function createBaseRangeBarCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    highlight.update(data.highlight, data.styles.unhighlightedOpacity)
+    highlight.update(data.highlight, data.styles)
   })
 
   // -- 事件 --

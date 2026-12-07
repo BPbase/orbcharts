@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../utils/highlightOpacity'
 import { svgRectTransition, type SvgBar } from '../utils/barTransition'
 import * as d3 from 'd3'
 import {
@@ -234,27 +235,9 @@ function highlight ({ selection, ids, styles }: {
   ids: string[]
   styles: GraphicStyles
 }) {
-  selection.interrupt('highlight')
-
-  if (!ids.length) {
-    // remove highlight
-    selection
-      .transition('highlight')
-      .duration(200)
-      .style('opacity', 1)
-    return
-  }
-  
-  selection
-    .each((d, i, n) => {
-      if (ids.includes(d.id)) {
-        d3.select(n[i])
-          .style('opacity', 1)
-      } else {
-        d3.select(n[i])
-          .style('opacity', styles.unhighlightedOpacity)
-      }
-    })
+  const active = new Set(ids)
+  highlightOpacity(selection, active.size > 0, styles, d =>
+    !active.size ? 1 : active.has(d.id) ? 1 : styles.unhighlightedOpacity)
 }
 
 
@@ -392,6 +375,8 @@ export const createBaseBar: BaseLayerFn<BaseBarContext> = ({
     defsSelection$,
     graphicGSelection$
   } = gridSelectionsObservable({
+    destroy$,
+    styles$,
     selection,
     pluginName,
     layerName,

@@ -256,9 +256,9 @@ export function createCirclePackCanvas ({
       Math.abs(fromView[1] - targetView[1]) > 0.5 ||
       Math.abs(fromView[2] - targetView[2]) > 0.5
 
-    if (data.layerParams.zoomable && viewChanged && data.styles.transitionDuration > 0) {
+    if (data.layerParams.zoomable && viewChanged && data.styles.viewportTransitionDuration > 0) {
       const interp = d3.interpolateZoom(fromView, targetView)
-      const duration = data.styles.transitionDuration
+      const duration = data.styles.viewportTransitionDuration
       const ease = getD3TransitionEase(data.styles.transitionEase)
       applyView(fromView)
 
@@ -283,7 +283,7 @@ export function createCirclePackCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    highlight.update(data.highlight, data.styles.unhighlightedOpacity)
+    highlight.update(data.highlight, data.styles)
   })
 
   const events = bindCanvasHoverEvents<HitTarget>({

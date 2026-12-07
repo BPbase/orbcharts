@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { ModelDatumSeries } from '@orbcharts/core'
 import type { OrbitPlotPluginParams, OrbitPlotOrbitBubbleParams, OrbitPlotOrbitRingParams } from './types'
 
@@ -14,7 +15,7 @@ export const DEFAULT_ORBIT_PLOT_PARAMS: OrbitPlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 800,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum: ModelDatumSeries) => true,

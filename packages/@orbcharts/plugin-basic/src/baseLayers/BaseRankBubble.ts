@@ -1,3 +1,5 @@
+import { createProjectionDuration } from '../utils/projectionDuration'
+import { highlightOpacity } from '../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -303,25 +305,15 @@ function renderBubbles ({
 function highlightBubbles ({
   selection,
   ids,
-  unhighlightedOpacity
+  styles
 }: {
   selection: d3.Selection<SVGCircleElement, RankBubbleValueDatum, any, any>
   ids: string[]
-  unhighlightedOpacity: number
+  styles: GraphicStyles
 }) {
-  selection.interrupt('highlight')
-
-  if (!ids.length) {
-    selection.transition('highlight').duration(200)
-      .style('opacity', d => d.opacity)
-    return
-  }
-
-  selection.each((d, i, n) => {
-    const datum = d._refDatum
-    d3.select<SVGCircleElement, RankBubbleValueDatum>(n[i])
-      .style('opacity', ids.includes(datum.id) ? d.opacity : unhighlightedOpacity)
-  })
+  const active = new Set(ids)
+  highlightOpacity(selection, active.size > 0, styles, d =>
+    !active.size || active.has(d._refDatum.id) ? d.opacity : styles.unhighlightedOpacity)
 }
 
 // ---- Main export ----
@@ -394,12 +386,8 @@ export function createBaseRankBubble ({
     destroy$
   })
 
-  const transitionDuration$ = styles$.pipe(
-    takeUntil(destroy$),
-    map(d => d.transitionDuration),
-    distinctUntilChanged()
-  )
-
+  const groupDuration = createProjectionDuration()
+  const bubbleDuration = createProjectionDuration()
   const transitionEase$ = styles$.pipe(
     takeUntil(destroy$),
     map(d => d.transitionEase),
@@ -409,7 +397,8 @@ export function createBaseRankBubble ({
   // ---- render ----
   const graphicGSelection$ = combineLatest({
     bubbleData: bubbleData$,
-    transitionDuration: transitionDuration$,
+    styles: styles$,
+    scale: ordinalScale$,
     transitionEase: transitionEase$
   }).pipe(
     takeUntil(destroy$),
@@ -419,21 +408,22 @@ export function createBaseRankBubble ({
       paddingGClassName,
       itemGClassName,
       bubbleData: data.bubbleData,
-      transitionDuration: data.transitionDuration,
+      transitionDuration: groupDuration(data.styles, [...data.scale.domain(), ...data.scale.range()]),
       transitionEase: data.transitionEase
     }))
   )
 
   const graphicSelection$ = combineLatest({
     graphicGSelection: graphicGSelection$,
-    transitionDuration: transitionDuration$
+    styles: styles$,
+    scale: ordinalScale$
   }).pipe(
     takeUntil(destroy$),
     switchMap(async d => d),
     map(data => renderBubbles({
       graphicGSelection: data.graphicGSelection,
       bubbleValueClassName,
-      transitionDuration: data.transitionDuration
+      transitionDuration: bubbleDuration(data.styles, [...data.scale.domain(), ...data.scale.range()])
     })),
     shareReplay(1)
   )
@@ -498,7 +488,7 @@ export function createBaseRankBubble ({
     highlightBubbles({
       selection: data.graphicSelection,
       ids: data.highlight,
-      unhighlightedOpacity: data.styles.unhighlightedOpacity
+      styles: data.styles
     })
   })
 

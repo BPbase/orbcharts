@@ -110,7 +110,7 @@ These parameters affect the whole ScatterPlot's behavior, listed alongside Layer
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
-> **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only ScatterPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`, and `transitionDuration` is shorter, defaulting to `100`).
+> **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only ScatterPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`).
 
 ### `xScale` / `yScale` (XYAxis)
 
@@ -220,6 +220,10 @@ new ScatterPlot({ ConnectedLine: { orderDimension: 'year' }, Point: {}, XYAxes: 
 ```
 
 ### XZoom
+
+When a horizontal drag changes the visible Y extent, vertical positions interpolate from the current frame over `styles.viewportTransitionDuration`. XYGuide lines and labels follow the pointer immediately.
+
+While dragging, X ticks, points, and bubbles follow the pointer at fractional X coordinates. Wheel zoom still uses `styles.viewportTransitionDuration`, and bubble radius changes use `styles.transitionDuration`.
 
 When enabled, allows zooming and panning along the X axis. This Layer has no extra parameters:
 

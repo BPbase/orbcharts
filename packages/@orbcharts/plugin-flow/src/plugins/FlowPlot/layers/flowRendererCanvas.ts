@@ -1,3 +1,4 @@
+import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
 import {
   combineLatest,
@@ -108,6 +109,7 @@ export function createFlowCanvas ({
 
   let nodes: FlowNodeDatum[] = []
   let builtLinks: BuiltFlowLink[] = []
+  const motion = createHighlightValues(() => draw())
   const enter = createMarkEnter(() => draw())
 
   let highlightNodeIds = new Set<string>()
@@ -115,6 +117,7 @@ export function createFlowCanvas ({
   let unhighlightedOpacity = 0.25
 
   const draw = () => {
+    motion.beginFrame()
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !layout || !currentParams || !currentTheme) return
 
@@ -177,7 +180,7 @@ export function createFlowCanvas ({
       }
 
       ctx.save()
-      ctx.globalAlpha = alpha * enter.alpha('link:' + link.id)
+      ctx.globalAlpha = motion.value('link:' + link.id, alpha) * enter.alpha('link:' + link.id)
       ctx.strokeStyle = strokeStyle
       ctx.lineWidth = link.width
       ctx.stroke(item.path)
@@ -189,7 +192,7 @@ export function createFlowCanvas ({
       const alpha = !hasHl || activeNodeIds.has(node.id) ? 1 : unhighlightedOpacity
       const fillColor = getDatumColor({ colorType: currentParams.nodeColorType, datumColor: node.datum.color, theme: currentTheme })
       ctx.save()
-      ctx.globalAlpha = alpha * enter.alpha('node:' + node.id)
+      ctx.globalAlpha = motion.value('node:' + node.id, alpha) * enter.alpha('node:' + node.id)
       ctx.fillStyle = fillColor
       drawRoundedRect(
         ctx,
@@ -213,7 +216,7 @@ export function createFlowCanvas ({
         const alpha = !hasHl || activeNodeIds.has(node.id) ? 1 : unhighlightedOpacity
         const pos = computeFlowLabelPosition(node, layout.width, currentParams.labelOffset, currentParams.labelPosition)
         ctx.save()
-        ctx.globalAlpha = alpha * enter.alpha('node:' + node.id)
+        ctx.globalAlpha = motion.value('node:' + node.id, alpha) * enter.alpha('node:' + node.id)
         ctx.fillStyle = currentParams.labelColorType === 'data' ? node.datum.color : themeLabelColor
         ctx.textAlign = pos.anchor === 'start' ? 'left' : 'right'
         ctx.fillText(node.datum.name, pos.x, pos.y)
@@ -273,7 +276,7 @@ export function createFlowCanvas ({
     highlightNodeIds = new Set(data.highlightNodes)
     highlightEdgeIds = new Set(data.highlightEdges)
     unhighlightedOpacity = data.styles.unhighlightedOpacity
-    scheduler.request()
+    motion.update(data.highlightNodes.length || data.highlightEdges.length ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration)
   })
 
   const hitTestCtx = document.createElement('canvas').getContext('2d')
@@ -320,6 +323,7 @@ export function createFlowCanvas ({
   return () => {
     destroy$.next()
     destroy$.complete()
+    motion.stop()
     enter.stop()
     scheduler.stop()
     events.destroy()

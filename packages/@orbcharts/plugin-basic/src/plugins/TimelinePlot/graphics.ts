@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../shared/highlightMotion'
 import { select } from 'd3'
 import { combineLatest, debounceTime, map, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
@@ -47,12 +48,12 @@ export function timelineLayer<P extends object>(
         if (svg) {
           const tag = round ? 'circle' : 'rect'
           const shapes = svg.selectAll<SVGGraphicsElement, Mark>(tag).data(marks, m => m.datum.id).join(tag)
-            .attr('fill', m => m.datum.color).attr('opacity', m => m.opacity).style('cursor', 'pointer')
+            .attr('fill', m => m.datum.color).attr('opacity', m => m.opacity * highlight.getOpacity(m.datum.id)).style('cursor', 'pointer')
             .on('mouseover mouseout mousemove click', (e: MouseEvent, m) => emit(e.type as CanvasHoverEventName, m, e))
           svg.selectAll<SVGTextElement, Mark>('text').data(marks.filter(m => m.label), m => m.datum.id).join('text')
             .attr('x', m => m.label!.x).attr('y', m => m.y - m.height / 2 - 4)
             .attr('text-anchor', 'middle').attr('font-family', 'sans-serif').attr('font-size', fontSize)
-            .attr('pointer-events', 'none').attr('fill', textColor).attr('opacity', m => m.opacity).text(m => m.label!.text)
+            .attr('pointer-events', 'none').attr('fill', textColor).attr('opacity', m => m.opacity * highlight.getOpacity(m.datum.id)).text(m => m.label!.text)
           if (round) shapes.attr('cx', m => m.x).attr('cy', m => m.y).attr('r', m => m.width / 2)
           else shapes.attr('x', m => m.x - m.width / 2).attr('y', m => m.y - m.height / 2)
             .attr('width', m => m.width).attr('height', m => m.height)
@@ -61,7 +62,7 @@ export function timelineLayer<P extends object>(
           if (!ctx) return
           for (const m of marks) {
             ctx.fillStyle = m.datum.color
-            ctx.globalAlpha = m.opacity
+            ctx.globalAlpha = m.opacity * highlight.getOpacity(m.datum.id)
             if (round) {
               ctx.beginPath()
               ctx.arc(m.x, m.y, m.width / 2, 0, Math.PI * 2)
@@ -73,31 +74,32 @@ export function timelineLayer<P extends object>(
           ctx.fillStyle = textColor
           for (const m of marks) {
             if (!m.label) continue
-            ctx.globalAlpha = m.opacity
+            ctx.globalAlpha = m.opacity * highlight.getOpacity(m.datum.id)
             ctx.fillText(m.label.text, m.label.x, m.y - m.height / 2 - 4)
           }
           ctx.globalAlpha = 1
         }
       }
     })
+    const highlight = createHighlightMotion(() => transition.redraw())
+    combineLatest([context.highlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
+      .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))
     const pointer = canvas && bindCanvasHoverEvents<Mark>({ canvas, emit, isSameTarget: (a, b) => a.datum.id === b.datum.id,
       hitTest: (x, y) => transition.getCurrent().findLast(m => round
         ? Math.hypot(x - m.x, y - m.y) <= m.width / 2
         : Math.abs(x - m.x) <= m.width / 2 && Math.abs(y - m.y) <= m.height / 2) })
     const marks$ = combineLatest([context.timeline$, context.graphicLayout$, props.layerParams$, fontSizePxObservable(context.theme$)]).pipe(
       map(([data, layout, params, px]) => project(data, timelineBounds(data, layout), params, layout, px).filter(m => m.width > 0 && m.height > 0)))
-    combineLatest([marks$, context.highlight$, props.pluginParams$, context.size$, context.theme$, fontSizePxObservable(context.theme$)]).pipe(debounceTime(0), takeUntil(destroy$))
-      .subscribe(([marks, highlighted, { styles }, nextSize, theme, px]) => {
+    combineLatest([marks$, props.pluginParams$, context.size$, context.theme$, fontSizePxObservable(context.theme$)]).pipe(debounceTime(0), takeUntil(destroy$))
+      .subscribe(([marks, { styles }, nextSize, theme, px]) => {
         fontSize = px
         textColor = getColor('primary', theme)
         size = nextSize
-        const ids = new Set(highlighted.map(d => d.id))
-        transition.update(marks.map(m => ids.size && !ids.has(m.datum.id)
-          ? { ...m, opacity: m.opacity * styles.unhighlightedOpacity } : m),
-        { duration: styles.transitionDuration, ease: getD3TransitionEase(styles.transitionEase) })
+        transition.update(marks, { duration: styles.transitionDuration, ease: getD3TransitionEase(styles.transitionEase) })
       })
     return () => {
       destroy$.next()
+      highlight.stop()
       transition.stop()
       pointer?.destroy()
       context.updateDimensions(dimensions())

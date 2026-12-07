@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../shared/highlightMotion'
 import { select } from 'd3'
 import { combineLatest, debounceTime, map, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
@@ -40,7 +41,7 @@ export function matrixLayer<P extends object>(
         if (svg) {
           const tag = round ? 'circle' : 'rect'
           const shapes = svg.selectAll<SVGGraphicsElement, Mark>(tag).data(marks, m => m.datum.id).join(tag)
-            .attr('fill', m => m.datum.color).attr('opacity', m => m.opacity).style('cursor', 'pointer')
+            .attr('fill', m => m.datum.color).attr('opacity', m => m.opacity * highlight.getOpacity(m.datum.id)).style('cursor', 'pointer')
             .on('mouseover mouseout mousemove click', (e: MouseEvent, m) => emit(e.type as CanvasHoverEventName, m, e))
           if (round) shapes.attr('cx', m => m.x).attr('cy', m => m.y).attr('r', m => m.width / 2)
           else shapes.attr('x', m => m.x - m.width / 2).attr('y', m => m.y - m.height / 2)
@@ -50,7 +51,7 @@ export function matrixLayer<P extends object>(
           if (!ctx) return
           for (const m of marks) {
             ctx.fillStyle = m.datum.color
-            ctx.globalAlpha = m.opacity
+            ctx.globalAlpha = m.opacity * highlight.getOpacity(m.datum.id)
             if (round) {
               ctx.beginPath()
               ctx.arc(m.x, m.y, m.width / 2, 0, Math.PI * 2)
@@ -61,22 +62,23 @@ export function matrixLayer<P extends object>(
         }
       }
     })
+    const highlight = createHighlightMotion(() => transition.redraw())
+    combineLatest([context.highlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
+      .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))
     const pointer = canvas && bindCanvasHoverEvents<Mark>({ canvas, emit, isSameTarget: (a, b) => a.datum.id === b.datum.id,
       hitTest: (x, y) => transition.getCurrent().findLast(m => round
         ? Math.hypot(x - m.x, y - m.y) <= m.width / 2
         : Math.abs(x - m.x) <= m.width / 2 && Math.abs(y - m.y) <= m.height / 2) })
     const marks$ = combineLatest([context.matrix$, context.graphicLayout$, props.layerParams$]).pipe(
       map(([data, layout, params]) => project(data, matrixBounds(data, layout), params).filter(m => m.width > 0 && m.height > 0)))
-    combineLatest([marks$, context.highlight$, props.pluginParams$, context.size$]).pipe(debounceTime(0), takeUntil(destroy$))
-      .subscribe(([marks, highlighted, { styles }, nextSize]) => {
+    combineLatest([marks$, props.pluginParams$, context.size$]).pipe(debounceTime(0), takeUntil(destroy$))
+      .subscribe(([marks, { styles }, nextSize]) => {
         size = nextSize
-        const ids = new Set(highlighted.map(d => d.id))
-        transition.update(marks.map(m => ids.size && !ids.has(m.datum.id)
-          ? { ...m, opacity: m.opacity * styles.unhighlightedOpacity } : m),
-        { duration: styles.transitionDuration, ease: getD3TransitionEase(styles.transitionEase) })
+        transition.update(marks, { duration: styles.transitionDuration, ease: getD3TransitionEase(styles.transitionEase) })
       })
     return () => {
       destroy$.next()
+      highlight.stop()
       transition.stop()
       pointer?.destroy()
       svg?.remove()

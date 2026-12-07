@@ -35,8 +35,8 @@ import {
  * 堆疊長條圖的 canvas 版本：資料計算、幾何與動畫規則皆與 SVG 版（BaseStackedBar）相同
  * - 每次重新繪製時 y 先立即回到零點，再與高度一起補間到目標（同 SVG 版先設定 attr('y', zeroY) 再 transition）
  * - 進場：高度從 1 開始；x、寬度、圓角、顏色立即改變；消失：立即移除
- * - 依類別索引延遲；圖形群組的變形以 50ms 補間
- * - highlight：套用時立即改變透明度，清除時以 200ms 淡回
+ * - 依類別索引延遲；圖形群組的變形依 viewportTransitionDuration 補間
+ * - highlight：進入與清除高亮的時間由 styles 控制
  * - 事件：以座標判斷命中的長條，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click
  */
 interface BaseStackedBarCanvasContext {
@@ -168,6 +168,7 @@ export function createBaseStackedBarCanvas ({
 
   const redraw = () => transition.redraw()
   const frameState = observeGridCanvasFrame({
+    styles$,
     destroy$,
     size$,
     layout$,

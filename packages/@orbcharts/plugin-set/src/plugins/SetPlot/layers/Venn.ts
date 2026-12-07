@@ -69,7 +69,7 @@ export const Venn = defineLayer<SetPlotExtendContext, SetPlotPluginParams, SetPl
       let highlightIds = new Set<string>()
       let unhighlightedOpacity = 0.25
 
-      const applyHighlight = (animateClear: boolean) => {
+      const applyHighlight = (duration: number) => {
         if (!currentParams || !currentTheme) return
         const hasHl = highlightIds.size > 0
         const activeSetNames = new Set<string>()
@@ -101,15 +101,15 @@ export const Venn = defineLayer<SetPlotExtendContext, SetPlotPluginParams, SetPl
         const hlColor = getThemeColor('primary', currentTheme)
 
         if (!hasHl) {
-          if (animateClear) {
-            circleEls.transition('highlight').duration(200)
+          if (duration) {
+            circleEls.transition('highlight').duration(duration)
               .attr('fill-opacity', baseFillOpacity)
               .attr('stroke-opacity', 1)
-            interEls.transition('highlight').duration(200)
+            interEls.transition('highlight').duration(duration)
               .attr('fill-opacity', 0)
               .attr('stroke-opacity', 0)
-            circleLabels.transition('highlight').duration(200).style('opacity', 1)
-            interLabels.transition('highlight').duration(200).style('opacity', 0.9)
+            circleLabels.transition('highlight').duration(duration).style('opacity', 1)
+            interLabels.transition('highlight').duration(duration).style('opacity', 0.9)
           } else {
             circleEls.attr('fill-opacity', baseFillOpacity).attr('stroke-opacity', 1)
             interEls.attr('fill-opacity', 0).attr('stroke-opacity', 0)
@@ -119,22 +119,26 @@ export const Venn = defineLayer<SetPlotExtendContext, SetPlotPluginParams, SetPl
           return
         }
 
-        circleEls
+        const circleElsMotion = duration ? circleEls.transition('highlight').duration(duration) : circleEls
+        circleElsMotion
           .attr('fill-opacity', d => {
             if (!activeSetNames.has(d.setName)) return baseFillOpacity * unhighlightedOpacity
             return highlightIds.has(d.id) ? Math.min(0.85, baseFillOpacity + 0.15) : baseFillOpacity
           })
-          .attr('stroke-opacity', d => activeSetNames.has(d.setName) ? 1 : unhighlightedOpacity)
+        circleElsMotion.attr('stroke-opacity', d => activeSetNames.has(d.setName) ? 1 : unhighlightedOpacity)
 
+        const interElsMotion = duration ? interEls.transition('highlight').duration(duration) : interEls
         interEls
           .attr('fill', hlColor)
           .attr('stroke', hlColor)
           .attr('stroke-width', currentParams.intersectionHighlightStrokeWidth)
-          .attr('fill-opacity', d => activeIntersectionIds.has(d.id) ? 0.2 : 0)
-          .attr('stroke-opacity', d => activeIntersectionIds.has(d.id) ? 0.9 : 0)
+        interElsMotion.attr('fill-opacity', d => activeIntersectionIds.has(d.id) ? 0.2 : 0)
+        interElsMotion.attr('stroke-opacity', d => activeIntersectionIds.has(d.id) ? 0.9 : 0)
 
-        circleLabels.style('opacity', d => activeSetNames.has(d.setName) ? 1 : unhighlightedOpacity)
-        interLabels.style('opacity', d =>
+        const circleLabelsMotion = duration ? circleLabels.transition('highlight').duration(duration) : circleLabels
+        circleLabelsMotion.style('opacity', d => activeSetNames.has(d.setName) ? 1 : unhighlightedOpacity)
+        const interLabelsMotion = duration ? interLabels.transition('highlight').duration(duration) : interLabels
+        interLabelsMotion.style('opacity', d =>
           activeIntersectionIds.has(d.id) || d.sets.every(s => activeSetNames.has(s)) ? 0.9 : unhighlightedOpacity
         )
       }
@@ -326,7 +330,7 @@ export const Venn = defineLayer<SetPlotExtendContext, SetPlotPluginParams, SetPl
           .attr('fill', textColor)
           .text(d => formatVennValue(d.size))
 
-        applyHighlight(false)
+        applyHighlight(0)
       })
 
       combineLatest({
@@ -339,7 +343,7 @@ export const Venn = defineLayer<SetPlotExtendContext, SetPlotPluginParams, SetPl
         const hadHl = highlightIds.size > 0
         highlightIds = new Set(data.highlight)
         unhighlightedOpacity = data.styles.unhighlightedOpacity
-        applyHighlight(hadHl && highlightIds.size === 0)
+        applyHighlight(highlightIds.size ? data.styles.highlightEnterDuration : hadHl ? data.styles.highlightLeaveDuration : 0)
       })
 
       return () => {
