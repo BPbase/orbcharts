@@ -1,6 +1,6 @@
 {
   "name": "@orbcharts/plugin-set",
-  "version": "4.1.1",
+  "version": "5.0.0",
   "description": "Set diagram plugins (Venn) for OrbCharts",
   "author": "Blue Planet Inc.",
   "license": "Apache-2.0",
