@@ -96,8 +96,7 @@ function createLabelData ({ categoryLabel, categoryTime, axisX, layerParams, tex
     : []
 }
 
-function renderLine ({ viewportDuration, selection, lineData, layerParams, theme }: {
-  viewportDuration: number
+function renderLine ({ selection, lineData, layerParams, theme }: {
   selection: d3.Selection<any, string, any, unknown>
   lineData: LineDatum[]
   layerParams: RangePlotCategoryGuideParams
@@ -119,7 +118,6 @@ function renderLine ({ viewportDuration, selection, lineData, layerParams, theme
         .attr('x2', d => d.x2)
         .attr('y2', d => d.y2),
       update => update
-        .transition().duration(viewportDuration)
         .attr('x1', d => d.x1)
         .attr('y1', d => d.y1)
         .attr('x2', d => d.x2)
@@ -135,8 +133,7 @@ function removeLine (selection: d3.Selection<any, string, any, unknown>) {
   selection.selectAll<SVGLineElement, LineDatum>('line').data([]).exit().remove()
 }
 
-function renderLabel ({ viewportDuration, selection, labelData, layerParams, theme, textReverseTransformWithRotate, fontSizePx }: {
-  viewportDuration: number
+function renderLabel ({ selection, labelData, layerParams, theme, textReverseTransformWithRotate, fontSizePx }: {
   selection: d3.Selection<any, string, any, unknown>
   labelData: LabelDatum[]
   layerParams: RangePlotCategoryGuideParams
@@ -154,7 +151,6 @@ function renderLabel ({ viewportDuration, selection, labelData, layerParams, the
         .style('cursor', 'pointer')
         .attr('transform', d => `translate(${d.x}, ${d.y})`),
       update => update
-        .transition().duration(viewportDuration)
         .attr('transform', d => `translate(${d.x}, ${d.y})`),
       exit => exit.remove()
     )
@@ -361,7 +357,6 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
     )
 
     combineLatest({
-      viewportDuration: pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration)),
       axesSelection: axesSelection$,
       rows: rows$,
       hoveredSeriesInfo: guideLink.gate(hoveredSeriesInfo$),
@@ -380,7 +375,6 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
       const { categoryLabel, axisX } = data.hoveredSeriesInfo
 
       renderLine({
-        viewportDuration: data.viewportDuration,
         selection: data.axesSelection,
         lineData: createLineData({
           categoryLabel,
@@ -409,7 +403,6 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
       }
       const labelSelection = isAxisAligned && data.tickLabelLayout
         ? renderAxisAlignedLabel({
-          viewportDuration: data.viewportDuration,
           selection: data.axesSelection,
           labelClassName,
           labelData,
@@ -421,7 +414,6 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
           fontSizePx: data.fontSizePx
         })
         : renderLabel({
-          viewportDuration: data.viewportDuration,
           selection: data.axesSelection,
           labelData,
           layerParams: data.layerParams,

@@ -1,3 +1,4 @@
+import { createViewportMotion } from '../utils/viewportMotion'
 import * as d3 from 'd3'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { bindCanvasHoverEvents } from '../utils/canvasHoverEvents'
@@ -137,7 +138,8 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
   let size: Size = { width: 0, height: 0 }
   let layout: Layout | null = null
   let containerTweens: MatrixTween[] = [] // 每個 category 的 container 變形
-  let graphicTween: MatrixTween | null = null
+  const viewport = createViewportMotion()
+  let hasViewport = false
   let reverseScale: [number, number][] = []
   let strokeWidth = 0
   let categories: CircleState<T>[][] = []
@@ -165,7 +167,7 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
     for (const tween of containerTweens) {
       if (!tickMatrix(tween, now)) done = false
     }
-    if (graphicTween && !tickMatrix(graphicTween, now)) done = false
+    if (hasViewport && !viewport.sample(now)) done = false
     for (const list of categories) {
       for (const s of list) {
         if (s.radiusTween) {
@@ -216,7 +218,7 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
 
   const draw = () => {
     const ctx = prepareCanvasContext(canvas, size)
-    if (!ctx || !layout || !graphicTween) return
+    if (!ctx || !layout || !hasViewport) return
     const dpr = window.devicePixelRatio || 1
     const lineWidth = strokeWidth * dpr // non-scaling-stroke：以螢幕像素為單位
     ctx.lineWidth = lineWidth > 0 ? lineWidth : 1
@@ -226,7 +228,7 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
       const axesMatrix = getAxesMatrix(categoryIndex)
       if (!axesMatrix) return
       const deviceAxes = new DOMMatrix().scale(dpr, dpr).multiply(axesMatrix)
-      const m = deviceAxes.multiply(graphicTween!.current)
+      const m = deviceAxes.multiply(viewport.matrix)
       const rs = reverseScale[categoryIndex] ?? reverseScale[0] ?? [1, 1]
       // 每個點的半徑在裝置座標的縮放（circle 的 scale(reverseScale) × 外層所有縮放）
       const radiusScaleX = animateRadius ? dpr : Math.abs(rs[0] * m.a)
@@ -482,14 +484,9 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(({ graphicTransform, styles }) => {
-    graphicTween = setMatrixTarget(
-      graphicTween ?? undefined,
-      new DOMMatrix()
-        .translate(graphicTransform.translate[0], graphicTransform.translate[1])
-        .scale(graphicTransform.scale[0], graphicTransform.scale[1]),
-      styles.viewportTransitionDuration,
-      d3.now()
-    )
+    hasViewport = true
+    viewport.target(graphicTransform, styles.viewportTransitionDuration, d3.now())
+    viewport.sample(d3.now())
     requestAnimation()
   })
 
@@ -497,7 +494,7 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
 
   // 座標由 core 以 clientX/Y 換算（不使用可能被取整數的 offsetX/Y，邊緣的命中判斷才會與 SVG 一致）
   const hitTest = (mouseX: number, mouseY: number): CircleState<T> | null => {
-    if (!layout || !graphicTween) return null
+    if (!layout || !hasViewport) return null
     const pad = strokeWidth / 2
     for (let categoryIndex = categories.length - 1; categoryIndex >= 0; categoryIndex--) {
       const list = categories[categoryIndex]
@@ -509,7 +506,7 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
       const axesPoint = new DOMPoint(mouseX, mouseY).matrixTransform(axesMatrix.inverse())
       if (axesPoint.x < 0 || axesPoint.y < 0 || axesPoint.x > layout.width || axesPoint.y > layout.height) continue
 
-      const m = axesMatrix.multiply(graphicTween.current)
+      const m = axesMatrix.multiply(viewport.matrix)
       const rs = reverseScale[categoryIndex] ?? reverseScale[0] ?? [1, 1]
       const radiusScaleX = animateRadius ? 1 : Math.abs(rs[0] * m.a)
       const radiusScaleY = animateRadius ? 1 : Math.abs(rs[1] * m.d)

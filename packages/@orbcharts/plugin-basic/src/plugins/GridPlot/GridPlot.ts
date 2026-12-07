@@ -373,7 +373,7 @@ export const GridPlot = definePlotPlugin<
     const computedAxesData$ = gridComputedAxesDataObservable({
       computedData$: computedData$,
       signedComputedData$,
-      categoryAxis$: zoomedCategoryAxis$,
+      categoryAxis$: initialCategoryAxis$,
       valueAxis$,
       direction$,
       layout$: layout$,
@@ -486,6 +486,7 @@ export const GridPlot = definePlotPlugin<
     )
     
     const gridGraphicTransform$ = gridGraphicTransformObservable({
+      originCategoryAxis$: initialCategoryAxis$,
       computedData$: signedComputedData$,
       categoryScaleDomainValue$: categoryScaleDomainValue$,
       filteredMinMaxValue$: filteredMinMaxValue$,
@@ -543,10 +544,11 @@ export const GridPlot = definePlotPlugin<
 
     const lineAxesData$ = lineMode$.pipe(switchMap(mode => mode === 'none' ? visibleComputedAxesData$ :
       gridVisibleComputedAxesDataObservable({ computedAxesData$: gridComputedAxesDataObservable({
-        computedData$: lineValues$, categoryAxis$: zoomedCategoryAxis$, valueAxis$, direction$, layout$
+        computedData$: lineValues$, categoryAxis$: initialCategoryAxis$, valueAxis$, direction$, layout$
       }) })))
     const lineGraphicTransform$ = lineMode$.pipe(switchMap(mode => mode === 'none' ? gridGraphicTransform$ :
-      gridGraphicTransformObservable({ computedData$: lineValues$, categoryScaleDomainValue$, filteredMinMaxValue$,
+      gridGraphicTransformObservable({
+        originCategoryAxis$: initialCategoryAxis$, computedData$: lineValues$, categoryScaleDomainValue$, filteredMinMaxValue$,
         categoryAxis$: zoomedCategoryAxis$, valueAxis$, direction$, layout$ })))
     const extendsContext: GridPlotExtendContext = {
       categoryLink,

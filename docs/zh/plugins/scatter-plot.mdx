@@ -221,6 +221,10 @@ new ScatterPlot({ ConnectedLine: { orderDimension: 'year' }, Point: {}, XYAxes: 
 
 ### XZoom（X 軸縮放）
 
+水平拖曳若改變可見資料的 Y 範圍，垂直位置會依 `styles.viewportTransitionDuration` 從目前位置過渡。XYGuide 的線和標籤直接跟隨游標。
+
+拖曳時，X 軸刻度和散點、氣泡會直接跟隨指標，可平移到小數座標。滾輪縮放仍使用 `styles.viewportTransitionDuration`，氣泡半徑使用 `styles.transitionDuration`。
+
 啟用後可在 X 軸方向進行縮放與平移。此 Layer 無額外參數：
 
 ```ts

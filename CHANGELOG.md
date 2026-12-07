@@ -164,6 +164,10 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Fixed
 
+- 游標輔助線與標籤直接定位。XY 點、氣泡的自動 Y 軸和 GridPlot 連續時間座標在縮放時平滑位移；力導向圖的滾輪縮放也套用視窗動畫時間。
+
+- ScatterPlot 的 XZoom 拖曳保留小數座標；散點、XY 氣泡與 X 軸刻度直接跟隨指標，平移到資料邊界時維持視窗寬度。
+
 - ScatterPlot 的 Bubble 在縮放及更新資料時依 `styles.transitionDuration` 過渡半徑，XY 位移時間由 `styles.viewportTransitionDuration` 控制。
 
 - GridPlot 的 CategoryBubble 在縮放分類軸時會沿軸滑入或滑出繪圖區，水平與垂直位移與長條圖共用 `styles.viewportTransitionDuration`，半徑依 `styles.transitionDuration` 變化。

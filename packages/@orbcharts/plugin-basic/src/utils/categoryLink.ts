@@ -1,3 +1,4 @@
+import { directPanUpdates } from './directPan'
 import {
   Observable, of,
   Subject,
@@ -238,7 +239,9 @@ export function createCategoryLink ({ pluginName, categoryLink$, unit$ = of('ban
   })
 
   const zoom = (scaleDomain: [number, number], layerName: string) => {
-    const state: CategoryZoomState = { ...(currentUnit === 'time' ? { unit: currentUnit } : {}), scaleDomain: [scaleDomain[0], scaleDomain[1]], version: ++zoomVersion }
+    const domain: [number, number] = [...scaleDomain]
+    if (directPanUpdates.has(scaleDomain)) directPanUpdates.add(domain)
+    const state: CategoryZoomState = { ...(currentUnit === 'time' ? { unit: currentUnit } : {}), scaleDomain: domain, version: ++zoomVersion }
     localZoom$.next(state)
     eventTrigger$.next({
       eventName: 'zoom',
@@ -266,19 +269,19 @@ export function createCategoryLink ({ pluginName, categoryLink$, unit$ = of('ban
 
 /**
  * 滑鼠在圖表上的位置（相對根 svg 左上角）。
- * 在 document 的 capture 階段監聽：圖形命中時可能 stopPropagation，在根 svg 監聽會漏掉事件
+ * 在 window 的 capture 階段監聽（早於 d3 拖曳手勢）：圖形命中時可能 stopPropagation，在根 svg 監聽會漏掉事件
  */
 export function rootPointerMoveObservable (rootNode: Element | null): Observable<{ x: number, y: number }> {
   return new Observable<{ x: number, y: number }>(subscriber => {
     if (!rootNode) return
-    const doc = rootNode.ownerDocument
+    const source = rootNode.ownerDocument.defaultView ?? rootNode.ownerDocument
     const handler = (event: MouseEvent) => {
       if (!(event.target instanceof Node) || !rootNode.contains(event.target)) return
       const rect = rootNode.getBoundingClientRect()
       subscriber.next({ x: event.clientX - rect.left, y: event.clientY - rect.top })
     }
-    doc.addEventListener('mousemove', handler, true)
-    return () => doc.removeEventListener('mousemove', handler, true)
+    source.addEventListener('mousemove', handler, true)
+    return () => source.removeEventListener('mousemove', handler, true)
   })
 }
 

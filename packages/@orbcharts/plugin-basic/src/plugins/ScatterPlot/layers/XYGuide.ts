@@ -174,8 +174,7 @@ function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizeP
   ]
 }
 
-function renderLine ({ viewportDuration, selection, pluginName, lineData, theme }: {
-  viewportDuration: number
+function renderLine ({ selection, pluginName, lineData, theme }: {
   selection: d3.Selection<any, string, any, unknown>
   pluginName: string
   lineData: LineDatum[]
@@ -200,8 +199,6 @@ function renderLine ({ viewportDuration, selection, pluginName, lineData, theme 
       },
       update => {
         const updateSelection = update
-          .transition()
-          .duration(viewportDuration)
           .attr('x1', d => d.x1)
           .attr('y1', d => d.y1)
           .attr('x2', d => d.x2)
@@ -224,8 +221,7 @@ function removeLine (selection: d3.Selection<any, string, any, unknown>) {
   update.exit().remove()
 }
 
-function renderLabel ({ viewportDuration, selection, labelData, layerParams, theme, textReverseTransform, fontSizePx }: {
-  viewportDuration: number
+function renderLabel ({ selection, labelData, layerParams, theme, textReverseTransform, fontSizePx }: {
   selection: d3.Selection<any, string, any, unknown>
   labelData: LabelDatum[]
   layerParams: ScatterPlotXYGuideParams
@@ -251,8 +247,6 @@ function renderLabel ({ viewportDuration, selection, labelData, layerParams, the
       },
       update => {
         const updateSelection = update
-          .transition()
-          .duration(viewportDuration)
           .attr("transform", (d, i) => {
             return `translate(${d.x}, ${d.y})`
           })
@@ -533,7 +527,6 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
     )
 
     combineLatest({
-      viewportDuration: pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration)),
       axesSelection: axesSelection$,
       // rootMousemove: rootMousemove$,
       layout: context.layout$,
@@ -561,7 +554,6 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
         layerParams: data.layerParams,
       })
       renderLine({
-        viewportDuration: data.viewportDuration,
         selection: data.axesSelection,
         pluginName,
         lineData,
@@ -579,7 +571,6 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
         rows: data.rows
       })
       const labelSelection = renderLabel({
-        viewportDuration: data.viewportDuration,
         selection: data.axesSelection,
         labelData,
         layerParams: data.layerParams,

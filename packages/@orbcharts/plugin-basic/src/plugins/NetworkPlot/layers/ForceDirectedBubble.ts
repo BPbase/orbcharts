@@ -1,3 +1,4 @@
+import { createForceZoom } from './forceZoom'
 import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import { createForceBubbles, bubbleSimulation } from '../../../utils/createForceBubbles'
@@ -877,40 +878,19 @@ export const ForceDirectedBubble = defineLayer<NetworkPlotExtendContext, Network
       })
 
     // init zoom
+    const forceZoom = createForceZoom(pluginParams$, destroy$)
     const d3Zoom$ = layerParams$.pipe(
       takeUntil(destroy$),
       // map(d => d.scaleExtent),
       // distinctUntilChanged((a, b) => String(a) === String(b)),
       // first(),
       map(data => {
-        let d3Zoom = data.zoomable
-          ? d3.zoom().on('zoom', (event) => {
-            // console.log(event)
-            // this.svgGroup.attr('transform', `translate(
-            //   ${event.transform.x + (this.zoom.xOffset * event.transform.k)},
-            //   ${event.transform.y + (this.zoom.yOffset * event.transform.k)}
-            // ) scale(
-            //   ${event.transform.k}
-            // )`)
-            gSelection.attr('transform', `translate(
-              ${event.transform.x},
-              ${event.transform.y}
-            ) scale(
-              ${event.transform.k}
-            )`)
-            currentZoomTransform = { x: event.transform.x, y: event.transform.y, k: event.transform.k }
-            publishScene()
-
-            // if (data.node.labelSizeFixed && nodeLabelSelection) {
-            //   // 反向 scale 抵消掉放大縮小
-            //   nodeLabelSelection.attr('transform', `scale(${1 / event.transform.k})`)
-            // }
-            if (data.arrowLabel.sizeFixed && edgeLabelSelection) {
-              // 反向 scale 抵消掉放大縮小
-              edgeLabelSelection.attr('transform', `scale(${1 / event.transform.k})`)
-            }
-          })
-          : d3.zoom().on('zoom', null)
+        const d3Zoom = forceZoom(data.zoomable, transform => {
+          gSelection.attr('transform', transform.toString())
+          currentZoomTransform = transform
+          publishScene()
+          if (data.arrowLabel.sizeFixed && edgeLabelSelection) edgeLabelSelection.attr('transform', `scale(${1 / transform.k})`)
+        })
         if (data.scaleExtent) {
           d3Zoom.scaleExtent([data.scaleExtent.min, data.scaleExtent.max])
         }

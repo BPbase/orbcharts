@@ -374,7 +374,7 @@ export const visualCases: VisualCase[] = [
     id: 'scatter-bubble',
     data: multivariateData,
     renderers: BOTH,
-    createPlugins: r => [new ScatterPlot({ ...noAnimation, ...withRenderer(r), Bubble: {}, XYAxes: {} } as any)]
+    createPlugins: r => [new ScatterPlot({ ...noAnimation, ...withRenderer(r), Bubble: {}, XYAxes: {}, XYGuide: {}, XZoom: {} } as any)]
   },
   {
     id: 'network-force',

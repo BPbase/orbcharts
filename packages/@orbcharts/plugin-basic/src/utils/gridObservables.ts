@@ -1,3 +1,6 @@
+import { createSvgViewportMotion } from './viewportMotion'
+import { gridViewportUpdates } from './directPan'
+import { rootPointerMoveObservable } from './categoryLink'
 import { nearestTimeIndex, type GridCategoryScale } from './continuousTime'
 import * as d3 from 'd3'
 import {
@@ -135,6 +138,7 @@ export const gridSelectionsObservable = ({ destroy$, selection, pluginName, laye
   )
 
   // <g> graphic selection
+  const moveGraphic = createSvgViewportMotion(destroy$)
   const graphicGSelection$ = combineLatest({
     axesSelection: axesSelection$,
     styles: styles$,
@@ -144,6 +148,10 @@ export const gridSelectionsObservable = ({ destroy$, selection, pluginName, laye
     map(data => {
       const graphicGSelection = data.axesSelection
         .select<SVGGElement>(`g.${graphicClassName}`)
+      if (gridViewportUpdates.has(data.gridGraphicTransform)) {
+        moveGraphic(graphicGSelection, data.gridGraphicTransform, data.styles.viewportTransitionDuration)
+        return graphicGSelection
+      }
       graphicGSelection
         .transition()
         .duration(data.styles.viewportTransitionDuration)
@@ -442,21 +450,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   layout$: Observable<Layout>
 }) => {
-  // 滑鼠在圖表上的位置（相對根 svg 左上角）。
-  // 在 document 的 capture 階段監聽：圖形（如長條）命中時會 stopPropagation，
-  // 若在根 svg 監聽，滑鼠移到圖形上時會收不到事件，輔助線會停在進入圖形前的類別
-  const rootMousemove$ = new Observable<{ offsetX: number, offsetY: number }>(subscriber => {
-    const rootNode = rootSelection.node() as Element | null
-    if (!rootNode) return
-    const doc = rootNode.ownerDocument
-    const handler = (event: MouseEvent) => {
-      if (!(event.target instanceof Node) || !rootNode.contains(event.target)) return
-      const rect = rootNode.getBoundingClientRect()
-      subscriber.next({ offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top })
-    }
-    doc.addEventListener('mousemove', handler, true)
-    return () => doc.removeEventListener('mousemove', handler, true)
-  })
+  const rootMousemove$ = rootPointerMoveObservable(rootSelection.node())
 
   const categoryScaleDomain$ = combineLatest({
     zoomedCategoryAxis: zoomedCategoryAxis$,
@@ -547,8 +541,8 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
     map(data => {
       // // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
       // const eventData = {
-      //   offsetX: data.rootMousemove.offsetX * data.panelColumnCount % data.layout.rootWidth,
-      //   offsetY: data.rootMousemove.offsetY * data.panelRowCount % data.layout.rootHeight
+      //   offsetX: data.rootMousemove.x * data.panelColumnCount % data.layout.rootWidth,
+      //   offsetY: data.rootMousemove.y * data.panelRowCount % data.layout.rootHeight
       // }
       // return data.pluginParams.categoryAxis.position === 'bottom'
       //     || data.pluginParams.categoryAxis.position === 'top'
@@ -556,7 +550,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
       //       : eventData.offsetY - data.layout.top
       
       if (data.pluginParams.direction === 'bottom-up' || data.pluginParams.direction === 'top-down') {
-        let x = data.rootMousemove.offsetX
+        let x = data.rootMousemove.x
         const rangeArr = data.gridContainerPosition
           .map((d, i) => [d.translate[0], data.gridContainerPosition[i + 1]?.translate[0] ?? data.layout.rootWidth])
           .filter(d => d[0] < d[1])
@@ -566,7 +560,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
         }
         return x - data.layout.left
       } else {
-        let y = data.rootMousemove.offsetY
+        let y = data.rootMousemove.y
         const rangeArr = data.gridContainerPosition
           .map((d, i) => [d.translate[1], data.gridContainerPosition[i + 1]?.translate[1] ?? data.layout.rootHeight])
           .filter(d => d[0] < d[1])

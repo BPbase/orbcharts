@@ -1,3 +1,4 @@
+import { directPanUpdates, isPanGesture } from '../utils/directPan'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -139,7 +140,9 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
           // 回寫限制後的變換，讓到達邊界時可立即反向平移或縮放。
           const k = (hi - lo) / span
           Object.assign(t, { k, [isHorizontal ? 'x' : 'y']: shadowScale.range()[0] - k * shadowScale(left) })
-          categoryLink.zoom([left, left + span], layerName)
+          const domain: [number, number] = [left, left + span]
+          if (isPanGesture(event.sourceEvent)) directPanUpdates.add(domain)
+          categoryLink.zoom(domain, layerName)
           return
         }
 

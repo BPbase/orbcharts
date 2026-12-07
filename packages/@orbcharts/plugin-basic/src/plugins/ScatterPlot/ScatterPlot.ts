@@ -99,7 +99,9 @@ export const scatterPlotConfig: DefinePluginConfig<
           }
           return {
             ...xAxis,
-            scaleDomain
+            scaleDomain,
+            // XZoom emits the displayed domain, which already includes the scale margins.
+            scaleRange: [0, 1] as [number, number]
           }
         })
       )),

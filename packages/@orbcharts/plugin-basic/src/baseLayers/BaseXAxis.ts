@@ -1,3 +1,4 @@
+import { renderViewportAxis } from '../utils/directPan'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -180,25 +181,21 @@ function renderXAxis ({ selection, position, xAxisClassName, layerParams, contai
     .tickSizeOuter(-containerSize.height)
     .tickPadding(tickPadding)
   
-  const xAxisEl = xAxisSelection
-    .transition()
-    .duration(transitionDuration)
-    .ease(d3.easeLinear) // 線性的 - 當托曳或快速變動的時候比較滑順
-    .call(xAxis)
-  
-  xAxisEl.selectAll('line')
+  renderViewportAxis(xAxisSelection, xAxis, transitionDuration)
+
+  xAxisSelection.selectAll('line')
     .style('fill', 'none')
     .style('stroke', layerParams.tickLineVisible == true ? getColor(layerParams.tickColorType, theme) : 'none')
     .style('stroke-dasharray', layerParams.tickLineDashArray)
     .attr('pointer-events', 'none')
   
-  xAxisEl.selectAll('path')
+  xAxisSelection.selectAll('path')
     .style('fill', 'none')
     // .style('stroke', this.layerParams.axisLineColor!)
     .style('stroke', layerParams.axisLineVisible == true ? getColor(layerParams.axisLineColorType, theme) : 'none')
     .style('shape-rendering', 'crispEdges')
   
-  // const xText = xAxisEl.selectAll('text')
+  // const xText = xAxisSelection.selectAll('text')
   const xText = xAxisSelection.selectAll('text')
     // .style('font-family', 'sans-serif')
     .attr('font-size', theme.fontSize)

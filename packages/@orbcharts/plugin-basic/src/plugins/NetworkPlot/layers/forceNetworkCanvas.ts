@@ -1,3 +1,4 @@
+import { createForceZoom } from './forceZoom'
 import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { createForceBubbles } from '../../../utils/createForceBubbles'
@@ -401,16 +402,15 @@ export function createForceNetworkCanvas<
   // -- 縮放（同 svg 版：掛在根 svg 上） --
 
   const rootSelection = context.svg ? d3.select(context.svg as SVGSVGElement) : null
+  const forceZoom = createForceZoom(pluginParams$, destroy$)
   const d3Zoom$ = layerParams$.pipe(
     takeUntil(destroy$),
     map(data => {
-      const d3Zoom = data.zoomable
-        ? d3.zoom<any, any>().on('zoom', (event) => {
-          if (destroyed) return
-          zoomTransform = event.transform
-          scheduleDraw()
-        })
-        : d3.zoom<any, any>().on('zoom', null)
+      const d3Zoom = forceZoom(data.zoomable, transform => {
+        if (destroyed) return
+        zoomTransform = transform
+        scheduleDraw()
+      })
       if (data.scaleExtent) {
         d3Zoom.scaleExtent([data.scaleExtent.min, data.scaleExtent.max])
       }

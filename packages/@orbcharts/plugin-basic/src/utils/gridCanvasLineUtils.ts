@@ -1,3 +1,5 @@
+import { createViewportMotion } from './viewportMotion'
+import { gridViewportUpdates } from './directPan'
 import * as d3 from 'd3'
 import { registerCanvasPointerTarget as registerCorePointerTarget } from '@orbcharts/core'
 import {
@@ -126,6 +128,7 @@ export function observeGridCanvasTransform ({ destroy$, animator, size$, layout$
   gridGraphicTransform$: Observable<TransformData>
   onChange?: () => void
 }): GridCanvasTransform {
+  const viewport = createViewportMotion()
   const state: GridCanvasTransform = {
     size: { width: 0, height: 0 },
     clipSize: { width: 0, height: 0 },
@@ -193,7 +196,14 @@ export function observeGridCanvasTransform ({ destroy$, animator, size$, layout$
     state.graphicTransform = data.gridGraphicTransform
     const graphicFrom = state.graphicMatrix
     const graphicTo = new DOMMatrix(data.gridGraphicTransform.value || 'none')
-    if (graphicFrom.toString() !== graphicTo.toString()) {
+    if (gridViewportUpdates.has(data.gridGraphicTransform)) {
+      const duration = data.styles.viewportTransitionDuration
+      viewport.target(data.gridGraphicTransform, duration, d3.now())
+      const done = viewport.sample(d3.now())
+      state.graphicMatrix = viewport.matrix
+      if (!done) animator.animate('graphic', { duration, step: () => { viewport.sample(d3.now()) } })
+      else animator.cancel('graphic')
+    } else if (graphicFrom.toString() !== graphicTo.toString()) {
       animator.animate('graphic', {
         duration: data.styles.viewportTransitionDuration,
         step: t => { state.graphicMatrix = interpolateMatrix(graphicFrom, graphicTo, t) }

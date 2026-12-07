@@ -221,6 +221,10 @@ new ScatterPlot({ ConnectedLine: { orderDimension: 'year' }, Point: {}, XYAxes: 
 
 ### XZoom
 
+When a horizontal drag changes the visible Y extent, vertical positions interpolate from the current frame over `styles.viewportTransitionDuration`. XYGuide lines and labels follow the pointer immediately.
+
+While dragging, X ticks, points, and bubbles follow the pointer at fractional X coordinates. Wheel zoom still uses `styles.viewportTransitionDuration`, and bubble radius changes use `styles.transitionDuration`.
+
 When enabled, allows zooming and panning along the X axis. This Layer has no extra parameters:
 
 ```ts

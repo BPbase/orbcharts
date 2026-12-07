@@ -1,3 +1,4 @@
+import { directPanUpdates } from '../utils/directPan'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -270,7 +271,8 @@ function renderAxisLabel ({ selection, categoryLabelClassName, baseCategoryAxisP
 
 }
 
-function renderAxis ({ viewportDuration, selection, xAxisClassName, baseCategoryAxisParams, tickTextAlign, gridAxesSize, categoryAxisPosition, categoryScale, categoryScaleDomain, categoryLabelData, textReverseTransform, theme, fontSizePx }: {
+function renderAxis ({ directPan, viewportDuration, selection, xAxisClassName, baseCategoryAxisParams, tickTextAlign, gridAxesSize, categoryAxisPosition, categoryScale, categoryScaleDomain, categoryLabelData, textReverseTransform, theme, fontSizePx }: {
+  directPan: boolean
   viewportDuration: number
   selection: d3.Selection<SVGGElement, any, any, any>,
   xAxisClassName: string
@@ -310,39 +312,37 @@ function renderAxis ({ viewportDuration, selection, xAxisClassName, baseCategory
     })
     .tickPadding(tickPadding)
 
-  const xAxisEl = xAxisSelection
-    .transition()
-    .duration(viewportDuration)
-    .ease(d3.easeLinear) // 線性的 - 當托曳或快速變動的時候比較滑順
-    .call(xAxis)
-    
-    .on('end', (self, t) => {
-      // 先等transition結束再處理文字，否則會被原本的文字覆蓋
-      xAxisSelection
-        .selectAll('.tick text')
-        .each((categoryIndex: number, i, n) => {
-          // const categoryLabel = categoryLabels[categoryIndex] ?? '' // 非整數index不顯示
-          // const categoryLabelText = parseTickFormatValue(categoryLabel, baseCategoryAxisParams.tickFormat)
-          const textArr = baseCategoryAxisParams.continuousLabels?.get(categoryIndex)?.split('\n') ?? categoryLabelData[categoryIndex]?.textArr ?? []
+  const formatTicks = () => {
+    xAxisSelection
+      .selectAll('.tick text')
+      .each((categoryIndex: number, i, n) => {
+        const textArr = baseCategoryAxisParams.continuousLabels?.get(categoryIndex)?.split('\n') ?? categoryLabelData[categoryIndex]?.textArr ?? []
 
-          // 將原本單行文字改為多行文字
-          renderTspansOnAxis(d3.select(n[i]), {
-            textArr,
-            textSizePx: fontSizePx,
-            categoryAxisPosition: categoryAxisPosition,
-            isContainerRotated: true
-          })
+        // 將原本單行文字改為多行文字
+        renderTspansOnAxis(d3.select(n[i]), {
+          textArr,
+          textSizePx: fontSizePx,
+          categoryAxisPosition: categoryAxisPosition,
+          isContainerRotated: true
         })
-    })
+      })
+  }
+  if (directPan) {
+    xAxisSelection.selectAll('*').interrupt()
+    xAxisSelection.interrupt().call(xAxis)
+    formatTicks()
+  } else {
+    xAxisSelection.transition().duration(viewportDuration).ease(d3.easeLinear).call(xAxis).on('end', formatTicks)
+  }
 
-  xAxisEl.selectAll('line')
+  xAxisSelection.selectAll('line')
     .style('fill', 'none')
     .style('stroke', baseCategoryAxisParams.tickLineVisible == true ? getColor(baseCategoryAxisParams.tickColorType, theme) : 'none')
     .style('stroke-dasharray', baseCategoryAxisParams.tickLineDashArray)
     .style('vector-effect', 'non-scaling-stroke') // 避免 scale 導致線條變形
     .attr('pointer-events', 'none')
 
-  xAxisEl.selectAll('path')
+  xAxisSelection.selectAll('path')
     .style('fill', 'none')
     .style('stroke', baseCategoryAxisParams.axisLineVisible == true ? getColor(baseCategoryAxisParams.axisLineColorType, theme) : 'none')
     .style('shape-rendering', 'crispEdges')
@@ -870,6 +870,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
   ).subscribe(data => {
 
     renderAxis({
+      directPan: directPanUpdates.has(data.categoryAxis.scaleDomain),
       viewportDuration: data.styles.viewportTransitionDuration,
       selection: data.axisSelection,
       xAxisClassName,

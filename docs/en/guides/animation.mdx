@@ -22,6 +22,8 @@ All chart Plugins share four duration settings. Each accepts a finite, non-negat
 
 When zooming a scatter bubble chart, position follows `viewportTransitionDuration` and radius follows `transitionDuration`. Playback intervals and force simulations retain their own settings.
 
+A horizontal drag in ScatterPlot updates X immediately. If the visible data changes the automatic Y extent, Y follows the viewport duration. XYGuide and CategoryGuide place their lines and labels at the current pointer or category immediately.
+
 Plugins with a `transitionEase` setting accept D3 easing names such as `easeCubic` and `easeLinear`.
 
 ## Adjusting the animation
