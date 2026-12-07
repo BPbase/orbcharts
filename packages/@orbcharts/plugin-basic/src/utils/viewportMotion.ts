@@ -1,6 +1,6 @@
 import { take, type Observable } from 'rxjs'
-import { easeCubic, now, timer, type Timer, type Selection } from 'd3'
-import type { TransformData } from '../types/Common'
+import { easeCubic, now, timer, type Timer, type Selection, select } from 'd3'
+import type { ContainerPositionScaled, TransformData } from '../types'
 import { directPanUpdates } from './directPan'
 
 // Each axis keeps its own clock. Horizontal pointer events can arrive every frame
@@ -39,9 +39,12 @@ export function createViewportMotion () {
   const x = createViewportAxisMotion()
   const y = createViewportAxisMotion()
   const matrix = new DOMMatrix()
+  let initialized = false
   return {
     matrix,
     target (transform: TransformData, duration: number, now: number) {
+      if (!initialized) duration = 0
+      initialized = true
       x.target(transform.scale[0], transform.translate[0], directPanUpdates.has(transform) ? 0 : duration, now)
       y.target(transform.scale[1], transform.translate[1], duration, now)
     },
@@ -75,4 +78,30 @@ export function createSvgViewportMotion (destroy$: Observable<unknown>) {
       if (draw()) clock?.stop()
     })
   }
+}
+
+// A new series has no previous position. Apply its container immediately so
+// only subsequent layout changes interpolate between two actual positions.
+export function positionSeries<D, P extends Element, PD> (
+  groups: Selection<SVGGElement, D, P, PD>, positions: ContainerPositionScaled[],
+  duration: number, screenSpaceRadius = false
+) {
+  groups.each(function (_, i) {
+    const position = positions[i] ?? positions[0]
+    if (!position) return
+    const [x, y] = position.translate
+    const [sx, sy] = position.scale
+    const transform = `translate(${x}, ${y}) scale(${sx}, ${sy})`
+    const updateRadius = () => {
+      const m = this.transform.baseVal.consolidate()?.matrix
+      if (m?.a && m.d) this.style.setProperty('--orb-series-inverse', `scale(${1 / m.a}, ${1 / m.d})`)
+    }
+    if (!this.hasAttribute('transform') || !duration) {
+      select(this).interrupt().attr('transform', transform)
+      if (screenSpaceRadius) updateRadius()
+    } else {
+      const move = select(this).transition().duration(duration).attr('transform', transform)
+      if (screenSpaceRadius) move.tween('counterScale', () => updateRadius)
+    }
+  })
 }

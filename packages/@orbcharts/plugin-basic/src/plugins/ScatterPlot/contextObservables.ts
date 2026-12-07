@@ -612,7 +612,7 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
     const xScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
       maxValue: filteredMaxX,
       minValue: filteredMinX,
-      axisWidth: width,
+      axisWidth: 1,
       scaleDomain: xAxis.scaleDomain,
       scaleRange: xAxis.scaleRange
     })
@@ -620,15 +620,14 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
     // -- translateX, scaleX --
     const rangeMinX = xScale(minX > 0 ? 0 : minX) // * 因為原本的座標就是以 0 到最大值或最小值範範圍計算的，所以這邊也是用同樣的方式計算
     const rangeMaxX = xScale(maxX < 0 ? 0 : maxX) // * 因為原本的座標就是以 0 到最大值或最小值範範圍計算的，所以這邊也是用同樣的方式計算
-    translateX = rangeMinX
-    const gWidth = rangeMaxX - rangeMinX
-    scaleX = gWidth / width
+    translateX = rangeMinX * width
+    scaleX = rangeMaxX - rangeMinX
     // console.log({ gWidth, width, rangeMaxX, rangeMinX, scaleX, translateX })
     // -- yScale --
     const yScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
       maxValue: filteredMaxY,
       minValue: filteredMinY,
-      axisWidth: height,
+      axisWidth: 1,
       scaleDomain: yAxis.scaleDomain,
       scaleRange: yAxis.scaleRange,
       reverse: true
@@ -637,9 +636,8 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
     // -- translateY, scaleY --
     const rangeMinY = yScale(minY > 0 ? 0 : minY) // * 因為原本的座標就是以 0 到最大值或最小值範範圍計算的，所以這邊也是用同樣的方式計算
     const rangeMaxY = yScale(maxY < 0 ? 0 : maxY) // * 因為原本的座標就是以 0 到最大值或最小值範範圍計算的，所以這邊也是用同樣的方式計算
-    translateY = rangeMaxY // 最大值的 y 最小（最上方）
-    const gHeight = rangeMinY - rangeMaxY // 最大的 y 減最小的 y
-    scaleY = gHeight / height
+    translateY = rangeMaxY * height // 最大值的 y 最小（最上方）
+    scaleY = rangeMinY - rangeMaxY
 
     return {
       translate: [translateX, translateY],

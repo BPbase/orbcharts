@@ -1,5 +1,4 @@
-import { createSvgViewportMotion } from './viewportMotion'
-import { gridViewportUpdates } from './directPan'
+import { createSvgViewportMotion, positionSeries } from './viewportMotion'
 import { rootPointerMoveObservable } from './categoryLink'
 import { nearestTimeIndex, type GridCategoryScale } from './continuousTime'
 import * as d3 from 'd3'
@@ -104,15 +103,7 @@ export const gridSelectionsObservable = ({ destroy$, selection, pluginName, laye
     switchMap(async d => d),
     takeUntil(destroy$)
   ).subscribe(data => {
-    data.seriesSelection
-      .transition()
-      .duration(data.styles.viewportTransitionDuration)
-      .attr('transform', (d, i) => {
-        const gridContainerPosition = data.gridContainerPosition[i] ?? data.gridContainerPosition[0]
-        const translate = gridContainerPosition.translate
-        const scale = gridContainerPosition.scale
-        return `translate(${translate[0]}, ${translate[1]}) scale(${scale[0]}, ${scale[1]})`
-      })
+    positionSeries(data.seriesSelection, data.gridContainerPosition, data.styles.viewportTransitionDuration)
   })
 
   // <g> axes selection
@@ -148,14 +139,7 @@ export const gridSelectionsObservable = ({ destroy$, selection, pluginName, laye
     map(data => {
       const graphicGSelection = data.axesSelection
         .select<SVGGElement>(`g.${graphicClassName}`)
-      if (gridViewportUpdates.has(data.gridGraphicTransform)) {
-        moveGraphic(graphicGSelection, data.gridGraphicTransform, data.styles.viewportTransitionDuration)
-        return graphicGSelection
-      }
-      graphicGSelection
-        .transition()
-        .duration(data.styles.viewportTransitionDuration)
-        .style('transform', data.gridGraphicTransform.value)
+      moveGraphic(graphicGSelection, data.gridGraphicTransform, data.styles.viewportTransitionDuration)
       return graphicGSelection
     }),
     shareReplay({ bufferSize: 1, refCount: true })

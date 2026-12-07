@@ -439,8 +439,7 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
   // -- 外層變形與尺寸 --
 
   const setMatrixTarget = (tween: MatrixTween | undefined, to: DOMMatrix, duration: number, now: number): MatrixTween => {
-    // 第一次同 SVG 版：從未設定 transform（單位矩陣）開始補間
-    const current = tween ? tween.current : new DOMMatrix()
+    const current = tween?.current ?? to
     if (current.toString() === to.toString()) {
       return { from: current, to, current: to, start: now, duration }
     }

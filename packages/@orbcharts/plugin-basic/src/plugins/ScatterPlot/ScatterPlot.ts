@@ -143,6 +143,7 @@ export const scatterPlotConfig: DefinePluginConfig<
     // -- 自動留白 --
     // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
     const autoPadding = createAutoPadding({
+      waitForInitialLegend: true,
       pluginName: 'ScatterPlot',
       size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
@@ -360,7 +361,7 @@ export const scatterPlotConfig: DefinePluginConfig<
     //   shareReplay(1)
     // )
     
-    const afterAxes = autoPadding.afterInitialAxes(layout$, { XYAxes: ['XYAxes-x', 'XYAxes-y'] })
+    const afterAxes = autoPadding.afterInitialAxes(layout$, { XYAxes: ['XYAxes-x', 'XYAxes-y'] }, props.layerGroups)
     const graphicTransform$ = graphicTransformObservable({
       xyMinMax$,
       xyValueIndex$,

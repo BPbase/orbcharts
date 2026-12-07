@@ -97,7 +97,7 @@ export const PolarAxis = defineSVGLayer<
         bottom: vPad,
         left: hPad,
         right: hPad
-      }, 'top'))
+      }, 'top'), layout)
     })
 
     combineLatest({

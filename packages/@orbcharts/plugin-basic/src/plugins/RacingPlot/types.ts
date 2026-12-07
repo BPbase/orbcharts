@@ -39,7 +39,7 @@ export interface RacingPlotExtendContext {
   rankedItemHeight$: Observable<number>
   rankedScaleList$: Observable<d3.ScalePoint<string>[]>
   // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
-  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
+  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout) => void
 }
 
 // ---- plugin params ----

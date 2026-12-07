@@ -35,7 +35,7 @@ export const TimelinePlot = definePlotPlugin<TimelinePlotExtendContext, Timeline
   setup: props => {
     const { context, pluginParams$, updateShared } = props
     const dimensions$ = new BehaviorSubject<TimelineDimensions>({})
-    const padding = createAutoPadding({ pluginName: 'TimelinePlot', size$: context.size$, plugins$: context.plugins$, updateShared,
+    const padding = createAutoPadding({ waitForInitialLegend: true, pluginName: 'TimelinePlot', size$: context.size$, plugins$: context.plugins$, updateShared,
       padding$: pluginParams$.pipe(map(p => p.styles.padding)) })
     const layout$ = layoutObservable({ size$: context.size$, padding$: padding.padding$ })
     const rows$ = combineLatest([context.multivariateData$, pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())])
@@ -47,7 +47,7 @@ export const TimelinePlot = definePlotPlugin<TimelinePlotExtendContext, Timeline
       styles$: pluginParams$.pipe(map(p => p.styles)), event$: context.event$ })
     const graphicLayout$ = layout$.pipe(padding.afterInitialAxes(layout$, {
       TimeAxis: ['TimeAxis']
-    }))
+    }, props.layerGroups))
     props.context = { ...context, timeline$, layout$, graphicLayout$, highlight$,
       updateDimensions: patch => dimensions$.next({ ...dimensions$.value, ...patch }),
       updateAxisRequiredPadding: padding.updateRequiredPadding }

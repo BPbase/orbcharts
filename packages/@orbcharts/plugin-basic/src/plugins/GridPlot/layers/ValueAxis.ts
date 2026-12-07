@@ -89,7 +89,7 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
   
     const destroy$ = new Subject()
 
-    context.layout$
+    context.measurementLayout$
       .pipe(
         takeUntil(destroy$)
       )
@@ -129,7 +129,7 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
     const gridAxesTransform$ = gridAxesTransformObservable({
       direction$,
       opposite$,
-      layout$: context.layout$
+      layout$: context.measurementLayout$
     })
 
     const gridAxesReverseTransform$ = gridAxesReverseTransformObservable({
@@ -155,8 +155,8 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
       categoryAxisPosition$: context.categoryAxisPosition$,
       valueAxisPosition$: valueAxisPosition$,
       // 回報刻度與軸標題需要的留白，GridPlot 會據以自動加大 layout 的 padding
-      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
-      layout$: context.layout$,
+      onRequiredPaddingChange: (padding, layout) => context.updateAxisRequiredPadding(layerName, padding, layout),
+      layout$: context.measurementLayout$,
     })
 
     return () => {

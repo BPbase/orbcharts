@@ -107,6 +107,7 @@ export const RangePlot = definePlotPlugin<
     // -- 自動留白 --
     // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
     const autoPadding = createAutoPadding({
+      waitForInitialLegend: true,
       pluginName: 'RangePlot',
       categoryLink$: categoryLinkParam$.pipe(map(resolveCategoryLinkGroup)),
       size$: props.context.size$,
@@ -236,7 +237,7 @@ export const RangePlot = definePlotPlugin<
     // CategoryAxis 回報刻度文字的排版，CategoryGuide（labelRotate: 'auto'）據以對齊軸上的刻度文字
     const categoryAxisTickLabelLayout$ = new BehaviorSubject<CategoryAxisTickLabelLayout | null>(null)
 
-    const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], ValueAxis: ['ValueAxis'] })
+    const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], ValueAxis: ['ValueAxis'] }, props.layerGroups)
     const extendsContext: RangePlotExtendContext = {
       categoryLink,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,

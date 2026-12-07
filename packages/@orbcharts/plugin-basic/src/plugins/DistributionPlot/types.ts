@@ -138,5 +138,5 @@ export interface DistributionPlotExtendContext {
   setSampleLayerActive: (layerName: string, active: boolean) => void
   setHistogramBins: (count: DistributionPlotHistogramParams['binCount'] | undefined) => void
   setBoxDimensions: (dimensions: DistributionPlotBoxPlotParams['boxDimensions'] | undefined) => void
-  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
+  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout) => void
 }

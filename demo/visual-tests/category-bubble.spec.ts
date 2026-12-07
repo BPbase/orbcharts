@@ -111,12 +111,20 @@ for (const renderer of ['svg', 'canvas']) {
 
     await page.mouse.wheel(0, 700)
     await expect.poll(async () => (await circles()).length).toBe(5)
+    // All five marks can be visible while the zoom-out is still moving them.
+    // Start the next gesture's timing trace only after the previous center returns.
+    await expect.poll(async () => {
+      const [cx, cy] = (await circles()).sort((a, b) => a[0] - b[0])[0]
+      return Math.hypot(cx - before[0][0], cy - before[0][1])
+    }).toBeLessThan(0.1)
     await page.mouse.move(x, chart.y + chart.height / 2)
     await page.evaluate(() => window.__visualUpdatePlot!({ styles: { transitionDuration: 600, transitionEase: 'easeLinear' } }))
     for (const delta of [-700, 700]) {
       // The leftmost bubble stays in view and changes center and radius.
       const trace = layer.evaluate(async el => {
         const canvas = el.querySelector('canvas')
+        let wheeled = false
+        window.addEventListener('wheel', () => { wheeled = true }, { once: true, capture: true })
         const frames = []
         const end = performance.now() + 1500
         do {
@@ -128,18 +136,19 @@ for (const renderer of ['svg', 'canvas']) {
             const r = Number(rect.getAttribute('width')) / 2
             first = [Number(rect.getAttribute('x')) + r, Number(rect.getAttribute('y')) + r, r]
           }
-          frames.push({ time: performance.now(), x: first[0], y: first[1], r: first[2] })
+          frames.push({ wheeled, time: performance.now(), x: first[0], y: first[1], r: first[2] })
         } while (performance.now() < end)
         return frames
       })
       await page.waitForTimeout(80)
       await page.mouse.wheel(0, delta)
       const frames = await trace
-      const first = frames[0], last = frames.at(-1)!
+      const first = frames.findLast(f => !f.wheeled)!, last = frames.at(-1)!
+      const gestureFrames = frames.filter(f => f.wheeled)
       for (const key of ['x', 'y'] as const) {
         expect(Math.abs(last[key] - first[key])).toBeGreaterThan(1)
-        const moving = frames.find(f => Math.abs(f[key] - first[key]) > 0.5)!
-        const settled = frames.find(f => Math.abs(f[key] - last[key]) < 0.5)!
+        const moving = gestureFrames.find(f => Math.abs(f[key] - first[key]) > 0.5)!
+        const settled = gestureFrames.find(f => Math.abs(f[key] - last[key]) < 0.5)!
         expect(settled.time - moving.time).toBeLessThan(150)
         expect(frames.some(f => f.time > settled.time + 150 &&
           Math.abs(f.r - first.r) > 0.5 && Math.abs(last.r - f.r) > 0.5)).toBe(true)

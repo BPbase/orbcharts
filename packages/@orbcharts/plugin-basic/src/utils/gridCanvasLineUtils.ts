@@ -1,5 +1,4 @@
 import { createViewportMotion } from './viewportMotion'
-import { gridViewportUpdates } from './directPan'
 import * as d3 from 'd3'
 import { registerCanvasPointerTarget as registerCorePointerTarget } from '@orbcharts/core'
 import {
@@ -111,9 +110,9 @@ export interface GridCanvasTransform {
 /**
  * 訂閱外層變形與尺寸，維護目前的變形狀態
  * - series container（translate / scale）：同 SVG 版 series <g> 的 transition（viewportTransitionDuration、easeCubic），
- *   以 series label 對應，新出現的 series 從單位矩陣開始補間
+ *   以 series label 對應，新出現的 series 直接定位
  * - axes（方向）：立即套用
- * - graphic 群組（scale 範圍）：同 SVG 版依 viewportTransitionDuration 補間（第一次從單位矩陣開始，同 SVG 版 style transform 從 none 開始）
+ * - graphic 群組（scale 範圍）：同 SVG 版依 viewportTransitionDuration 補間，首次直接定位
  */
 export function observeGridCanvasTransform ({ destroy$, animator, size$, layout$, seriesLabels$, gridContainerPosition$, gridAxesTransform$, gridAxesSize$, styles$, gridGraphicTransform$, onChange }: {
   destroy$: Subject<void>
@@ -169,13 +168,13 @@ export function observeGridCanvasTransform ({ destroy$, animator, size$, layout$
     axesMatrix = new DOMMatrix(data.gridAxesTransform.value || 'none')
 
     // series container：從目前值補間到目標值
-    const fromMatrices = data.seriesLabels.map(label => containerMatrixMap.get(label) ?? new DOMMatrix())
     const toMatrices = data.seriesLabels.map((label, i) => {
       const position = data.gridContainerPosition[i] ?? data.gridContainerPosition[0]
       return position
         ? new DOMMatrix().translate(position.translate[0], position.translate[1]).scale(position.scale[0], position.scale[1])
         : new DOMMatrix()
     })
+    const fromMatrices = data.seriesLabels.map((label, i) => containerMatrixMap.get(label) ?? toMatrices[i])
     const setContainers = (matrices: DOMMatrix[]) => {
       containerMatrices = matrices
       containerMatrixMap = new Map(data.seriesLabels.map((label, i) => [label, matrices[i]]))
@@ -194,21 +193,12 @@ export function observeGridCanvasTransform ({ destroy$, animator, size$, layout$
 
     // graphic 群組：依 viewportTransitionDuration 補間
     state.graphicTransform = data.gridGraphicTransform
-    const graphicFrom = state.graphicMatrix
-    const graphicTo = new DOMMatrix(data.gridGraphicTransform.value || 'none')
-    if (gridViewportUpdates.has(data.gridGraphicTransform)) {
-      const duration = data.styles.viewportTransitionDuration
-      viewport.target(data.gridGraphicTransform, duration, d3.now())
-      const done = viewport.sample(d3.now())
-      state.graphicMatrix = viewport.matrix
-      if (!done) animator.animate('graphic', { duration, step: () => { viewport.sample(d3.now()) } })
-      else animator.cancel('graphic')
-    } else if (graphicFrom.toString() !== graphicTo.toString()) {
-      animator.animate('graphic', {
-        duration: data.styles.viewportTransitionDuration,
-        step: t => { state.graphicMatrix = interpolateMatrix(graphicFrom, graphicTo, t) }
-      })
-    }
+    const duration = data.styles.viewportTransitionDuration
+    viewport.target(data.gridGraphicTransform, duration, d3.now())
+    const done = viewport.sample(d3.now())
+    state.graphicMatrix = viewport.matrix
+    if (done) animator.cancel('graphic')
+    else animator.animate('graphic', { duration, step: () => { viewport.sample(d3.now()) } })
 
     state.ready = true
     onChange?.()

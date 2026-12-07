@@ -50,8 +50,11 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
     const defs = root?.append('defs')
     const clipId = createUniID('GridPlot', config.name, 'clip')
     const isBubble = config.name === 'CategoryBubble'
-    let moveStart = 0
-    let moveDuration = 0
+    // Radius and position have separate clocks. Axis measurement can publish the
+    // same projected center again while the size transition is still running.
+    type CenterMotion = { fromX: number, fromY: number, x: number, y: number, start: number, duration: number }
+    let centers = new Map<string, CenterMotion>()
+    let previousView: { lo: number, hi: number, rootWidth: number, rootHeight: number, width: number, height: number, left: number, top: number } | undefined
     const projectionDuration = createProjectionDuration()
     let size = { width: 0, height: 0 }
 
@@ -66,14 +69,12 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
         const height = a.height + (b.height - a.height) * t
         let y = a.y + (b.y - a.y) * t
         let x = a.x + (b.x - a.x) * t
-        if (isBubble) {
-          // The mark stores its bounding box; animate the center independently
-          // so an ongoing radius transition cannot pull it off its target.
-          const progress = moveDuration > 0 ? Math.min(1, (now() - moveStart) / moveDuration) : 1
-          const move = easeCubic(progress)
-          const fromX = a.x + a.width / 2, fromY = a.y + a.height / 2
-          x = fromX + (b.x + b.width / 2 - fromX) * move - width / 2
-          y = fromY + (b.y + b.height / 2 - fromY) * move - height / 2
+        const center = centers.get(b.key)
+        if (center) {
+          const t = center.duration ? Math.min(1, (now() - center.start) / center.duration) : 1
+          const move = easeCubic(t)
+          x = center.fromX + (center.x - center.fromX) * move - width / 2
+          y = center.fromY + (center.y - center.fromY) * move - height / 2
         }
         return { ...b, x, y, width, height, opacity: a.opacity + (b.opacity - a.opacity) * t }
       },
@@ -167,8 +168,31 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
         .join('clipPath').attr('id', c => clipId + '-' + c.panel).selectAll('rect').data(c => [c.clip]).join('rect')
         .attr('x', c => c.x).attr('y', c => c.y).attr('width', c => c.width).attr('height', c => c.height)
       const styles = s.plugin.styles
-      moveDuration = projectionDuration(styles, [lo, hi, width, height, ...s.plugin.valueScale.scaleRange])
-      if (isBubble) moveStart = now()
+      const moveDuration = projectionDuration(styles, [lo, hi, width, height, s.layout.left, s.layout.top, ...s.plugin.valueScale.scaleRange])
+      if (isBubble) {
+        const { rootWidth, rootHeight, left, top } = s.layout
+        const correctingLayout = previousView && lo === previousView.lo && hi === previousView.hi
+          && rootWidth === previousView.rootWidth && rootHeight === previousView.rootHeight
+          && (width !== previousView.width || height !== previousView.height || left !== previousView.left || top !== previousView.top)
+        previousView = { lo, hi, rootWidth, rootHeight, width, height, left, top }
+        const start = now()
+        const current = new Map(transition.getCurrent().map(m => [m.key, m]))
+        const next = new Map<string, CenterMotion>()
+        for (const m of marks) {
+          const x = m.x + m.width / 2, y = m.y + m.height / 2
+          const previous = centers.get(m.key)
+          const from = current.get(m.key)
+          next.set(m.key, previous && previous.x === x && previous.y === y ? previous : {
+            x, y, fromX: from ? from.x + from.width / 2 : x, fromY: from ? from.y + from.height / 2 : y,
+            start,
+            // Retarget within the original movement when the axes refine the same viewport.
+            duration: correctingLayout && previous
+              ? Math.min(moveDuration, Math.max(0, previous.start + previous.duration - start))
+              : moveDuration
+          })
+        }
+        centers = next
+      }
       const duration = isBubble ? Math.max(styles.transitionDuration, moveDuration) : moveDuration
       const ease = getD3TransitionEase(styles.transitionEase)
       // A shorter (or disabled) size transition must finish on its own clock.

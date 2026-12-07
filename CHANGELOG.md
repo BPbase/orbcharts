@@ -9,13 +9,23 @@
 
 ## [Unreleased]
 
+## [5.0.2] - 2026-12-08
+
+適用套件為 `@orbcharts/plugin-basic`、`@orbcharts/plugin-density` 與 `orbcharts`。
+
 ### Changed
 
 - 官網展示頁在窄螢幕使用單列橫向導覽，捲動切換圖表區塊時會自動顯示目前的選項。
 
 ### Fixed
 
+- 修正 GridPlot 與 ScatterPlot 在繪圖區短暫縮至零時產生無效縮放值。有軸圖表在隱藏狀態下試排圖軸，首次顯示時直接套用量測完成的留白。GridPlot 與 ScatterPlot 的 SVG 與 Canvas 資料圖形從正確的座標開始進場，官網展示頁分幀建立同時進入視窗的縮圖，並在中等寬度使用三欄，為軸標題保留足夠空間。
+
 - 官網展示頁與遊樂場範例選單會釋放滑出可視區附近的預覽圖表，捲回時直接顯示已繪製的縮圖，降低手機記憶體用量並避免重播進場動畫。
+
+## [5.0.1] - 2026-12-07
+
+### Fixed
 
 - 修正自訂 Plugin 的 validator 型別，讓 TypeScript 能推論 Plugin 與 Layer 的部分更新。修正 ScatterPlot 計算範圍時將缺值視為零的情形。
 

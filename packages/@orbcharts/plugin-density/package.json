@@ -1,6 +1,6 @@
 {
   "name": "@orbcharts/plugin-density",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "description": "Hexagonal density bins for OrbCharts ScatterPlot",
   "author": "Blue Planet Inc.",
   "license": "Apache-2.0",

@@ -127,6 +127,7 @@ export const PolarPlot = definePlotPlugin<
     props.updateShared({ polarPlotId })
 
     const autoPadding = createAutoPadding({
+      waitForInitialLegend: true,
       pluginName: 'PolarPlot',
       size$: props.context.size$,
       plugins$: props.context.plugins$,
@@ -220,7 +221,7 @@ export const PolarPlot = definePlotPlugin<
     )
 
     const polarGeometry$ = polarGeometryObservable({
-      layout$: layout$.pipe(autoPadding.afterInitialAxes(layout$, { PolarAxis: ['PolarAxis'] })),
+      layout$: layout$.pipe(autoPadding.afterInitialAxes(layout$, { PolarAxis: ['PolarAxis'] }, props.layerGroups)),
       pluginParams$: props.pluginParams$,
       isRadarMode$
     })

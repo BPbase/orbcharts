@@ -32,7 +32,7 @@ import { getColor, getMinMaxValue, createClassName } from '../utils/orbchartsUti
 import { gridContainerSelectionsObservable } from '../utils/gridObservables'
 import { fontSizePxObservable } from '../utils/observables'
 import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
-import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
+import { axisRequiredPadding, renderedAxisPaddingObservable, maxPadding } from '../utils/requiredPadding'
 
 export interface BaseValueAxisParams {
     title: string;
@@ -77,7 +77,7 @@ interface BaseValueAxisContext {
   categoryAxisPosition$?: Observable<AxisPosition>
   valueAxisPosition$?: Observable<AxisPosition>
   // Optional: 回報此軸（刻度與軸標題）需要的留白，供 plugin 自動調整 layout
-  onRequiredPaddingChange?: (padding: Padding) => void
+  onRequiredPaddingChange?: (padding: Padding, layout?: Layout) => void
   // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
   layout$?: Observable<Layout>
 }
@@ -230,26 +230,27 @@ function renderAxis ({ viewportDuration, selection, yAxisClassName, baseValueAxi
     .tickSize(tickSize)
     .tickPadding(tickPadding)
   
-  const yAxisEl = yAxisSelection
-    .transition()
-    .duration(viewportDuration)
-    .ease(d3.easeLinear) // 線性的 - 當托曳或快速變動的時候比較滑順
-    .call(yAxis)
-  
-  yAxisEl.selectAll('line')
+  if (viewportDuration === 0) {
+    yAxisSelection.selectAll('*').interrupt()
+    yAxisSelection.interrupt().call(yAxis)
+  } else {
+    yAxisSelection.transition().duration(viewportDuration).ease(d3.easeLinear).call(yAxis)
+  }
+
+  yAxisSelection.selectAll('line')
     .style('fill', 'none')
     .style('stroke', baseValueAxisParams.tickLineVisible == true ? getColor(baseValueAxisParams.tickColorType, theme) : 'none')
     .style('stroke-dasharray', baseValueAxisParams.tickLineDashArray)
     .style('vector-effect', 'non-scaling-stroke') // 避免 scale 導致線條變形
     .attr('pointer-events', 'none')
   
-  yAxisEl.selectAll('path')
+  yAxisSelection.selectAll('path')
     .style('fill', 'none')
     // .style('stroke', this.baseValueAxisParams.axisLineColor!)
     .style('stroke', baseValueAxisParams.axisLineVisible == true ? getColor(baseValueAxisParams.axisLineColorType, theme) : 'none')
     .style('shape-rendering', 'crispEdges')
   
-  // const yText = yAxisEl.selectAll('text')
+  // const yText = yAxisSelection.selectAll('text')
   const yText = yAxisSelection.selectAll('text')
     // .style('font-family', 'sans-serif')
     .attr('font-size', theme.fontSize)
@@ -383,21 +384,6 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
   //     // .attr('opacity', 1)
   // })
 
-  combineLatest({
-    axisSelection: axisSelection$,
-    gridAxesTransform: gridAxesTransform$,
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
-  ).subscribe(data => {
-    data.axisSelection
-      .style('transform', data.gridAxesTransform.value)
-      // .attr('opacity', 0)
-      // .transition()
-      // .attr('opacity', 1)
-      
-  })
-
   // const gridAxesSize$ = gridAxisSizeObservable({
   //   fullDataFormatter$,
   //   layout$
@@ -493,55 +479,25 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
   //   })
   // })
 
-  const valueScale$: Observable<d3.ScaleLinear<number, number>> = new Observable(subscriber => {
-    combineLatest({
-      valueAxis: valueAxis$,
-      gridAxesSize: gridAxesSize$,
-      // minMax: minMax$
-      filteredMinMaxValue: filteredMinMaxValue$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-    ).subscribe(data => {
-      let maxValue = data.filteredMinMaxValue[1]
-      let minValue = data.filteredMinMaxValue[0]
-      if (maxValue === minValue && maxValue === 0) {
-        // 避免最大及最小值同等於 0 造成無法計算scale
-        maxValue = 1
-      }
-    
-      const valueScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
-        maxValue,
-        minValue,
+  // 刻度、比例尺和軸變形必須來自同一次排版，才能量測這個尺寸的 SVG。
+  const axisGeometry$ = combineLatest({
+    valueAxis: valueAxis$, gridAxesSize: gridAxesSize$, gridAxesTransform: gridAxesTransform$,
+    filteredMinMaxValue: filteredMinMaxValue$, baseValueAxisParams: baseValueAxisParams$,
+    valueAxisPosition: effectiveValueAxisPosition$, fontSizePx: fontSizePxObservable(theme$),
+    gridContainerPosition: gridContainerPosition$
+  }).pipe(
+    map(data => {
+      const [minValue, maxValue] = data.filteredMinMaxValue
+      const valueScale = createValueToAxisScale({
+        minValue, maxValue: minValue === 0 && maxValue === 0 ? 1 : maxValue,
         axisWidth: data.gridAxesSize.height,
         scaleDomain: data.valueAxis.scaleDomain,
         scaleRange: data.valueAxis.scaleRange
       })
-
-      subscriber.next(valueScale)
-    })
-  })
-
-  const fontSizePx$ = fontSizePxObservable(theme$)
-
-  // 實際顯示的刻度值：ticks 為 'auto' 時依軸長減少數量，避免刻度文字重疊
-  const tickValues$: Observable<number[]> = combineLatest({
-    valueScale: valueScale$,
-    baseValueAxisParams: baseValueAxisParams$,
-    valueAxisPosition: effectiveValueAxisPosition$,
-    gridAxesSize: gridAxesSize$,
-    fontSizePx: fontSizePx$,
-    gridContainerPosition: gridContainerPosition$
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0),
-    map(data => {
       const isVerticalAxis = data.valueAxisPosition === 'left' || data.valueAxisPosition === 'right'
-      // 多個 container（如 separateSeries）時整張圖依 container 縮小繪製，但刻度文字不縮放，
-      // 因此以縮放後的實際軸長判斷刻度文字是否重疊
       const containerScale = data.gridContainerPosition[0]?.scale ?? [1, 1]
-      return resolveValueTickValues({
-        domain: data.valueScale.domain(),
+      const tickValues = resolveValueTickValues({
+        domain: valueScale.domain(),
         ticks: resolveDeprecatedNull(data.baseValueAxisParams.ticks, `${pluginName}.${layerName}`, 'ticks'),
         axisLength: data.gridAxesSize.height * (isVerticalAxis ? containerScale[1] : containerScale[0]),
         format: d => String(parseTickFormatValue(d, data.baseValueAxisParams.tickFormat)),
@@ -549,24 +505,19 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
         rotate: data.baseValueAxisParams.tickTextRotate,
         isVerticalAxis
       })
+      return { ...data, valueScale, tickValues }
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
-  const labelRendered$ = new Subject<void>()
+  const labelRendered$ = new Subject<number>()
+  let previousSize: { width: number, height: number } | undefined
 
   // 計算刻度需要的留白（軸的厚度）：刻度值的數量取決於軸長，但厚度是另一個方向
   // （例如直立的軸：數量看高度、厚度是寬度），因此不會與自動留白互相觸發
   if (onRequiredPaddingChange) {
-    const tickRequiredPadding$ = combineLatest({
-      tickValues: tickValues$,
-      baseValueAxisParams: baseValueAxisParams$,
-      valueAxisPosition: effectiveValueAxisPosition$,
-      fontSizePx: fontSizePx$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
+    const tickRequiredPadding$ = axisGeometry$.pipe(
       map(data => {
         const texts = data.tickValues
           .map(d => String(parseTickFormatValue(d, data.baseValueAxisParams.tickFormat)))
@@ -580,28 +531,10 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       })
     )
 
-    // 軸標題位於軸線末端，與繪圖區的相對位置不隨繪圖區大小改變，
-    // 因此以實際繪製結果量測超出繪圖區的距離，不會與自動留白互相觸發
-    const labelRequiredPadding$ = labelOverflowPaddingObservable({
-      rendered$: labelRendered$,
-      layout$,
-      label$: baseValueAxisParams$.pipe(map(params => params.title)),
-      getSvgG: () => selection.node(),
-      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${textClassName} text`).nodes()
-    })
-
-    // 刻度文字往軸兩端的溢出（例如旋轉的標籤、端點的長標籤）：等 transition 結束後以實際繪製結果量測
-    const tickOverflowPadding$ = labelOverflowPaddingObservable({
-      rendered$: labelRendered$,
-      layout$,
-      getSvgG: () => selection.node(),
-      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${yAxisClassName} .tick text`).nodes(),
-      settleTime$: viewportDuration$
-    })
-
-    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(
-      takeUntil(destroy$)
-    ).subscribe(padding => onRequiredPaddingChange(padding))
+    const overflow$ = renderedAxisPaddingObservable(layout$, labelRendered$, () => selection.node(),
+      () => selection.selectAll<SVGTextElement, unknown>(`g.${textClassName} text, g.${yAxisClassName} .tick text`).nodes())
+    combineLatest([tickRequiredPadding$, overflow$]).pipe(takeUntil(destroy$))
+      .subscribe(([ticks, measured]) => onRequiredPaddingChange(maxPadding([ticks, measured.padding]), measured.layout))
   }
 
   const tickTextAlign$: Observable<TextAlign> = combineLatest({
@@ -682,25 +615,24 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
   combineLatest({
     viewportDuration: viewportDuration$,
     axisSelection: axisSelection$,
-    baseValueAxisParams: baseValueAxisParams$,
+    geometry: axisGeometry$,
     tickTextAlign: tickTextAlign$,
     axisLabelAlign: axisLabelAlign$,
-    computedData: computedData$,
-    gridAxesSize: gridAxesSize$,
-    valueAxis: valueAxis$,
     categoryAxisPosition: effectiveCategoryAxisPosition$,
-    valueAxisPosition: effectiveValueAxisPosition$,
-    valueScale: valueScale$,
-    tickValues: tickValues$,
     textReverseTransform: textReverseTransform$,
     theme: theme$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
+    map(({ geometry, ...rest }) => ({ ...geometry, ...rest })),
   ).subscribe(data => {
 
+    data.axisSelection.style('transform', data.gridAxesTransform.value)
+    const resized = previousSize?.width !== data.gridAxesSize.width || previousSize?.height !== data.gridAxesSize.height
+    previousSize = data.gridAxesSize
+    const duration = resized || selection.node()?.style.visibility === 'hidden' ? 0 : data.viewportDuration
     renderAxis({
-      viewportDuration: data.viewportDuration,
+      viewportDuration: duration,
       selection: data.axisSelection,
       yAxisClassName,
       baseValueAxisParams: data.baseValueAxisParams,
@@ -726,7 +658,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       textReverseTransform: data.textReverseTransform,
     })
 
-    labelRendered$.next()
+    labelRendered$.next(duration)
   })
 
   return () => {
