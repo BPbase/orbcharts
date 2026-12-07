@@ -35,6 +35,22 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
+    id: 'grid-plot-bar-by-industry',
+    plugin: 'GridPlot',
+    titleKey: 'gridBarByIndustry',
+    dataKey: 'companyRevenue',
+    chart: {
+      plugins: [
+        {
+          type: 'GridPlot',
+          params: { Bar: { groupLayout: 'compact' }, CategoryAxis: { title: 'Company' }, ValueAxis: { title: 'Annual revenue (USD millions)' } },
+        },
+        { type: 'Tooltip' },
+        { type: 'Legend' },
+      ],
+    },
+  },
+  {
     id: 'grid-plot-line',
     plugin: 'GridPlot',
     titleKey: 'gridLine',

@@ -125,6 +125,7 @@
     },
     "Examples": {
       "gridBar": "Bar Chart",
+      "gridBarByIndustry": "Company Revenue by Industry",
       "gridCurvedLine": "Curved Line Chart",
       "gridLine": "Line Chart",
       "gridArea": "Area Chart",
