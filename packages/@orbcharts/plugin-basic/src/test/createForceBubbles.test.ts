@@ -4,7 +4,7 @@ import { bubbleSimulation, createForceBubbles } from '../utils/createForceBubble
 
 type Node = d3.SimulationNodeDatum & { id: string, radius: number }
 const node = (id: string, x = 0): Node => ({ id, radius: 10, x, y: 0 })
-const makeSimulation = () => bubbleSimulation(0.4, { collision: d3.forceCollide(10) }, 0.2)
+const makeSimulation = () => bubbleSimulation<Node>(0.4, { collision: d3.forceCollide(10) }, 0.2)
 
 describe('createForceBubbles', () => {
   it('套用衰減與碰撞，重建與銷毀時停止舊模擬並解除 tick', () => {
@@ -19,7 +19,7 @@ describe('createForceBubbles', () => {
     expect(first.alphaDecay()).toBe(0.2)
     expect(first.on('tick')).toBe(tick)
     first.tick(12)
-    expect(Math.abs(nodes[1].x - nodes[0].x)).toBeGreaterThan(18)
+    expect(Math.abs(nodes[1].x! - nodes[0].x!)).toBeGreaterThan(18)
     const second = bubbles.rebuild(makeSimulation)
     expect(stop).toHaveBeenCalled()
     expect(first.on('tick')).toBeUndefined()

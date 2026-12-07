@@ -262,7 +262,7 @@ export function createBaseRacingBarCanvas ({
     const barHalfWidth = data.barWidth / 2
     const radius = calcRacingBarRadius(data.fullParams, data.barWidth)
 
-    data.barGSelection.each((seriesData: ComputedDatumGrid[], _i: number, g: SVGGElement[]) => {
+    data.barGSelection.each((seriesData: ComputedDatumGrid[], _i: number, g: ArrayLike<SVGGElement>) => {
       const currentDatum = seriesData[data.currentFrameIndex]
       if (!currentDatum) return
 

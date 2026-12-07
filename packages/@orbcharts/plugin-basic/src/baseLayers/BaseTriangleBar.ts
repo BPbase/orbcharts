@@ -61,7 +61,7 @@ interface BaseTriangleBarContext {
 
 
 interface RenderBarParams {
-  graphicGSelection: d3.Selection<SVGGElement, unknown, any, any>
+  graphicGSelection: d3.Selection<SVGGElement, string, any, any>
   pathGClassName: string
   pathClassName: string
   visibleComputedAxesData: ComputedAxesDataGrid

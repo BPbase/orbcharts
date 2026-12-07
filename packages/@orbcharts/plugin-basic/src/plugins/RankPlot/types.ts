@@ -52,7 +52,7 @@ export interface RankPlotExtendContext {
   /** 各類別內部的 0-based 排名對照表（鍵值由 makeCategoryRankKey 產生） */
   categoryRankMap$: Observable<Map<string, number>>
   // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
-  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
+  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout) => void
 }
 
 // ---- plugin params ----

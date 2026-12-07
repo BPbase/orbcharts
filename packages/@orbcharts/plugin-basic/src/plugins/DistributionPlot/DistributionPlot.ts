@@ -22,7 +22,7 @@ export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, 
   dataLayers: ['Histogram', 'BoxPlot', 'Strip', 'SwarmBubble', 'Beeswarm', 'Violin', 'Ridgeline'],
   layers: [Histogram, BoxPlot, Strip, ValueAxis, SwarmBubble, Beeswarm, Violin, Ridgeline],
   layerRenderer: p => p.graphicRenderer,
-  validator: (p: DistributionPlotPluginParams) => {
+  validator: (p) => {
     const result = validateObject(p, {
       graphicRenderer: { toBe: 'svg | canvas', test: v => v === 'svg' || v === 'canvas' },
       datasetIndex: { toBe: 'non-negative integer', test: v => Number.isInteger(v) && v >= 0 },
@@ -48,7 +48,7 @@ export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, 
     }
     const bins$ = new BehaviorSubject<DistributionPlotHistogramParams['binCount'] | undefined>(undefined)
     const boxes$ = new BehaviorSubject<DistributionPlotBoxPlotParams['boxDimensions'] | undefined>(undefined)
-    const padding = createAutoPadding({ pluginName: 'DistributionPlot', size$: props.context.size$, plugins$: props.context.plugins$,
+    const padding = createAutoPadding({ waitForInitialLegend: true, pluginName: 'DistributionPlot', size$: props.context.size$, plugins$: props.context.plugins$,
       padding$: props.pluginParams$.pipe(map(p => p.styles.padding)), updateShared: props.updateShared })
     const layout$ = layoutObservable({ size$: props.context.size$, padding$: padding.padding$ })
     const rows$ = combineLatest([props.context.multivariateData$, props.pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())])
@@ -58,7 +58,7 @@ export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, 
     const highlight$ = highlightObservable({ datumList$: rows$.pipe(map(rows => rows.flat())), styles$: props.pluginParams$.pipe(map(p => p.styles)), event$: props.context.event$ }).pipe(shareReplay({ bufferSize: 1, refCount: true }))
     const graphicLayout$ = layout$.pipe(padding.afterInitialAxes(layout$, {
       ValueAxis: ['ValueAxis']
-    }))
+    }, props.layerGroups))
     props.context = { ...props.context, layout$, graphicLayout$, distribution$, highlight$,
       setStripActive: v => setSampleLayerActive('Strip', v),
       setSampleLayerActive,

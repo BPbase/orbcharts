@@ -50,7 +50,7 @@ export function buildHexPanels (inputs: PanelInput[], radius: number, theme: The
       const target: ModelDatumMultivariate = {
         modelType: 'multivariate', id: `hexbin-${i}-${x}-${y}`, index,
         series: sameSeries ? first.series : '', seriesIndex: sameSeries ? first.seriesIndex : -1,
-        name: '', category: '', categoryIndex: -1, value: count, color: color(count),
+        name: '', category: '', categoryIndex: -1, value: count, color: color(count) ?? first.color,
         multivariate: [{ name: label, index: 0, value: count }], data: { count, members }
       }
       return { x, y, members, target }

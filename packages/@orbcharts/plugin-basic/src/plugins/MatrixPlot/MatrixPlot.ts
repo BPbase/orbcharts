@@ -19,7 +19,7 @@ export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPl
   dataLayers: ['HeatCell', 'MatrixBubble'],
   layers: [HeatCell, MatrixBubble, SeriesAxis, CategoryAxis],
   layerRenderer: p => p.graphicRenderer,
-  validator: (p: MatrixPlotPluginParams) => {
+  validator: (p) => {
     const result = validateObject(p, {
       layout: { toBe: 'grid | calendar | adjacency', test: v => v === 'grid' || v === 'calendar' || v === 'adjacency' },
       categoryLink: { toBeTypes: ['string'] },
@@ -38,7 +38,7 @@ export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPl
   setup: props => {
     const { context, pluginParams$, updateShared } = props
     const categoryLink$ = pluginParams$.pipe(map(p => p.layout === 'grid' ? p.categoryLink : 'none'), distinctUntilChanged())
-    const padding = createAutoPadding({ pluginName: 'MatrixPlot', size$: context.size$, plugins$: context.plugins$, updateShared,
+    const padding = createAutoPadding({ waitForInitialLegend: true, pluginName: 'MatrixPlot', size$: context.size$, plugins$: context.plugins$, updateShared,
       padding$: pluginParams$.pipe(map(p => p.styles.padding)), categoryLink$: categoryLink$.pipe(map(resolveCategoryLinkGroup)) })
     const layout$ = layoutObservable({ size$: context.size$, padding$: padding.padding$ })
     const link = createCategoryLink({ pluginName: 'MatrixPlot', categoryLink$, layout$, plugins$: context.plugins$,
@@ -60,7 +60,7 @@ export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPl
       styles$: pluginParams$.pipe(map(p => p.styles)), event$: context.event$ })
     const graphicLayout$ = layout$.pipe(padding.afterInitialAxes(layout$, {
       CategoryAxis: ['CategoryAxis'], SeriesAxis: ['SeriesAxis']
-    }))
+    }, props.layerGroups))
     props.context = { ...context, matrix$, layout$, graphicLayout$, highlight$, updateAxisRequiredPadding: padding.updateRequiredPadding }
     return () => { link.destroy(); padding.destroy() }
   }

@@ -32,10 +32,10 @@ interface OrbitNode extends d3.SimulationNodeDatum {
 
 function createSimulation (params: OrbitPlotOrbitBubbleParams, layout: OrbitLayout) {
   const { velocityDecay, collisionSpacing, strength } = params.force
-  return bubbleSimulation(velocityDecay, {
+  return bubbleSimulation<OrbitNode>(velocityDecay, {
     collision: d3.forceCollide<OrbitNode>().radius(d => d.r + collisionSpacing),
     radial: d3.forceRadial<OrbitNode>(d => d.targetRadius, layout.cx, layout.cy).strength(strength)
-  } as any)
+  })
 }
 
 /**

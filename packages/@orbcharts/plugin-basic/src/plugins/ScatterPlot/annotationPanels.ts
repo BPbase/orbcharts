@@ -1,4 +1,4 @@
-import { select, type ScaleLinear } from 'd3'
+import { select, type Selection, type ScaleLinear } from 'd3'
 import { combineLatest, debounceTime, map } from 'rxjs'
 import type { ChartContext } from '@orbcharts/core'
 import type { ComputedDatumMultivariate } from '../../types/ComputedData'
@@ -35,7 +35,7 @@ export function annotationPanels(context: ChartContext<ScatterPlotExtendContext>
       const points = group.flatMap(datum => {
         const x = datum.multivariate[state.indices[0]]?.value
         const y = datum.multivariate[state.indices[1]]?.value
-        return Number.isFinite(x) && Number.isFinite(y) ? [{ x, y, datum }] : []
+        return x != null && y != null && Number.isFinite(x) && Number.isFinite(y) ? [{ x, y, datum }] : []
       })
       return [{
         points, left: state.layout.left + position.translate[0], top: state.layout.top + position.translate[1],
@@ -45,7 +45,7 @@ export function annotationPanels(context: ChartContext<ScatterPlotExtendContext>
   }))
 }
 
-export function panelViewports(root: SVGGElement, panels: AnnotationPanel[]) {
+export function panelViewports(root: SVGGElement, panels: AnnotationPanel[]): Selection<SVGSVGElement, AnnotationPanel, SVGGElement, unknown> {
   return select(root).selectAll<SVGSVGElement, AnnotationPanel>('svg').data(panels).join('svg')
     .attr('x', d => d.left).attr('y', d => d.top)
     .attr('width', d => d.width).attr('height', d => d.height)

@@ -1,0 +1,14 @@
+{
+  "extends": "./packages/tsconfig.shared.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "packages/**/src/**/*.ts",
+    "packages/shared/**/*.ts"
+  ],
+  "exclude": [
+    "**/dist",
+    "**/node_modules"
+  ]
+}

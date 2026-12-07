@@ -187,6 +187,7 @@ export const GridPlot = definePlotPlugin<
     )
     const autoPadding = createAutoPadding({
       pluginName: 'GridPlot',
+      waitForInitialLegend: true,
       occupiedGap$: splitPanels$.pipe(map(split => split ? panelGap : 0)),
       categoryLink$: categoryLinkParam$.pipe(map(resolveCategoryLinkGroup)),
       size$: props.context.size$,
@@ -305,10 +306,13 @@ export const GridPlot = definePlotPlugin<
 
     const afterAxes = autoPadding.afterInitialAxes(layout$, {
       CategoryAxis: ['CategoryAxis'], ValueAxis: ['ValueAxis'], StackedValueAxis: ['StackedValueAxis']
-    })
+    }, props.layerGroups)
+    // 軸用候選版面試排；所有資料座標都從同一份已確認的版面開始。
+    const graphicLayout$ = layout$.pipe(afterAxes, shareReplay({ bufferSize: 1, refCount: true }))
+
     const graphicAxesSize$ = gridAxesSizeObservable({
       direction$,
-      layout$: layout$.pipe(afterAxes)
+      layout$: graphicLayout$
     }).pipe(
       shareReplay({ bufferSize: 1, refCount: true })
     )
@@ -376,7 +380,7 @@ export const GridPlot = definePlotPlugin<
       categoryAxis$: initialCategoryAxis$,
       valueAxis$,
       direction$,
-      layout$: layout$,
+      layout$: graphicLayout$,
     }).pipe(
       shareReplay(1)
     )
@@ -493,7 +497,7 @@ export const GridPlot = definePlotPlugin<
       categoryAxis$: zoomedCategoryAxis$,
       valueAxis$,
       direction$,
-      layout$: layout$
+      layout$: graphicLayout$
     }).pipe(
       shareReplay(1)
     )
@@ -510,7 +514,7 @@ export const GridPlot = definePlotPlugin<
       computedData$,
       stackLayout$,
       direction$,
-      layout$
+      layout$: graphicLayout$
     }).pipe(
       shareReplay(1)
     )
@@ -529,7 +533,7 @@ export const GridPlot = definePlotPlugin<
       categoryAxis$: zoomedCategoryAxis$,
       valueAxis$,
       direction$,
-      layout$
+      layout$: graphicLayout$
     }).pipe(
       shareReplay(1)
     )
@@ -544,12 +548,12 @@ export const GridPlot = definePlotPlugin<
 
     const lineAxesData$ = lineMode$.pipe(switchMap(mode => mode === 'none' ? visibleComputedAxesData$ :
       gridVisibleComputedAxesDataObservable({ computedAxesData$: gridComputedAxesDataObservable({
-        computedData$: lineValues$, categoryAxis$: initialCategoryAxis$, valueAxis$, direction$, layout$
+        computedData$: lineValues$, categoryAxis$: initialCategoryAxis$, valueAxis$, direction$, layout$: graphicLayout$
       }) })))
     const lineGraphicTransform$ = lineMode$.pipe(switchMap(mode => mode === 'none' ? gridGraphicTransform$ :
       gridGraphicTransformObservable({
         originCategoryAxis$: initialCategoryAxis$, computedData$: lineValues$, categoryScaleDomainValue$, filteredMinMaxValue$,
-        categoryAxis$: zoomedCategoryAxis$, valueAxis$, direction$, layout$ })))
+        categoryAxis$: zoomedCategoryAxis$, valueAxis$, direction$, layout$: graphicLayout$ })))
     const extendsContext: GridPlotExtendContext = {
       categoryLink,
       lineAxesData$, lineGraphicTransform$,
@@ -561,7 +565,8 @@ export const GridPlot = definePlotPlugin<
       setWaterfallSubtotals: categories => waterfallCategories$.next(categories),
       activeBarParams$,
       setActiveBarParams: params => activeBarParams$.next(params),
-      layout$,
+      layout$: graphicLayout$,
+      measurementLayout$: layout$,
       computedData$,
       fontSizePx$,
       isSeriesSeprate$,
@@ -606,13 +611,12 @@ export const GridPlot = definePlotPlugin<
     }
     
     return () => {
-      // layoutSubscription.unsubscribe()
       autoPadding.destroy()
       categoryLinkZoomSubscription.unsubscribe()
       categoryLink.destroy()
     }
   },
-  validator: (params: GridPlotPluginParams) => {
+  validator: (params) => {
     const result = validateObject(params, {
       categoryLink: { toBeTypes: ['string'] },
       styles: {

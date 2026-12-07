@@ -33,10 +33,10 @@ export const DEFAULT_HIERARCHY_PLOT_TREEMAP_PARAMS: HierarchyPlotTreemapParams =
   paddingOuter: 2,
   labelColorType: 'dataContrast',
   squarifyRatio: 1.618034, // 黃金比例
-  sort: (a, b) => b.value - a.value,
+  sort: (a, b) => (b.value ?? 0) - (a.value ?? 0),
   drilldown: false
 }
-DEFAULT_HIERARCHY_PLOT_TREEMAP_PARAMS.sort.toString = () => `(a, b) => b.value - a.value`
+DEFAULT_HIERARCHY_PLOT_TREEMAP_PARAMS.sort.toString = () => `(a, b) => (b.value ?? 0) - (a.value ?? 0)`
 
 export const DEFAULT_HIERARCHY_PLOT_SUNBURST_PARAMS: HierarchyPlotSunburstParams = {
   outerRadius: 0.95,
@@ -47,9 +47,9 @@ export const DEFAULT_HIERARCHY_PLOT_SUNBURST_PARAMS: HierarchyPlotSunburstParams
   strokeWidth: 1,
   labelVisible: true,
   labelColorType: 'dataContrast',
-  sort: (a, b) => b.value - a.value
+  sort: (a, b) => (b.value ?? 0) - (a.value ?? 0)
 }
-DEFAULT_HIERARCHY_PLOT_SUNBURST_PARAMS.sort.toString = () => `(a, b) => b.value - a.value`
+DEFAULT_HIERARCHY_PLOT_SUNBURST_PARAMS.sort.toString = () => `(a, b) => (b.value ?? 0) - (a.value ?? 0)`
 
 export const DEFAULT_HIERARCHY_PLOT_ICICLE_PARAMS: HierarchyPlotIcicleParams = {
   direction: 'left-right',
@@ -57,9 +57,9 @@ export const DEFAULT_HIERARCHY_PLOT_ICICLE_PARAMS: HierarchyPlotIcicleParams = {
   cornerRadius: 0,
   labelVisible: true,
   labelColorType: 'dataContrast',
-  sort: (a, b) => b.value - a.value
+  sort: (a, b) => (b.value ?? 0) - (a.value ?? 0)
 }
-DEFAULT_HIERARCHY_PLOT_ICICLE_PARAMS.sort.toString = () => `(a, b) => b.value - a.value`
+DEFAULT_HIERARCHY_PLOT_ICICLE_PARAMS.sort.toString = () => `(a, b) => (b.value ?? 0) - (a.value ?? 0)`
 
 export const DEFAULT_HIERARCHY_PLOT_TREE_PARAMS: HierarchyPlotTreeParams = {
   layout: 'horizontal',
@@ -72,9 +72,9 @@ export const DEFAULT_HIERARCHY_PLOT_TREE_PARAMS: HierarchyPlotTreeParams = {
   labelVisible: true,
   labelColorType: 'primary',
   labelOffset: 8,
-  sort: (a, b) => b.value - a.value
+  sort: (a, b) => (b.value ?? 0) - (a.value ?? 0)
 }
-DEFAULT_HIERARCHY_PLOT_TREE_PARAMS.sort.toString = () => `(a, b) => b.value - a.value`
+DEFAULT_HIERARCHY_PLOT_TREE_PARAMS.sort.toString = () => `(a, b) => (b.value ?? 0) - (a.value ?? 0)`
 
 export const DEFAULT_HIERARCHY_PLOT_CIRCLE_PACK_PARAMS: HierarchyPlotCirclePackParams = {
   padding: 4,
@@ -83,9 +83,9 @@ export const DEFAULT_HIERARCHY_PLOT_CIRCLE_PACK_PARAMS: HierarchyPlotCirclePackP
   strokeWidth: 1,
   labelVisible: true,
   labelColorType: 'dataContrast',
-  sort: (a, b) => b.value - a.value
+  sort: (a, b) => (b.value ?? 0) - (a.value ?? 0)
 }
-DEFAULT_HIERARCHY_PLOT_CIRCLE_PACK_PARAMS.sort.toString = () => `(a, b) => b.value - a.value`
+DEFAULT_HIERARCHY_PLOT_CIRCLE_PACK_PARAMS.sort.toString = () => `(a, b) => (b.value ?? 0) - (a.value ?? 0)`
 
 export const DEFAULT_HIERARCHY_PLOT_FORCE_TREE_PARAMS: HierarchyPlotForceTreeParams = {
   nodeRadius: 6,

@@ -70,7 +70,7 @@ export const ValueAxis = defineSVGLayer<RangePlotExtendContext, RangePlotPluginP
       gridContainerPosition$: context.gridContainerPosition$,
       isSeriesSeprate$: of(false),
       // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
-      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
+      onRequiredPaddingChange: (padding, layout) => context.updateAxisRequiredPadding(layerName, padding, layout),
       layout$: context.layout$,
     })
 

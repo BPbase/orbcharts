@@ -21,19 +21,15 @@ export function measureTextWidth (text: string, size: number = 10) {
 }
 
 // 取得最小及最大值 - 數字陣列
-export function getMinMax (data: number[]): [number, number] {
-  const defaultMinMax: [number, number] = [0, 0] // default
-  if (!data.length) {
-    return defaultMinMax
+export function getMinMax (values: (number | null)[]): [number, number] {
+  let min: number | undefined
+  let max: number | undefined
+  for (const value of values) {
+    if (value == null) continue
+    if (min === undefined || value < min) min = value
+    if (max === undefined || value > max) max = value
   }
-  const minMax: [number, number] = data.reduce((prev, current) => {
-    // [min, max]
-    return [
-      current < prev[0] ? current : prev[0],
-      current > prev[1] ? current : prev[1]
-    ]
-  }, [data[0], data[0]])
-  return minMax
+  return [min ?? 0, max ?? 0]
 }
 
 export function toCurrency (num: number | null): string {

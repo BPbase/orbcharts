@@ -11,13 +11,23 @@ interface Props {
   className?: string
 }
 
-/** 等待容器有非零寬度（最多 ~30 frames），避免在 layout 未完成時初始化圖表 */
-async function waitForWidth(el: HTMLElement): Promise<boolean> {
-  for (let i = 0; i < 30; i++) {
-    if (el.clientWidth > 0) return true
-    await new Promise((resolve) => requestAnimationFrame(resolve))
+// 多張卡片同時進入視窗時，讓已建立的圖表有機會先繪製一幀。
+const pendingPreviews = new Set<() => void>()
+let previewFrame = 0
+
+function drawNextPreview() {
+  previewFrame = 0
+  const next = pendingPreviews.values().next().value
+  if (next) {
+    pendingPreviews.delete(next)
+    if (pendingPreviews.size) previewFrame = requestAnimationFrame(drawNextPreview)
+    next()
   }
-  return el.clientWidth > 0
+}
+
+function enqueuePreview(create: () => void) {
+  pendingPreviews.add(create)
+  if (!previewFrame) previewFrame = requestAnimationFrame(drawNextPreview)
 }
 
 /**
@@ -53,12 +63,22 @@ export function ExampleChart({ exampleId, className }: Props) {
       snapshot = undefined
     }
 
+    let queued: (() => void) | undefined
+    const cancelQueued = () => {
+      if (queued) pendingPreviews.delete(queued)
+      queued = undefined
+    }
+
     const create = async (request: number) => {
       const { createExampleChart } = await import('@/lib/examples/create-chart')
       if (request !== generation) return
-      const hasWidth = await waitForWidth(el)
-      if (!hasWidth || request !== generation) return
-      chart = createExampleChart(el, spec, { preview: true, theme }).chart
+      queued = () => {
+        queued = undefined
+        if (request === generation && el.clientWidth && el.clientHeight) {
+          chart = createExampleChart(el, spec, { preview: true, theme }).chart
+        }
+      }
+      enqueuePreview(queued)
     }
 
     const show = () => {
@@ -110,6 +130,7 @@ export function ExampleChart({ exampleId, className }: Props) {
     const observer = new IntersectionObserver(
       (entries) => {
         nearby = entries[entries.length - 1].isIntersecting
+        cancelQueued()
         generation++
         changes.disconnect()
         window.clearTimeout(captureTimer)
@@ -131,7 +152,8 @@ export function ExampleChart({ exampleId, className }: Props) {
       { rootMargin: '100px 0px', threshold: 0 }
     )
     const resize = new ResizeObserver(() => {
-      if (nearby && snapshot && (snapshot.width !== el.clientWidth || snapshot.height !== el.clientHeight)) {
+      if (nearby && !chart && !queued && el.clientWidth && el.clientHeight &&
+          (!snapshot || snapshot.width !== el.clientWidth || snapshot.height !== el.clientHeight)) {
         show()
       }
     })
@@ -139,6 +161,7 @@ export function ExampleChart({ exampleId, className }: Props) {
     resize.observe(el)
 
     return () => {
+      cancelQueued()
       generation++
       changes.disconnect()
       observer.disconnect()

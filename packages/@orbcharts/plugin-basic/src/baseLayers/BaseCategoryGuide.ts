@@ -45,7 +45,7 @@ export interface BaseCategoryGuideParams {
 export interface BaseCategoryGuideContext {
 
   // The D3 selection to render the guide line and label into
-  selection$: Observable<d3.Selection<any, unknown, any, unknown>>
+  selection$: Observable<d3.Selection<any, string, any, unknown>>
   pluginName: string
   layerName: string
   // Resolved hover position (category index, label string, X pixel on axes).
@@ -156,7 +156,7 @@ function createLabelData({
 function renderLine({
   selection, lineClassName, lineData, layerParams, theme
 }: {
-  selection: d3.Selection<any, unknown, any, unknown>
+  selection: d3.Selection<any, string, any, unknown>
   lineClassName: string
   lineData: LineDatum[]
   layerParams: BaseCategoryGuideParams
@@ -184,7 +184,7 @@ function renderLine({
 }
 
 function removeLine(
-  selection: d3.Selection<any, unknown, any, unknown>,
+  selection: d3.Selection<any, string, any, unknown>,
   lineClassName: string
 ) {
   selection
@@ -198,7 +198,7 @@ function renderLabel({
   selection, labelClassName, labelData, categoryAxisPosition,
   layerParams, theme, textReverseTransformWithRotate, fontSizePx
 }: {
-  selection: d3.Selection<any, unknown, any, unknown>
+  selection: d3.Selection<any, string, any, unknown>
   labelClassName: string
   labelData: LabelDatum[]
   categoryAxisPosition: AxisPosition
@@ -305,7 +305,7 @@ export function renderAxisAlignedLabel({
   selection, labelClassName, labelData, categoryAxisPosition,
   layerParams, theme, tickLabelLayout, textReverseTransform, fontSizePx
 }: {
-  selection: d3.Selection<any, unknown, any, unknown>
+  selection: d3.Selection<any, string, any, unknown>
   labelClassName: string
   labelData: LabelDatum[]
   categoryAxisPosition: AxisPosition
@@ -384,7 +384,7 @@ export function renderAxisAlignedLabel({
 }
 
 function removeLabel(
-  selection: d3.Selection<any, unknown, any, unknown>,
+  selection: d3.Selection<any, string, any, unknown>,
   labelClassName: string
 ) {
   selection

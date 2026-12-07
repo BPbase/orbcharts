@@ -7,7 +7,7 @@ import { DEFAULT_DATA_ENCODING } from '../chart/defaults'
 import { applyValueFold, resolveSeriesColorKeys } from '../utils/encodingUtils'
 import { resolveNamedColor } from '../utils/colorUtils'
 import { createEncoding, testTheme } from './fixtures'
-import type { Encoding } from '../types'
+import type { Encoding, RawDataColumn } from '../types'
 
 const C = testTheme.colors.light.data
 
@@ -17,6 +17,8 @@ const wideData = [
   { category: '2026-02', revenue: 135, growthRate: 0.12 },
   { category: '2026-03', revenue: 128, growthRate: 'n/a' }
 ]
+
+type FinancialRow = RawDataColumn<{ revenue: number, growthRate: number }>
 
 const foldEncoding = (patch: Partial<Encoding> = {}) => createEncoding({
   value: {
@@ -38,12 +40,14 @@ describe('applyValueFold', () => {
   })
 
   it('原始資料有 id 時展開後加上名稱，避免重複', () => {
-    const { rawData } = applyValueFold([{ id: 'r1', revenue: 1, growthRate: 2 }], foldEncoding())
+    const rows: FinancialRow[] = [{ id: 'r1', revenue: 1, growthRate: 2 }]
+    const { rawData } = applyValueFold(rows, foldEncoding())
     expect((rawData as any[]).map(d => d.id)).toEqual(['r1-營收', 'r1-成長率'])
   })
 
   it('二維陣列（多個 dataset）逐一展開', () => {
-    const { rawData } = applyValueFold([[{ revenue: 1, growthRate: 2 }], [{ revenue: 3, growthRate: 4 }]], foldEncoding())
+    const datasets: FinancialRow[][] = [[{ revenue: 1, growthRate: 2 }], [{ revenue: 3, growthRate: 4 }]]
+    const { rawData } = applyValueFold(datasets, foldEncoding())
     expect((rawData as any[][]).map(rows => rows.length)).toEqual([2, 2])
   })
 })

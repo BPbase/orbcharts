@@ -58,7 +58,7 @@ export interface ScatterPlotExtendContext {
   // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
   /** Publish a layer's computed count range for a continuous legend. */
   setCountDomain?: (domain: [number, number] | null) => void
-  updateAxisRequiredPadding: (key: string, padding: Padding | null) => void
+  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout) => void
 }
 
 // plugin params

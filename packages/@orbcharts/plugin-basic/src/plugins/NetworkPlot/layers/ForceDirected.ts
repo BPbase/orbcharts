@@ -99,12 +99,12 @@ const nodeLabelClassName = createClassName(pluginName, layerName, 'node-label')
 
 // svg 與 canvas 版共用的模擬設定
 export function createSimulation (layout: Layout, layerParams: ForceDirectedParams) {
-  return d3.forceSimulation()
+  return d3.forceSimulation<RenderNode>()
     .velocityDecay(layerParams.force.velocityDecay)
     .alphaDecay(layerParams.force.alphaDecay)
     .force(
       "link",
-      d3.forceLink()
+      d3.forceLink<RenderNode, d3.SimulationLinkDatum<RenderNode>>()
         .id((d: d3.SimulationNodeDatum & ComputedDatumGraphNode) => d.id)
         .strength(1)
         .distance((d: d3.SimulationLinkDatum<d3.SimulationNodeDatum & ComputedDatumGraphNode>) => {
@@ -129,8 +129,8 @@ function translateFn (d: RenderNode): string {
 
 function translateCenterFn (d: RenderEdge): string {
   // console.log('translateCenterFn', d)
-  const x = d._source.x + ((d._target.x - d._source.x) / 2) // 置中的話除2
-  const y = d._source.y + ((d._target.y - d._source.y) / 2) // 置中的話除2
+  const x = ((d._source.x ?? 0) + (d._target.x ?? 0)) / 2 // 置中的話除2
+  const y = ((d._source.y ?? 0) + (d._target.y ?? 0)) / 2 // 置中的話除2
   return "translate(" + x + "," + y + ")";
 }
 
@@ -245,7 +245,7 @@ function renderArrowMarker (defsSelection: d3.Selection<SVGDefsElement, any, any
 //     })
 // }
 
-function drag (simulation: d3.Simulation<d3.SimulationNodeDatum, undefined>, dragStatus$: BehaviorSubject<DragStatus>) {    
+function drag (simulation: d3.Simulation<RenderNode, undefined>, dragStatus$: BehaviorSubject<DragStatus>) {
   function dragstarted (event: D3DragEvent, node: RenderNode) {
     if (!event.active) simulation.alphaTarget(0.3).restart()
     event.subject.fx = event.x
@@ -269,7 +269,7 @@ function drag (simulation: d3.Simulation<d3.SimulationNodeDatum, undefined>, dra
     dragStatus$.next('end')
   }
   
-  return d3.drag()
+  return d3.drag<SVGGElement, RenderNode>()
     .on("start", dragstarted)
     .on("drag", dragged)
     .on("end", dragended)
@@ -358,7 +358,7 @@ function renderNodeLabelG ({ nodeGSelection, layerParams }: {
       .attr('transform', `translate(0, ${- layerParams.point.radius - 10})`)
   })
 
-  return nodeGSelection.select<SVGTextElement>(`g.${nodeLabelGClassName}`)
+  return nodeGSelection.select<SVGGElement>(`g.${nodeLabelGClassName}`)
 }
 
 function renderNodeLabel ({ nodeLabelGSelection, layerParams, theme }: {
@@ -474,7 +474,7 @@ function renderEdgeLabelG ({ edgeGSelection }: {
       )
   })
 
-  return edgeGSelection.select<SVGTextElement>(`g.${edgeLabelGClassName}`)
+  return edgeGSelection.select<SVGGElement>(`g.${edgeLabelGClassName}`)
 }
 
 function renderEdgeLabel ({ edgeLabelGSelection, layerParams, theme }: {
@@ -722,9 +722,9 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
   svg: ({ svgG, pluginParams$, layerParams$, context }) => {
 
     const destroy$ = new Subject()
-    let currentSimulation: d3.Simulation<d3.SimulationNodeDatum, undefined> | null = null
+    let currentSimulation: d3.Simulation<RenderNode, undefined> | null = null
 
-    const rootSelection = d3.select(context.svg)
+    const rootSelection = d3.select<SVGElement, unknown>(context.svg!)
     const selection = d3.select(svgG)
     const gSelection = selection.append('g').classed(gSelectionClassName, true)
     const defsSelection = gSelection.append('defs')
@@ -832,7 +832,7 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
       shareReplay(1)
     )
 
-    const simulation$: Observable<d3.Simulation<d3.SimulationNodeDatum, undefined>> = combineLatest({
+    const simulation$: Observable<d3.Simulation<RenderNode, undefined>> = combineLatest({
       layout: simLayout$,
       layerParams: layerParams$
     }).pipe(
@@ -918,9 +918,9 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
 
       data.simulation.nodes(data.renderData.nodes)
         .on('tick', () => {
-          edgeArrowSelection.attr('d', linkArcFn)
-          nodeGSelection.attr('transform', translateFn)
-          edgeLabelGSelection.attr('transform', d => translateCenterFn(d))
+          edgeArrowSelection?.attr('d', linkArcFn)
+          nodeGSelection?.attr('transform', translateFn)
+          edgeLabelGSelection?.attr('transform', d => translateCenterFn(d))
           publishScene()
         })
       ;(data.simulation.force("link") as any).links(data.renderData.edges)

@@ -26,7 +26,7 @@ export const ValueAxis = defineSVGLayer<DistributionPlotExtendContext, Distribut
         const countGutter = data.maxCount ? measureTextWidth(String(data.maxCount), fontSize) + 10 : 0
         const namesWidth = data.groups.reduce((max, g) => Math.max(max, measureTextWidth(g.name, fontSize)), 0)
         const right = measureTextWidth(format(data.domain[1]), fontSize) / 2
-        context.updateAxisRequiredPadding('ValueAxis', renderAxisTitle(root.node()!, params, theme, { ...layout, left: 0, top: 0 }, { left: Math.ceil(Math.max(namesWidth + countGutter + 10, measureTextWidth(format(data.domain[0]), fontSize) / 2)), bottom: fontSize + 12, right: Math.ceil(right), top: 0 }, 'bottom'))
+        context.updateAxisRequiredPadding('ValueAxis', renderAxisTitle(root.node()!, params, theme, { ...layout, left: 0, top: 0 }, { left: Math.ceil(Math.max(namesWidth + countGutter + 10, measureTextWidth(format(data.domain[0]), fontSize) / 2)), bottom: fontSize + 12, right: Math.ceil(right), top: 0 }, 'bottom'), layout)
         root.attr('transform', `translate(${layout.left},${layout.top})`).attr('color', color)
         const scale = valueScale(data.domain, Math.max(0, layout.width))
         axis.attr('transform', `translate(0,${layout.height})`).call(axisBottom(scale)

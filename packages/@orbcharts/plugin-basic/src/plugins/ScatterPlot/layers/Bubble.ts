@@ -57,7 +57,7 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, bub
   theme: Theme
   radiusTargets: WeakMap<SVGCircleElement, number>
 }) {
-  const createEnterDuration = (enter: d3.Selection<d3.EnterElement, ComputedDatumMultivariate, SVGGElement, any>) => {
+  const createEnterDuration = (enter: { size(): number }) => {
     const enterSize = enter.size()
     const eachDuration = styles.transitionDuration / Math.max(1, enterSize)
     return eachDuration
@@ -129,13 +129,13 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, bub
         })
     })
 
-  const graphicCircleSelection: d3.Selection<SVGRectElement, BubbleDatum, SVGGElement, unknown>  = graphicGSelection.selectAll(`circle.${circleClassName}`)
+  const graphicCircleSelection: d3.Selection<SVGCircleElement, BubbleDatum, SVGGElement, unknown>  = graphicGSelection.selectAll(`circle.${circleClassName}`)
 
   return graphicCircleSelection
 }
 
 function highlightBubbles ({ selection, ids, styles }: {
-  selection: d3.Selection<SVGGElement, BubbleDatum, any, any>
+  selection: d3.Selection<SVGCircleElement, BubbleDatum, any, any>
   ids: string[]
   styles: GraphicStyles
 }) {
@@ -278,8 +278,8 @@ function bubbleDataObservable ({ context, layerParams$, destroy$ }: {
       return data.visibleComputedXYData.map(category => {
         return category.map(_d => {
           const d: BubbleDatum = _d as BubbleDatum
-          d.r = data.radiusScale(d.multivariate[2].value) * data.scaleFactor * adjustmentFactor
-          d.opacity = data.opacityScale(d.multivariate[2].value)
+          d.r = data.radiusScale(d.multivariate[2].value ?? 0) * data.scaleFactor * adjustmentFactor
+          d.opacity = data.opacityScale(d.multivariate[2].value ?? 0)
           return d
         })
       })

@@ -15,7 +15,7 @@ const setup = panelPathSetup<ScatterPlotDensityContourParams>((panel, params, th
   if (params.bandwidth !== 'auto') density.bandwidth(params.bandwidth)
   const color = getColor(params.fillColorType, theme)
   const path = geoPath()
-  return density(panel.points).map(contour => ({ path: path(contour), color, opacity: 0.18 }))
+  return density(panel.points).map(contour => ({ path: path(contour) ?? '', color, opacity: 0.18 }))
 })
 
 export const DensityContour = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotDensityContourParams>({

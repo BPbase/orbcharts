@@ -69,7 +69,7 @@ export function computeTreemapLeaves ({ layout, visibleComputedData, layerParams
   visibleComputedData: ComputedData<'tree'>
   layerParams: HierarchyPlotTreemapParams
 }): d3.HierarchyRectangularNode<ComputedDatumTree>[] {
-  const treemap = d3.treemap()
+  const treemap = d3.treemap<ComputedDatumTree>()
     .size([layout.width, layout.height])
     .paddingInner(layerParams.paddingInner)
     .paddingOuter(layerParams.paddingOuter)

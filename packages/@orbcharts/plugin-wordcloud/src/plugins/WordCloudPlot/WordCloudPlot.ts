@@ -10,7 +10,7 @@ export const WordCloudPlot = definePlotPlugin<{}, WordCloudPlotPluginParams, Wor
   layers: [Words],
   layerRenderer: params => params.graphicRenderer,
   defaultParams: DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS,
-  validator: (p: WordCloudPlotPluginParams) => {
+  validator: (p) => {
     const result = validateObject(p, {
       datasetIndex: { toBe: '非負整數', test: v => Number.isInteger(v) && v >= 0 },
       visibleFilter: { toBeTypes: ['Function'] },

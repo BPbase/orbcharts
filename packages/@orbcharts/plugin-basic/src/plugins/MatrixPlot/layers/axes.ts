@@ -35,7 +35,7 @@ function matrixAxis(name: 'SeriesAxis' | 'CategoryAxis') {
           }))
           const width = ticks.reduce((max, t) => Math.max(max, t.width), 0)
           context.updateAxisRequiredPadding(name, renderAxisTitle(root.node()!, params, theme, layout, { top: 0, left: Math.ceil(horizontal ? (ticks[0]?.width ?? 0) / 2 : width + 8),
-            bottom: horizontal ? fontSize + 8 : 0, right: horizontal ? Math.ceil((ticks.at(-1)?.width ?? 0) / 2) : 0 }, horizontal ? 'bottom' : 'left'))
+            bottom: horizontal ? fontSize + 8 : 0, right: horizontal ? Math.ceil((ticks.at(-1)?.width ?? 0) / 2) : 0 }, horizontal ? 'bottom' : 'left'), layout)
           let lastEnd = -Infinity
           const visible = ticks.filter(t => {
             const center = horizontal ? t.x : t.y

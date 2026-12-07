@@ -12,6 +12,7 @@ import {
   take,
   switchMap,
   skipWhile,
+  finalize,
   of
 } from 'rxjs'
 import type { PluginInfo } from '@orbcharts/core'
@@ -23,6 +24,7 @@ let nextPaddingOwner = 0
 // 圖表 Plugin 透過 updateShared() 公開、出現在 context.plugins$ 的 shared 內容（自動留白相關）
 export interface AutoPaddingShared {
   // 此 Plugin 的軸等元素在各邊需要的留白；同名的多個 Plugin 取各邊最大值以對齊繪圖區
+  paddingOwner?: number
   requiredPadding?: Padding
   // 對齊群組在 Legend 等已佔用邊緣需要的額外間距
   occupiedGap?: number
@@ -54,18 +56,17 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
   categoryLink$?: Observable<string | null>
 }) {
   const destroy$ = new Subject<void>()
+  const owner = ++nextPaddingOwner
+  updateShared({ paddingOwner: owner })
 
   // 各 layer 回報的留白（依 key 保存）
-  const requiredPaddingMap$ = new BehaviorSubject<Record<string, Padding>>({})
-  const measuredLayouts$ = new BehaviorSubject<Record<string, Layout>>({})
+  const requiredPaddingMap$ = new BehaviorSubject<Record<string, { padding: Padding, layout?: Layout }>>({})
   const updateRequiredPadding = (key: string, padding: Padding | null, measuredLayout?: Layout) => {
     const current = requiredPaddingMap$.getValue()
     if (padding) {
-      if (!current[key] || !isSamePadding(current[key], padding)) {
-        requiredPaddingMap$.next({ ...current, [key]: padding })
-      }
-      if (measuredLayout && measuredLayouts$.value[key] !== measuredLayout) {
-        measuredLayouts$.next({ ...measuredLayouts$.value, [key]: measuredLayout })
+      const previous = current[key]
+      if (!previous || !isSamePadding(previous.padding, padding) || previous.layout !== measuredLayout) {
+        requiredPaddingMap$.next({ ...current, [key]: { padding, layout: measuredLayout } })
       }
     } else if (current[key]) {
       const { [key]: _, ...rest } = current
@@ -76,7 +77,7 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
   // 此 Plugin 自己需要的留白
   const ownRequiredPadding$ = requiredPaddingMap$.pipe(
     debounceTime(0),
-    map(paddingMap => maxPadding(Object.values(paddingMap))),
+    map(paddingMap => maxPadding(Object.values(paddingMap).map(report => report.padding))),
     distinctUntilChanged(isSamePadding),
     shareReplay(1)
   )
@@ -95,13 +96,14 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
     })))
   )
 
-  // 同名 Plugin（含自己）與同一個 categoryLink 群組的 Plugin 公開的需求，取各邊最大值讓繪圖區對齊
+  // 對齊同名或共用類別軸的其他 Plugin。自己的需求直接取自量測，避免讀回上一輪的留白。
   const alignedPlugins$ = combineLatest([sharedList$, categoryLink$]).pipe(
     map(([list, link]) => list.filter(d => d.name === pluginName || (link != null && d.shared.categoryLink === link))),
     shareReplay({ bufferSize: 1, refCount: true })
   )
-  const sameNameRequiredPadding$ = alignedPlugins$.pipe(
-    map(list => maxPadding(list.map(d => d.shared.requiredPadding).filter((p): p is Padding => !!p))),
+  const peerRequiredPadding$ = alignedPlugins$.pipe(
+    map(list => maxPadding(list.flatMap(({ shared }) =>
+      shared.paddingOwner !== owner && shared.requiredPadding ? [shared.requiredPadding] : []))),
     distinctUntilChanged(isSamePadding)
   )
   const groupGap$ = alignedPlugins$.pipe(
@@ -132,47 +134,61 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
     distinctUntilChanged(isSamePadding)
   )
 
+  function effectivePadding(user: Padding, own: Padding, aligned: Padding, occupied: Padding, gap: number) {
+    const outer = addPadding(occupied, maxPadding([own, aligned]))
+    if (gap) {
+      for (const side of ['left', 'right', 'top', 'bottom'] as const) {
+        if (occupied[side] > 0) outer[side] += gap
+      }
+    }
+    return maxPadding([user, outer])
+  }
+
   const autoPadding$: Observable<Padding> = combineLatest({
     padding: userPadding$,
     ownRequiredPadding: ownRequiredPadding$,
-    sameNameRequiredPadding: sameNameRequiredPadding$,
+    peerRequiredPadding: peerRequiredPadding$,
     occupiedPadding: occupiedPadding$,
     gap: groupGap$
   }).pipe(
     debounceTime(0),
-    map(data => {
-      const requiredPadding = maxPadding([data.ownRequiredPadding, data.sameNameRequiredPadding])
-      const outer = addPadding(data.occupiedPadding, requiredPadding)
-      if (data.gap) {
-        for (const side of ['left', 'right', 'top', 'bottom'] as const) {
-          if (data.occupiedPadding[side] > 0) outer[side] += data.gap
-        }
-      }
-      return maxPadding([data.padding, outer])
-    }),
+    map(d => effectivePadding(d.padding, d.ownRequiredPadding, d.peerRequiredPadding, d.occupiedPadding, d.gap)),
     distinctUntilChanged(isSamePadding),
     shareReplay(1)
   )
 
   // 座標軸繼續使用初步 layout，資料圖層只在首次繪製前等待可見軸的回報。
-  function afterInitialAxes(layout$: Observable<Layout>, axes: Record<string, readonly string[]>) {
-    const owner = ++nextPaddingOwner
-    updateShared({ paddingOwner: owner })
-    const ready$ = combineLatest([plugins$, requiredPaddingMap$, layout$, occupiedPadding$, measuredLayouts$]).pipe(
-      filter(([plugins, requirements, layout, occupied, measured]) => {
+  function afterInitialAxes(
+    layout$: Observable<Layout>, axes: Record<string, readonly string[]>,
+    layerGroups: ReadonlyArray<{ element: SVGElement }> = []
+  ) {
+    const ready$ = combineLatest([plugins$, requiredPaddingMap$, layout$, occupiedPadding$, userPadding$, peerRequiredPadding$, groupGap$]).pipe(
+      filter(([plugins, requirements, layout, occupied, user, peers, gap]) => {
         const self = plugins.find(plugin => plugin.shared?.paddingOwner === owner)
-        return !!self && self.shownLayers.every(layer =>
-          (axes[layer] ?? []).every(key => {
-            const needed = requirements[key]
-            if (!needed || (measured[key] && measured[key] !== layout)) return false
-            const total = addPadding(occupied, needed)
-            return layout.left >= total.left && layout.right >= total.right
-              && layout.top >= total.top && layout.bottom >= total.bottom
-          }))
+        if (!self || !layout.width || !layout.height) return false
+        const measured = self.shownLayers.every(layer => (axes[layer] ?? []).every(key => {
+          const report = requirements[key]
+          return report && (!report.layout || report.layout === layout)
+        }))
+        if (!measured) return false
+
+        // A smaller second measurement also changes the target. The chart's own
+        // published padding may still describe the previous pass through updateShared.
+        const own = maxPadding(Object.values(requirements).map(report => report.padding))
+        return isSamePadding(layout, effectivePadding(user, own, peers, occupied, gap))
       }),
       take(1),
       shareReplay({ bufferSize: 1, refCount: true })
     )
+    // Hidden SVG groups retain their geometry, so axes can measure the actual
+    // labels before the first visible frame, including for Canvas-backed plots.
+    if (layerGroups.length) {
+      const visibility = layerGroups.map(({ element }) => element.style.visibility)
+      layerGroups.forEach(({ element }) => { element.style.visibility = 'hidden' })
+      ready$.pipe(takeUntil(destroy$), finalize(() => {
+        layerGroups.forEach(({ element }, i) => { element.style.visibility = visibility[i] })
+      })).subscribe()
+    }
     return <T>(source$: Observable<T>) => ready$.pipe(switchMap(() => source$))
   }
 

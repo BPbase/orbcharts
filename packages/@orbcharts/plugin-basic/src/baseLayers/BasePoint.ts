@@ -84,7 +84,7 @@ function renderPoint ({ graphicGSelection, circleGClassName, circleClassName, vi
   theme: Theme
   graphicReverseScale: [number, number][]
 }) {
-  const createEnterDuration = (enter: d3.Selection<d3.EnterElement, ComputedDatumGrid, SVGGElement, any>) => {
+  const createEnterDuration = (enter: { size(): number }) => {
     const enterSize = enter.size()
     const eachDuration = styles.transitionDuration / Math.max(1, enterSize)
     return eachDuration
@@ -112,7 +112,7 @@ function renderPoint ({ graphicGSelection, circleGClassName, circleClassName, vi
         .attr('transform', d => `translate(${d.axisX}, ${d.axisY})`)
         .each((d, i, g) => {
           const circle = d3.select(g[i])
-            .selectAll('circle')
+            .selectAll<SVGCircleElement, typeof d>('circle')
             .data([d])
             .join(
               enter => {
@@ -147,14 +147,14 @@ function renderPoint ({ graphicGSelection, circleGClassName, circleClassName, vi
         })
     })
 
-  const graphicCircleSelection: d3.Selection<SVGRectElement, ComputedDatumGrid, SVGGElement, unknown>  = graphicGSelection.selectAll(`circle.${circleClassName}`)
+  const graphicCircleSelection: d3.Selection<SVGCircleElement, ComputedDatumGrid, SVGGElement, unknown>  = graphicGSelection.selectAll(`circle.${circleClassName}`)
 
   return graphicCircleSelection
 }
 
 
 function highlightPoint ({ selection, ids, onlyShowHighlighted, styles }: {
-  selection: d3.Selection<SVGGElement, ComputedDatumGrid, any, any>
+  selection: d3.Selection<SVGCircleElement, ComputedDatumGrid, any, any>
   ids: string[]
   onlyShowHighlighted: boolean
   // basePointParams: BasePointParams

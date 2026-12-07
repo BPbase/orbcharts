@@ -70,7 +70,7 @@ export interface PluginSetupProps<ExtendContext extends ExtendableContext, Plugi
 export interface DefinePluginConfig<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>, AllLayerParams extends Record<string, any>>{
   name: string
   defaultParams?: PluginParams
-  validator?: (params: DeepPartial<AllLayerParams | PluginParams>) => ValidatorResult
+  validator?: (params: DeepPartial<PluginParams> & DeepPartial<AllLayerParams>) => ValidatorResult
     // { valid: boolean; errors?: string[] }
   /** Layers that draw dataset marks and contribute their dataset to an automatic legend. */
   dataLayers?: readonly (keyof AllLayerParams & string)[]

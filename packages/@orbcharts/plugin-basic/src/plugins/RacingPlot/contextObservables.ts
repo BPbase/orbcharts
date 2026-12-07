@@ -43,7 +43,7 @@ export const gridComputedDataObservable = ({
         return data.map((datum) => {
           return {
             ...datum,
-            visible: visibleFilter ? visibleFilter(datum) : true
+            visible: visibleFilter ? Boolean(visibleFilter(datum)) : true
           }
         })
       })

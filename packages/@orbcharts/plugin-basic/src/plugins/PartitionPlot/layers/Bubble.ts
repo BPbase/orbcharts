@@ -183,7 +183,7 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
         const byId = new Map(previous.data().map(node => [node.id, node]))
         const data = series.flat().filter(d => positions.get(d.id))
         const weight = (d: ComputedDatumSeries) => params.sizeScaleType === 'area'
-          ? Math.sqrt(Math.max(0, d.value)) : Math.max(0, d.value)
+          ? Math.sqrt(Math.max(0, d.value ?? 0)) : Math.max(0, d.value ?? 0)
         const norm = Math.sqrt(d3.sum(data, d => weight(d) ** 2))
         const scale = norm ? Math.max(0, Math.min(layout.width, layout.height)) * 0.45 / norm : 0
         const nodes: BubbleNode[] = data.map(d => {
@@ -262,8 +262,8 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
         // A shared attraction preserves the offsets inside each moving cluster.
         simulation.force('slots', fixedSlots ? () => {
           for (const node of nodes) {
-            node.vx += (node.targetX - node.x) * 0.12
-            node.vy += (node.targetY - node.y) * 0.12
+            node.vx = (node.vx ?? 0) + (node.targetX - node.x) * 0.12
+            node.vy = (node.vy ?? 0) + (node.targetY - node.y) * 0.12
           }
         } : null)
         bubbles.update(nodes, () => {

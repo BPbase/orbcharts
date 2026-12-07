@@ -112,7 +112,7 @@ export function createForceDirectedBubbleCanvas ({ canvas, pluginParams$, layerP
   pluginParams$: Observable<NetworkPlotPluginParams>
   layerParams$: Observable<ForceDirectedBubbleParams>
   context: ChartContext<NetworkPlotExtendContext>
-  createSimulation: (layout: Layout, layerParams: ForceDirectedBubbleParams) => d3.Simulation<d3.SimulationNodeDatum, undefined>
+  createSimulation: (layout: Layout, layerParams: ForceDirectedBubbleParams) => d3.Simulation<BubbleNode, undefined>
   renderDataObservables: (props: {
     computedData$: NetworkPlotExtendContext['computedData$']
     visibleComputedData$: NetworkPlotExtendContext['visibleComputedData$']

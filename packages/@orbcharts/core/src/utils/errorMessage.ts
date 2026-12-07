@@ -4,8 +4,8 @@ export function createMessagePrefix (status: 'warning' | 'error'): string {
 }
 
 // throw到最外層的錯誤訊息
-export function createOrbChartsErrorMessage (e: Error): string {
-  return `${createMessagePrefix('error')} ${e.message}`
+export function createOrbChartsErrorMessage (e: unknown): string {
+  return `${createMessagePrefix('error')} ${e instanceof Error ? e.message : String(e)}`
 }
 
 

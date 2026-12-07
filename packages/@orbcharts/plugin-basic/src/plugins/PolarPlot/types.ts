@@ -43,7 +43,7 @@ export interface PolarPlotExtendContext {
   fontSizePx$: Observable<number>
   gridHighlight$: Observable<ComputedDatumGrid[]>
   /** 軸層回報外圍標籤所需留白 */
-  updateAxisRequiredPadding: (layerName: string, padding: Padding | null) => void
+  updateAxisRequiredPadding: (layerName: string, padding: Padding | null, measuredLayout?: Layout) => void
   /** 目前是否以 Radar 為主（決定預設內圓半徑、角度對齊與多邊形網格） */
   isRadarMode$: Observable<boolean>
   /** 目前是否以堆疊模式決定徑向數值範圍（僅 RadialStackedBar 顯示時為 true） */

@@ -23,7 +23,7 @@ import { multivariateContainerSelectionsObservable } from '../utils/multivariate
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { fontSizePxObservable } from '../utils/observables'
 import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
-import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
+import { axisRequiredPadding, renderedAxisPaddingObservable, maxPadding } from '../utils/requiredPadding'
 
 interface BaseYAxisContext {
   selection: d3.Selection<any, unknown, any, unknown>
@@ -54,7 +54,7 @@ interface BaseYAxisContext {
   //   maxY: number;
   // }>
   // Optional: 回報此軸（刻度與軸標題）需要的留白，供 plugin 自動調整 layout
-  onRequiredPaddingChange?: (padding: Padding) => void
+  onRequiredPaddingChange?: (padding: Padding, layout?: Layout) => void
   // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
   layout$?: Observable<Layout>
 }
@@ -232,7 +232,8 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
   )
 
   // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
-  const labelRendered$ = new Subject<void>()
+  const labelRendered$ = new Subject<number>()
+  let previousSize: ContainerSize | undefined
 
   // const containerClassName = createClassName(pluginName, 'container')
   const yAxisGClassName = createClassName(pluginName, layerName, 'yAxisG')
@@ -378,8 +379,11 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
     switchMap(async (d) => d),
   ).subscribe(data => {
 
+    const resized = previousSize?.width !== data.containerSize.width || previousSize?.height !== data.containerSize.height
+    previousSize = data.containerSize
+    const duration = resized ? 0 : data.viewportDuration
     renderYAxis({
-      viewportDuration: data.viewportDuration,
+      viewportDuration: duration,
       selection: data.axisSelection,
       yAxisClassName,
       layerParams: data.layerParams,
@@ -402,7 +406,7 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
       // textReverseTransform: data.textReverseTransform,
     })
 
-    labelRendered$.next()
+    labelRendered$.next(duration)
 
   })
 
@@ -426,26 +430,10 @@ export const createBaseYAxis: BaseLayerFn<BaseYAxisContext> = ({
       }))
     )
 
-    const labelRequiredPadding$ = labelOverflowPaddingObservable({
-      rendered$: labelRendered$,
-      layout$,
-      label$: layerParams$.pipe(map(params => params.title)),
-      getSvgG: () => selection.node(),
-      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${yLabelClassName} text`).nodes()
-    })
-
-    // 刻度文字往軸兩端的溢出（例如旋轉的標籤、端點的長標籤）：等 transition 結束後以實際繪製結果量測
-    const tickOverflowPadding$ = labelOverflowPaddingObservable({
-      rendered$: labelRendered$,
-      layout$,
-      getSvgG: () => selection.node(),
-      getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${yAxisClassName} .tick text`).nodes(),
-      settleTime$: viewportDuration$
-    })
-
-    combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(
-      takeUntil(destroy$)
-    ).subscribe(padding => onRequiredPaddingChange(padding))
+    const overflow$ = renderedAxisPaddingObservable(layout$, labelRendered$, () => selection.node(),
+      () => selection.selectAll<SVGTextElement, unknown>(`g.${yLabelClassName} text, g.${yAxisClassName} .tick text`).nodes())
+    combineLatest([tickRequiredPadding$, overflow$]).pipe(takeUntil(destroy$))
+      .subscribe(([ticks, measured]) => onRequiredPaddingChange(maxPadding([ticks, measured.padding]), measured.layout))
   }
 
   return () => {

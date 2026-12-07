@@ -3,7 +3,6 @@ import { easeLinear, type Axis, type NumberValue, type Selection } from 'd3'
 // Track pointer-driven viewport updates across deferred RxJS renders, including the last
 // mousemove before mouseup. Public zoom events and layer styles keep their existing shape.
 export const directPanUpdates = new WeakSet<object>()
-export const gridViewportUpdates = new WeakSet<object>()
 
 export function isPanGesture (source?: MouseEvent | TouchEvent) {
   return source?.type === 'mousemove' || (source?.type === 'touchmove' && 'touches' in source && source.touches.length === 1)
@@ -23,7 +22,7 @@ export function renderViewportAxis<D> (
   axis: Axis<NumberValue>,
   duration: number
 ) {
-  if (directPanUpdates.has(axis.scale())) {
+  if (duration === 0 || directPanUpdates.has(axis.scale())) {
     selection.selectAll('*').interrupt()
     selection.interrupt().call(axis)
   } else {

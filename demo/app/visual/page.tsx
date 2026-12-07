@@ -55,6 +55,12 @@ export default function VisualPage () {
         new GridPlot({ styles: { transitionDuration: 0 }, separateSeries: true, container: { columns: 1 }, Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
         new GridPlot({ styles: { transitionDuration: 0 }, Line: {}, CategoryAxis: {}, ValueAxis: {} }))
     }
+    if (params.has('axisTitles') && visualCase.id === 'grid-stacked-bar') {
+      plugins[0].updateParams({
+        CategoryAxis: { title: 'Quarter' },
+        StackedValueAxis: { title: 'Total revenue (USD thousands)' }
+      })
+    }
     if (params.get('legend') === 'left') plugins.push(new Legend({ Legend: { placement: 'left' } }))
     if (params.has('animatePie') && visualCase.id.startsWith('partition-')) {
       plugins[0].updateParams({ styles: { transitionDuration: 800 } })

@@ -43,7 +43,7 @@ export const multivariateComputedDataObservable = ({
       return selectedSeriesData.map(seriesData =>
         seriesData.map((datum, index) => {
           const computed: ComputedDatumMultivariate = { ...datum, visible: true }
-          computed.visible = visibleFilter ? visibleFilter(computed) : true
+          computed.visible = visibleFilter ? Boolean(visibleFilter(computed)) : true
           return computed
         })
       )

@@ -37,3 +37,38 @@ it('等待初始可見圖例各自回報，之後持續反映留白變化', asyn
     vi.useRealTimers()
   }
 })
+
+it('即使留白數值相同，仍等待兩個可見軸針對目前版面回報後才首次繪製', () => {
+  const first = { ...ZERO_PADDING, rootWidth: 200, rootHeight: 100, width: 200, height: 100 }
+  const current = { ...first, rootWidth: 180, width: 180 }
+  const collapsed = { ...current, width: 0 }
+  const layout$ = new BehaviorSubject(collapsed)
+  const plugins$ = new BehaviorSubject<PluginInfo[]>([])
+  const padding = createAutoPadding({
+    pluginName: 'GridPlot', size$: layout$, padding$: of(ZERO_PADDING), plugins$,
+    updateShared: shared => plugins$.next([{ ...legend('grid', true), name: 'GridPlot', shownLayers: ['X', 'Y'], shared }])
+  })
+  const onDraw = vi.fn()
+  const sub = layout$.pipe(padding.afterInitialAxes(layout$, { X: ['x'], Y: ['y'] })).subscribe(onDraw)
+  try {
+    padding.updateRequiredPadding('x', ZERO_PADDING, collapsed)
+    padding.updateRequiredPadding('y', ZERO_PADDING, collapsed)
+    expect(onDraw).not.toHaveBeenCalled()
+    const oversized = { ...current, top: 40, height: current.height - 40 }
+    layout$.next(oversized)
+    padding.updateRequiredPadding('x', ZERO_PADDING, oversized)
+    padding.updateRequiredPadding('y', ZERO_PADDING, oversized)
+    expect(onDraw).not.toHaveBeenCalled()
+    layout$.next(current)
+    padding.updateRequiredPadding('x', ZERO_PADDING, current)
+    padding.updateRequiredPadding('y', ZERO_PADDING, first)
+    expect(onDraw).not.toHaveBeenCalled()
+    padding.updateRequiredPadding('y', ZERO_PADDING, current)
+    expect(onDraw).toHaveBeenCalledExactlyOnceWith(current)
+    layout$.next(first)
+    expect(onDraw).toHaveBeenLastCalledWith(first)
+  } finally {
+    sub.unsubscribe()
+    padding.destroy()
+  }
+})

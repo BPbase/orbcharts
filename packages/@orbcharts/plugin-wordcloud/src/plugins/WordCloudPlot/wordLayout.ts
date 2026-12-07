@@ -20,7 +20,7 @@ export function prepareWords (rows: ModelDatumSeries[], params: WordCloudPlotWor
   let max = -Infinity
   for (const datum of rows) {
     const text = datum.name?.trim() || datum.series?.trim()
-    if (!text || !Number.isFinite(datum.value) || datum.value <= 0) continue
+    if (!text || datum.value == null || !Number.isFinite(datum.value) || datum.value <= 0) continue
     const weight = Math.sqrt(datum.value)
     min = Math.min(min, weight)
     max = Math.max(max, weight)

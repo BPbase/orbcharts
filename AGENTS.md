@@ -55,6 +55,13 @@
 - 不要為了讓程式通過而刪除或放寬 validator。
 - 套件為 `sideEffects: false`、ES 版保留模組結構以支援 tree-shaking：模組頂層不得有全域副作用（修改 `window`、`document`、原型等）；不要以 `(d3 as any)[name]` 這類動態方式存取 d3，需要依名稱取得 d3 函式時使用 `plugin-basic/src/utils/d3Registry.ts` 的對照表。變更打包相關設定後以 `node scripts/measure-bundle-size.mjs` 量測體積。
 
+## 新圖表品質驗收
+
+- **自適應須先試排。** 凡圖軸、標題或圖例會改變繪圖區，沿用共用留白流程。用同一份候選尺寸計算比例尺、刻度與變形；需要文字實際尺寸時，在已掛載且設為 `visibility: hidden` 的 SVG 量測。所有可見軸都回報目前版面、圖例佔位也確定後，再顯示圖層並啟動資料動畫。實作可參照 GridPlot 與 `createAutoPadding.afterInitialAxes`。
+- **驗證第一個可見影格。** 首次直接套用最終座標系，保留圖形的進場動畫。以真實 Chrome 逐幀比對首幀與穩定後的圖軸原點及資料圖層座標系；縮放、拖曳或更新資料後，再確認圖形、軸與命中位置同步。支援 SVG、Canvas 時兩者都要驗證。
+- **驗證空間與資料邊界。** 測試長標題、旋轉刻度、圖例佔位、窄容器，以及尺寸縮至零再恢復。確認有可用空間時資料能完整顯示、標籤可讀、座標為有限值。依圖表支援的輸入驗證空資料、缺值、零及單筆資料，並實測切換 Layer 與重新掛載。
+- **用官網縮圖驗收。** 修改共用版面或進場流程時，在官網 demo 以桌面、手機及欄數切換的臨界寬度重複開啟，並快速捲出再捲回。核對預期圖形數量、首幀位置、空白縮圖與瀏覽器錯誤。在 PR 記錄測試版本、視窗尺寸、次數、成功率與異常；涉及卡頓時另記進場幀間隔，區分延遲顯示與繪製失敗。
+
 ## 驗證
 - 修改後至少執行受影響套件的 `pnpm build`（在該套件目錄）與下列測試，並在 `demo/` 實際確認畫面：
   - 單元測試：在 repo 根目錄執行 `pnpm -r --filter "./packages/**" test`（Vitest；測試檔放在各套件的 `src/test/*.test.ts`）。新增計算函式（統計、堆疊、刻度、版面等）時補上單元測試。
@@ -69,8 +76,3 @@
 - 影響使用者的變更（新增/修改/棄用/移除 API、改變預設行為、修正 bug）須同步更新 `CHANGELOG.md` 的 `[Unreleased]` 區塊，依 Added / Changed / Deprecated / Removed / Fixed 分類；改變預設行為時須寫明對既有使用者的影響。內部重構、文件、範例調整不需記錄。
 - 發版時將 `[Unreleased]` 改為版本號與日期並推送 `v*` tag，GitHub Release 會由 `.github/workflows/release.yml` 依 CHANGELOG 自動建立，不要手動撰寫 Release 說明。
 - 文件以繁體中文（zh）為主，en 同步更新。
-
-## 多 AI agent 分工（100 張圖擴充）
-- 規劃見 `docs-ai/chart-roadmap.md`，分工任務書見 `docs-ai/hundred-charts-tasks.md`。被指派任務時，以任務書的共同規則、完成標準與任務卡為準。
-- 任務分支從 `hundred-charts-dev` 開出，命名 `hc/<任務 ID 小寫>`，PR 回 `hundred-charts-dev`。
-- 並行任務不直接修改 `CHANGELOG.md`，改寫在 `docs-ai/changelog-fragments/<任務 ID>.md`，由整合者合併；此規則優先於上方「協作」中同步更新 CHANGELOG 的規定。

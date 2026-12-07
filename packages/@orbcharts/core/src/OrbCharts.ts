@@ -13,23 +13,23 @@ import type {
 import { createChart } from './chart/createChart'
 
 export class OrbCharts implements ChartEntity {
-  resize: (sizeConfig: SizeConfig) => void
-  setData: (data: RawData) => void
+  declare resize: (sizeConfig: SizeConfig) => void
+  declare setData: (data: RawData) => void
   // setEncoding: (partial: DeepPartial<Encoding>) => void
-  updateEncoding: (patch: DeepPartial<Encoding>) => void
-  forceReplaceEncoding: (full: Encoding) => void
-  getEncoding: () => Readonly<Encoding>
-  setPlugins: (plugins: PluginEntity<any, any, any>[]) => void
-  addPlugin: (plugin: PluginEntity<any, any, any>) => void
-  removePlugin: (id: string) => void
+  declare updateEncoding: (patch: DeepPartial<Encoding>) => void
+  declare forceReplaceEncoding: (full: Encoding) => void
+  declare getEncoding: () => Readonly<Encoding>
+  declare setPlugins: (plugins: PluginEntity<any, any, any>[]) => void
+  declare addPlugin: (plugin: PluginEntity<any, any, any>) => void
+  declare removePlugin: (id: string) => void
   // setTheme: (theme: Theme) => void
-  updateTheme: (patch: DeepPartial<Theme>) => void
-  forceReplaceTheme: (full: ThemePreset) => void
-  getTheme: () => Readonly<Theme>
-  updateLocale: (locale: 'auto' | string) => void
-  getLocale: () => string
-  destroy: () => void;
-  context: ChartEntity['context']
+  declare updateTheme: (patch: DeepPartial<Theme>) => void
+  declare forceReplaceTheme: (full: ThemePreset) => void
+  declare getTheme: () => Readonly<Theme>
+  declare updateLocale: (locale: 'auto' | string) => void
+  declare getLocale: () => string
+  declare destroy: () => void;
+  declare context: ChartEntity['context']
 
   constructor(element: HTMLElement | Element, options: PartialChartOptions) {
     return createChart(element, options)

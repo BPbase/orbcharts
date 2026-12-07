@@ -3,11 +3,8 @@ import {
   combineLatest,
   of,
   map,
-  debounce,
   timer,
-  switchMap,
-  startWith,
-  distinctUntilChanged
+  switchMap
 } from 'rxjs'
 import type { AxisPosition, Layout, Padding, PaddingParam, PaddingValue } from '../types/PluginParams'
 import { measureTextWidth } from './commonUtils'
@@ -170,49 +167,23 @@ export function nextAnimationFrame<T> (value: T) {
   return new Promise<T>(resolve => requestAnimationFrame(() => resolve(value)))
 }
 
-/**
- * 量測文字（軸標題、刻度文字）超出繪圖區的距離
- * 每次 rendered$ 發出（繪製完成）並經過 settleTime 後，於下一個 animation frame 量測。
- * - 軸標題固定在軸線末端，與繪圖區的相對位置不隨繪圖區大小改變，量測結果不受 layout 影響。
- * - 刻度文字往軸兩端的溢出會隨繪圖區縮小而略增（端點刻度位置與軸長成正比，比例 < 1），
- *   因此會經過數次量測收斂到穩定值（單調遞增或遞減，不會來回震盪）。
- */
-export function labelOverflowPaddingObservable ({ rendered$, layout$, label$ = of('enabled'), getSvgG, getLabelNodes, settleTime$ = of(0) }: {
-  rendered$: Observable<unknown>
-  layout$?: Observable<Layout>
-  // 為空字串時不量測（例如沒有設定軸標題）
-  label$?: Observable<string>
-  getSvgG: () => SVGGElement | null
-  getLabelNodes: () => Element[]
-  // 最後一次繪製後等待的時間（ms），用於等待 transition 結束、元素到達最終位置後再量測
-  settleTime$?: Observable<number>
-}): Observable<Padding> {
-  if (!layout$) {
-    return of(ZERO_PADDING)
-  }
-  return combineLatest({
-    rendered: rendered$,
-    layout: layout$,
-    settleTime: settleTime$,
-    label: label$
-  }).pipe(
-    debounce(state => timer(state.settleTime)),
-    switchMap(data => nextAnimationFrame(data)),
-    map(data => {
-      const svgG = getSvgG()
-      if (!data.label || !svgG) {
-        return ZERO_PADDING
-      }
-      return measureOverflowPadding(svgG, getLabelNodes(), data.layout.width, data.layout.height)
-    }),
-    startWith(ZERO_PADDING)
-  )
-}
-
-// 合併多個留白需求（各邊取最大值）
-export function combineRequiredPaddingObservable (paddings: Observable<Padding>[]): Observable<Padding> {
-  return combineLatest(paddings).pipe(
-    map(list => maxPadding(list)),
-    distinctUntilChanged(isSamePadding)
-  )
+// A layout change invalidates the previous DOM measurement. Wait for an axis
+// render at the new size before reading both the title and the tick bounds.
+export function renderedAxisPaddingObservable (
+  layout$: Observable<Layout> | undefined,
+  rendered$: Observable<number>,
+  getGroup: () => SVGGElement | null,
+  getLabels: () => Element[]
+) {
+  if (!layout$) return of({ padding: ZERO_PADDING, layout: undefined })
+  return layout$.pipe(switchMap(layout => rendered$.pipe(
+    switchMap(duration => duration > 0
+      ? timer(duration).pipe(switchMap(() => nextAnimationFrame(layout)))
+      : nextAnimationFrame(layout)),
+    map(() => {
+      const group = getGroup()
+      const padding = group ? measureOverflowPadding(group, getLabels(), layout.width, layout.height) : ZERO_PADDING
+      return { padding, layout }
+    })
+  )))
 }

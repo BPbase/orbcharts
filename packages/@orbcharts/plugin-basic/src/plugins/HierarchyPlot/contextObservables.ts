@@ -36,7 +36,7 @@ export const treeComputedDataObservable = ({ selectedTreeData$, pluginParams$ }:
       function buildComputedTree (node: ModelDatumTree, parentVisible: boolean = true): ComputedDatumTree {
         // 父節點必須可見，子節點才有機會可見
         const selfVisible = parentVisible && (
-          !visibleFilter || visibleFilter(node)
+          !visibleFilter || Boolean(visibleFilter(node))
         )
 
         return {

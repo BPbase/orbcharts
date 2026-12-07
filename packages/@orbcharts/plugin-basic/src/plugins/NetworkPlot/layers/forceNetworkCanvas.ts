@@ -192,7 +192,7 @@ export function createForceNetworkCanvas<
   pluginParams$: Observable<NetworkPlotPluginParams>
   layerParams$: Observable<LayerParams>
   renderData$: Observable<ForceNetworkRenderData<N, E>>
-  createSimulation: (layout: Layout, layerParams: LayerParams) => d3.Simulation<d3.SimulationNodeDatum, undefined>
+  createSimulation: (layout: Layout, layerParams: LayerParams) => d3.Simulation<N, undefined>
   createPainter: (data: {
     renderData: ForceNetworkRenderData<N, E>
     layerParams: LayerParams
@@ -401,7 +401,7 @@ export function createForceNetworkCanvas<
 
   // -- 縮放（同 svg 版：掛在根 svg 上） --
 
-  const rootSelection = context.svg ? d3.select(context.svg as SVGSVGElement) : null
+  const rootSelection = context.svg ? d3.select(context.svg) : null
   const forceZoom = createForceZoom(pluginParams$, destroy$)
   const d3Zoom$ = layerParams$.pipe(
     takeUntil(destroy$),
@@ -483,7 +483,7 @@ export function createForceNetworkCanvas<
     if (simLayout) seedNetworkPositions(renderData.nodes, renderData.edges, simLayout,
       layoutMode, data.layerParams.focusNode ?? null, data.clusterStrength)
     bubbles.update(renderData.nodes, drawNow, initAlpha, simulation => {
-      simulation.force<d3.ForceLink<N, d3.SimulationLinkDatum<N>>>('link').links(renderData.edges)
+      simulation.force<d3.ForceLink<N, d3.SimulationLinkDatum<N>>>('link')?.links(renderData.edges)
       // 依 layout（force / radial / circular）、focusNode 與 clusterStrength 加上額外的定位力
       if (simLayout) {
         applyForceLayoutForces(simulation, {

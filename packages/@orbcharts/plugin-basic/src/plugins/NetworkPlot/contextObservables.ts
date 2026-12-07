@@ -37,7 +37,7 @@ export const multivariateComputedDataObservable = ({ selectedGraphData$, pluginP
       const filteredNodes = selectedGraphData.nodes.map((datum, index) => {
         return {
           ...datum,
-          visible: visibleFilter ? visibleFilter(datum) : true,
+          visible: visibleFilter ? Boolean(visibleFilter(datum)) : true,
         }
       })
       const NodesMap: Map<string, ComputedDatumGraphNode> = new Map(
@@ -48,7 +48,7 @@ export const multivariateComputedDataObservable = ({ selectedGraphData$, pluginP
         const targetNode = NodesMap.get(datum.target)
         return {
           ...datum,
-          visible: sourceNode && targetNode && sourceNode.visible && targetNode.visible
+          visible: Boolean(sourceNode?.visible && targetNode?.visible)
             ? true
             : false
         }
