@@ -23,6 +23,7 @@ import { createClassName, createUniID } from '../../../utils/orbchartsUtils'
 import type { ComputedDatumMultivariate, ComputedDatumSeries } from '../../../types/ComputedData'
 import type { ContainerPosition, GraphicStyles, Layout } from '../../../types/PluginParams'
 import { LAYER_INDEX_OF_GRAPHIC_COVER } from '../../../const/layerIndex'
+import { getD3TransitionEase } from '../../../utils/d3Utils'
 import { getMinMax } from '../../../utils/commonUtils'
 
 type ClipPathDatum = {
@@ -44,7 +45,7 @@ const layerName = 'Bubble'
 // 調整係數 - 因為圓和圓之間的空隙造成聚合起來的大圓會略大，所以稍作微調
 const adjustmentFactor = 0.9
 
-function renderDots ({ graphicGSelection, circleGClassName, circleClassName, bubbleData, layerParams, styles, theme, graphicReverseScale }: {
+function renderDots ({ graphicGSelection, circleGClassName, circleClassName, bubbleData, layerParams, styles, theme, radiusTargets }: {
   graphicGSelection: d3.Selection<SVGGElement, any, any, any>
   circleGClassName: string
   circleClassName: string
@@ -53,7 +54,7 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, bub
   layerParams: ScatterPlotBubbleParams
   styles: GraphicStyles
   theme: Theme
-  graphicReverseScale: [number, number][]
+  radiusTargets: WeakMap<SVGCircleElement, number>
 }) {
   const createEnterDuration = (enter: d3.Selection<d3.EnterElement, ComputedDatumMultivariate, SVGGElement, any>) => {
     const enterSize = enter.size()
@@ -83,37 +84,46 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, bub
         .attr('transform', d => `translate(${d.axisX}, ${d.axisY})`)
         .each((d, i, g) => {
           const circle = d3.select(g[i])
-            .selectAll('circle')
+            .selectAll<SVGCircleElement, BubbleDatum>('circle')
             .data([d])
-            .join(
+            .join<SVGCircleElement>(
               enter => {
-                return enter
-                  .append('circle')
+                const mark = enter.append<SVGCircleElement>('circle')
                   .style('cursor', 'pointer')
                   .style('vector-effect', 'non-scaling-stroke')
                   .classed(circleClassName, true)
                   .attr('opacity', 0)
-                  .transition()
+                mark.transition()
                   .delay((_d, _i) => {
                     return i * enterDuration
                   })
                   .attr('opacity', _d => _d.opacity)
+                return mark
               },
               update => {
-                return update
+                update
                   .transition()
                   .duration(styles.transitionDuration)
                   // .attr('cx', d => d.axisX)
                   // .attr('cy', d => d.axisY)
                   .attr('opacity', _d => _d.opacity)
+                return update
               },
               exit => exit.remove()
             )
-            .attr('r', d => d.r)
             .attr('fill', (d, i) => getDatumColor({ datum: d, colorType: layerParams.fillColorType, theme }))
             .attr('stroke', (d, i) => getDatumColor({ datum: d, colorType: layerParams.strokeColorType, theme }))
             .attr('stroke-width', layerParams.strokeWidth)
-            .attr('transform', `scale(${graphicReverseScale[categoryIndex][0] ?? 1}, ${graphicReverseScale[categoryIndex][1] ?? 1})`)
+            .style('transform', 'var(--orb-series-inverse, scale(1)) var(--orb-graphic-inverse, scale(1))')
+          circle.each(function (datum) {
+            const previous = radiusTargets.get(this)
+            if (previous === datum.r && styles.transitionDuration > 0) return
+            radiusTargets.set(this, datum.r)
+            const mark = d3.select(this).interrupt('radius')
+            if (previous === undefined || styles.transitionDuration === 0) mark.attr('r', datum.r)
+            else mark.transition('radius').duration(styles.transitionDuration)
+              .ease(getD3TransitionEase(styles.transitionEase)).attr('r', datum.r)
+          })
         })
     })
 
@@ -326,6 +336,7 @@ function graphicReverseScaleObservable (context: ScatterPlotExtendContext, destr
 
 export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotBubbleParams>({
   name: layerName,
+  reuseSetupOnParamsChange: true,
   defaultParams: DEFAULT_SCATTER_PLOT_BUBBLE_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC_COVER,
   initShow: false,
@@ -396,21 +407,11 @@ export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPar
         clipPathID,
         seriesLabels$: context.seriesLabels$,
         containerPosition$: context.containerPosition$,
-        graphicTransform$: context.graphicTransform$
+        graphicTransform$: context.graphicTransform$,
+        screenSpaceRadius: true
       })
 
-      const graphicReverseScale$: Observable<[number, number][]> = combineLatest({
-        computedData: context.computedData$,
-        graphicReverseScale: context.graphicReverseScale$
-      }).pipe(
-        takeUntil(destroy$),
-        debounceTime(0),
-        map(data => {
-          return data.computedData.map((series, categoryIndex) => {
-            return data.graphicReverseScale[categoryIndex]
-          })
-        })
-      )
+      const radiusTargets = new WeakMap<SVGCircleElement, number>()
 
       const clipPathSubscription = combineLatest({
         defsSelection: defsSelection$,
@@ -438,7 +439,6 @@ export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPar
         graphicGSelection: graphicGSelection$,
         // visibleComputedLayoutData: context.visibleComputedLayoutData$,
         bubbleData: bubbleData$,
-        graphicReverseScale: graphicReverseScale$,
         theme: context.theme$,
         styles: pluginParams$.pipe(
           map(params => params.styles)
@@ -456,7 +456,7 @@ export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPar
             layerParams: data.layerParams,
             styles: data.styles,
             theme: data.theme,
-            graphicReverseScale: data.graphicReverseScale
+            radiusTargets
           })
         })
       )
@@ -694,6 +694,7 @@ export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPar
 
       return () => {
         destroy$.next(undefined)
+        d3.select(svgG).selectAll('circle').interrupt('radius')
       }
     },
     canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
@@ -701,6 +702,7 @@ export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPar
       const bubbleData$ = bubbleDataObservable({ context, layerParams$, destroy$ })
       const unsubscribe = createBaseScatterCircleCanvas<BubbleDatum>({
         canvas,
+        animateRadius: true,
         pluginName,
         layerName,
         size$: context.size$,

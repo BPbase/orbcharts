@@ -162,6 +162,10 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Fixed
 
+- ScatterPlot 的 Bubble 在縮放及更新資料時依 `styles.transitionDuration` 過渡半徑，保留既有的 XY 位移節奏。
+
+- GridPlot 的 CategoryBubble 在縮放分類軸時會沿軸滑入或滑出繪圖區，水平與垂直位移採用與長條圖相同的 50 ms 過渡，半徑依 `styles.transitionDuration` 變化。
+
 - Hexbin 與 Words 在 SVG、Canvas 重新分箱或排字後保留既有項目的淡入進度，只有新增的六角格與詞會播放進場動畫。Words 優先以使用者指定的 id 辨認詞；省略 id 時，依系列、類別及詞文字配對，插入或重排資料時既有詞會保留進度。
 
 - Sankey、Alluvial、Venn、Chord 與 ArcDiagram 的 Canvas 圖層在尺寸或資料更新時保留既有圖形的透明度，只有新增圖形播放進場淡入。

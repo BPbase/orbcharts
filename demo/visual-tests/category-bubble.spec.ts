@@ -71,5 +71,44 @@ for (const renderer of ['svg', 'canvas']) {
     await page.mouse.wheel(0, -700)
     await expect.poll(async () => (await circles()).length).toBeLessThan(5)
     await expect.poll(async () => Math.max(...(await circles()).map(c => c[2]))).toBeGreaterThan(before[0][2])
+
+    await page.mouse.wheel(0, 700)
+    await expect.poll(async () => (await circles()).length).toBe(5)
+    await page.mouse.move(x, chart.y + chart.height / 2)
+    await page.evaluate(() => window.__visualUpdatePlot!({ styles: { transitionDuration: 600, transitionEase: 'easeLinear' } }))
+    for (const delta of [-700, 700]) {
+      // The leftmost bubble stays in view and changes center and radius.
+      const trace = layer.evaluate(async el => {
+        const canvas = el.querySelector('canvas')
+        const frames = []
+        const end = performance.now() + 1500
+        do {
+          await new Promise(requestAnimationFrame)
+          let first: number[]
+          if (canvas) first = JSON.parse(canvas.dataset.bubbles!)[0]
+          else {
+            const rect = el.querySelector('rect.mark')!
+            const r = Number(rect.getAttribute('width')) / 2
+            first = [Number(rect.getAttribute('x')) + r, Number(rect.getAttribute('y')) + r, r]
+          }
+          frames.push({ time: performance.now(), x: first[0], y: first[1], r: first[2] })
+        } while (performance.now() < end)
+        return frames
+      })
+      await page.waitForTimeout(80)
+      await page.mouse.wheel(0, delta)
+      const frames = await trace
+      const first = frames[0], last = frames.at(-1)!
+      for (const key of ['x', 'y'] as const) {
+        expect(Math.abs(last[key] - first[key])).toBeGreaterThan(1)
+        const moving = frames.find(f => Math.abs(f[key] - first[key]) > 0.5)!
+        const settled = frames.find(f => Math.abs(f[key] - last[key]) < 0.5)!
+        expect(settled.time - moving.time).toBeLessThan(150)
+        expect(frames.some(f => f.time > settled.time + 150 &&
+          Math.abs(f.r - first.r) > 0.5 && Math.abs(last.r - f.r) > 0.5)).toBe(true)
+      }
+      if (delta < 0) expect((await circles()).length).toBeLessThan(5)
+      else expect((await circles()).length).toBe(5)
+    }
   })
 }

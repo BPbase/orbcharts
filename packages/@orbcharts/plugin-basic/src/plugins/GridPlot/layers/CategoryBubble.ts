@@ -19,10 +19,11 @@ export const CategoryBubble = specialLayer<GridPlotCategoryBubbleParams>({
 }, categoryBubbleMarks)
 
 export function categoryBubbleMarks(panel: Panel, params: GridPlotCategoryBubbleParams): Mark[] {
-  const visible = panel.rows.flat().filter(d => panel.visible(d.categoryIndex) && d.value != null && Number.isFinite(d.value))
+  const rows = panel.rows.flat().filter(d => d.value != null && Number.isFinite(d.value))
   let min = 0
   let max = 0
-  for (const datum of visible) {
+  for (const datum of rows) {
+    if (!panel.visible(datum.categoryIndex)) continue
     min = Math.min(min, datum.value!)
     max = Math.max(max, datum.value!)
   }
@@ -30,10 +31,12 @@ export function categoryBubbleMarks(panel: Panel, params: GridPlotCategoryBubble
   const b = panel.project(panel.step, 0)
   const maxRadius = Math.hypot(b.x - a.x, b.y - a.y) * params.sizeFactor / 2
   const radius = scalePow().exponent(params.sizeScaleType === 'area' ? 0.5 : 1)
-    .domain([0, Math.max(-min, max, 1)]).range([2, maxRadius])
-  const opacity = scaleLinear().domain([min, max]).range(params.opacityRange)
+    .domain([0, Math.max(-min, max, 1)]).range([2, maxRadius]).clamp(true)
+  const opacity = scaleLinear().domain([min, max]).range(params.opacityRange).clamp(true)
   const marks: Mark[] = []
-  for (const datum of visible) {
+  // Keep the projected positions beyond the viewport so zooming back out can
+  // interpolate each bubble from the last frame, including one still in flight.
+  for (const datum of rows) {
     const value = datum.value!
     if (!params.showZeroValue && value === 0) continue
     const r = radius(Math.abs(value))
