@@ -27,7 +27,7 @@ export function ExampleCard({ spec, title, openLabel, variant = 'default', selec
   if (variant === 'compact') {
     return (
       <ExampleLink menuItem
-        href={`/playground?example=${spec.id}`}
+        href={`/playground/${spec.id}`}
         aria-label={openLabel}
         aria-current={selected ? 'true' : undefined}
         className={cn(
@@ -58,7 +58,7 @@ export function ExampleCard({ spec, title, openLabel, variant = 'default', selec
 
   return (
     <ExampleLink
-      href={`/playground?example=${spec.id}`}
+      href={`/playground/${spec.id}`}
       aria-label={openLabel}
       className={cn(
         'group flex flex-col overflow-hidden rounded-xl border bg-card transition-all',

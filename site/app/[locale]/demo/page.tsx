@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo'
 import { Suspense } from 'react'
 import { GalleryNav } from '@/components/examples/GalleryNav'
 import type { Metadata } from 'next'
@@ -13,7 +14,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'Demo' })
-  return { title: t('title'), description: t('description') }
+  return pageMetadata(locale, '/demo', t('title'), t('description'))
 }
 
 export default async function DemoPage({ params }: Props) {

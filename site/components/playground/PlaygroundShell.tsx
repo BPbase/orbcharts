@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { PanelBottomOpen, Play, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -67,15 +66,13 @@ function buildReadback(result: SandboxResult): PlaygroundReadback | null {
  * - 表格編輯 → setData + codegen 重產程式碼
  * - 程式碼執行 → 沙盒重建圖表 → 自實例讀回 encoding/theme/params 刷新面板
  */
-export function PlaygroundShell() {
+export function PlaygroundShell({ exampleId }: { exampleId: string }) {
   const t = useTranslations('Playground')
   const tDemo = useTranslations('Demo')
-  const searchParams = useSearchParams()
 
   const { palette, mode, theme } = usePalette()
   const expression = mode === 'light' ? palette.id : `{ ...${palette.id}, colorScheme: 'dark' }`
   const selection = useRef(expression)
-  const exampleId = searchParams.get('example') ?? ''
   const spec = useMemo(() => getExampleById(exampleId) ?? defaultExample, [exampleId])
   const exampleTitle = tDemo(`Examples.${spec.titleKey}`)
 
