@@ -983,6 +983,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -1014,13 +1022,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "valueScale": {
         "type": "ValueAxis"
@@ -1505,6 +1518,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -1536,13 +1557,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "(datum: ModelDatumSeries) => boolean | null"
@@ -2164,6 +2190,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -2195,13 +2229,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "VisibleFilter<'grid'>"
@@ -2807,6 +2846,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -2838,13 +2885,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "VisibleFilter<'grid'>"
@@ -3249,6 +3301,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -3280,13 +3340,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "VisibleFilter<'grid'>"
@@ -3714,6 +3779,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -3745,13 +3818,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "VisibleFilter<'grid'>"
@@ -4134,6 +4212,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -4165,13 +4251,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "VisibleFilter<'grid'>"
@@ -4557,6 +4648,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -4588,13 +4687,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "valueAxisPosition": {
         "type": "RangePlotPosition",
@@ -4741,6 +4845,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -4772,13 +4884,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "(datum: ModelDatumSeries) => boolean | null"
@@ -4855,6 +4972,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -4886,13 +5011,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "VisibleFilter<'series'>"
@@ -5013,6 +5143,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -5044,13 +5182,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "(datum: ModelDatumGrid | ModelDatumGraphEdge) => boolean",
@@ -5291,6 +5434,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -5322,13 +5473,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "(datum: ModelDatumMultivariate) => boolean",
@@ -5469,6 +5625,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -5500,13 +5664,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "(datum: ModelDatumSeries) => boolean | null"
@@ -5817,6 +5986,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -5848,13 +6025,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "valueScale": {
         "type": "PolarValueScale",
@@ -6064,6 +6246,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -6095,13 +6285,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "(datum: ModelDatumMultivariate) => boolean",
@@ -6190,6 +6385,14 @@
         "type": "string | null",
         "doc": "預設高亮項目的 id 或 series 名稱，`null` 表示無預設高亮"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "doc": "互動高亮目標：`'none'` | `'datum'` | `'series'` | `'category'` | `'group'`",
@@ -6224,7 +6427,7 @@
       },
       "styles.transitionDuration": {
         "type": "number",
-        "doc": "轉場動畫時間（ms），`0` 表示關閉動畫"
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string",
@@ -6233,6 +6436,10 @@
       "styles.unhighlightedOpacity": {
         "type": "number",
         "doc": "未被高亮項目的透明度（0–1）"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "SetVisibleFilter",
@@ -6474,6 +6681,14 @@
         "type": "string | null",
         "doc": "預設高亮項目的 id 或 series 名稱，`null` 表示無預設高亮"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "doc": "互動高亮目標：`'none'` | `'datum'` | `'series'` | `'category'` | `'group'`",
@@ -6508,7 +6723,7 @@
       },
       "styles.transitionDuration": {
         "type": "number",
-        "doc": "轉場動畫時間（ms），`0` 表示關閉動畫"
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string",
@@ -6517,6 +6732,10 @@
       "styles.unhighlightedOpacity": {
         "type": "number",
         "doc": "未被高亮項目的透明度（0–1）"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "FlowVisibleFilter",
@@ -6556,15 +6775,27 @@
         ]
       },
       "styles": {
-        "type": "{ /** 文字進場淡入時間（毫秒），0 表示立即顯示。 */ transitionDuration: number; /** 反白時，其他詞語的不透明度，介於 0 與 1。 */ unhighlightedOpacity: number }"
+        "type": "{ /** 文字進場淡入時間（毫秒），0 表示立即顯示。 */ /** 圖形進場與資料變化的動畫時間（毫秒），預設 500。 */ transitionDuration: number; /** 視窗縮放與平移的動畫時間（毫秒），預設 100。 */ viewportTransitionDuration: number; /** 進入或切換高亮目標的動畫時間（毫秒），預設 0。 */ highlightEnterDuration: number; /** 清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。 */ highlightLeaveDuration: number; /** 反白時，其他詞語的不透明度，介於 0 與 1。 */ unhighlightedOpacity: number }"
+      },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
       },
       "styles.transitionDuration": {
         "type": "number",
-        "doc": "文字進場淡入時間（毫秒），0 表示立即顯示。"
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.unhighlightedOpacity": {
         "type": "number",
         "doc": "反白時，其他詞語的不透明度，介於 0 與 1。"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "(datum: ModelDatumSeries) => boolean",
@@ -7198,6 +7429,14 @@
       "styles.highlightDefault": {
         "type": "string | null"
       },
+      "styles.highlightEnterDuration": {
+        "type": "number",
+        "doc": "進入或切換高亮目標的動畫時間（毫秒），預設 0。"
+      },
+      "styles.highlightLeaveDuration": {
+        "type": "number",
+        "doc": "清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。"
+      },
       "styles.highlightTarget": {
         "type": "HighlightTarget",
         "expanded": "'series' | 'category' | 'datum' | 'none'",
@@ -7229,13 +7468,18 @@
         "expanded": "number | `${number}%`"
       },
       "styles.transitionDuration": {
-        "type": "number"
+        "type": "number",
+        "doc": "圖形進場與資料變化的動畫時間（毫秒），預設 500。"
       },
       "styles.transitionEase": {
         "type": "string"
       },
       "styles.unhighlightedOpacity": {
         "type": "number"
+      },
+      "styles.viewportTransitionDuration": {
+        "type": "number",
+        "doc": "視窗縮放與平移的動畫時間（毫秒），預設 100。"
       },
       "visibleFilter": {
         "type": "VisibleFilter<'grid'>"

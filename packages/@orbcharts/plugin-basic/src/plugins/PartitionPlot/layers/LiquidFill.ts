@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext, validateObject } from '@orbcharts/core'
@@ -36,7 +37,7 @@ interface Ball {
   labelInnerColor: string
   label: string
   fontSize: number
-  opacity: number
+  memberIds: string[]
 }
 
 /**
@@ -72,6 +73,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
   let levelStart = 0
   let levelDuration = 0
   let levelEase: (t: number) => number = t => t
+  const motion = createHighlightMotion(() => draw(d3.now()))
   let timer: d3.Timer | null = null
 
   const emit = (eventName: CanvasHoverEventName, ball: Ball, event: MouseEvent) => {
@@ -95,6 +97,10 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
     })
   }
 
+  function ballOpacity(ball: Ball) {
+    return ball.memberIds.reduce((alpha, id) => Math.max(alpha, motion.getOpacity(id)), 0)
+  }
+
   function drawSvg (t: number, phase: number) {
     if (!svg) return
     const groups = svg.selectAll<SVGGElement, Ball>('g.liquid').data(balls, b => b.key)
@@ -112,7 +118,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
         return g
       })
       .attr('transform', b => `translate(${b.cx},${b.cy})`)
-      .attr('opacity', b => b.opacity)
+      .attr('opacity', b => ballOpacity(b))
     groups.each(function (b, i) {
       const g = d3.select(this)
       const circleClipId = `${clipIdPrefix}-circle-${i}`
@@ -143,7 +149,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
       const circle = new Path2D(circlePath(b.radius))
       ctx.save()
       ctx.translate(b.cx, b.cy)
-      ctx.globalAlpha = b.opacity
+      ctx.globalAlpha = ballOpacity(b)
       // 外框
       ctx.beginPath()
       ctx.arc(0, 0, b.outerRadius, 0, Math.PI * 2)
@@ -204,9 +210,11 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
     hitTest: (x, y) => balls.slice().reverse().find(b => Math.hypot(x - b.cx, y - b.cy) <= b.outerRadius) ?? null
   })
 
+  combineLatest([context.seriesHighlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
+    .subscribe(([rows, plugin]) => motion.update(rows.map(d => d.id), plugin.styles))
   combineLatest({
     panels: context.visibleComputedSortedData$, boxes: context.seriesContainerPosition$,
-    layout: context.layout$, size: context.size$, highlighted: context.seriesHighlight$,
+    layout: context.layout$, size: context.size$,
     params: props.layerParams$, plugin: props.pluginParams$, locale: context.locale$, theme: context.theme$
   }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(state => {
     size = state.size
@@ -215,7 +223,6 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
     // 補間中的目前水位，作為新的起點
     const { t } = frameState(now)
     const currentLevels = new Map(balls.map(b => [b.key, interpolateLevel(b.fromLevel, b.toLevel, t)]))
-    const highlighted = new Set(state.highlighted.map(d => d.id))
     const percent = createNumberFormatter('percent', state.locale)
     balls = state.panels.flatMap((data, i) => {
       const box = state.boxes[i]
@@ -225,7 +232,6 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
       const radius = outerRadius * LIQUID_RATIO
       const ratio = calcLiquidRatio(data.map(d => d.value), state.params.targetValue)
       const key = `${i}/${datum.series}`
-      const isHighlighted = !highlighted.size || data.some(d => highlighted.has(d.id))
       return [{
         key, datum,
         cx: state.layout.left + box.centerX,
@@ -238,7 +244,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
         labelInnerColor: getDatumColor({ datum, colorType: 'background', theme: state.theme as Theme }),
         label: percent(ratio),
         fontSize: radius * 0.4,
-        opacity: isHighlighted ? 1 : state.plugin.styles.unhighlightedOpacity
+        memberIds: data.map(d => d.id)
       }]
     })
     levelStart = now
@@ -248,6 +254,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
   })
 
   return () => {
+    motion.stop()
     destroy$.next()
     timer?.stop()
     events?.destroy()

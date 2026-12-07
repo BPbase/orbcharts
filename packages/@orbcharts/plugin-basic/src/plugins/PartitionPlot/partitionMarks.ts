@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, map, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
@@ -72,7 +73,7 @@ export function partitionLayer<P extends object>(
                 .attr('font-family', 'sans-serif').style('pointer-events', 'none')
               return g
             }).attr('transform', m => `translate(${m.x},${m.y}) rotate(${m.angle ?? 0})`)
-            .attr('opacity', m => m.opacity).style('pointer-events', m => m.passive ? 'none' : 'auto')
+            .attr('opacity', m => m.opacity * (m.passive || !m.datum ? 1 : highlight.getOpacity(m.datum.id))).style('pointer-events', m => m.passive ? 'none' : 'auto')
           groups.select('path').attr('d', m => m.path).attr('fill', m => m.color)
             .attr('transform', m => `scale(${m.scale ?? 1})`)
           groups.select('text').text(m => m.label ?? '').attr('fill', m => m.labelColor ?? m.color)
@@ -85,7 +86,7 @@ export function partitionLayer<P extends object>(
             ctx.save()
             ctx.translate(m.x, m.y)
             ctx.rotate((m.angle ?? 0) * Math.PI / 180)
-            ctx.globalAlpha = m.opacity
+            ctx.globalAlpha = m.opacity * (m.passive || !m.datum ? 1 : highlight.getOpacity(m.datum.id))
             ctx.fillStyle = m.color
             ctx.save()
             ctx.scale(m.scale ?? 1, m.scale ?? 1)
@@ -103,6 +104,9 @@ export function partitionLayer<P extends object>(
         }
       }
     })
+    const highlight = createHighlightMotion(() => transition.redraw())
+    combineLatest([context.seriesHighlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
+      .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))
     const events = canvas && bindCanvasHoverEvents({
       canvas, emit, isSameTarget: (a, b) => a.key === b.key,
       hitTest(x, y) {
@@ -126,12 +130,11 @@ export function partitionLayer<P extends object>(
         visibleTotal: d3.sum(panels, rows => d3.sum(rows, d => Math.max(0, d.value ?? 0)))
       }))),
       boxes: context.seriesContainerPosition$,
-      layout: context.layout$, size: context.size$, highlighted: context.seriesHighlight$,
+      layout: context.layout$, size: context.size$,
       params: props.layerParams$, plugin: props.pluginParams$, locale: context.locale$,
       theme: context.theme$, fontSize: context.fontSizePx$
     }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(state => {
       size = state.size
-      const highlighted = new Set(state.highlighted.map(d => d.id))
       const { panels, visibleTotal } = state.grouped
       const items = panels.flatMap((data, i) => {
         const box = state.boxes[i]
@@ -139,13 +142,14 @@ export function partitionLayer<P extends object>(
         return marks({ ...state, data, box, visibleTotal }).map(m => ({
           ...m, key: i + '/' + m.key, x: state.layout.left + box.centerX + m.x,
           y: state.layout.top + box.centerY + m.y, hitPath: new Path2D(m.path),
-          opacity: m.passive || !highlighted.size || (m.datum && highlighted.has(m.datum.id)) ? 1 : state.plugin.styles.unhighlightedOpacity
+          opacity: 1
         }))
       })
       transition.update(items, { duration: state.plugin.styles.transitionDuration, ease: getD3TransitionEase(state.plugin.styles.transitionEase) })
     })
     return () => {
       destroy$.next()
+      highlight.stop()
       transition.stop()
       events?.destroy()
       svg?.remove()

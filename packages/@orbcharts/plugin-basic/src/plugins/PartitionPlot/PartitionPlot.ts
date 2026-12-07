@@ -1,3 +1,4 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { centerPanel } from './centerOffset'
 import { filter } from 'rxjs'
 import * as d3 from 'd3'
@@ -276,9 +277,7 @@ export const PartitionPlot = definePlotPlugin<
         unhighlightedOpacity: {
           toBeTypes: ['number']
         },
-        transitionDuration: {
-          toBeTypes: ['number']
-        },
+        ...MOTION_VALIDATOR_RULES,
         transitionEase: {
           toBeTypes: ['string']
         }

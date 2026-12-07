@@ -1,3 +1,4 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
   shareReplay,
   map,
@@ -289,6 +290,7 @@ export const RangePlot = definePlotPlugin<
         test: (value: any) => value === 'svg' || value === 'canvas'
       }
     })
+    if (result.status === 'success' && params.styles) return validateObject(params.styles, MOTION_VALIDATOR_RULES)
     return result
   }
 })

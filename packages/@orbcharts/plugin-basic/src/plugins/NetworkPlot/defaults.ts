@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type {
   NetworkPlotPluginParams,
   ForceDirectedParams,
@@ -18,7 +19,7 @@ export const DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS: NetworkPlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 800,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum) => true,

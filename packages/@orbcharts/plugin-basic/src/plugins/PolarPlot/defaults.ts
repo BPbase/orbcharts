@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import { defaultAxisTitle } from '../../utils/axisTitle'
 import type {
   PolarPlotPluginParams,
@@ -18,7 +19,7 @@ export const DEFAULT_POLAR_PLOT_PARAMS: PolarPlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 600,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (_datum) => true,

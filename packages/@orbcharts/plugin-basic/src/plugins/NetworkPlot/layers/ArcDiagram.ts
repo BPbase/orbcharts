@@ -91,9 +91,9 @@ function highlightArcDiagram ({
   const hasEdgeHl = highlightEdgeIds.length > 0
 
   if (!hasNodeHl && !hasEdgeHl) {
-    nodeSelection.transition('highlight').duration(200).style('opacity', 1)
-    arcSelection.transition('highlight').duration(200).style('opacity', arcOpacity)
-    labelSelection.transition('highlight').duration(200).style('opacity', 1)
+    nodeSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', 1)
+    arcSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', arcOpacity)
+    labelSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', 1)
     return
   }
 
@@ -118,16 +118,16 @@ function highlightArcDiagram ({
   }
 
   nodeSelection.each((d, i, nodes) => {
-    d3.select(nodes[i]).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
+    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
   })
   labelSelection.each((d, i, nodes) => {
-    d3.select(nodes[i]).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
+    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
   })
   arcSelection.each((d, i, nodes) => {
     const connected = hasEdgeHl
       ? edgeIdSet.has(d.id)
       : (nodeIdSet.has(d.source.id) || nodeIdSet.has(d.target.id))
-    d3.select(nodes[i]).style(
+    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style(
       'opacity',
       connected ? Math.min(1, arcOpacity + 0.4) : arcOpacity * styles.unhighlightedOpacity
     )

@@ -1,4 +1,3 @@
-import { GRID_TRANSFORM_DURATION } from '../const/gridMotion'
 import { nearestTimeIndex, type GridCategoryScale } from './continuousTime'
 import * as d3 from 'd3'
 import {
@@ -27,7 +26,8 @@ import { GridPlotPluginParams } from '../plugins/GridPlot/types'
 import type { ReversibleCategoryAxis } from '../types/PluginParams'
 
 // 建立 grid 主要的 selection 
-export const gridSelectionsObservable = ({ selection, pluginName, layerName, clipPathID, seriesLabels$, gridContainerPosition$, gridAxesTransform$, gridGraphicTransform$ }: {
+export const gridSelectionsObservable = ({ destroy$, selection, pluginName, layerName, clipPathID, seriesLabels$, gridContainerPosition$, gridAxesTransform$, styles$, gridGraphicTransform$ }: {
+  destroy$: Observable<unknown>
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
@@ -36,6 +36,7 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
   seriesLabels$: Observable<string[]>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   gridAxesTransform$: Observable<TransformData>
+  styles$: Observable<{ viewportTransitionDuration: number }>
   gridGraphicTransform$: Observable<TransformData>
 }) => {
   const seriesClassName = createClassName(pluginName, layerName, 'series')
@@ -88,18 +89,21 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
           exit => exit.remove()
         )
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <g> series selection
   combineLatest({
+    styles: styles$,
     seriesSelection: seriesSelection$,
     gridContainerPosition: gridContainerPosition$                                                                                                                                                                                       
   }).pipe(
-    switchMap(async d => d)
+    switchMap(async d => d),
+    takeUntil(destroy$)
   ).subscribe(data => {
     data.seriesSelection
       .transition()
+      .duration(data.styles.viewportTransitionDuration)
       .attr('transform', (d, i) => {
         const gridContainerPosition = data.gridContainerPosition[i] ?? data.gridContainerPosition[0]
         const translate = gridContainerPosition.translate
@@ -119,7 +123,7 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
         .select<SVGGElement>(`g.${axesClassName}`)
         .style('transform', data.gridAxesTransform.value)
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <defs> clipPath selection
@@ -127,12 +131,13 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
     map(axesSelection => {
       return axesSelection.select<SVGDefsElement>('defs')
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <g> graphic selection
   const graphicGSelection$ = combineLatest({
     axesSelection: axesSelection$,
+    styles: styles$,
     gridGraphicTransform: gridGraphicTransform$
   }).pipe(
     switchMap(async d => d),
@@ -141,11 +146,11 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
         .select<SVGGElement>(`g.${graphicClassName}`)
       graphicGSelection
         .transition()
-        .duration(GRID_TRANSFORM_DURATION)
+        .duration(data.styles.viewportTransitionDuration)
         .style('transform', data.gridGraphicTransform.value)
       return graphicGSelection
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   return {

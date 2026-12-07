@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { createForceBubbles } from '../../../utils/createForceBubbles'
 import { bindCanvasHoverEvents } from '../../../utils/canvasHoverEvents'
@@ -94,8 +95,6 @@ interface ForceNetworkLayerParamsBase {
 
 type DragStatus = 'start' | 'drag' | 'end'
 
-// svg 版清除 highlight 時的 transition（d3 預設 250ms、easeCubic）
-const HIGHLIGHT_CLEAR_DURATION = 250
 
 // -- 共用工具 --
 
@@ -219,35 +218,11 @@ export function createForceNetworkCanvas<
     }
   }
 
-  // -- highlight（同 svg 版：有 highlight 時立即套用；清除時以 250ms easeCubic 淡回 1） --
+  // -- highlight（同 svg 版：依 styles 補間） --
 
-  let highlightIds = new Set<string>()
-  let unhighlightedOpacity = 1
-  let fadeT = 1 // 清除 highlight 的淡回進度
-  let fadeFromIds: Set<string> | null = null // 淡回前 highlight 的節點
-  let fadeFromUnhighlightedOpacity = 1
-  let highlightTimer: d3.Timer | null = null
-
-  const getNodeOpacity = (id: string) => {
-    if (highlightIds.size) {
-      return highlightIds.has(id) ? 1 : unhighlightedOpacity
-    }
-    if (fadeT < 1 && fadeFromIds) {
-      const from = fadeFromIds.has(id) ? 1 : fadeFromUnhighlightedOpacity
-      return from + (1 - from) * d3.easeCubic(fadeT)
-    }
-    return 1
-  }
-  const getEdgeOpacity = () => {
-    if (highlightIds.size) {
-      return unhighlightedOpacity
-    }
-    if (fadeT < 1 && fadeFromIds) {
-      const from = fadeFromUnhighlightedOpacity
-      return from + (1 - from) * d3.easeCubic(fadeT)
-    }
-    return 1
-  }
+  const motion = createHighlightMotion(() => scheduleDraw())
+  const getNodeOpacity = motion.getOpacity
+  const getEdgeOpacity = () => motion.getOpacity()
 
   // -- 座標轉換 --
 
@@ -617,40 +592,7 @@ export function createForceNetworkCanvas<
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    highlightTimer?.stop()
-    highlightTimer = null
-    if (data.highlightNodes.length) {
-      unhighlightedOpacity = data.styles.unhighlightedOpacity
-      highlightIds = new Set(data.highlightNodes)
-      fadeT = 1
-      fadeFromIds = null
-      scheduleDraw()
-      return
-    }
-    if (!highlightIds.size) {
-      // 原本就沒有 highlight（或仍在淡回中）
-      unhighlightedOpacity = data.styles.unhighlightedOpacity
-      if (fadeT >= 1) {
-        scheduleDraw()
-        return
-      }
-    } else {
-      fadeFromIds = highlightIds
-      fadeFromUnhighlightedOpacity = unhighlightedOpacity
-      highlightIds = new Set()
-      fadeT = 0
-    }
-    // 清除 highlight：以 250ms 淡回
-    const startT = fadeT
-    highlightTimer = d3.timer(elapsed => {
-      fadeT = Math.min(1, startT + elapsed / HIGHLIGHT_CLEAR_DURATION)
-      draw()
-      if (fadeT >= 1) {
-        highlightTimer?.stop()
-        highlightTimer = null
-        fadeFromIds = null
-      }
-    })
+    motion.update(data.highlightNodes, data.styles)
   })
 
   return () => {
@@ -661,7 +603,7 @@ export function createForceNetworkCanvas<
       cancelAnimationFrame(rafId)
       rafId = null
     }
-    highlightTimer?.stop()
+    motion.stop()
     d3.select(canvas).on('.drag', null)
     events.destroy()
   }

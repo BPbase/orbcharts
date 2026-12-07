@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import { axisTitleRules, renderAxisTitle } from '../../../utils/axisTitle'
 import { axisBottom, axisLeft, extent, scaleLinear, select } from 'd3'
 import { combineLatest } from 'rxjs'
@@ -104,6 +105,8 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
     hitTest: (x, y) => hits.slice().reverse().find(p => Math.hypot(p.x - x, p.y - y) <= p.radius) ?? null,
     isSameTarget: (a, b) => a.datum.id === b.datum.id, emit: (name, p, e) => emit(name, p.datum, e)
   })
+  let redraw = () => {}
+  const motion = createHighlightMotion(() => redraw())
   let raf = 0
   const sub = combineLatest({
     data: context.computedData$, layout: context.layout$, frame: context.currentFrameIndex$,
@@ -113,6 +116,7 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
     cancelAnimationFrame(raf)
     const { x, y } = scales(data, layout)
     const active = new Set(highlight.map(d => d.series))
+    motion.update([...active], plugin.styles)
     const labelOffset = params.pointVisible ? Math.max(6, params.pointRadius + params.pointStrokeWidth / 2 + 2) : 6
     let right = 0
     if (params.labelVisible) {
@@ -125,6 +129,7 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
     context.updateAxisRequiredPadding('RacingLine', { top: font, left: 0, bottom: font, right: Math.ceil(right) })
     const series = data.filter(row => row.some(d => d.visible && d.value != null))
     function draw() {
+      cancelAnimationFrame(raf)
       const fraction = context.frameProgress()
       hits = []
       const lines = series.map(row => {
@@ -156,7 +161,7 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
           stroke: getDatumColor({ datum, colorType: params.pointStrokeColorType, theme }),
           labelY: tip?.y ?? 0,
           label: row[0].series + ' ' + Number(value.toFixed(1)), color: row[0].color,
-          opacity: !active.size || active.has(row[0].series) ? 1 : plugin.styles.unhighlightedOpacity }
+          opacity: motion.getOpacity(row[0].series) }
       })
       const labels = lines.filter(d => d.tip).sort((a, b) => a.labelY - b.labelY)
       const step = Math.min(font, layout.height / Math.max(1, labels.length))
@@ -217,7 +222,8 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
       }
       if (playing && frame < (data[0]?.length ?? 0) - 1) raf = requestAnimationFrame(draw)
     }
+    redraw = draw
     draw()
   })
-  return () => { cancelAnimationFrame(raf); sub.unsubscribe(); svg?.remove(); hover?.destroy(); context.updateAxisRequiredPadding('RacingLine', null) }
+  return () => { motion.stop(); cancelAnimationFrame(raf); sub.unsubscribe(); svg?.remove(); hover?.destroy(); context.updateAxisRequiredPadding('RacingLine', null) }
 }

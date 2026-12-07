@@ -1,3 +1,4 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import type { ComputedDatumGrid } from '../../types/ComputedData'
 import { createFramePlayback } from '../../utils/framePlayback'
 import {
@@ -230,6 +231,7 @@ export const RacingPlot = definePlotPlugin<
         test: (value: any) => value === 'svg' || value === 'canvas'
       }
     })
+    if (result.status === 'success' && params.styles) return validateObject(params.styles, MOTION_VALIDATOR_RULES)
     return result
   }
 })

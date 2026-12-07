@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { bindCanvasHoverEvents } from '../../../utils/canvasHoverEvents'
 import { createCanvasTransition } from '../../../utils/canvasTransition'
@@ -75,7 +76,6 @@ type HitTarget =
   | { kind: 'cell', id: string, cell: CellState }
   | { kind: 'breadcrumb', id: string, item: BreadcrumbItem }
 
-const HIGHLIGHT_CLEAR_DURATION = 200
 
 function getFont (canvas: HTMLCanvasElement, fontSizePx: number) {
   const style = getComputedStyle(canvas)
@@ -112,22 +112,8 @@ export function createTreemapCanvas ({
   const scratch = document.createElement('canvas')
 
   // -- highlight --
-  let highlightIds = new Set<string>()
-  let unhighlightedOpacity = 1
-  let fadeFrom: Map<string, number> | null = null
-  let fadeT = 1
-  let highlightTimer: d3.Timer | null = null
-
-  const getOpacity = (id: string) => {
-    if (highlightIds.size) {
-      return highlightIds.has(id) ? 1 : unhighlightedOpacity
-    }
-    if (fadeFrom && fadeT < 1) {
-      const from = fadeFrom.get(id) ?? 1
-      return from + (1 - from) * d3.easeCubic(fadeT)
-    }
-    return 1
-  }
+  const motion = createHighlightMotion(() => transition.redraw())
+  const getOpacity = motion.getOpacity
 
   // -- 繪製 --
   const drawCell = (ctx: CanvasRenderingContext2D, cell: CellState) => {
@@ -402,36 +388,7 @@ export function createTreemapCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    highlightTimer?.stop()
-    highlightTimer = null
-    if (data.highlight.length) {
-      unhighlightedOpacity = data.styles.unhighlightedOpacity
-      highlightIds = new Set(data.highlight)
-      fadeFrom = null
-      fadeT = 1
-      transition.redraw()
-      return
-    }
-    const currentCells = transition.getCurrent()
-    fadeFrom = new Map(currentCells.map(cell => [cell.id, getOpacity(cell.id)]))
-    highlightIds = new Set()
-    unhighlightedOpacity = data.styles.unhighlightedOpacity
-    if (!Array.from(fadeFrom.values()).some(v => v < 1)) {
-      fadeFrom = null
-      fadeT = 1
-      transition.redraw()
-      return
-    }
-    fadeT = 0
-    highlightTimer = d3.timer(elapsed => {
-      fadeT = Math.min(1, elapsed / HIGHLIGHT_CLEAR_DURATION)
-      transition.redraw()
-      if (fadeT >= 1) {
-        highlightTimer?.stop()
-        highlightTimer = null
-        fadeFrom = null
-      }
-    })
+    motion.update(data.highlight, data.styles)
   })
 
   // -- 事件：以座標判斷命中的麵包屑或方塊 --
@@ -501,7 +458,7 @@ export function createTreemapCanvas ({
     destroy$.next()
     focusId$.complete()
     transition.stop()
-    highlightTimer?.stop()
+    motion.stop()
     events.destroy()
   }
 }

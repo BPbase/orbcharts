@@ -1,3 +1,5 @@
+import { createProjectionDuration } from '../utils/projectionDuration'
+import { highlightOpacity } from '../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -24,7 +26,7 @@ import { getD3TransitionEase } from '../utils/d3Utils'
  * svg 版（本檔）與 canvas 版（BaseRangeBarCanvas）共用 rangeBarDataObservable 的計算結果，外觀、動畫、highlight 與事件一致：
  * - 位置：類別軸為水平（ordinalScale），數值軸為垂直（valueScale，數值大在上）
  * - 動畫：x、y、width、height 以 transitionDuration / transitionEase 補間；進場從長條中線、高度 0 展開
- * - highlight：套用時立即改變透明度，清除時以 200ms 淡回
+ * - highlight：進入與清除高亮的時間由 styles 控制
  */
 
 export interface BaseRangeBarParams {
@@ -197,9 +199,11 @@ export function createBaseRangeBar ({
   // ---- 繪製 ----
   const barData$ = rangeBarDataObservable({ visibleComputedData$, params$, ordinalScale$, valueScale$, destroy$ })
 
+  const projectionDuration = createProjectionDuration()
   const graphicSelection$ = combineLatest({
     barData: barData$,
-    transitionDuration: styles$.pipe(map(d => d.transitionDuration), distinctUntilChanged()),
+    ordinalScale: ordinalScale$,
+    styles: styles$,
     transitionEase: styles$.pipe(map(d => d.transitionEase), distinctUntilChanged())
   }).pipe(
     takeUntil(destroy$),
@@ -229,7 +233,7 @@ export function createBaseRangeBar ({
         .attr('ry', d => d.radius)
       bars
         .transition()
-        .duration(data.transitionDuration)
+        .duration(projectionDuration(data.styles, [...data.ordinalScale.domain(), ...data.ordinalScale.range()]))
         .ease(getD3TransitionEase(data.transitionEase))
         .attr('x', d => d.x)
         .attr('y', d => d.y)
@@ -261,12 +265,8 @@ export function createBaseRangeBar ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(({ bars, highlight, styles }) => {
-    bars.interrupt('highlight')
-    if (!highlight.length) {
-      bars.transition('highlight').duration(200).style('opacity', 1)
-      return
-    }
-    bars.style('opacity', d => highlight.includes(d.id) ? 1 : styles.unhighlightedOpacity)
+    const ids = new Set(highlight)
+    highlightOpacity(bars, ids.size > 0, styles, d => !ids.size || ids.has(d.id) ? 1 : styles.unhighlightedOpacity)
   })
 
   return () => {

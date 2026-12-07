@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { MatrixPlotPluginParams, MatrixPlotHeatCellParams, MatrixPlotMatrixBubbleParams } from './types'
 
 export const DEFAULT_MATRIX_PLOT_PARAMS: MatrixPlotPluginParams = {
@@ -9,7 +10,7 @@ export const DEFAULT_MATRIX_PLOT_PARAMS: MatrixPlotPluginParams = {
   styles: {
     padding: { left: 20, right: 20, top: 20, bottom: 20 },
     highlightTarget: 'datum', highlightDefault: null, unhighlightedOpacity: 0.3,
-    transitionDuration: 300, transitionEase: 'easeCubic'
+    ...DEFAULT_MOTION_DURATIONS, transitionEase: 'easeCubic'
   }
 }
 export const DEFAULT_MATRIX_HEAT_CELL_PARAMS: MatrixPlotHeatCellParams = { cellGap: 2 }

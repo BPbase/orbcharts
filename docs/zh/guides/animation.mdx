@@ -1,6 +1,6 @@
 ---
 title: 動畫
-description: 用 styles.transitionDuration 與 styles.transitionEase 控制圖表的過場動畫,各 Plugin 預設值不同。
+description: 設定資料更新、縮放與高亮的動畫時間。
 nav:
   group: 指南
   order: 3
@@ -11,24 +11,18 @@ related:
 
 # 動畫
 
-OrbCharts 在資料或參數變動時會以過場動畫平滑切換。動畫由每個圖表 Plugin 的 `styles` 中兩個欄位控制:
+所有圖表 Plugin 共用四個動畫時間，各自接受非負有限數字。將其中一項設為 `0` 即可關閉該項過場。
 
-- `transitionDuration`:動畫時間(毫秒)。
-- `transitionEase`:緩動函式(D3 ease 名稱,如 `'easeCubic'`、`'easeLinear'`)。
+| styles 參數 | 預設（毫秒） | 用途 |
+|---|---:|---|
+| `transitionDuration` | 500 | 圖形進場、資料或參數改變造成的圖形變化 |
+| `viewportTransitionDuration` | 100 | 縮放或平移時，圖形與座標軸移到新位置 |
+| `highlightEnterDuration` | 0 | 移入資料或切換高亮目標 |
+| `highlightLeaveDuration` | 200 | 清除高亮後恢復原本的透明度 |
 
-`styles` 是所有圖表 Plugin 共用的視覺樣式,完整結構見 [Plugin 通用 API](/docs/api/plugin-api)。
+例如縮放 XY 氣泡圖時，泡泡的位置由 `viewportTransitionDuration` 控制，半徑則由 `transitionDuration` 控制。競賽圖的播放間隔和力導向模擬各有專用設定。
 
-## 各 Plugin 的預設值不同
-
-不同圖表的節奏需求不同,因此預設值因 Plugin 而異,例如:
-
-| Plugin | `transitionDuration` | `transitionEase` |
-|---|---|---|
-| GridPlot | `800` | `'easeCubic'` |
-| ScatterPlot | `100` | `'easeCubic'` |
-| RacingPlot | `500` | `'easeLinear'` |
-
-> **注意**:上表為示意。實際預設值請以各 Plugin 頁面標示為準。RacingPlot 採用 `'easeLinear'`,讓連續的名次動畫保持等速、不忽快忽慢。
+支援 `transitionEase` 的 Plugin 可指定 D3 緩動函式，例如 `easeCubic` 或 `easeLinear`。
 
 ## 調整動畫
 
@@ -44,6 +38,9 @@ const plugin = new GridPlot({
   ValueAxis: {},
   styles: {
     transitionDuration: 1200,
+    viewportTransitionDuration: 100,
+    highlightEnterDuration: 80,
+    highlightLeaveDuration: 200,
     transitionEase: 'easeCubicInOut',
   },
 })
@@ -56,7 +53,7 @@ plugin.updateParams({
 
 `updateParams` 會與現有參數深層合併,因此只需提供想改的欄位,其餘(包含各 Layer 設定)維持不變。
 
-> **提示**:把 `transitionDuration` 設為 `0` 可關閉動畫,適合需要即時反應、不要過場效果的情境。
+
 
 ## 相關連結
 

@@ -1,3 +1,4 @@
+import { createProjectionDuration } from '../utils/projectionDuration'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -26,7 +27,7 @@ import { createCanvasBubbleHighlight, bindCanvasPointerEvents, createDrawSchedul
  * - 每個 series（排名列）的 y：進場直接定位；更新以 transitionDuration / transitionEase 補間（同 SVG 群組 transform）
  * - 泡泡的 cx、r：以 transitionDuration、easeLinear 補間；進場從 cx = 0、r = 0 開始；顏色、透明度立即改變
  * - 消失立即移除；繪製順序依 series 順序、再依類別順序（同 SVG 的 DOM 順序）
- * - highlight：套用時立即改變透明度，清除時以 200ms 淡回
+ * - highlight：進入與清除高亮的時間由 styles 控制
  * - 事件：以座標判斷命中的泡泡，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click（不阻止冒泡）
  */
 export interface BaseRankBubbleCanvasContext {
@@ -162,14 +163,17 @@ export function createBaseRankBubbleCanvas ({
   })
 
   // 資料改變：補間到新的狀態
+  const projectionDuration = createProjectionDuration()
   combineLatest({
     bubbleData: bubbleData$,
-    transitionDuration: styles$.pipe(map(d => d.transitionDuration), distinctUntilChanged()),
+    ordinalScale: ordinalScale$,
+    styles: styles$,
     transitionEase: styles$.pipe(map(d => d.transitionEase), distinctUntilChanged())
   }).pipe(
     takeUntil(destroy$),
     switchMap(async d => d)
   ).subscribe(data => {
+    const duration = projectionDuration(data.styles, [...data.ordinalScale.domain(), ...data.ordinalScale.range()])
     const seriesStates: SeriesState[] = []
     const bubbleStates: BubbleState[] = []
     data.bubbleData.forEach(seriesDatum => {
@@ -192,11 +196,11 @@ export function createBaseRankBubbleCanvas ({
       })
     })
     seriesTransition.update(seriesStates, {
-      duration: data.transitionDuration,
+      duration,
       ease: getD3TransitionEase(data.transitionEase)
     })
     bubbleTransition.update(bubbleStates, {
-      duration: data.transitionDuration,
+      duration,
       ease: d3.easeLinear
     })
   })
@@ -229,7 +233,7 @@ export function createBaseRankBubbleCanvas ({
     takeUntil(destroy$),
     switchMap(async d => d)
   ).subscribe(data => {
-    highlight.update(data.highlight, data.styles.unhighlightedOpacity)
+    highlight.update(data.highlight, data.styles)
   })
 
   // -- 事件 --

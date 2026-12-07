@@ -32,7 +32,7 @@ import { getColor, getMinMaxValue, createClassName } from '../utils/orbchartsUti
 import { gridContainerSelectionsObservable } from '../utils/gridObservables'
 import { fontSizePxObservable } from '../utils/observables'
 import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
-import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
 
 export interface BaseValueAxisParams {
     title: string;
@@ -61,6 +61,7 @@ interface BaseValueAxisContext {
   baseValueAxisParams$: Observable<BaseValueAxisParams>
   categoryAxis$: Observable<CategoryAxis>
   valueAxis$: Observable<ValueAxis>
+  viewportDuration$: Observable<number>
   theme$: Observable<Theme>
   gridAxesTransform$: Observable<TransformData>
   gridAxesReverseTransform$: Observable<TransformData>
@@ -176,7 +177,8 @@ function renderAxisLabel ({ selection, textClassName, baseValueAxisParams, axisL
 
 }
 
-function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextAlign, gridAxesSize, valueAxisPosition, valueScale, tickValues, textReverseTransform, theme }: {
+function renderAxis ({ viewportDuration, selection, yAxisClassName, baseValueAxisParams, tickTextAlign, gridAxesSize, valueAxisPosition, valueScale, tickValues, textReverseTransform, theme }: {
+  viewportDuration: number
   tickValues: number[]
   selection: d3.Selection<SVGGElement, any, any, any>,
   yAxisClassName: string
@@ -230,7 +232,7 @@ function renderAxis ({ selection, yAxisClassName, baseValueAxisParams, tickTextA
   
   const yAxisEl = yAxisSelection
     .transition()
-    .duration(100)
+    .duration(viewportDuration)
     .ease(d3.easeLinear) // 線性的 - 當托曳或快速變動的時候比較滑順
     .call(yAxis)
   
@@ -284,6 +286,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
   baseValueAxisParams$,
   categoryAxis$,
   valueAxis$,
+  viewportDuration$,
   theme$,
   gridAxesSize$,
   gridAxesTransform$,
@@ -593,7 +596,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       layout$,
       getSvgG: () => selection.node(),
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${yAxisClassName} .tick text`).nodes(),
-      settleTime: TICK_SETTLE_TIME
+      settleTime$: viewportDuration$
     })
 
     combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(
@@ -677,6 +680,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
   
 
   combineLatest({
+    viewportDuration: viewportDuration$,
     axisSelection: axisSelection$,
     baseValueAxisParams: baseValueAxisParams$,
     tickTextAlign: tickTextAlign$,
@@ -696,6 +700,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
   ).subscribe(data => {
 
     renderAxis({
+      viewportDuration: data.viewportDuration,
       selection: data.axisSelection,
       yAxisClassName,
       baseValueAxisParams: data.baseValueAxisParams,

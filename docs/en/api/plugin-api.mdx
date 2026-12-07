@@ -100,10 +100,13 @@ Controls padding, highlight behavior, and animation—the shared visual styles a
 | `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | The unit that triggers highlight |
 | `highlightDefault` | `string \| null` | The default highlighted target id |
 | `unhighlightedOpacity` | `number` | Opacity of non-highlighted items |
-| `transitionDuration` | `number` | Animation duration (ms) |
+| `transitionDuration` | `number` | Mark entry and geometry changes when updating data or parameters (500 ms) |
+| `viewportTransitionDuration` | `number` | Marks and axes moving to a new viewport during zoom or pan (100 ms) |
+| `highlightEnterDuration` | `number` | Entering or switching highlight targets (0 ms) |
+| `highlightLeaveDuration` | `number` | Restoring the original appearance when clearing a highlight (200 ms) |
 | `transitionEase` | `string` | Animation easing (D3 ease name, e.g. `'easeCubic'`) |
 
-> **Note**: The defaults for `padding` and `transitionDuration` **vary by Plugin** (e.g. ScatterPlot uses a shorter animation). Refer to the defaults stated on each Plugin's page.
+> [Animation settings](/docs/guides/animation)
 
 #### Automatic padding
 

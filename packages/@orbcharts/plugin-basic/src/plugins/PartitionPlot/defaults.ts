@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { PartitionPlotLiquidFillParams, PartitionPlotWaffleParams, PartitionPlotFunnelParams, PartitionPlotProgressRingParams, PartitionPlotBubbleParams, PartitionPlotCenterTextParams, PartitionPlotPieLabelParams, PartitionPlotRoseLabelParams, PartitionPlotRoseParams, PartitionPlotPluginParams, PartitionPlotPieParams, PartitionPlotGaugeNeedleParams, } from './types'
 import type { EventData, ModelDatumSeries } from '@orbcharts/core'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
@@ -15,7 +16,7 @@ export const DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS: PartitionPlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 800,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum: ModelDatumSeries) => true,

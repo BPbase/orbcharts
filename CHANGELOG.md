@@ -123,6 +123,8 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Changed
 
+- 所有圖表 Plugin 的 `styles.transitionDuration` 預設統一為 500 毫秒。沿用舊版節奏的使用者可明確指定原來的數值。縮放與平移可用 `viewportTransitionDuration`（100 毫秒）設定，進入與清除高亮分別使用 `highlightEnterDuration`（0 毫秒）與 `highlightLeaveDuration`（200 毫秒）。
+
 - GridPlot 的 Bar 預設為 `groupLayout: 'compact'`，依各類別的有效系列置中並共用寬度。缺值不佔位，實際的 0 保留位置。
 
 - 統一所有圖軸的標題參數，並補齊矩陣、分布、極座標與競賽圖的軸標題支援。
@@ -162,9 +164,9 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ### Fixed
 
-- ScatterPlot 的 Bubble 在縮放及更新資料時依 `styles.transitionDuration` 過渡半徑，保留既有的 XY 位移節奏。
+- ScatterPlot 的 Bubble 在縮放及更新資料時依 `styles.transitionDuration` 過渡半徑，XY 位移時間由 `styles.viewportTransitionDuration` 控制。
 
-- GridPlot 的 CategoryBubble 在縮放分類軸時會沿軸滑入或滑出繪圖區，水平與垂直位移採用與長條圖相同的 50 ms 過渡，半徑依 `styles.transitionDuration` 變化。
+- GridPlot 的 CategoryBubble 在縮放分類軸時會沿軸滑入或滑出繪圖區，水平與垂直位移與長條圖共用 `styles.viewportTransitionDuration`，半徑依 `styles.transitionDuration` 變化。
 
 - Hexbin 與 Words 在 SVG、Canvas 重新分箱或排字後保留既有項目的淡入進度，只有新增的六角格與詞會播放進場動畫。Words 優先以使用者指定的 id 辨認詞；省略 id 時，依系列、類別及詞文字配對，插入或重排資料時既有詞會保留進度。
 

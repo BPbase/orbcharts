@@ -53,6 +53,7 @@ export const ValueAxis = defineSVGLayer<RangePlotExtendContext, RangePlotPluginP
     })
 
     const unsubscribe = createBaseValueAxis({
+      viewportDuration$: pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration)),
       selection: d3.select(svgG),
       pluginName,
       layerName,

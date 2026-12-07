@@ -71,6 +71,8 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       .attr('opacity', 0)
 
     const { axesSelection$ } = gridSelectionsObservable({
+      destroy$,
+      styles$: pluginParams$.pipe(map(p => p.styles)),
       selection: d3.select(svgG),
       pluginName,
       layerName,
@@ -177,6 +179,7 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
     )
 
     const unsubscribe = createBaseCategoryGuide({
+      viewportDuration$: pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration)),
       selection$: axesSelection$,
       pluginName,
       layerName,

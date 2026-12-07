@@ -21,7 +21,7 @@ import { multivariateContainerSelectionsObservable } from '../utils/multivariate
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { fontSizePxObservable } from '../utils/observables'
 import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
-import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
 
 interface BaseXAxisContext {
   selection: d3.Selection<any, unknown, any, unknown>
@@ -478,7 +478,7 @@ export const createBaseXAxis: BaseLayerFn<BaseXAxisContext> = ({
       layout$,
       getSvgG: () => selection.node(),
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${xAxisClassName} .tick text`).nodes(),
-      settleTime: TICK_SETTLE_TIME
+      settleTime$: transitionDuration$
     })
 
     combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(

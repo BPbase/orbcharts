@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
 import { combineLatest, debounceTime, distinctUntilChanged, filter, map, skipWhile, Subject, switchMap, takeUntil } from 'rxjs'
 import { defineLayer, validateObject } from '@orbcharts/core'
@@ -25,21 +26,21 @@ function setup (props: Props) {
   let highlightId: string | undefined
   let words: CloudWord[] = []
   let styles = DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS.styles
+  const highlight = createHighlightMotion(draw)
   const enter = createMarkEnter(draw)
   function draw () {
-    const highlight = words.some(w => w.datum.id === highlightId)
-    renderer.draw(w => enter.alpha(w.enterKey) * (highlight && w.datum.id !== highlightId ? styles.unhighlightedOpacity : 1))
+    renderer.draw(w => enter.alpha(w.enterKey) * highlight.getOpacity(w.datum.id))
   }
   pluginParams$.pipe(takeUntil(destroy$)).subscribe(params => {
     styles = params.styles
-    draw()
+    highlight.update(highlightId && words.some(w => w.datum.id === highlightId) ? [highlightId] : [], styles)
   })
   context.event$.pipe(
     filter(e => e.eventName === 'mouseover' || e.eventName === 'mouseout'),
     takeUntil(destroy$)
   ).subscribe(e => {
     highlightId = e.eventName === 'mouseover' ? e.target?.id : undefined
-    draw()
+    highlight.update(highlightId && words.some(w => w.datum.id === highlightId) ? [highlightId] : [], styles)
   })
 
   const dataset$ = pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())
@@ -87,6 +88,7 @@ function setup (props: Props) {
   })
   return () => {
     destroy$.next()
+    highlight.stop()
     enter.stop()
     clearHover()
     renderer.destroy()

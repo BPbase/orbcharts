@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import { defaultAxisTitle } from '../../utils/axisTitle'
 import { DEFAULT_CATEGORY_AXIS_STYLE } from '../../const/sharedPluginParams'
 import type {
@@ -21,7 +22,7 @@ export const DEFAULT_RACING_PLOT_PLUGIN_PARAMS: RacingPlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 500,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeLinear'
   },
   visibleFilter: (datum) => true,

@@ -1,3 +1,4 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS } from './defaults'
 import type { WordCloudPlotPluginParams, WordCloudPlotAllLayerParams } from './types'
@@ -18,7 +19,7 @@ export const WordCloudPlot = definePlotPlugin<{}, WordCloudPlotPluginParams, Wor
     })
     if (result.status === 'error' || !p.styles) return result
     return validateObject(p.styles, {
-      transitionDuration: { toBe: '非負毫秒數', test: v => Number.isFinite(v) && v >= 0 },
+      ...MOTION_VALIDATOR_RULES,
       unhighlightedOpacity: { toBe: '0–1', test: v => Number.isFinite(v) && v >= 0 && v <= 1 }
     })
   }

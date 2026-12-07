@@ -1,3 +1,4 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
   shareReplay,
   map, 
@@ -122,9 +123,7 @@ export const Tooltip = defineSVGPlugin<
         unhighlightedOpacity: {
           toBeTypes: ['number']
         },
-        transitionDuration: {
-          toBeTypes: ['number']
-        },
+        ...MOTION_VALIDATOR_RULES,
         transitionEase: {
           toBeTypes: ['string']
         }

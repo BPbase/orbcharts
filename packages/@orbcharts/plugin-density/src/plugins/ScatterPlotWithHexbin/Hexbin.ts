@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../shared/highlightMotion'
 import { createMarkEnter } from '../../../../../shared/markEnter'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineLayer, validateObject } from '@orbcharts/core'
@@ -23,19 +24,25 @@ function setup (props: Props) {
   let keys = new Map<HexCell, string>()
   let previousMax = -1
 
+  const motion = createHighlightMotion(draw)
   function draw () {
-    renderer.draw(cell => {
-      const binHover = hover && styles.highlightTarget === 'datum'
-      const dimmed = binHover ? hover.cell !== cell
-        : highlighted.size > 0 && !cell.members.some(d => highlighted.has(d.id))
-      return enter.alpha(keys.get(cell)!) * (dimmed ? styles.unhighlightedOpacity : 1)
-    })
+    renderer.draw(cell => enter.alpha(keys.get(cell)!) * motion.getOpacity(keys.get(cell)!))
+  }
+  function updateHighlight () {
+    const active: string[] = []
+    const binHover = hover && styles.highlightTarget === 'datum'
+    for (const [cell, key] of keys) {
+      if (binHover ? hover!.cell === cell : cell.members.some(d => highlighted.has(d.id))) active.push(key)
+    }
+    // A highlight outside this dataset dims every visible cell.
+    if (!active.length && highlighted.size) active.push('outside-dataset')
+    motion.update(active, styles)
   }
   function emit (eventName: EventType, cell: HexCell, event: MouseEvent) {
     if (eventName === 'mouseover') hover = { cell, event }
     if (eventName === 'mouseout') hover = undefined
     context.eventTrigger$.next({ pluginName: 'ScatterPlot', layerName: 'Hexbin', eventName, target: cell.target, event })
-    if (eventName === 'mouseover' || eventName === 'mouseout') draw()
+    if (eventName === 'mouseover' || eventName === 'mouseout') updateHighlight()
   }
   function clearHover () {
     if (hover) emit('mouseout', hover.cell, hover.event)
@@ -44,7 +51,7 @@ function setup (props: Props) {
   combineLatest([context.highlight$, props.pluginParams$]).pipe(takeUntil(destroy$)).subscribe(([rows, params]) => {
     styles = params.styles
     highlighted = new Set(rows.map(d => d.id))
-    draw()
+    updateHighlight()
   })
 
   combineLatest({
@@ -64,12 +71,14 @@ function setup (props: Props) {
     }
     renderer.update(scene, size, params.radius)
     keys = binKeys(scene)
+    updateHighlight()
     enter.update([...keys.values()], styles.transitionDuration, t => t)
   })
   return () => {
     destroy$.next()
     enter.stop()
     clearHover()
+    motion.stop()
     context.setCountDomain?.(null)
     renderer.destroy()
   }

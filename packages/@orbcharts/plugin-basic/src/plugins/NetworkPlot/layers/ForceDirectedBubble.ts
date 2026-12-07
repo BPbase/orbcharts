@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import { createForceBubbles, bubbleSimulation } from '../../../utils/createForceBubbles'
 import {
@@ -459,37 +460,9 @@ function highlightNodes ({ nodeGSelection, edgeGSelection, highlightIds, styles 
   styles: GraphicStyles
   highlightIds: string[]
 }) {
-  nodeGSelection.interrupt('highlight')
-  edgeGSelection.interrupt('highlight')
-  // console.log(highlightIds)
-  if (!highlightIds.length) {
-    nodeGSelection
-      .transition('highlight')
-      .style('opacity', 1)
-    edgeGSelection
-      .transition('highlight')
-      .style('opacity', 1)
-    return
-  }
-
-  edgeGSelection
-    .style('opacity', styles.unhighlightedOpacity)  
-
-  nodeGSelection.each((d, i, n) => {
-    const segment = d3.select(n[i])
-
-    if (highlightIds.includes(d.id)) {
-      segment
-        .style('opacity', 1)
-        .transition('highlight')
-        .ease(d3.easeElastic)
-        .duration(500)
-    } else {
-      // 取消
-      segment
-        .style('opacity', styles.unhighlightedOpacity)        
-    }
-  })
+  const ids = new Set(highlightIds)
+  highlightOpacity(nodeGSelection, ids.size > 0, styles, d => !ids.size || ids.has(d.id) ? 1 : styles.unhighlightedOpacity)
+  highlightOpacity(edgeGSelection, ids.size > 0, styles, () => ids.size ? styles.unhighlightedOpacity : 1)
 }
 
 // 暫不處理edge的highlight

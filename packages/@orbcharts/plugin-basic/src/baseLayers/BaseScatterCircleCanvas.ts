@@ -17,15 +17,15 @@ import { interpolateMatrix } from '../utils/canvasTransition'
 /**
  * ScatterPlot 圓點（Point、Bubble）的 canvas 版本：幾何、顏色與動畫規則皆與 SVG 版相同
  *
- * SVG 版的結構：layer <g>（translate layout）→ series <g>（container 的 translate + scale，250ms transition）
- *   → axes <g>（clip-path：0, 0, layout.width, layout.height）→ graphic <g>（style transform，50ms transition）
+ * SVG 版的結構：layer <g>（translate layout）→ series <g>（container 的 translate + scale，viewportTransitionDuration）
+ *   → axes <g>（clip-path：0, 0, layout.width, layout.height）→ graphic <g>（style transform，viewportTransitionDuration）
  *   → 每個點 <g translate(axisX, axisY)> → <circle r scale(reverseScale)>（vector-effect: non-scaling-stroke）
  *
  * 透明度有兩個來源，同 SVG 版：
- * - attr opacity（資料 join）：進場從 0 開始，延遲 i × (transitionDuration / 進場數量) 後以 250ms 補間到目標值；
+ * - attr opacity（資料 join）：進場從 0 開始，延遲 i × (transitionDuration / 進場數量) 後以 2依 viewportTransitionDuration 補間到目標值；
  *   更新時以 transitionDuration 補間到目標值；消失時立即移除。ease 皆為 d3 transition 預設的 easeCubic
  * - style opacity（highlight，優先於 attr）：套用 highlight 時立即設定（命中者為目標值，其餘為 unhighlightedOpacity）；
- *   清除時從目前的透明度以 200ms 補間回目標值。每次重新繪製資料後都會重新套用一次（同 SVG 版）
+ *   清除時從目前的透明度依 highlightLeaveDuration 補間回目標值。每次重新繪製資料後都會重新套用一次（同 SVG 版）
  */
 
 // 單一圓點的輸入資料
@@ -89,14 +89,10 @@ interface CircleState<T> {
 }
 
 // 同 d3 transition 預設值
-const DEFAULT_TRANSITION_DURATION = 250
 const DEFAULT_EASE = d3.easeCubic
-// series 群組 transform 的 transition（同 SVG 版 multivariateSelectionsObservable，未指定 duration）
-const CONTAINER_TRANSFORM_DURATION = 250
-// graphic 群組 transform 的 transition（同 SVG 版）
-const GRAPHIC_TRANSFORM_DURATION = 50
-// highlight 的 transition（同 SVG 版）
-const HIGHLIGHT_DURATION = 200
+
+
+
 
 // 補間矩陣（從目前狀態補間到目標，同 d3 transition 的 interrupt 後接續）
 interface MatrixTween {
@@ -356,7 +352,7 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
             ? null
             : { from: state.attrOpacity, to: d.opacity, start: now, delay: 0, duration: data.styles.transitionDuration }
         } else {
-          // 進場：從 0 開始，延遲後以 d3 預設的 250ms 補間
+          // 進場：從 0 開始，延遲後以 d3 預設的 2依 viewportTransitionDuration 補間
           state = {
             id,
             categoryIndex,
@@ -370,7 +366,7 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
             fill,
             stroke,
             attrOpacity: 0,
-            attrTween: { from: 0, to: d.opacity, start: now, delay: index * enterDuration, duration: DEFAULT_TRANSITION_DURATION },
+            attrTween: { from: 0, to: d.opacity, start: now, delay: index * enterDuration, duration: enterDuration },
             styleOpacity: null,
             styleTween: null
           }
@@ -424,31 +420,18 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
     takeUntil(destroy$)
   ).subscribe(data => {
     const now = d3.now()
-    if (!data.highlight.length) {
-      // 清除：從目前的透明度以 200ms 補間回目標值
-      for (const list of categories) {
-        for (const s of list) {
-          const current = s.styleOpacity ?? s.attrOpacity
-          if (current === s.targetOpacity) {
-            // 同 d3：起訖值相同時不補間，也不設定 style（未設定時維持使用 attr opacity）
-            s.styleTween = null
-            continue
-          }
-          s.styleOpacity = current
-          s.styleTween = { from: current, to: s.targetOpacity, start: now, delay: 0, duration: HIGHLIGHT_DURATION }
-        }
-      }
-      requestAnimation()
-      return
-    }
     const ids = new Set(data.highlight)
+    const duration = ids.size ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration
     for (const list of categories) {
       for (const s of list) {
-        s.styleTween = null
-        s.styleOpacity = ids.has(s.id) ? s.targetOpacity : data.styles.unhighlightedOpacity
+        const target = !ids.size || ids.has(s.id) ? s.targetOpacity : data.styles.unhighlightedOpacity
+        const current = s.styleOpacity ?? s.attrOpacity
+        s.styleTween = duration && current !== target ? { from: current, to: target, start: now, delay: 0, duration } : null
+        if (!ids.size && s.styleOpacity === null) { s.styleTween = null; continue }
+        if (s.styleTween || s.styleOpacity !== null || ids.size) s.styleOpacity = s.styleTween ? current : target
       }
     }
-    draw()
+    requestAnimation()
   })
 
   // -- 外層變形與尺寸 --
@@ -477,34 +460,34 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
   // 同 SVG 版：series 群組重新 join（seriesLabels 改變）或 container 位置改變時，都會重新開始 transition
   combineLatest({
     seriesLabels: seriesLabels$,
+    styles: styles$,
     containerPosition: containerPosition$
   }).pipe(
     takeUntil(destroy$),
-    debounceTime(0),
-    map(data => data.containerPosition)
-  ).subscribe(containerPosition => {
+    debounceTime(0)
+  ).subscribe(({ containerPosition, styles }) => {
     const now = d3.now()
     containerTweens = containerPosition.map((container, i) => setMatrixTarget(
       containerTweens[i],
       new DOMMatrix()
         .translate(container.translate[0], container.translate[1])
         .scale(container.scale[0], container.scale[1]),
-      CONTAINER_TRANSFORM_DURATION,
+      styles.viewportTransitionDuration,
       now
     ))
     requestAnimation()
   })
 
-  graphicTransform$.pipe(
+  combineLatest({ graphicTransform: graphicTransform$, styles: styles$ }).pipe(
     takeUntil(destroy$),
     debounceTime(0)
-  ).subscribe(graphicTransform => {
+  ).subscribe(({ graphicTransform, styles }) => {
     graphicTween = setMatrixTarget(
       graphicTween ?? undefined,
       new DOMMatrix()
         .translate(graphicTransform.translate[0], graphicTransform.translate[1])
         .scale(graphicTransform.scale[0], graphicTransform.scale[1]),
-      GRAPHIC_TRANSFORM_DURATION,
+      styles.viewportTransitionDuration,
       d3.now()
     )
     requestAnimation()

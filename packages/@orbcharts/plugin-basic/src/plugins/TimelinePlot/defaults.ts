@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import { DEFAULT_CATEGORY_AXIS_STYLE } from '../../const/sharedPluginParams'
 import type { TimelinePlotPluginParams, TimelinePlotTimeAxisParams, TimelinePlotMilestoneParams,
   TimelinePlotReferenceLineParams, TimelinePlotTaskBarParams, TimelinePlotTimeBubbleParams } from './types'
@@ -6,7 +7,7 @@ export const DEFAULT_TIMELINE_PLOT_PARAMS: TimelinePlotPluginParams = {
   graphicRenderer: 'canvas', datasetIndex: 0, visibleFilter: () => true,
   styles: { padding: { left: 20, right: 20, top: 20, bottom: 20 },
     highlightTarget: 'datum', highlightDefault: null, unhighlightedOpacity: 0.3,
-    transitionDuration: 300, transitionEase: 'easeCubic' }
+    ...DEFAULT_MOTION_DURATIONS, transitionEase: 'easeCubic' }
 }
 export const DEFAULT_TIMELINE_TASK_BAR_PARAMS: TimelinePlotTaskBarParams = { intervalDimensions: ['start', 'end'] }
 export const DEFAULT_TIMELINE_MILESTONE_PARAMS: TimelinePlotMilestoneParams = { timeDimension: 'auto', labelVisible: true }

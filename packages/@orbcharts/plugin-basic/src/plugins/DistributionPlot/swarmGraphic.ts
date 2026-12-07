@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
@@ -167,8 +168,7 @@ export function swarmDistributionLayer<P extends object> (
     let currentNodes: SwarmNode[] = []
     let currentLayout = { left: 0, top: 0, width: 0, height: 0 }
     let currentSize = { width: 0, height: 0 }
-    let currentHighlightIds = new Set<string>()
-    let currentUnhighlightedOpacity = 0.3
+    const motion = createHighlightMotion(() => draw())
     let currentStrokeColor = '#ffffff'
     let renderedRadii = new Map<string, number>()
 
@@ -183,9 +183,7 @@ export function swarmDistributionLayer<P extends object> (
     }
 
     const draw = () => {
-      const hasHighlight = currentHighlightIds.size > 0
-      const getOpacity = (n: SwarmNode) =>
-        hasHighlight && !currentHighlightIds.has(n.id) ? currentUnhighlightedOpacity : 1
+      const getOpacity = (n: SwarmNode) => motion.getOpacity(n.id)
       const getR = (n: SwarmNode) => renderedRadii.get(n.id) ?? n.radius
 
       if (svg) {
@@ -269,7 +267,6 @@ export function swarmDistributionLayer<P extends object> (
       currentLayout = layout
       currentSize = size
       currentStrokeColor = getColor('background', theme)
-      currentUnhighlightedOpacity = pluginParams.styles.unhighlightedOpacity
 
       const radiiMap = options.getRadii(data, layerParams)
       const spacing = Math.max(0, options.getSpacing(layerParams))
@@ -277,7 +274,8 @@ export function swarmDistributionLayer<P extends object> (
       currentNodes = nodes
 
       if (!nodes.length) {
-        bubbles.destroy()
+        motion.stop()
+      bubbles.destroy()
         renderedRadii.clear()
         draw()
         return
@@ -286,7 +284,8 @@ export function swarmDistributionLayer<P extends object> (
       const duration = pluginParams.styles.transitionDuration
 
       if (duration <= 0) {
-        bubbles.destroy()
+        motion.stop()
+      bubbles.destroy()
         settleSwarmNodes(nodes, layout.width, spacing)
         renderedRadii = new Map(nodes.map(n => [n.id, n.radius]))
         draw()
@@ -305,7 +304,7 @@ export function swarmDistributionLayer<P extends object> (
         clampNodes(nodes, layout.width)
         draw()
       }, 0.9)
-      bubbles.animateRadii(nodes, n => n.radius, Math.min(duration, 450), 0, frames => {
+      bubbles.animateRadii(nodes, n => n.radius, duration, 0, frames => {
         renderedRadii = new Map(frames.map(f => [f.node.id, f.radius]))
         draw()
       })
@@ -319,13 +318,12 @@ export function swarmDistributionLayer<P extends object> (
       debounceTime(0),
       takeUntil(destroy$)
     ).subscribe(({ highlight, pluginParams }) => {
-      currentHighlightIds = new Set(highlight.map(d => d.id))
-      currentUnhighlightedOpacity = pluginParams.styles.unhighlightedOpacity
-      draw()
+      motion.update(highlight.map(d => d.id), pluginParams.styles)
     })
 
     return () => {
       destroy$.next()
+      motion.stop()
       bubbles.destroy()
       pointer?.destroy()
       svg?.remove()

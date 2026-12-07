@@ -30,7 +30,7 @@ import {
  * - 位置、半徑、顏色、線寬立即套用（SVG 版沒有位置補間）
  * - 圓形以 gridGraphicReverseScale 抵銷圖形群組的縮放；描邊不隨變形縮放（vector-effect: non-scaling-stroke）
  * - 透明度：SVG 版每次繪製後都會執行 highlight（style opacity 會蓋過 attr opacity 的進場動畫），因此實際效果為
- *   沒有 highlight 時，所有點從目前透明度以 200ms 補間到 1（onlyShowHighlighted 時為 0；新出現的點從 0 開始）；
+ *   沒有 highlight 時，所有點從目前透明度依 highlightLeaveDuration 補間到 1（onlyShowHighlighted 時為 0；新出現的點從 0 開始）；
  *   有 highlight 時立即套用（highlight 的點為 1，其他為 unhighlightedOpacity，onlyShowHighlighted 時為 0）
  * - 事件：以座標判斷命中的點，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click（SVG 版不 stopPropagation）
  */
@@ -66,7 +66,6 @@ interface PointState {
 }
 
 // highlight 清除時的補間時間（同 SVG 版）
-const HIGHLIGHT_DURATION = 200
 
 export function createBasePointCanvas ({
   canvas,
@@ -166,6 +165,7 @@ export function createBasePointCanvas ({
   const animator = createCanvasAnimator(draw)
 
   const transform = observeGridCanvasTransform({
+    styles$,
     destroy$,
     animator,
     size$,
@@ -239,31 +239,17 @@ export function createBasePointCanvas ({
     opacityMap = nextOpacityMap
 
     animator.cancel('highlight')
-    if (!data.highlight.length) {
-      // 清除 highlight：從目前透明度以 200ms 補間
-      const target = data.onlyShowHighlighted === true ? 0 : 1
-      const fromMap = new Map(opacityMap)
-      const needTween = Array.from(fromMap.values()).some(v => v !== target)
-      if (needTween) {
-        animator.animate('highlight', {
-          duration: HIGHLIGHT_DURATION,
-          step: t => {
-            fromMap.forEach((from, id) => {
-              if (opacityMap.has(id)) {
-                opacityMap.set(id, from + (target - from) * t)
-              }
-            })
-          }
-        })
-      }
-      animator.draw()
-      return
-    }
-    // 套用 highlight：立即改變
     const ids = new Set(data.highlight)
-    const unhighlightedOpacity = data.onlyShowHighlighted === true ? 0 : data.styles.unhighlightedOpacity
-    opacityMap.forEach((_, id) => {
-      opacityMap.set(id, ids.has(id) ? 1 : unhighlightedOpacity)
+    const duration = ids.size ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration
+    const from = new Map(opacityMap)
+    animator.animate('highlight', {
+      duration,
+      step: t => {
+        for (const [id, opacity] of from) {
+          const target = ids.has(id) ? 1 : data.onlyShowHighlighted ? 0 : ids.size ? data.styles.unhighlightedOpacity : 1
+          opacityMap.set(id, opacity + (target - opacity) * t)
+        }
+      }
     })
     animator.draw()
   })

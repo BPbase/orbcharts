@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -81,19 +82,9 @@ function highlight ({ selection, ids, styles }: {
   ids: string[]
   styles: GraphicStyles
 }) {
-  selection.interrupt('highlight')
-
-  if (!ids.length) {
-    selection
-      .transition('highlight')
-      .duration(200)
-      .style('opacity', 1)
-    return
-  }
-
-  selection.each((d, i, nodes) => {
-    d3.select(nodes[i]).style('opacity', ids.includes(d.id) ? 1 : styles.unhighlightedOpacity)
-  })
+  const active = new Set(ids)
+  highlightOpacity(selection, active.size > 0, styles, d =>
+    !active.size ? 1 : active.has(d.id) ? 1 : styles.unhighlightedOpacity)
 }
 
 export const Sunburst = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginParams, HierarchyPlotSunburstParams>({

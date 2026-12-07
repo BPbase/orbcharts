@@ -28,7 +28,7 @@ import type { BaseLayerFn } from '../types/BaseLayer'
 import { parseTickFormatValue, getTickTextTransform } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
-import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
 import { resolveCategoryTicks, resolveDeprecatedNull } from '../utils/autoTicks'
 import type { GridCategoryScale } from '../utils/continuousTime'
 import { continuousTimeTicks, resolveTimeCategoryTicks } from '../utils/timeTicks'
@@ -270,7 +270,8 @@ function renderAxisLabel ({ selection, categoryLabelClassName, baseCategoryAxisP
 
 }
 
-function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTextAlign, gridAxesSize, categoryAxisPosition, categoryScale, categoryScaleDomain, categoryLabelData, textReverseTransform, theme, fontSizePx }: {
+function renderAxis ({ viewportDuration, selection, xAxisClassName, baseCategoryAxisParams, tickTextAlign, gridAxesSize, categoryAxisPosition, categoryScale, categoryScaleDomain, categoryLabelData, textReverseTransform, theme, fontSizePx }: {
+  viewportDuration: number
   selection: d3.Selection<SVGGElement, any, any, any>,
   xAxisClassName: string
   baseCategoryAxisParams: ResolvedCategoryAxisParams
@@ -311,7 +312,7 @@ function renderAxis ({ selection, xAxisClassName, baseCategoryAxisParams, tickTe
 
   const xAxisEl = xAxisSelection
     .transition()
-    .duration(100)
+    .duration(viewportDuration)
     .ease(d3.easeLinear) // 線性的 - 當托曳或快速變動的時候比較滑順
     .call(xAxis)
     
@@ -839,7 +840,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
       layout$,
       getSvgG: () => selection.node(),
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${xAxisClassName} .tick text`).nodes(),
-      settleTime: TICK_SETTLE_TIME
+      settleTime$: styles$.pipe(map(s => s.viewportTransitionDuration))
     })
 
     combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(
@@ -869,6 +870,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
   ).subscribe(data => {
 
     renderAxis({
+      viewportDuration: data.styles.viewportTransitionDuration,
       selection: data.axisSelection,
       xAxisClassName,
       baseCategoryAxisParams: data.baseCategoryAxisParams,

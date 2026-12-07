@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type {
   RangePlotPluginParams,
   RangePlotRangeBarParams,
@@ -20,7 +21,7 @@ export const DEFAULT_RANGE_PLOT_PLUGIN_PARAMS: RangePlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 200,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum) => true,

@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { SetPlotPluginParams, SetPlotVennParams } from './types'
 
 export const DEFAULT_SET_PLOT_PLUGIN_PARAMS: SetPlotPluginParams = {
@@ -11,7 +12,7 @@ export const DEFAULT_SET_PLOT_PLUGIN_PARAMS: SetPlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.25,
-    transitionDuration: 300,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: () => true,

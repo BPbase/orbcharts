@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -45,7 +46,7 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, vis
 }) {
   const createEnterDuration = (enter: d3.Selection<d3.EnterElement, ComputedDatumMultivariate, SVGGElement, any>) => {
     const enterSize = enter.size()
-    const eachDuration = styles.transitionDuration / enterSize
+    const eachDuration = styles.transitionDuration / Math.max(1, enterSize)
     return eachDuration
   }
   // enterDuration
@@ -82,6 +83,7 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, vis
                   .classed(circleClassName, true)
                   .attr('opacity', 0)
                   .transition()
+                  .duration(enterDuration)
                   .delay((_d, _i) => {
                     return i * enterDuration
                   })
@@ -116,40 +118,9 @@ function highlightDots ({ selection, ids, styles }: {
   ids: string[]
   styles: GraphicStyles
 }) {
-  selection.interrupt('highlight')
-  if (!ids.length) {
-    // remove highlight
-    selection
-      .transition('highlight')
-      .duration(200)
-      .style('opacity', 1)
-    // selection
-    //   .attr('stroke-width', layerParams.strokeWidth)
-
-    return
-  }
-  
-  selection
-    .each((d, i, n) => {
-      if (ids.includes(d.id)) {
-        const dot = d3.select(n[i])
-        dot
-          .style('opacity', 1)
-          .transition('highlight')
-          .duration(200)
-        // dot
-        //   .attr('stroke-width', layerParams.strokeWidthWhileHighlight)
-      } else {
-        const dot = d3.select(n[i])
-        dot
-          .style('opacity', styles.unhighlightedOpacity)
-          .transition('highlight')
-          .duration(200)
-        // dot
-        //   .attr('stroke-width', layerParams.strokeWidth)
-        
-      }
-    })
+  const active = new Set(ids)
+  highlightOpacity(selection, active.size > 0, styles, d =>
+    !active.size ? 1 : active.has(d.id) ? 1 : styles.unhighlightedOpacity)
 }
 
 function renderClipPath ({ defsSelection, clipPathData }: {
@@ -252,6 +223,8 @@ export const Point = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPara
         defsSelection$,
         graphicGSelection$
       } = multivariateSelectionsObservable({
+        destroy$,
+        styles$: pluginParams$.pipe(map(p => p.styles)),
         selection: d3.select(svgG),
         pluginName,
         layerName,

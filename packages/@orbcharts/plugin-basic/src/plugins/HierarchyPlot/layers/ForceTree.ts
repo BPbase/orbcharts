@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext, validateObject } from '@orbcharts/core'
@@ -25,7 +26,6 @@ interface TreeNode extends d3.SimulationNodeDatum {
   parentId: string | null
   childCount: number
   collapsed: boolean
-  opacity: number
 }
 
 interface TreeLink extends d3.SimulationLinkDatum<TreeNode> {
@@ -102,6 +102,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
     }
   }
 
+  const motion = createHighlightMotion(() => draw())
   function draw () {
     if (svg && linksG && nodesG) {
       linksG.selectAll<SVGLineElement, TreeLink>(`line.${linkClassName}`)
@@ -114,7 +115,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
         .attr('y2', d => d.target.y ?? 0)
         .attr('stroke', colors.link)
         .attr('stroke-width', params.linkWidth)
-        .attr('stroke-opacity', d => params.linkOpacity * Math.min(d.source.opacity, d.target.opacity))
+        .attr('stroke-opacity', d => params.linkOpacity * Math.min(motion.getOpacity(d.source.id), motion.getOpacity(d.target.id)))
       const groups = nodesG.selectAll<SVGGElement, TreeNode>(`g.${nodeClassName}`)
         .data(nodes, d => d.id)
         .join(enter => {
@@ -125,7 +126,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
           return g
         })
         .attr('transform', d => `translate(${d.x ?? 0},${d.y ?? 0})`)
-        .attr('opacity', d => d.opacity)
+        .attr('opacity', d => motion.getOpacity(d.id))
         .style('cursor', d => params.collapsible && d.childCount > 0 ? 'pointer' : 'default')
       groups.select('circle')
         .attr('r', params.nodeRadius)
@@ -144,7 +145,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
       ctx.lineWidth = params.linkWidth
       ctx.strokeStyle = colors.link
       for (const link of links) {
-        ctx.globalAlpha = params.linkOpacity * Math.min(link.source.opacity, link.target.opacity)
+        ctx.globalAlpha = params.linkOpacity * Math.min(motion.getOpacity(link.source.id), motion.getOpacity(link.target.id))
         ctx.beginPath()
         ctx.moveTo(link.source.x ?? 0, link.source.y ?? 0)
         ctx.lineTo(link.target.x ?? 0, link.target.y ?? 0)
@@ -154,7 +155,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
       ctx.textBaseline = 'middle'
       ctx.textAlign = 'left'
       for (const node of nodes) {
-        ctx.globalAlpha = node.opacity
+        ctx.globalAlpha = motion.getOpacity(node.id)
         ctx.beginPath()
         ctx.arc(node.x ?? 0, node.y ?? 0, params.nodeRadius, 0, Math.PI * 2)
         ctx.fillStyle = node.collapsed ? colors.background : node.datum.color
@@ -186,8 +187,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
       const node: TreeNode = existing ?? {
         id: n.id,
         x: (start.x ?? center.x) + (Math.random() - 0.5) * 10,
-        y: (start.y ?? center.y) + (Math.random() - 0.5) * 10,
-        opacity: 1
+        y: (start.y ?? center.y) + (Math.random() - 0.5) * 10
       } as TreeNode
       Object.assign(node, { datum: n.datum, depth: n.depth, parentId: n.parentId, childCount: n.childCount, collapsed: n.collapsed })
       nodeMap.set(n.id, node)
@@ -262,17 +262,11 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
     debounceTime(0),
     takeUntil(destroy$)
   ).subscribe(({ highlight, plugin }) => {
-    const ids = new Set(highlight.map(d => d.id))
-    nodes.forEach(node => {
-      node.opacity = !ids.size || ids.has(node.id) ? 1 : plugin.styles.unhighlightedOpacity
-    })
-    nodeMap.forEach(node => {
-      node.opacity = !ids.size || ids.has(node.id) ? 1 : plugin.styles.unhighlightedOpacity
-    })
-    draw()
+    motion.update(highlight.map(d => d.id), plugin.styles)
   })
 
   return () => {
+    motion.stop()
     destroy$.next()
     simulation.destroy()
     events?.destroy()

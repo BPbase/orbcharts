@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../utils/highlightOpacity'
 import type { AreaCurve } from '../utils/d3Registry'
 import * as d3 from 'd3'
 import { getD3Curve } from '../utils/d3Registry'
@@ -140,28 +141,8 @@ function highlightArea ({ selection, seriesLabel, styles }: {
   seriesLabel: string | null
   styles: GraphicStyles
 }) {
-  selection.interrupt('highlight')
-  if (!seriesLabel) {
-    // remove highlight
-    selection
-      .transition('highlight')
-      .duration(200)
-      .style('opacity', 1)
-    return
-  }
-  
-  selection
-    .each((currentSeriesLabel, i, n) => {
-      // const currentSeriesLabel = d[0] ? d[0].seriesLabel : ''
-
-      if (currentSeriesLabel === seriesLabel) {
-        d3.select(n[i])
-          .style('opacity', 1)
-      } else {
-        d3.select(n[i])
-          .style('opacity', styles.unhighlightedOpacity)
-      }
-    })
+  highlightOpacity(selection, !!seriesLabel, styles, label =>
+    !seriesLabel || label === seriesLabel ? 1 : styles.unhighlightedOpacity)
 }
 
 function renderLinearGradient ({ defsSelection, computedData, linearGradientIds, params }: {
@@ -289,6 +270,8 @@ export const createBaseArea: BaseLayerFn<BaseAreaContext> = ({
     defsSelection$,
     graphicGSelection$
   } = gridSelectionsObservable({
+    destroy$,
+    styles$,
     selection,
     pluginName,
     layerName,

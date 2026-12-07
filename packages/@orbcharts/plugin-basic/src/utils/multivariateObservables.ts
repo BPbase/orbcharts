@@ -38,7 +38,8 @@ import { createClassName } from './orbchartsUtils'
 import { d3EventObservable } from './observables'
 
 // 建立 multivariate 主要的 selection 
-export const multivariateSelectionsObservable = ({ selection, pluginName, layerName, clipPathID, seriesLabels$, containerPosition$, graphicTransform$, screenSpaceRadius = false }: {
+export const multivariateSelectionsObservable = ({ destroy$, selection, pluginName, layerName, clipPathID, seriesLabels$, containerPosition$, styles$, graphicTransform$, screenSpaceRadius = false }: {
+  destroy$: Observable<unknown>
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
@@ -48,6 +49,7 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
   containerPosition$: Observable<ContainerPositionScaled[]>
   // multivariateAxesTransform$: Observable<TransformData>
   screenSpaceRadius?: boolean
+  styles$: Observable<{ viewportTransitionDuration: number }>
   graphicTransform$: Observable<TransformData>
 }) => {
   const categoryClassName = createClassName(pluginName, layerName, 'category')
@@ -100,18 +102,21 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
           exit => exit.remove()
         )
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <g> category selection
   combineLatest({
+    styles: styles$,
     seriesSelection: seriesSelection$,
     containerPosition: containerPosition$                                                                                                                                                                                       
   }).pipe(
-    debounceTime(0)
+    debounceTime(0),
+    takeUntil(destroy$)
   ).subscribe(data => {
     const move = data.seriesSelection
       .transition()
+      .duration(data.styles.viewportTransitionDuration)
       .attr('transform', (d, i) => {
         const containerPosition = data.containerPosition[i] ?? data.containerPosition[0]
         const translate = containerPosition.translate
@@ -132,7 +137,7 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
       return seriesSelection
         .select<SVGGElement>(`g.${axesClassName}`)
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <defs> clipPath selection
@@ -140,12 +145,13 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
     map(axesSelection => {
       return axesSelection.select<SVGDefsElement>('defs')
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <g> graphic selection
   const graphicGSelection$ = combineLatest({
     axesSelection: axesSelection$,
+    styles: styles$,
     graphicTransform: graphicTransform$
   }).pipe(
     debounceTime(0),
@@ -154,7 +160,7 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
         .select<SVGGElement>(`g.${graphicClassName}`)
       const move = graphicGSelection
         .transition()
-        .duration(50)
+        .duration(data.styles.viewportTransitionDuration)
         .style('transform', data.graphicTransform.value)
       if (screenSpaceRadius) move.tween('counterScale', function () {
         return () => {
@@ -164,7 +170,7 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
       })
       return graphicGSelection
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   return {

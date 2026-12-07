@@ -1,3 +1,4 @@
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext, validateObject } from '@orbcharts/core'
@@ -15,7 +16,7 @@ import { fitLabelFontSize } from '../../../utils/bubbleLabel'
 const pluginName = 'OrbitPlot'
 const layerName = 'OrbitBubble'
 // 泡泡進場、大小改變的動畫時間（同 PartitionPlot 的 Bubble）
-const RADIUS_DURATION = 200
+
 
 interface OrbitNode extends d3.SimulationNodeDatum {
   id: string
@@ -26,7 +27,6 @@ interface OrbitNode extends d3.SimulationNodeDatum {
   fontSize: number
   color: string
   labelColor: string
-  opacity: number
 }
 
 
@@ -92,6 +92,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, OrbitP
     context.eventTrigger$.next({ eventName, pluginName, layerName, target: node.datum, event })
   }
 
+  const highlightMotion = createHighlightMotion(draw)
   function draw () {
     if (svg) {
       const groups = svg.selectAll<SVGGElement, OrbitNode>(`g.${bubbleClassName}`)
@@ -104,7 +105,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, OrbitP
           return g
         })
         .attr('transform', d => `translate(${d.x ?? 0},${d.y ?? 0})`)
-        .attr('opacity', d => d.opacity)
+        .attr('opacity', d => highlightMotion.getOpacity(d.id))
       groups.select('circle').attr('r', d => radii.get(d.id) ?? 0).attr('fill', d => d.color)
       groups.select('text')
         .text(d => d.fontSize ? d.label : '')
@@ -118,7 +119,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, OrbitP
         const radius = radii.get(d.id) ?? 0
         if (radius <= 0) continue
         ctx.save()
-        ctx.globalAlpha = d.opacity
+        ctx.globalAlpha = highlightMotion.getOpacity(d.id)
         ctx.translate(d.x ?? 0, d.y ?? 0)
         ctx.beginPath()
         ctx.arc(0, 0, radius, 0, Math.PI * 2)
@@ -146,13 +147,14 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, OrbitP
   combineLatest({
     computedData: context.computedData$,
     orbitLayout: context.orbitLayout$,
+    plugin: props.pluginParams$,
     params: props.layerParams$,
     size: context.size$,
     theme: context.theme$
   }).pipe(
     debounceTime(0),
     takeUntil(destroy$)
-  ).subscribe(({ computedData, orbitLayout, params, size: _size, theme }) => {
+  ).subscribe(({ computedData, orbitLayout, params, plugin, size: _size, theme }) => {
     size = _size
     const activeIds = new Set<string>()
     nodes = computedData
@@ -177,8 +179,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, OrbitP
           label,
           fontSize: fitLabelFontSize(label, r, params.bubbleLabel.fillRate),
           color: datum.color,
-          labelColor: getDatumColor({ datum, colorType: params.bubbleLabel.colorType, theme: theme as Theme }),
-          opacity: node.opacity ?? 1
+          labelColor: getDatumColor({ datum, colorType: params.bubbleLabel.colorType, theme: theme as Theme })
         })
         nodeMap.set(datum.id, node)
         return node
@@ -186,7 +187,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, OrbitP
     nodeMap.forEach((_, id) => { if (!activeIds.has(id)) nodeMap.delete(id) })
 
     bubbles.rebuild(() => createSimulation(params, orbitLayout))
-    bubbles.animateRadii(nodes, d => d.r, RADIUS_DURATION, 0, frames => {
+    bubbles.animateRadii(nodes, d => d.r, plugin.styles.transitionDuration, 0, frames => {
       radii = new Map(frames.map(({ node, radius }) => [node.id, radius]))
       draw()
     })
@@ -201,15 +202,12 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, OrbitP
     debounceTime(0),
     takeUntil(destroy$)
   ).subscribe(({ highlight, plugin }) => {
-    const ids = new Set(highlight.map(d => d.id))
-    nodes.forEach(node => {
-      node.opacity = !ids.size || ids.has(node.id) ? 1 : plugin.styles.unhighlightedOpacity
-    })
-    draw()
+    highlightMotion.update(highlight.map(d => d.id), plugin.styles)
   })
 
   return () => {
     destroy$.next()
+    highlightMotion.stop()
     bubbles.destroy()
     events?.destroy()
     svg?.remove()

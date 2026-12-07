@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -321,16 +322,9 @@ export function createBaseRacingBar ({
     takeUntil(destroy$),
     switchMap(async d => d)
   ).subscribe(data => {
-    data.barGSelection.interrupt('highlight')
-    if (!data.highlight.length) {
-      data.barGSelection.transition('highlight').duration(200).style('opacity', 1)
-      return
-    }
-    data.barGSelection.each((seriesData: ComputedDatumGrid[], _i: number, g: SVGGElement[]) => {
-      const isHighlighted = data.highlight.some(id => seriesData.some(d => d.id === id))
-      d3.select<SVGGElement, ComputedDatumGrid[]>(g[_i])
-        .style('opacity', isHighlighted ? 1 : data.styles.unhighlightedOpacity)
-    })
+    const ids = new Set(data.highlight)
+    const opacity = (series: ComputedDatumGrid[]) => !ids.size || series.some(d => ids.has(d.id)) ? 1 : data.styles.unhighlightedOpacity
+    highlightOpacity(data.barGSelection, ids.size > 0, data.styles, opacity)
   })
 
   return () => {

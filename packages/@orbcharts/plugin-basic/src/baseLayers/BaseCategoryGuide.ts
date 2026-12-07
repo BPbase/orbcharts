@@ -43,6 +43,7 @@ export interface BaseCategoryGuideParams {
 }
 
 export interface BaseCategoryGuideContext {
+  viewportDuration$: Observable<number>
   // The D3 selection to render the guide line and label into
   selection$: Observable<d3.Selection<any, unknown, any, unknown>>
   pluginName: string
@@ -153,8 +154,9 @@ function createLabelData({
 }
 
 function renderLine({
-  selection, lineClassName, lineData, layerParams, theme
+  viewportDuration, selection, lineClassName, lineData, layerParams, theme
 }: {
+  viewportDuration: number
   selection: d3.Selection<any, unknown, any, unknown>
   lineClassName: string
   lineData: LineDatum[]
@@ -174,7 +176,7 @@ function renderLine({
         .attr('x1', d => d.x1).attr('y1', d => d.y1)
         .attr('x2', d => d.x2).attr('y2', d => d.y2),
       update => update
-        .transition().duration(50)
+        .transition().duration(viewportDuration)
         .attr('x1', d => d.x1).attr('y1', d => d.y1)
         .attr('x2', d => d.x2).attr('y2', d => d.y2),
       exit => exit.remove()
@@ -195,9 +197,10 @@ function removeLine(
 }
 
 function renderLabel({
-  selection, labelClassName, labelData, categoryAxisPosition,
+  viewportDuration, selection, labelClassName, labelData, categoryAxisPosition,
   layerParams, theme, textReverseTransformWithRotate, fontSizePx
 }: {
+  viewportDuration: number
   selection: d3.Selection<any, unknown, any, unknown>
   labelClassName: string
   labelData: LabelDatum[]
@@ -217,7 +220,7 @@ function renderLabel({
         .style('cursor', 'pointer')
         .attr('transform', d => `translate(${d.x}, ${d.y})`),
       update => update
-        .transition().duration(50)
+        .transition().duration(viewportDuration)
         .attr('transform', d => `translate(${d.x}, ${d.y})`),
       exit => exit.remove()
     )
@@ -303,9 +306,10 @@ function renderLabel({
 // labelRotate 為 'auto' 時：以類別軸刻度文字相同的位置、角度與對齊方式繪製（同 BaseCategoryAxis 的 renderAxis），
 // 再依文字的實際範圍繪製底框，讓標籤蓋住軸上對應的刻度文字
 export function renderAxisAlignedLabel({
-  selection, labelClassName, labelData, categoryAxisPosition,
+  viewportDuration, selection, labelClassName, labelData, categoryAxisPosition,
   layerParams, theme, tickLabelLayout, textReverseTransform, fontSizePx
 }: {
+  viewportDuration: number
   selection: d3.Selection<any, unknown, any, unknown>
   labelClassName: string
   labelData: LabelDatum[]
@@ -328,7 +332,7 @@ export function renderAxisAlignedLabel({
         .style('cursor', 'pointer')
         .attr('transform', d => `translate(${d.x}, 0)`),
       update => update
-        .transition().duration(50)
+        .transition().duration(viewportDuration)
         .attr('transform', d => `translate(${d.x}, 0)`),
       exit => exit.remove()
     )
@@ -397,6 +401,7 @@ function removeLabel(
 }
 
 export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
+  viewportDuration$,
   selection$,
   pluginName,
   layerName,
@@ -425,6 +430,7 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
   // ---- Render guide on mouse move ----
   combineLatest({
     selection: selection$,
+    viewportDuration: viewportDuration$,
     categoryPosition: categoryPosition$,
     gridAxesSize: gridAxesSize$,
     layerParams: layerParams$,
@@ -443,6 +449,7 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
     const { categoryLabel, axisX } = data.categoryPosition
 
     renderLine({
+      viewportDuration: data.viewportDuration,
       selection: data.selection,
       lineClassName,
       lineData: createLineData({
@@ -472,6 +479,7 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
     }
     const labelSelection = isAxisAligned && data.tickLabelLayout
       ? renderAxisAlignedLabel({
+        viewportDuration: data.viewportDuration,
         selection: data.selection,
         labelClassName,
         labelData,
@@ -483,6 +491,7 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
         fontSizePx: data.fontSizePx
       })
       : renderLabel({
+        viewportDuration: data.viewportDuration,
         selection: data.selection,
         labelClassName,
         labelData,

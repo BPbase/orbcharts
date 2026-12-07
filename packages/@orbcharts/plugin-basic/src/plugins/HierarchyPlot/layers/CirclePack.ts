@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -130,27 +131,11 @@ function highlight ({ circleSelection, labelSelection, ids, styles }: {
   ids: string[]
   styles: GraphicStyles
 }) {
-  circleSelection.interrupt('highlight')
-  labelSelection.interrupt('highlight')
-
-  if (!ids.length) {
-    circleSelection
-      .transition('highlight')
-      .duration(200)
-      .style('opacity', 1)
-    labelSelection
-      .transition('highlight')
-      .duration(200)
-      .style('opacity', 1)
-    return
-  }
-
-  circleSelection.each((d, i, nodes) => {
-    d3.select(nodes[i]).style('opacity', ids.includes(d.id) ? 1 : styles.unhighlightedOpacity)
-  })
-  labelSelection.each((d, i, nodes) => {
-    d3.select(nodes[i]).style('opacity', ids.includes(d.id) ? 1 : styles.unhighlightedOpacity)
-  })
+  const active = new Set(ids)
+  highlightOpacity(circleSelection, active.size > 0, styles, d =>
+    !active.size ? 1 : active.has(d.id) ? 1 : styles.unhighlightedOpacity)
+  highlightOpacity(labelSelection, active.size > 0, styles, d =>
+    !active.size ? 1 : active.has(d.id) ? 1 : styles.unhighlightedOpacity)
 }
 
 export const CirclePack = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginParams, HierarchyPlotCirclePackParams>({
@@ -329,9 +314,9 @@ export const CirclePack = defineLayer<HierarchyPlotExtendContext, HierarchyPlotP
             Math.abs(fromView[1] - targetView[1]) > 0.5 ||
             Math.abs(fromView[2] - targetView[2]) > 0.5
 
-          if (layerParams.zoomable && viewChanged && styles.transitionDuration > 0) {
+          if (layerParams.zoomable && viewChanged && styles.viewportTransitionDuration > 0) {
             const interp = d3.interpolateZoom(fromView, targetView)
-            const duration = styles.transitionDuration
+            const duration = styles.viewportTransitionDuration
             const ease = getD3TransitionEase(styles.transitionEase)
             const initial = applyView(fromView)
 

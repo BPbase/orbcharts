@@ -8,8 +8,14 @@ export interface WordCloudPlotPluginParams {
   /** Words 圖層的繪製方式，預設使用 Canvas。 */
   graphicRenderer: 'svg' | 'canvas'
   styles: {
-    /** 文字進場淡入時間（毫秒），0 表示立即顯示。 */
+    /** 圖形進場與資料變化的動畫時間（毫秒），預設 500。 */
     transitionDuration: number
+    /** 視窗縮放與平移的動畫時間（毫秒），預設 100。 */
+    viewportTransitionDuration: number
+    /** 進入或切換高亮目標的動畫時間（毫秒），預設 0。 */
+    highlightEnterDuration: number
+    /** 清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。 */
+    highlightLeaveDuration: number
     /** 反白時，其他詞語的不透明度，介於 0 與 1。 */
     unhighlightedOpacity: number
   }

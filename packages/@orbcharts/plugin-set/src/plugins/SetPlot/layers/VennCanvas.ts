@@ -1,3 +1,4 @@
+import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
 import {
   combineLatest,
@@ -80,12 +81,14 @@ export function createVennCanvas ({
 
   let circles: VennSetCircleDatum[] = []
   let builtIntersections: BuiltIntersection[] = []
+  const motion = createHighlightValues(() => draw())
   const enter = createMarkEnter(() => draw())
 
   let highlightIds = new Set<string>()
   let unhighlightedOpacity = 0.25
 
   const draw = () => {
+    motion.beginFrame()
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !layout || !currentParams || !currentTheme) return
 
@@ -120,7 +123,7 @@ export function createVennCanvas ({
       ctx.beginPath()
       ctx.arc(c.cx, c.cy, c.r, 0, Math.PI * 2)
       ctx.fillStyle = c.datum.color
-      ctx.globalAlpha = fillAlpha * enter.alpha('set:' + c.setName)
+      ctx.globalAlpha = motion.value('fill:' + c.setName, fillAlpha) * enter.alpha('set:' + c.setName)
       ctx.fill()
 
       if (currentParams.strokeWidth > 0 && currentParams.strokeColorType !== 'none') {
@@ -130,23 +133,24 @@ export function createVennCanvas ({
           theme: currentTheme
         })
         ctx.lineWidth = currentParams.strokeWidth
-        ctx.globalAlpha = strokeAlpha * enter.alpha('set:' + c.setName)
+        ctx.globalAlpha = motion.value('stroke:' + c.setName, strokeAlpha) * enter.alpha('set:' + c.setName)
         ctx.stroke()
       }
       ctx.restore()
     }
 
     // 2. 高亮的交集區域外框（僅在 hover 該交集時凸顯輪廓）
-    if (hasHl && activeIntersectionIds.size > 0) {
+    {
       const highlightStrokeColor = getThemeColor('primary', currentTheme)
       for (const bi of builtIntersections) {
-        if (!activeIntersectionIds.has(bi.item.id)) continue
+        const weight = motion.value('intersection:' + bi.item.id, activeIntersectionIds.has(bi.item.id) ? 1 : 0)
+        if (!weight) continue
         ctx.save()
-        ctx.globalAlpha = 0.2 * enter.alpha('intersection:' + bi.item.id)
+        ctx.globalAlpha = weight * 0.2 * enter.alpha('intersection:' + bi.item.id)
         ctx.fillStyle = highlightStrokeColor
         ctx.fill(bi.path)
         if (currentParams.intersectionHighlightStrokeWidth > 0) {
-          ctx.globalAlpha = 0.9 * enter.alpha('intersection:' + bi.item.id)
+          ctx.globalAlpha = weight * 0.9 * enter.alpha('intersection:' + bi.item.id)
           ctx.strokeStyle = highlightStrokeColor
           ctx.lineWidth = currentParams.intersectionHighlightStrokeWidth
           ctx.stroke(bi.path)
@@ -163,7 +167,7 @@ export function createVennCanvas ({
 
     if (currentParams.labelVisible || currentParams.valueLabelVisible) {
       for (const c of circles) {
-        const alpha = (!hasHl || activeSetNames.has(c.setName) ? 1 : unhighlightedOpacity) * enter.alpha('set:' + c.setName)
+        const alpha = motion.value('stroke:' + c.setName, !hasHl || activeSetNames.has(c.setName) ? 1 : unhighlightedOpacity) * enter.alpha('set:' + c.setName)
         const color = currentParams.labelColorType === 'data' ? c.datum.color : textColor
         ctx.save()
         ctx.globalAlpha = alpha
@@ -190,7 +194,7 @@ export function createVennCanvas ({
           const item = bi.item
           const isHighlighted = !hasHl || activeIntersectionIds.has(item.id) || item.sets.every(s => activeSetNames.has(s))
           ctx.save()
-          ctx.globalAlpha = (isHighlighted ? 0.9 : unhighlightedOpacity) * enter.alpha('intersection:' + item.id)
+          ctx.globalAlpha = motion.value('label:' + item.id, isHighlighted ? 0.9 : unhighlightedOpacity) * enter.alpha('intersection:' + item.id)
           ctx.fillStyle = textColor
           ctx.font = valueFont
           ctx.fillText(formatVennValue(item.size), item.labelX, item.labelY)
@@ -251,7 +255,7 @@ export function createVennCanvas ({
   ).subscribe(data => {
     highlightIds = new Set(data.highlight)
     unhighlightedOpacity = data.styles.unhighlightedOpacity
-    scheduler.request()
+    motion.update(data.highlight.length ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration)
   })
 
   const hitTestCtx = document.createElement('canvas').getContext('2d')
@@ -296,6 +300,7 @@ export function createVennCanvas ({
   return () => {
     destroy$.next()
     destroy$.complete()
+    motion.stop()
     enter.stop()
     scheduler.stop()
     events.destroy()

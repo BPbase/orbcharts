@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, map, shareReplay, Subject, takeUntil } from 'rxjs'
 import { defineSVGLayer, validateObject } from '@orbcharts/core'
@@ -287,9 +288,8 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
       .pipe(takeUntil(destroy$))
       .subscribe(({ groups, highlighted, plugin }) => {
         const ids = new Set(highlighted.map(d => d.id))
-        groups.interrupt('highlight')
-        if (ids.size) groups.style('opacity', d => ids.has(d.id) ? 1 : plugin.styles.unhighlightedOpacity)
-        else groups.transition('highlight').style('opacity', 1)
+        highlightOpacity(groups, ids.size > 0, plugin.styles, d =>
+          !ids.size || ids.has(d.id) ? 1 : plugin.styles.unhighlightedOpacity)
       })
 
     return () => {
