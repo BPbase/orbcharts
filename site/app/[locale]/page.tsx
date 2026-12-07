@@ -1,3 +1,4 @@
+import { pageMetadata, siteUrl } from '@/lib/seo'
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { HomeDataProvider } from '@/components/home/HomeData'
@@ -13,10 +14,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'Home' })
-  return {
-    title: t('title'),
-    description: `${t('subtitle')} — ${t('description')}`,
-  }
+  return pageMetadata(locale, '', t('subtitle'), t('description'))
 }
 
 export default async function HomePage({ params }: Props) {
@@ -29,8 +27,7 @@ export default async function HomePage({ params }: Props) {
     name: 'OrbCharts',
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'Web',
-    url: 'https://bpbase.github.io/orbcharts',
-    softwareVersion: '4.1.1',
+    url: siteUrl + '/' + locale,
     offers: { '@type': 'Offer', price: '0' },
   }
 
