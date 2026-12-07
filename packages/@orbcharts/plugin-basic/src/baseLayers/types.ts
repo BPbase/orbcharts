@@ -1,3 +1,5 @@
+import type { LineCurve, AreaCurve } from '../utils/d3Registry'
+import type { NumberFormat, DateFormat } from '../types/PluginParams'
 import type { ColorType, EventData } from '@orbcharts/core'
 import type { Placement } from '../types/Common'
 import type { ComputedDatum } from '../types';
@@ -7,18 +9,18 @@ import type { ComputedDatum } from '../types';
 export interface BaseBarsParams {
     barWidth: number | 'auto';
     barPadding: number;
-    barGroupPadding: number;
+    barGroupPadding: number | 'auto';
     barRadius: number | boolean;
 }
 export interface BaseStackedBarsParams {
     barWidth: number | 'auto';
-    barGroupPadding: number;
+    barGroupPadding: number | 'auto';
     barRadius: number | boolean;
 }
 export interface BaseBarsTriangleParams {
     barWidth: number | 'auto';
     barPadding: number;
-    barGroupPadding: number;
+    barGroupPadding: number | 'auto';
     linearGradientOpacity: [number, number];
 }
 export interface BaseDotsParams {
@@ -29,9 +31,9 @@ export interface BaseDotsParams {
     onlyShowHighlighted: boolean;
 }
 export interface BaseCategoryAxisParams {
-    label: string;
-    labelOffset: [number, number];
-    labelColorType: ColorType;
+    title: string;
+    titleOffset: [number, number];
+    titleColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
     /** 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'） */
@@ -40,7 +42,7 @@ export interface BaseCategoryAxisParams {
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
-    tickFullLineDasharray: string;
+    tickLineDashArray: string;
     tickColorType: ColorType;
     /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉 */
     tickTextRotate: number | 'auto';
@@ -59,19 +61,19 @@ export interface BaseLegendParams {
         listRectRadius: number;
     }>;
 }
-export interface BaseLineAreasParams {
-    lineCurve: string;
+export interface BaseAreasParams {
+    lineCurve: AreaCurve;
     linearGradientOpacity: [number, number];
 }
 export interface BaseLinesParams {
-    lineCurve: string;
+    lineCurve: LineCurve;
     lineWidth: number;
 }
 export interface BaseOrdinalBubblesParams {
     bubble: {
-        sizeAdjust: number;
-        arcScaleType: 'area' | 'radius';
-        valueLinearOpacity: [number, number];
+        sizeFactor: number;
+        sizeScaleType: 'area' | 'radius';
+        opacityRange: [number, number];
     };
     itemLabel: {
         padding: number;
@@ -115,7 +117,14 @@ export interface BaseTooltipStyle {
     // seriesColors: string[];
 }
 export interface BaseTooltipUtils {
+    /** @deprecated 請改用 formatNumber（依圖表語系格式化） */
     toCurrency: (num: number | null) => string;
+    /** 依圖表語系格式化數字，format 預設 'auto'（寫法同各 Plugin 的數字格式參數） */
+    formatNumber: (value: number | null, format?: NumberFormat) => string;
+    /** 依圖表語系格式化日期，format 預設 'auto'（寫法同 DateFormat）；無效的日期輸出空字串 */
+    formatDate: (date: Date | number | null, format?: DateFormat) => string;
+    /** 資料的類別名稱：類別為時間（encoding.category.type 'time'）時依語系顯示日期，否則為原本的類別名稱 */
+    formatCategory: (datum: { category?: string, categoryTime?: number | null }, format?: DateFormat) => string;
     measureTextWidth(text: string, size?: number): number;
 }
 export type BaseTooltipParams = {
@@ -133,51 +142,51 @@ export type BaseTooltipParams = {
     }) => string[] | string);
 };
 export interface BaseValueAxisParams {
-    label: string;
-    labelOffset: [number, number];
-    labelColorType: ColorType;
+    title: string;
+    titleOffset: [number, number];
+    titleColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
     ticks: number | 'auto' | null;
-    tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue);
+    tickFormat: NumberFormat;
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
-    tickFullLineDasharray: string;
+    tickLineDashArray: string;
     tickColorType: ColorType;
     tickTextRotate: number;
     tickTextColorType: ColorType;
 }
 export interface BaseXAxisParams {
-    label: string;
-    labelOffset: [number, number];
-    labelColorType: ColorType;
+    title: string;
+    titleOffset: [number, number];
+    titleColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
     ticks: number | 'auto' | null;
-    tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue);
+    tickFormat: NumberFormat;
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
-    tickFullLineDasharray: string;
+    tickLineDashArray: string;
     tickColorType: ColorType;
     tickTextColorType: ColorType;
 }
 export interface BaseYAxisParams {
-    label: string;
-    labelOffset: [number, number];
-    labelColorType: ColorType;
+    title: string;
+    titleOffset: [number, number];
+    titleColorType: ColorType;
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
     ticks: number | 'auto' | null;
-    tickFormat: string | ((text: d3.NumberValue) => string | d3.NumberValue);
+    tickFormat: NumberFormat;
     tickLineVisible: boolean;
     tickPadding: number;
     tickFullLine: boolean;
-    tickFullLineDasharray: string;
+    tickLineDashArray: string;
     tickColorType: ColorType;
     tickTextColorType: ColorType;
 }

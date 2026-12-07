@@ -1,3 +1,6 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
+import type { ComputedDatumGrid } from '../../types/ComputedData'
+import { createFramePlayback } from '../../utils/framePlayback'
 import {
   shareReplay,
   map,
@@ -6,10 +9,11 @@ import {
   distinctUntilChanged,
   BehaviorSubject,
   Subject,
+  take,
   takeUntil
 } from 'rxjs'
 import type { RacingPlotExtendContext, RacingPlotPluginParams, RacingPlotAllLayerParams } from './types'
-import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_RACING_PLOT_PLUGIN_PARAMS } from './defaults'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 import {
@@ -34,13 +38,15 @@ import {
   rankedScaleListObservable
 } from './contextObservables'
 import { RacingBar } from './layers/RacingBar'
+import { RacingLine, RacingAxes } from './layers/RacingLine'
+import { RacingBubble } from './layers/RacingBubble'
 import { SeriesLabel } from './layers/SeriesLabel'
-import { CounterText } from './layers/CounterText'
+import { FrameLabel } from './layers/FrameLabel'
 import { ValueAxis } from './layers/ValueAxis'
 import { ValueLabel } from './layers/ValueLabel'
 import { createAutoPadding } from '../../utils/autoPadding'
 
-export const RacingPlot = defineSVGPlugin<
+export const RacingPlot = definePlotPlugin<
   RacingPlotExtendContext,
   RacingPlotPluginParams,
   RacingPlotAllLayerParams
@@ -49,11 +55,12 @@ export const RacingPlot = defineSVGPlugin<
   defaultParams: DEFAULT_RACING_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（RacingBar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [ValueAxis, RacingBar, ValueLabel, SeriesLabel, CounterText],
+  dataLayers: ['RacingBar', 'RacingBubble', 'RacingLine'],
+  layers: [ValueAxis, RacingBar, ValueLabel, SeriesLabel, FrameLabel, RacingBubble, RacingLine, RacingAxes],
   setup: (props) => {
     const destroy$ = new Subject<void>()
 
-    // ---- currentFrameIndex (driven by autorun or external) ----
+    // ---- currentFrameIndex (driven by autoplay or external) ----
     const currentFrameIndex$ = new BehaviorSubject<number>(0)
 
     // ---- select grid dataset ----
@@ -72,6 +79,7 @@ export const RacingPlot = defineSVGPlugin<
     // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
     const autoPadding = createAutoPadding({
       pluginName: 'RacingPlot',
+      size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
       plugins$: props.context.plugins$,
       updateShared: props.updateShared
@@ -93,11 +101,18 @@ export const RacingPlot = defineSVGPlugin<
       selectedGridData$
     }).pipe(shareReplay(1))
 
-    const containerSize$ = containerSizeObservable({
-      layout$,
+    const afterAxes = autoPadding.afterInitialAxes(layout$, {
+      ValueAxis: ['ValueAxis'], SeriesLabel: ['SeriesLabel']
+    })
+    // The axis measures the provisional container. Compute rank positions from
+    // the settled layout so the first rank never sees a cached provisional size.
+    const getContainerSize = (source: typeof layout$) => containerSizeObservable({
+      layout$: source,
       containerPosition$: gridContainerPosition$,
       container$: props.pluginParams$.pipe(map(() => DEFAULT_CONTAINER))
     }).pipe(shareReplay(1))
+    const containerSize$ = getContainerSize(layout$)
+    const rankingContainerSize$ = getContainerSize(layout$.pipe(afterAxes))
 
     const datumList$ = computedData$.pipe(map(d => d.flat()), shareReplay(1))
 
@@ -136,14 +151,14 @@ export const RacingPlot = defineSVGPlugin<
     }).pipe(shareReplay(1))
 
     const computedRankedAmount$ = computedRankedAmountObservable({
-      containerSize$,
+      containerSize$: rankingContainerSize$,
       visibleComputedData$,
       fontSizePx$,
       limit$: props.pluginParams$.pipe(map(p => p.rankedScale.limit))
     }).pipe(shareReplay(1))
 
     const rankedItemHeight$ = rankedItemHeightObservable({
-      containerSize$,
+      containerSize$: rankingContainerSize$,
       fontSizePx$,
       computedRankedAmount$
     }).pipe(shareReplay(1))
@@ -153,50 +168,23 @@ export const RacingPlot = defineSVGPlugin<
       rankedItemHeight$
     }).pipe(shareReplay(1))
 
-    // ---- autorun ----
-    let autorunTimer: ReturnType<typeof setTimeout> | null = null
-
-    const stopAutorun = () => {
-      if (autorunTimer != null) {
-        clearTimeout(autorunTimer)
-        autorunTimer = null
-      }
-    }
-
-    // When data changes (new dataset selected), reset frame index to 0
-    computedData$.pipe(takeUntil(destroy$)).subscribe(() => {
-      stopAutorun()
-      currentFrameIndex$.next(0)
-    })
-
+    // ---- autoplay ----
+    const player = createFramePlayback(() => currentFrameIndex$.value, i => currentFrameIndex$.next(i))
+    let previousData: ComputedDatumGrid[][] | undefined
     combineLatest({
-      pluginParams: props.pluginParams$,
-      maxFrameIndex: maxFrameIndex$
-    }).pipe(
-      takeUntil(destroy$)
-    ).subscribe(({ pluginParams, maxFrameIndex }) => {
-      stopAutorun()
-
-      if (!pluginParams.autorun) return
-
-      const advance = () => {
-        autorunTimer = setTimeout(() => {
-          const current = currentFrameIndex$.getValue()
-          if (current < maxFrameIndex) {
-            currentFrameIndex$.next(current + 1)
-            advance()
-          } else if (pluginParams.loop) {
-            currentFrameIndex$.next(0)
-            advance()
-          }
-        }, pluginParams.frameInterval)
-      }
-
-      advance()
+      data: computedData$, params: props.pluginParams$, ready: rankedScaleList$.pipe(take(1))
+    }).pipe(takeUntil(destroy$)).subscribe(({ data, params }) => {
+      const reset = previousData !== data
+      previousData = data
+      if (reset) currentFrameIndex$.next(0)
+      player.configure((data[0]?.length ?? 0) - 1, params.frameInterval, params.loop, params.autoplay, reset)
     })
 
     // ---- extend context ----
     const extendsContext: RacingPlotExtendContext = {
+      playing$: player.playing$,
+      frameProgress: player.progress,
+      togglePlayback: player.toggle,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
@@ -207,10 +195,10 @@ export const RacingPlot = defineSVGPlugin<
       seriesLabels$,
       SeriesDataMap$,
       CategoryDataMap$,
-      visibleComputedData$,
+      visibleComputedData$: visibleComputedData$.pipe(afterAxes),
       currentFrameIndex$,
       maxFrameIndex$,
-      currentFrameLabel$,
+      currentFrameLabel$: currentFrameLabel$.pipe(afterAxes),
       xScale$,
       racingRankedSeriesData$,
       computedRankedAmount$,
@@ -225,7 +213,7 @@ export const RacingPlot = defineSVGPlugin<
 
     return () => {
       autoPadding.destroy()
-      stopAutorun()
+      player.destroy()
       destroy$.next()
       destroy$.complete()
     }
@@ -235,7 +223,7 @@ export const RacingPlot = defineSVGPlugin<
       styles: { toBeTypes: ['object'] },
       visibleFilter: { toBeTypes: ['Function'] },
       // valueAxis: { toBeTypes: ['object'] },
-      autorun: { toBeTypes: ['boolean'] },
+      autoplay: { toBeTypes: ['boolean'] },
       loop: { toBeTypes: ['boolean'] },
       frameInterval: { toBeTypes: ['number'] },
       graphicRenderer: {
@@ -243,6 +231,7 @@ export const RacingPlot = defineSVGPlugin<
         test: (value: any) => value === 'svg' || value === 'canvas'
       }
     })
+    if (result.status === 'success' && params.styles) return validateObject(params.styles, MOTION_VALIDATOR_RULES)
     return result
   }
 })

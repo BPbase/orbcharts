@@ -1,9 +1,9 @@
 ---
 title: Animation
-description: Control chart transitions with styles.transitionDuration and styles.transitionEase; defaults vary by Plugin.
+description: Set the timing of data, viewport and highlight transitions.
 nav:
   group: Guides
-  order: 3
+  order: 7
 related:
   - /docs/api/plugin-api
   - /docs/plugins/grid-plot
@@ -11,24 +11,20 @@ related:
 
 # Animation
 
-OrbCharts smoothly transitions when data or parameters change. The animation is controlled by two fields in each chart Plugin's `styles`:
+All chart Plugins share four duration settings. Each accepts a finite, non-negative number. Set a duration to `0` for an immediate change.
 
-- `transitionDuration`: animation duration (milliseconds).
-- `transitionEase`: the easing function (a D3 ease name, e.g. `'easeCubic'`, `'easeLinear'`).
+| Style parameter | Default (ms) | Applies to |
+|---|---:|---|
+| `transitionDuration` | 500 | Mark entry and geometry changes when updating data or parameters |
+| `viewportTransitionDuration` | 100 | Marks and axes moving to a new viewport during zoom or pan |
+| `highlightEnterDuration` | 0 | Entering or switching highlight targets |
+| `highlightLeaveDuration` | 200 | Restoring the original appearance when clearing a highlight |
 
-`styles` is the shared visual style across all chart Plugins; for its full structure see [Plugin API](/docs/api/plugin-api).
+When zooming a scatter bubble chart, position follows `viewportTransitionDuration` and radius follows `transitionDuration`. Playback intervals and force simulations retain their own settings.
 
-## Defaults vary by Plugin
+A horizontal drag in ScatterPlot updates X immediately. If the visible data changes the automatic Y extent, Y follows the viewport duration. XYGuide and CategoryGuide place their lines and labels at the current pointer or category immediately.
 
-Different charts need different pacing, so the defaults vary by Plugin. For example:
-
-| Plugin | `transitionDuration` | `transitionEase` |
-|---|---|---|
-| GridPlot | `800` | `'easeCubic'` |
-| ScatterPlot | `100` | `'easeCubic'` |
-| RacingPlot | `500` | `'easeLinear'` |
-
-> **Note**: The table above is illustrative. Refer to each Plugin's page for its actual defaults. RacingPlot uses `'easeLinear'` so that consecutive ranking animations move at a constant speed rather than speeding up and slowing down.
+Plugins with a `transitionEase` setting accept D3 easing names such as `easeCubic` and `easeLinear`.
 
 ## Adjusting the animation
 
@@ -44,6 +40,9 @@ const plugin = new GridPlot({
   ValueAxis: {},
   styles: {
     transitionDuration: 1200,
+    viewportTransitionDuration: 100,
+    highlightEnterDuration: 80,
+    highlightLeaveDuration: 200,
     transitionEase: 'easeCubicInOut',
   },
 })
@@ -56,7 +55,7 @@ plugin.updateParams({
 
 `updateParams` deep-merges with the existing params, so you only supply the fields you want to change—everything else (including each Layer's settings) stays put.
 
-> **Tip**: Set `transitionDuration` to `0` to disable animation, which suits scenarios that need instant response without a transition effect.
+
 
 ## Related
 

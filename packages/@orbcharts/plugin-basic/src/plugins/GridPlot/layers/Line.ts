@@ -1,3 +1,5 @@
+import { isLineCurve } from '../../../utils/d3Registry'
+import { isLineDashArray } from '../../../utils/referenceValues'
 import * as d3 from 'd3'
 import { map, Subject, takeUntil } from 'rxjs'
 import type { GridPlotLineParams, GridPlotPluginParams } from '../types'
@@ -19,9 +21,9 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
   initShow: false,
   validator: (params) => {
     const result = validateObject(params, {
-      lineCurve: {
-        toBeTypes: ['string']
-      },
+      accumulate: { toBe: 'none | sum | percent', test: value => ['none', 'sum', 'percent'].includes(value) },
+      lineCurve: { toBe: 'LineCurve', test: isLineCurve },
+      lineDashArray: { toBe: 'none | dash lengths', test: isLineDashArray },
       lineWidth: {
         toBeTypes: ['number']
       },
@@ -32,6 +34,7 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
   setup: {
     svg: ({ svgG, pluginParams$, layerParams$, context }) => {
 
+      const accumulate = layerParams$.subscribe(p => context.setLineAccumulate(p.accumulate))
       const destroy$ = new Subject()
 
       context.layout$
@@ -50,17 +53,17 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
         computedData$: context.computedData$,
         // computedAxesData$: context.computedAxesData$,
         // visibleComputedData$: context.visibleComputedData$,
-        visibleComputedAxesData$: context.visibleComputedAxesData$,
+        visibleComputedAxesData$: context.lineAxesData$,
         seriesLabels$: context.seriesLabels$,
         SeriesDataMap$: context.SeriesDataMap$,
-        CategoryDataMap$: context.CategoryDataMap$,
+        CategoryDataMap$: context.lineCategoryDataMap$,
         baseLineParams$: layerParams$,
-        pluginParams$,
+        pluginParams$: context.hitPluginParams$,
         styles$: pluginParams$.pipe(
           map(params => params.styles),
         ),
         gridAxesTransform$: context.gridAxesTransform$,
-        gridGraphicTransform$: context.gridGraphicTransform$,
+        gridGraphicTransform$: context.lineGraphicTransform$,
         gridAxesSize$: context.gridAxesSize$,
         gridHighlight$: context.gridHighlight$,
         gridContainerPosition$: context.gridContainerPosition$,
@@ -73,32 +76,40 @@ export const Line = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gri
       return () => {
         destroy$.next(undefined)
         unsubscribeBaseBars()
+        accumulate.unsubscribe()
+        context.setLineAccumulate('none')
       }
     },
     canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
-      return createBaseLineCanvas({
+      const accumulate = layerParams$.subscribe(p => context.setLineAccumulate(p.accumulate))
+      const cleanup = createBaseLineCanvas({
         canvas,
         pluginName,
         layerName,
         size$: context.size$,
         layout$: context.layout$,
         computedData$: context.computedData$,
-        visibleComputedAxesData$: context.visibleComputedAxesData$,
+        visibleComputedAxesData$: context.lineAxesData$,
         seriesLabels$: context.seriesLabels$,
-        CategoryDataMap$: context.CategoryDataMap$,
-        pluginParams$,
+        CategoryDataMap$: context.lineCategoryDataMap$,
+        pluginParams$: context.hitPluginParams$,
         baseLineParams$: layerParams$,
         styles$: pluginParams$.pipe(
           map(params => params.styles),
         ),
         gridAxesTransform$: context.gridAxesTransform$,
-        gridGraphicTransform$: context.gridGraphicTransform$,
+        gridGraphicTransform$: context.lineGraphicTransform$,
         gridAxesSize$: context.gridAxesSize$,
         gridHighlight$: context.gridHighlight$,
         gridContainerPosition$: context.gridContainerPosition$,
         allContainerPosition$: context.gridContainerPosition$,
         eventTrigger$: context.eventTrigger$
       })
+      return () => {
+        cleanup()
+        accumulate.unsubscribe()
+        context.setLineAccumulate('none')
+      }
     }
   }
 })

@@ -1,59 +1,71 @@
-import type { RawData, RawDataColumn, DeepPartial, Encoding } from '@orbcharts/core'
+import type { DeepPartial, Encoding } from '@orbcharts/core'
 
-/**
- * 首頁「快速展示」共用資料 ——
- * entities 是唯一的資料來源：Bar / Bubble / XY Bubble / Categorical Bubble / Ranked Bubble
- * 這 5 種圖表直接原封不動共用這份陣列（只是 Plugin 讀取的欄位不同）。
- * Network Bubble / TreeMap 需要「關聯」而非「數值」，資料模型本質不同，
- * 因此在 entities 之外，各自只附加極少量的結構資料（邊 / 分組節點）。
- *
- * entities 裡的 parent 欄位只有 TreeMap（tree 格式）會讀取，其餘 5 種圖表完全不理會它——
- * 但為了讓「資料」面板顯示的內容跟實際餵給圖表的資料一字不差，
- * 這裡直接把 parent 寫死在 entities 本身，不在執行期另外用 .map() 動態補上。
- */
-export const entities: RawDataColumn[] = [
-  { id: 'mobile', name: 'Mobile', series: 'Personal', category: 'Mobile', parent: 'Personal', value: 45, x: 3.2, y: 2.1, z: 45 },
-  { id: 'wearable', name: 'Wearable', series: 'Personal', category: 'Wearable', parent: 'Personal', value: 6, x: 1.5, y: 0.8, z: 6 },
-  { id: 'desktop', name: 'Desktop', series: 'Shared', category: 'Desktop', parent: 'Shared', value: 28, x: 6.5, y: 4.8, z: 28 },
-  { id: 'tablet', name: 'Tablet', series: 'Shared', category: 'Tablet', parent: 'Shared', value: 17, x: 5.1, y: 3.4, z: 17 },
-  { id: 'tv', name: 'TV', series: 'Shared', category: 'TV', parent: 'Shared', value: 10, x: 8.0, y: 1.2, z: 10 },
-]
+const companies = [
+  { id: 'aurora', names: ['極光遊戲', 'Aurora Games'], sector: 'games', market: 'business', capital: 18, revenue: 90, profit: 18, holdings: { pixel: 30 } },
+  { id: 'pixel', names: ['像素工房', 'Pixel Works'], sector: 'games', market: 'consumer', capital: 4, revenue: 36, profit: 9, holdings: {} },
+  { id: 'starport', names: ['星港互動', 'Starport'], sector: 'games', market: 'consumer', capital: 8, revenue: 54, profit: 12, holdings: {} },
+  { id: 'bridge', names: ['星橋平台', 'Starbridge'], sector: 'platform', market: 'consumer', capital: 24, revenue: 108, profit: 27, holdings: { aurora: 20, starport: 35, lightbox: 15 } },
+  { id: 'cloud', names: ['雲帆服務', 'Cloudsail'], sector: 'platform', market: 'business', capital: 12, revenue: 48, profit: 8, holdings: { bridge: 10 } },
+  { id: 'lightbox', names: ['光盒科技', 'Lightbox'], sector: 'hardware', market: 'consumer', capital: 32, revenue: 120, profit: 10, holdings: { pixel: 12 } },
+  { id: 'prism', names: ['稜鏡晶片', 'Prism Chips'], sector: 'hardware', market: 'business', capital: 20, revenue: 40, profit: 6, holdings: { lightbox: 25 } },
+] as const
 
-/** TreeMap 專用：一個根節點 + 2 個分組節點，讓 entities 掛在自己的 parent 底下 */
-export const treeGroups: RawDataColumn[] = [
-  { id: 'root', name: 'All Devices', value: null },
-  { id: 'Personal', name: 'Personal', parent: 'root', value: null },
-  { id: 'Shared', name: 'Shared', parent: 'root', value: null },
-]
-
-export const treeData: RawData = [...entities, ...treeGroups]
-
-/** Network Bubble 專用：少量代表裝置之間關聯的邊 */
-export const edges: RawDataColumn[] = [
-  { id: 'edge-1', source: 'mobile', target: 'desktop', value: 2 },
-  { id: 'edge-2', source: 'mobile', target: 'wearable', value: 2 },
-  { id: 'edge-3', source: 'desktop', target: 'tablet', value: 2 },
-  { id: 'edge-4', source: 'tablet', target: 'tv', value: 2 },
-]
-
-export const graphData: RawData = [...entities, ...edges]
-
-/** 一般情況下的 Encoding：series 分組著色（Personal / Shared） */
-export const defaultEncoding: DeepPartial<Encoding> = {
-  series: { ignore: false },
-  color: { by: 'series' },
+export function fields(locale: string) {
+  return locale === 'zh'
+    ? { sector: '產業', market: '主要市場', capital: '資本額', profit: '營業利益', margin: '營業利益率', revenue: '數值' }
+    : { sector: 'sector', market: 'market', capital: 'capital', profit: 'profit', margin: 'margin', revenue: 'value' }
 }
 
-/**
- * CategoricalPlot 的類別軸範圍是由「排序後第一個 series 的資料筆數」決定
- * （而非跨 series 的全域類別聯集）。Personal 只有 2 筆、Shared 有 3 筆，
- * 若沿用預設的 series 分組，Shared 的類別會被裁切掉。
- * 這裡改用 category 分組著色：5 筆資料視為單一 series、各自依 category 上色，
- * 剛好符合 CategoricalPlot「每個類別一顆泡泡」的設計，也不需要更動 entities 本身。
- */
-export const categoricalEncoding: DeepPartial<Encoding> = {
-  series: { ignore: true },
-  color: { by: 'category' },
+function buildDataset(language: 0 | 1) {
+  const labels = { games: ['遊戲', 'Games'], platform: ['平台', 'Platforms'], hardware: ['硬體', 'Hardware'],
+    business: ['企業客戶', 'Business'], consumer: ['消費者', 'Consumer'] }
+  const f = fields(language === 0 ? 'zh' : 'en')
+  const entities = companies.map(c => ({
+    id: c.id, name: c.names[language], [f.sector]: labels[c.sector][language], [f.market]: labels[c.market][language],
+    parent: c.sector, [f.revenue]: c.revenue, [f.capital]: c.capital, [f.profit]: c.profit,
+    [f.margin]: Number((100 * c.profit / c.revenue).toFixed(1)),
+  }))
+  const treeGroups = [
+    { id: 'root', name: ['全部公司', 'All companies'][language], [f.revenue]: null },
+    ...Array.from(new Set(companies.map(c => c.sector)), sector => ({
+      id: sector, name: labels[sector][language], parent: 'root', [f.revenue]: null,
+    })),
+  ]
+  const edges = companies.flatMap(c => Object.entries(c.holdings).map(([target, pct]) => ({
+    source: c.id, target, name: pct + '%', [f.revenue]: pct,
+  })))
+  return { entities, edges, treeGroups, flat: entities, graph: [...entities, ...edges], tree: [...entities, ...treeGroups] }
+}
+
+const datasets = { zh: buildDataset(0), en: buildDataset(1) }
+export function homeDemoData(locale: string) {
+  return locale === 'en' ? datasets.en : datasets.zh
+}
+
+export function homeEncoding(locale: string, view?: DemoViewKey): DeepPartial<Encoding> {
+  const f = fields(locale)
+  const categories = ['categoricalBubble', 'radar', 'waffle', 'rose'].includes(view ?? '')
+  return {
+    series: { from: f.sector, ignore: categories },
+    category: { from: view === 'waffle' ? f.sector : 'name' },
+    value: { from: f.revenue },
+    color: { by: categories ? 'category' : 'series' },
+    multivariate: [{ from: f.revenue, name: 'x' }, { from: f.margin, name: 'y' }, { from: f.capital, name: 'z' }],
+  }
+}
+const axisText = {
+  zh: { company: '公司', sector: '產業', market: '主要市場', revenue: '年營收（億元）', average: '平均年營收（億元）', margin: '營業利益率（%）' },
+  en: { company: 'Company', sector: 'Sector', market: 'Market', revenue: 'Revenue (NT$100m)', average: 'Mean revenue (NT$100m)', margin: 'Operating margin (%)' },
+}
+
+export function companyAxes(locale: string, category: 'company' | 'sector' | 'market' = 'company', average = false) {
+  const text = axisText[locale === 'en' ? 'en' : 'zh']
+  return { CategoryAxis: { title: text[category] }, ValueAxis: { title: average ? text.average : text.revenue } }
+}
+
+export function financialAxes(locale: string) {
+  const text = axisText[locale === 'en' ? 'en' : 'zh']
+  return { XYAxes: { xAxis: { title: text.revenue }, yAxis: { title: text.margin } } }
 }
 
 /** 輪播的視覺呈現：對應要切換的 Plugin + Layer 組合 */
@@ -61,7 +73,17 @@ export const demoViews = [
   {
     key: 'bar',
     dataset: 'flat',
-    code: "new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })",
+    code: (locale: string) => 'new GridPlot(' + JSON.stringify({ Bar: {}, ...companyAxes(locale) }, null, 2) + ')',
+  },
+  {
+    key: 'networkBubble',
+    dataset: 'graph',
+    code: "new NetworkPlot({ graphicRenderer: 'svg', ForceDirectedBubble: {} })",
+  },
+  {
+    key: 'xyBubble',
+    dataset: 'flat',
+    code: (locale: string) => 'new ScatterPlot(' + JSON.stringify({ Bubble: {}, ...financialAxes(locale) }, null, 2) + ')',
   },
   {
     key: 'bubble',
@@ -69,26 +91,24 @@ export const demoViews = [
     code: 'new PartitionPlot({ Bubble: {} })',
   },
   {
-    key: 'xyBubble',
-    dataset: 'flat',
-    code: 'new ScatterPlot({ Bubble: {}, XYAxes: {} })',
-  },
-  {
     key: 'categoricalBubble',
     dataset: 'flat',
-    code: 'new CategoricalPlot({ RaisedBubble: {}, CategoryAxis: {}, ValueAxis: {} })',
-    encoding: categoricalEncoding,
-    encodingCode: "chart.updateEncoding({ series: { ignore: true }, color: { by: 'category' } })",
+    code: (locale: string) => 'new GridPlot(' + JSON.stringify({ CategoryBubble: {}, ...companyAxes(locale) }, null, 2) + ')',
   },
   {
-    key: 'rankedBubble',
+    key: 'radar',
     dataset: 'flat',
-    code: 'new RankedPlot({ RankedBubble: {}, RankAxis: {}, CategoryAxis: {} })',
+    code: (locale: string) => 'new PolarPlot(' + JSON.stringify({ Radar: {}, PolarAxis: companyAxes(locale).ValueAxis }, null, 2) + ')',
   },
   {
-    key: 'networkBubble',
-    dataset: 'graph',
-    code: 'new NetworkPlot({ ForceDirectedBubble: {} })',
+    key: 'waffle',
+    dataset: 'flat',
+    code: 'new PartitionPlot({ Waffle: {} })',
+  },
+  {
+    key: 'rose',
+    dataset: 'flat',
+    code: 'new PartitionPlot({ Rose: {}, RoseLabel: {} })',
   },
   {
     key: 'treeMap',

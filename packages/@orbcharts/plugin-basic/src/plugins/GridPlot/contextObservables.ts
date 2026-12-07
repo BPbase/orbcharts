@@ -1,3 +1,7 @@
+import { gridViewportUpdates, trackPanDomain } from '../../utils/directPan'
+import { scaleLinear } from 'd3'
+import type { GridCategoryScale } from '../../utils/continuousTime'
+import { centerStackSeries } from './specialLayout'
 import {
   combineLatest,
   distinctUntilChanged,
@@ -31,6 +35,10 @@ import { calcContainerPositionScaled } from '../../utils/orbchartsUtils'
 import { getMinMaxValue } from '../../utils/orbchartsUtils'
 import { calcContainerPosition } from '../../utils/orbchartsUtils'
 import { ContainerSize, TransformData } from '../..'
+import type { ComputedStackedAxesDataGrid } from './types'
+import type { StackLayout } from '../../utils/stackLayout'
+import { calcStackLayout, calcUnstackedLayout, getStackExtent, toSymmetricExtent } from '../../utils/stackLayout'
+import { resolveNumberFormatParams } from '../../utils/format'
 
 // ---- helper functions ----
 
@@ -135,57 +143,86 @@ export const gridComputedDataObservable = ({ selectedGridData$, pluginParams$ }:
   )
 }
 
-export const gridComputedAxesDataObservable = ({ computedData$, categoryAxis$, valueAxis$, direction$, layout$ }: {
+// 未篩選category範圍前的category scale（ * 不受到dataFormatter設定影響）
+function createOriginCategoryScale (categoryAmount: number, direction: AxisDirection, layout: Layout) {
+  const categoryAxisWidth = isDirectionHorizontal(direction)
+    ? layout.height
+    : layout.width
+  const categoryEndIndex = categoryAmount > 0 ? categoryAmount - 1 : 0
+  const categoryScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
+    maxValue: categoryEndIndex,
+    minValue: 0,
+    axisWidth: categoryAxisWidth,
+    scaleDomain: [0, categoryEndIndex], // 不使用dataFormatter設定
+    scaleRange: [0, 1] // 不使用dataFormatter設定
+  })
+
+  return categoryScale
+}
+
+// 未篩選category範圍及visible前的value scale（ * 不受到dataFormatter設定影響）
+function createOriginValueScale ([min, max]: [number, number], direction: AxisDirection, layout: Layout) {
+  const valueAxisWidth = isDirectionHorizontal(direction)
+    ? layout.width
+    : layout.height
+
+  let minValue = min
+  let maxValue = max
+  if (minValue === maxValue && maxValue === 0) {
+    // 避免最大及最小值相同造成無法計算scale
+    maxValue = 1
+  }
+
+  const valueScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
+    maxValue,
+    minValue,
+    axisWidth: valueAxisWidth,
+    scaleDomain: ['auto', 'auto'], // 不使用dataFormatter設定
+    scaleRange: [0, 1] // 不使用dataFormatter設定
+  })
+
+  return valueScale
+}
+
+/**
+ * mirrorSeries 指定的 series 數值改為負值（只用於計算座標與數值範圍，資料本身的 value 不變，Tooltip 仍顯示原始數值）
+ */
+export const signedComputedDataObservable = ({ computedData$, mirrorSeries$ }: {
   computedData$: Observable<ComputedDatumGrid[][]>
-  categoryAxis$: Observable<ReversibleCategoryAxis>
+  mirrorSeries$: Observable<string[]>
+}): Observable<ComputedDatumGrid[][]> => {
+  return combineLatest({
+    computedData: computedData$,
+    mirrorSeries: mirrorSeries$
+  }).pipe(
+    debounceTime(0),
+    map(({ computedData, mirrorSeries }) => {
+      if (!mirrorSeries.length) {
+        return computedData
+      }
+      const mirrorSet = new Set(mirrorSeries)
+      return computedData.map(series => series.map(datum => {
+        return mirrorSet.has(datum.series) && datum.value != null
+          ? { ...datum, value: -datum.value }
+          : datum
+      }))
+    })
+  )
+}
+
+export const gridComputedAxesDataObservable = ({ computedData$, signedComputedData$, categoryAxis$, valueAxis$, direction$, layout$ }: {
+  computedData$: Observable<ComputedDatumGrid[][]>
+  // 計算座標用的數值（mirrorSeries 的 series 為負值）；未提供時使用 computedData$
+  signedComputedData$?: Observable<ComputedDatumGrid[][]>
+  categoryAxis$: Observable<GridCategoryScale>
   valueAxis$: Observable<ValueAxis>
   direction$: Observable<AxisDirection>
   layout$: Observable<Layout>
 }): Observable<ComputedLayoutDatumGrid[][]> => {
 
-  // 未篩選category範圍前的category scale（ * 不受到dataFormatter設定影響）
-  function createOriginGroupScale (computedData: ComputedDatumGrid[][], direction: AxisDirection, layout: Layout) {
-    const categoryAxisWidth = isDirectionHorizontal(direction)
-      ? layout.height
-      : layout.width
-    const categoryEndIndex = computedData[0] ? computedData[0].length - 1 : 0
-    const categoryScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
-      maxValue: categoryEndIndex,
-      minValue: 0,
-      axisWidth: categoryAxisWidth,
-      scaleDomain: [0, categoryEndIndex], // 不使用dataFormatter設定
-      scaleRange: [0, 1] // 不使用dataFormatter設定
-    })
-
-    return categoryScale
-  }
-
-  // 未篩選category範圍及visible前的value scale（ * 不受到dataFormatter設定影響）
-  function createOriginValueScale (computedData: ComputedDatumGrid[][], direction: AxisDirection, layout: Layout) {
-    const valueAxisWidth = isDirectionHorizontal(direction)
-      ? layout.width
-      : layout.height
-  
-    const listData = computedData.flat()
-    let [minValue, maxValue] = getMinMaxValue(listData)
-    if (minValue === maxValue && maxValue === 0) {
-      // 避免最大及最小值相同造成無法計算scale
-      maxValue = 1
-    }
-
-    const valueScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
-      maxValue,
-      minValue,
-      axisWidth: valueAxisWidth,
-      scaleDomain: ['auto', 'auto'], // 不使用dataFormatter設定
-      scaleRange: [0, 1] // 不使用dataFormatter設定
-    })
-    
-    return valueScale
-  }
-
   return combineLatest({
     computedData: computedData$,
+    signedComputedData: signedComputedData$ ?? computedData$,
     categoryAxis: categoryAxis$,
     valueAxis: valueAxis$,
     direction: direction$,
@@ -193,14 +230,19 @@ export const gridComputedAxesDataObservable = ({ computedData$, categoryAxis$, v
   }).pipe(
     debounceTime(0),
     map(data => {
-      const categoryScale = createOriginGroupScale(data.computedData, data.direction, data.layout)
-      const valueScale = createOriginValueScale(data.computedData, data.direction, data.layout)
+      const categoryScale = createOriginCategoryScale(data.computedData[0] ? data.computedData[0].length : 0, data.direction, data.layout)
+      const valueScale = createOriginValueScale(getMinMaxValue(data.signedComputedData.flat()), data.direction, data.layout)
+      const width = isDirectionHorizontal(data.direction) ? data.layout.height : data.layout.width
+      const timeScale = data.categoryAxis.scaleType === 'time' ? scaleLinear().domain(data.categoryAxis.scaleDomain as [number, number])
+        .range(data.categoryAxis.reverse ? [width, 0] : [0, width]) : null
       const zeroY = valueScale(0)
 
       return data.computedData.map((seriesData, seriesIndex) => {
         return seriesData.map((categoryDatum, categoryIndex) => {
-          const axisX = categoryScale(categoryIndex)
-          const axisY = valueScale(categoryDatum.value ?? 0)
+          const signedValue = data.signedComputedData[seriesIndex]?.[categoryIndex]?.value ?? categoryDatum.value
+          const axisX = timeScale
+            ? timeScale(categoryDatum.categoryTime!) : categoryScale(categoryIndex)
+          const axisY = valueScale(signedValue ?? 0)
           return {
             ...categoryDatum,
             axisX,
@@ -342,50 +384,187 @@ export const gridContainerPositionObservable = ({ selectedGridData$, pluginParam
   return gridContainerPosition$
 }
 
-// 將原本的value全部替換成加總後的value
-export const computedStackedDataObservables = ({ isSeriesSeprate$, computedData$ }: {
+// -- 堆疊（stackNormalize、stackOffset、stackGroups；計算見 utils/stackLayout.ts） --
+
+/** 堆疊計算結果；separateSeries 時不堆疊（起點為 0），mirrorSeries 的 series 以負值堆疊 */
+export const stackLayoutObservable = ({ computedData$, isSeriesSeprate$, pluginParams$ }: {
+  computedData$: Observable<ComputedData<'grid'>>
+  isSeriesSeprate$: Observable<boolean>
+  pluginParams$: Observable<GridPlotPluginParams>
+}): Observable<StackLayout> => {
+  const jsonEqual = <T>(a: T, b: T) => JSON.stringify(a) === JSON.stringify(b)
+  return combineLatest({
+    computedData: computedData$,
+    isSeriesSeprate: isSeriesSeprate$,
+    center: pluginParams$.pipe(map(p => p.stackCenterSeries), distinctUntilChanged()),
+    normalize: pluginParams$.pipe(map(p => p.stackNormalize), distinctUntilChanged()),
+    offset: pluginParams$.pipe(map(p => p.stackOffset), distinctUntilChanged()),
+    groups: pluginParams$.pipe(map(p => p.stackGroups), distinctUntilChanged(jsonEqual)),
+    mirrorSeries: pluginParams$.pipe(map(p => p.mirrorSeries ?? []), distinctUntilChanged(jsonEqual))
+  }).pipe(
+    debounceTime(0),
+    map(data => {
+      const mirrorSet = new Set(data.mirrorSeries)
+      const getValue = (datum: ComputedDatumGrid) => mirrorSet.has(datum.series)
+        ? -(datum.value as number)
+        : datum.value as number
+      if (data.isSeriesSeprate) {
+        return calcUnstackedLayout(data.computedData, getValue)
+      }
+      const layout = calcStackLayout(data.computedData, {
+        normalize: data.normalize,
+        offset: data.offset,
+        groups: data.groups,
+        getValue
+      })
+      if (data.center != null && (data.offset === 'none' || data.offset === 'expand')) {
+        centerStackSeries(layout, data.computedData, data.center)
+      }
+      return layout
+    })
+  )
+}
+
+/** 堆疊後的資料：value 為堆疊後的終點（StackedValueAxis 使用）；separateSeries 時為原始資料 */
+export const computedStackedDataObservables = ({ isSeriesSeprate$, computedData$, stackLayout$ }: {
   isSeriesSeprate$: Observable<boolean>
   computedData$: Observable<ComputedData<'grid'>>
+  stackLayout$: Observable<StackLayout>
 }): Observable<ComputedData<'grid'>> => {
-  const stackedData$: Observable<ComputedData<'grid'>> = computedData$.pipe(
+  return combineLatest({
+    isSeriesSeprate: isSeriesSeprate$,
+    computedData: computedData$,
+    stackLayout: stackLayout$
+  }).pipe(
+    debounceTime(0),
     map(data => {
-      // 將同一category的value加總起來
-      const stackedValue = new Array(data[0] ? data[0].length : 0)
-        .fill(null)
-        .map((_, i) => {
-          return data.reduce((prev, current) => {
-            if (current && current[i]) {
-              const currentValue = current[i].value == null || current[i].visible == false
-                ? 0
-                : current[i].value!
-              return prev + currentValue
-            }
-            return prev
-          }, 0)
-        })
-      // 將原本的value全部替換成加總後的value
-      const computedData = data.map((series, seriesIndex) => {
-        return series.map((d, i) => {
-          return {
-            ...d,
-            value: stackedValue[i],
-          }
-        })
-      })
-      return computedData
-    }),
-  )
-
-  return isSeriesSeprate$.pipe(
-    switchMap(isSeriesSeprate => {
-      return iif(() => isSeriesSeprate, computedData$, stackedData$)
+      if (data.isSeriesSeprate) {
+        return data.computedData
+      }
+      return data.computedData.map((series, seriesIndex) => series.map((datum, categoryIndex) => {
+        const position = data.stackLayout.data[seriesIndex]?.[categoryIndex]
+        return {
+          ...datum,
+          value: datum.value == null ? datum.value : (position ? position.stackEnd : datum.value)
+        }
+      }))
     })
+  )
+}
+
+/**
+ * 以 0 對稱的數值範圍（有 mirrorSeries 時），並抵銷 valueScale.scaleRange 的留白，讓數值軸的 0 位於正中央：
+ * 數值軸的範圍由 createValueToAxisScale 換算為 [max - (max - min) / (1 - r0), max / r1]，
+ * 因此最小值取 M - (M + M / r1) * (1 - r0)，換算後為 [-M / r1, M / r1]
+ */
+export function toSymmetricAxisExtent (extent: [number, number], scaleRange: [number, number]): [number, number] {
+  const [, m] = toSymmetricExtent(extent)
+  const r0 = scaleRange?.[0] ?? 0
+  const r1 = scaleRange?.[1] ?? 1
+  if (!(r1 > 0) || !(r0 < 1) || m === 0) {
+    return [-m, m]
+  }
+  return [m - (m + m / r1) * (1 - r0), m]
+}
+
+/** 類別範圍內堆疊後的數值範圍（起點與終點皆計入）；有 mirrorSeries 時以 0 對稱 */
+export const filteredStackedMinMaxValueObservable = ({ computedData$, stackLayout$, categoryScaleDomainValue$, symmetric$, valueAxis$ }: {
+  computedData$: Observable<ComputedData<'grid'>>
+  stackLayout$: Observable<StackLayout>
+  categoryScaleDomainValue$: Observable<[number, number]>
+  symmetric$: Observable<boolean>
+  valueAxis$: Observable<ValueAxis>
+}): Observable<[number, number]> => {
+  return combineLatest({
+    computedData: computedData$,
+    stackLayout: stackLayout$,
+    categoryScaleDomainValue: categoryScaleDomainValue$,
+    symmetric: symmetric$,
+    valueAxis: valueAxis$
+  }).pipe(
+    debounceTime(0),
+    map(data => {
+      const extent = getStackExtent(data.computedData, data.stackLayout.data, data.categoryScaleDomainValue)
+      return data.symmetric ? toSymmetricAxisExtent(extent, data.valueAxis.scaleRange) : extent
+    })
+  )
+}
+
+/** 堆疊後有座標的資料（座標系同 computedAxesData，但數值範圍為堆疊後的範圍；搭配 stackedGraphicTransform$） */
+export const stackedAxesDataObservable = ({ computedData$, stackLayout$, direction$, layout$ }: {
+  computedData$: Observable<ComputedData<'grid'>>
+  stackLayout$: Observable<StackLayout>
+  direction$: Observable<AxisDirection>
+  layout$: Observable<Layout>
+}): Observable<ComputedStackedAxesDataGrid> => {
+  return combineLatest({
+    computedData: computedData$,
+    stackLayout: stackLayout$,
+    direction: direction$,
+    layout: layout$
+  }).pipe(
+    debounceTime(0),
+    map(data => {
+      const categoryScale = createOriginCategoryScale(data.computedData[0] ? data.computedData[0].length : 0, data.direction, data.layout)
+      const valueScale = createOriginValueScale(getStackExtent(data.computedData, data.stackLayout.data), data.direction, data.layout)
+      const zeroY = valueScale(0)
+      return data.computedData.map((series, seriesIndex) => series.map((datum, categoryIndex) => {
+        const position = data.stackLayout.data[seriesIndex]?.[categoryIndex] ?? { stackStart: 0, stackEnd: 0, stackGroupIndex: 0 }
+        const axisY = valueScale(position.stackEnd)
+        return {
+          ...datum,
+          axisX: categoryScale(categoryIndex),
+          axisY,
+          axisYFromZero: axisY - zeroY,
+          axisYStart: valueScale(position.stackStart),
+          stackStart: position.stackStart,
+          stackEnd: position.stackEnd,
+          stackGroupIndex: position.stackGroupIndex
+        }
+      }))
+    })
+  )
+}
+
+/** 堆疊圖形群組的變形（同 gridGraphicTransformObservable，數值範圍改為堆疊後的範圍） */
+export const stackedGraphicTransformObservable = ({ computedData$, stackLayout$, categoryScaleDomainValue$, filteredStackedMinMaxValue$, categoryAxis$, valueAxis$, direction$, layout$ }: {
+  computedData$: Observable<ComputedData<'grid'>>
+  stackLayout$: Observable<StackLayout>
+  categoryScaleDomainValue$: Observable<[number, number]>
+  filteredStackedMinMaxValue$: Observable<[number, number]>
+  categoryAxis$: Observable<GridCategoryScale>
+  valueAxis$: Observable<ValueAxis>
+  direction$: Observable<AxisDirection>
+  layout$: Observable<Layout>
+}): Observable<TransformData> => {
+  return combineLatest({
+    computedData: computedData$,
+    stackLayout: stackLayout$,
+    categoryScaleDomainValue: categoryScaleDomainValue$,
+    filteredStackedMinMaxValue: filteredStackedMinMaxValue$,
+    categoryAxis: categoryAxis$,
+    valueAxis: valueAxis$,
+    direction: direction$,
+    layout: layout$
+  }).pipe(
+    debounceTime(0),
+    map(data => calcGridDataAreaTransform({
+      categoryAmount: data.computedData[0] ? data.computedData[0].length : 0,
+      originMinMax: getStackExtent(data.computedData, data.stackLayout.data),
+      categoryAxis: data.categoryAxis,
+      valueAxis: data.valueAxis,
+      direction: data.direction,
+      categoryScaleDomainValue: data.categoryScaleDomainValue,
+      filteredMinMaxValue: data.filteredStackedMinMaxValue,
+      width: data.layout.width,
+      height: data.layout.height
+    }))
   )
 }
 
 export const categoryScaleDomainValueObservable = ({ selectedGridData$, categoryAxis$ }: {
   selectedGridData$: Observable<ModelDataGrid>
-  categoryAxis$: Observable<ReversibleCategoryAxis>
+  categoryAxis$: Observable<GridCategoryScale>
 }): Observable<[number, number]> => {
   return combineLatest({
     selectedGridData: selectedGridData$,
@@ -409,28 +588,44 @@ export const categoryScaleDomainValueObservable = ({ selectedGridData$, category
   )
 }
 
-export const filteredMinMaxValueObservable = ({ computedData$, categoryScaleDomainValue$ }: {
+export const filteredMinMaxValueObservable = ({ computedData$, categoryScaleDomainValue$, symmetric$, valueAxis$, timeMode$ = of(false) }: {
+  timeMode$?: Observable<boolean>
   computedData$: Observable<ComputedData<'grid'>>
   // fullDataFormatter$: Observable<DataFormatterTypeMap<'grid'>>
   categoryScaleDomainValue$: Observable<[number, number]>
+  // 是否以 0 對稱（有 mirrorSeries 時）
+  symmetric$?: Observable<boolean>
+  // symmetric 時用於抵銷 scaleRange 的留白
+  valueAxis$?: Observable<ValueAxis>
 }) => {
   return combineLatest({
     computedData: computedData$,
     // fullDataFormatter: fullDataFormatter$,
-    categoryScaleDomainValue: categoryScaleDomainValue$
+    categoryScaleDomainValue: categoryScaleDomainValue$,
+    timeMode: timeMode$,
+    symmetric: symmetric$ ?? of(false),
+    valueAxis: valueAxis$ ?? of(null)
   }).pipe(
     map(data => {
       const filteredData = data.computedData.map((d, i) => {
         return d.filter((_d, _i) => {
-          return _i >= data.categoryScaleDomainValue[0] && _i <= data.categoryScaleDomainValue[1] && _d.visible == true
+          const coordinate = data.timeMode ? _d.categoryTime! : _i
+          return coordinate >= data.categoryScaleDomainValue[0] && coordinate <= data.categoryScaleDomainValue[1] && _d.visible == true
         })
       })
     
-      const filteredMinMax = getMinMaxValue(filteredData.flat())
+      const visible = filteredData.flat()
+      // 視窗落在兩個樣本之間時仍要看得到穿越空檔的折線。
+      const filteredMinMax = getMinMaxValue(data.timeMode && !visible.length ? data.computedData.flat() : visible)
       // if (filteredMinMax[0] === filteredMinMax[1]) {
       //   filteredMinMax[0] = filteredMinMax[1] - 1 // 避免最大及最小值相同造成無法計算scale
       // }
-      return filteredMinMax
+      if (!data.symmetric) {
+        return filteredMinMax
+      }
+      return data.valueAxis
+        ? toSymmetricAxisExtent(filteredMinMax, data.valueAxis.scaleRange)
+        : toSymmetricExtent(filteredMinMax)
     }),
   )
 }
@@ -539,116 +734,122 @@ export const gridAxesReverseTransformObservable = ({ gridAxesTransform$ }: {
   )
 }
 
-export const gridGraphicTransformObservable = ({ computedData$, categoryScaleDomainValue$, filteredMinMaxValue$, categoryAxis$, valueAxis$, direction$, layout$ }: {
+// 圖形群組的變形：把「未篩選前的座標」（originMinMax 對應整個軸長）縮放到目前類別範圍與數值軸範圍
+function calcGridDataAreaTransform ({ categoryAmount, originMinMax, categoryAxis, valueAxis, direction, categoryScaleDomainValue, filteredMinMaxValue, width, height }: {
+  categoryAmount: number
+  originMinMax: [number, number]
+  categoryAxis: GridCategoryScale
+  valueAxis: ValueAxis
+  direction: AxisDirection
+  categoryScaleDomainValue: [number, number],
+  filteredMinMaxValue: [number, number],
+  width: number
+  height: number
+}): TransformData {
+  let translateX = 0
+  let translateY = 0
+  let scaleX = 0
+  let scaleY = 0
+
+  const isHorizontal = isDirectionHorizontal(direction)
+
+  // -- categoryScale --
+  const categoryAxisWidth = isHorizontal ? height : width
+  const categoryMin = 0
+  const categoryMax = categoryAmount > 0 ? categoryAmount - 1 : 0
+  
+  const categoryScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
+    maxValue: categoryMax,
+    minValue: categoryMin,
+    axisWidth: categoryAxisWidth,
+    scaleDomain: categoryScaleDomainValue,
+    scaleRange: [0, 1],
+    reverse: categoryAxis.reverse
+  })
+
+  // -- translateX, scaleX --
+  const rangeMinX = categoryScale(categoryMin)
+  const rangeMaxX = categoryScale(categoryMax)
+  if (categoryMin == categoryMax) {
+    // 當category只有一個
+    translateX = 0
+    scaleX = 1
+  } else {
+    translateX = rangeMinX
+    const gWidth = rangeMaxX - rangeMinX
+    scaleX = gWidth / categoryAxisWidth
+  }
+
+  if (categoryAxis.scaleType === 'time') {
+    translateX = 0
+    scaleX = 1
+  }
+  // -- valueScale --
+  const filteredMin = filteredMinMaxValue[0]
+  let filteredMax = filteredMinMaxValue[1]
+  if (filteredMin === filteredMax && filteredMax === 0) {
+    filteredMax = 1 // 避免最大及最小值同等於 0 造成無法計算scale
+  }
+
+  const valueAxisWidth = isHorizontal ? width : height
+
+  const valueScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
+    maxValue: filteredMax,
+    minValue: filteredMin,
+    axisWidth: valueAxisWidth,
+    scaleDomain: valueAxis.scaleDomain,
+    scaleRange: valueAxis.scaleRange
+  })
+
+  // -- translateY, scaleY --
+  const minMax = originMinMax
+  const min = minMax[0]
+  let max = minMax[1]
+  if (min === max && max === 0) {
+    max = 1 // 避免最大及最小值同等於 0 造成無法計算scale
+  }
+  const rangeMinY = valueScale(minMax[0] > 0 ? 0 : minMax[0])
+  const rangeMaxY = valueScale(Math.max(0, max))
+  translateY = rangeMinY
+  const gHeight = rangeMaxY - rangeMinY
+  scaleY = gHeight / valueAxisWidth
+
+  return {
+    translate: [translateX, translateY],
+    scale: [scaleX, scaleY],
+    rotate: 0,
+    rotateX: 0,
+    rotateY: 0,
+    value: `translate(${translateX}px, ${translateY}px) scale(${scaleX}, ${scaleY})`
+  }
+}
+
+export const gridGraphicTransformObservable = ({ originCategoryAxis$, computedData$, categoryScaleDomainValue$, filteredMinMaxValue$, categoryAxis$, valueAxis$, direction$, layout$ }: {
+  originCategoryAxis$: Observable<GridCategoryScale>
   computedData$: Observable<ComputedData<'grid'>>
   categoryScaleDomainValue$: Observable<[number, number]>
   filteredMinMaxValue$: Observable<[number, number]>
-  categoryAxis$: Observable<ReversibleCategoryAxis>
+  categoryAxis$: Observable<GridCategoryScale>
   valueAxis$: Observable<ValueAxis>
   direction$: Observable<AxisDirection>
   layout$: Observable<Layout>
 }): Observable<TransformData> => {
-  const destroy$ = new Subject()
-
-  function calcGridDataAreaTransform ({ data, categoryAxis, valueAxis, direction, categoryScaleDomainValue, filteredMinMaxValue, width, height }: {
-    data: ComputedData<'grid'>
-    categoryAxis: ReversibleCategoryAxis
-    valueAxis: ValueAxis
-    direction: AxisDirection
-    categoryScaleDomainValue: [number, number],
-    filteredMinMaxValue: [number, number],
-    width: number
-    height: number
-  }): TransformData {
-    let translateX = 0
-    let translateY = 0
-    let scaleX = 0
-    let scaleY = 0
-  
-    const isHorizontal = isDirectionHorizontal(direction)
-
-    // -- categoryScale --
-    const categoryAxisWidth = isHorizontal ? height : width
-    const categoryMin = 0
-    const categoryMax = data[0] ? data[0].length - 1 : 0
-    
-    const categoryScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
-      maxValue: categoryMax,
-      minValue: categoryMin,
-      axisWidth: categoryAxisWidth,
-      scaleDomain: categoryScaleDomainValue,
-      scaleRange: [0, 1],
-      reverse: categoryAxis.reverse
-    })
-  
-    // -- translateX, scaleX --
-    const rangeMinX = categoryScale(categoryMin)
-    const rangeMaxX = categoryScale(categoryMax)
-    if (categoryMin == categoryMax) {
-      // 當category只有一個
-      translateX = 0
-      scaleX = 1
-    } else {
-      translateX = rangeMinX
-      const gWidth = rangeMaxX - rangeMinX
-      scaleX = gWidth / categoryAxisWidth
-    }
-
-    // -- valueScale --
-    const filteredMin = filteredMinMaxValue[0]
-    let filteredMax = filteredMinMaxValue[1]
-    if (filteredMin === filteredMax && filteredMax === 0) {
-      filteredMax = 1 // 避免最大及最小值同等於 0 造成無法計算scale
-    }
-  
-    const valueAxisWidth = isHorizontal ? width : height
-  
-    const valueScale: d3.ScaleLinear<number, number> = createValueToAxisScale({
-      maxValue: filteredMax,
-      minValue: filteredMin,
-      axisWidth: valueAxisWidth,
-      scaleDomain: valueAxis.scaleDomain,
-      scaleRange: valueAxis.scaleRange
-    })
-
-    // -- translateY, scaleY --
-    const minMax = getMinMaxValue(data.flat())
-    const min = minMax[0]
-    let max = minMax[1]
-    if (min === max && max === 0) {
-      max = 1 // 避免最大及最小值同等於 0 造成無法計算scale
-    }
-    const rangeMinY = valueScale(minMax[0] > 0 ? 0 : minMax[0])
-    const rangeMaxY = valueScale(minMax[1] < 0 ? 0 : minMax[1])
-    translateY = rangeMinY
-    const gHeight = rangeMaxY - rangeMinY
-    scaleY = gHeight / valueAxisWidth
-
-    return {
-      translate: [translateX, translateY],
-      scale: [scaleX, scaleY],
-      rotate: 0,
-      rotateX: 0,
-      rotateY: 0,
-      value: `translate(${translateX}px, ${translateY}px) scale(${scaleX}, ${scaleY})`
-    }
-  }
-
-  return new Observable(subscriber => {
-    combineLatest({
-      computedData: computedData$,
-      categoryScaleDomainValue: categoryScaleDomainValue$,
-      filteredMinMaxValue: filteredMinMaxValue$,
-      categoryAxis: categoryAxis$,
-      valueAxis: valueAxis$,
-      direction: direction$,
-      layout: layout$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-    ).subscribe(data => {
-      const dataAreaTransformData = calcGridDataAreaTransform ({
-        data: data.computedData,
+  const trackPan = trackPanDomain()
+  return combineLatest({
+    originAxis: originCategoryAxis$,
+    computedData: computedData$,
+    categoryScaleDomainValue: categoryScaleDomainValue$,
+    filteredMinMaxValue: filteredMinMaxValue$,
+    categoryAxis: categoryAxis$,
+    valueAxis: valueAxis$,
+    direction: direction$,
+    layout: layout$
+  }).pipe(
+    debounceTime(0),
+    map(data => {
+      const transform = calcGridDataAreaTransform({
+        categoryAmount: data.computedData[0] ? data.computedData[0].length : 0,
+        originMinMax: getMinMaxValue(data.computedData.flat()),
         categoryAxis: data.categoryAxis,
         valueAxis: data.valueAxis,
         direction: data.direction,
@@ -657,14 +858,21 @@ export const gridGraphicTransformObservable = ({ computedData$, categoryScaleDom
         width: data.layout.width,
         height: data.layout.height
       })
-    
-      subscriber.next(dataAreaTransformData)
+      if (data.categoryAxis.scaleType === 'time') {
+        const [lo, hi] = data.categoryScaleDomainValue
+        const [a, b] = data.originAxis.scaleDomain as [number, number]
+        if (hi > lo && b > a) {
+          const width = isDirectionHorizontal(data.direction) ? data.layout.height : data.layout.width
+          transform.scale[0] = (b - a) / (hi - lo)
+          transform.translate[0] = width * (data.categoryAxis.reverse ? hi - b : a - lo) / (hi - lo)
+          transform.value = `translate(${transform.translate[0]}px, ${transform.translate[1]}px) scale(${transform.scale[0]}, ${transform.scale[1]})`
+        }
+        trackPan(data.categoryAxis.scaleDomain, transform)
+        gridViewportUpdates.add(transform)
+      }
+      return transform
     })
-
-    return function unsubscribe () {
-      destroy$.next(undefined)
-    }
-  })
+  )
 }
 
 export const gridGraphicReverseScaleObservable = ({ gridContainerPosition$, gridAxesTransform$, gridGraphicTransform$ }: {
@@ -696,5 +904,56 @@ export const gridGraphicReverseScaleObservable = ({ gridContainerPosition$, grid
         })
       }
     }),
+  )
+}
+
+// -- 數值軸刻度格式（ValueAxis、StackedValueAxis 共用） --
+
+/** 是否為百分比堆疊（stackNormalize 或 stackOffset: 'expand'，且未分開 series） */
+export function isStackNormalized (params: GridPlotPluginParams): boolean {
+  return !params.separateSeries && (params.stackNormalize === true || params.stackOffset === 'expand')
+}
+
+/**
+ * 數值軸的 layer 參數：
+ * - percentWhenNormalized：百分比堆疊且 tickFormat 為 'auto' 時改為 'percent'（StackedValueAxis）
+ * - 有 mirrorSeries 時刻度顯示絕對值（反方向的 series 以負值繪製）
+ * 數字格式依圖表語系解析（同 withNumberFormats）
+ */
+export function valueAxisParamsObservable<T extends { tickFormat: any }> ({ layerParams$, pluginParams$, locale$, percentWhenNormalized }: {
+  layerParams$: Observable<T>
+  pluginParams$: Observable<GridPlotPluginParams>
+  locale$: Observable<string>
+  percentWhenNormalized: boolean
+}): Observable<T> {
+  const normalized$ = pluginParams$.pipe(
+    map(params => percentWhenNormalized && isStackNormalized(params)),
+    distinctUntilChanged()
+  )
+  const mirrored$ = pluginParams$.pipe(
+    map(params => (params.mirrorSeries ?? []).length > 0),
+    distinctUntilChanged()
+  )
+  return combineLatest({
+    params: layerParams$,
+    normalized: normalized$,
+    mirrored: mirrored$,
+    locale: locale$
+  }).pipe(
+    map(({ params, normalized, mirrored, locale }) => {
+      const source: T = normalized && params.tickFormat === 'auto'
+        ? { ...params, tickFormat: 'percent' }
+        : params
+      const resolved = resolveNumberFormatParams(source, ['tickFormat'], locale)
+      if (!mirrored || typeof resolved.tickFormat !== 'function') {
+        return resolved
+      }
+      const format = resolved.tickFormat
+      return {
+        ...resolved,
+        tickFormat: (value: number) => format(Math.abs(value))
+      }
+    }),
+    shareReplay(1)
   )
 }

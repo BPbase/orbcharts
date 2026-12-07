@@ -20,8 +20,26 @@ export const DEFAULT_X_Y_AXIS: XYAxis = {
 }
 
 export const DEFAULT_CONTAINER: Container = {
-  columnAmount: 1,
-  rowAmount: 1,
+  columns: 1,
+  rows: 1,
   columnGap: 'auto',
   rowGap: 'auto'
 }
+
+export const DEFAULT_CATEGORY_AXIS_STYLE = {
+  title: '',
+  // labelAnchor: 'start',
+  titleOffset: [0, 0] as [number, number],
+  titleColorType: 'primary',
+  axisLineVisible: true,
+  axisLineColorType: 'primary',
+  ticks: 'all',
+  tickFormat: 'auto',
+  tickLineVisible: true,
+  tickPadding: 20,
+  tickFullLine: false,
+  tickLineDashArray: 'none',
+  tickColorType: 'secondary',
+  tickTextRotate: 'auto',
+  tickTextColorType: 'primary',
+} as const

@@ -1,4 +1,6 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import * as d3 from 'd3'
+import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
   shareReplay,
   map,
@@ -13,7 +15,7 @@ import {
 } from 'rxjs'
 
 import type { NetworkPlotExtendContext, NetworkPlotPluginParams, NetworkPlotAllLayerParams } from './types'
-import { defineSVGPlugin } from '@orbcharts/core'
+import { definePlotPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS } from './defaults'
 import {
@@ -33,17 +35,22 @@ import {
 } from './contextObservables'
 import { ForceDirected } from './layers/ForceDirected'
 import { ForceDirectedBubble } from './layers/ForceDirectedBubble'
+import { Chord } from './layers/Chord'
+import { ArcDiagram } from './layers/ArcDiagram'
+import { GroupHull } from './layers/GroupHull'
 import { createAutoPadding } from '../../utils/autoPadding'
-export const NetworkPlot = defineSVGPlugin<
+import type { ForceSceneState } from './types'
+export const NetworkPlot = definePlotPlugin<
   NetworkPlotExtendContext,
   NetworkPlotPluginParams,
   NetworkPlotAllLayerParams
 >({
   name: 'NetworkPlot',
   defaultParams: DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS,
-  // 同時支援 svg 與 canvas 的資料圖形 Layer（ForceDirected、ForceDirectedBubble）依 graphicRenderer 選擇繪製方式
+  // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [ForceDirected, ForceDirectedBubble],
+  dataLayers: ['ForceDirected', 'ForceDirectedBubble', 'Chord', 'ArcDiagram', 'GroupHull'],
+  layers: [ForceDirected, ForceDirectedBubble, Chord, ArcDiagram, GroupHull],
   setup: (props) => {
 
     const selectedGraphData$ = combineLatest({
@@ -62,7 +69,9 @@ export const NetworkPlot = defineSVGPlugin<
     // -- 自動留白 --
     // 避開 Legend 等佔用的邊
     const autoPadding = createAutoPadding({
+      waitForInitialLegend: true,
       pluginName: 'NetworkPlot',
+      size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
       plugins$: props.context.plugins$,
       updateShared: props.updateShared
@@ -149,6 +158,12 @@ export const NetworkPlot = defineSVGPlugin<
       shareReplay(1)
     )
 
+    const forceSceneSubject$ = new BehaviorSubject<ForceSceneState>({
+      nodes: [],
+      transform: { x: 0, y: 0, k: 1 }
+    })
+    const groupClusterStrengthSubject$ = new BehaviorSubject<number>(0)
+
     const extendsContext: NetworkPlotExtendContext = {
       layout$,
       computedData$,
@@ -160,7 +175,15 @@ export const NetworkPlot = defineSVGPlugin<
       CategoryEdgeMap$,
       NodeMap$,
       EdgeMap$,
-      visibleComputedData$
+      visibleComputedData$,
+      forceScene$: forceSceneSubject$.asObservable(),
+      publishForceScene: (scene: ForceSceneState) => forceSceneSubject$.next(scene),
+      groupClusterStrength$: groupClusterStrengthSubject$.asObservable().pipe(distinctUntilChanged()),
+      setGroupClusterStrength: (strength: number) => {
+        if (groupClusterStrengthSubject$.value !== strength) {
+          groupClusterStrengthSubject$.next(strength)
+        }
+      }
     }
 
     props.context = {
@@ -206,9 +229,7 @@ export const NetworkPlot = defineSVGPlugin<
         unhighlightedOpacity: {
           toBeTypes: ['number']
         },
-        transitionDuration: {
-          toBeTypes: ['number']
-        },
+        ...MOTION_VALIDATOR_RULES,
         transitionEase: {
           toBeTypes: ['string']
         }
@@ -217,20 +238,7 @@ export const NetworkPlot = defineSVGPlugin<
         return stylesResult
       }
       if (params.styles.padding) {
-        const paddingResult = validateObject(params.styles.padding, {
-          top: {
-            toBeTypes: ['number']
-          },
-          right: {
-            toBeTypes: ['number']
-          },
-          bottom: {
-            toBeTypes: ['number']
-          },
-          left: {
-            toBeTypes: ['number']
-          }
-        })
+        const paddingResult = validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
         if (paddingResult.status === 'error') {
           return paddingResult
         }

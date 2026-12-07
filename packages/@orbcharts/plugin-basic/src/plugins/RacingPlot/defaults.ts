@@ -1,10 +1,14 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
+import { defaultAxisTitle } from '../../utils/axisTitle'
+import { DEFAULT_CATEGORY_AXIS_STYLE } from '../../const/sharedPluginParams'
 import type {
-  RacingPlotPluginParams,
+  RacingPlotPluginParams, RacingPlotRacingLineParams, RacingPlotRacingAxesParams,
   RacingPlotRacingBarParams,
   RacingPlotValueLabelParams,
   RacingPlotSeriesLabelParams,
-  RacingPlotCounterTextParams,
-  RacingPlotValueAxisParams
+  RacingPlotFrameLabelParams,
+  RacingPlotValueAxisParams,
+  RacingPlotRacingBubbleParams
 } from './types'
 
 export const DEFAULT_RACING_PLOT_PLUGIN_PARAMS: RacingPlotPluginParams = {
@@ -18,7 +22,7 @@ export const DEFAULT_RACING_PLOT_PLUGIN_PARAMS: RacingPlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 500,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeLinear'
   },
   visibleFilter: (datum) => true,
@@ -29,7 +33,7 @@ export const DEFAULT_RACING_PLOT_PLUGIN_PARAMS: RacingPlotPluginParams = {
   rankedScale: {
     limit: 10
   },
-  autorun: true,
+  autoplay: true,
   loop: false,
   frameInterval: 1000,
   graphicRenderer: 'canvas'
@@ -45,42 +49,62 @@ export const DEFAULT_RACING_PLOT_RACING_BAR_PARAMS: RacingPlotRacingBarParams = 
 export const DEFAULT_RACING_PLOT_VALUE_LABEL_PARAMS: RacingPlotValueLabelParams = {
   padding: 8,
   colorType: 'primary',
-  valueFormat: text => text
+  valueFormat: 'auto'
 }
-;(DEFAULT_RACING_PLOT_VALUE_LABEL_PARAMS.valueFormat as Function).toString = () => 'text => text'
 
 export const DEFAULT_RACING_PLOT_SERIES_LABEL_PARAMS: RacingPlotSeriesLabelParams = {
-  label: '',
-  labelOffset: [0, 0],
-  labelColorType: 'primary',
+  ...defaultAxisTitle,
   seriesLabelPosition: 'inside-right',
   seriesLabelPadding: 20,
   seriesLabelColorType: 'dataContrast'
 }
 
-export const DEFAULT_RACING_PLOT_COUNTER_TEXT_PARAMS: RacingPlotCounterTextParams = {
+export const DEFAULT_RACING_PLOT_FRAME_LABEL_PARAMS: RacingPlotFrameLabelParams = {
   renderFn: (categoryLabel, frameIndex, data) => categoryLabel,
   textAttrs: [{}],
   textStyles: [{ 'font-size': '3em', 'font-weight': 'bold' }],
   paddingRight: 0,
   paddingBottom: 0
 }
-;(DEFAULT_RACING_PLOT_COUNTER_TEXT_PARAMS.renderFn as Function).toString = () =>
+;(DEFAULT_RACING_PLOT_FRAME_LABEL_PARAMS.renderFn as Function).toString = () =>
   '(categoryLabel, frameIndex, data) => categoryLabel'
 
 export const DEFAULT_RACING_PLOT_VALUE_AXIS_PARAMS: RacingPlotValueAxisParams = {
-  labelOffset: [0, 0],
-  labelColorType: 'primary',
+  ...defaultAxisTitle,
   axisLineVisible: true,
   axisLineColorType: 'primary',
   ticks: 'auto',
-  tickFormat: text => text,
+  tickFormat: 'auto',
   tickLineVisible: true,
   tickPadding: 20,
   tickFullLine: true,
-  tickFullLineDasharray: 'none',
+  tickLineDashArray: 'none',
   tickColorType: 'secondary',
   tickTextColorType: 'primary',
   placement: 'top'
 }
-;(DEFAULT_RACING_PLOT_VALUE_AXIS_PARAMS.tickFormat as Function).toString = () => 'text => text'
+
+export const DEFAULT_RACING_PLOT_RACING_BUBBLE_PARAMS: RacingPlotRacingBubbleParams = {
+  force: {
+    strength: 0.08,
+    velocityDecay: 0.3,
+    collisionSpacing: 2
+  },
+  bubbleLabel: {
+    labelFn: d => d.series,
+    colorType: 'dataContrast',
+    fillRate: 0.8
+  }
+}
+DEFAULT_RACING_PLOT_RACING_BUBBLE_PARAMS.bubbleLabel.labelFn.toString = () => 'd => d.series'
+
+export const DEFAULT_RACING_PLOT_RACING_AXES_PARAMS: RacingPlotRacingAxesParams = {
+  xAxis: { ...defaultAxisTitle }, yAxis: { ...defaultAxisTitle },
+  tickPadding: DEFAULT_CATEGORY_AXIS_STYLE.tickPadding
+}
+
+export const DEFAULT_RACING_PLOT_RACING_LINE_PARAMS: RacingPlotRacingLineParams = {
+  strokeWidth: 2, labelVisible: true,
+  pointVisible: true, pointRadius: 4, pointFillColorType: 'background',
+  pointStrokeColorType: 'data', pointStrokeWidth: 2, pointOnlyShowHighlighted: false
+}

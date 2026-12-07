@@ -1,7 +1,8 @@
+import { createHighlightMotion } from '../../../../shared/highlightMotion'
 import * as d3 from 'd3'
 import { bindCanvasHoverEvents } from '../utils/canvasHoverEvents'
 import {
-  combineLatest,
+  animationFrameScheduler, auditTime, combineLatest,
   map,
   debounceTime,
   takeUntil,
@@ -20,16 +21,17 @@ import type {
   GraphicStyles } from '../types'
 import type { ComputedAxesDataGrid, ComputedLayoutDatumGrid } from '../plugins/GridPlot/types'
 import type { BaseBarParams } from './BaseBar'
-import { calcBarWidth, makeBarScale, calcDelayGroup, calctransitionItem } from './BaseBar'
+import { groupedBarLayout, calcDelayGroup, calctransitionItem } from './BaseBar'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { resolveDeprecatedZero } from '../utils/autoTicks'
-import { createCanvasTransition, interpolateMatrix } from '../utils/canvasTransition'
+import { barTransitionForLayer, type BarRect } from '../utils/barTransition'
+import { interpolateMatrix } from '../utils/canvasTransition'
 
 /**
  * 長條圖的 canvas 版本：資料計算、幾何與動畫規則皆與 SVG 版（BaseBar）相同
- * - 進場：高度從 1 開始；更新：x、y、寬度立即改變，只有高度補間（依類別索引延遲）；消失：立即移除
- * - 圖形群組的變形（縮放）以 50ms 補間，同 SVG 群組 transform 的 transition
- * - highlight：套用時立即改變透明度，清除時以 200ms 淡回
+ * - 首次進場依類別錯開；更新時從目前矩形接續變化位置與尺寸
+ * - 圖形群組的變形（縮放）依 viewportTransitionDuration 補間，同 SVG 群組 transform 的 transition
+ * - highlight：進入與清除高亮的時間由 styles 控制
  * - 事件：以座標判斷命中的長條，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click
  */
 interface BaseBarCanvasContext {
@@ -55,22 +57,15 @@ interface BaseBarCanvasContext {
 }
 
 // 每根長條在「圖形群組座標」中的狀態
-interface BarState {
-  id: string
+interface BarState extends BarRect {
   seriesIndex: number
-  x: number
-  y: number
-  width: number
-  height: number
   radius: [number, number]
   color: string
   datum: ComputedLayoutDatumGrid
 }
 
-// 圖形群組變形的補間時間（同 SVG 版 gridSelectionsObservable 中群組 transform 的 transition）
-const GRAPHIC_TRANSFORM_DURATION = 50
-// 清除 highlight 時淡回的時間（同 SVG 版）
-const HIGHLIGHT_CLEAR_DURATION = 200
+const canvasBarMotion = barTransitionForLayer<BarState>()
+
 
 export function createBaseBarCanvas ({
   canvas,
@@ -97,30 +92,18 @@ export function createBaseBarCanvas ({
 
   // -- 與 SVG 版相同的衍生資料 --
 
-  const barWidth$ = combineLatest({
-    computedData: computedData$,
-    visibleComputedData: visibleComputedData$,
-    params: baseBarParams$,
-    gridAxesSize: gridAxesSize$,
-    isSeriesSeprate: isSeriesSeprate$
+  const groupLayout$ = combineLatest({
+    computed: computedData$, visible: visibleComputedData$, series: seriesLabels$,
+    params: baseBarParams$, size: gridAxesSize$, separate: isSeriesSeprate$
   }).pipe(
-    takeUntil(destroy$),
     debounceTime(0),
-    map(data => {
-      const barWidth = resolveDeprecatedZero(data.params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
-      if (typeof barWidth === 'number') {
-        return barWidth
-      }
-      return calcBarWidth({
-        axisWidth: data.gridAxesSize.width,
-        groupAmount: data.computedData[0] ? data.computedData[0].length : 0,
-        barAmountOfGroup: data.isSeriesSeprate ? 1 : data.visibleComputedData.length,
-        barPadding: data.params.barPadding,
-        barGroupPadding: data.params.barGroupPadding
-      })
+    map(({ computed, visible, series, params, size, separate }) => {
+      resolveDeprecatedZero(params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
+      return groupedBarLayout(visible, series, params, size.width, computed[0]?.length ?? 0, separate)
     }),
-    distinctUntilChanged()
+    shareReplay({ bufferSize: 1, refCount: true })
   )
+  const barWidth$ = groupLayout$.pipe(map(layout => layout.width), distinctUntilChanged())
 
   const radius$: Observable<[number, number][]> = combineLatest({
     computedData: computedData$,
@@ -157,8 +140,7 @@ export function createBaseBarCanvas ({
   // 長條的目標狀態
   const barStates$: Observable<BarState[]> = combineLatest({
     visibleComputedAxesData: visibleComputedAxesData$,
-    seriesLabels: seriesLabels$,
-    barWidth: barWidth$,
+    layout: groupLayout$,
     radius: radius$,
     params: baseBarParams$,
     isSeriesSeprate: isSeriesSeprate$
@@ -166,21 +148,22 @@ export function createBaseBarCanvas ({
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
-      const barScale = makeBarScale(data.barWidth, data.seriesLabels, data.params)
-      const barHalfWidth = data.barWidth / 2
+      const { width, offset } = data.layout
+      const barHalfWidth = width / 2
       const states: BarState[] = []
       data.visibleComputedAxesData.forEach((series, seriesIndex) => {
         if (!series[0]) return
         const zeroY = series[0].axisY - series[0].axisYFromZero
         const radius = data.radius[seriesIndex] ?? data.radius[0] ?? [0, 0]
         series.forEach(d => {
+          if (data.params.groupLayout && d.value == null) return
           states.push({
             id: d.id,
-            seriesIndex,
-            x: d.axisX - barHalfWidth + (data.isSeriesSeprate ? 0 : (barScale(d.series) ?? 0)),
+            seriesIndex, baseline: zeroY,
+            x: d.axisX - barHalfWidth + offset(d),
             y: d.axisY < zeroY ? d.axisY : zeroY,
-            width: data.barWidth,
-            height: Math.abs(d.axisYFromZero) || 1, // 無值還是給一個 1 的高度（同 SVG 版）
+            width,
+            height: Math.abs(d.axisYFromZero) || (data.params.groupLayout ? 0 : 1),
             radius,
             color: d.color,
             datum: d
@@ -205,21 +188,8 @@ export function createBaseBarCanvas ({
 
   // -- highlight --
 
-  let highlightIds = new Set<string>()
-  let unhighlightedOpacity = 1
-  let highlightFade = 1 // 清除 highlight 時，未 highlight 的長條從 unhighlightedOpacity 淡回 1 的進度
-  let fadingFromIds = new Set<string>()
-  let highlightTimer: d3.Timer | null = null
-
-  const getOpacity = (id: string) => {
-    if (highlightIds.size) {
-      return highlightIds.has(id) ? 1 : unhighlightedOpacity
-    }
-    if (highlightFade < 1 && fadingFromIds.size && !fadingFromIds.has(id)) {
-      return unhighlightedOpacity + (1 - unhighlightedOpacity) * highlightFade
-    }
-    return 1
-  }
+  const highlight = createHighlightMotion(() => transition.redraw())
+  const getOpacity = highlight.getOpacity
 
   // -- 繪製 --
 
@@ -247,7 +217,7 @@ export function createBaseBarCanvas ({
       ctx.setTransform(pixelMatrix.multiply(seriesMatrix).multiply(graphicMatrix))
 
       // 依顏色與透明度分批填色，減少狀態切換（沒有 highlight 時只依顏色分批）
-      const isOpacityUniform = !highlightIds.size && (highlightFade >= 1 || !fadingFromIds.size)
+      const isOpacityUniform = highlight.isOpacityUniform()
       const batches = new Map<string, BarState[]>()
       for (const bar of seriesBars) {
         const key = isOpacityUniform ? bar.color : `${bar.color}|${getOpacity(bar.id)}`
@@ -272,13 +242,7 @@ export function createBaseBarCanvas ({
     })
   }
 
-  const transition = createCanvasTransition<BarState>({
-    key: bar => bar.id,
-    enter: target => ({ ...target, height: 1 }),
-    // 只有高度補間（x、y、寬度立即改變，同 SVG 版）；高度相同時直接使用目標狀態
-    interpolate: (from, to, t) => from.height === to.height ? to : ({ ...to, height: from.height + (to.height - from.height) * t }),
-    draw
-  })
+  const transition = canvasBarMotion(canvas, draw)
 
   // 長條資料改變：補間到新的狀態
   combineLatest({
@@ -286,8 +250,8 @@ export function createBaseBarCanvas ({
     styles: styles$,
     categoryAmount: categoryAmount$
   }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
+    auditTime(0, animationFrameScheduler),
+    takeUntil(destroy$)
   ).subscribe(data => {
     const delayGroup = calcDelayGroup(data.categoryAmount, data.styles.transitionDuration)
     transition.update(data.barStates, {
@@ -297,13 +261,14 @@ export function createBaseBarCanvas ({
     })
   })
 
-  // 外層變形與尺寸改變：重新繪製；圖形群組的變形以 50ms 補間
+  // 外層變形與尺寸改變：重新繪製；圖形群組的變形依 viewportTransitionDuration 補間
   combineLatest({
     size: size$,
     layout: layout$,
     gridContainerPosition: gridContainerPosition$,
     gridAxesTransform: gridAxesTransform$,
     gridAxesSize: gridAxesSize$,
+    styles: styles$,
     gridGraphicTransform: gridGraphicTransform$
   }).pipe(
     takeUntil(destroy$),
@@ -323,7 +288,7 @@ export function createBaseBarCanvas ({
     graphicMatrixFrom = graphicMatrix
     graphicMatrixTo = nextGraphicMatrix
     // 第一次繪製直接套用（不從單位矩陣補間）
-    if (!hasGraphicMatrix) {
+    if (!hasGraphicMatrix || data.styles.viewportTransitionDuration === 0) {
       hasGraphicMatrix = true
       graphicMatrix = nextGraphicMatrix
       transition.redraw()
@@ -334,7 +299,7 @@ export function createBaseBarCanvas ({
       return
     }
     graphicTimer = d3.timer(elapsed => {
-      const t = d3.easeCubic(Math.min(1, elapsed / GRAPHIC_TRANSFORM_DURATION))
+      const t = d3.easeCubic(Math.min(1, elapsed / data.styles.viewportTransitionDuration))
       graphicMatrix = interpolateMatrix(graphicMatrixFrom, graphicMatrixTo, t)
       transition.redraw()
       if (t >= 1) {
@@ -352,27 +317,7 @@ export function createBaseBarCanvas ({
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    highlightTimer?.stop()
-    unhighlightedOpacity = data.styles.unhighlightedOpacity
-    if (data.highlight.length) {
-      highlightIds = new Set(data.highlight)
-      highlightFade = 1
-      transition.redraw()
-      return
-    }
-    // 清除 highlight：以 200ms 淡回
-    fadingFromIds = highlightIds
-    highlightIds = new Set()
-    highlightFade = 0
-    highlightTimer = d3.timer(elapsed => {
-      highlightFade = Math.min(1, elapsed / HIGHLIGHT_CLEAR_DURATION)
-      transition.redraw()
-      if (highlightFade >= 1) {
-        highlightTimer?.stop()
-        highlightTimer = null
-        fadingFromIds = new Set()
-      }
-    })
+    highlight.update(data.highlight, data.styles)
   })
 
   // -- 事件：以座標判斷命中的長條 --
@@ -418,7 +363,7 @@ export function createBaseBarCanvas ({
     destroy$.next()
     transition.stop()
     graphicTimer?.stop()
-    highlightTimer?.stop()
+    highlight.stop()
     events.destroy()
   }
 }

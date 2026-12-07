@@ -6,7 +6,9 @@ OrbCharts is a **data-driven JavaScript chart library**. One data format for eve
 
 [Official Website](https://bpbase.github.io/orbcharts) | [Documentation](https://bpbase.github.io/orbcharts/docs)
 
-> **Note:** `v4` is a major redesign of OrbCharts. The API differs significantly from v3.x — see the [migration guide](https://bpbase.github.io/orbcharts/docs/advanced/migration-from-v3) if you are upgrading.
+> In v5, every chart requires a theme. Import a preset from `orbcharts` and pass it as `theme` when creating the chart. `classic` preserves the first 10 colors from 4.x.
+
+> Upgrading from 4.x? See the [v5 migration guide](https://bpbase.github.io/orbcharts/en/docs/advanced/migration-from-v4).
 
 ## Features
 
@@ -36,24 +38,26 @@ Here are several installation methods:
 npm i orbcharts
 ```
 
-> The `orbcharts` package re-exports everything from `@orbcharts/core` (the chart engine) and `@orbcharts/plugin-basic` (the built-in plugins). If you prefer to manage them separately, you can also install the individual packages:
+> The `orbcharts` package re-exports everything from `@orbcharts/core` (the chart engine), `@orbcharts/theme-basic` (themes), and `@orbcharts/plugin-basic` (the built-in plugins). If you prefer to manage them separately, you can also install the individual packages:
 >
 > ```sh
-> npm i @orbcharts/core @orbcharts/plugin-basic
+> npm i @orbcharts/core @orbcharts/plugin-basic @orbcharts/theme-basic
 > ```
 
 2. ESM format CDN download
 
 ```html
 <script type="module">
-import * as orbcharts from 'https://cdn.jsdelivr.net/npm/orbcharts@4.1.1/+esm'
+import * as orbcharts from 'https://cdn.jsdelivr.net/npm/orbcharts@5/+esm'
+const { orionSpur } = orbcharts
 </script>
 ```
 
 3. UMD format CDN download
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/orbcharts@4.1.1/dist/orbcharts.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/orbcharts@5/dist/orbcharts.umd.js"></script>
+<!-- Use orbcharts.orionSpur as the theme option. -->
 ```
 
 ### Execution
@@ -67,7 +71,7 @@ Prepare a container element with an explicit width and height (by default the ch
 This is an executable program to start creating your first pie chart:
 
 ```js
-import { OrbCharts, PartitionPlot, Tooltip, Legend } from 'orbcharts'
+import { orionSpur, OrbCharts, PartitionPlot, Tooltip, Legend } from 'orbcharts'
 
 const element = document.querySelector('#chart')
 
@@ -79,6 +83,7 @@ const data = [
 ]
 
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data,
   plugins: [new PartitionPlot({ Pie: {} }), new Tooltip(), new Legend()],
 })
@@ -89,9 +94,11 @@ const chart = new OrbCharts(element, {
 The data never changes — switching the visualization is a single declaration:
 
 ```js
+import { orionSpur } from 'orbcharts'
+
 const plot = new PartitionPlot({ Pie: {}, PieLabel: {} })
 
-const chart = new OrbCharts(element, { data, plugins: [plot, new Tooltip(), new Legend()] })
+const chart = new OrbCharts(element, { theme: orionSpur, data, plugins: [plot, new Tooltip(), new Legend()] })
 
 // Later, switch the same chart to a rose chart — the data stays untouched
 plot.showOnly(['Rose', 'RoseLabel'])

@@ -1,3 +1,5 @@
+import { createViewportMotion } from './viewportMotion'
+import { gridViewportUpdates } from './directPan'
 import * as d3 from 'd3'
 import { registerCanvasPointerTarget as registerCorePointerTarget } from '@orbcharts/core'
 import {
@@ -14,7 +16,7 @@ import type {
 import { interpolateMatrix } from './canvasTransition'
 
 /**
- * GridPlot 的 Point、Line、LineArea canvas 版共用的工具
+ * GridPlot 的 Point、Line、Area canvas 版共用的工具
  * - createCanvasAnimator：以單一 d3.timer 驅動多個補間，每個影格只重繪一次
  * - observeGridCanvasTransform：外層變形（layout → series container → axes → graphic），
  *   container 與 graphic 群組的變形補間方式同 SVG 版 gridSelectionsObservable
@@ -22,10 +24,6 @@ import { interpolateMatrix } from './canvasTransition'
  *   改在根 svg 以 capture 監聽，並在同一個根 svg 的 canvas layer 間判斷最上層命中的圖形（模擬 SVG 元素的上下層）
  */
 
-// d3 transition 的預設值（SVG 版沒有指定 duration / ease 時使用）
-export const D3_DEFAULT_TRANSITION_DURATION = 250
-// SVG 版 graphic 群組 transform 的 transition 時間
-const GRAPHIC_TRANSFORM_DURATION = 50
 
 // -- 補間 --
 
@@ -73,6 +71,11 @@ export function createCanvasAnimator (draw: () => void): CanvasAnimator {
 
   return {
     animate: (id, { duration, ease = d3.easeCubic, delay = 0, step }) => {
+      if (!duration && !delay) {
+        tweens.delete(id)
+        step(1)
+        return
+      }
       tweens.set(id, { start: d3.now(), delay, duration, ease, step })
       if (!timer) {
         timer = d3.timer(tick)
@@ -100,19 +103,19 @@ export interface GridCanvasTransform {
   seriesMatrices: DOMMatrix[]
   // graphic 群組的變形（補間中為目前值）
   graphicMatrix: DOMMatrix
-  // graphic 群組變形的目標值（例如 LineArea 計算面積底線用）
+  // graphic 群組變形的目標值（例如 Area 計算面積底線用）
   graphicTransform: TransformData | null
   ready: boolean
 }
 
 /**
  * 訂閱外層變形與尺寸，維護目前的變形狀態
- * - series container（translate / scale）：同 SVG 版 series <g> 的 transition（d3 預設 250ms、easeCubic），
+ * - series container（translate / scale）：同 SVG 版 series <g> 的 transition（viewportTransitionDuration、easeCubic），
  *   以 series label 對應，新出現的 series 從單位矩陣開始補間
  * - axes（方向）：立即套用
- * - graphic 群組（scale 範圍）：同 SVG 版以 50ms 補間（第一次從單位矩陣開始，同 SVG 版 style transform 從 none 開始）
+ * - graphic 群組（scale 範圍）：同 SVG 版依 viewportTransitionDuration 補間（第一次從單位矩陣開始，同 SVG 版 style transform 從 none 開始）
  */
-export function observeGridCanvasTransform ({ destroy$, animator, size$, layout$, seriesLabels$, gridContainerPosition$, gridAxesTransform$, gridAxesSize$, gridGraphicTransform$, onChange }: {
+export function observeGridCanvasTransform ({ destroy$, animator, size$, layout$, seriesLabels$, gridContainerPosition$, gridAxesTransform$, gridAxesSize$, styles$, gridGraphicTransform$, onChange }: {
   destroy$: Subject<void>
   animator: CanvasAnimator
   size$: Observable<Size>
@@ -121,9 +124,11 @@ export function observeGridCanvasTransform ({ destroy$, animator, size$, layout$
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   gridAxesTransform$: Observable<TransformData>
   gridAxesSize$: Observable<{ width: number, height: number }>
+  styles$: Observable<{ viewportTransitionDuration: number }>
   gridGraphicTransform$: Observable<TransformData>
   onChange?: () => void
 }): GridCanvasTransform {
+  const viewport = createViewportMotion()
   const state: GridCanvasTransform = {
     size: { width: 0, height: 0 },
     clipSize: { width: 0, height: 0 },
@@ -152,6 +157,7 @@ export function observeGridCanvasTransform ({ destroy$, animator, size$, layout$
     gridContainerPosition: gridContainerPosition$,
     gridAxesTransform: gridAxesTransform$,
     gridAxesSize: gridAxesSize$,
+    styles: styles$,
     gridGraphicTransform: gridGraphicTransform$
   }).pipe(
     takeUntil(destroy$),
@@ -179,20 +185,27 @@ export function observeGridCanvasTransform ({ destroy$, animator, size$, layout$
     const isContainerChanged = fromMatrices.some((m, i) => m.toString() !== toMatrices[i].toString())
     if (isContainerChanged) {
       animator.animate('container', {
-        duration: D3_DEFAULT_TRANSITION_DURATION,
+        duration: data.styles.viewportTransitionDuration,
         step: t => setContainers(fromMatrices.map((m, i) => interpolateMatrix(m, toMatrices[i], t)))
       })
     } else {
       animator.cancel('container')
     }
 
-    // graphic 群組：50ms 補間
+    // graphic 群組：依 viewportTransitionDuration 補間
     state.graphicTransform = data.gridGraphicTransform
     const graphicFrom = state.graphicMatrix
     const graphicTo = new DOMMatrix(data.gridGraphicTransform.value || 'none')
-    if (graphicFrom.toString() !== graphicTo.toString()) {
+    if (gridViewportUpdates.has(data.gridGraphicTransform)) {
+      const duration = data.styles.viewportTransitionDuration
+      viewport.target(data.gridGraphicTransform, duration, d3.now())
+      const done = viewport.sample(d3.now())
+      state.graphicMatrix = viewport.matrix
+      if (!done) animator.animate('graphic', { duration, step: () => { viewport.sample(d3.now()) } })
+      else animator.cancel('graphic')
+    } else if (graphicFrom.toString() !== graphicTo.toString()) {
       animator.animate('graphic', {
-        duration: GRAPHIC_TRANSFORM_DURATION,
+        duration: data.styles.viewportTransitionDuration,
         step: t => { state.graphicMatrix = interpolateMatrix(graphicFrom, graphicTo, t) }
       })
     }

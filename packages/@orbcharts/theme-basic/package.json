@@ -1,0 +1,40 @@
+{
+  "name": "@orbcharts/theme-basic",
+  "version": "5.0.0",
+  "description": "Readonly light and dark themes for OrbCharts",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/es/index.d.ts",
+      "import": "./dist/es/index.js",
+      "require": "./dist/orbcharts-theme-basic.umd.cjs"
+    }
+  },
+  "types": "./dist/es/index.d.ts",
+  "main": "./dist/orbcharts-theme-basic.umd.cjs",
+  "module": "./dist/es/index.js",
+  "unpkg": "./dist/orbcharts-theme-basic.umd.cjs",
+  "jsdelivr": "./dist/orbcharts-theme-basic.umd.cjs",
+  "scripts": {
+    "build": "tsc -p . && vite build",
+    "test": "vitest run",
+    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\" && node ../../../scripts/check-package-dist.mjs"
+  },
+  "peerDependencies": {
+    "@orbcharts/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vite": "^6.4.6",
+    "vitest": "^4.1.0"
+  }
+}

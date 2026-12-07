@@ -1,3 +1,4 @@
+import { renderViewportAxis } from '../utils/directPan'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -21,7 +22,7 @@ import { multivariateContainerSelectionsObservable } from '../utils/multivariate
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { fontSizePxObservable } from '../utils/observables'
 import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
-import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable, TICK_SETTLE_TIME } from '../utils/requiredPadding'
+import { axisRequiredPadding, labelOverflowPaddingObservable, combineRequiredPaddingObservable } from '../utils/requiredPadding'
 
 interface BaseXAxisContext {
   selection: d3.Selection<any, unknown, any, unknown>
@@ -76,8 +77,8 @@ function renderXAxisLabel ({ selection, position, xLabelClassName, layerParams, 
   theme: Theme
   // textReverseTransform: string,
 }) {
-  const offsetX = layerParams.tickPadding + layerParams.labelOffset[0]
-  // const offsetY = layerParams.tickPadding + layerParams.labelOffset[1]
+  const offsetX = layerParams.tickPadding + layerParams.titleOffset[0]
+  // const offsetY = layerParams.tickPadding + layerParams.titleOffset[1]
   let labelX = offsetX
   
 
@@ -85,10 +86,10 @@ function renderXAxisLabel ({ selection, position, xLabelClassName, layerParams, 
   let offsetY
   if (position === 'top') {
     y = 0
-    offsetY = -layerParams.tickPadding - layerParams.labelOffset[1]
+    offsetY = -layerParams.tickPadding - layerParams.titleOffset[1]
   } else {
     y = containerSize.height
-    offsetY = layerParams.tickPadding + layerParams.labelOffset[1]
+    offsetY = layerParams.tickPadding + layerParams.titleOffset[1]
   }
 
   let labelY = offsetY
@@ -114,12 +115,12 @@ function renderXAxisLabel ({ selection, position, xLabelClassName, layerParams, 
         .attr('text-anchor', xAxisLabelAnchor)
         .attr('dominant-baseline', xAxisLabelDominantBaseline)
         .attr('font-size', theme.fontSize)
-        .style('fill', getColor(layerParams.labelColorType, theme))
+        .style('fill', getColor(layerParams.titleColorType, theme))
         // .style('transform', textReverseTransform)
         // 偏移使用 x, y 而非 transform 才不會受到外層 scale 變形影響
         .attr('x', labelX)
         .attr('y', labelY)
-        .text(d => layerParams.label)
+        .text(d => layerParams.title)
     })
     .attr('transform', d => `translate(${containerSize.width}, ${y})`)
 }
@@ -180,25 +181,21 @@ function renderXAxis ({ selection, position, xAxisClassName, layerParams, contai
     .tickSizeOuter(-containerSize.height)
     .tickPadding(tickPadding)
   
-  const xAxisEl = xAxisSelection
-    .transition()
-    .duration(transitionDuration)
-    .ease(d3.easeLinear) // 線性的 - 當托曳或快速變動的時候比較滑順
-    .call(xAxis)
-  
-  xAxisEl.selectAll('line')
+  renderViewportAxis(xAxisSelection, xAxis, transitionDuration)
+
+  xAxisSelection.selectAll('line')
     .style('fill', 'none')
     .style('stroke', layerParams.tickLineVisible == true ? getColor(layerParams.tickColorType, theme) : 'none')
-    .style('stroke-dasharray', layerParams.tickFullLineDasharray)
+    .style('stroke-dasharray', layerParams.tickLineDashArray)
     .attr('pointer-events', 'none')
   
-  xAxisEl.selectAll('path')
+  xAxisSelection.selectAll('path')
     .style('fill', 'none')
     // .style('stroke', this.layerParams.axisLineColor!)
     .style('stroke', layerParams.axisLineVisible == true ? getColor(layerParams.axisLineColorType, theme) : 'none')
     .style('shape-rendering', 'crispEdges')
   
-  // const xText = xAxisEl.selectAll('text')
+  // const xText = xAxisSelection.selectAll('text')
   const xText = xAxisSelection.selectAll('text')
     // .style('font-family', 'sans-serif')
     .attr('font-size', theme.fontSize)
@@ -467,7 +464,7 @@ export const createBaseXAxis: BaseLayerFn<BaseXAxisContext> = ({
     const labelRequiredPadding$ = labelOverflowPaddingObservable({
       rendered$: labelRendered$,
       layout$,
-      label$: layerParams$.pipe(map(params => params.label)),
+      label$: layerParams$.pipe(map(params => params.title)),
       getSvgG: () => selection.node(),
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${xLabelClassName} text`).nodes()
     })
@@ -478,7 +475,7 @@ export const createBaseXAxis: BaseLayerFn<BaseXAxisContext> = ({
       layout$,
       getSvgG: () => selection.node(),
       getLabelNodes: () => selection.selectAll<SVGTextElement, unknown>(`g.${xAxisClassName} .tick text`).nodes(),
-      settleTime: TICK_SETTLE_TIME
+      settleTime$: transitionDuration$
     })
 
     combineRequiredPaddingObservable([tickRequiredPadding$, labelRequiredPadding$, tickOverflowPadding$]).pipe(

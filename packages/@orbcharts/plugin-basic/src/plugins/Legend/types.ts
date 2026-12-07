@@ -1,3 +1,4 @@
+import type { NumberFormat } from '../../types/PluginParams'
 
 import { Observable } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
@@ -13,6 +14,7 @@ export interface LegendShared {
 
 // context
 export interface LegendExtendContext {
+  datasetIndices$: Observable<number[]>
   layout$: Observable<Layout>
   fontSizePx$: Observable<number>
   SeriesDataMap$: Observable<Map<string, ComputedDatumSeries[]>>
@@ -29,7 +31,8 @@ export interface LegendPluginParams {
   // container: Container
   // separateSeries: boolean
   // separateName: boolean
-  datasetIndex: number
+  /** 'auto' 合併具有可見資料圖層的資料集；數字只使用指定資料集。 */
+  datasetIndex: number | 'auto'
 }
 
 // all layer params
@@ -42,6 +45,8 @@ export interface LegendAllLayerParams {
 export interface LegendLegendParams {
   // position: 'top' | 'bottom' | 'left' | 'right'
   // justify: 'start' | 'center' | 'end'
+  /** 分類圖例項目。auto 依資料產生；自訂項目以主題色描述圖形的語意。 */
+  items: 'auto' | { label: string, colorType: ColorType }[]
   placement: Placement
   padding: number
   backgroundColorType: ColorType
@@ -51,4 +56,11 @@ export interface LegendLegendParams {
   listRectHeight: number
   listRectRadius: number
   textColorType: ColorType
+  /**
+   * 圖例類型：'auto'（預設）在 encoding.color.by 為 'value' 時顯示連續色條，其餘顯示分類圖例；
+   * 'category' 一律顯示分類圖例；'continuous' 顯示連續色條（沒有依數值上色時改為分類圖例）
+   */
+  legendType: 'auto' | 'category' | 'continuous'
+  /** 連續色條的數值格式：d3-format 格式字串或函式 */
+  valueFormat: NumberFormat
 }

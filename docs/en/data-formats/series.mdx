@@ -63,7 +63,10 @@ const data: RawData = [
 The example above produces **3** data points. If you want to sum values within the same `series` into a single record, configure Encoding:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
+
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data,
   encoding: {
     value: { aggregate: 'sum' },  // sum within the same group
@@ -82,6 +85,7 @@ After OrbCharts processes RawData, each record is converted into a `ModelDatumSe
 ```ts
 interface ModelDatumSeries {
   id: string            // unique identifier
+  idGenerated?: boolean // true when core generated the ID for a source row without one
   index: number         // index within the same category
   modelType: 'series'
   name: string          // from the original data's name
@@ -92,6 +96,7 @@ interface ModelDatumSeries {
   seriesIndex: number
   category: string
   categoryIndex: number
+  categoryTime?: number | null // parsed time (epoch ms) when encoding.category.type is 'time'; otherwise null
 }
 ```
 
@@ -102,13 +107,13 @@ The `series` format works with the following Plugins:
 | Plugin | Charts |
 |---|---|
 | [PartitionPlot](/docs/plugins/partition-plot) | Pie, Rose, Bubble |
-| [CategoricalPlot](/docs/plugins/categorical-plot) | Categorical bubble |
 
 ## Full example
 
 Below is a minimal pie chart using the `Pie` layer of `PartitionPlot`:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { PartitionPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -121,6 +126,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new PartitionPlot({ Pie: {} }),

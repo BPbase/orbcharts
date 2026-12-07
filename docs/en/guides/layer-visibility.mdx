@@ -3,7 +3,7 @@ title: Layer Visibility Control
 description: Centered on "the Layers listed in params are the Layers shown," combined with show/hide/showOnly/toggle to switch between chart types.
 nav:
   group: Guides
-  order: 5
+  order: 3
 related:
   - /docs/api/plugin-api
   - /docs/plugins/grid-plot
@@ -21,6 +21,8 @@ new GridPlot({ Line: {}, CategoryAxis: {}, ValueAxis: {} })  // line chart
 ```
 
 Swap the listed Layer names and you swap the chart type. This behavior is common to all Plugins; for the full API see [Plugin API](/docs/api/plugin-api).
+
+Switch layers to change marks in place or add points to a line. For side-by-side views of several series, see [Multi-chart layout](/docs/guides/multi-chart-layout).
 
 ## Switching at runtime
 
@@ -43,12 +45,14 @@ plugin.getShownLayerNames()             // get the array of currently shown Laye
 Wire those methods to buttons and users can switch chart types. The trick is to use `showOnly` to swap the data Layer while keeping the shared axes:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'
 
 const grid = new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [grid],
 })

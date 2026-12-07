@@ -31,6 +31,7 @@ ScatterPlot 透過不同的 Layer 組合呈現不同圖表：
 最少的設定就能畫出一張散佈圖。ScatterPlot 預設會顯示 `Point`、`XYAxes` 兩個 Layer：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { ScatterPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -42,6 +43,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new ScatterPlot({ Point: {}, XYAxes: {} }),
@@ -100,12 +102,15 @@ new ScatterPlot({ Bubble: {}, XYAxes: {}, XYGuide: {}, XZoom: {} })
 | `yScale` | `XYAxis` | 見下表 | Y 軸設定 |
 | `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`Point`、`Bubble`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
+| `loop` | `boolean` | `false` | 播放至最後一幀後循環播放。 |
+| `autoplay` | `boolean` | `true` | 啟用 FramePlayer 後自動播放。 |
+| `frameDimension` | `string \| number` | `'none'` | 依名稱或索引指定 FramePlayer 分幀維度。 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`Point`、`Bubble`、`TrendLine`、`DensityContour`、`ConnectedLine`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
-> **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 ScatterPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`，`transitionDuration` 預設較短，為 `100`）。
+> **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 ScatterPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`）。
 
 ### `xScale` / `yScale`（XYAxis）
 
@@ -138,9 +143,9 @@ X 軸與 Y 軸各使用一組 `XYAxis` 設定，結構相同：
 | `fillColorType` | `ColorType` | `'data'` | 填色 |
 | `strokeColorType` | `ColorType` | `'data'` | 邊框色 |
 | `strokeWidth` | `number` | `0` | 邊框寬度 |
-| `valueLinearOpacity` | `[number, number]` | `[0.8, 0.8]` | 依數值的透明度範圍 |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
-| `sizeAdjust` | `number` | `0.5` | 泡泡大小調整係數 |
+| `opacityRange` | `[number, number]` | `[0.8, 0.8]` | 依數值的透明度範圍 |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
+| `sizeFactor` | `number` | `0.5` | 泡泡大小調整係數 |
 
 ### XYAxes（XY 座標軸）
 
@@ -148,15 +153,16 @@ X 軸與 Y 軸各使用一組 `XYAxis` 設定，結構相同：
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `label` | `string` | `''` | 軸標籤 |
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `axisLineVisible` | `boolean` | `false` | 是否顯示軸線 |
 | `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
-| `tickFormat` | `string \| ((num) => string)` | 千分位格式化函式 | 刻度文字格式化 |
+| `tickFormat` | `NumberFormat` | `'auto'` | 刻度數字格式（見[語系與數字格式](/docs/api/format)） |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `true` | 是否畫滿格線 |
+| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
 | `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 
@@ -166,15 +172,58 @@ X 軸與 Y 軸各使用一組 `XYAxis` 設定，結構相同：
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `showLine` | `boolean` | `true` | 是否顯示輔助線 |
-| `showLabel` | `boolean` | `true` | 是否顯示標籤 |
+| `lineVisible` | `boolean` | `true` | 是否顯示輔助線 |
+| `labelVisible` | `boolean` | `true` | 是否顯示標籤 |
 | `lineDashArray` | `string` | `'3, 3'` | 虛線樣式 |
 | `lineColorType` | `ColorType` | `'primary'` | 輔助線顏色 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤背景顏色 |
 | `labelTextColorType` | `ColorType` | `'background'` | 標籤文字顏色 |
 | `labelPadding` | `number` | `20` | 標籤內距 |
 
+### QuadrantGuide（象限）
+
+`xValue`、`yValue` 接受數字或預設值 `'auto'`。自動分界取面板內通過篩選的資料最小值與最大值的中點，縮放時分界值固定。`titles` 是依左上、右上、左下、右下排列的四個字串，預設為 `['II', 'I', 'III', 'IV']`。空字串隱藏對應標題。四區底色取自佈景色盤。
+
+### PointLabel（避讓標籤）
+
+`labelFn` 預設回傳資料點的 `name`，回傳空字串可略過該點。`labelColorType` 預設為 `'primary'`。標籤以力導向調整位置，連線指回原始點。縮放時會重新排列視窗內的標籤，空間不足時略過無法放置的標籤。
+
+### TrendLine（線性迴歸）
+
+每個面板依通過篩選的有限 X、Y 數值，以最小平方法擬合一條直線。線段涵蓋觀測到的 X 範圍，隨 XZoom 裁切。至少要有兩個不同的 X 值。`lineColorType` 預設為 `'primary'`，`strokeWidth` 預設為 2 像素。SVG 與 Canvas 均保留原始點的 Tooltip。
+
+```ts
+new ScatterPlot({ Point: {}, QuadrantGuide: { xValue: 100, yValue: 1500 }, PointLabel: {}, XYAxes: {}, XZoom: {} })
+new ScatterPlot({ Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} })
+```
+
+### FramePlayer
+
+啟用 `FramePlayer` 後，將 `frameDimension` 設為數值或時間維度的名稱或索引。預設從第一幀自動播放；設 `autoplay: false` 可改為手動開始。右上角按鈕可暫停或繼續播放，也支援 Enter 和空白鍵。到最後一幀時停止，再次播放會從頭開始。`frameInterval` 預設為 1000 毫秒。軸域與氣泡大小依跨影格資料計算，年份之間可直接比較。缺少分幀值的觀測略過。隱藏播放器或設為 `'none'` 會恢復全部觀測。
+
+```ts
+// encoding.multivariate = ['income', 'health', 'population', 'year'].map(from => ({ from, name: from }))
+new ScatterPlot({ frameDimension: 'year', FramePlayer: { frameInterval: 1000 }, Bubble: {}, XYAxes: {} })
+```
+
+### DensityContour
+
+每個面板以 D3 在像素座標上估計二維核密度，逐層疊色。`bandwidth` 預設為 `'auto'`，可指定正數像素，值越小越能顯出局部群聚。`fillColorType` 預設為 `'data'`。搭配 `Point` 可檢視個別觀測的 Tooltip。
+
+### ConnectedLine
+
+每個系列分別連線。`orderDimension` 預設為 `'auto'`，沿用系列中的資料順序；指定維度名稱或索引時依其值遞增排序，略過缺值，同值維持原順序。以索引可選到名為 `auto` 的維度。`lineColorType` 預設為 `'data'`（系列首點的顏色），`strokeWidth` 預設為 2 像素。
+
+```ts
+new ScatterPlot({ DensityContour: {}, Point: { radius: 2 }, XYAxes: {}, XZoom: {} })
+new ScatterPlot({ ConnectedLine: { orderDimension: 'year' }, Point: {}, XYAxes: {} })
+```
+
 ### XZoom（X 軸縮放）
+
+水平拖曳若改變可見資料的 Y 範圍，垂直位置會依 `styles.viewportTransitionDuration` 從目前位置過渡。XYGuide 的線和標籤直接跟隨游標。
+
+拖曳時，X 軸刻度和散點、氣泡會直接跟隨指標，可平移到小數座標。滾輪縮放仍使用 `styles.viewportTransitionDuration`，氣泡半徑使用 `styles.transitionDuration`。
 
 啟用後可在 X 軸方向進行縮放與平移。此 Layer 無額外參數：
 
@@ -194,6 +243,7 @@ interface ScatterPlotPluginParams {
   separateSeries: boolean
   datasetIndex: number
   graphicRenderer: 'svg' | 'canvas'
+  frameDimension: string | number
 }
 
 interface ScatterPlotAllLayerParams {
@@ -202,6 +252,12 @@ interface ScatterPlotAllLayerParams {
   XYGuide: ScatterPlotXYGuideParams
   XYAxes: ScatterPlotXYAxesParams
   XZoom: ScatterPlotXZoomParams
+  QuadrantGuide: ScatterPlotQuadrantGuideParams
+  PointLabel: ScatterPlotPointLabelParams
+  TrendLine: ScatterPlotTrendLineParams
+  FramePlayer: ScatterPlotFramePlayerParams
+  DensityContour: ScatterPlotDensityContourParams
+  ConnectedLine: ScatterPlotConnectedLineParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）
@@ -213,3 +269,46 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 - [資料格式概述](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
+
+## 獨立圖層 Hexbin（六角箱密度圖）
+
+搭配 `new Legend()` 可顯示目前可見六角箱的筆數色階。
+
+`@orbcharts/plugin-density` 的 `Hexbin` 圖層使用 ScatterPlot 原有的 multivariate 資料與 X、Y 軸。每筆可見且座標有效的資料計入一格，同座標的多筆觀測會分別計數。開啟 `separateSeries` 時，各面板獨立分箱，箱內筆數相同的格子在各面板顯示同一顏色。
+
+| 參數 | 預設值 | 用途 |
+|---|---|---|
+| `Hexbin.radius` | `12` | 中心到頂點的距離，以 CSS 像素為單位，接受有限正數。 |
+| `Hexbin.countLabel` | `'auto'` | Tooltip 與事件資料中的計數欄名。預設依圖表語系顯示，中文為「筆數」，其他或無法辨識時為 `Count`。可傳入自訂文字。 |
+
+縮放、調整尺寸或篩選後會重新分箱。顏色依目前可見箱的筆數套用佈景的 `sequential` 色票。Tooltip 顯示筆數，事件的 `target.value` 是該箱筆數，`target.data.members` 保留箱內每一筆模型資料。
+
+```ts
+import { orionSpur, OrbCharts, Tooltip } from 'orbcharts'
+import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
+
+const plot = new ScatterPlotWithHexbin({ Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} })
+const chart = new OrbCharts(el, { theme: orionSpur, data, plugins: [plot, new Tooltip()] })
+plot.updateParams({ Hexbin: { radius: 16, countLabel: '觀測數' } })
+```
+
+自訂圖層可從 `@orbcharts/plugin-basic` 匯入 `scatterPlotConfig` 與 `scatterPlotPanels(context)`。複製設定與 `layers` 陣列後加入圖層，即可沿用座標軸、各面板的位置與比例尺。
+
+### 篩選 Hexbin 事件
+
+在 `ScatterPlotWithHexbin` 啟用 `Hexbin` 圖層後，事件沿用 `ScatterPlot` 的 Plugin 名稱。滑鼠移入六角箱時，`target.value` 是該箱的觀測筆數。
+
+```ts
+const subscription = chart.context.event$.subscribe(event => {
+  if (event.pluginName === 'ScatterPlot' && event.layerName === 'Hexbin' && event.eventName === 'mouseover') {
+    console.log(event.target?.value)
+  }
+})
+
+// 卸載圖表時
+subscription.unsubscribe()
+```
+
+## 圖軸標題
+
+`XYAxes.xAxis`、`XYAxes.yAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。

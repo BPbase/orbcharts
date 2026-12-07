@@ -1,13 +1,16 @@
 import * as d3 from 'd3'
 import {
+  filter,
   iif,
   combineLatest,
   switchMap,
+  shareReplay,
   map,
   debounceTime,
   takeUntil,
   distinctUntilChanged,
   of,
+  merge,
   Subject
 } from 'rxjs'
 import type { GridPlotCategoryGuideParams, GridPlotPluginParams } from '../types'
@@ -19,6 +22,7 @@ import { gridSelectionsObservable, gridCategoryPositionObservable } from '../../
 import { createClassName } from '../../../utils/orbchartsUtils'
 import { d3EventObservable } from '../../../utils/observables'
 import { createBaseCategoryGuide } from '../../../baseLayers/BaseCategoryGuide'
+import { categoryGuideLinkObservables, isCategoryGuideLabelVisible } from '../../../utils/categoryLink'
 
 const pluginName = 'GridPlot'
 const layerName = 'CategoryGuide'
@@ -30,13 +34,13 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
   initShow: false,
   validator: (params) => {
     return validateObject(params, {
-      showLine: { toBeTypes: ['boolean'] },
-      showLabel: { toBeTypes: ['boolean'] },
+      lineVisible: { toBeTypes: ['boolean'] },
+      labelVisible: { toBe: "boolean | 'auto'", test: isCategoryGuideLabelVisible },
       lineDashArray: { toBeTypes: ['string'] },
       lineColorType: { toBeOption: 'ColorType' },
       labelColorType: { toBeOption: 'ColorType' },
       labelTextColorType: { toBeOption: 'ColorType' },
-      labelTextFormat: { toBeTypes: ['string', 'Function'] },
+      labelTextFormat: { toBeTypes: ['string', 'Function', 'object'] },
       labelPadding: { toBeTypes: ['number'] },
       labelRotate: {
         toBe: 'number | "auto"',
@@ -44,8 +48,16 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       }
     })
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
     const destroy$ = new Subject()
+
+    // 共用類別軸：滑鼠在同組任一繪圖區內才顯示；labelVisible 'auto' 依是否顯示 CategoryAxis
+    const guideLink = categoryGuideLinkObservables({
+      rootNode: context.svg,
+      categoryLink: context.categoryLink,
+      layerParams$: rawLayerParams$
+    })
+    const layerParams$ = guideLink.layerParams$
 
     context.layout$.pipe(takeUntil(destroy$)).subscribe(layout => {
       d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
@@ -59,6 +71,8 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       .attr('opacity', 0)
 
     const { axesSelection$ } = gridSelectionsObservable({
+      destroy$,
+      styles$: pluginParams$.pipe(map(p => p.styles)),
       selection: d3.select(svgG),
       pluginName,
       layerName,
@@ -86,7 +100,7 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       computedData$: context.computedData$,
       gridContainerPosition$: context.gridContainerPosition$,
       layout$: context.layout$
-    }).pipe(takeUntil(destroy$))
+    }).pipe(takeUntil(destroy$), shareReplay({ bufferSize: 1, refCount: true }))
 
     // Zoom-aware scale: category index -> X/Y pixel position on axes
     const groupScale$ = combineLatest({
@@ -105,14 +119,23 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
     )
 
     // Combine position + zoom-aware axis pixel to get the full categoryPosition
+    // 類別為時間時，標籤依日期格式顯示
+    const categoryTimes$ = context.computedData$.pipe(
+      map(computedData => (computedData[0] ?? []).map(d => d.categoryTime ?? null))
+    )
+
     const categoryPosition$ = combineLatest({
       gridGroupPosition: gridGroupPosition$,
-      groupScale: groupScale$
+      groupScale: groupScale$,
+      axis: context.zoomedCategoryAxis$,
+      categoryTimes: categoryTimes$
     }).pipe(
+      filter(data => data.gridGroupPosition.categoryIndex >= 0),
       map(data => ({
         categoryIndex: data.gridGroupPosition.categoryIndex,
         categoryLabel: data.gridGroupPosition.categoryLabel,
-        axisX: data.groupScale(data.gridGroupPosition.categoryIndex) ?? 0
+        categoryTime: data.categoryTimes[data.gridGroupPosition.categoryIndex] ?? null,
+        axisX: data.groupScale(data.axis.scaleType === 'time' ? data.categoryTimes[data.gridGroupPosition.categoryIndex]! : data.gridGroupPosition.categoryIndex) ?? 0
       }))
     )
 
@@ -140,22 +163,27 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       map(data => `${data.textReverseTransform} rotate(${data.layerParams.labelRotate === 'auto' ? 0 : data.layerParams.labelRotate}deg)`)
     )
 
-    const rowAmount$ = context.gridContainerPosition$.pipe(
+    const rows$ = context.gridContainerPosition$.pipe(
       takeUntil(destroy$),
       map(pos => pos.reduce((acc, cur) => cur.rowIndex > acc ? cur.rowIndex : acc, 0) + 1),
       distinctUntilChanged()
     )
 
     // Use mouseleave (not mouseout) so moving over graphic elements inside doesn't clear the guide
-    const clearTrigger$ = d3EventObservable(rootSelection, 'mouseleave').pipe(
+    const clearTrigger$ = merge(
+      d3EventObservable(rootSelection, 'mouseleave'),
+      gridGroupPosition$.pipe(filter(position => position.categoryIndex < 0)),
+      guideLink.clear$
+    ).pipe(
       takeUntil(destroy$)
     )
 
     const unsubscribe = createBaseCategoryGuide({
+
       selection$: axesSelection$,
       pluginName,
       layerName,
-      categoryPosition$,
+      categoryPosition$: guideLink.gate(categoryPosition$),
       clearTrigger$,
       gridAxesSize$: context.gridAxesSize$,
       layerParams$,
@@ -163,10 +191,11 @@ export const CategoryGuide = defineSVGLayer<GridPlotExtendContext, GridPlotPlugi
       textReverseTransformWithRotate$,
       tickLabelLayout$: context.categoryAxisTickLabelLayout$,
       textReverseTransform$,
-      rowAmount$,
+      rows$,
       fontSizePx$: context.fontSizePx$,
       theme$: context.theme$,
-      eventTrigger$: context.eventTrigger$
+      eventTrigger$: context.eventTrigger$,
+      locale$: context.locale$
     })
 
     return () => {

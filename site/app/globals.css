@@ -12,8 +12,8 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -26,8 +26,7 @@
   --ring: oklch(0.708 0 0);
   --radius: 0.5rem;
 
-  /* Brand accent — OrbCharts blue（取自 OrbCharts 預設資料色 #0088FF，調暗以符合 AA 對比） */
-  --brand: oklch(0.55 0.19 252);
+  --brand: #5145EB;
   --brand-foreground: oklch(0.985 0 0);
 }
 
@@ -38,8 +37,8 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -51,8 +50,7 @@
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
 
-  /* OrbCharts blue（dark 資料色 #4BABFF），深色底上改用深色前景字 */
-  --brand: oklch(0.71 0.14 252);
+  --brand: #8674FF;
   --brand-foreground: oklch(0.145 0 0);
 }
 
@@ -236,3 +234,5 @@
   87.5% { transform: translate( 28.3px, -28.3px); }
   100%  { transform: translate( 40px,    0px);   }
 }
+
+.max-w-site { max-width: 1920px; }

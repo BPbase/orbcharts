@@ -65,7 +65,10 @@ const data: RawData = [
 若你希望把相同 `series` 與 `category` 組合的數值加總成一筆，請設定 Encoding：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
+
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data,
   encoding: {
     value: { aggregate: 'sum' },  // 相同分組加總
@@ -94,6 +97,7 @@ interface ModelDatumGrid {
   seriesIndex: number
   category: string
   categoryIndex: number
+  categoryTime?: number | null // encoding.category.type 為 'time' 時，類別解析後的時間（epoch 毫秒）；否則為 null
 }
 ```
 
@@ -105,13 +109,14 @@ interface ModelDatumGrid {
 |---|---|
 | [GridPlot](/docs/plugins/grid-plot) | 長條圖（Bar）、折線圖（Line）、面積圖等 |
 | [RacingPlot](/docs/plugins/racing-plot) | 競速圖（需多資料集） |
-| [RankedPlot](/docs/plugins/ranked-plot) | 排名圖 |
+| [RankPlot](/docs/plugins/ranked-plot) | 排名圖 |
 
 ## 完整範例
 
 以下是一個多系列長條圖，使用 `GridPlot` 並搭配類別軸與數值軸：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -124,6 +129,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),

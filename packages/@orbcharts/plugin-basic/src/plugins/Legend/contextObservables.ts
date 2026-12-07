@@ -18,7 +18,7 @@ import type { LegendPluginParams } from './types'
 import type { ComputedDatumSeries } from '../../types/ComputedData'
 
 export const seriesComputedDataObservable = ({ selectedSeriesData$, pluginParams$ }: {
-  selectedSeriesData$: Observable<ModelDataSeries>
+  selectedSeriesData$: Observable<ModelDataSeries[]>
   pluginParams$: Observable<LegendPluginParams>
 }): Observable<ComputedDatumSeries[][]> => {
   return combineLatest({
@@ -27,7 +27,7 @@ export const seriesComputedDataObservable = ({ selectedSeriesData$, pluginParams
   }).pipe(
     debounceTime(0),
     map(({ selectedSeriesData, pluginParams }) => {
-      return selectedSeriesData
+      return selectedSeriesData.flatMap(dataset => dataset
           // 攤為一維陣列
           .flat()
           // 排序後給 seq
@@ -49,7 +49,7 @@ export const seriesComputedDataObservable = ({ selectedSeriesData$, pluginParams
             }
             acc[datum.seriesIndex].push(datum)
             return acc
-          }, [])
+          }, [] as ComputedDatumSeries[][]))
       })
   )
 }

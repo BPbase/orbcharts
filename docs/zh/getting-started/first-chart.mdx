@@ -60,9 +60,10 @@ new PartitionPlot({ Pie: {} })
 把容器、資料與 Plugin 組合起來，傳給 `OrbCharts` 建構式：
 
 ```ts
-import { OrbCharts } from 'orbcharts'
+import { orionSpur, OrbCharts } from 'orbcharts'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [new PartitionPlot({ Pie: {} })],
 })
@@ -75,7 +76,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 `Tooltip`（懸停提示框）與 `Legend`（圖例）也是 Plugin，只要加進 `plugins` 陣列即可：
 
 ```ts
-import { OrbCharts, PartitionPlot, Tooltip, Legend } from 'orbcharts'
+import { orionSpur, OrbCharts, PartitionPlot, Tooltip, Legend } from 'orbcharts'
 import type { RawData } from 'orbcharts'
 
 const data: RawData = [
@@ -86,6 +87,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [new PartitionPlot({ Pie: {} }), new Tooltip(), new Legend()],
 })

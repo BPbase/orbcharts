@@ -1,4 +1,7 @@
+import { highlightOpacity } from '../utils/highlightOpacity'
+import type { LineCurve } from '../utils/d3Registry'
 import * as d3 from 'd3'
+import { getD3Curve } from '../utils/d3Registry'
 import {
   combineLatest,
   map,
@@ -22,11 +25,12 @@ import type {
 import type { ComputedLayoutDatumGrid, ComputedAxesDataGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
-import { gridCategoryPositionFnObservable, gridSelectionsObservable } from '../utils/gridObservables'
+import { gridCategoryPositionFnObservable, gridSelectionsObservable, gridSeriesPointerEnabledObservable } from '../utils/gridObservables'
 
 export interface BaseLineParams {
-    lineCurve: string;
+    lineCurve: LineCurve;
     lineWidth: number;
+    lineDashArray?: string;
 }
 
 interface BaseLineContext {
@@ -69,11 +73,11 @@ type ClipPathDatum = {
 // const pathClassName = createClassName(pluginName, 'path')
 
 
-export function createLinePath (lineCurve: string = 'curveLinear'): d3.Line<ComputedLayoutDatumGrid> {
+export function createLinePath (lineCurve: LineCurve = 'curveLinear'): d3.Line<ComputedLayoutDatumGrid> {
   return d3.line<ComputedLayoutDatumGrid>()
     .x((d) => d.axisX)
     .y((d) => d.axisY)
-    .curve((d3 as any)[lineCurve])
+    .curve(getD3Curve(lineCurve))
 }
 
 // 依無值的資料分段
@@ -125,6 +129,7 @@ function renderLine ({ selection, pathClassName, segmentData, linePath, params }
       exit => exit.remove()
     )
     .attr("stroke-width", params.lineWidth)
+    .attr("stroke-dasharray", params.lineDashArray ?? 'none')
     .attr("stroke", (d, i) => d[0] && d[0].color)
     .attr("d", (d) => {
       return linePath(d)
@@ -138,28 +143,8 @@ function highlightLine ({ selection, seriesLabel, styles }: {
   seriesLabel: string | null
   styles: GraphicStyles
 }) {
-  selection.interrupt('highlight')
-  if (!seriesLabel) {
-    // remove highlight
-    selection
-      .transition('highlight')
-      .duration(200)
-      .style('opacity', 1)
-    return
-  }
-  
-  selection
-    .each((currentSeriesLabel, i, n) => {
-      // const currentSeriesLabel = d[0] ? d[0].seriesLabel : ''
-
-      if (currentSeriesLabel === seriesLabel) {
-        d3.select(n[i])
-          .style('opacity', 1)
-      } else {
-        d3.select(n[i])
-          .style('opacity', styles.unhighlightedOpacity)
-      }
-    })
+  highlightOpacity(selection, !!seriesLabel, styles, label =>
+    !seriesLabel || label === seriesLabel ? 1 : styles.unhighlightedOpacity)
 }
 
 function renderClipPath ({ defsSelection, clipPathData, transitionDuration, transitionEase }: {
@@ -385,6 +370,8 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
     defsSelection$,
     graphicGSelection$
   } = gridSelectionsObservable({
+    destroy$,
+    styles$,
     selection,
     pluginName,
     layerName,
@@ -547,6 +534,7 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
 
   combineLatest({
     pathSelectionArr: pathSelectionArr$,
+    pointerEnabled: gridSeriesPointerEnabledObservable(pluginParams$, computedData$),
     computedData: computedData$,
     SeriesDataMap: SeriesDataMap$,
     CategoryDataMap: CategoryDataMap$,
@@ -558,14 +546,15 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
   ).subscribe(data => {
     data.pathSelectionArr.forEach(pathSelection => {
       pathSelection
+        .style('pointer-events', () => data.pointerEnabled ? null : 'none')
         .on('mouseover', (event, datum) => {
           // event.stopPropagation()
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridGroupPositionFn(event)
           // console.log('categoryIndex', categoryIndex)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -595,8 +584,8 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridGroupPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -626,8 +615,8 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridGroupPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({
@@ -657,8 +646,8 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
 
           const seriesLabel = datum[0] ? datum[0].series : ''
           const { categoryIndex, categoryLabel } = data.gridGroupPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)!
-          const targetDatum = groupData.find(d => d.series === seriesLabel)
+          const groupData = data.CategoryDataMap.get(categoryLabel)
+          const targetDatum = groupData?.find(d => d.series === seriesLabel)
           const _datum = targetDatum ?? datum[0]
     
           eventTrigger$.next({

@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/seo'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Inter, Noto_Sans_TC, Geist_Mono } from 'next/font/google'
@@ -46,15 +47,10 @@ export async function generateMetadata({
       template: '%s | OrbCharts',
     },
     description: isZh
-      ? '資料驅動的 JavaScript 圖表函式庫 — 六大資料格式、模組化 Plugins，以 D3.js 及 RxJS 為基礎。'
-      : 'Data-driven JavaScript chart library — six data formats, modular plugins, built on D3.js and RxJS.',
+      ? '資料驅動的 JavaScript 圖表函式庫 — 五種資料格式、模組化 Plugins，以 D3.js 及 RxJS 為基礎。'
+      : 'Data-driven JavaScript chart library — five data formats, modular plugins, built on D3.js and RxJS.',
     keywords: ['d3', 'rxjs', 'svg', 'chart', 'visualization', 'javascript', 'orbcharts'],
-    metadataBase: new URL('https://bpbase.github.io/orbcharts'),
-    openGraph: {
-      type: 'website',
-      siteName: 'OrbCharts',
-      url: 'https://bpbase.github.io/orbcharts',
-    },
+    metadataBase: new URL(siteUrl),
   }
 }
 

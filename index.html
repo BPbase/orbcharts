@@ -3,26 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>OrbCharts pie chart</title>
 </head>
 <body>
     <div id="chart" style="width: 500px; height: 500px;"></div>
-    <script type="module">
-        import { SeriesChart, Pie } from './packages/orbcharts/src/orbcharts.es.js'
-
-        const element = document.querySelector('#chart')
-
-        const chart = new SeriesChart(element)
-
-        chart.plugins$.next([new Pie()])
-
-        chart.data$.next([
-        [80,120,45],
-        [50,30,15,28],
-        [55,13,38,10,5]
-        ])
-
-
+    <script src="./packages/orbcharts/dist/orbcharts.umd.js"></script>
+    <script>
+        const { OrbCharts, PartitionPlot } = orbcharts
+        const chart = new OrbCharts(document.querySelector('#chart'), {
+            theme: orbcharts.orionSpur,
+            data: [{ series: 'A', value: 80 }, { series: 'B', value: 120 }, { series: 'C', value: 45 }],
+            plugins: [new PartitionPlot({ Pie: {} })]
+        })
     </script>
 </body>
 </html>

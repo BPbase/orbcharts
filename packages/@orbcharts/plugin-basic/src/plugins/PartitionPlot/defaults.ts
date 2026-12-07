@@ -1,8 +1,11 @@
-import type { PartitionPlotBubbleParams, PartitionPlotPieEventTextParams, PartitionPlotPieLabelParams, PartitionPlotRoseLabelParams, PartitionPlotRoseParams, PartitionPlotPluginParams, PartitionPlotPieParams, PartitionPlotIndicatorParams, } from './types'
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
+import type { PartitionPlotLiquidFillParams, PartitionPlotWaffleParams, PartitionPlotFunnelParams, PartitionPlotProgressRingParams, PartitionPlotBubbleParams, PartitionPlotCenterTextParams, PartitionPlotPieLabelParams, PartitionPlotRoseLabelParams, PartitionPlotRoseParams, PartitionPlotPluginParams, PartitionPlotPieParams, PartitionPlotGaugeNeedleParams, } from './types'
 import type { EventData, ModelDatumSeries } from '@orbcharts/core'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 
 export const DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS: PartitionPlotPluginParams = {
+  centerOffset: 'auto',
+  graphicRenderer: 'canvas',
   styles: {
     padding: {
       top: 20,
@@ -13,7 +16,7 @@ export const DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS: PartitionPlotPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 800,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum: ModelDatumSeries) => true,
@@ -22,6 +25,7 @@ export const DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS: PartitionPlotPluginParams = {
   container: {
     ...DEFAULT_CONTAINER
   },
+  separateBy: 'none',
   separateSeries: false,
   separateName: false,
   // sumSeries: false,
@@ -44,7 +48,13 @@ export const DEFAULT_PARTITION_PLOT_BUBBLE_PARAMS: PartitionPlotBubbleParams = {
     wordBreakAll: true,
   },
   // highlightRIncrease: 0,
-  arcScaleType: 'area'
+  sizeScaleType: 'area',
+  groupBy: 'none',
+  groupLayout: 'natural',
+  gridRows: 'auto',
+  gridColumns: 'auto',
+  sortOrder: 'desc',
+  labelOnly: false
 }
 DEFAULT_PARTITION_PLOT_BUBBLE_PARAMS.bubbleLabel.labelFn.toString = () => `d => String(d.name)`
 
@@ -62,7 +72,7 @@ export const DEFAULT_PIE_PARAMS: PartitionPlotPieParams = {
 }
 
 
-export const DEFAULT_PARTITION_PLOT_PIE_EVENT_TEXT_PARAMS: PartitionPlotPieEventTextParams = {
+export const DEFAULT_PARTITION_PLOT_CENTER_TEXT_PARAMS: PartitionPlotCenterTextParams = {
   renderFn: (eventData: EventData) => {
     // 沒有 hover 的資料時（例如進場動畫期間 target 為 null）不顯示
     if ((eventData.eventName === 'mouseover' || eventData.eventName === 'mousemove') && eventData.target) {
@@ -96,7 +106,7 @@ export const DEFAULT_PARTITION_PLOT_PIE_EVENT_TEXT_PARAMS: PartitionPlotPieEvent
     }
   ]
 }
-DEFAULT_PARTITION_PLOT_PIE_EVENT_TEXT_PARAMS.renderFn.toString = () => `(eventData) => {
+DEFAULT_PARTITION_PLOT_CENTER_TEXT_PARAMS.renderFn.toString = () => `(eventData) => {
   if ((eventData.eventName === 'mouseover' || eventData.eventName === 'mousemove') && eventData.target) {
     return [String(eventData.target.value)]
   }
@@ -112,7 +122,7 @@ export const DEFAULT_PARTITION_PLOT_PIE_LABEL_PARAMS: PartitionPlotPieLabelParam
   // enterDuration: 800,
   startAngle: 0,
   endAngle: Math.PI * 2,
-  labelCentroid: 2.1,
+  labelCentroidFactor: 2.1,
   // fontSize: 12,
   labelColorType: 'primary',
   labelFn: d => String(d.name),
@@ -125,20 +135,20 @@ export const DEFAULT_ROSE_PARAMS: PartitionPlotRoseParams = {
   strokeColorType: 'background',
   strokeWidth: 0.5,
   cornerRadius: 0,
-  arcScaleType: 'area',
+  sizeScaleType: 'area',
   angleIncreaseWhileHighlight: 0.05
 }
 
 export const DEFAULT_PARTITION_PLOT_ROSE_LABEL_PARAMS: PartitionPlotRoseLabelParams = {
   outerRadius: 0.95,
-  labelCentroid: 2.1,
+  labelCentroidFactor: 2.1,
   labelFn: d => String(d.name),
   labelColorType: 'primary',
-  arcScaleType: 'area'
+  sizeScaleType: 'area'
 }
 DEFAULT_PARTITION_PLOT_ROSE_LABEL_PARAMS.labelFn.toString = () => `d => String(d.name)`
 
-export const DEFAULT_PARTITION_PLOT_INDICATOR_PARAMS: PartitionPlotIndicatorParams = {
+export const DEFAULT_PARTITION_PLOT_GAUGE_NEEDLE_PARAMS: PartitionPlotGaugeNeedleParams = {
   // startAngle: 0,
   // endAngle: Math.PI * 2,
   startAngle: - Math.PI / 2,
@@ -149,4 +159,17 @@ export const DEFAULT_PARTITION_PLOT_INDICATOR_PARAMS: PartitionPlotIndicatorPara
   colorType: 'data',
   // autoHighlight: false,
   value: 0,
+}
+export const DEFAULT_WAFFLE_PARAMS: PartitionPlotWaffleParams = { gridColumns: 10, gridRows: 10, valueMode: 'percentage', fillDirection: 'horizontal', iconPath: 'auto' }
+
+export const DEFAULT_FUNNEL_PARAMS: PartitionPlotFunnelParams = { labelVisible: true }
+
+export const DEFAULT_PROGRESS_RING_PARAMS: PartitionPlotProgressRingParams = { targetValue: 100 }
+
+export const DEFAULT_LIQUID_FILL_PARAMS: PartitionPlotLiquidFillParams = {
+  targetValue: 100,
+  waveAmplitude: 0.06,
+  waveCount: 2,
+  waveDuration: 2000,
+  labelVisible: true
 }

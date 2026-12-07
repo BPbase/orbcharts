@@ -1,3 +1,5 @@
+import { axisTitleRules } from '../../../utils/axisTitle'
+import { TIME_UNITS } from '../../../utils/timeTicks'
 import * as d3 from 'd3'
 import {
   Subject,
@@ -25,21 +27,7 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
-      label: {
-        toBeTypes: ['string']
-      },
-      labelOffset: {
-        toBe: '[number, number]',
-        test: (value: any) => {
-          return Array.isArray(value)
-            && value.length === 2
-            && typeof value[0] === 'number'
-            && typeof value[1] === 'number'
-        }
-      },
-      labelColorType: {
-        toBeOption: 'ColorType',
-      },
+      ...axisTitleRules,
       axisLineVisible: {
         toBeTypes: ['boolean']
       },
@@ -47,9 +35,11 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
         toBeOption: 'ColorType',
       },
       ticks: {
-        toBe: 'number | "auto" | "all"',
+        toBe: 'number | "auto" | "all" | { every: TimeUnit, step?: number }',
         // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
         test: (value: any) => typeof value === 'number' || value === 'auto' || value === 'all' || value === null
+          || (value !== null && typeof value === 'object' && TIME_UNITS.includes(value.every)
+            && (value.step === undefined || (typeof value.step === 'number' && value.step >= 1)))
       },
       tickTextRotate: {
         toBe: 'number | "auto"',
@@ -72,13 +62,14 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
 
     const unsubscribeBaseGroupAxis = createBaseCategoryAxis({
       selection: d3.select(svgG),
+      locale$: context.locale$,
       pluginName,
       layerName,
       computedData$: context.computedData$,
       baseCategoryAxisParams$: layerParams$,
       gridAxesTransform$: context.gridAxesTransform$,
       gridAxesReverseTransform$: context.gridAxesReverseTransform$,
-      gridAxesSize$: context.gridAxesSize$,
+      gridAxesSize$: context.measurementAxesSize$,
       gridContainerPosition$: context.gridContainerPosition$,
       isSeriesSeprate$: context.isSeriesSeprate$,
       fontSizePx$: context.fontSizePx$,

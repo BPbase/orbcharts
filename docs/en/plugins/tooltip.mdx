@@ -3,7 +3,7 @@ title: Tooltip
 description: Tooltip is a utility Plugin that adds a hover tooltip to any chart, with customizable content via renderFn.
 nav:
   group: Plugins
-  order: 10
+  order: 11
 related:
   - /docs/plugins/grid-plot
   - /docs/plugins/legend
@@ -21,6 +21,7 @@ Tooltip has a single Layer (also named `Tooltip`) that is shown by default, so `
 Add Tooltip to the `plugins` array alongside your chart Plugin. Here is a complete example of GridPlot with Tooltip:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot, Tooltip } from '@orbcharts/plugin-basic'
@@ -33,6 +34,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
@@ -76,6 +78,8 @@ These parameters affect the whole Tooltip's behavior, listed alongside Layer nam
 | `visibleFilter` | `VisibleFilter<'series'>` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
 > **Note**: `styles` and `visibleFilter` are shared by all Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api).
+
+> **Values with different units**: when the Encoding's [`value.fold`](/docs/api/encoding#wide-tables-unpivoting-values-into-series) unpivots values with different units (such as amounts and percentages) into series, Tooltip uses one number format for all of them. To format each series differently, customize the content with `renderFn`.
 
 ## Layer parameters
 

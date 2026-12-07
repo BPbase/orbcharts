@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { DataFileMenu } from './DataFileMenu'
 import { cn } from '@/lib/utils'
 import type { ExampleData, ExampleDatum } from '@/lib/examples/types'
 
@@ -74,7 +75,7 @@ export function DataTablePanel({ data, onChange }: Props) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-2 border-b px-3 py-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2">
         {is2D && (
           <div className="flex gap-1" role="group" aria-label="Dataset">
             {datasets.map((_, i) => (
@@ -103,6 +104,7 @@ export function DataTablePanel({ data, onChange }: Props) {
           <Plus aria-hidden="true" />
           {t('addRow')}
         </Button>
+        <DataFileMenu key={safeIndex} rows={rows} index={safeIndex} onImport={updateRows} />
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto">

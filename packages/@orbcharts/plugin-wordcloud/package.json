@@ -1,0 +1,62 @@
+{
+  "name": "@orbcharts/plugin-wordcloud",
+  "version": "5.0.0",
+  "description": "Weighted word clouds for OrbCharts",
+  "author": "Blue Planet Inc.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "wordcloud",
+    "d3-cloud",
+    "visualization",
+    "chart"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/es/index.js",
+      "require": "./dist/orbcharts-plugin-wordcloud.umd.cjs",
+      "default": "./dist/orbcharts-plugin-wordcloud.umd.js"
+    },
+    "./types": {
+      "types": "./dist/src/types/index.d.ts",
+      "default": "./dist/src/types/index.d.ts"
+    },
+    "./*": "./dist/src/*.d.ts"
+  },
+  "main": "./dist/orbcharts-plugin-wordcloud.umd.cjs",
+  "module": "./dist/es/index.js",
+  "types": "./dist/src/index.d.ts",
+  "unpkg": "./dist/orbcharts-plugin-wordcloud.umd.js",
+  "jsdelivr": "./dist/orbcharts-plugin-wordcloud.umd.js",
+  "scripts": {
+    "test": "vitest run",
+    "build": "vite build --mode production && vite build --mode umd && node ../../../scripts/finalize-scoped-dist.mjs",
+    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\" && node ../../../scripts/check-package-dist.mjs",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vite": "^6.4.6",
+    "vite-plugin-dts": "^3.7.3",
+    "vitest": "^4.1.0",
+    "@types/d3-cloud": "^1.2.9"
+  },
+  "dependencies": {
+    "@orbcharts/core": "workspace:*",
+    "rxjs": "^7.8.2",
+    "d3-cloud": "^1.2.7"
+  },
+  "orbchartsDistCheck": {
+    "minDtsFiles": 7
+  },
+  "sideEffects": false
+}

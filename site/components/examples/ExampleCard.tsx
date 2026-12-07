@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react'
-import { Link } from '@/lib/i18n/navigation'
+import { ExampleLink } from './ExampleLink'
 import { cn } from '@/lib/utils'
 import type { ExampleSpec } from '@/lib/examples/types'
 import { ExampleChart } from './ExampleChart'
@@ -26,8 +26,8 @@ interface Props {
 export function ExampleCard({ spec, title, openLabel, variant = 'default', selected }: Props) {
   if (variant === 'compact') {
     return (
-      <Link
-        href={`/playground?example=${spec.id}`}
+      <ExampleLink menuItem
+        href={`/playground/${spec.id}`}
         aria-label={openLabel}
         aria-current={selected ? 'true' : undefined}
         className={cn(
@@ -37,8 +37,8 @@ export function ExampleCard({ spec, title, openLabel, variant = 'default', selec
           selected && 'border-brand bg-brand/5'
         )}
       >
-        <div className="aspect-[4/3] w-full border-b bg-background p-1">
-          <ExampleChart spec={spec} />
+        <div className="aspect-[4/3] w-full border-b bg-[var(--demo-chart-background,var(--background))] p-1">
+          <ExampleChart exampleId={spec.id} />
         </div>
         <div
           className={cn(
@@ -52,13 +52,13 @@ export function ExampleCard({ spec, title, openLabel, variant = 'default', selec
           />
           <span className="truncate">{title}</span>
         </div>
-      </Link>
+      </ExampleLink>
     )
   }
 
   return (
-    <Link
-      href={`/playground?example=${spec.id}`}
+    <ExampleLink
+      href={`/playground/${spec.id}`}
       aria-label={openLabel}
       className={cn(
         'group flex flex-col overflow-hidden rounded-xl border bg-card transition-all',
@@ -66,8 +66,8 @@ export function ExampleCard({ spec, title, openLabel, variant = 'default', selec
         'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
       )}
     >
-      <div className="aspect-[4/3] w-full border-b bg-background p-2">
-        <ExampleChart spec={spec} />
+      <div className="aspect-[4/3] w-full border-b bg-[var(--demo-chart-background,var(--background))] p-2">
+        <ExampleChart exampleId={spec.id} />
       </div>
       <div className="flex items-center justify-between gap-2 px-4 py-3">
         <h3 className="text-sm font-semibold">{title}</h3>
@@ -76,6 +76,6 @@ export function ExampleCard({ spec, title, openLabel, variant = 'default', selec
           className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
         />
       </div>
-    </Link>
+    </ExampleLink>
   )
 }

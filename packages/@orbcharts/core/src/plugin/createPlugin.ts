@@ -374,6 +374,13 @@ export const createPlugin = <
     // 更新 layer elements
     const { layerElements } = updateLayerElements(pluginSetupProps, shownLayerNamesSeq, currentRenderer)
 
+    const layerGroups = layers.flatMap(layer => {
+      const node = layerElements[layer._name]
+      if (!node) return []
+      const element = node.tagName.toLowerCase() === 'canvas' ? node.parentNode?.parentNode as SVGElement : node as SVGElement
+      return element ? [{ element, layerIndex: layer._layerIndex, layerName: layer._name }] : []
+    })
+    pluginSetupProps = { ...pluginSetupProps, layerGroups }
     // init plugin
     if (config.setup) {
       destroySetup = config.setup(pluginSetupProps)
@@ -439,6 +446,7 @@ export const createPlugin = <
   // 讓同一張圖中的其他 plugin 能取得彼此的資訊
   const info$: Observable<PluginStateInfo> = combineLatest([ShownLayerNameSet$, paramsChange$, shared$]).pipe(
     map(([ShownLayerNameSet, _, shared]) => ({
+      hasVisibleDataLayer: config.dataLayers?.some(name => ShownLayerNameSet.has(name)) ?? false,
       shownLayers: Array.from(ShownLayerNameSet) as string[],
       params: getParams() as Record<string, any>,
       shared,

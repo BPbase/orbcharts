@@ -96,14 +96,17 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 
 | 屬性 | 型別 | 說明 |
 |---|---|---|
-| `padding` | `{ top, right, bottom, left }` | 繪圖區內距（像素）；為最小值，不足時會自動加大（見下方「自動留白」） |
+| `padding` | `{ top, right, bottom, left }` | 繪圖區內距：像素，或相對於圖表寬（左右）、高（上下）的百分比字串（如 `'30%'`，可用來排列多個面板，見[多面板與共用類別軸](#多面板與共用類別軸categorylink)）；為最小值，不足時會自動加大（見下方「自動留白」） |
 | `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | highlight 的觸發單位 |
 | `highlightDefault` | `string \| null` | 預設 highlight 的目標 id |
 | `unhighlightedOpacity` | `number` | 未被 highlight 時的透明度 |
-| `transitionDuration` | `number` | 動畫時間（毫秒） |
+| `transitionDuration` | `number` | 圖形進場、資料或參數改變造成的圖形變化 (500 ms) |
+| `viewportTransitionDuration` | `number` | 縮放或平移時，圖形與座標軸移到新位置 (100 ms) |
+| `highlightEnterDuration` | `number` | 移入資料或切換高亮目標 (0 ms) |
+| `highlightLeaveDuration` | `number` | 清除高亮後恢復原本的透明度 (200 ms) |
 | `transitionEase` | `string` | 動畫緩動函式（D3 ease 名稱，如 `'easeCubic'`） |
 
-> **注意**：`padding` 與 `transitionDuration` 的**預設值因 Plugin 而異**（例如 ScatterPlot 的動畫較短）。請以各 Plugin 頁面標示的預設值為準。
+> [動畫設定](/docs/guides/animation)
 
 #### 自動留白
 
@@ -111,11 +114,11 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 
 - **避開 Legend**：同一張圖的 [Legend](/docs/plugins/legend) 會公開它佔用的邊，所有圖表 Plugin 都會讓出該空間。
 - **軸與標籤**：有軸的 Plugin 會計算刻度文字與軸標題需要的空間，軸排在 Legend 內側（兩者相加）：
-  - GridPlot、CategoricalPlot：`ValueAxis`、`StackedValueAxis`、`CategoryAxis`（含 `tickFormat`、多行與 `tickTextRotate` 旋轉）
+  - GridPlot：`ValueAxis`、`StackedValueAxis`、`CategoryAxis`（含 `tickFormat`、多行與 `tickTextRotate` 旋轉）
   - ScatterPlot：`XYAxes` 的 X、Y 軸
-  - RankedPlot：`RankAxis` 的 series 標籤、`CategoryAxis`
+  - RankPlot：`RankAxis` 的 series 標籤、`CategoryAxis`
   - RacingPlot：`ValueAxis`，以及 `seriesLabelPosition: 'outside'` 時的 `SeriesLabel`
-- **對齊**：同一張圖有多個同類 Plugin（例如兩個 GridPlot）時，各側取最大值，讓繪圖區保持對齊。
+- **對齊**：同一張圖有多個同類 Plugin（例如兩個 GridPlot），或同一個 `categoryLink` 群組的類別軸 Plugin（例如 RangePlot 與 GridPlot）時，各側取最大值，讓繪圖區保持對齊。
 
 數值刻度依目前顯示的刻度計算；類別、series 標籤依所有標籤計算，縮放或排名變動時不會跳動。
 
@@ -139,8 +142,8 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 
 | 屬性 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `columnAmount` | `number` | `1` | 欄數 |
-| `rowAmount` | `number` | `1` | 列數 |
+| `columns` | `number` | `1` | 欄數 |
+| `rows` | `number` | `1` | 列數 |
 | `columnGap` | `number \| 'auto'` | `'auto'` | 欄間距 |
 | `rowGap` | `number \| 'auto'` | `'auto'` | 列間距 |
 
@@ -160,6 +163,56 @@ new GridPlot({
 
 當資料為多資料集（二維 `RawData`）時，指定使用第幾個資料集，預設 `0`。
 
+## 多面板與共用類別軸（categoryLink）
+
+同一張圖可以放多個 Plugin，以 `styles.padding` 的百分比把它們排成不同的面板，例如上方 70% 是價格、下方 30% 是成交量。有類別軸的 Plugin（GridPlot、RankPlot、RangePlot）可以共用同一條類別軸：
+
+```ts
+import { orionSpur } from 'orbcharts'
+
+const chart = new OrbCharts(el, {
+  theme: orionSpur,
+  data,   // [{ date, low, high, volume }, ...]
+  encoding: {
+    category: { from: 'date', type: 'time' },
+    multivariate: [{ from: 'low', name: 'low' }, { from: 'high', name: 'high' }],
+    value: { fold: [{ from: 'volume', name: '成交量' }] }
+  },
+  plugins: [
+    // 上方：價格範圍（沒有類別軸）
+    new RangePlot({
+      styles: { padding: { top: 20, right: 20, bottom: '38%', left: 20 } },
+      RangeBar: {}, ValueAxis: {}, CategoryGuide: {}, CategoryZoom: {}
+    }),
+    // 下方：成交量
+    new GridPlot({
+      styles: { padding: { top: '66%', right: 20, bottom: 20, left: 20 } },
+      Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryGuide: {}
+    })
+  ]
+})
+```
+
+`categoryLink` 參數決定哪些 Plugin 共用類別軸：
+
+| 值 | 說明 |
+|---|---|
+| `'auto'`（預設） | 與同一張圖中其他 `'auto'` 的類別軸 Plugin 同一組 |
+| `'none'` | 不與其他 Plugin 同步 |
+| 其他字串 | 自訂群組名稱，相同名稱的 Plugin 同一組（例如左右並排、彼此無關的兩組圖） |
+
+同一組的 Plugin：
+
+- **縮放同步**：在同組**任一面板**上滾輪或拖曳都能縮放（同組中需要至少一個 Plugin 顯示 `CategoryZoom`），所有面板一起縮放。之後才加入或重新顯示的 Plugin 會套用目前的縮放。不同組各自縮放。
+- **輔助線同步**：滑鼠在同組任一面板的繪圖區內時，所有面板的 `CategoryGuide` 在同一個類別顯示輔助線；滑鼠在繪圖區外（留白、Legend 上）時不顯示。`CategoryGuide` 的 `labelVisible` 預設 `'auto'`，只在有顯示 `CategoryAxis` 的面板顯示標籤。
+- **繪圖區對齊**：軸需要的留白取各邊最大值（同名 Plugin 原本就會對齊），類別位置在各面板一致。
+
+注意事項：
+
+- 同一組的 Plugin 應有相同的類別（同一份資料、同一個 dataset，或類別相同的不同 dataset）；縮放範圍以類別索引同步。
+- 百分比留白要留出軸的空間：例如右側面板的 `left: '52%'` 只留了 4% 給數值軸時，刻度文字會畫到左側面板上。
+- `'zoom'` 事件（`chart.event$`）的 `data` 包含 `scaleDomain`、`categoryLink`（群組）與 `version`。
+
 ## 顏色設定
 
 許多 Layer 參數使用 `ColorType` 來指定顏色（如 `'data'`、`'primary'`）。完整說明請見 [Theme](/docs/api/theme)。
@@ -168,3 +221,11 @@ new GridPlot({
 
 - [Theme](/docs/api/theme) — 主題與 `ColorType`
 - [GridPlot](/docs/plugins/grid-plot) — 以 GridPlot 為例的完整用法
+
+## 從 4.x 升級圖軸標題
+
+圖軸與競賽長條系列軸的 `label`、`labelOffset`、`labelColorType` 分別改為 `title`、`titleOffset`、`titleColorType`。例如 `CategoryAxis: { title: "季度" }`。雙軸在 `xAxis` 與 `yAxis` 各自設定。空字串會隱藏標題。
+
+## 從 4.x 升級並排長條圖
+
+`Bar` 預設依各類別的實際資料置中並排。若預算與實績等系列需要跨類別維持固定位置，請設定 `new GridPlot({ Bar: { groupLayout: 'fixed' } })`。

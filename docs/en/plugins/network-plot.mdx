@@ -1,12 +1,17 @@
 ---
 title: NetworkPlot
-description: NetworkPlot is the core Plugin for the graph data format, drawing relationship graphs and force-directed bubble charts with a force-directed layout.
+description: NetworkPlot is the core Plugin for the graph data format, supporting force-directed graphs (with radial/circular layouts and ego focus), bubble networks, chord diagrams, and arc diagrams.
 nav:
   group: Plugins
   order: 4
 charts:
   - force-graph
   - network-bubble
+  - chord
+  - radial-force
+  - ego-network
+  - circular-network
+  - arc-diagram
 related:
   - /docs/data-formats/overview
   - /docs/plugins/legend
@@ -15,22 +20,25 @@ related:
 
 # NetworkPlot
 
-`NetworkPlot` is the core Plugin for the `graph` data format. It arranges nodes and links with a force-directed layout, and can draw relationship graphs and force-directed bubble charts by switching its internal Layers.
+`NetworkPlot` is the core Plugin for the `graph` data format. The same nodes and edges can be rendered as a force-directed graph (`ForceDirected`), force-directed bubble network (`ForceDirectedBubble`), chord diagram (`Chord`), or arc diagram (`ArcDiagram`), with support for radial/circular layouts and ego-centric focus.
 
 **Data format:** `graph`
 
 ## Supported charts
 
-NetworkPlot renders different charts through different Layer combinations:
+NetworkPlot renders different network visualizations through Layers and layout options:
 
-- [Force Graph](#force-graph) — `ForceDirected` Layer
-- [Network Bubble](#network-bubble) — `ForceDirectedBubble` Layer
+- [Force Graph](#force-graph) — `ForceDirected` Layer (supports `layout: 'force' | 'radial' | 'circular'` and `focusNode`)
+- [Network Bubble](#network-bubble-and-ego-network) — `ForceDirectedBubble` Layer (supports `layout` and `focusNode` ego networks)
+- [Chord Diagram](#chord-diagram) — `Chord` Layer
+- [Arc Diagram](#arc-diagram) — `ArcDiagram` Layer
 
 ## Quick start
 
 A minimal configuration draws a force graph. NetworkPlot shows the `ForceDirected` Layer by default:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { NetworkPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -42,6 +50,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new NetworkPlot(),
@@ -59,36 +68,69 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## How layer visibility works
 
-NetworkPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. If you specify no Layers (`new NetworkPlot()`), it shows `ForceDirected` by default (a force graph). You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
+NetworkPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. If you specify no Layers (`new NetworkPlot()`), it shows `ForceDirected` by default. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
 
 ```ts
-new NetworkPlot()                          // force graph (default)
+new NetworkPlot()                             // force graph (default)
 new NetworkPlot({ ForceDirectedBubble: {} })  // force-directed bubble chart
+new NetworkPlot({ Chord: {} })                // chord diagram
+new NetworkPlot({ ArcDiagram: {} })           // arc diagram
 ```
 
 > **Tip**: Layer visibility and the `show`/`hide`/`showOnly`/`toggle` methods are common to all Plugins. See [Plugin API](/docs/api/plugin-api) for the full explanation.
 
 ## Chart examples
 
-All examples below use the same `graph` data—just swap the Layer to change the chart type.
+All examples below use the same `graph` data—just swap the Layer or layout option to change the presentation.
 
 ### Force Graph
 
 ```ts
+// Default force-directed layout
 new NetworkPlot({ ForceDirected: {} })
+
+// Radial force layout (concentric rings by group or hop distance)
+new NetworkPlot({ ForceDirected: { layout: 'radial' } })
+
+// Circular network layout
+new NetworkPlot({ ForceDirected: { layout: 'circular' } })
 ```
 
-`ForceDirected` draws nodes as fixed-radius dots and the relationships between them as arrowed links, with node positions arranged automatically by a force simulation.
+`ForceDirected` draws nodes as fixed-radius dots and links as arrowed lines. Switching `layout` stops the previous simulation and smoothly reconverges into the new layout.
 
-### Network Bubble
+### Network Bubble and Ego Network
 
 ```ts
+// Default force-directed bubble chart
 new NetworkPlot({ ForceDirectedBubble: {} })
+
+// Ego-centric network (places focusNode at center, concentric rings by shortest-path hop distance)
+new NetworkPlot({ ForceDirectedBubble: { focusNode: 'gateway' } })
 ```
 
-`ForceDirectedBubble` draws nodes as bubbles whose size varies with the `value`, with labels inside the bubbles showing the node names.
+`ForceDirectedBubble` scales bubbles by `value`; setting `focusNode` (matching node `id` or `name`) centers that node and arranges neighbors outward by hop distance.
 
-> **Tip**: Pair it with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity—added the same way as in [GridPlot](/docs/plugins/grid-plot).
+### Chord Diagram
+
+```ts
+new NetworkPlot({ Chord: {} })
+```
+
+`Chord` uses `d3.chord` to place nodes along an outer ring and connect them with ribbons whose width is proportional to edge `value`.
+
+### Arc Diagram
+
+```ts
+// Horizontal arc diagram (default, sorted by series)
+new NetworkPlot({ ArcDiagram: {} })
+
+// Vertical arc diagram sorted by node degree
+new NetworkPlot({ ArcDiagram: { direction: 'vertical', sortBy: 'degree' } })
+```
+
+`ArcDiagram` aligns nodes along a single axis and connects related nodes with elliptical arcs, highlighting intra-group clusters and cross-group bridges.
+
+> **Tip**: Pair any layout with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity—added the same way as in [GridPlot](/docs/plugins/grid-plot).
 
 ## Plugin parameters
 
@@ -97,11 +139,11 @@ These parameters affect the whole NetworkPlot's behavior, listed alongside Layer
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `ForceDirected`, `ForceDirectedBubble` (including node labels and arrows)). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })`; in canvas mode `styleFn` only supports fill, stroke, stroke-width, stroke-dasharray, opacity, fill-opacity, stroke-opacity, font-size, font-weight, font-style, font-family |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `ForceDirected`, `ForceDirectedBubble`, `Chord`, `ArcDiagram`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Legend and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
-> **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only NetworkPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`, and `transitionDuration` defaults to `800`).
+> **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only NetworkPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`).
 
 ## Layer parameters
 
@@ -111,8 +153,12 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 ### ForceDirected
 
+Wheel zoom uses `styles.viewportTransitionDuration` for the force-directed graph and its bubble variant. Dragging pans the graph directly.
+
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `layout` | `'force' \| 'radial' \| 'circular'` | `'force'` | Force layout mode (free force, radial rings, or circular ring) |
+| `focusNode` | `string \| null` | `null` | Node `id` or `name` to center as an ego network (`null` for none) |
 | `point.radius` | `number` | `10` | Node dot radius |
 | `point.fillColorType` | `ColorType` | `'data'` | Node fill color |
 | `point.strokeColorType` | `ColorType` | `'data'` | Node stroke color |
@@ -139,9 +185,11 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `layout` | `'force' \| 'radial' \| 'circular'` | `'force'` | Force layout mode (free force, radial rings, or circular ring) |
+| `focusNode` | `string \| null` | `null` | Node `id` or `name` to center as an ego network (`null` for none) |
 | `bubble.radiusMin` | `number` | `15` | Bubble radius for the minimum `value` |
 | `bubble.radiusMax` | `number` | `45` | Bubble radius for the maximum `value` |
-| `bubble.arcScaleType` | `'area' \| 'radius'` | `'area'` | Value mapping method (area or radius) |
+| `bubble.sizeScaleType` | `'area' \| 'radius'` | `'area'` | Value mapping method (area or radius) |
 | `bubble.fillColorType` | `ColorType` | `'data'` | Bubble fill color |
 | `bubble.strokeColorType` | `ColorType` | `'data'` | Bubble stroke color |
 | `bubble.strokeWidth` | `number` | `1` | Bubble stroke width |
@@ -167,6 +215,55 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 > **Tip**: `bubble`, `bubbleLabel`, `arrow`, and `arrowLabel` each also have a `styleFn` function parameter that returns a CSS string to customize individual elements.
 
+### Chord
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `outerRadius` | `number` | `0.78` | Outer radius as a ratio (`0`–`1`) of half the shorter plot side |
+| `innerRadius` | `number` | `0.7` | Inner radius as a ratio (`0`–`1`) of half the shorter plot side |
+| `padAngle` | `number` | `0.04` | Angular padding between adjacent node arcs (radians) |
+| `ribbonOpacity` | `number` | `0.65` | Opacity of chord ribbons (`0`–`1`) |
+| `strokeColorType` | `ColorType` | `'background'` | Stroke color of outer arcs and ribbons |
+| `strokeWidth` | `number` | `1` | Stroke width of outer arcs (px) |
+| `labelVisible` | `boolean` | `true` | Whether to display node labels around the ring |
+| `labelColorType` | `ColorType` | `'primary'` | Text color of node labels |
+| `labelOffset` | `number` | `10` | Distance between outer ring and node labels (px) |
+
+### ArcDiagram
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | Axis orientation for aligning nodes |
+| `sortBy` | `'none' \| 'series' \| 'degree' \| 'value'` | `'series'` | Ordering strategy for nodes |
+| `nodeRadius` | `number` | `6` | Radius of node dots (px) |
+| `nodeStrokeColorType` | `ColorType` | `'background'` | Stroke color of node dots |
+| `nodeStrokeWidth` | `number` | `1.5` | Stroke width of node dots (px) |
+| `arcColorType` | `ColorType` | `'data'` | Stroke color of arcs (`'data'` uses the source node color) |
+| `arcWidthMin` | `number` | `1` | Minimum arc stroke width (px) |
+| `arcWidthMax` | `number` | `4` | Maximum arc stroke width (px) |
+| `arcOpacity` | `number` | `0.45` | Opacity of arcs (`0`–`1`) |
+| `labelVisible` | `boolean` | `true` | Whether to display node labels |
+| `labelColorType` | `ColorType` | `'primary'` | Text color of node labels |
+| `labelOffset` | `number` | `10` | Extra spacing between node dot and label (px) |
+
+### GroupHull
+
+Overlay `GroupHull` with `ForceDirectedBubble` or `ForceDirected` to cluster nodes by `series` (`forceX` / `forceY`) and draw smooth expanded convex hulls around each group. Supports both `svg` and `canvas` and updates live during drag and pan/zoom.
+
+```ts
+new NetworkPlot({ ForceDirectedBubble: {}, GroupHull: {} })
+```
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `padding` | `number` | `16` | Extra margin (px) between node boundaries and the hull outline |
+| `fillOpacity` | `number` | `0.14` | Hull interior fill opacity (`0`–`1`) |
+| `strokeWidth` | `number` | `1.5` | Hull outline stroke width (px) |
+| `strokeDashArray` | `string` | `'4, 3'` | Dash pattern for hull outlines; `'none'` draws solid lines |
+| `clusterStrength` | `number` | `0.32` | Strength (`0`–`1`) pulling nodes toward their `series` cluster center (`0` disables clustering force) |
+| `labelVisible` | `boolean` | `true` | Show the `series` label above each group hull |
+| `labelColorType` | `ColorType` | `'data'` | Color type for group labels (`'data'` uses the group palette color) |
+
 ## Full TypeScript interface
 
 ```ts
@@ -180,6 +277,9 @@ interface NetworkPlotPluginParams {
 interface NetworkPlotAllLayerParams {
   ForceDirected: ForceDirectedParams
   ForceDirectedBubble: ForceDirectedBubbleParams
+  Chord: NetworkPlotChordParams
+  ArcDiagram: NetworkPlotArcDiagramParams
+  GroupHull: NetworkPlotGroupHullParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)

@@ -1,0 +1,29 @@
+---
+title: 多個 Plugin 如何對應資料
+description: 用兩張雙軸圖選擇 datasetIndex 或 fold。
+nav:
+  group: 指南
+  order: 2
+---
+
+# 多個 Plugin 如何對應資料
+
+先看一筆原始資料代表什麼。兩張圖都用兩個 GridPlot 疊加；決定資料怎麼接的是來源表的形狀。
+
+## 兩份資料，各自選一份
+
+[長條及折線圖](/playground/grid-plot-bar-line) 的季度營收與訂單數分開整理。傳入 `data: [revenueRows, orderRows]`，長條的 GridPlot 設 `datasetIndex: 0`，折線設 `datasetIndex: 1`。兩份資料用相同的季度作為類別，各自保有自己的數值軸。
+
+## 一份資料，按欄位拆成系列
+
+[寬表格雙軸圖](/playground/grid-plot-fold-dual-axis) 每列同時記錄營收和成長率。兩個 Plugin 讀同一個 dataset。先用以下 encoding 讓每列產生兩個系列，再由各自的 `visibleFilter` 選系列。成長率的數值軸設 `opposite: true`，方便分開讀取金額和百分比。
+```js
+const encoding = { value: { fold: [
+  { from: 'revenue', name: 'Revenue' },
+  { from: 'growthRate', name: 'Growth rate' },
+] } }
+const plugins = [
+  new GridPlot({ visibleFilter: d => d.series === 'Revenue', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+  new GridPlot({ visibleFilter: d => d.series === 'Growth rate', Line: {}, ValueAxis: { opposite: true } }),
+]
+```

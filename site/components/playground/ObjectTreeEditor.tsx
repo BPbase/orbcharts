@@ -1,7 +1,12 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+import { ChevronDown } from 'lucide-react'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import type { TreePath } from '@/lib/playground/object-utils'
+import type { ParamHint, ParamHintLookup } from '@/lib/playground/param-hints'
+import { ParamHintButton } from './ParamHintButton'
 
 interface Props {
   value: unknown
@@ -12,6 +17,10 @@ interface Props {
   hideRoot?: boolean
   /** 頂層 key 的顯示格式化（如 layer 名稱加上 [] 標示）；不影響編輯路徑 */
   formatRootKey?: (key: string) => string
+  /** 依編輯路徑查詢型別提示（顯示「?」與輸入建議）；未提供時不顯示 */
+  hintLookup?: ParamHintLookup
+  /** 提示中「查看文件」的連結 */
+  docsHref?: string | null
   className?: string
 }
 
@@ -23,6 +32,7 @@ interface Props {
  * - 函式 → 唯讀（請於 Source Code 編輯）
  * 輸入值的型別規則：原值為 number 只接受數字；原值為 null 時空字串維持 null；
  * 純數字字串會轉成 number（與資料表格一致）。
+ * 提供 hintLookup 時，欄位名稱旁顯示「?」（型別、說明、文件連結），文字輸入依型別中的字串常數提供輸入建議。
  */
 export function ObjectTreeEditor({
   value,
@@ -30,8 +40,11 @@ export function ObjectTreeEditor({
   defaultOpenDepth = 2,
   hideRoot = false,
   formatRootKey,
+  hintLookup,
+  docsHref = null,
   className,
 }: Props) {
+  const hintProps = { hintLookup, docsHref }
   const isRootObject = value !== null && typeof value === 'object' && !Array.isArray(value)
 
   return (
@@ -47,6 +60,7 @@ export function ObjectTreeEditor({
             depth={0}
             defaultOpenDepth={defaultOpenDepth}
             onEdit={onEdit}
+            {...hintProps}
           />
         ))
       ) : (
@@ -56,6 +70,7 @@ export function ObjectTreeEditor({
           depth={0}
           defaultOpenDepth={defaultOpenDepth}
           onEdit={onEdit}
+          {...hintProps}
         />
       )}
     </div>
@@ -77,12 +92,17 @@ function LeafEditor({
   value,
   path,
   onEdit,
+  hint,
 }: {
   value: unknown
   path: TreePath
   onEdit: (path: TreePath, value: unknown) => void
+  hint?: ParamHint | null
 }) {
   const dataPath = path.join('.')
+  const t = useTranslations('Playground.Editor')
+  // 字串常數的輸入建議（例如 'auto'、'bottom-up'）；仍可自由輸入
+  const options = hint?.options ?? []
 
   if (typeof value === 'boolean') {
     return (
@@ -106,11 +126,24 @@ function LeafEditor({
 
   // string / number / null：文字輸入（key 綁定值，readback 刷新後自動重新同步）
   const display = value === null || value === undefined ? '' : String(value)
+  const literalsOnly = options.length > 0 && (hint?.expanded ?? hint?.type ?? '')
+    .split('|').every(part => /^(['"]).*\1$/.test(part.trim()))
+  if (literalsOnly && options.includes(display)) {
+    return (
+      <select aria-label={dataPath} data-path={dataPath} value={display}
+        className="w-40 max-w-full rounded border bg-background px-1.5 py-0.5 font-mono text-xs"
+        onChange={e => onEdit(path, e.target.value)}>
+        {options.map(option => <option key={option}>{option}</option>)}
+      </select>
+    )
+  }
   return (
+    <span className="inline-flex max-w-full items-center">
     <input
       key={display}
       type="text"
       data-path={dataPath}
+      aria-label={dataPath}
       defaultValue={display}
       placeholder={value === null ? 'null' : undefined}
       onBlur={(e) => {
@@ -125,9 +158,22 @@ function LeafEditor({
       }}
       className={cn(
         'rounded border bg-background px-1.5 py-0.5 font-mono text-xs',
-        typeof value === 'number' ? 'w-20' : 'w-40 max-w-full'
+        typeof value === 'number' && !options.length ? 'w-20' : 'w-40 max-w-full'
       )}
     />
+    {options.length > 0 && (
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label={t('options', { name: dataPath })} className="rounded border p-0.5">
+          <ChevronDown className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuRadioGroup value={display} onValueChange={option => onEdit(path, option)}>
+            {options.map(option => <DropdownMenuRadioItem key={option} value={option}>{option}</DropdownMenuRadioItem>)}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    )}
+    </span>
   )
 }
 
@@ -139,6 +185,8 @@ function EditorNode({
   depth,
   defaultOpenDepth,
   onEdit,
+  hintLookup,
+  docsHref = null,
 }: {
   value: unknown
   name?: string
@@ -148,17 +196,24 @@ function EditorNode({
   depth: number
   defaultOpenDepth: number
   onEdit: (path: TreePath, value: unknown) => void
+  hintLookup?: ParamHintLookup
+  docsHref?: string | null
 }) {
   const isObject = value !== null && typeof value === 'object'
   const shownName = displayName ?? name
 
   if (!isObject) {
+    // 葉節點：名稱旁顯示型別提示（第一版只在葉節點顯示）
+    const hint = hintLookup ? hintLookup(path) : null
     return (
       <div className="flex items-center gap-2 py-0.5">
         {shownName !== undefined && (
-          <span className="shrink-0 text-muted-foreground">{shownName}:</span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-muted-foreground">
+            {shownName}:
+            {hint && <ParamHintButton name={String(shownName)} hint={hint} docsHref={docsHref} />}
+          </span>
         )}
-        <LeafEditor value={value} path={path} onEdit={onEdit} />
+        <LeafEditor value={value} path={path} onEdit={onEdit} hint={hint} />
       </div>
     )
   }
@@ -199,6 +254,8 @@ function EditorNode({
             depth={depth + 1}
             defaultOpenDepth={defaultOpenDepth}
             onEdit={onEdit}
+            hintLookup={hintLookup}
+            docsHref={docsHref}
           />
         ))}
       </div>

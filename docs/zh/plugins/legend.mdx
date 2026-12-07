@@ -3,7 +3,7 @@ title: Legend
 description: Legend 是工具型 Plugin，為任何圖表加入可互動的圖例，可點擊切換 series 的顯示。
 nav:
   group: Plugins
-  order: 9
+  order: 10
 related:
   - /docs/plugins/grid-plot
   - /docs/plugins/tooltip
@@ -21,6 +21,7 @@ Legend 只有單一 Layer（同名的 `Legend`），預設即會顯示，因此�
 Legend 與圖表 Plugin 一起放入 `plugins` 陣列即可。以下是 GridPlot 搭配 Legend 的完整範例：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot, Legend } from '@orbcharts/plugin-basic'
@@ -33,6 +34,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
@@ -63,11 +65,13 @@ new Legend({ Legend: { placement: 'top' } })   // 置於上方
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `sort` | `((a, b) => number) \| null` | `null` | 圖例項目的排序函式；`null` 為不排序 |
-| `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `datasetIndex` | `number \| 'auto'` | `'auto'` | 自動合併至少有一個可見資料圖層的資料集（僅顯示圖軸或標籤時不收錄），離散圖例依名稱去重。連續色條使用第一個選取的資料集；可指定數字固定來源。 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 60, 60, 60, 60 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | 過濾要顯示的 series（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
 > **提示**：`styles`、`visibleFilter` 為所有 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 Legend 的預設值差異（`styles.padding` 預設為 `{ top: 60, right: 60, bottom: 60, left: 60 }`）。
+
+> **圖例項目來自 series 資料**：使用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 時，圖例列出展開後的數值種類（如「營收」「成長率」）；讀 multivariate 資料的 Plugin（如 RangePlot 的 K 線）沿用原本的 series，不會列入圖例。
 
 ## Layer 參數
 
@@ -88,6 +92,11 @@ Legend 只有一個 Layer，名稱同樣為 `Legend`：
 | `listRectHeight` | `number` | `14` | 色塊高度 |
 | `listRectRadius` | `number` | `0` | 色塊圓角 |
 | `textColorType` | `ColorType` | `'primary'` | 文字顏色 |
+| `items` | `'auto' \| { label: string, colorType: ColorType }[]` | `'auto'` | 分類圖例的自訂文字與主題色。 |
+| `legendType` | `'auto' \| 'category' \| 'continuous'` | `'auto'` | 圖例類型。`'auto'` 在 `encoding.color.by` 為 `'value'` 時顯示連續色條，其餘顯示分類圖例；`'category'` 一律為分類圖例；`'continuous'` 顯示連續色條（沒有依數值上色時改為分類圖例） |
+| `valueFormat` | `NumberFormat` | `'auto'` | 連續色條的數值格式（見[語系與數字格式](/docs/api/format)） |
+
+連續色條顯示資料的最小值與最大值（`diverging` 時加上中點），色條粗細使用 `listRectHeight`，長度為圖表該邊長度的 30%（120 ~ 240px）。
 
 `placement` 可選值：`'top'`、`'top-start'`、`'top-end'`、`'bottom'`、`'bottom-start'`、`'bottom-end'`、`'left'`、`'left-start'`、`'left-end'`、`'right'`、`'right-start'`、`'right-end'`。
 
@@ -100,7 +109,7 @@ interface LegendPluginParams {
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   sort: ((a, b) => number) | null
-  datasetIndex: number
+  datasetIndex: number | 'auto'
 }
 
 interface LegendAllLayerParams {

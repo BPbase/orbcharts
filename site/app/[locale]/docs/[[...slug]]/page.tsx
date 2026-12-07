@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { compileMDX } from 'next-mdx-remote/rsc'
@@ -27,10 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug = [] } = await params
   const doc = getDoc(locale as Locale, slug)
   if (!doc) return {}
-  return {
-    title: doc.frontmatter.title,
-    description: doc.frontmatter.description,
-  }
+  return pageMetadata(locale, '/' + ['docs', ...slug].join('/'), doc.frontmatter.title, doc.frontmatter.description)
 }
 
 export default async function DocPage({ params }: Props) {

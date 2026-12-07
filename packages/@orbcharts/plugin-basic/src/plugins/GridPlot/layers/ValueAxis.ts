@@ -1,3 +1,4 @@
+import { axisTitleRules } from '../../../utils/axisTitle'
 import * as d3 from 'd3'
 import {
   Subject,
@@ -20,7 +21,8 @@ import {
   getValueAxisPositionFromDirection,
   gridAxesTransformObservable,
   gridAxesReverseTransformObservable,
-  valueAxisOppositeObservable
+  valueAxisOppositeObservable,
+  valueAxisParamsObservable
 } from '../contextObservables'
 
 const pluginName = 'GridPlot'
@@ -33,21 +35,7 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
-      label: {
-        toBeTypes: ['string']
-      },
-      labelOffset: {
-        toBe: '[number, number]',
-        test: (value: any) => {
-          return Array.isArray(value)
-            && value.length === 2
-            && typeof value[0] === 'number'
-            && typeof value[1] === 'number'
-        }
-      },
-      labelColorType: {
-        toBeOption: 'ColorType',
-      },
+      ...axisTitleRules,
       axisLineVisible: {
         toBeTypes: ['boolean']
       },
@@ -60,7 +48,7 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
         test: (value: any) => typeof value === 'number' || value === 'auto' || value === null
       },
       tickFormat: {
-        toBeTypes: ['string', 'Function']
+        toBeTypes: ['string', 'Function', 'object']
       },
       tickLineVisible: {
         toBeTypes: ['boolean']
@@ -71,7 +59,7 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
       tickFullLine: {
         toBeTypes: ['boolean']
       },
-      tickFullLineDasharray: {
+      tickLineDashArray: {
         toBeTypes: ['string']
       },
       tickColorType: {
@@ -90,7 +78,14 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
+    // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）；有 mirrorSeries 時刻度顯示絕對值
+    const layerParams$ = valueAxisParamsObservable({
+      layerParams$: rawLayerParams$,
+      pluginParams$,
+      locale$: context.locale$,
+      percentWhenNormalized: false
+    })
   
     const destroy$ = new Subject()
 
@@ -142,6 +137,7 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
     })
 
     const unsubscribeBaseValueAxis = createBaseValueAxis({
+      viewportDuration$: pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration)),
       selection: d3.select(svgG),
       pluginName,
       layerName,
@@ -153,7 +149,7 @@ export const ValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPluginPar
       theme$: context.theme$,
       gridAxesTransform$: gridAxesTransform$,
       gridAxesReverseTransform$: gridAxesReverseTransform$,
-      gridAxesSize$: context.gridAxesSize$,
+      gridAxesSize$: context.measurementAxesSize$,
       gridContainerPosition$: context.gridContainerPosition$,
       isSeriesSeprate$: context.isSeriesSeprate$,
       categoryAxisPosition$: context.categoryAxisPosition$,

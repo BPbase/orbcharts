@@ -1,18 +1,17 @@
+import { renderAxisTitle } from '../utils/axisTitle'
 import * as d3 from 'd3'
 import {
   combineLatest,
   map,
   switchMap,
   takeUntil,
-  distinctUntilChanged,
   Subject,
-  Observable,
-  debounceTime
+  Observable
 } from 'rxjs'
 import type { Theme } from '@orbcharts/core'
 import type { ContainerPositionScaled, ContainerSize, Layout, Padding } from '../types'
 import { fontSizePxObservable } from '../utils/observables'
-import { axisRequiredPadding, isSamePadding } from '../utils/requiredPadding'
+import { axisRequiredPadding } from '../utils/requiredPadding'
 import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
 import type { RacingPlotValueAxisParams } from '../plugins/RacingPlot/types'
 import { createClassName, createUniID, getColor } from '../utils/orbchartsUtils'
@@ -150,7 +149,7 @@ export function createBaseValueAxisRacing ({
       .style('stroke', fullParams.tickLineVisible
         ? getColor(fullParams.tickColorType, theme)
         : 'none')
-      .style('stroke-dasharray', fullParams.tickFullLineDasharray)
+      .style('stroke-dasharray', fullParams.tickLineDashArray)
       .attr('pointer-events', 'none')
 
     axisG.selectAll('path')
@@ -165,49 +164,14 @@ export function createBaseValueAxisRacing ({
       .style('color', getColor(fullParams.tickTextColorType, theme))
       .attr('dy', 0)
 
-    // axis label (at right edge, top/bottom)
-    labelG
-      .attr('transform', `translate(${containerSize.width}, ${position === 'bottom' ? containerSize.height : 0})`)
-      .selectAll<SVGTextElement, any>('text.axis-label')
-      .data([''])
-      .join(
-        enter => enter.append('text').attr('class', 'axis-label').style('font-weight', 'bold'),
-        update => update,
-        exit => exit.remove()
-      )
-      .attr('text-anchor', 'start')
-        .attr('dominant-baseline', position === 'bottom' ? 'auto' : 'hanging')
-      .attr('x', fullParams.labelOffset[0])
-        .attr('y', position === 'bottom' ? -fullParams.labelOffset[1] : fullParams.labelOffset[1])
-      .attr('font-size', theme.fontSize)
-      .style('fill', getColor(fullParams.labelColorType, theme))
+    const ticks = axisRequiredPadding({
+      position, texts: d3Axis.tickValues()!.map(v => String(parseTickFormatValue(Number(v), fullParams.tickFormat as any))),
+      fontSizePx: data.fontSizePx, rotate: 0, tickPadding: fullParams.tickPadding
+    })
+    const padding = renderAxisTitle(labelG.node()!, fullParams, theme,
+      { left: 0, top: 0, ...containerSize }, ticks, position)
+    onRequiredPaddingChange?.(padding)
   })
-
-  // 計算刻度需要的留白（水平軸，只取決於刻度文字高度與 tickPadding；
-  // 目前軸標題未顯示，不納入計算）
-  if (onRequiredPaddingChange) {
-    combineLatest({
-      fullParams: fullParams$,
-      position: position$,
-      xScale: xScale$,
-      containerSize: containerSize$,
-      fontSizePx: fontSizePx$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-      map(data => {
-        const ticks = getTickValues(data.fullParams, data.xScale, data.containerSize.width, data.fontSizePx)
-        return axisRequiredPadding({
-          position: data.position,
-          texts: ticks.map(d => String(parseTickFormatValue(d, data.fullParams.tickFormat as any))),
-          fontSizePx: data.fontSizePx,
-          rotate: 0,
-          tickPadding: data.fullParams.tickPadding
-        })
-      }),
-      distinctUntilChanged(isSamePadding)
-    ).subscribe(padding => onRequiredPaddingChange(padding))
-  }
 
   return () => {
     destroy$.next()

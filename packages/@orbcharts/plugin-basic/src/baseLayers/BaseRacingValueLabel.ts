@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -228,16 +229,9 @@ export function createBaseRacingValueLabel ({
     takeUntil(destroy$),
     switchMap(async d => d)
   ).subscribe(data => {
-    data.labelGSelection.interrupt('highlight')
-    if (!data.highlight.length) {
-      data.labelGSelection.transition('highlight').duration(200).style('opacity', 1)
-      return
-    }
-    data.labelGSelection.each((seriesData: ComputedDatumGrid[], _i: number, g: SVGGElement[]) => {
-      const isHighlighted = data.highlight.some(id => seriesData.some(d => d.id === id))
-      d3.select<SVGGElement, ComputedDatumGrid[]>(g[_i])
-        .style('opacity', isHighlighted ? 1 : data.styles.unhighlightedOpacity)
-    })
+    const ids = new Set(data.highlight)
+    highlightOpacity(data.labelGSelection, ids.size > 0, data.styles, (series: ComputedDatumGrid[]) =>
+      !ids.size || series.some(d => ids.has(d.id)) ? 1 : data.styles.unhighlightedOpacity)
   })
 
   return () => {

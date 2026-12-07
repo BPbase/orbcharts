@@ -9,7 +9,8 @@ import {
   takeUntil,
   Subject, 
   Observable,
-  distinctUntilChanged } from 'rxjs'
+  distinctUntilChanged,
+  of } from 'rxjs'
 import type { ColorType, EventData, RenderDatumBase, Theme } from '@orbcharts/core'
 import type { BaseLayerFn } from '../types/BaseLayer'
 import type { Layout } from '../types/PluginParams'
@@ -18,6 +19,8 @@ import { fontSizePxObservable } from '../utils/observables'
 import { getSvgGElementSize, appendSvg } from '../utils/d3Utils'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { measureTextWidth, toCurrency } from '../utils/commonUtils'
+import { createNumberFormatter, createDateFormatter } from '../utils/format'
+import type { NumberFormat, DateFormat } from '../types/PluginParams'
 
 export interface BaseTooltipStyle {
     backgroundColor: string;
@@ -31,7 +34,14 @@ export interface BaseTooltipStyle {
     // seriesColors: string[];
 }
 export interface BaseTooltipUtils {
+    /** @deprecated 請改用 formatNumber（依圖表語系格式化） */
     toCurrency: (num: number | null) => string;
+    /** 依圖表語系格式化數字，format 預設 'auto'（寫法同各 Plugin 的數字格式參數） */
+    formatNumber: (value: number | null, format?: NumberFormat) => string;
+    /** 依圖表語系格式化日期，format 預設 'auto'（寫法同 DateFormat）；無效的日期輸出空字串 */
+    formatDate: (date: Date | number | null, format?: DateFormat) => string;
+    /** 資料的類別名稱：類別為時間（encoding.category.type 'time'）時依語系顯示日期，否則為原本的類別名稱 */
+    formatCategory: (datum: { category?: string, categoryTime?: number | null }, format?: DateFormat) => string;
     measureTextWidth(text: string, size?: number): number;
 }
 export type BaseTooltipParams = {
@@ -59,6 +69,8 @@ interface BaseTooltipContext {
   event$: Observable<EventData<any>>
   SeriesDataMap$: Observable<Map<string, ComputedDatum<any>[]>>
   CategoryDataMap$: Observable<Map<string, ComputedDatum<any>[]>>
+  // 圖表語系（utils.formatNumber 使用），未提供時為 'en-US'
+  locale$?: Observable<string>
 }
 
 function textToSvg (_textArr: string[] | string | null | undefined, textStyle: BaseTooltipStyle) {
@@ -243,7 +255,8 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
   layout$,
   event$,
   SeriesDataMap$,
-  CategoryDataMap$
+  CategoryDataMap$,
+  locale$
 }) => {
 
   const destroy$ = new Subject()
@@ -293,7 +306,8 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
     baseTooltipParams: baseTooltipParams$,
     tooltipStyle: tooltipStyle$,
     SeriesDataMap: SeriesDataMap$,
-    CategoryDataMap: CategoryDataMap$
+    CategoryDataMap: CategoryDataMap$,
+    locale: locale$ ?? of('en-US')
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
@@ -316,11 +330,23 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
           {
             utils: {
               toCurrency,
+              formatNumber: (value: number | null, format: NumberFormat = 'auto') => value == null
+                ? ''
+                : createNumberFormatter(format, data.locale)(value),
+              formatDate: (date: Date | number | null, format: DateFormat = 'auto') => {
+                const time = date instanceof Date ? date.getTime() : date
+                return time == null || !Number.isFinite(time)
+                  ? ''
+                  : createDateFormatter(format, data.locale)(new Date(time))
+              },
+              formatCategory: (datum: { category?: string, categoryTime?: number | null }, format: DateFormat = 'auto') => datum.categoryTime != null
+                ? createDateFormatter(format, data.locale)(new Date(datum.categoryTime))
+                : (datum.category ?? ''),
               measureTextWidth
             },
             styles: data.tooltipStyle,
-            seriesData: eventData.target.series ? data.SeriesDataMap.get(eventData.target.series) : [],
-            categoryData: (eventData.target as RenderDatumBase<'grid'>).category ? data.CategoryDataMap.get((eventData.target as RenderDatumBase<'grid'>).category) : []
+            seriesData: eventData.target.series ? (data.SeriesDataMap.get(eventData.target.series) ?? []) : [],
+            categoryData: (eventData.target as RenderDatumBase<'grid'>).category ? (data.CategoryDataMap.get((eventData.target as RenderDatumBase<'grid'>).category) ?? []) : []
           }
         )
         // string

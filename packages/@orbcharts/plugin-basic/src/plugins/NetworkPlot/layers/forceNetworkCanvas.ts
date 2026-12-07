@@ -1,4 +1,7 @@
+import { createForceZoom } from './forceZoom'
+import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
+import { createForceBubbles } from '../../../utils/createForceBubbles'
 import { bindCanvasHoverEvents } from '../../../utils/canvasHoverEvents'
 import {
   combineLatest,
@@ -18,8 +21,9 @@ import type { Theme, EventData, Size } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
 import type { ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../../../types/ComputedData'
 import type { GraphicStyles, Layout } from '../../../types/PluginParams'
-import type { NetworkPlotExtendContext, NetworkPlotPluginParams } from '../types'
+import type { NetworkPlotExtendContext, NetworkPlotPluginParams, NetworkForceLayout } from '../types'
 import type { ChartContext } from '@orbcharts/core'
+import { applyForceLayoutForces, seedNetworkPositions } from '../networkLayout'
 
 /**
  * NetworkPlot 力導向圖的 canvas 繪製引擎（ForceDirected、ForceDirectedBubble 共用）
@@ -76,6 +80,8 @@ export interface ForceNetworkPainter<N extends ForceNetworkNode, E extends Force
 }
 
 interface ForceNetworkLayerParamsBase {
+  layout?: NetworkForceLayout
+  focusNode?: string | null
   zoomable: boolean
   transform: {
     x: number
@@ -90,8 +96,6 @@ interface ForceNetworkLayerParamsBase {
 
 type DragStatus = 'start' | 'drag' | 'end'
 
-// svg 版清除 highlight 時的 transition（d3 預設 250ms、easeCubic）
-const HIGHLIGHT_CLEAR_DURATION = 250
 
 // -- 共用工具 --
 
@@ -205,7 +209,7 @@ export function createForceNetworkCanvas<
   let zoomTransform: d3.ZoomTransform = d3.zoomIdentity
   let renderData: ForceNetworkRenderData<N, E> = { nodes: [], edges: [] }
   let painter: ForceNetworkPainter<N, E> | null = null
-  let simulation: d3.Simulation<d3.SimulationNodeDatum, undefined> | null = null
+  const bubbles = createForceBubbles<N>('hold')
 
   const getFontFamily = () => {
     try {
@@ -215,35 +219,11 @@ export function createForceNetworkCanvas<
     }
   }
 
-  // -- highlight（同 svg 版：有 highlight 時立即套用；清除時以 250ms easeCubic 淡回 1） --
+  // -- highlight（同 svg 版：依 styles 補間） --
 
-  let highlightIds = new Set<string>()
-  let unhighlightedOpacity = 1
-  let fadeT = 1 // 清除 highlight 的淡回進度
-  let fadeFromIds: Set<string> | null = null // 淡回前 highlight 的節點
-  let fadeFromUnhighlightedOpacity = 1
-  let highlightTimer: d3.Timer | null = null
-
-  const getNodeOpacity = (id: string) => {
-    if (highlightIds.size) {
-      return highlightIds.has(id) ? 1 : unhighlightedOpacity
-    }
-    if (fadeT < 1 && fadeFromIds) {
-      const from = fadeFromIds.has(id) ? 1 : fadeFromUnhighlightedOpacity
-      return from + (1 - from) * d3.easeCubic(fadeT)
-    }
-    return 1
-  }
-  const getEdgeOpacity = () => {
-    if (highlightIds.size) {
-      return unhighlightedOpacity
-    }
-    if (fadeT < 1 && fadeFromIds) {
-      const from = fadeFromUnhighlightedOpacity
-      return from + (1 - from) * d3.easeCubic(fadeT)
-    }
-    return 1
-  }
+  const motion = createHighlightMotion(() => scheduleDraw())
+  const getNodeOpacity = motion.getOpacity
+  const getEdgeOpacity = () => motion.getOpacity()
 
   // -- 座標轉換 --
 
@@ -267,6 +247,20 @@ export function createForceNetworkCanvas<
     if (destroyed) return
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !painter || !layout) return
+    // 同步節點座標與縮放狀態供 GroupHull 繪製
+    if (renderData.nodes.length > 0) {
+      context.publishForceScene({
+        nodes: renderData.nodes.map(n => ({
+          id: n.id,
+          series: n.series,
+          color: n.color,
+          x: n.x ?? 0,
+          y: n.y ?? 0,
+          radius: painter!.hitRadius(n)
+        })),
+        transform: { x: zoomTransform.x, y: zoomTransform.y, k: zoomTransform.k }
+      })
+    }
     const dpr = window.devicePixelRatio || 1
     const k = zoomTransform.k
     ctx.setTransform(
@@ -408,16 +402,15 @@ export function createForceNetworkCanvas<
   // -- 縮放（同 svg 版：掛在根 svg 上） --
 
   const rootSelection = context.svg ? d3.select(context.svg as SVGSVGElement) : null
+  const forceZoom = createForceZoom(pluginParams$, destroy$)
   const d3Zoom$ = layerParams$.pipe(
     takeUntil(destroy$),
     map(data => {
-      const d3Zoom = data.zoomable
-        ? d3.zoom<any, any>().on('zoom', (event) => {
-          if (destroyed) return
-          zoomTransform = event.transform
-          scheduleDraw()
-        })
-        : d3.zoom<any, any>().on('zoom', null)
+      const d3Zoom = forceZoom(data.zoomable, transform => {
+        if (destroyed) return
+        zoomTransform = transform
+        scheduleDraw()
+      })
       if (data.scaleExtent) {
         d3Zoom.scaleExtent([data.scaleExtent.min, data.scaleExtent.max])
       }
@@ -428,7 +421,7 @@ export function createForceNetworkCanvas<
     })
   )
 
-  // 參數的 transform（同 svg 版：對 layer 自身元素呼叫 zoom.transform）
+  // Apply the initial transform to the same element that receives zoom gestures.
   combineLatest({
     d3Zoom: d3Zoom$,
     transform: layerParams$.pipe(
@@ -436,10 +429,10 @@ export function createForceNetworkCanvas<
       map(d => d.transform),
     )
   }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
+    debounceTime(0),
+    takeUntil(destroy$)
   ).subscribe(data => {
-    d3.select(canvas as any).call(
+    (rootSelection ?? d3.select(canvas as any)).call(
       data.d3Zoom.transform as any, d3.zoomIdentity
         .translate(data.transform.x, data.transform.y)
         .scale(data.transform.scale)
@@ -447,6 +440,8 @@ export function createForceNetworkCanvas<
   })
 
   // -- 模擬 --
+
+  let simLayout: Layout | null = null
 
   const simulation$ = combineLatest({
     layout: context.layout$.pipe(
@@ -457,13 +452,9 @@ export function createForceNetworkCanvas<
     takeUntil(destroy$),
     debounceTime(0),
     map(data => {
-      // 參數改變時重建模擬，並停止前一個模擬（避免兩個模擬同時移動節點）
-      if (simulation) {
-        simulation.on('tick', null)
-        simulation.stop()
-      }
-      simulation = createSimulation(data.layout, data.layerParams)
-      return simulation
+      simLayout = data.layout
+      // 參數改變時重建模擬；rebuild 會先停止前一個模擬（避免兩個模擬同時移動節點）
+      return bubbles.rebuild(() => createSimulation(data.layout, data.layerParams))
     })
   )
 
@@ -472,7 +463,8 @@ export function createForceNetworkCanvas<
     simulation: simulation$,
     layerParams: layerParams$,
     theme: context.theme$,
-    fontSizePx: context.fontSizePx$
+    fontSizePx: context.fontSizePx$,
+    clusterStrength: context.groupClusterStrength$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0)
@@ -485,11 +477,25 @@ export function createForceNetworkCanvas<
       fontSizePx: data.fontSizePx,
       fontFamily: getFontFamily()
     })
-    data.simulation.nodes(data.renderData.nodes)
-      .on('tick', drawNow)
-    ;(data.simulation.force('link') as any).links(data.renderData.edges)
-
-    data.simulation.alpha(0.3).restart()
+    const layoutMode = data.layerParams.layout ?? 'force'
+    // 放射／環形版面、聚焦節點或群組聚集需要較高的初始溫度，才能讓節點移到目標位置
+    const initAlpha = layoutMode !== 'force' || data.layerParams.focusNode || data.clusterStrength > 0 ? 0.8 : 0.3
+    if (simLayout) seedNetworkPositions(renderData.nodes, renderData.edges, simLayout,
+      layoutMode, data.layerParams.focusNode ?? null, data.clusterStrength)
+    bubbles.update(renderData.nodes, drawNow, initAlpha, simulation => {
+      simulation.force<d3.ForceLink<N, d3.SimulationLinkDatum<N>>>('link').links(renderData.edges)
+      // 依 layout（force / radial / circular）、focusNode 與 clusterStrength 加上額外的定位力
+      if (simLayout) {
+        applyForceLayoutForces(simulation, {
+          nodes: renderData.nodes,
+          edges: renderData.edges,
+          layout: simLayout,
+          layoutMode,
+          focusNode: data.layerParams.focusNode ?? null,
+          clusterStrength: data.clusterStrength
+        })
+      }
+    })
     scheduleDraw()
   })
 
@@ -529,22 +535,17 @@ export function createForceNetworkCanvas<
       return { node, x, y }
     })
     .on('start', (event) => {
-      if (!event.active && simulation) simulation.alphaTarget(0.3).restart()
       const [x, y] = toSimPoint(event.x, event.y)
-      event.subject.node.fx = x
-      event.subject.node.fy = y
+      bubbles.drag('start', event.subject.node, event.active, x, y)
       dragStatus$.next('start')
     })
     .on('drag', (event) => {
       const [x, y] = toSimPoint(event.x, event.y)
-      event.subject.node.fx = x
-      event.subject.node.fy = y
+      bubbles.drag('drag', event.subject.node, event.active, x, y)
       dragStatus$.next('drag')
     })
     .on('end', (event) => {
-      if (!event.active && simulation) simulation.alphaTarget(0)
-      event.subject.node.fx = null
-      event.subject.node.fy = null
+      bubbles.drag('end', event.subject.node, event.active, event.x, event.y)
       dragStatus$.next('end')
     })
   d3.select(canvas).call(drag)
@@ -591,54 +592,18 @@ export function createForceNetworkCanvas<
     takeUntil(destroy$),
     debounceTime(0)
   ).subscribe(data => {
-    highlightTimer?.stop()
-    highlightTimer = null
-    if (data.highlightNodes.length) {
-      unhighlightedOpacity = data.styles.unhighlightedOpacity
-      highlightIds = new Set(data.highlightNodes)
-      fadeT = 1
-      fadeFromIds = null
-      scheduleDraw()
-      return
-    }
-    if (!highlightIds.size) {
-      // 原本就沒有 highlight（或仍在淡回中）
-      unhighlightedOpacity = data.styles.unhighlightedOpacity
-      if (fadeT >= 1) {
-        scheduleDraw()
-        return
-      }
-    } else {
-      fadeFromIds = highlightIds
-      fadeFromUnhighlightedOpacity = unhighlightedOpacity
-      highlightIds = new Set()
-      fadeT = 0
-    }
-    // 清除 highlight：以 250ms 淡回
-    const startT = fadeT
-    highlightTimer = d3.timer(elapsed => {
-      fadeT = Math.min(1, startT + elapsed / HIGHLIGHT_CLEAR_DURATION)
-      draw()
-      if (fadeT >= 1) {
-        highlightTimer?.stop()
-        highlightTimer = null
-        fadeFromIds = null
-      }
-    })
+    motion.update(data.highlightNodes, data.styles)
   })
 
   return () => {
     destroyed = true
     destroy$.next()
-    if (simulation) {
-      simulation.on('tick', null)
-      simulation.stop()
-    }
+    bubbles.destroy()
     if (rafId != null) {
       cancelAnimationFrame(rafId)
       rafId = null
     }
-    highlightTimer?.stop()
+    motion.stop()
     d3.select(canvas).on('.drag', null)
     events.destroy()
   }

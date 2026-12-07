@@ -5,7 +5,7 @@ import type { ExampleDatum } from '../types'
  * dataset 0：四個通路的季度營收（單位：千美元）→ Bar / Line / Area / Stacked / Triangle
  * dataset 1：季度訂單數（單位：百筆）→ 長條+折線組合的折線
  *
- * 注意：series 名稱刻意不含空格——orbcharts 4.0.0-alpha.0 的 LineArea / TriangleBar
+ * 注意：series 名稱刻意不含空格——orbcharts 4.0.0-alpha.0 的 Area / TriangleBar
  * 會把 series label 直接嵌入 SVG gradient id，含空格的 label 會產生不合法的 id
  * 導致漸層失效（fill 變黑）。待上游修復後可改回自然命名。
  */
@@ -46,4 +46,13 @@ export const gridData: ExampleDatum[][] = [
     { series: 'Orders', category: '2025Q1', value: 510 },
     { series: 'Orders', category: '2025Q2', value: 565 },
   ],
+]
+
+export const companyRevenue: ExampleDatum[] = [
+  { category: 'Helio', series: 'Energy', value: 92 },
+  { category: 'Nimbus', series: 'Software', value: 84 },
+  { category: 'Cedar', series: 'Retail', value: 76 },
+  { category: 'Solara', series: 'Energy', value: 68 },
+  { category: 'Vector', series: 'Software', value: 57 },
+  { category: 'Maple', series: 'Retail', value: 43 },
 ]

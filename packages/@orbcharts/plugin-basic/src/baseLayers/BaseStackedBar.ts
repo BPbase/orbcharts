@@ -1,3 +1,5 @@
+import { highlightOpacity } from '../utils/highlightOpacity'
+import { svgRectTransition, type SvgBar } from '../utils/barTransition'
 import * as d3 from 'd3'
 import {
   iif,
@@ -19,17 +21,21 @@ import type {
   Layout,
   TransformData, 
   GraphicStyles} from '../types'
-import type { ComputedLayoutDatumGrid, ComputedAxesDataGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
+import type { ComputedStackedLayoutDatumGrid, ComputedStackedAxesDataGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
 import { getD3TransitionEase } from '../utils/d3Utils'
 import { createClassName, createUniID } from '../utils/orbchartsUtils'
 import { gridSelectionsObservable } from '../utils/gridObservables'
 import { shareReplay } from 'rxjs/operators'
 import { resolveDeprecatedZero } from '../utils/autoTicks'
+import { calcAutoBarWidth, resolveBarPadding, AUTO_BAR_GROUP_PADDING_MAX } from '../utils/barLayout'
 
 export interface BaseStackedBarParams {
     barWidth: number | 'auto';
-    barGroupPadding: number;
+    /** 群組之間的間距：'auto'（預設）為類別寬度的 30%，但不超過 10px（類別多時與長條同步縮小）；number 為固定像素 */
+    barGroupPadding: number | 'auto';
     barRadius: number | boolean;
+    /** 同一個類別並排的堆疊之間的間距（px）；只有一根堆疊時不使用 */
+    barPadding: number;
 }
 
 interface BaseStackedBarContext {
@@ -37,11 +43,11 @@ interface BaseStackedBarContext {
   pluginName: string
   layerName: string
   computedData$: Observable<ComputedData<'grid'>>
-  computedAxesData$: Observable<ComputedAxesDataGrid>
+  // 堆疊後有座標的資料（GridPlot 的 stackedAxesData$，含隱藏的資料）
+  stackedAxesData$: Observable<ComputedStackedAxesDataGrid>
+  // 每個類別並排的堆疊數量
+  stackGroupAmount$: Observable<number>
   visibleComputedData$: Observable<ComputedDatumGrid[][]>
-  visibleComputedAxesData$: Observable<ComputedAxesDataGrid>
-  filteredMinMaxValue$: Observable<[number, number]>
-  filteredStackedMinMaxValue$: Observable<[number, number]>
   seriesLabels$: Observable<string[]>
   SeriesDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   CategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
@@ -49,6 +55,7 @@ interface BaseStackedBarContext {
   pluginParams$: Observable<GridPlotPluginParams>
   styles$: Observable<GraphicStyles>
   gridAxesTransform$: Observable<TransformData>
+  // 堆疊圖形群組的變形（GridPlot 的 stackedGraphicTransform$）
   gridGraphicTransform$: Observable<TransformData>
   gridGraphicReverseScale$: Observable<[number, number][]>
   gridAxesSize$: Observable<{
@@ -62,12 +69,14 @@ interface BaseStackedBarContext {
 }
 
 
-export interface GraphicDatum extends ComputedLayoutDatumGrid {
-  _barStartY: number // bar的起點y座標
+export interface GraphicDatum extends ComputedStackedLayoutDatumGrid {
+  _barStartY: number // bar的起點y座標（較小的一端）
   _barHeight: number // bar的高度
+  _barOffsetX: number // 並排堆疊（stackGroups）時相對於類別中心的水平位移
 }
 
 interface RenderBarParams {
+  motion: ReturnType<typeof svgRectTransition>
   graphicGSelection: d3.Selection<SVGGElement, unknown, any, any>
   rectClassName: string
   barData: GraphicDatum[][]
@@ -96,17 +105,63 @@ type ClipPathDatum = {
 // group的delay在動畫中的佔比（剩餘部份的時間為圖形本身的動畫時間，因為delay時間和最後一個group的動畫時間加總為1）
 const groupDelayProportionOfDuration = 0.3
 
-export function calcBarWidth ({ axisWidth, groupAmount, barGroupPadding = 0 }: {
+// barWidth 為 'auto' 時的長條寬度（計算方式見 utils/barLayout）
+// stackAmount 為每個類別並排的堆疊數量（stackGroups），只有一根時不扣除 barPadding（與未分組時相同）
+export function calcBarWidth ({ axisWidth, groupAmount, barGroupPadding = 0, stackAmount = 1, barPadding = 0 }: {
   axisWidth: number
   groupAmount: number
-  barGroupPadding: number
+  barGroupPadding: number | 'auto'
+  stackAmount?: number
+  barPadding?: number
 }) {
-  const eachGroupWidth = groupAmount > 1 // 等於 1 時會算出 Infinity
-    ? axisWidth / (groupAmount - 1) // -1是因為要扣掉兩側的padding
-    : axisWidth
-  const width = eachGroupWidth - barGroupPadding
-  return width > 1 ? width : 1
+  return calcAutoBarWidth({
+    axisWidth,
+    groupAmount,
+    barAmountOfGroup: stackAmount,
+    barPadding: stackAmount > 1 ? barPadding : 0,
+    barGroupPadding,
+    maxGroupPadding: AUTO_BAR_GROUP_PADDING_MAX.stackedBar
+  })
+}
 
+// 長條寬度（barWidth 參數為 number 時直接使用）；svg 與 canvas 版共用
+export function resolveStackedBarWidth ({ params, pluginName, layerName, axisWidth, groupAmount, stackAmount }: {
+  params: BaseStackedBarParams
+  pluginName: string
+  layerName: string
+  axisWidth: number
+  groupAmount: number
+  stackAmount: number
+}): number {
+  const paramBarWidth = resolveDeprecatedZero(params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
+  return typeof paramBarWidth === 'number'
+    ? paramBarWidth
+    : calcBarWidth({
+      axisWidth,
+      groupAmount,
+      barGroupPadding: params.barGroupPadding,
+      stackAmount,
+      barPadding: params.barPadding
+    })
+}
+
+// 並排堆疊（stackGroups）時，第 stackGroupIndex 根相對於類別中心的位移；svg 與 canvas 版共用
+export function calcStackedBarOffsetX ({ stackGroupIndex, stackAmount, barWidth, params }: {
+  stackGroupIndex: number
+  stackAmount: number
+  barWidth: number
+  params: BaseStackedBarParams
+}): number {
+  if (stackAmount <= 1) {
+    return 0
+  }
+  const barPadding = resolveBarPadding({
+    barPadding: params.barPadding ?? 0,
+    barWidthParam: params.barWidth,
+    barGroupPadding: params.barGroupPadding,
+    barWidth
+  })
+  return (stackGroupIndex - (stackAmount - 1) / 2) * (barWidth + barPadding)
 }
 
 // function makeBarScale (barWidth: number, seriesLabels: string[], params: StackedBarsParams) {
@@ -133,137 +188,44 @@ export function calctransitionItem (barGroupAmount: number, totalDuration: numbe
   return totalDuration * (1 - groupDelayProportionOfDuration) // delay後剩餘的時間
 }
 
-// 堆疊的圖形資料：依 series 順序逐一累加每個類別的高度（canvas 版共用）
-export function calcStackedGraphicData (computedAxesData: ComputedAxesDataGrid, yRatio: number, zeroY: number): GraphicDatum[][] {
-  let accYArr: number[] = computedAxesData[0]
-    ? computedAxesData[0].map(() => zeroY)
-    : []
-  return computedAxesData.map((series, seriesIndex) => {
-    return series.map((datum, groupIndex) => {
-      if (!accYArr[groupIndex]) {
-        accYArr[groupIndex] = 0
-      }
-      const _barStartY = accYArr[groupIndex] // 前一次的累加高度
-      let _barHeight = 0
-      if (datum.visible) {
-        _barHeight = datum.axisYFromZero * yRatio
-        accYArr[groupIndex] = accYArr[groupIndex] + _barHeight // 累加高度
-      }
+// 堆疊的圖形資料：起點、終點由 GridPlot 的堆疊計算決定（utils/stackLayout.ts）；canvas 版共用
+// separateSeries 時堆疊計算不累加（起點為 0），同一個函式即可處理
+export function calcStackedGraphicData ({ stackedAxesData, stackAmount, barWidth, params }: {
+  stackedAxesData: ComputedStackedAxesDataGrid
+  stackAmount: number
+  barWidth: number
+  params: BaseStackedBarParams
+}): GraphicDatum[][] {
+  return stackedAxesData.map(series => {
+    return series.map(datum => {
+      const visible = datum.visible && datum.value != null
+      const startY = Math.min(datum.axisYStart, datum.axisY)
       return <GraphicDatum>{
         ...datum,
-        _barStartY,
-        _barHeight
+        _barStartY: startY,
+        _barHeight: visible ? Math.abs(datum.axisY - datum.axisYStart) : 0,
+        _barOffsetX: calcStackedBarOffsetX({ stackGroupIndex: datum.stackGroupIndex, stackAmount, barWidth, params })
       }
     })
   })
 }
 
-// 不堆疊（series 分開）的圖形資料（canvas 版共用）
-export function calcNoneStackedGraphicData (computedAxesData: ComputedAxesDataGrid, zeroY: number): GraphicDatum[][] {
-  return computedAxesData.map((series, seriesIndex) => {
-    return series.map((datum, groupIndex) => {
-      return <GraphicDatum>{
-        ...datum,
-        _barStartY: zeroY,
-        _barHeight: datum.axisYFromZero
-      }
-    })
+function renderRectBars ({ motion, graphicGSelection, rectClassName, barData, zeroY, styles, barWidth, transformedBarRadius, delayGroup, transitionItem }: RenderBarParams) {
+  const targets: SvgBar[] = []
+  graphicGSelection.each(function (_, seriesIndex) {
+    const radius = transformedBarRadius[seriesIndex] ?? transformedBarRadius[0] ?? [1, 1]
+    d3.select(this).selectAll<SVGRectElement, GraphicDatum>(`rect.${rectClassName}`)
+      .data(barData[seriesIndex] ?? [], d => d.id)
+      .join('rect').classed(rectClassName, true).attr('cursor', 'pointer')
+      .attr('fill', d => d.color).attr('rx', radius[0]).attr('ry', radius[1])
+      .each(function (d) {
+        targets.push({ node: this, id: d.id, categoryIndex: d.categoryIndex, baseline: zeroY,
+          x: d.axisX + d._barOffsetX - barWidth / 2, y: d._barStartY,
+          width: barWidth, height: d._barHeight || 1 })
+      })
   })
-}
-
-function renderRectBars ({ graphicGSelection, rectClassName, barData, zeroY, styles, barWidth, transformedBarRadius, delayGroup, transitionItem }: RenderBarParams) {
-  
-  const barHalfWidth = barWidth! / 2
-
-  graphicGSelection
-    .each((seriesData, seriesIndex, g) => {
-      d3.select(g[seriesIndex])
-        .selectAll<SVGGElement, ComputedDatumGrid>(`rect.${rectClassName}`)
-        .data(barData[seriesIndex] ?? [], d => d.id)
-        .join(
-          enter => {
-            // console.log('enter')
-            return enter
-              .append('rect')
-              .classed(rectClassName, true)
-              .attr('cursor', 'pointer')
-              .attr('height', d => 1)
-          },
-          update => update,
-          exit => exit.remove()
-        )
-        .attr('transform', (d, i) => `translate(${(d ? d.axisX : 0) - barHalfWidth}, ${0})`)
-        .attr('fill', d => d.color)
-        .attr('y', d => zeroY)
-        .attr('x', d =>0)
-        .attr('width', barWidth!)
-        .attr('rx', (transformedBarRadius[seriesIndex] ?? transformedBarRadius[0])?.[0] ?? 1)
-        .attr('ry', (transformedBarRadius[seriesIndex] ?? transformedBarRadius[0])?.[1] ?? 1)
-        .transition()
-        .duration(transitionItem)
-        .ease(getD3TransitionEase(styles.transitionEase))
-        .delay((d, i) => d.categoryIndex * delayGroup)
-        .attr('y', d => d._barStartY)
-        .attr('height', d => d._barHeight > 0 ? Math.abs(d._barHeight) : 1) // 無值還是給一個 1 的高度
-    })
-  
-
-  // const barGroup = graphicGSelection
-  //   .selectAll<SVGGElement, ComputedDatumGrid[]>(`g.${gClassName}`)
-  //   .data(data, (d, i) => groupLabels[i])
-  //   .join(
-  //     enter => {
-  //       return enter
-  //         .append('g')
-  //         .classed(gClassName, true)
-  //         .attr('cursor', 'pointer')
-  //     },
-  //     update => update,
-  //     exit => exit.remove()
-  //   )
-  //   .attr('transform', (d, i) => `translate(${d[0] ? d[0].axisX : 0}, ${0})`)
-  //   .each((d, i, g) => {
-  //     const bars = d3.select(g[i])
-  //       .selectAll<SVGGElement, ComputedDatumGrid>('g')
-  //       .data(d, _d => _d.id)
-  //       .join(
-  //         enter => {
-  //           return enter
-  //             .append('g')
-  //             .classed(gContentClassName, true)
-  //         },
-  //         update => update,
-  //         exit => exit.remove()
-  //       )
-  //       .each((_d, _i, _g) => {
-  //         const rect = d3.select(_g[_i])
-  //           .selectAll<SVGRectElement, ComputedDatumGrid>('rect')
-  //           .data([_d], _d => _d.id)
-  //           .join(
-  //             enter => {
-  //               return enter
-  //                 .append('rect')
-  //                 .attr('y', d => zeroY)
-  //                 .attr('height', d => 0)
-  //             },
-  //             update => update,
-  //             exit => exit.remove()
-  //           )
-  //           .attr('rx', transformedBarRadius[0])
-  //           .attr('ry', transformedBarRadius[1])
-  //           .attr('fill', d => d.color)
-  //           .attr('transform', `translate(${-barHalfWidth}, 0)`)
-  //           .attr('x', d => 0)
-  //           .attr('width', barWidth!)
-  //           .transition()
-  //           .duration(transitionItem)
-  //           .ease(getD3TransitionEase(chartParams.transitionEase))
-  //           .delay((d, i) => d.groupIndex * delayGroup)
-  //           .attr('y', d => d._barStartY)
-  //           .attr('height', d => Math.abs(d._barHeight))
-  //       })
-        
-  //   })
+  motion.update(targets, { duration: transitionItem, ease: getD3TransitionEase(styles.transitionEase),
+    delay: bar => bar.categoryIndex * delayGroup })
 
   const graphicBarSelection: d3.Selection<SVGRectElement, ComputedDatumGrid, SVGGElement, unknown>  = graphicGSelection.selectAll(`rect.${rectClassName}`)
 
@@ -311,27 +273,9 @@ function highlight ({ selection, ids, styles }: {
   ids: string[]
   styles: GraphicStyles
 }) {
-  selection.interrupt('highlight')
-
-  if (!ids.length) {
-    // remove highlight
-    selection
-      .transition('highlight')
-      .duration(200)
-      .style('opacity', 1)
-    return
-  }
-  
-  selection
-    .each((d, i, n) => {
-      if (ids.includes(d.id)) {
-        d3.select(n[i])
-          .style('opacity', 1)
-      } else {
-        d3.select(n[i])
-          .style('opacity', styles.unhighlightedOpacity)
-      }
-    })
+  const active = new Set(ids)
+  highlightOpacity(selection, active.size > 0, styles, d =>
+    !active.size ? 1 : active.has(d.id) ? 1 : styles.unhighlightedOpacity)
 }
 
 
@@ -340,11 +284,9 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
   pluginName,
   layerName,
   computedData$,
-  computedAxesData$,
+  stackedAxesData$,
+  stackGroupAmount$,
   visibleComputedData$,
-  visibleComputedAxesData$,
-  filteredMinMaxValue$,
-  filteredStackedMinMaxValue$,
   seriesLabels$,
   SeriesDataMap$,
   CategoryDataMap$,
@@ -372,6 +314,8 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
     defsSelection$,
     graphicGSelection$
   } = gridSelectionsObservable({
+    destroy$,
+    styles$,
     selection,
     pluginName,
     layerName,
@@ -383,7 +327,8 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
   })
 
 
-  const zeroY$ = visibleComputedAxesData$.pipe(
+  // 數值 0 的座標（動畫的起點）
+  const zeroY$ = stackedAxesData$.pipe(
     takeUntil(destroy$),
     map(d => d[0] && d[0][0]
       ? d[0][0].axisY - d[0][0].axisYFromZero
@@ -393,24 +338,20 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
 
   const barWidth$ = combineLatest({
     computedData: computedData$,
-    // visibleComputedData: visibleComputedData$,
     params: baseStackedBarParams$,
     axisSize: gridAxesSize$,
-    isSeriesSeprate: isSeriesSeprate$
+    stackAmount: stackGroupAmount$
   }).pipe(
     takeUntil(destroy$),
     switchMap(async d => d),
-    map(data => {
-      const paramBarWidth = resolveDeprecatedZero(data.params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
-      const barWidth = typeof paramBarWidth === 'number'
-        ? paramBarWidth
-        : calcBarWidth({
-          axisWidth: data.axisSize.width,
-          groupAmount: data.computedData[0] ? data.computedData[0].length : 0,
-          barGroupPadding: data.params.barGroupPadding
-        })
-      return barWidth
-    }),
+    map(data => resolveStackedBarWidth({
+      params: data.params,
+      pluginName,
+      layerName,
+      axisWidth: data.axisSize.width,
+      groupAmount: data.computedData[0] ? data.computedData[0].length : 0,
+      stackAmount: data.stackAmount
+    })),
     distinctUntilChanged()
   )
 
@@ -549,67 +490,15 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
     })
   )
 
-  // 堆疊後的高度對應圖軸的比例（最大值/最大值所在group的總和）
-  const yRatio$ = combineLatest({
-    // visibleComputedAxesData: visibleComputedAxesData$,
-    // groupScaleDomain: groupScaleDomain$
-    filteredMinMaxValue: filteredMinMaxValue$,
-    filteredStackedMinMaxValue: filteredStackedMinMaxValue$
+  const graphicData$ = combineLatest({
+    stackedAxesData: stackedAxesData$,
+    stackAmount: stackGroupAmount$,
+    barWidth: barWidth$,
+    params: baseStackedBarParams$
   }).pipe(
     takeUntil(destroy$),
     switchMap(async d => d),
-    map(data => {
-      // const groupScaleDomainMin = data.groupScaleDomain[0]
-      // const groupScaleDomainMax = data.groupScaleDomain[1]
-      // // 只選取group篩選範圍內的資料
-      // const filteredData = data.visibleComputedAxesData
-      //   .map(d => {
-      //     return d.filter((_d, i) => {
-      //       return _d.groupIndex >= groupScaleDomainMin && _d.groupIndex <= groupScaleDomainMax
-      //     })
-      //   })
-      
-      // const filteredDataList = filteredData.flat()
-      // if (filteredDataList.length <= 1) {
-      //   return 1
-      // }
-      
-      // const maxValueDatum = filteredDataList.reduce((max, current) => {
-      //   return current.value > max.value ? current : max;
-      // }, filteredDataList[0])
-      // const maxValueGroupIndex = maxValueDatum.groupIndex
-      // const maxValueGroupSum = filteredDataList
-      //   .filter(d => d.groupIndex === maxValueGroupIndex)
-      //   .reduce((sum, current) => {
-      //     return sum + current.value
-      //   }, 0)
-      // return maxValueDatum.value / maxValueGroupSum
-      return data.filteredMinMaxValue[1] / data.filteredStackedMinMaxValue[1]
-    })
-  )
-
-  const stackedData$ = combineLatest({
-    computedAxesData: computedAxesData$,
-    yRatio: yRatio$,
-    zeroY: zeroY$
-  }).pipe(
-    takeUntil(destroy$),
-    map(data => calcStackedGraphicData(data.computedAxesData, data.yRatio, data.zeroY))
-  )
-
-  const noneStackedData$ = combineLatest({
-    computedAxesData: computedAxesData$,
-    // yRatio: yRatio$,
-    zeroY: zeroY$
-  }).pipe(
-    takeUntil(destroy$),
-    map(data => calcNoneStackedGraphicData(data.computedAxesData, data.zeroY))
-  )
-
-  const graphicData$ = isSeriesSeprate$.pipe(
-    switchMap(isSeriesSeprate => {
-      return iif(() => isSeriesSeprate, noneStackedData$, stackedData$)
-    })
+    map(data => calcStackedGraphicData(data))
   )
 
   combineLatest({
@@ -636,6 +525,7 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
     distinctUntilChanged()
   )
 
+  const motion = svgRectTransition(selection.node()!)
   const barSelection$ = combineLatest({
     graphicGSelection: graphicGSelection$,
     graphicData: graphicData$,
@@ -655,6 +545,7 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
     switchMap(async (d) => d),
     map(data => {
       return renderRectBars({
+        motion,
         graphicGSelection: data.graphicGSelection,
         rectClassName,
         barData: data.graphicData,
@@ -669,7 +560,8 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
         transitionItem: data.transitionItem,
         // isSeriesSeprate: data.isSeriesSeprate
       })
-    })
+    }),
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   combineLatest({
@@ -678,7 +570,7 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
     highlightTarget: highlightTarget$,
     SeriesDataMap: SeriesDataMap$,
     CategoryDataMap: CategoryDataMap$,
-  }).subscribe(data => {
+  }).pipe(takeUntil(destroy$)).subscribe(data => {
 
     data.barSelection!
       .on('mouseover', (event, datum) => {
@@ -808,6 +700,7 @@ export const createBaseStackedBar: BaseLayerFn<BaseStackedBarContext> = ({
   })
 
   return () => {
+    motion.stop()
     destroy$.next(undefined)
   }
 }

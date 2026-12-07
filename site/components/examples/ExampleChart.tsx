@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useContext, useEffect, useEffectEvent, useRef } from 'react'
+import type { OrbCharts } from '@orbcharts/core'
+import { DemoThemeContext } from './DemoThemeContext'
 import { cn } from '@/lib/utils'
-import type { ExampleSpec } from '@/lib/examples/types'
+import { getExampleById } from '@/lib/examples/registry'
 
 interface Props {
-  spec: ExampleSpec
+  exampleId: string
   className?: string
 }
 
@@ -30,22 +32,29 @@ async function waitForWidth(el: HTMLElement): Promise<boolean> {
  * （銷毀時一併 destroy 目前所有 plugin 實例，而非只清 DOM）——移除自癒機制
  * 以驗證修正後是否還會出現空白。
  */
-export function ExampleChart({ spec, className }: Props) {
+export function ExampleChart({ exampleId, className }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const chartRef = useRef<OrbCharts | null>(null)
+  const theme = useContext(DemoThemeContext)
+  const currentTheme = useEffectEvent(() => theme)
+
+  useEffect(() => {
+    if (theme) chartRef.current?.forceReplaceTheme(theme)
+  }, [theme])
 
   useEffect(() => {
     const el = containerRef.current
-    if (!el) return
+    const spec = getExampleById(exampleId)
+    if (!el || !spec) return
 
     let unmounted = false
-    let created: { chart: { destroy(): void } } | null = null
 
     const create = async () => {
       const { createExampleChart } = await import('@/lib/examples/create-chart')
       if (unmounted) return
       const hasWidth = await waitForWidth(el)
       if (unmounted || !hasWidth) return
-      created = createExampleChart(el, spec, { preview: true })
+      chartRef.current = createExampleChart(el, spec, { preview: true, theme: currentTheme() }).chart
     }
 
     const observer = new IntersectionObserver(
@@ -65,14 +74,14 @@ export function ExampleChart({ spec, className }: Props) {
       unmounted = true
       observer.disconnect()
       try {
-        created?.chart.destroy()
+        chartRef.current?.destroy()
       } catch {
         // 銷毀失敗不阻斷流程
       }
-      created = null
+      chartRef.current = null
       el.innerHTML = ''
     }
-  }, [spec])
+  }, [exampleId])
 
   return (
     <div

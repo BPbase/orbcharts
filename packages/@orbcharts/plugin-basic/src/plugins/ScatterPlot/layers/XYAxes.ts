@@ -1,3 +1,5 @@
+import { axisTitleRules } from '../../../utils/axisTitle'
+import { withNumberFormats } from '../../../utils/format'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -38,21 +40,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
     })
     if (params.xAxis) {
       const forceResult = validateObject(params.xAxis, {
-        label: {
-          toBeTypes: ['string']
-        },
-        labelOffset: {
-          toBe: '[number, number]',
-          test: (value: any) => {
-            return Array.isArray(value)
-              && value.length === 2
-              && typeof value[0] === 'number'
-              && typeof value[1] === 'number'
-          }
-        },
-        labelColorType: {
-          toBeOption: 'ColorType',
-        },
+        ...axisTitleRules,
         axisLineVisible: {
           toBeTypes: ['boolean']
         },
@@ -65,7 +53,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
           test: (value: any) => typeof value === 'number' || value === 'auto' || value === null
         },
         tickFormat: {
-          toBeTypes: ['string', 'Function']
+          toBeTypes: ['string', 'Function', 'object']
         },
         tickLineVisible: {
           toBeTypes: ['boolean']
@@ -76,7 +64,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
         tickFullLine: {
           toBeTypes: ['boolean']
         },
-        tickFullLineDasharray: {
+        tickLineDashArray: {
           toBeTypes: ['string']
         },
         tickColorType: {
@@ -92,21 +80,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
     }
     if (params.yAxis) {
       const forceResult = validateObject(params.yAxis, {
-        label: {
-          toBeTypes: ['string']
-        },
-        labelOffset: {
-          toBe: '[number, number]',
-          test: (value: any) => {
-            return Array.isArray(value)
-              && value.length === 2
-              && typeof value[0] === 'number'
-              && typeof value[1] === 'number'
-          }
-        },
-        labelColorType: {
-          toBeOption: 'ColorType',
-        },
+        ...axisTitleRules,
         axisLineVisible: {
           toBeTypes: ['boolean']
         },
@@ -119,7 +93,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
           test: (value: any) => typeof value === 'number' || value === 'auto' || value === null
         },
         tickFormat: {
-          toBeTypes: ['string', 'Function']
+          toBeTypes: ['string', 'Function', 'object']
         },
         tickLineVisible: {
           toBeTypes: ['boolean']
@@ -130,7 +104,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
         tickFullLine: {
           toBeTypes: ['boolean']
         },
-        tickFullLineDasharray: {
+        tickLineDashArray: {
           toBeTypes: ['string']
         },
         tickColorType: {
@@ -146,7 +120,9 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
     }
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
+    // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）
+    const layerParams$ = withNumberFormats(rawLayerParams$, context.locale$, ['xAxis.tickFormat', 'yAxis.tickFormat'])
 
     const destroy$ = new Subject()
 
@@ -176,7 +152,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
       pluginName,
       layerName: `${layerName}-x`,
       position$: of('bottom'),
-      transitionDuration$: of(100),
+      transitionDuration$: pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration)),
       computedData$: context.computedData$,
       layerParams$: xAxisFullParams$,
       theme$: context.theme$,
@@ -194,6 +170,7 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
     })
 
     const unsubscribeBaseYAxis = createBaseYAxis({
+      viewportDuration$: pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration)),
       selection: d3.select(svgG),
       pluginName,
       layerName: `${layerName}-y`,

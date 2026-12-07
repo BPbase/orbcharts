@@ -1,6 +1,6 @@
 ---
 title: PartitionPlot
-description: PartitionPlot 是 series 資料格式的核心 Plugin，可繪製圓餅圖、玫瑰圖與泡泡圖。
+description: PartitionPlot 是 series 資料格式的核心 Plugin，可繪製圓餅圖、玫瑰圖、泡泡圖、分群泡泡圖、泡泡標籤雲與水球圖。
 nav:
   group: Plugins
   order: 2
@@ -27,12 +27,16 @@ PartitionPlot 透過不同的 Layer 組合呈現不同圖表：
 - [圓餅圖（Pie Chart）](#圓餅圖) — `Pie` Layer
 - [玫瑰圖（Rose Chart）](#玫瑰圖) — `Rose` Layer
 - [泡泡圖（Bubble Chart）](#泡泡圖) — `Bubble` Layer
+- [分群泡泡圖](#分群泡泡圖) — `Bubble` 的 `groupBy`
+- [泡泡標籤雲](#泡泡標籤雲) — `Bubble` 的 `labelOnly`
+- [水球圖](#水球圖) — `LiquidFill` Layer
 
 ## 快速開始
 
 最少的設定就能畫出一張泡泡圖。PartitionPlot 預設只顯示 `Bubble` 一個 Layer：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { PartitionPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -45,6 +49,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new PartitionPlot({ Bubble: {} }),
@@ -81,10 +86,28 @@ new PartitionPlot({ Bubble: {} })  // 泡泡圖
 new PartitionPlot({ Pie: {} })
 ```
 
-`Pie` 負責繪製扇形。可再加上 `PieLabel` 顯示標籤、`PieEventText` 在圓餅中央顯示文字。將 `Pie` 的 `innerRadius` 設為大於 `0` 即成為環圈（甜甜圈）圖。
+`Pie` 負責繪製扇形。可再加上 `PieLabel` 顯示標籤、`CenterText` 在圓餅中央顯示文字。將 `Pie` 的 `innerRadius` 設為大於 `0` 即成為環圈（甜甜圈）圖。
 
 ```ts
 new PartitionPlot({ Pie: { innerRadius: 0.5 }, PieLabel: {} })  // 環圈圖
+```
+
+### 分群圓餅圖
+
+切換 `separateBy` 時，每個扇形會從目前位置與大小移動到新的圓餅。
+
+```ts
+const plot = new PartitionPlot({ separateBy: 'series', Pie: {}, PieLabel: {} })
+plot.updateParams({ separateBy: 'none' })
+```
+
+### 分類分面圓餅圖
+
+啟用 `PanelLabel` 會在各格上方預留一行標題，顯示所選分圖欄位的值。圓餅和鬆餅圖共用此 Layer。
+
+```ts
+new PartitionPlot({ separateBy: 'category', Pie: {}, PanelLabel: {} })
+new PartitionPlot({ separateBy: 'name', Waffle: {}, PanelLabel: {} })
 ```
 
 ### 玫瑰圖
@@ -103,6 +126,41 @@ new PartitionPlot({ Bubble: {} })
 
 `Bubble` 以力導向（force）排列的圓形泡泡呈現，泡泡大小對應數值。此為 PartitionPlot 的預設圖表。
 
+### 分群泡泡圖
+
+```ts
+new PartitionPlot({ Bubble: { groupBy: 'series' } })
+```
+
+`groupBy: 'series'` 依系列聚集泡泡，群的大小取決於群內泡泡的總面積。`groupBy: 'datum'` 讓每個泡泡各有一個位置。切換分群、排列、欄數或排序時，原有泡泡會從畫面上的位置移動。切換 `sizeScaleType` 時，泡泡與標籤會一起縮放。
+
+### 排名泡泡圖與分群排名泡泡圖
+
+```ts
+const plot = new PartitionPlot({ Bubble: { groupBy: 'datum', groupLayout: 'grid', gridColumns: 5 } })
+plot.updateParams({ Bubble: { sortOrder: 'asc' } })
+
+const grouped = new PartitionPlot({ Bubble: { groupBy: 'series', groupLayout: 'grid', gridRows: 1, gridColumns: 'auto' } })
+```
+
+棋盤由左到右、由上往下讀，預設由大到小。一般排名將每個泡泡放入一格。分群排名則把同一系列的泡泡聚成一團，將群內可見泡泡的數值加總，再按總值排列各群。切換升降冪時，每群一起換位，群內泡泡的相對位置維持一致。
+
+### 泡泡標籤雲
+
+```ts
+new PartitionPlot({ Bubble: { labelOnly: true } })
+```
+
+`labelOnly: true` 只顯示文字：文字大小依泡泡大小（數值），以力導向排列、彼此不重疊，不需要額外的文字雲函式庫。文字使用資料色（`bubbleLabel.colorType` 不使用），也不逐字斷行。只有一個 series 時，可把每個關鍵字設為一個 `category`，並以 `encoding: { color: { by: 'category' } }` 讓每個關鍵字不同色。
+
+### 水球圖
+
+```ts
+new PartitionPlot({ LiquidFill: { targetValue: 100 } })
+```
+
+`LiquidFill` 以圓形容器與持續移動的波浪呈現單一百分比：水位為顯示中的正數總和 ÷ `targetValue`（同 `ProgressRing`），超過 100% 時維持滿水位、文字顯示實際百分比。中央的百分比在水面上下以不同顏色顯示。資料更新時水位以補間動畫變化。`separateBy: 'series'` 時每個 series 一個水球。
+
 > **提示**：可搭配 [Legend](/docs/plugins/legend) 與 [Tooltip](/docs/plugins/tooltip) 增加互動，加入方式與 [GridPlot](/docs/plugins/grid-plot) 相同。
 
 ## Plugin 參數
@@ -111,15 +169,18 @@ new PartitionPlot({ Bubble: {} })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
+| `centerOffset` | `'auto' \| [number, number]` | `'auto'` | 預設 `auto` 將部分圓弧、標籤與指針在扣除 Legend 的區域內置中。傳入 `[x, y]` 從原始中心以像素向右、向下移動；`[0, 0]` 保留原始中心。 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Waffle、Funnel、ProgressRing、LiquidFill 與 GaugeNeedle 的繪製方式，可在執行期切換。Bubble、Pie、Rose 僅支援 svg。 |
 | `sort` | `((a, b) => number) \| null` | `null` | 資料排序函式；`null` 為不排序 |
-| `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
-| `separateName` | `boolean` | `false` | 是否依名稱分開繪製 |
+| `separateBy` | `'none' \| 'series' \| 'category' \| 'name'` | `'none'` | 選擇每格的分圖欄位。預設合併。 |
+| `separateSeries` (不建議使用) | `boolean` | `false` | 是否將各系列分開繪製 |
+| `separateName` (不建議使用) | `boolean` | `false` | 是否依名稱分開繪製 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
-> **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 PartitionPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`，`transitionDuration` 預設 `800`）。
+> **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 PartitionPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`）。
 
 ## Layer 參數
 
@@ -150,7 +211,7 @@ new PartitionPlot({ Bubble: {} })
 | `strokeColorType` | `ColorType` | `'background'` | 邊框色 |
 | `strokeWidth` | `number` | `0.5` | 邊框寬度 |
 | `cornerRadius` | `number` | `0` | 扇形圓角 |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
 | `angleIncreaseWhileHighlight` | `number` | `0.05` | highlight 時的角度增量 |
 
 ### Bubble（泡泡）
@@ -166,7 +227,17 @@ new PartitionPlot({ Bubble: {} })
 | `bubbleLabel.lineHeight` | `number` | `1` | 行高 |
 | `bubbleLabel.maxLineLength` | `number` | `6` | 單行最大字數 |
 | `bubbleLabel.wordBreakAll` | `boolean` | `true` | 是否允許任意斷行 |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
+| `groupBy` | `'none' \| 'series' \| 'datum'` | `'none'` | 全部聚集、依系列分群，或每筆各自分開 |
+| `groupLayout` | `'natural' \| 'grid'` | `'natural'` | 自然排列或由左至右逐列排列群中心 |
+| `gridRows` | `'auto' \| number` | `'auto'` | 自動計算或指定正整數。固定欄數時若格數不足，會增列以容納所有群。 |
+| `gridColumns` | `'auto' \| number` | `'auto'` | 自動計算或指定正整數。指定列數時依群數推算欄數；兩者皆為 auto 時依容器長寬比排列。 |
+| `sortOrder` | `'asc' \| 'desc'` | `'desc'` | 棋盤依數值或系列總值排序，同值維持輸入順序 |
+| `labelOnly` | `boolean` | `false` | 是否只顯示文字（見[泡泡標籤雲](#泡泡標籤雲)）；`true` 時文字使用資料色、不逐字斷行 |
+
+### PanelLabel
+
+顯示各面板的分圖值，`labelColorType` 預設為 `'primary'`。合併成一張圖時，標題與其留白會一起收起。
 
 ### PieLabel（圓餅標籤）
 
@@ -176,7 +247,7 @@ new PartitionPlot({ Bubble: {} })
 | `outerRadiusWhileHighlight` | `number` | `0.9` | highlight 時的外半徑 |
 | `startAngle` | `number` | `0` | 起始角度（弧度） |
 | `endAngle` | `number` | `6.283185307179586` | 結束角度（弧度，預設 2π） |
-| `labelCentroid` | `number` | `2.1` | 標籤相對於扇形質心的位置 |
+| `labelCentroidFactor` | `number` | `2.1` | 由圓心到扇形質心的向量倍率，數值越大，標籤越靠外 |
 | `labelFn` | `(datum) => string` | 顯示數值 | 標籤文字函式 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤文字顏色 |
 
@@ -185,12 +256,12 @@ new PartitionPlot({ Bubble: {} })
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `outerRadius` | `number` | `0.95` | 標籤定位的外半徑 |
-| `labelCentroid` | `number` | `2.1` | 標籤相對於扇形質心的位置 |
+| `labelCentroidFactor` | `number` | `2.1` | 由圓心到扇形質心的向量倍率，數值越大，標籤越靠外 |
 | `labelFn` | `(datum) => string` | 顯示數值 | 標籤文字函式 |
 | `labelColorType` | `ColorType` | `'primary'` | 標籤文字顏色 |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | 數值映射方式（半徑或面積） |
 
-### PieEventText（圓餅中央文字）
+### CenterText（圓餅中央文字）
 
 在圓餅中央顯示文字，常用於環圈圖中央的合計或標題。
 
@@ -200,7 +271,41 @@ new PartitionPlot({ Bubble: {} })
 | `textAttrs` | `Array<{ [key: string]: string \| number }>` | — | 各行文字的 SVG 屬性 |
 | `textStyles` | `Array<{ [key: string]: string \| number }>` | — | 各行文字的 CSS 樣式 |
 
-### Indicator（指針）
+### Waffle
+
+每面板最多 10,000 格；超過時略過繪製，並在主控台提示縮小欄數或列數。
+
+以 `gridColumns` 和 `gridRows` 設定欄列數，預設各 10。填色從左下角開始。預設 `fillDirection: 'horizontal'` 由左往右填滿一列再往上，設為 `'vertical'` 則由下往上填滿一欄再往右。`valueMode` 預設為 'percentage'，每格代表全部面板可見正值總和的相同占比。以 10 × 10 格為例，兩組總量 30 和 70 會分別填 30 和 70 格。設為 'count' 時每單位填一格，按資料順序填到面板容量為止。小數依累計值四捨五入。剩餘格使用主題的 secondary 色，不觸發 Tooltip。iconPath 預設 auto 為方形，也可設定 0–1 座標的 SVG 路徑。
+
+```ts
+new PartitionPlot({ separateBy: 'series', Waffle: { gridColumns: 8, gridRows: 4, valueMode: 'count', fillDirection: 'vertical' } })
+```
+
+### Funnel
+
+每個面板依數值從大到小排列正值階段。第一階段標示 100%，後續依「本階段 ÷ 上一階段」顯示轉換率。`labelVisible` 為布林值，預設為 `true`。
+
+### ProgressRing
+
+`targetValue` 是完整一圈代表的正數，預設為 `100`。各筆可見正值依序填滿圓環，中央顯示合計占目標的百分比。超過目標時維持滿圈，文字顯示實際百分比。
+
+### LiquidFill（水球）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `targetValue` | `number` | `100` | 滿水位代表的目標數值，須大於零；水位為顯示中的正數總和 ÷ `targetValue` |
+| `waveAmplitude` | `number` | `0.06` | 波高占液體圓半徑的比例；`0` 為平靜的水面 |
+| `waveCount` | `number` | `2` | 液體圓的直徑內有幾個完整的波，須大於零 |
+| `waveDuration` | `number` | `2000` | 波浪移動一個波長所需的時間（毫秒）；`0` 為不播放波浪動畫 |
+| `labelVisible` | `boolean` | `true` | 是否在中央顯示百分比 |
+
+```ts
+new PartitionPlot({ Waffle: { iconPath: 'M0.5,0L1,0.5L0.5,1L0,0.5Z' } })
+new PartitionPlot({ Funnel: {} })
+new PartitionPlot({ ProgressRing: { targetValue: 250 } })
+```
+
+### GaugeNeedle（指針）
 
 以儀表般的指針呈現單一數值，常搭配環圈圖使用。
 
@@ -209,19 +314,24 @@ new PartitionPlot({ Bubble: {} })
 | `startAngle` | `number` | `-1.5707963267948966` | 起始角度（弧度，預設 -π/2） |
 | `endAngle` | `number` | `1.5707963267948966` | 結束角度（弧度，預設 π/2） |
 | `radius` | `number` | `0.6` | 指針半徑（相對比例） |
-| `indicatorType` | `string` | `'needle'` | 指針類型 |
+| `indicatorType` | `'line' \| 'needle' \| 'pin' \| 'triangle'` | `'needle'` | 指針類型 |
 | `size` | `number` | `10` | 指針大小 |
 | `colorType` | `ColorType` | `'data'` | 指針顏色 |
 | `value` | `number` | `0` | 指針指向的數值 |
+
+將 Pie 與 GaugeNeedle 的起訖角設為相同值，兩者會共用刻度方向。讀值限制在零與面板可見正值總和之間。半圓環使用 −π/2 到 π/2。多層甜甜圈可疊合兩個 PartitionPlot，分別指定 datasetIndex 與不重疊的 Pie 半徑。
 
 ## 完整 TypeScript 介面
 
 ```ts
 interface PartitionPlotPluginParams {
+  centerOffset: 'auto' | [number, number]
+  graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   container: Container
   sort: ((a: ComputedDatumSeries, b: ComputedDatumSeries) => number) | null
+  separateBy: 'none' | 'series' | 'category' | 'name'
   separateSeries: boolean
   separateName: boolean
   datasetIndex: number
@@ -230,11 +340,16 @@ interface PartitionPlotPluginParams {
 interface PartitionPlotAllLayerParams {
   Bubble: PartitionPlotBubbleParams
   Pie: PartitionPlotPieParams
-  PieEventText: PartitionPlotPieEventTextParams
+  CenterText: PartitionPlotCenterTextParams
+  PanelLabel: PartitionPlotPanelLabelParams
   PieLabel: PartitionPlotPieLabelParams
   Rose: PartitionPlotRoseParams
   RoseLabel: PartitionPlotRoseLabelParams
-  Indicator: PartitionPlotIndicatorParams
+  GaugeNeedle: PartitionPlotGaugeNeedleParams
+  Waffle: PartitionPlotWaffleParams
+  Funnel: PartitionPlotFunnelParams
+  ProgressRing: PartitionPlotProgressRingParams
+  LiquidFill: PartitionPlotLiquidFillParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）

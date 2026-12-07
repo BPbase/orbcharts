@@ -15,31 +15,33 @@ related:
 `OrbCharts` 是整個函式庫的進入點。你以一個 DOM 容器與選項物件建立實例,之後透過它的方法動態更新資料、Encoding、Plugin、Theme 與尺寸,並在不需要時釋放資源。
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 
-const chart = new OrbCharts(element, options)
+const chart = new OrbCharts(element, { theme: orionSpur })
 ```
 
 ## 建構式
 
 ```ts
-new OrbCharts(element: HTMLElement | Element, options?: PartialChartOptions)
+new OrbCharts(element: HTMLElement | Element, options: PartialChartOptions)
 ```
 
 | 參數 | 型別 | 說明 |
 |---|---|---|
 | `element` | `HTMLElement \| Element` | 圖表的容器 DOM。必須有明確寬高,否則圖表不顯示。 |
-| `options` | `PartialChartOptions` | 選擇性的初始設定;未提供的欄位皆使用預設值。 |
+| `options` | `PartialChartOptions` | 初始設定，須提供完整的 theme。 |
 
-`PartialChartOptions` 的所有欄位皆為選用:
+`PartialChartOptions` 只有 `theme` 必填。
 
 ```ts
 interface PartialChartOptions {
   size?:     SizeConfig
-  theme?:    DeepPartial<Theme>
+  theme:     ThemePreset
   data?:     RawData
   encoding?: DeepPartial<Encoding>
   plugins?:  PluginEntity[]
+  locale?:   'auto' | string
 }
 ```
 
@@ -50,8 +52,10 @@ interface PartialChartOptions {
 | `data` | 原始資料 `RawData` | [`setData`](#setdata) |
 | `encoding` | 欄位對應、排序、聚合 | [Encoding](/docs/api/encoding) |
 | `plugins` | 要套用的 Plugin 陣列 | [`setPlugins`](#setplugins) |
+| `locale` | 語系，預設 `'auto'`（瀏覽器語系） | [`updateLocale`](#updatelocale)、[語系與數字格式](/docs/api/format) |
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'
@@ -63,12 +67,12 @@ const data: RawData = [
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   data,
-  theme: { colorScheme: 'dark' },
+  theme: { ...orionSpur, colorScheme: 'dark' },
   plugins: [new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })],
 })
 ```
 
-> **提示**:`theme` 與 `encoding` 接受 `DeepPartial`,只需覆寫想改的欄位,其餘沿用預設(深層合併)。
+`updateTheme(patch)` 可局部更新已建立的圖表。`forceReplaceTheme(preset)` 可切換為另一個完整主題。
 
 ## 資料
 
@@ -181,7 +185,7 @@ chart.updateTheme({ colorScheme: 'dark' })
 ### `forceReplaceTheme`
 
 ```ts
-forceReplaceTheme(full: Theme): void
+forceReplaceTheme(full: ThemePreset): void
 ```
 
 以完整的 `Theme` 物件整個取代目前主題。
@@ -193,6 +197,24 @@ getTheme(): Readonly<Theme>
 ```
 
 回傳目前生效的主題(唯讀)。
+
+## 語系
+
+### `updateLocale`
+
+```ts
+updateLocale(locale: 'auto' | string): void
+```
+
+切換語系（`'auto'` 或 BCP 47 語系標籤，如 `'zh-TW'`），數字與日期的格式隨之更新。見 [語系與數字格式](/docs/api/format)。
+
+### `getLocale`
+
+```ts
+getLocale(): string
+```
+
+回傳解析後的語系（`'auto'` 會解析為實際的語系）。
 
 ## 尺寸
 

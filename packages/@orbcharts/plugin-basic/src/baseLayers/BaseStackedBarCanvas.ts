@@ -15,17 +15,15 @@ import type {
   Layout,
   TransformData,
   GraphicStyles } from '../types'
-import type { ComputedAxesDataGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
+import type { ComputedStackedAxesDataGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
 import type { BaseStackedBarParams, GraphicDatum } from './BaseStackedBar'
 import {
-  calcBarWidth,
+  resolveStackedBarWidth,
   calcDelayGroup,
   calctransitionItem,
-  calcStackedGraphicData,
-  calcNoneStackedGraphicData } from './BaseStackedBar'
+  calcStackedGraphicData } from './BaseStackedBar'
 import { getD3TransitionEase } from '../utils/d3Utils'
-import { resolveDeprecatedZero } from '../utils/autoTicks'
-import { createCanvasTransition } from '../utils/canvasTransition'
+import { barTransitionForLayer, type BarRect } from '../utils/barTransition'
 import {
   observeGridCanvasFrame,
   observeGridCanvasHighlight,
@@ -37,8 +35,8 @@ import {
  * 堆疊長條圖的 canvas 版本：資料計算、幾何與動畫規則皆與 SVG 版（BaseStackedBar）相同
  * - 每次重新繪製時 y 先立即回到零點，再與高度一起補間到目標（同 SVG 版先設定 attr('y', zeroY) 再 transition）
  * - 進場：高度從 1 開始；x、寬度、圓角、顏色立即改變；消失：立即移除
- * - 依類別索引延遲；圖形群組的變形以 50ms 補間
- * - highlight：套用時立即改變透明度，清除時以 200ms 淡回
+ * - 依類別索引延遲；圖形群組的變形依 viewportTransitionDuration 補間
+ * - highlight：進入與清除高亮的時間由 styles 控制
  * - 事件：以座標判斷命中的長條，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click
  */
 interface BaseStackedBarCanvasContext {
@@ -48,11 +46,9 @@ interface BaseStackedBarCanvasContext {
   size$: Observable<Size>
   layout$: Observable<Layout>
   computedData$: Observable<ComputedData<'grid'>>
-  computedAxesData$: Observable<ComputedAxesDataGrid>
+  stackedAxesData$: Observable<ComputedStackedAxesDataGrid>
+  stackGroupAmount$: Observable<number>
   visibleComputedData$: Observable<ComputedDatumGrid[][]>
-  visibleComputedAxesData$: Observable<ComputedAxesDataGrid>
-  filteredMinMaxValue$: Observable<[number, number]>
-  filteredStackedMinMaxValue$: Observable<[number, number]>
   seriesLabels$: Observable<string[]>
   baseStackedBarParams$: Observable<BaseStackedBarParams>
   pluginParams$: Observable<GridPlotPluginParams>
@@ -68,13 +64,10 @@ interface BaseStackedBarCanvasContext {
 }
 
 // 每根長條在「圖形群組座標」中的狀態
-interface StackedBarState {
-  id: string
+const stackedBarMotion = barTransitionForLayer<StackedBarState>()
+
+interface StackedBarState extends BarRect {
   seriesIndex: number
-  x: number
-  y: number
-  width: number
-  height: number
   radius: [number, number]
   color: string
   datum: GraphicDatum
@@ -87,11 +80,9 @@ export function createBaseStackedBarCanvas ({
   size$,
   layout$,
   computedData$,
-  computedAxesData$,
+  stackedAxesData$,
+  stackGroupAmount$,
   visibleComputedData$,
-  visibleComputedAxesData$,
-  filteredMinMaxValue$,
-  filteredStackedMinMaxValue$,
   seriesLabels$,
   baseStackedBarParams$,
   pluginParams$,
@@ -109,7 +100,7 @@ export function createBaseStackedBarCanvas ({
 
   // -- 與 SVG 版相同的衍生資料 --
 
-  const zeroY$ = visibleComputedAxesData$.pipe(
+  const zeroY$ = stackedAxesData$.pipe(
     takeUntil(destroy$),
     map(d => d[0] && d[0][0]
       ? d[0][0].axisY - d[0][0].axisYFromZero
@@ -120,20 +111,19 @@ export function createBaseStackedBarCanvas ({
   const barWidth$ = combineLatest({
     computedData: computedData$,
     params: baseStackedBarParams$,
-    axisSize: gridAxesSize$
+    axisSize: gridAxesSize$,
+    stackAmount: stackGroupAmount$
   }).pipe(
     takeUntil(destroy$),
     debounceTime(0),
-    map(data => {
-      const paramBarWidth = resolveDeprecatedZero(data.params.barWidth, `${pluginName}.${layerName}`, 'barWidth')
-      return typeof paramBarWidth === 'number'
-        ? paramBarWidth
-        : calcBarWidth({
-          axisWidth: data.axisSize.width,
-          groupAmount: data.computedData[0] ? data.computedData[0].length : 0,
-          barGroupPadding: data.params.barGroupPadding
-        })
-    }),
+    map(data => resolveStackedBarWidth({
+      params: data.params,
+      pluginName,
+      layerName,
+      axisWidth: data.axisSize.width,
+      groupAmount: data.computedData[0] ? data.computedData[0].length : 0,
+      stackAmount: data.stackAmount
+    })),
     distinctUntilChanged()
   )
 
@@ -163,30 +153,22 @@ export function createBaseStackedBarCanvas ({
     distinctUntilChanged()
   )
 
-  const yRatio$ = combineLatest({
-    filteredMinMaxValue: filteredMinMaxValue$,
-    filteredStackedMinMaxValue: filteredStackedMinMaxValue$
-  }).pipe(
-    takeUntil(destroy$),
-    map(data => data.filteredMinMaxValue[1] / data.filteredStackedMinMaxValue[1])
-  )
-
   const graphicData$: Observable<GraphicDatum[][]> = combineLatest({
-    computedAxesData: computedAxesData$,
-    yRatio: yRatio$,
-    zeroY: zeroY$,
-    isSeriesSeprate: isSeriesSeprate$
+    stackedAxesData: stackedAxesData$,
+    stackAmount: stackGroupAmount$,
+    barWidth: barWidth$,
+    params: baseStackedBarParams$
   }).pipe(
     takeUntil(destroy$),
-    map(data => data.isSeriesSeprate
-      ? calcNoneStackedGraphicData(data.computedAxesData, data.zeroY)
-      : calcStackedGraphicData(data.computedAxesData, data.yRatio, data.zeroY))
+    debounceTime(0),
+    map(data => calcStackedGraphicData(data))
   )
 
   // -- 變形、highlight --
 
   const redraw = () => transition.redraw()
   const frameState = observeGridCanvasFrame({
+    styles$,
     destroy$,
     size$,
     layout$,
@@ -258,23 +240,8 @@ export function createBaseStackedBarCanvas ({
     })
   }
 
-  const transition = createCanvasTransition<StackedBarState>({
-    key: bar => bar.id,
-    enter: target => ({ ...target, height: 1 }),
-    // y 與高度補間；x、寬度、圓角、顏色立即改變（同 SVG 版）
-    interpolate: (from, to, t) => (from.y === to.y && from.height === to.height)
-      ? to
-      : ({
-        ...to,
-        y: from.y + (to.y - from.y) * t,
-        height: from.height + (to.height - from.height) * t
-      }),
-    draw
-  })
+  const transition = stackedBarMotion(canvas, draw)
 
-  // 長條資料改變：補間到新的狀態
-  // 觸發條件比照 SVG 版 barSelection$ 的來源（包含 series、軸與圖形群組的變形），
-  // 因為 SVG 版每次重新繪製都會讓 y 從零點重新補間
   combineLatest({
     graphicData: graphicData$,
     zeroY: zeroY$,
@@ -297,8 +264,9 @@ export function createBaseStackedBarCanvas ({
       series.forEach(d => {
         targets.push({
           id: d.id,
+          baseline: data.zeroY,
           seriesIndex,
-          x: (d ? d.axisX : 0) - barHalfWidth,
+          x: (d ? d.axisX + d._barOffsetX : 0) - barHalfWidth,
           y: d._barStartY,
           width: data.barWidth,
           height: d._barHeight > 0 ? Math.abs(d._barHeight) : 1, // 無值還是給一個 1 的高度（同 SVG 版）
@@ -309,18 +277,6 @@ export function createBaseStackedBarCanvas ({
       })
     })
 
-    // 先立即套用：y 回到零點、高度維持目前的值（進場為 1），其餘屬性為目標值
-    const currentMap = new Map(transition.getCurrent().map(bar => [bar.id, bar]))
-    transition.update(
-      targets.map(target => ({
-        ...target,
-        y: data.zeroY,
-        height: currentMap.get(target.id)?.height ?? 1
-      })),
-      { duration: 0, ease: t => t }
-    )
-
-    // 再補間到目標
     const delayGroup = calcDelayGroup(data.categoryAmount, data.styles.transitionDuration)
     transition.update(targets, {
       duration: calctransitionItem(data.categoryAmount, data.styles.transitionDuration),

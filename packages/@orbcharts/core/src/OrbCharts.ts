@@ -2,12 +2,12 @@ import type {
   DeepPartial,
   Size,
   ChartEntity,
-  ChartContext,
   PartialChartOptions,
   Encoding,
   PluginEntity,
   RawData,
   Theme,
+  ThemePreset,
   SizeConfig
 } from './types'
 import { createChart } from './chart/createChart'
@@ -24,12 +24,14 @@ export class OrbCharts implements ChartEntity {
   removePlugin: (id: string) => void
   // setTheme: (theme: Theme) => void
   updateTheme: (patch: DeepPartial<Theme>) => void
-  forceReplaceTheme: (full: Theme) => void
+  forceReplaceTheme: (full: ThemePreset) => void
   getTheme: () => Readonly<Theme>
+  updateLocale: (locale: 'auto' | string) => void
+  getLocale: () => string
   destroy: () => void;
-  context: ChartContext<unknown>
+  context: ChartEntity['context']
 
-  constructor(element: HTMLElement | Element, options?: PartialChartOptions) {
+  constructor(element: HTMLElement | Element, options: PartialChartOptions) {
     return createChart(element, options)
   }
 }

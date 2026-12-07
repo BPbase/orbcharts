@@ -3,7 +3,7 @@ import type { ExampleDatum } from '../types'
 /**
  * HierarchyPlot 共用資料 — 公司營收組成（單位：萬美元）
  * 三層結構：公司 → 產品線 → 產品（以 parent 欄位表達層級）
- * → TreeMap
+ * → Treemap
  */
 export const treeData: ExampleDatum[] = [
   { id: 'acme', name: 'Acme Corp', value: null, series: '' },

@@ -12,7 +12,7 @@ related:
 
 # 自訂 Layer
 
-**Layer** 是真正在畫面上繪製視覺元素的單位。每個 Layer 對應一個 SVG `<g>` 元素，負責一種視覺呈現（例如只畫長條、只畫折線、只畫座標軸）。內建 GridPlot 的 `Bar`、`Line`、`CategoryAxis` 都是用 `defineSVGLayer` 建立的 Layer。
+每個 **Layer** 負責一種視覺元素。以 GridPlot 為例，長條和折線可用 SVG 或 Canvas 繪製，座標軸使用 SVG。自訂資料圖層可用 `defineLayer` 同時提供兩種 setup；只繪製 SVG 或 Canvas 時，可分別使用 `defineSVGLayer` 或 `defineCanvasLayer`。
 
 > **注意**：這是**進階 API**。Layer 通常隸屬於某個 Plugin（見 [自訂 Plugin](/docs/advanced/custom-plugin)），並依賴 Plugin 透過 ExtendContext 注入的 Observable。建議先閱讀 [架構總覽](/docs/advanced/architecture)。
 
@@ -41,6 +41,7 @@ const MyLayer = defineSVGLayer<ExtendContext, PluginParams, LayerParams>(config)
 | `layerIndex` | `number` | 是 | 繪製/堆疊順序，數字越小越底層 |
 | `initShow` | `boolean` | 是 | 未明確指定時，是否預設顯示 |
 | `validator` | `(params) => ValidatorResult` | 否 | 驗證使用者傳入的 Layer 參數 |
+| `reuseSetupOnParamsChange` | `boolean` | 否 | 設為 `true` 時，參數更新沿用目前的 setup。預設為 `false`。 |
 | `setup` | `(setupProps) => () => void` | 是 | 繪製/啟用邏輯，**回傳一個 cleanup 函式** |
 
 > **提示**：`layerIndex` 決定同一個 Plugin 內 Layer 的繪製先後（也就是 `<g>` 元素的排列順序），用於控制誰疊在上層。座標軸通常用較小的 index，圖形元素用較大的 index。
@@ -58,7 +59,9 @@ const MyLayer = defineSVGLayer<ExtendContext, PluginParams, LayerParams>(config)
 
 繪製方式：用 **D3.js** 選取 `svgG`（`d3.select(svgG)`），訂閱 `context` 上的資料 Observable（如 `computedData$`、`layout$`）與 `layerParams$`，在資料變動時以 data join 更新 SVG 元素。
 
-`setup` 必須回傳一個 **cleanup 函式**，會在 Layer 被隱藏、參數變更而重新繪製、或 `destroy()` 時呼叫，用來取消訂閱與清理。
+`setup` 必須回傳 cleanup 函式，在 Layer 隱藏、銷毀或替換繪圖元素時取消訂閱並釋放資源。預設情況下，修改顯示中 Layer 的參數也會先執行 cleanup，再重新執行 setup。
+
+若要保留動畫影格或互動狀態，在 `defineLayer`、`defineSVGLayer` 或 `defineCanvasLayer` 的定義中設定 `reuseSetupOnParamsChange: true`，並在 setup 內訂閱 `layerParams$`。例如 Pie 用這個方式在調整半徑時保留扇形張角。隱藏期間只保存最新參數，再次顯示或切換 renderer 時，新的 setup 會收到最新值。
 
 ### 內建 Layer 的實作樣式
 
@@ -134,7 +137,7 @@ const MyRect = defineSVGLayer<MyExtendContext, MyPluginParams, MyLayerParams>({
 
 把 `new MyRect()` 放進 Plugin 的 `config.layers`，使用者就能透過參數顯示它並調整其 `fillColor`、`height`。
 
-> **提示**：Layer 不要持有自己的 DOM 容器或重複建立 `<g>`——`svgG` 由系統建立並注入，Layer 只需在其內繪製。每次參數變動，`setup` 會以新的串流重新執行（並先呼叫上一次的 cleanup），因此務必在 cleanup 中取消所有訂閱。
+> **提示**：Layer 不要持有自己的 DOM 容器或重複建立 `<g>`——`svgG` 由系統建立並注入，Layer 只需在其內繪製。
 
 ## Canvas 版本
 

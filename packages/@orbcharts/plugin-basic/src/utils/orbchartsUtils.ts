@@ -16,7 +16,7 @@ import type {
 import { Layout, Container, ContainerPosition, ContainerPositionScaled } from '../types/PluginParams'
 import { getMinMax } from './commonUtils'
 import { isLightColor } from './d3Utils'
-import { createLayerClassName } from '@orbcharts/core'
+import { createLayerClassName, resolveColorScheme, resolveThemeColors } from '@orbcharts/core'
 import type { AxisPosition } from '../types/PluginParams'
 import type { ComputedDatum } from '../types/ComputedData'
 
@@ -115,19 +115,15 @@ export function getMinMaxValue<T extends ModelType> (data: ComputedDatum<T>[]): 
 //   }
 // }
 
+// 'auto' 依系統的深色模式設定判斷（與 core 計算資料顏色的方式一致）
 export function getColorScheme (themeColorScheme: 'light' | 'dark' | 'auto') {
-  if (themeColorScheme === 'auto') {
-    const MediaQueryList = window.matchMedia('(prefers-color-scheme: dark)')
-    return MediaQueryList.matches ? 'dark' : 'light'
-  } else {
-    return themeColorScheme
-  }
+  return resolveColorScheme(themeColorScheme)
 }
 
 // 取得colorType顏色
 export function getColor (colorType: ColorType, theme: Theme) {
-  const colorScheme = getColorScheme(theme.colorScheme)
-  const colors = theme.colors[colorScheme]
+  // 補上未設定的語意色（positive、negative）與連續色階
+  const colors = resolveThemeColors(theme)
   if (colorType === 'data') {
     return colors.data[0] // default label color
   } else if (colorType === 'dataContrast') {
@@ -160,7 +156,7 @@ export function getColor (colorType: ColorType, theme: Theme) {
 
 // 取得Datum顏色
 export function getDatumColor ({ datum, colorType, theme }: { datum: ModelDatumBase, colorType: ColorType, theme: Theme }) {
-  const colors = theme.colors[getColorScheme(theme.colorScheme)]
+  const colors = resolveThemeColors(theme)
 
   if (colorType === 'data') {
     const datumColor: string | undefined = (datum as unknown as ModelDatumSeries).color
@@ -252,15 +248,15 @@ export function calcAxesSize ({ xAxisPosition, yAxisPosition, width, height }: {
 
 
 // 計算預設欄列數量
-// 規則1.rowAmount*columnAmount要大於或等於amount，並且數字要盡可能小
-// 規則2.columnAmount要大於或等於rowAmount，並且數字要盡可能小
-function calcGridDimensions (amount: number): { rowAmount: number; columnAmount: number } {
-  let rowAmount = Math.floor(Math.sqrt(amount))
-  let columnAmount = Math.ceil(amount / rowAmount)
-  while (rowAmount * columnAmount < amount) {
-    columnAmount++
+// 格數須容納所有項目，並盡量減少空格。
+// 欄數至少等於列數。
+function calcGridDimensions (amount: number): { rows: number; columns: number } {
+  let rows = Math.floor(Math.sqrt(amount))
+  let columns = Math.ceil(amount / rows)
+  while (rows * columns < amount) {
+    columns++
   }
-  return { rowAmount, columnAmount }
+  return { rows, columns }
 }
 
 export function calcContainerPosition (layout: Layout, container: Container, amount: number): ContainerPosition[] {
@@ -271,18 +267,18 @@ export function calcContainerPosition (layout: Layout, container: Container, amo
   const rowGap = container.rowGap === 'auto'
     ? layout.top + layout.bottom
     : container.rowGap
-  const { rowAmount, columnAmount } = (container.rowAmount * container.columnAmount) >= amount
-    // 如果container設定的rowAmount和columnAmount的乘積大於或等於amount，則使用目前設定
+  const { rows, columns } = (container.rows * container.columns) >= amount
+    // 格數足夠時使用指定的列數與欄數。
     ? container
     // 否則計算一個合適的預設值
     : calcGridDimensions(amount)
 
   return new Array(amount).fill(null).map((_, index) => {
-    const columnIndex = index % columnAmount
-    const rowIndex = Math.floor(index / columnAmount)
+    const columnIndex = index % columns
+    const rowIndex = Math.floor(index / columns)
 
-    const width = (layout.width - (columnGap * (columnAmount - 1))) / columnAmount
-    const height = (layout.height - (rowGap * (rowAmount - 1))) / rowAmount
+    const width = (layout.width - (columnGap * (columns - 1))) / columns
+    const height = (layout.height - (rowGap * (rows - 1))) / rows
     const x = columnIndex * width + (columnIndex * columnGap)
     const y = rowIndex * height + (rowIndex * rowGap)
     // const translate: [number, number] = [x, y]
@@ -310,18 +306,18 @@ export function calcContainerPositionScaled (layout: Layout, container: Containe
   const rowGap = container.rowGap === 'auto'
     ? layout.top + layout.bottom
     : container.rowGap
-  const { rowAmount, columnAmount } = (container.rowAmount * container.columnAmount) >= amount
-    // 如果container設定的rowAmount和columnAmount的乘積大於或等於amount，則使用目前設定
+  const { rows, columns } = (container.rows * container.columns) >= amount
+    // 格數足夠時使用指定的列數與欄數。
     ? container
     // 否則計算一個合適的預設值
     : calcGridDimensions(amount)
   
   return new Array(amount).fill(null).map((_, index) => {
-    const columnIndex = index % columnAmount
-    const rowIndex = Math.floor(index / columnAmount)
+    const columnIndex = index % columns
+    const rowIndex = Math.floor(index / columns)
     
-    const width = (layout.width - (columnGap * (columnAmount - 1))) / columnAmount
-    const height = (layout.height - (rowGap * (rowAmount - 1))) / rowAmount
+    const width = (layout.width - (columnGap * (columns - 1))) / columns
+    const height = (layout.height - (rowGap * (rows - 1))) / rows
     const x = columnIndex * width + (columnIndex * columnGap)
     const y = rowIndex * height + (rowIndex * rowGap)
     const translate: [number, number] = [x, y]

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { RawData } from '@orbcharts/core'
+import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { RacingPlot, Tooltip } from '@orbcharts/plugin-basic'
 
@@ -71,7 +72,7 @@ export default function RacingPlotPage() {
         // seriesLabelPosition: 'inside-right',
         // seriesLabelPadding: 16,
       },
-      CounterText: {
+      FrameLabel: {
         // renderFn 預設顯示 categoryLabel（即幀標籤 "2000/01" 等）
         textStyles: [
           {
@@ -87,7 +88,7 @@ export default function RacingPlotPage() {
         tickFormat: (n: number) => `${Math.round(n / 1000)}K`,
       },
       // ---- plugin 設定 ----
-      autorun: true,
+      autoplay: true,
       loop: true,
       frameInterval: 300,
     //   rankedScale: {
@@ -109,6 +110,7 @@ export default function RacingPlotPage() {
     const tooltip = new Tooltip()
 
     const chart = new OrbCharts(domRef.current, {
+      theme: classic,
       data,
       encoding: {},
       plugins: [racingPlot],

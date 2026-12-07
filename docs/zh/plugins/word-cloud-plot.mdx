@@ -1,0 +1,55 @@
+---
+title: WordCloudPlot
+description: 使用 series 資料與 d3-cloud，依詞頻繪製文字雲。
+nav:
+  group: Plugins
+  order: 12
+charts:
+  - word-cloud
+related:
+  - /docs/data-formats/series
+  - /docs/plugins/tooltip
+---
+
+# WordCloudPlot
+
+獨立套件 `@orbcharts/plugin-wordcloud` 的 `Words` 圖層將每筆 `series` 資料畫成一個詞。文字使用 `name`，空白時使用 `series`；`value` 決定字級，顏色沿用圖表的 Encoding。可與 `Tooltip` 組合，懸停或點擊會送出該筆原始模型資料。
+
+搭配 `Legend` 時，文字雲會先扣除可見圖例佔用的空間，再於剩餘範圍排字。若空間不足，部分詞可能放不下。
+
+```ts
+import { orionSpur, OrbCharts, Tooltip } from 'orbcharts'
+import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'
+
+const plot = new WordCloudPlot({ Words: { fontSizeRange: [14, 60], rotationAngles: [0, 0, 90] } })
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
+  data: [
+    { name: 'Typography', series: 'Design', value: 48 },
+    { name: 'Layout', series: 'Design', value: 26 },
+    { name: 'Canvas', series: 'Code', value: 32 },
+  ],
+  plugins: [plot, new Tooltip()],
+})
+```
+
+## Plugin 參數
+
+| 參數 | 預設 | 用途 |
+|---|---|---|
+| `graphicRenderer` | `'canvas'` | 可選 `'svg'` 或 `'canvas'`。執行期以 `plot.updateParams({ graphicRenderer: 'svg' })` 切換。 |
+| `datasetIndex` | `0` | 資料集索引。 |
+| `visibleFilter` | `() => true` | 保留傳回 true 的資料列。 |
+| `styles.transitionDuration` | `500` | 排版完成後的淡入時間（毫秒）。設為 0 可立即顯示。 |
+| `styles.unhighlightedOpacity` | `0.3` | 反白某筆資料時其他詞語的不透明度。 |
+
+## Words 參數
+
+| 參數 | 預設 | 用途 |
+|---|---|---|
+| `fontSizeRange` | `[12, 64]` | 最小與最大字級，單位是像素，接受兩個依序排列的正整數。 |
+| `fontFamily` | `'sans-serif'` | 版面計算與兩種繪製器使用同一個 CSS 字體家族。 |
+| `wordPadding` | `2` | 計算字形碰撞時的留白（非負像素）。 |
+| `rotationAngles` | `[0]` | 依有效資料順序循環套用的角度，至少一個值。 |
+
+僅採用有限正值。字級依可見詞語的權重平方根映射；權重全部相等時取中間字級。d3-cloud 先放置較大的詞，若容器過小或剩餘空間不足，該詞會略過。更換資料或調整容器尺寸會重新排版，相同資料、字體與尺寸在兩種繪製器使用相同位置。

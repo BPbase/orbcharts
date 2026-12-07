@@ -63,7 +63,10 @@ const defaultMultivariate = [
 If your data uses different field names (e.g. `width`, `height`), you can customize the mapping:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
+
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data,
   encoding: {
     multivariate: [
@@ -73,6 +76,22 @@ const chart = new OrbCharts(element, {
   },
 })
 ```
+
+### Time dimensions
+
+When a dimension's values are dates (such as the start and end times of a Gantt chart), set `type: 'time'`:
+
+```ts
+encoding: {
+  multivariate: [
+    { from: 'start', name: 'start', type: 'time' },
+    { from: 'end', name: 'end', type: 'time' },
+  ],
+}
+```
+
+- Values can be `Date`, epoch milliseconds, or ISO 8601 strings (date-only strings and strings without a time zone are local time, as in [Time categories](/docs/api/encoding#time-categories)).
+- The parsed `value` is epoch milliseconds, or `null` when it cannot be parsed. The default `type: 'number'` accepts numbers only.
 
 ## Model data (ModelDatumMultivariate)
 
@@ -92,7 +111,8 @@ interface ModelDatumMultivariate {
   series: string
   seriesIndex: number
   category: string
-  categoryIndex: number
+  categoryIndex: number // index of the category within the whole dataset (all series share one category order)
+  categoryTime?: number | null // parsed time (epoch ms) when encoding.category.type is 'time'; otherwise null
   multivariate: Array<{
     index: number
     name: string
@@ -108,12 +128,14 @@ The `multivariate` format works with the following Plugins:
 | Plugin | Charts |
 |---|---|
 | [ScatterPlot](/docs/plugins/scatter-plot) | Scatter, Bubble |
+| [RangePlot](/docs/plugins/range-plot) | Value ranges on a category axis: range bars (RangeBar) |
 
 ## Full example
 
 Below is a bubble chart using the `Bubble` layer of `ScatterPlot` together with `XYAxes`:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { ScatterPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -125,6 +147,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new ScatterPlot({ Bubble: {}, XYAxes: {} }),

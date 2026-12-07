@@ -6,7 +6,8 @@ export const AUTO_MAX_TICK_COUNT = 10
 // 相鄰刻度文字之間至少保留的間距（px）
 const TICK_LABEL_GAP = 8
 // CategoryAxis tickTextRotate 為 'auto' 時依序嘗試的角度
-const AUTO_ROTATE_CANDIDATES = [0, -45, -90]
+/** tickTextRotate 為 'auto' 時依序嘗試的角度（類別軸；時間類別共用） */
+export const AUTO_ROTATE_CANDIDATES = [0, -45, -90]
 
 // -- null 相容（不建議使用，下一個 major 版本移除）--
 

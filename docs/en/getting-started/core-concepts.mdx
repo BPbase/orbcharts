@@ -17,16 +17,16 @@ This page explains the design ideas behind OrbCharts. Once you understand these 
 
 ## Data flow
 
-OrbCharts is **data-driven**: you provide raw data, and the library runs a series of transformations that ultimately output SVG. The flow is as follows:
+OrbCharts is **data-driven**: you provide raw data, and the library runs a series of transformations that produce SVG or Canvas graphics. The flow is as follows:
 
 ```text
-RawData ──(Encoding field mapping)──▶ ModelData ──(Plugin computes coordinates + Theme applies colors)──▶ SVG
+RawData ──(Encoding field mapping)──▶ ModelData ──(Plugin computes coordinates + Theme applies colors)──▶ SVG / Canvas
 ```
 
 1. **RawData**: the raw data array you provide.
 2. **Encoding**: maps your raw fields to the fields OrbCharts uses internally (for example which field is the `value`, and whether to aggregate).
 3. **ModelData**: the standardized data after mapping and computation. This is also the structure you receive in events (such as click or Tooltip).
-4. **Plugin + Theme**: the Plugin computes the coordinates and shapes for each record, the Theme determines colors, and the result is rendered as SVG.
+4. **Plugin + Theme**: the Plugin computes the coordinates and shapes for each record, the Theme determines colors, and the result is rendered as SVG or Canvas.
 
 ## The 5 data formats
 
@@ -34,10 +34,10 @@ OrbCharts uses `ModelType` to distinguish the "shape" of your data. Each data fo
 
 | ModelType | Description | Corresponding Plugins |
 |---|---|---|
-| `'series'` | Categorical values (one value per record) | PartitionPlot, CategoricalPlot |
-| `'grid'` | Category axis × value axis | GridPlot, RacingPlot, RankedPlot |
-| `'multivariate'` | Multivariate values (e.g. XY scatter) | ScatterPlot |
-| `'graph'` | Nodes and links | NetworkPlot |
+| `'series'` | Categorical values (one value per record) | PartitionPlot, OrbitPlot, WordCloudPlot, SetPlot |
+| `'grid'` | Category axis × value axis | GridPlot, RacingPlot, RankPlot, MatrixPlot, PolarPlot |
+| `'multivariate'` | Multivariate values (e.g. XY scatter) | ScatterPlot, RangePlot, DistributionPlot, TimelinePlot, ScatterPlotWithHexbin |
+| `'graph'` | Nodes and links | NetworkPlot, FlowPlot, MatrixPlot (adjacency matrix) |
 | `'tree'` | Hierarchical structure | HierarchyPlot |
 
 > **Tip**: First figure out "what shape is my data", then pick the matching format and Plugin. See [Data Formats Overview](/docs/data-formats/overview) for the full reference.
@@ -60,9 +60,11 @@ new PartitionPlot({ Pie: {} })   // shows only the Pie layer → pie chart
 `Theme` controls the **colors and light/dark mode** of the entire chart. It is decoupled from data and Plugins—switching the Theme requires no changes to data or Plugins. The `ColorType` values commonly seen in Layer parameters (such as `'data'`, `'primary'`) point to colors defined in the Theme.
 
 ```ts
+import { orionSpur } from 'orbcharts'
+
 const chart = new OrbCharts(element, {
   data,
-  theme: { colorScheme: 'dark' },
+  theme: { ...orionSpur, colorScheme: 'dark' },
   plugins: [/* ... */],
 })
 ```
@@ -96,15 +98,15 @@ chart.resize({ width: 800, height: 500 })
 The OrbCharts constructor is:
 
 ```ts
-new OrbCharts(element, options?)
+new OrbCharts(element, options)
 ```
 
-`options` is a `PartialChartOptions`, where all fields are optional:
+`options` is a `PartialChartOptions`, with one required field, `theme`.
 
 ```ts
 interface PartialChartOptions {
   size?: SizeConfig        // size (defaults to 'auto')
-  theme?: PartialTheme     // theme
+  theme: ThemePreset     // theme
   data?: RawData           // raw data
   encoding?: Encoding      // field mapping
   plugins?: Plugin[]       // list of Plugins

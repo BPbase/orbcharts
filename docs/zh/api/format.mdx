@@ -1,0 +1,116 @@
+---
+title: 語系與數字格式
+description: 設定圖表的語系，以及刻度、數值標籤、Tooltip 等數字的格式寫法。
+nav:
+  group: API 參考
+  order: 5
+related:
+  - /docs/api/orbcharts-class
+  - /docs/api/theme
+---
+
+# 語系與數字格式
+
+## 語系
+
+語系是圖表層級的設定，決定數字、日期的預設格式（千分位、小數點、縮寫單位、月份名稱），以及 Theme 的 `trendColor: 'auto'` 採用紅漲綠跌或綠漲紅跌。
+
+```ts
+import { orionSpur } from 'orbcharts'
+
+const chart = new OrbCharts(el, {
+  theme: orionSpur,
+  locale: 'zh-TW', // 預設 'auto'
+  data,
+  plugins
+})
+
+chart.updateLocale('en-US') // 執行期切換，所有格式隨之更新
+chart.getLocale()           // 'en-US'
+```
+
+| 值 | 說明 |
+|---|---|
+| `'auto'`（預設） | 使用瀏覽器語系（`navigator.language`）；沒有 `navigator` 的環境（SSR、測試）視為 `'en-US'` |
+| BCP 47 語系標籤 | 例如 `'zh-TW'`、`'zh-CN'`、`'en-US'`、`'ja-JP'`、`'de-DE'`；無效的標籤視為 `'en-US'` |
+
+Plugin 可從 `context.locale$` 取得解析後的語系。
+
+## 數字格式（NumberFormat）
+
+數值類的格式參數都使用相同的寫法：
+
+| 參數 | 對象 |
+|---|---|
+| `tickFormat` | 數值軸：GridPlot `ValueAxis` / `StackedValueAxis`、ScatterPlot `XYAxes`、RacingPlot `ValueAxis` |
+| `valueFormat` | RacingPlot `ValueLabel`、Legend 連續色條 |
+| `labelTextFormat` | ScatterPlot `XYGuide` |
+
+預設值皆為 `'auto'`。可用的寫法：
+
+| 寫法 | 說明 | 範例（數值 12345678.9） |
+|---|---|---|
+| `'auto'` | 依語系的千分位與小數點，最多 2 位小數；小於 1 的小數保留 3 位有效數字 | zh-TW：`12,345,678.9`；de-DE：`12.345.678,9` |
+| `'compact'` | 依語系的縮寫 | zh-TW：`1234.6萬`；en-US：`12.3M` |
+| `'percent'` | 百分比 | `0.256` → `25.6%` |
+| `'integer'` | 依語系的千分位，不顯示小數 | `12,345,679` |
+| d3-format 字串 | 例如 `',.2f'`、`'~s'`；維持英文格式，不受語系影響 | `',.2f'` → `12,345,678.90` |
+| `Intl.NumberFormatOptions` | 傳給 `Intl.NumberFormat`（依圖表語系） | `{ style: 'currency', currency: 'TWD' }` |
+| 函式 | `(value: number) => string` | `v => v + ' 元'` |
+
+```ts
+new GridPlot({
+  ValueAxis: { tickFormat: 'compact' },
+  Bar: {}
+})
+```
+
+> **提示**：字串與物件寫法可以序列化，能直接用在設定檔或網站的遊樂場；函式寫法則較彈性。
+
+類別軸的 `tickFormat`、CategoryGuide 的 `labelTextFormat` 格式化的是類別文字：預設 `'auto'` 原樣輸出，也可以用 d3-format 字串或函式（參數為類別名稱）。類別為時間時改用下方的日期格式。
+
+## 日期格式
+
+類別宣告為時間（`encoding.category.type: 'time'`，見 [Encoding](/docs/api/encoding#時間類別)）時，類別軸的 `tickFormat`、CategoryGuide 的 `labelTextFormat` 接受 `DateFormat`：
+
+| 寫法 | 說明 | 範例（zh-TW） |
+|---|---|---|
+| `'auto'`（預設） | 類別軸依刻度單位選擇格式，第一個刻度與跨到上一層單位的刻度顯示較完整的格式；CategoryGuide 與 Tooltip 顯示年月日（不是午夜時加上時分） | `2026年1月`、`2月`、`12月3日`、`下午2:00`；`2026/12/3` |
+| d3-time-format 字串 | 依 [d3-time-format](https://d3js.org/d3-time-format) | `'%Y-%m'` → `2026-12` |
+| `Intl.DateTimeFormatOptions` | 傳給 `Intl.DateTimeFormat`（依圖表語系） | `{ month: 'long' }` → `十二月` |
+| 函式 | `(date: Date) => string` | `d => d.getMonth() + 1 + '月'` |
+
+類別軸的 `ticks` 在時間類別時，`'auto'` 依可用空間從細到粗選擇時間單位（秒、分、時、日、週、月、季、半年、年），也可以用 `{ every: 'month', step: 3 }` 指定間隔（`every` 為 `'year' | 'quarter' | 'month' | 'week' | 'day' | 'hour' | 'minute' | 'second'`）。`'all'` 與數字的意義不變（依類別索引），資料多時建議使用 `'auto'`。
+
+```ts
+new GridPlot({
+  Line: {},
+  CategoryAxis: { ticks: 'auto' },                       // 自動選擇時間單位
+  // CategoryAxis: { ticks: { every: 'month', step: 3 }, tickFormat: '%Y/%m' },
+  ValueAxis: {}
+})
+```
+
+## Tooltip 中格式化數字
+
+Tooltip 的 `renderFn` 第二個參數的 `utils` 提供 `formatNumber`、`formatDate`、`formatCategory`，依圖表語系格式化：
+
+```ts
+new Tooltip({
+  Tooltip: {
+    renderFn: (eventData, { utils }) => {
+      return `${eventData.target.name}：${utils.formatNumber(eventData.target.value, 'compact')}`
+    }
+  }
+})
+```
+
+`utils.formatNumber(value, format?)` 的 `format` 預設為 `'auto'`，寫法同上表。原本的 `utils.toCurrency` 仍可使用，但不建議使用。
+
+- `utils.formatDate(date, format?)`：格式化 `Date` 或 epoch 毫秒，`format` 為 `DateFormat`（預設 `'auto'`）。
+- `utils.formatCategory(datum, format?)`：資料的類別名稱；類別為時間時依 `DateFormat` 顯示日期，否則為原本的類別名稱。預設的 `renderFn` 以此顯示標題。
+
+## 相關連結
+
+- [OrbCharts 類別](/docs/api/orbcharts-class)
+- [Theme](/docs/api/theme)

@@ -50,11 +50,11 @@ const lineGClassName = createClassName(pluginName, layerName, 'line-g')
 const textClassName = createClassName(pluginName, layerName, 'text')
 const pieOuterCentroid = 2
 
-function makeRenderData ({ pieData, arc, arcMouseover, labelCentroid, lineStartCentroid, layerParams }: {
+function makeRenderData ({ pieData, arc, arcMouseover, labelCentroidFactor, lineStartCentroid, layerParams }: {
   pieData: PieDatum[]
   arc: d3.Arc<any, d3.DefaultArcObject>
   arcMouseover: d3.Arc<any, d3.DefaultArcObject>
-  labelCentroid: number
+  labelCentroidFactor: number
   lineStartCentroid: number
   layerParams: PartitionPlotPieLabelParams
 }): RenderDatum[] {
@@ -71,10 +71,10 @@ function makeRenderData ({ pieData, arc, arcMouseover, labelCentroid, lineStartC
         lineStartY: _y * lineStartCentroid,
         lineStartMouseoverX: _mouseoverX * lineStartCentroid,
         lineStartMouseoverY: _mouseoverY * lineStartCentroid,
-        x: _x * labelCentroid!,
-        y: _y * labelCentroid!,
-        mouseoverX: _mouseoverX * labelCentroid!,
-        mouseoverY: _mouseoverY * labelCentroid!,
+        x: _x * labelCentroidFactor!,
+        y: _y * labelCentroidFactor!,
+        mouseoverX: _mouseoverX * labelCentroidFactor!,
+        mouseoverY: _mouseoverY * labelCentroidFactor!,
         textWidth: 0, // 後面再做計算
         collisionShiftX: 0, // 後面再做計算
         collisionShiftY: 0, // 後面再做計算
@@ -104,7 +104,7 @@ function renderLabel ({ labelGSelection, data, layerParams, pluginParams, theme,
   const textSelection = labelGSelection
     .selectAll<SVGTextElement, RenderDatum>('text')
     .data(data, d => d.pieDatum.id)
-    .join('text')
+    .join(enter => enter.append('text').attr('transform', d => `translate(${d.x},${d.y})`))
     .classed(textClassName, true)
     .attr('font-weight', 'bold')
     .attr('text-anchor', d => d.quadrant == 1 || d.quadrant == 4 ? 'start' : 'end')
@@ -348,20 +348,21 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
   ids: string[]
   pluginParams: PartitionPlotPluginParams
 }) {
+  const duration = ids.length ? pluginParams.styles.highlightEnterDuration : pluginParams.styles.highlightLeaveDuration
   textSelection.interrupt('highlight')
   lineSelection.interrupt('highlight')
   
   if (!ids.length) {
     textSelection
       .transition('highlight')
-      .duration(200)
+      .duration(duration)
       .attr('transform', (d) => {
         return `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
       })
       .style('opacity', 1)
     lineSelection
       .transition('highlight')
-      .duration(200)
+      .duration(duration)
       .style('opacity', 1)
     return
   }
@@ -371,9 +372,8 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
 
     if (ids.includes(d.pieDatum.id)) {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', 1)
-        .transition('highlight')
-        .duration(200)
         .attr('transform', (d) => {
           // 如果已經有偏移過，則使用偏移後的位置（如果再改變的話很容易造成文字重疊）
           if (d.collisionShiftX || d.collisionShiftY) {
@@ -383,9 +383,8 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
         })
     } else {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', pluginParams.styles.unhighlightedOpacity)
-        .transition('highlight')
-        .duration(200)
         .attr('transform', (d) => {
           return `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
         })
@@ -396,14 +395,12 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
 
     if (ids.includes(d.pieDatum.data.id)) {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', 1)
-        .transition('highlight')
-        .duration(200)
     } else {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', pluginParams.styles.unhighlightedOpacity)
-        .transition('highlight')
-        .duration(200)
     }
   })
 }
@@ -445,9 +442,9 @@ function createEachPieLabel (context: {
   const lineStartCentroid$ = context.layerParams$.pipe(
     takeUntil(destroy$),
     map(d => {
-      return d.labelCentroid >= pieOuterCentroid
+      return d.labelCentroidFactor >= pieOuterCentroid
         ? pieOuterCentroid // 當 label在 pie的外側時，線條從 pie的邊緣開始
-        : d.labelCentroid // 當 label在 pie的內側時，線條從 label未偏移前的位置開始
+        : d.labelCentroidFactor // 當 label在 pie的內側時，線條從 label未偏移前的位置開始
 
     })
   )
@@ -492,7 +489,7 @@ function createEachPieLabel (context: {
       pieData,
       arc,
       arcMouseover,
-      labelCentroid: data.layerParams.labelCentroid,
+      labelCentroidFactor: data.layerParams.labelCentroidFactor,
       lineStartCentroid: data.lineStartCentroid,
       layerParams: data.layerParams
     })
@@ -508,6 +505,12 @@ function createEachPieLabel (context: {
       theme: data.theme,
       fontSizePx: data.fontSizePx
     })
+
+    for (const eventName of ['mouseover', 'mousemove', 'mouseout', 'click'] as const) {
+      textSelection.on(eventName, (event: MouseEvent, datum) => {
+        context.eventTrigger$.next({ eventName, pluginName, layerName, target: datum.pieDatum.data, event })
+      })
+    }
 
     // 等 label 本身的 transition 結束後再進行碰撞檢測
     setTimeout(() => {
@@ -568,7 +571,7 @@ export const PieLabel = defineSVGLayer<PartitionPlotExtendContext, PartitionPlot
       endAngle: {
         toBeTypes: ['number'],
       },
-      labelCentroid: {
+      labelCentroidFactor: {
         toBeTypes: ['number'],
       },
       labelFn: {

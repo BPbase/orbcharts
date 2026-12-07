@@ -20,7 +20,7 @@ import type {
   GraphicStyles } from '../types'
 import type { ComputedAxesDataGrid, ComputedLayoutDatumGrid, GridPlotPluginParams } from '../plugins/GridPlot/types'
 import { getD3TransitionEase } from '../utils/d3Utils'
-import { gridCategoryPositionFnObservable } from '../utils/gridObservables'
+import { gridCategoryPositionFnObservable, gridSeriesPointerEnabledObservable } from '../utils/gridObservables'
 import {
   createCanvasAnimator,
   observeGridCanvasTransform,
@@ -28,10 +28,10 @@ import {
 import type { GridCanvasTransform } from '../utils/gridCanvasLineUtils'
 
 /**
- * Line、LineArea canvas 版共用：每個 series 依無值資料分段，每段一條路徑（同 SVG 版每段一個 <path>）
+ * Line、Area canvas 版共用：每個 series 依無值資料分段，每段一條路徑（同 SVG 版每段一個 <path>）
  * - 路徑立即套用（SVG 版的 d 屬性沒有補間）
  * - 進場動畫：同 SVG 版 clipPath 的 rect，裁切寬度從 0 補間到軸寬（transitionDuration / transitionEase），只在 layer 建立時播放一次
- * - highlight（highlightTarget 為 'series' 時）：整個 series 的透明度，套用時立即改變，清除時以 200ms 補間回 1
+ * - highlight（highlightTarget 為 'series' 時）：整個 series 的透明度，套用時立即改變，清除時依 highlightLeaveDuration 補間回 1
  * - 事件：命中路徑時依滑鼠位置取得類別，發出與 SVG 版相同 payload 的事件（SVG 版不 stopPropagation）
  */
 export interface SeriesSegment {
@@ -73,7 +73,6 @@ export interface SeriesSegmentCanvasContext {
 }
 
 // highlight 清除時的補間時間（同 SVG 版）
-const HIGHLIGHT_DURATION = 200
 
 export function createSeriesSegmentCanvas ({
   canvas,
@@ -151,6 +150,7 @@ export function createSeriesSegmentCanvas ({
   const animator = createCanvasAnimator(draw)
 
   const transform = observeGridCanvasTransform({
+    styles$,
     destroy$,
     animator,
     size$,
@@ -215,22 +215,16 @@ export function createSeriesSegmentCanvas ({
   // highlight：同 SVG 版只在 highlightTarget 為 'series' 時處理
   const applyHighlight = (seriesLabel: string | null, styles: GraphicStyles) => {
     animator.cancel('highlight')
-    if (!seriesLabel) {
-      // 清除 highlight：以 200ms 補間回 1
-      const fromMap = new Map(seriesLabels.map(label => [label, seriesOpacityMap.get(label) ?? 1]))
-      seriesOpacityMap = new Map(fromMap)
-      if (Array.from(fromMap.values()).some(v => v !== 1)) {
-        animator.animate('highlight', {
-          duration: HIGHLIGHT_DURATION,
-          step: t => {
-            fromMap.forEach((from, label) => seriesOpacityMap.set(label, from + (1 - from) * t))
-          }
-        })
+    const from = new Map(seriesLabels.map(label => [label, seriesOpacityMap.get(label) ?? 1]))
+    animator.animate('highlight', {
+      duration: seriesLabel ? styles.highlightEnterDuration : styles.highlightLeaveDuration,
+      step: t => {
+        for (const [label, opacity] of from) {
+          const target = !seriesLabel || label === seriesLabel ? 1 : styles.unhighlightedOpacity
+          seriesOpacityMap.set(label, opacity + (target - opacity) * t)
+        }
       }
-      animator.draw()
-      return
-    }
-    seriesOpacityMap = new Map(seriesLabels.map(label => [label, label === seriesLabel ? 1 : styles.unhighlightedOpacity]))
+    })
     animator.draw()
   }
 
@@ -273,8 +267,13 @@ export function createSeriesSegmentCanvas ({
     CategoryDataMap = data
   })
 
+  let pointerEnabled = false
+  gridSeriesPointerEnabledObservable(pluginParams$, computedData$)
+    .pipe(takeUntil(destroy$))
+    .subscribe(enabled => { pointerEnabled = enabled })
+
   const hitTest = (x: number, y: number): SeriesSegment | null => {
-    if (!transform.ready) return null
+    if (!pointerEnabled || !transform.ready) return null
     const ctx = canvas.getContext('2d')
     if (!ctx) return null
     const dpr = window.devicePixelRatio || 1

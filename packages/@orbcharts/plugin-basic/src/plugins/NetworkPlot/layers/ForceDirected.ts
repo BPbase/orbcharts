@@ -1,3 +1,5 @@
+import { createForceZoom } from './forceZoom'
+import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -27,6 +29,7 @@ import type { ContainerPosition, GraphicStyles, Layout } from '../../../types/Pl
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { createForceDirectedCanvas } from './ForceDirectedCanvas'
 import { getEdgeNodeId } from './forceNetworkCanvas'
+import { applyForceLayoutForces, seedNetworkPositions } from '../networkLayout'
 
 // interface BubblesDatum extends ComputedDatumGraphNode {
 //   x: number
@@ -515,37 +518,9 @@ function highlightNodes ({ nodeGSelection, edgeGSelection, highlightIds, styles 
   styles: GraphicStyles
   highlightIds: string[]
 }) {
-  nodeGSelection.interrupt('highlight')
-  edgeGSelection.interrupt('highlight')
-  // console.log(highlightIds)
-  if (!highlightIds.length) {
-    nodeGSelection
-      .transition('highlight')
-      .style('opacity', 1)
-    edgeGSelection
-      .transition('highlight')
-      .style('opacity', 1)
-    return
-  }
-
-  edgeGSelection
-    .style('opacity', styles.unhighlightedOpacity)  
-
-  nodeGSelection.each((d, i, n) => {
-    const segment = d3.select(n[i])
-
-    if (highlightIds.includes(d.id)) {
-      segment
-        .style('opacity', 1)
-        .transition('highlight')
-        .ease(d3.easeElastic)
-        .duration(500)
-    } else {
-      // 取消
-      segment
-        .style('opacity', styles.unhighlightedOpacity)        
-    }
-  })
+  const ids = new Set(highlightIds)
+  highlightOpacity(nodeGSelection, ids.size > 0, styles, d => !ids.size || ids.has(d.id) ? 1 : styles.unhighlightedOpacity)
+  highlightOpacity(edgeGSelection, ids.size > 0, styles, () => ids.size ? styles.unhighlightedOpacity : 1)
 }
 
 // svg 與 canvas 版共用的資料轉換：edge 加上起訖節點的參照
@@ -584,6 +559,13 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
+      layout: {
+        toBe: '"force" | "radial" | "circular"',
+        test: (value: any) => value === 'force' || value === 'radial' || value === 'circular'
+      },
+      focusNode: {
+        toBeTypes: ['string', 'null']
+      },
       point: {
         toBeTypes: ['object']
       },
@@ -760,6 +742,24 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
 
     const dragStatus$ = new BehaviorSubject<DragStatus>('end') // start, drag, end
     const mouseEvent$ = new Subject<EventData>()
+    let currentNodes: RenderNode[] = []
+    let currentNodeRadius = 10
+    let currentZoomTransform = { x: 0, y: 0, k: 1 }
+
+    const publishScene = () => {
+      if (!currentNodes.length) return
+      context.publishForceScene({
+        nodes: currentNodes.map(n => ({
+          id: n.id,
+          series: n.series,
+          color: n.color,
+          x: n.x ?? 0,
+          y: n.y ?? 0,
+          radius: currentNodeRadius
+        })),
+        transform: currentZoomTransform
+      })
+    }
 
     context.layout$
       .pipe(
@@ -783,38 +783,20 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
     ).subscribe()
 
     // init zoom
+    const forceZoom = createForceZoom(pluginParams$, destroy$)
     const d3Zoom$ = layerParams$.pipe(
       takeUntil(destroy$),
       // map(d => d.scaleExtent),
       // distinctUntilChanged((a, b) => String(a) === String(b)),
       // first(),
       map(data => {
-        let d3Zoom = data.zoomable
-          ? d3.zoom().on('zoom', (event) => {
-            // console.log(event)
-            // this.svgGroup.attr('transform', `translate(
-            //   ${event.transform.x + (this.zoom.xOffset * event.transform.k)},
-            //   ${event.transform.y + (this.zoom.yOffset * event.transform.k)}
-            // ) scale(
-            //   ${event.transform.k}
-            // )`)
-            gSelection.attr('transform', `translate(
-              ${event.transform.x},
-              ${event.transform.y}
-            ) scale(
-              ${event.transform.k}
-            )`)
-
-            if (data.pointLabel.sizeFixed && nodeLabelSelection) {
-              // 反向 scale 抵消掉放大縮小
-              nodeLabelSelection.attr('transform', `scale(${1 / event.transform.k})`)
-            }
-            if (data.arrowLabel.sizeFixed && edgeLabelSelection) {
-              // 反向 scale 抵消掉放大縮小
-              edgeLabelSelection.attr('transform', `scale(${1 / event.transform.k})`)
-            }
-          })
-          : d3.zoom().on('zoom', null)
+        const d3Zoom = forceZoom(data.zoomable, transform => {
+          gSelection.attr('transform', transform.toString())
+          currentZoomTransform = transform
+          publishScene()
+          if (data.pointLabel.sizeFixed && nodeLabelSelection) nodeLabelSelection.attr('transform', `scale(${1 / transform.k})`)
+          if (data.arrowLabel.sizeFixed && edgeLabelSelection) edgeLabelSelection.attr('transform', `scale(${1 / transform.k})`)
+        })
         if (data.scaleExtent) {
           d3Zoom.scaleExtent([data.scaleExtent.min, data.scaleExtent.max])
         }
@@ -833,11 +815,11 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
         map(d => d.transform),
       )
     }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0)
+      debounceTime(0),
+      takeUntil(destroy$)
     ).subscribe(data => {
       // console.log('call')
-      selection.call(
+      rootSelection.call(
         data.d3Zoom.transform, d3.zoomIdentity
           .translate(data.transform.x, data.transform.y)
           .scale(data.transform.scale)
@@ -845,15 +827,23 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
     })
 
     
+    const simLayout$ = context.layout$.pipe(
+      first(), // 只使用第一次的尺寸（置中）
+      shareReplay(1)
+    )
+
     const simulation$: Observable<d3.Simulation<d3.SimulationNodeDatum, undefined>> = combineLatest({
-      layout: context.layout$.pipe(
-        first() // 只使用第一次的尺寸（置中）
-      ),
+      layout: simLayout$,
       layerParams: layerParams$
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
       map(data => {
+        // 參數或 layout 改變時先停止舊模擬，避免多個模擬同時移動節點
+        if (currentSimulation) {
+          currentSimulation.on('tick', null)
+          currentSimulation.stop()
+        }
         currentSimulation = createSimulation(data.layout, data.layerParams)
         return currentSimulation
       }),
@@ -868,20 +858,24 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
 
     combineLatest({
       renderData: renderData$,
-      // computedData: context.computedData$,
-      // CategoryNodeMap: context.CategoryNodeMap$,
+      layout: simLayout$,
       simulation: simulation$,
       layerParams: layerParams$,
-      theme: context.theme$
+      theme: context.theme$,
+      clusterStrength: context.groupClusterStrength$
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
     ).subscribe(data => {
+      currentNodes = data.renderData.nodes
+      currentNodeRadius = data.layerParams.point.radius
 
+      seedNetworkPositions(data.renderData.nodes, data.renderData.edges, data.layout,
+        data.layerParams.layout, data.layerParams.focusNode, data.clusterStrength)
       nodeGSelection = renderNodeG({
         nodeListGSelection: nodeListGSelection,
         nodes: data.renderData.nodes,
-      })
+      }).attr('transform', translateFn)
 
       nodeCircleSelection = renderNodeCircle({
         nodeGSelection: nodeGSelection,
@@ -926,15 +920,22 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
         .on('tick', () => {
           edgeArrowSelection.attr('d', linkArcFn)
           nodeGSelection.attr('transform', translateFn)
-          // nodeLabelGSelection.attr('transform', d => translateFn({
-          //   x: d.x,
-          //   y: d.y - data.layerParams.dot.radius - 10
-          // }))
           edgeLabelGSelection.attr('transform', d => translateCenterFn(d))
+          publishScene()
         })
       ;(data.simulation.force("link") as any).links(data.renderData.edges)
 
-      data.simulation.alpha(0.3).restart()
+      applyForceLayoutForces(data.simulation, {
+        nodes: data.renderData.nodes as ComputedDatumGraphNode[],
+        edges: data.renderData.edges,
+        layout: data.layout,
+        layoutMode: data.layerParams.layout,
+        focusNode: data.layerParams.focusNode,
+        clusterStrength: data.clusterStrength
+      })
+
+      const initAlpha = data.layerParams.layout !== 'force' || data.layerParams.focusNode || data.clusterStrength > 0 ? 0.8 : 0.3
+      data.simulation.alpha(initAlpha).restart()
 
       nodeCircleSelection
         .on('mouseover', (event, datum) => {

@@ -1,3 +1,4 @@
+import { withNumberFormats } from '../../../utils/format'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -90,7 +91,7 @@ function createLineData ({ axisX, axisY, layout, layerParams }: {
   ]
 }
 
-function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizePx, layout, columnAmount, rowAmount }: {
+function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizePx, layout, columns, rows }: {
   axisX: number
   axisY: number
   xValue: number
@@ -98,8 +99,8 @@ function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizeP
   layerParams: ScatterPlotXYGuideParams
   fontSizePx: number
   layout: Layout
-  columnAmount: number
-  rowAmount: number
+  columns: number
+  rows: number
 }): LabelDatum[] {
   if ((axisX >= 0 && axisX <= layout.width && axisY >= 0 && axisY <= layout.height) === false) {
     return []
@@ -109,7 +110,7 @@ function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizeP
 
   // x
   const xX = axisX
-  const xY = layout.height + (layerParams.xAxis.labelPadding * rowAmount) // rowAmount 是為了把外部 container 的變形逆轉回來
+  const xY = layout.height + (layerParams.xAxis.labelPadding * rows) // rows 是為了把外部 container 的變形逆轉回來
   const xText = parseTickFormatValue(xValue, layerParams.xAxis.labelTextFormat)
   const xTextArr = xText.split('\n')
   const xMaxLengthText = xTextArr.reduce((acc, current) => current.length > acc.length ? current : acc, '')
@@ -122,7 +123,7 @@ function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizeP
   const xTextX = xRectX + rectPaddingWidth
   const xTextY = xRectY + rectPaddingHeight
   // y
-  const yX = - (layerParams.yAxis.labelPadding * columnAmount) // columnAmount 是為了把外部 container 的變形逆轉回來
+  const yX = - (layerParams.yAxis.labelPadding * columns) // columns 是為了把外部 container 的變形逆轉回來
   const yY = axisY
   const yText = parseTickFormatValue(yValue, layerParams.yAxis.labelTextFormat)
   const yTextArr = yText.split('\n')
@@ -198,8 +199,6 @@ function renderLine ({ selection, pluginName, lineData, theme }: {
       },
       update => {
         const updateSelection = update
-          .transition()
-          .duration(50)
           .attr('x1', d => d.x1)
           .attr('y1', d => d.y1)
           .attr('x2', d => d.x2)
@@ -248,8 +247,6 @@ function renderLabel ({ selection, labelData, layerParams, theme, textReverseTra
       },
       update => {
         const updateSelection = update
-          .transition()
-          .duration(50)
           .attr("transform", (d, i) => {
             return `translate(${d.x}, ${d.y})`
           })
@@ -340,10 +337,10 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
     })
     if (params.xAxis) {
       const forceResult = validateObject(params.xAxis, {
-        showLine: {
+        lineVisible: {
           toBeTypes: ['boolean']
         },
-        showLabel: {
+        labelVisible: {
           toBeTypes: ['boolean']
         },
         lineDashArray: {
@@ -359,7 +356,7 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
           toBeOption: 'ColorType'
         },
         labelTextFormat: {
-          toBeTypes: ['string', 'Function']
+          toBeTypes: ['string', 'Function', 'object']
         },
         labelPadding: {
           toBeTypes: ['number']
@@ -371,10 +368,10 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
     }
     if (params.yAxis) {
       const forceResult = validateObject(params.yAxis, {
-        showLine: {
+        lineVisible: {
           toBeTypes: ['boolean']
         },
-        showLabel: {
+        labelVisible: {
           toBeTypes: ['boolean']
         },
         lineDashArray: {
@@ -390,7 +387,7 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
           toBeOption: 'ColorType'
         },
         labelTextFormat: {
-          toBeTypes: ['string', 'Function']
+          toBeTypes: ['string', 'Function', 'object']
         },
         labelPadding: {
           toBeTypes: ['number']
@@ -402,7 +399,9 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
     }
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
+    // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）
+    const layerParams$ = withNumberFormats(rawLayerParams$, context.locale$, ['xAxis.labelTextFormat', 'yAxis.labelTextFormat'])
 
     const destroy$ = new Subject()
 
@@ -433,6 +432,8 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
       defsSelection$,
       graphicGSelection$
     } = multivariateSelectionsObservable({
+      destroy$,
+      styles$: pluginParams$.pipe(map(p => p.styles)),
       selection: d3.select(svgG),
       pluginName,
       layerName,
@@ -479,7 +480,7 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
     //   console.log('r:', r)
     // })
 
-    const columnAmount$ = context.containerPosition$.pipe(
+    const columns$ = context.containerPosition$.pipe(
       map(containerPosition => {
         const maxColumnIndex = containerPosition.reduce((acc, current) => {
           return current.columnIndex > acc ? current.columnIndex : acc
@@ -489,7 +490,7 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
       distinctUntilChanged()
     )
 
-    const rowAmount$ = context.containerPosition$.pipe(
+    const rows$ = context.containerPosition$.pipe(
       map(containerPosition => {
         const maxRowIndex = containerPosition.reduce((acc, current) => {
           return current.rowIndex > acc ? current.rowIndex : acc
@@ -537,8 +538,8 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
       textReverseTransform: textReverseTransform$,
       // CategoryDataMap: context.CategoryDataMap$,
       fontSizePx: context.fontSizePx$,
-      columnAmount: columnAmount$,
-      rowAmount: rowAmount$
+      columns: columns$,
+      rows: rows$
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
@@ -566,8 +567,8 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
         layerParams: data.layerParams,
         fontSizePx: data.fontSizePx,
         layout: data.layout,
-        columnAmount: data.columnAmount,
-        rowAmount: data.rowAmount
+        columns: data.columns,
+        rows: data.rows
       })
       const labelSelection = renderLabel({
         selection: data.axesSelection,

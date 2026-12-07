@@ -1,3 +1,4 @@
+import { axisTitleRules } from '../../../utils/axisTitle'
 import * as d3 from 'd3'
 import {
   Subject,
@@ -16,7 +17,7 @@ import { defineSVGLayer } from '@orbcharts/core'
 import { GridPlotExtendContext } from '../types'
 import { validateObject } from '@orbcharts/core'
 import { createBaseValueAxis } from '../../../baseLayers/BaseValueAxis'
-import { getValueAxisPositionFromDirection, gridAxesReverseTransformObservable, gridAxesTransformObservable, valueAxisOppositeObservable } from '../contextObservables'
+import { getValueAxisPositionFromDirection, gridAxesReverseTransformObservable, gridAxesTransformObservable, valueAxisOppositeObservable, valueAxisParamsObservable } from '../contextObservables'
 
 const pluginName = 'GridPlot'
 const layerName = 'StackedValueAxis'
@@ -28,21 +29,7 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
   initShow: false,
   validator: (params) => {
     const result = validateObject(params, {
-      label: {
-        toBeTypes: ['string']
-      },
-      labelOffset: {
-        toBe: '[number, number]',
-        test: (value: any) => {
-          return Array.isArray(value)
-            && value.length === 2
-            && typeof value[0] === 'number'
-            && typeof value[1] === 'number'
-        }
-      },
-      labelColorType: {
-        toBeOption: 'ColorType',
-      },
+      ...axisTitleRules,
       axisLineVisible: {
         toBeTypes: ['boolean']
       },
@@ -55,7 +42,7 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
         test: (value: any) => typeof value === 'number' || value === 'auto' || value === null
       },
       tickFormat: {
-        toBeTypes: ['string', 'Function']
+        toBeTypes: ['string', 'Function', 'object']
       },
       tickLineVisible: {
         toBeTypes: ['boolean']
@@ -66,7 +53,7 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
       tickFullLine: {
         toBeTypes: ['boolean']
       },
-      tickFullLineDasharray: {
+      tickLineDashArray: {
         toBeTypes: ['string']
       },
       tickColorType: {
@@ -85,7 +72,15 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$, context }) => {
+  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
+    // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）
+    // 百分比堆疊（stackNormalize）時 tickFormat 'auto' 顯示百分比；有 mirrorSeries 時刻度顯示絕對值
+    const layerParams$ = valueAxisParamsObservable({
+      layerParams$: rawLayerParams$,
+      pluginParams$,
+      locale$: context.locale$,
+      percentWhenNormalized: true
+    })
   
     const destroy$ = new Subject()
 
@@ -137,6 +132,7 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
     })
 
     const unsubscribeBaseValueAxis = createBaseValueAxis({
+      viewportDuration$: pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration)),
       selection: d3.select(svgG),
       pluginName,
       layerName,
@@ -148,7 +144,7 @@ export const StackedValueAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPl
       theme$: context.theme$,
       gridAxesTransform$: gridAxesTransform$,
       gridAxesReverseTransform$: gridAxesReverseTransform$,
-      gridAxesSize$: context.gridAxesSize$,
+      gridAxesSize$: context.measurementAxesSize$,
       gridContainerPosition$: context.gridContainerPosition$,
       isSeriesSeprate$: context.isSeriesSeprate$,
       categoryAxisPosition$: context.categoryAxisPosition$,

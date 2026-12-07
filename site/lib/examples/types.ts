@@ -1,3 +1,5 @@
+import type { ThemePreset } from '@orbcharts/core'
+
 /**
  * 範例設定檔型別 — 展示頁與遊樂場共用的單一事實來源。
  * 設計原則見 docs-ai/demo-playground-plan.md。
@@ -11,10 +13,19 @@ export type PluginKey =
   | 'NetworkPlot'
   | 'HierarchyPlot'
   | 'RacingPlot'
-  | 'RankedPlot'
-  | 'CategoricalPlot'
+  | 'RankPlot'
+  | 'RangePlot'
   | 'Legend'
   | 'Tooltip'
+  | 'WordCloudPlot'
+  | 'FlowPlot'
+  | 'MatrixPlot'
+  | 'DistributionPlot'
+  | 'SetPlot'
+  | 'PolarPlot'
+  | 'ScatterPlotWithHexbin'
+  | 'OrbitPlot'
+  | 'TimelinePlot'
 
 /** 圖表類 Plugin（範例分組用，不含工具類） */
 export type ChartPluginKey = Exclude<PluginKey, 'Legend' | 'Tooltip'>
@@ -44,32 +55,85 @@ export interface ExampleSpec {
   titleKey: string
   /** 指向 data/ 下的共用資料 */
   dataKey: ExampleDataKey
+  /** 此範例使用的模型，預設沿用 Plugin 的主要資料格式。 */
+  dataFormat?: DataFormat
   chart: {
     plugins: PluginSpec[]
     encoding?: Record<string, unknown>
-    theme?: Record<string, unknown>
+    theme?: ThemePreset
   }
 }
 
 /** 共用資料的 key（與 data/index.ts 的 exampleDataMap 對應） */
 export type ExampleDataKey =
   | 'gridData'
+  | 'companyRevenue'
   | 'partitionData'
+  | 'groupedPieData'
+  | 'categoryPieData'
+  | 'funnelData'
+  | 'progressData'
+  | 'gaugeData'
+  | 'ringData'
   | 'scatterData'
   | 'networkData'
   | 'treeData'
   | 'racingData'
   | 'rankedData'
   | 'categoricalData'
+  | 'rangeData'
+  | 'wideData'
+  | 'panelData'
+  | 'profitLossData'
+  | 'groupedStackData'
+  | 'populationData'
+  | 'wordCloudData'
+  | 'stockData'
+  | 'temperatureData'
+  | 'weeklyOrders'
+  | 'slopeData'
+  | 'sprintData'
+  | 'goalData'
+  | 'punchCardData'
+  | 'calendarData'
+  | 'distributionData'
+  | 'setData'
+  | 'bubbleGroupData'
+  | 'tagCloudData'
+  | 'orbitData'
+  | 'radialData'
+  | 'densityData'
+  | 'cashBridge'
+  | 'defectCounts'
+  | 'channelChange'
+  | 'trafficMix'
+  | 'surveyScores'
+  | 'channelRevenue'
+  | 'regionalHistory'
+  | 'timelineData'
+  | 'releaseEvents'
 
 /** 各圖表 Plugin 的中繼資料（說明 tab 與展示頁 tag 用，文件連結由此推導） */
 export const pluginMeta: Record<ChartPluginKey, { dataFormat: DataFormat; docsSlug: string }> = {
+  TimelinePlot: { dataFormat: 'multivariate', docsSlug: 'timeline-plot' },
   GridPlot: { dataFormat: 'grid', docsSlug: 'grid-plot' },
   PartitionPlot: { dataFormat: 'series', docsSlug: 'partition-plot' },
   ScatterPlot: { dataFormat: 'multivariate', docsSlug: 'scatter-plot' },
   NetworkPlot: { dataFormat: 'graph', docsSlug: 'network-plot' },
   HierarchyPlot: { dataFormat: 'tree', docsSlug: 'hierarchy-plot' },
   RacingPlot: { dataFormat: 'grid', docsSlug: 'racing-plot' },
-  RankedPlot: { dataFormat: 'grid', docsSlug: 'ranked-plot' },
-  CategoricalPlot: { dataFormat: 'series', docsSlug: 'categorical-plot' },
+  RankPlot: { dataFormat: 'grid', docsSlug: 'ranked-plot' },
+  RangePlot: { dataFormat: 'multivariate', docsSlug: 'range-plot' },
+  WordCloudPlot: { dataFormat: 'series', docsSlug: 'word-cloud-plot' },
+  FlowPlot: { dataFormat: 'graph', docsSlug: 'flow-plot' },
+  MatrixPlot: { dataFormat: 'grid', docsSlug: 'matrix-plot' },
+  DistributionPlot: { dataFormat: 'multivariate', docsSlug: 'distribution-plot' },
+  SetPlot: { dataFormat: 'series', docsSlug: 'set-plot' },
+  PolarPlot: { dataFormat: 'grid', docsSlug: 'polar-plot' },
+  ScatterPlotWithHexbin: { dataFormat: 'multivariate', docsSlug: 'scatter-plot' },
+  OrbitPlot: { dataFormat: 'series', docsSlug: 'orbit-plot' },
+}
+
+export function getExampleDataFormat(spec: ExampleSpec): DataFormat {
+  return spec.dataFormat ?? pluginMeta[spec.plugin].dataFormat
 }

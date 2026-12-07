@@ -31,6 +31,7 @@ ScatterPlot renders different charts through different Layer combinations:
 A minimal configuration draws a scatter plot. ScatterPlot shows two Layers by default: `Point` and `XYAxes`:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { ScatterPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -42,6 +43,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new ScatterPlot({ Point: {}, XYAxes: {} }),
@@ -100,12 +102,15 @@ These parameters affect the whole ScatterPlot's behavior, listed alongside Layer
 | `yScale` | `XYAxis` | see below | Y axis settings |
 | `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `Point`, `Bubble`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
+| `loop` | `boolean` | `false` | Repeat after the last frame. |
+| `autoplay` | `boolean` | `true` | Start automatically when FramePlayer has multiple frames. |
+| `frameDimension` | `string \| number` | `'none'` | Dimension name or zero-based index used by FramePlayer. |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `Point`, `Bubble`, `TrendLine`, `DensityContour`, `ConnectedLine`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
-> **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only ScatterPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`, and `transitionDuration` is shorter, defaulting to `100`).
+> **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only ScatterPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`).
 
 ### `xScale` / `yScale` (XYAxis)
 
@@ -138,9 +143,9 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 | `fillColorType` | `ColorType` | `'data'` | Fill color |
 | `strokeColorType` | `ColorType` | `'data'` | Stroke color |
 | `strokeWidth` | `number` | `0` | Stroke width |
-| `valueLinearOpacity` | `[number, number]` | `[0.8, 0.8]` | Opacity range based on the value |
-| `arcScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
-| `sizeAdjust` | `number` | `0.5` | Bubble size adjustment factor |
+| `opacityRange` | `[number, number]` | `[0.8, 0.8]` | Opacity range based on the value |
+| `sizeScaleType` | `'radius' \| 'area'` | `'area'` | How values map (radius or area) |
+| `sizeFactor` | `number` | `0.5` | Bubble size adjustment factor |
 
 ### XYAxes
 
@@ -148,15 +153,16 @@ Contains an `xAxis` and a `yAxis` config with the same structure:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `''` | Axis label |
-| `labelOffset` | `[number, number]` | `[0, 0]` | Axis label offset |
-| `labelColorType` | `ColorType` | `'primary'` | Axis label color |
+| `title` | `string` | `''` | Axis title |
+| `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
+| `titleColorType` | `ColorType` | `'primary'` | Axis title color |
 | `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
 | `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
-| `tickFormat` | `string \| ((num) => string)` | thousands-separator formatter | Tick text formatter |
+| `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (see [Locale and Number Formats](/docs/api/format)) |
 | `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
 | `tickPadding` | `number` | `20` | Spacing between tick and text |
 | `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
+| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
 | `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 
@@ -166,15 +172,58 @@ Contains an `xAxis` and a `yAxis` config with the same structure; shows the corr
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `showLine` | `boolean` | `true` | Whether to show the guide line |
-| `showLabel` | `boolean` | `true` | Whether to show the label |
+| `lineVisible` | `boolean` | `true` | Whether to show the guide line |
+| `labelVisible` | `boolean` | `true` | Whether to show the label |
 | `lineDashArray` | `string` | `'3, 3'` | Dash pattern |
 | `lineColorType` | `ColorType` | `'primary'` | Guide line color |
 | `labelColorType` | `ColorType` | `'primary'` | Label background color |
 | `labelTextColorType` | `ColorType` | `'background'` | Label text color |
 | `labelPadding` | `number` | `20` | Label padding |
 
+### QuadrantGuide
+
+Set `xValue` and `yValue` to numeric thresholds or the default `'auto'`. Automatic thresholds are halfway between the minimum and maximum filtered data values in each panel and stay fixed in data units during zoom. The four `titles` run from top left to bottom right in row order and default to `['II', 'I', 'III', 'IV']`. An empty string hides that title. The backgrounds use the theme palette.
+
+### PointLabel
+
+`labelFn` returns the datum's `name` by default. Return an empty string to skip a point. The default `labelColorType` is `'primary'`. A force simulation adjusts positions, and leaders connect labels to their points. Zooming lays out the visible labels again. Labels without enough space are omitted.
+
+### TrendLine
+
+Each panel fits a least-squares line to finite X/Y pairs that pass the visibility filter. The segment spans the observed X values and is clipped when zooming. At least two distinct X values are required. The default `lineColorType` is `'primary'` and `strokeWidth` defaults to 2 pixels. Point tooltips remain available in SVG and Canvas.
+
+```ts
+new ScatterPlot({ Point: {}, QuadrantGuide: { xValue: 100, yValue: 1500 }, PointLabel: {}, XYAxes: {}, XZoom: {} })
+new ScatterPlot({ Point: {}, TrendLine: {}, XYAxes: {}, XZoom: {} })
+```
+
+### FramePlayer
+
+Enable `FramePlayer` and set `frameDimension` to the name or index of a numeric or time dimension. Playback starts automatically from the earliest frame. Set `autoplay: false` to start manually. Use the upper-right control with a pointer, Enter or Space. Press play to advance, pause to hold a frame, or play again at the end to restart. The default `frameInterval` is 1000 milliseconds. Axes and bubble sizes use data across frames so successive observations remain comparable. Observations with missing frame values are skipped. Hiding the player or setting the dimension to `'none'` restores all observations.
+
+```ts
+// encoding.multivariate = ['income', 'health', 'population', 'year'].map(from => ({ from, name: from }))
+new ScatterPlot({ frameDimension: 'year', FramePlayer: { frameInterval: 1000 }, Bubble: {}, XYAxes: {} })
+```
+
+### DensityContour
+
+Each panel estimates two-dimensional kernel density in pixel coordinates. Overlapping bands show increasing density. The default `bandwidth` is `'auto'`. A smaller positive pixel value reveals finer clusters. The default `fillColorType` is `'data'`. Pair with `Point` for tooltips on individual observations.
+
+### ConnectedLine
+
+Each series forms its own trajectory. The default `orderDimension` of `'auto'` preserves series input order. Specify a dimension name or index for ascending order. Missing values are skipped and ties retain their input order. Use an index to select a dimension named `auto`. The default `lineColorType` of `'data'` uses the first point’s color. The default `strokeWidth` is 2 pixels.
+
+```ts
+new ScatterPlot({ DensityContour: {}, Point: { radius: 2 }, XYAxes: {}, XZoom: {} })
+new ScatterPlot({ ConnectedLine: { orderDimension: 'year' }, Point: {}, XYAxes: {} })
+```
+
 ### XZoom
+
+When a horizontal drag changes the visible Y extent, vertical positions interpolate from the current frame over `styles.viewportTransitionDuration`. XYGuide lines and labels follow the pointer immediately.
+
+While dragging, X ticks, points, and bubbles follow the pointer at fractional X coordinates. Wheel zoom still uses `styles.viewportTransitionDuration`, and bubble radius changes use `styles.transitionDuration`.
 
 When enabled, allows zooming and panning along the X axis. This Layer has no extra parameters:
 
@@ -194,6 +243,7 @@ interface ScatterPlotPluginParams {
   separateSeries: boolean
   datasetIndex: number
   graphicRenderer: 'svg' | 'canvas'
+  frameDimension: string | number
 }
 
 interface ScatterPlotAllLayerParams {
@@ -202,6 +252,12 @@ interface ScatterPlotAllLayerParams {
   XYGuide: ScatterPlotXYGuideParams
   XYAxes: ScatterPlotXYAxesParams
   XZoom: ScatterPlotXZoomParams
+  QuadrantGuide: ScatterPlotQuadrantGuideParams
+  PointLabel: ScatterPlotPointLabelParams
+  TrendLine: ScatterPlotTrendLineParams
+  FramePlayer: ScatterPlotFramePlayerParams
+  DensityContour: ScatterPlotDensityContourParams
+  ConnectedLine: ScatterPlotConnectedLineParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)
@@ -213,3 +269,46 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 - [Data Formats Overview](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — add an interactive legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip
+
+## Hexbin density layer
+
+Add `new Legend()` to show the count scale of the visible bins.
+
+The `Hexbin` layer from `@orbcharts/plugin-density` uses the same multivariate data and X and Y axes as ScatterPlot. Each visible observation with valid coordinates counts once, including observations at identical positions. With `separateSeries`, each panel has its own bins and equal counts have the same color across panels.
+
+| Parameter | Default | Purpose |
+|---|---|---|
+| `Hexbin.radius` | `12` | Distance from a hexagon’s center to a vertex in CSS pixels. Accepts a finite positive number. |
+| `Hexbin.countLabel` | `'auto'` | Count label in the tooltip and event data. The default is 筆數 for Chinese and Count for other or unrecognized locales. Set a string to override it. |
+
+Zooming, resizing, and filtering recompute the bins. Counts use the theme’s `sequential` palette across all visible bins. The tooltip shows the count. The event exposes the count in `target.value` and the model records in `target.data.members`.
+
+```ts
+import { orionSpur, OrbCharts, Tooltip } from 'orbcharts'
+import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
+
+const plot = new ScatterPlotWithHexbin({ Hexbin: { radius: 12 }, XYAxes: {}, XZoom: {} })
+const chart = new OrbCharts(el, { theme: orionSpur, data, plugins: [plot, new Tooltip()] })
+plot.updateParams({ Hexbin: { radius: 16, countLabel: 'Observations' } })
+```
+
+Custom layers can import `scatterPlotConfig` and `scatterPlotPanels(context)` from `@orbcharts/plugin-basic`. Copy the config and its `layers` array to add a layer with the same axes, panel positions, and scales.
+
+### Filter Hexbin events
+
+Enable the `Hexbin` layer on `ScatterPlotWithHexbin`. Its events use the shared `ScatterPlot` plugin name. On hover, the target value is the number of observations in the bin.
+
+```ts
+const subscription = chart.context.event$.subscribe(event => {
+  if (event.pluginName === 'ScatterPlot' && event.layerName === 'Hexbin' && event.eventName === 'mouseover') {
+    console.log(event.target?.value)
+  }
+})
+
+// When disposing of the chart
+subscription.unsubscribe()
+```
+
+## Axis titles
+
+`XYAxes.xAxis`, `XYAxes.yAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).

@@ -80,26 +80,18 @@ export const datumLabelsObservable = ({ selectedSeriesData$ }: { selectedSeriesD
   )
 }
 
-export const separateSeriesObservable = ({ pluginParams$ }: { pluginParams$: Observable<PartitionPlotPluginParams> }) => {
-  return pluginParams$.pipe(
-    map(data => data.separateSeries),
-    distinctUntilChanged(),
-  )
+export function panelMode(params: PartitionPlotPluginParams): PartitionPlotPluginParams['separateBy'] | 'series-name' {
+  if (params.separateBy && params.separateBy !== 'none') return params.separateBy
+  if (params.separateSeries && params.separateName) return 'series-name'
+  if (params.separateSeries) return 'series'
+  return params.separateName ? 'name' : 'none'
 }
 
-export const separateNameObservable = ({ pluginParams$ }: { pluginParams$: Observable<PartitionPlotPluginParams> }) => {
-  return pluginParams$.pipe(
-    map(data => data.separateName),
-    distinctUntilChanged(),
-  )
+export function panelTitle(d: ComputedDatumSeries, mode: ReturnType<typeof panelMode>) {
+  if (mode === 'none') return ''
+  if (mode === 'series-name') return d.series + ' / ' + d.name
+  return d[mode]
 }
-
-// export const sumSeriesObservable = ({ pluginParams$ }: { pluginParams$: Observable<PartitionPlotPluginParams> }) => {
-//   return pluginParams$.pipe(
-//     map(data => data.sumSeries),
-//     distinctUntilChanged(),
-//   )
-// }
 
 export const seriesLabelsObservable = ({ selectedSeriesData$ }: { selectedSeriesData$: Observable<ModelDataSeries> }) => {
   return selectedSeriesData$.pipe(
@@ -127,86 +119,19 @@ export const seriesVisibleComputedDataObservable = ({ seriesComputedData$ }: { s
   )
 }
 
-export const seriesComputedSortedDataObservable = ({ seriesComputedData$, separateSeries$, separateName$, datumLabels$ }: {
-  seriesComputedData$: Observable<ComputedDatumSeries[][]>,
-  separateSeries$: Observable<boolean>,
-  separateName$: Observable<boolean>,
-  // sumSeries$: Observable<boolean>,
-  datumLabels$: Observable<string[]>
-}) => {
-  return combineLatest({
-    seriesComputedData: seriesComputedData$,
-    separateSeries: separateSeries$,
-    separateName: separateName$,
-    // sumSeries: sumSeries$,
-    datumLabels: datumLabels$,
-  }).pipe(
-    switchMap(async (d) => d),
-    map(data => {
-      // // sum series
-      // const sumData: ComputedDatumSeries[][] = data.sumSeries == true
-      //   ? data.seriesComputedData.map(d => {
-      //       return [
-      //         // 加總為一筆資料
-      //         d.reduce((acc, current) => {
-      //           if (acc == null) {
-      //             // * 取得第一筆資料
-      //             return current
-      //           }
-      //           // 加總 value
-      //           acc.value = acc.value + current.value
-      //           return acc
-      //         }, null)
-      //       ]
-      //     })
-      //   : data.seriesComputedData
-      
-      // separate series
-      const separateSeriesData: ComputedDatumSeries[][] = data.separateSeries == true
-        // 有拆分的話每個series為一組
-        ? data.seriesComputedData
-        // 無拆分的話所有資料為一組
-        : [data.seriesComputedData.flat()]
-
-      // separate label
-      const separateNameData: ComputedDatumSeries[][] = data.separateName == true
-        // 有拆分的話每個label為一組
-        ? (() => {
-          // datumLabel 的 index 對應
-          const datumLabelIndexMap = data.datumLabels.reduce((acc, datumLabel, index) => {
-            acc[datumLabel] = index
-            return acc
-          }, {} as { [key: string]: number })
-          
-          return separateSeriesData
-            .map(series => {
-              return series.reduce((acc, current) => {
-                const index = datumLabelIndexMap[current.name]
-                if (acc[index] == null) {
-                  acc[index] = []
-                }
-                acc[index].push(current)
-                return acc
-              }, [] as ComputedDatumSeries[][])
-            })
-            .flat()
-        })()
-        // 無拆分
-        : separateSeriesData
-      
-      return data.separateSeries == true && data.separateName == true
-        // 全部拆分時全部一起排序
-        ? separateNameData
-            .sort((a, b) => a[0].seq - b[0].seq)
-        // 依各個 container 排序
-        : separateNameData
-            .map(series => {
-              return series.sort((a, b) => a.seq - b.seq)
-            })
-    })
-  )
+export function partitionPanels(series: ComputedDatumSeries[][], mode: ReturnType<typeof panelMode>) {
+  if (mode === 'none') return [series.flat().sort((a, b) => a.seq - b.seq)]
+  const groups = new Map<string, ComputedDatumSeries[]>()
+  for (const d of series.flat()) {
+    const key = mode === 'series-name' ? JSON.stringify([d.series, d.name]) : panelTitle(d, mode)
+    const group = groups.get(key)
+    if (group) group.push(d)
+    else groups.set(key, [d])
+  }
+  const panels = Array.from(groups.values())
+  if (mode === 'series-name') return panels.sort((a, b) => a[0].seq - b[0].seq)
+  return panels.map(rows => rows.sort((a, b) => a.seq - b.seq))
 }
-
 
 // 所有container位置（對應series）
 export const seriesContainerPositionObservable = ({ computedSortedData$, pluginParams$, layout$ }: {

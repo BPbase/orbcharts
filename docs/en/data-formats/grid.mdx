@@ -65,7 +65,10 @@ const data: RawData = [
 If you want to sum the values of the same `series` and `category` combination into a single record, configure Encoding:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
+
 const chart = new OrbCharts(element, {
+  theme: orionSpur,
   data,
   encoding: {
     value: { aggregate: 'sum' },  // sum within the same group
@@ -94,6 +97,7 @@ interface ModelDatumGrid {
   seriesIndex: number
   category: string
   categoryIndex: number
+  categoryTime?: number | null // parsed time (epoch ms) when encoding.category.type is 'time'; otherwise null
 }
 ```
 
@@ -105,13 +109,14 @@ The `grid` format works with the following Plugins:
 |---|---|
 | [GridPlot](/docs/plugins/grid-plot) | Bar, Line, Area, etc. |
 | [RacingPlot](/docs/plugins/racing-plot) | Racing chart (requires multiple datasets) |
-| [RankedPlot](/docs/plugins/ranked-plot) | Ranked chart |
+| [RankPlot](/docs/plugins/ranked-plot) | Ranked chart |
 
 ## Full example
 
 Below is a multi-series bar chart using `GridPlot` with a category axis and a value axis:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -124,6 +129,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),

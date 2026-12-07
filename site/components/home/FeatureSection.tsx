@@ -12,7 +12,7 @@ export async function FeatureSection() {
   ]
 
   return (
-    <section aria-labelledby="features-heading" className="mx-auto max-w-6xl px-4 py-20 sm:py-28">
+    <section aria-labelledby="features-heading" className="mx-auto w-full max-w-site px-4 md:px-6 lg:px-8 py-20 sm:py-28">
       <Reveal>
         <h2
           id="features-heading"

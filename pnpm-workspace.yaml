@@ -12,9 +12,26 @@ allowBuilds:
   unrs-resolver: true
 
 # @next/mdx 沒有把 next 宣告成 peerDependency，pnpm 因此不會依各 workspace 專案各自的
-# next 版本分別 link，導致 site（next 16.2.7）誤連到 demo（next 16.1.1）的型別，造成 build 時型別衝突。
+# next 版本分別 link；當 site 與 demo 的版本不同時，會造成 build 時型別衝突。
 # 補上這個宣告讓 pnpm 依消費者各自的 next 版本分開解析。
 packageExtensions:
   '@next/mdx':
     peerDependencies:
       next: '*'
+# Keep transitive build and site dependencies on patched releases.
+overrides:
+  'brace-expansion@1.1.12': 1.1.20
+  'brace-expansion@2.0.2': 2.1.6
+  'fast-uri@3.1.0': 3.1.7
+  'source-map-js@1.2.1': 1.2.2
+  'browserslist@4.28.1': 4.28.7
+  'serialize-javascript@6.0.2': 7.0.5
+  'rollup@4.54.0': ^4.59.0
+  'minimatch@3.0.8': ^3.1.4
+  'minimatch@9.0.5': ^9.0.7
+  'picomatch@2.3.1': ^2.3.2
+  'lodash@4.17.21': ^4.18.1
+  'postcss@8.5.6': ^8.5.18
+  'brace-expansion@5.0.9': ^5.0.11
+  'zod@4.4.3': ^4.6.6
+  'cross-spawn@7.0.6': ^7.1.1

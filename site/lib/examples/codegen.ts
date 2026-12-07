@@ -15,6 +15,8 @@ export interface CodegenPatches {
 }
 
 export interface CodegenOptions {
+  themeName?: string
+  themeExpression?: string
   mode: 'playground' | 'standalone'
   /** 覆寫資料（遊樂場編輯後重新產生程式碼用） */
   data?: ExampleData
@@ -25,7 +27,8 @@ export interface CodegenOptions {
 const IDENT_RE = /^[A-Za-z_$][\w$]*$/
 
 function serializeKey(key: string): string {
-  return IDENT_RE.test(key) ? key : `'${key.replace(/'/g, "\\'")}'`
+  if (key === "__proto__") return '["__proto__"]'
+  return IDENT_RE.test(key) ? key : JSON.stringify(key)
 }
 
 /** 將值序列化為 JS 字面值（支援函式：toString；設定檔內函式需為 self-contained arrow function） */
@@ -35,7 +38,7 @@ export function serializeValue(value: unknown, indentLevel = 0): string {
 
   if (value === null) return 'null'
   if (value === undefined) return 'undefined'
-  if (typeof value === 'string') return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
+  if (typeof value === 'string') return JSON.stringify(value)
   if (typeof value === 'number' || typeof value === 'boolean') return String(value)
   if (typeof value === 'function') return value.toString()
 
@@ -110,12 +113,11 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
     return `const ${varNames[i]} = new ${p.type}(${args})`
   })
 
-  const chartOptionLines = ['  data,']
+  const chartOptionLines = ['  data,', spec.chart.theme
+    ? `  theme: ${serializeValue(spec.chart.theme, 1)},`
+    : `  theme: ${options.themeExpression ?? 'pulsar'},`]
   if (spec.chart.encoding && Object.keys(spec.chart.encoding).length > 0) {
     chartOptionLines.push(`  encoding: ${serializeValue(spec.chart.encoding, 1)},`)
-  }
-  if (spec.chart.theme && Object.keys(spec.chart.theme).length > 0) {
-    chartOptionLines.push(`  theme: ${serializeValue(spec.chart.theme, 1)},`)
   }
   chartOptionLines.push(`  plugins: [${varNames.join(', ')}],`)
 
@@ -125,11 +127,31 @@ export function generateExampleCode(spec: ExampleSpec, options: CodegenOptions):
   const blocks: string[] = []
 
   if (options.mode === 'standalone') {
-    // 與文件安裝頁一致：以 orbcharts 統包為主（re-export core + plugin-basic 全部 API）
+    // 獨立模組分開 import，其餘由 orbcharts 統包匯出
+    const externalPluginPackages: Partial<Record<string, string>> = {
+      WordCloudPlot: '@orbcharts/plugin-wordcloud',
+      FlowPlot: '@orbcharts/plugin-flow',
+      SetPlot: '@orbcharts/plugin-set',
+      ScatterPlotWithHexbin: '@orbcharts/plugin-density',
+    }
     const pluginTypes = [...new Set(spec.chart.plugins.map((p) => p.type))]
-    blocks.push(`import { OrbCharts, ${pluginTypes.join(', ')} } from 'orbcharts'`)
+    const basicPlugins = pluginTypes.filter((t) => !externalPluginPackages[t])
+    const externalByPkg = new Map<string, string[]>()
+    for (const t of pluginTypes) {
+      const pkg = externalPluginPackages[t]
+      if (!pkg) continue
+      if (!externalByPkg.has(pkg)) externalByPkg.set(pkg, [])
+      externalByPkg.get(pkg)!.push(t)
+    }
+    const importLines = [
+      `import { ${['OrbCharts', ...(!spec.chart.theme ? [options.themeName ?? 'pulsar'] : []), ...basicPlugins].join(', ')} } from 'orbcharts'`,
+      ...Array.from(externalByPkg.entries()).map(
+        ([pkg, names]) => `import { ${names.join(', ')} } from '${pkg}'`
+      ),
+    ]
+    blocks.push(importLines.join('\n'))
   } else {
-    blocks.push('// 可用變數：OrbCharts、各 Plugin 類別、el（圖表容器）、console')
+    blocks.push('// 可用變數：OrbCharts、pulsar 等主題、各 Plugin 類別、el（圖表容器）、console')
   }
 
   blocks.push(serializeData(data))

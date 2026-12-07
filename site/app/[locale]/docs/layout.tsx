@@ -18,7 +18,7 @@ export default async function DocsLayout({
   const sections = buildNav(locale as Locale)
 
   return (
-    <div className="container max-w-screen-2xl mx-auto md:flex md:gap-8 md:px-6">
+    <div className="w-full max-w-site mx-auto md:flex md:gap-8 md:px-6">
       <DocsSidebar sections={sections} />
       <div className="min-w-0 flex-1 px-4 py-8 md:px-0 md:py-10">{children}</div>
     </div>

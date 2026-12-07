@@ -1,0 +1,43 @@
+---
+title: Migrating from v4
+nav:
+  group: Advanced
+  order: 4
+---
+
+# Migrating from v4
+
+Start by passing a complete theme to the constructor, for example `new OrbCharts(el, { theme: classic, data, plugins })`. Import `classic` from `orbcharts` or `@orbcharts/theme-basic`. Apply partial overrides afterward with `chart.updateTheme()`. The umbrella package exports core, basic themes and basic plugins. Install specialized plugins separately.
+
+## Update chart configurations
+
+- Use `Bar.groupLayout: 'fixed'` to keep the old slots for missing series.
+- Rename axis title parameters from `label`, `labelOffset`, `labelColorType` to `title`, `titleOffset`, `titleColorType`.
+- For PartitionPlot use `separateBy: 'series'` or `'name'` for the old separation flags.
+- Rename `RankedPlot` to `RankPlot`. Replace `CategoricalPlot` with GridPlot and its CategoryBubble layer. Keep the data and encoding. Update imports, parameter types, event filters and saved plugin/layer names as well as constructors.
+- Check for a function before calling a formatter returned by getParams(): its default can be `'auto'`. Set `CategoryGuide.labelVisible: true` to retain the guide label when hiding its axis.
+- Bundle ES imports by package name or load the UMD build; copying the ES entry file alone omits its dependencies.
+
+## Parameter and layer names
+| Previous | v5 |
+|---|---|
+| `showLabel`、`showLine` | `labelVisible`、`lineVisible` |
+| `tickFullLineDasharray` | `tickLineDashArray` |
+| `valueLinearOpacity` | `opacityRange` |
+| `container.columnAmount`、`container.rowAmount` | `container.columns`、`container.rows` |
+| `arcScaleType` | `sizeScaleType` |
+| `sizeAdjust` | `sizeFactor` |
+| `labelCentroid` | `labelCentroidFactor` |
+| `autorun` | `autoplay` |
+
+| Previous | v5 |
+|---|---|
+| `RankedBubble` | `RankBubble` |
+| `BarsPN` | `DivergingBar` |
+| `LineArea` | `Area` |
+| `StackedLineArea` | `StackedArea` |
+| `Indicator` | `GaugeNeedle` |
+| `PieEventText` | `CenterText` |
+| `CounterText` | `FrameLabel` |
+| `RaisedBubble` | `CategoryBubble` |
+| `TreeMap` | `Treemap` |

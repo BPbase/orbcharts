@@ -1,3 +1,5 @@
+import { rootPointerMoveObservable } from './categoryLink'
+import { createSvgViewportMotion } from './viewportMotion'
 import * as d3 from 'd3'
 import {
   Observable,
@@ -38,7 +40,8 @@ import { createClassName } from './orbchartsUtils'
 import { d3EventObservable } from './observables'
 
 // 建立 multivariate 主要的 selection 
-export const multivariateSelectionsObservable = ({ selection, pluginName, layerName, clipPathID, seriesLabels$, containerPosition$, graphicTransform$ }: {
+export const multivariateSelectionsObservable = ({ destroy$, selection, pluginName, layerName, clipPathID, seriesLabels$, containerPosition$, styles$, graphicTransform$, screenSpaceRadius = false }: {
+  destroy$: Observable<unknown>
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
@@ -47,6 +50,8 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
   seriesLabels$: Observable<string[]>
   containerPosition$: Observable<ContainerPositionScaled[]>
   // multivariateAxesTransform$: Observable<TransformData>
+  screenSpaceRadius?: boolean
+  styles$: Observable<{ viewportTransitionDuration: number }>
   graphicTransform$: Observable<TransformData>
 }) => {
   const categoryClassName = createClassName(pluginName, layerName, 'category')
@@ -99,24 +104,33 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
           exit => exit.remove()
         )
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <g> category selection
   combineLatest({
+    styles: styles$,
     seriesSelection: seriesSelection$,
     containerPosition: containerPosition$                                                                                                                                                                                       
   }).pipe(
-    debounceTime(0)
+    debounceTime(0),
+    takeUntil(destroy$)
   ).subscribe(data => {
-    data.seriesSelection
+    const move = data.seriesSelection
       .transition()
+      .duration(data.styles.viewportTransitionDuration)
       .attr('transform', (d, i) => {
         const containerPosition = data.containerPosition[i] ?? data.containerPosition[0]
         const translate = containerPosition.translate
         const scale = containerPosition.scale
         return `translate(${translate[0]}, ${translate[1]}) scale(${scale[0]}, ${scale[1]})`
       })
+    if (screenSpaceRadius) move.tween('counterScale', function () {
+      return () => {
+        const m = this.transform.baseVal.consolidate()?.matrix
+        if (m?.a && m.d) this.style.setProperty('--orb-series-inverse', `scale(${1 / m.a}, ${1 / m.d})`)
+      }
+    })
   })
 
   // <g> axes selection
@@ -125,7 +139,7 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
       return seriesSelection
         .select<SVGGElement>(`g.${axesClassName}`)
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <defs> clipPath selection
@@ -133,25 +147,24 @@ export const multivariateSelectionsObservable = ({ selection, pluginName, layerN
     map(axesSelection => {
       return axesSelection.select<SVGDefsElement>('defs')
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <g> graphic selection
+  const moveGraphic = createSvgViewportMotion(destroy$)
   const graphicGSelection$ = combineLatest({
     axesSelection: axesSelection$,
+    styles: styles$,
     graphicTransform: graphicTransform$
   }).pipe(
     debounceTime(0),
     map(data => {
       const graphicGSelection = data.axesSelection
         .select<SVGGElement>(`g.${graphicClassName}`)
-      graphicGSelection
-        .transition()
-        .duration(50)
-        .style('transform', data.graphicTransform.value)
+      moveGraphic(graphicGSelection, data.graphicTransform, data.styles.viewportTransitionDuration, screenSpaceRadius)
       return graphicGSelection
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   return {
@@ -242,11 +255,9 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
   containerSize$: Observable<ContainerSize>
   layout$: Observable<Layout>
 }) => {
-  const rootMousemove$ = d3EventObservable(rootSelection, 'mousemove').pipe(
-    debounceTime(2) // 避免過度頻繁觸發，實測時沒加電腦容易卡頓
-  )
+  const rootMousemove$ = rootPointerMoveObservable(rootSelection.node())
 
-  // const columnAmount$ = containerPosition$.pipe(
+  // const panelColumnCount$ = containerPosition$.pipe(
   //   map(containerPosition => {
   //     const maxColumnIndex = containerPosition.reduce((acc, current) => {
   //       return current.columnIndex > acc ? current.columnIndex : acc
@@ -257,7 +268,7 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
   //   shareReplay(1)
   // )
 
-  // const rowAmount$ = containerPosition$.pipe(
+  // const panelRowCount$ = containerPosition$.pipe(
   //   map(containerPosition => {
   //     const maxRowIndex = containerPosition.reduce((acc, current) => {
   //       return current.rowIndex > acc ? current.rowIndex : acc
@@ -272,8 +283,8 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
   //   layout: layout$,
   //   filteredXYMinMaxData: filteredXYMinMaxData$,
   //   fullDataFormatter: fullDataFormatter$,
-  //   columnAmount: columnAmount$,
-  //   rowAmount: rowAmount$
+  //   panelColumnCount: panelColumnCount$,
+  //   panelRowCount: panelRowCount$
   // }).pipe(
   //   debounceTime(0),
   //   map(data => {
@@ -300,15 +311,15 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
     xScale: d3.ScaleLinear<number, number, never>;
     yScale: d3.ScaleLinear<number, number, never>;
   }> = new Observable(subscriber => {
-    combineLatest({
+    return combineLatest({
       // layout: layout$,
       containerSize: containerSize$,
       filteredXYMinMaxData: filteredXYMinMaxData$,
       xAxis: xAxis$,
       yAxis: yAxis$,
       xyValueIndex: xyValueIndex$,
-      // columnAmount: columnAmount$,
-      // rowAmount: rowAmount$
+      // panelColumnCount: panelColumnCount$,
+      // panelRowCount: panelRowCount$
     }).pipe(
       debounceTime(0),
     ).subscribe(data => {
@@ -343,8 +354,8 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
 
   const axisValue$ = combineLatest({
     rootMousemove: rootMousemove$,
-    // columnAmount: columnAmount$,
-    // rowAmount: rowAmount$,
+    // panelColumnCount: panelColumnCount$,
+    // panelRowCount: panelRowCount$,
     layout: layout$,
     containerPosition: containerPosition$
   }).pipe(
@@ -352,13 +363,13 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
     map(data => {
       // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
       // return {
-      //   x: ((data.rootMousemove.offsetX - data.layout.left) / data.containerPosition[0].scale[0])
-      //     % (data.layout.rootWidth / data.columnAmount / data.containerPosition[0].scale[0]),
-      //   y: ((data.rootMousemove.offsetY - data.layout.top) / data.containerPosition[0].scale[1])
-      //     % (data.layout.rootHeight / data.rowAmount / data.containerPosition[0].scale[1])
+      //   x: ((data.rootMousemove.x - data.layout.left) / data.containerPosition[0].scale[0])
+      //     % (data.layout.rootWidth / data.panelColumnCount / data.containerPosition[0].scale[0]),
+      //   y: ((data.rootMousemove.y - data.layout.top) / data.containerPosition[0].scale[1])
+      //     % (data.layout.rootHeight / data.panelRowCount / data.containerPosition[0].scale[1])
       // }
       const x = (() => {
-        let x = data.rootMousemove.offsetX
+        let x = data.rootMousemove.x
         const rangeArr = data.containerPosition
           .map((d, i) => [d.translate[0], data.containerPosition[i + 1]?.translate[0] ?? data.layout.rootWidth])
           .filter(d => d[0] < d[1])
@@ -370,7 +381,7 @@ export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$
       })()
       
       const y = (() => {
-        let y = data.rootMousemove.offsetY
+        let y = data.rootMousemove.y
         const rangeArr = data.containerPosition
           .map((d, i) => [d.translate[1], data.containerPosition[i + 1]?.translate[1] ?? data.layout.rootHeight])
           .filter(d => d[0] < d[1])
@@ -415,7 +426,7 @@ export const ordinalPositionObservable = ({ rootSelection, ordinalScaleDomain$, 
     debounceTime(2) // 避免過度頻繁觸發，實測時沒加電腦容易卡頓
   )
 
-  // const columnAmount$ = containerPosition$.pipe(
+  // const panelColumnCount$ = containerPosition$.pipe(
   //   map(containerPosition => {
   //     const maxColumnIndex = containerPosition.reduce((acc, current) => {
   //       return current.columnIndex > acc ? current.columnIndex : acc
@@ -428,7 +439,7 @@ export const ordinalPositionObservable = ({ rootSelection, ordinalScaleDomain$, 
 
   const axisX$ = combineLatest({
     rootMousemove: rootMousemove$,
-    // columnAmount: columnAmount$,
+    // panelColumnCount: panelColumnCount$,
     layout: layout$,
     // containerSize: containerSize$,
     containerPosition: containerPosition$,
@@ -437,7 +448,7 @@ export const ordinalPositionObservable = ({ rootSelection, ordinalScaleDomain$, 
     map(data => {
       // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
       // return ((data.rootMousemove.offsetX - data.layout.left) / data.containerPosition[0].scale[0])
-      //   % (data.layout.rootWidth / data.columnAmount / data.containerPosition[0].scale[0])
+      //   % (data.layout.rootWidth / data.panelColumnCount / data.containerPosition[0].scale[0])
 
       let x = data.rootMousemove.offsetX
       const rangeArr = data.containerPosition

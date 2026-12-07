@@ -1,0 +1,69 @@
+{
+  "name": "@orbcharts/plugin-set",
+  "version": "5.0.0",
+  "description": "Set diagram plugins (Venn) for OrbCharts",
+  "author": "Blue Planet Inc.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "d3",
+    "venn",
+    "venn.js",
+    "rxjs",
+    "typescript",
+    "svg",
+    "canvas",
+    "visualization",
+    "set",
+    "chart"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/es/index.js",
+      "require": "./dist/orbcharts-plugin-set.umd.cjs",
+      "default": "./dist/orbcharts-plugin-set.umd.js"
+    },
+    "./types": {
+      "types": "./dist/src/types/index.d.ts",
+      "default": "./dist/src/types/index.d.ts"
+    },
+    "./*": "./dist/src/*.d.ts"
+  },
+  "main": "./dist/orbcharts-plugin-set.umd.cjs",
+  "module": "./dist/es/index.js",
+  "types": "./dist/src/index.d.ts",
+  "unpkg": "./dist/orbcharts-plugin-set.umd.js",
+  "jsdelivr": "./dist/orbcharts-plugin-set.umd.js",
+  "scripts": {
+    "test": "vitest run",
+    "build": "vite build --mode production && vite build --mode umd && node ../../../scripts/finalize-scoped-dist.mjs",
+    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\" && node ../../../scripts/check-package-dist.mjs",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/d3": "^7.4.3",
+    "typescript": "^5.9.2",
+    "vite": "^6.4.6",
+    "vite-plugin-dts": "^3.7.3",
+    "vitest": "^4.1.0"
+  },
+  "dependencies": {
+    "@orbcharts/core": "workspace:*",
+    "d3": "^7.9.0",
+    "rxjs": "^7.8.2",
+    "@upsetjs/venn.js": "^2.0.0"
+  },
+  "orbchartsDistCheck": {
+    "minDtsFiles": 10
+  },
+  "sideEffects": false
+}

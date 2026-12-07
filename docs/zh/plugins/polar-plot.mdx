@@ -1,0 +1,127 @@
+---
+title: PolarPlot
+description: 以 grid 資料繪製極座標圖表，包含雷達圖、放射長條圖與放射堆疊長條圖。
+nav:
+  group: Plugins
+  order: 13
+related:
+  - /docs/data-formats/grid
+  - /docs/plugins/grid-plot
+  - /docs/plugins/legend
+  - /docs/plugins/tooltip
+---
+
+# PolarPlot
+
+`PolarPlot` 使用與 `GridPlot` 相同的 `grid` 資料格式，將「類別（`category`）」對應到圓周角度、「數值（`value`）」對應到徑向半徑，並以 `series` 區分多個系列。同一份資料不需轉換格式，即可在雷達圖、放射長條圖與放射堆疊長條圖之間自由切換。
+
+```ts
+import { orionSpur } from '@orbcharts/theme-basic'
+import { OrbCharts } from '@orbcharts/core'
+import { PolarPlot, Legend, Tooltip } from '@orbcharts/plugin-basic'
+
+const polar = new PolarPlot({
+  Radar: {},
+  PolarAxis: {},
+})
+
+const chart = new OrbCharts(element, {
+  theme: orionSpur,
+  data: [
+    { series: 'Online', category: 'Q1', value: 1250 },
+    { series: 'Online', category: 'Q2', value: 1380 },
+    { series: 'Online', category: 'Q3', value: 1520 },
+    { series: 'Online', category: 'Q4', value: 1610 },
+    { series: 'Retail', category: 'Q1', value: 860 },
+    { series: 'Retail', category: 'Q2', value: 820 },
+    { series: 'Retail', category: 'Q3', value: 790 },
+    { series: 'Retail', category: 'Q4', value: 850 },
+  ],
+  plugins: [polar, new Tooltip(), new Legend()],
+})
+
+// 動態切換為放射堆疊長條圖（不需更改資料）
+polar.showOnly(['RadialStackedBar', 'PolarAxis'])
+```
+
+## 支援的圖表組合
+
+| 圖表 | 圖層組合 | 說明 |
+|---|---|---|
+| 雷達圖（#68） | `Radar` + `PolarAxis` | 每個系列繪製成封閉多邊形或曲線，可透過 `fillVisible`、`fillOpacity` 控制區域填色，以及 `pointVisible` 控制頂點圓點。 |
+| 放射長條圖（#69） | `RadialBar` + `PolarAxis` | 各類別占據一個扇區，同類別內的多個系列並排成弧形長條；`innerRadius: 'auto'` 會自動留出中心空間。 |
+| 放射堆疊長條圖（#95） | `RadialStackedBar` + `PolarAxis` | 將同類別的各系列依半徑向外堆疊；支援 `stackNormalize`（100% 百分比堆疊）、`stackOffset` 與 `stackGroups`（分組堆疊），語意與 `GridPlot` 一致。 |
+
+## Plugin 參數
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | 資料圖形圖層（`Radar`、`RadialBar`、`RadialStackedBar`）的繪製方式；`PolarAxis` 一律為 SVG。 |
+| `datasetIndex` | `number` | `0` | 使用第幾份 `grid` 資料集。 |
+| `visibleFilter` | `(datum) => boolean` | 全部顯示 | 篩選要繪製的資料點。 |
+| `startAngle` | `number` | `0` | 起始角度（弧度），`0` 朝正上方（12 點鐘方向），順時針增加。 |
+| `endAngle` | `number` | `Math.PI * 2` | 結束角度（弧度），預設為完整一圈。 |
+| `innerRadius` | `number \| 'auto'` | `'auto'` | 內圓半徑占繪圖區短邊一半的比例（`0` ~ `0.95`）。`'auto'` 在 `Radar` 顯示時為 `0`，僅顯示放射長條時為 `0.22`。 |
+| `outerRadius` | `number` | `0.8` | 外圓半徑占繪圖區短邊一半的比例（`0.1` ~ `1`）。 |
+| `valueScale` | `{ scaleDomain }` | `{ scaleDomain: ['auto', 'auto'] }` | 徑向數值範圍 `[min, max]`，支援 `'auto'`、`'min'`、`'max'` 或固定數值。 |
+| `stackNormalize` | `boolean` | `false` | 供 `RadialStackedBar` 與 `PolarAxis` 使用：將每個類別正規化為加總 100%，並於 `tickFormat: 'auto'` 時自動顯示百分比。 |
+| `stackOffset` | `'none' \| 'expand' \| 'wiggle' \| 'silhouette'` | `'none'` | 堆疊基準線，與 `GridPlot` 一致。 |
+| `stackGroups` | `'all' \| string[][]` | `'all'` | 指定哪些 series 堆在同一根放射長條；分組後將於同一類別扇區內並排。 |
+| `styles` | `GraphicStyles` | 四邊 24px | 留白、反白目標（`highlightTarget`）、未反白透明度與轉場設定。`PolarAxis` 會自動依外圍類別標籤回報所需留白。 |
+
+## 圖層（Layers）
+
+### `PolarAxis`（僅支援 SVG，預設顯示）
+
+繪製同心網格線、放射軸線、徑向刻度數值與外圍類別標籤。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `gridShape` | `'auto' \| 'circle' \| 'polygon'` | `'auto'` | 網格線形狀。`'auto'` 在 `Radar` 顯示時為多邊形，其餘為同心圓。 |
+| `gridLineVisible` | `boolean` | `true` | 是否顯示同心網格線。 |
+| `spokeLineVisible` | `boolean` | `true` | 是否顯示放射軸線。 |
+| `gridLineColorType` | `ColorType` | `'secondary'` | 網格線與放射軸線顏色。 |
+| `gridLineDashArray` | `string` | `'none'` | 網格線虛線樣式（例如 `'3, 3'`），`'none'` 為實線。 |
+| `ticks` | `number \| 'auto'` | `5` | 徑向刻度數量。 |
+| `tickVisible` | `boolean` | `true` | 是否顯示徑向刻度文字。 |
+| `tickFormat` | `NumberFormat` | `'auto'` | 刻度數值格式（百分比堆疊時 `'auto'` 會顯示百分比）。 |
+| `tickColorType` | `ColorType` | `'primary'` | 刻度文字顏色。 |
+| `tickAngle` | `number` | `0` | 刻度文字擺放角度（弧度）。 |
+| `categoryLabelVisible` | `boolean` | `true` | 是否顯示外圍類別標籤。 |
+| `categoryLabelColorType` | `ColorType` | `'primary'` | 外圍類別標籤文字顏色。 |
+| `categoryLabelPadding` | `number` | `14` | 類別標籤與外圓的間距（px）。 |
+
+### `Radar`（SVG + Canvas，預設顯示）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `lineCurve` | `LineCurve` | `'curveLinearClosed'` | D3 曲線類型（如 `'curveLinearClosed'`、`'curveCardinalClosed'`）。 |
+| `lineWidth` | `number` | `2` | 邊線寬度（px）。 |
+| `fillVisible` | `boolean` | `true` | 是否填入多邊形底色。 |
+| `fillOpacity` | `number` | `0.2` | 多邊形填色透明度（`0` ~ `1`）。 |
+| `pointVisible` | `boolean` | `true` | 是否顯示各類別頂點圓點。 |
+| `pointRadius` | `number` | `4` | 頂點圓點半徑（px）。 |
+
+### `RadialBar`（SVG + Canvas，預設隱藏）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `padAngle` | `number` | `0.06` | 類別扇區之間的留白角度（弧度）。 |
+| `barPadding` | `number` | `0.015` | 同類別內各系列長條之間的間距角度（弧度）。 |
+| `cornerRadius` | `number` | `3` | 弧形長條的圓角半徑（px）。 |
+| `strokeColorType` | `ColorType` | `'none'` | 長條邊框顏色。 |
+| `strokeWidth` | `number` | `0` | 長條邊框寬度（px）。 |
+
+### `RadialStackedBar`（SVG + Canvas，預設隱藏）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `padAngle` | `number` | `0.08` | 類別扇區之間的留白角度（弧度）。 |
+| `barPadding` | `number` | `0.02` | 分組堆疊時，同類別內各堆疊之間的間距角度（弧度）。 |
+| `cornerRadius` | `number` | `2` | 弧形堆疊區段的圓角半徑（px）。 |
+| `strokeColorType` | `ColorType` | `'background'` | 堆疊區段邊框顏色。 |
+| `strokeWidth` | `number` | `1` | 堆疊區段邊框寬度（px）。 |
+
+## 圖軸標題
+
+`PolarAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。

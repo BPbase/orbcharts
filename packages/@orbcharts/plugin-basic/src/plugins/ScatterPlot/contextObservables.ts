@@ -1,3 +1,4 @@
+import { trackPanDomain } from '../../utils/directPan'
 import {
   combineLatest,
   distinctUntilChanged,
@@ -382,8 +383,8 @@ export const containerPositionObservable = ({ computedData$, pluginParams$, layo
         // -- 依slotIndexes計算 --
         return calcContainerPositionScaled(data.layout, data.pluginParams.container, data.computedData.length)
         // return data.computedData.map((seriesData, seriesIndex) => {
-        //   const columnIndex = seriesIndex % data.pluginParams.container.columnAmount
-        //   const rowIndex = Math.floor(seriesIndex / data.pluginParams.container.columnAmount)
+        //   const columnIndex = seriesIndex % data.pluginParams.container.columns
+        //   const rowIndex = Math.floor(seriesIndex / data.pluginParams.container.columns)
         //   const { translate, scale } = calcMultivariateContainerPosition(data.layout, data.pluginParams.container, rowIndex, columnIndex)
         //   return {
         //     slotIndex: seriesIndex,
@@ -570,10 +571,10 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
 // console.log('filteredXYMinMaxData', filteredXYMinMaxData)
     let { minX, maxX, minY, maxY } = xyMinMax
     // console.log({ minX, maxX, minY, maxY })
-    let filteredMinX = filteredXYMinMaxData.minXDatum.multivariate[xyValueIndex[0]].value ?? 0
-    let filteredMaxX = filteredXYMinMaxData.maxXDatum.multivariate[xyValueIndex[0]].value ?? 0
-    let filteredMinY = filteredXYMinMaxData.minYDatum.multivariate[xyValueIndex[1]].value ?? 0
-    let filteredMaxY = filteredXYMinMaxData.maxYDatum.multivariate[xyValueIndex[1]].value ?? 0
+    let filteredMinX = filteredXYMinMaxData.minXDatum?.multivariate[xyValueIndex[0]]?.value ?? 0
+    let filteredMaxX = filteredXYMinMaxData.maxXDatum?.multivariate[xyValueIndex[0]]?.value ?? 0
+    let filteredMinY = filteredXYMinMaxData.minYDatum?.multivariate[xyValueIndex[1]]?.value ?? 0
+    let filteredMaxY = filteredXYMinMaxData.maxYDatum?.multivariate[xyValueIndex[1]]?.value ?? 0
 
     // if (yAxis.scaleDomain[0] === 'auto' && filteredMinY > 0) {
     //   filteredMinY = 0
@@ -651,6 +652,7 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
   }
 
   return new Observable(subscriber => {
+    const trackPan = trackPanDomain()
     combineLatest({
       xyMinMax: xyMinMax$,
       xyValueIndex: xyValueIndex$,
@@ -662,13 +664,6 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
       takeUntil(destroy$),
       debounceTime(0),
     ).subscribe(data => {
-      if (!data.filteredXYMinMaxData.minXDatum || !data.filteredXYMinMaxData.maxXDatum
-        || data.filteredXYMinMaxData.minXDatum.multivariate[data.xyValueIndex[0]].value == null || data.filteredXYMinMaxData.maxXDatum.multivariate[data.xyValueIndex[0]].value == null
-        || !data.filteredXYMinMaxData.minYDatum || !data.filteredXYMinMaxData.maxYDatum
-        || data.filteredXYMinMaxData.minYDatum.multivariate[data.xyValueIndex[1]].value == null || data.filteredXYMinMaxData.maxYDatum.multivariate[data.xyValueIndex[1]].value == null
-      ) {
-        return
-      }
       const dataAreaTransformData = calcDataAreaTransform({
         xyMinMax: data.xyMinMax,
         xyValueIndex: data.xyValueIndex,
@@ -681,6 +676,7 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
 
       // console.log('dataAreaTransformData', dataAreaTransformData)
     
+      trackPan(data.xAxis.scaleDomain, dataAreaTransformData)
       subscriber.next(dataAreaTransformData)
     })
 
@@ -735,6 +731,7 @@ export const xScaleObservable = ({ visibleComputedSumData$, filteredXYMinMaxData
   // layout$: Observable<Layout>
   containerSize$: Observable<ContainerSize>
 }) => {
+  const trackPan = trackPanDomain()
   return combineLatest({
     visibleComputedSumData: visibleComputedSumData$,
     xAxis: xAxis$,
@@ -744,14 +741,9 @@ export const xScaleObservable = ({ visibleComputedSumData$, filteredXYMinMaxData
   }).pipe(
     debounceTime(0),
     map(data => {
-      // const valueIndex = data.xAxis.valueIndex
-      if (!data.filteredXYMinMaxData.minXDatum || !data.filteredXYMinMaxData.maxXDatum
-        // || data.filteredXYMinMaxData.minXDatum.value[valueIndex] == null || data.filteredXYMinMaxData.maxXDatum.value[valueIndex] == null
-      ) {
-        return
-      }
-      let maxValue: number | null = data.filteredXYMinMaxData.maxXDatum.multivariate[xValueIndex].value
-      let minValue: number | null = data.filteredXYMinMaxData.minXDatum.multivariate[xValueIndex].value
+      // 空資料或篩選結果為空時，軸仍需要有效比例尺；沿用設定的 domain 與 range。
+      let maxValue = data.filteredXYMinMaxData.maxXDatum?.multivariate[xValueIndex]?.value ?? 1
+      const minValue = data.filteredXYMinMaxData.minXDatum?.multivariate[xValueIndex]?.value ?? 0
       if (maxValue === minValue && maxValue === 0) {
         // 避免最大及最小值同等於 0 造成無法計算scale
         maxValue = 1
@@ -764,6 +756,7 @@ export const xScaleObservable = ({ visibleComputedSumData$, filteredXYMinMaxData
         scaleDomain: data.xAxis.scaleDomain,
         scaleRange: data.xAxis.scaleRange,
       })
+      trackPan(data.xAxis.scaleDomain, xScale)
       return xScale
     })
   )
@@ -787,14 +780,9 @@ export const yScaleObservable = ({ yAxis$, filteredXYMinMaxData$, containerSize$
   }).pipe(
     debounceTime(0),
     map(data => {
-      // const valueIndex = data.yAxis.valueIndex
-      if (!data.filteredXYMinMaxData.minYDatum || !data.filteredXYMinMaxData.maxYDatum
-        || data.filteredXYMinMaxData.minYDatum.multivariate[yValueIndex].value == null || data.filteredXYMinMaxData.maxYDatum.multivariate[yValueIndex].value == null
-      ) {
-        return
-      }
-      let maxValue = data.filteredXYMinMaxData.maxYDatum.multivariate[yValueIndex].value
-      let minValue = data.filteredXYMinMaxData.minYDatum.multivariate[yValueIndex].value
+      // 空資料或篩選結果為空時，軸仍需要有效比例尺；沿用設定的 domain 與 range。
+      let maxValue = data.filteredXYMinMaxData.maxYDatum?.multivariate[yValueIndex]?.value ?? 1
+      const minValue = data.filteredXYMinMaxData.minYDatum?.multivariate[yValueIndex]?.value ?? 0
       if (maxValue === minValue && maxValue === 0) {
         // 避免最大及最小值同等於 0 造成無法計算scale
         maxValue = 1

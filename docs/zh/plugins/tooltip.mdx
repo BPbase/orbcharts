@@ -3,7 +3,7 @@ title: Tooltip
 description: Tooltip 是工具型 Plugin，為任何圖表加入滑鼠提示框，並可透過 renderFn 自訂提示內容。
 nav:
   group: Plugins
-  order: 10
+  order: 11
 related:
   - /docs/plugins/grid-plot
   - /docs/plugins/legend
@@ -21,6 +21,7 @@ Tooltip 只有單一 Layer（同名的 `Tooltip`），預設即會顯示，因�
 Tooltip 與圖表 Plugin 一起放入 `plugins` 陣列即可。以下是 GridPlot 搭配 Tooltip 的完整範例：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { GridPlot, Tooltip } from '@orbcharts/plugin-basic'
@@ -33,6 +34,7 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
     new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
@@ -76,6 +78,8 @@ new Tooltip({
 | `visibleFilter` | `VisibleFilter<'series'>` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
 > **提示**：`styles`、`visibleFilter` 為所有 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。
+
+> **不同單位的數值**：用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 把金額、百分比等不同單位的數值展開成 series 時，Tooltip 的數值格式是共用的；需要依 series 使用不同格式時，請用 `renderFn` 自訂內容。
 
 ## Layer 參數
 

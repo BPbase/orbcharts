@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field Signals · OrbCharts v5 首頁原型</title>
+<link rel="stylesheet" href="field.css">
+<header><a class="wordmark" href="#top"><i aria-hidden="true"></i>OrbCharts</a><nav><a href="#field">田野紀錄</a><a href="../../zh/demo">圖表展示 ↗</a><a class="navcta" href="../../zh/playground">進入遊樂場 ↗</a></nav></header>
+<main id="top"><section class="hero">
+<div class="plate"><canvas id="terrain" aria-label="六道麥田圈的寬度對應六次光球訊號的強度"></canvas><span class="corner tl">+</span><span class="corner br">+</span><span class="caption">FIG. 01　／　六次脈衝的田間刻痕</span></div>
+<div class="heroCopy"><p class="kicker"><b></b> ORBCHARTS　/　V.5</p><h1>FIELD<br><em>SIGNALS<span>.</span></em></h1>
+<h2>入夜，看見光。</h2><p class="intro">一道光掠過麥田。當它轉身，數據有了形狀。</p>
+<div class="actions"><a class="cta" href="#field">讀取田野 <span>↓</span></a><a href="../../zh/demo">探索圖表 ↗</a></div></div>
+<div class="edge"><span>ORBCHARTS　／　FIELD STUDIES</span><span>01 — 02</span></div></section>
+<section id="field"><div class="story"><p class="kicker"><b></b> FIELD NOTES　/　田野紀錄</p><h2>天亮，<br>讀取田野。</h2>
+<p>昨夜，守田人看見一枚光球低低地飛。它每亮一次，麥穗便順著光倒向一邊。第六次閃光過後，田裡只剩風聲。</p>
+<p>天亮後，她沿著六道圓環走了一圈，把倒伏帶的寬度逐一記下。最寬的是第四道。她忽然明白，昨晚最亮的那一瞬，一直留在地上。</p></div>
+<div class="reader"><div class="readerHead"><strong>脈衝讀數</strong><span>FIELD READER</span></div><canvas id="reading" role="img" aria-label="六次脈衝強度依序為 32、56、44、92、68、40"></canvas>
+<label for="decoding">從刻痕讀出強度 <output id="percent">0%</output></label><input id="decoding" type="range" min="0" max="100" value="0"><div class="ends"><span>圓環</span><span>長條圖</span></div></div></section>
+<section class="close"><p class="kicker">ORBCHARTS　/　PLAYGROUND</p><h2>同一份資料，<br>你看見什麼？</h2><a class="cta" href="../../zh/playground">在遊樂場換一種畫法 ↗</a></section></main>
+<footer><strong>OrbCharts</strong><a href="#top">回到田野 ↑</a></footer>
+<script type="module" src="field.js"></script></html>

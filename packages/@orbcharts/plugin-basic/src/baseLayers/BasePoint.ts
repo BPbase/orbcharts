@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -85,7 +86,7 @@ function renderPoint ({ graphicGSelection, circleGClassName, circleClassName, vi
 }) {
   const createEnterDuration = (enter: d3.Selection<d3.EnterElement, ComputedDatumGrid, SVGGElement, any>) => {
     const enterSize = enter.size()
-    const eachDuration = styles.transitionDuration / enterSize
+    const eachDuration = styles.transitionDuration / Math.max(1, enterSize)
     return eachDuration
   }
   // enterDuration
@@ -95,7 +96,7 @@ function renderPoint ({ graphicGSelection, circleGClassName, circleClassName, vi
     .each((seriesData, seriesIndex, g) => {
       d3.select(g[seriesIndex])
         .selectAll<SVGGElement, ComputedDatumGrid>('g')
-        .data(visibleComputedAxesData[seriesIndex], d => d.id)
+        .data(visibleComputedAxesData[seriesIndex] ?? [], d => d.id)
         .join(
           enter => {
             // enterDuration
@@ -122,6 +123,7 @@ function renderPoint ({ graphicGSelection, circleGClassName, circleClassName, vi
                   .classed(circleClassName, true)
                   .attr('opacity', 0)
                   .transition()
+                  .duration(enterDuration)
                   .delay((_d, _i) => {
                     return i * enterDuration
                   })
@@ -130,7 +132,7 @@ function renderPoint ({ graphicGSelection, circleGClassName, circleClassName, vi
               update => {
                 return update
                   .transition()
-                  .duration(50)
+                  .duration(styles.transitionDuration)
                   // .attr('cx', d => d.axisX)
                   // .attr('cy', d => d.axisY)
                   .attr('opacity', 1)
@@ -158,40 +160,9 @@ function highlightPoint ({ selection, ids, onlyShowHighlighted, styles }: {
   // basePointParams: BasePointParams
   styles: GraphicStyles
 }) {
-  selection.interrupt('highlight')
-  if (!ids.length) {
-    // remove highlight
-    selection
-      .transition('highlight')
-      .duration(200)
-      .style('opacity', onlyShowHighlighted === true ? 0 : 1)
-    // selection
-    //   .attr('stroke-width', basePointParams.strokeWidth)
-
-    return
-  }
-  
-  selection
-    .each((d, i, n) => {
-      if (ids.includes(d.id)) {
-        const dot = d3.select(n[i])
-        dot
-          .style('opacity', 1)
-          .transition('highlight')
-          .duration(200)
-        // dot
-        //   .attr('stroke-width', basePointParams.strokeWidthWhileHighlight)
-      } else {
-        const dot = d3.select(n[i])
-        dot
-          .style('opacity', onlyShowHighlighted === true ? 0 : styles.unhighlightedOpacity)
-          .transition('highlight')
-          .duration(200)
-        // dot
-        //   .attr('stroke-width', basePointParams.strokeWidth)
-        
-      }
-    })
+  const active = new Set(ids)
+  highlightOpacity(selection, active.size > 0, styles, d =>
+    !active.size ? onlyShowHighlighted ? 0 : 1 : active.has(d.id) ? 1 : onlyShowHighlighted ? 0 : styles.unhighlightedOpacity)
 }
 
 function renderClipPath ({ defsSelection, clipPathData }: {
@@ -265,6 +236,8 @@ export const createBasePoint: BaseLayerFn<BasePointContext> = ({
     defsSelection$,
     graphicGSelection$
   } = gridSelectionsObservable({
+    destroy$,
+    styles$,
     selection,
     pluginName,
     layerName,

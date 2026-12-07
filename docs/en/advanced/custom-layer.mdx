@@ -12,7 +12,7 @@ related:
 
 # Custom Layer
 
-A **Layer** is the unit that actually draws visual elements on screen. Each Layer corresponds to one SVG `<g>` element and renders one kind of visual (e.g. just the bars, just the line, just an axis). GridPlot's built-in `Bar`, `Line`, and `CategoryAxis` are all Layers built with `defineSVGLayer`.
+Each **Layer** draws one visual element. In GridPlot, bars and lines support SVG and Canvas, while axes use SVG. Use `defineLayer` to supply both renderers for a custom data layer, or use `defineSVGLayer` or `defineCanvasLayer` for a single renderer.
 
 > **Note**: This is an **advanced API**. A Layer normally belongs to a Plugin (see [Custom Plugin](/docs/advanced/custom-plugin)) and relies on the Observables that Plugin injects via ExtendContext. We recommend reading the [Architecture Overview](/docs/advanced/architecture) first.
 
@@ -41,6 +41,7 @@ const MyLayer = defineSVGLayer<ExtendContext, PluginParams, LayerParams>(config)
 | `layerIndex` | `number` | Yes | Draw/stack order; smaller numbers render underneath |
 | `initShow` | `boolean` | Yes | Whether to show by default when not explicitly specified |
 | `validator` | `(params) => ValidatorResult` | No | Validates the Layer params passed by the user |
+| `reuseSetupOnParamsChange` | `boolean` | No | Set to `true` to keep the active setup when Layer parameters change. Defaults to `false`. |
 | `setup` | `(setupProps) => () => void` | Yes | Draw/enable logic that **returns a cleanup function** |
 
 > **Tip**: `layerIndex` determines the draw order of Layers within the same Plugin (i.e. the order of the `<g>` elements), controlling what sits on top. Axes usually use a smaller index and graphic elements a larger one.
@@ -58,7 +59,9 @@ const MyLayer = defineSVGLayer<ExtendContext, PluginParams, LayerParams>(config)
 
 How to draw: select `svgG` with **D3.js** (`d3.select(svgG)`), subscribe to data Observables on `context` (such as `computedData$`, `layout$`) and to `layerParams$`, and update SVG elements with a data join whenever the data changes.
 
-`setup` must return a **cleanup function**, called when the Layer is hidden, re-rendered due to a param change, or destroyed—use it to unsubscribe and clean up.
+Return a cleanup function from `setup` to unsubscribe and release resources when the Layer is hidden, destroyed, or given a replacement drawing element. By default, changing a visible Layer’s parameters also runs cleanup and starts a new setup.
+
+To preserve an animation frame or interaction state across parameter updates, set `reuseSetupOnParamsChange: true` in the `defineLayer`, `defineSVGLayer`, or `defineCanvasLayer` definition and subscribe to `layerParams$` inside setup. Pie uses this option to retain its slice angles while the radius changes. Updates while hidden are stored. When shown again or switched to a different renderer, the new setup receives the latest values.
 
 ### How built-in Layers are structured
 
@@ -134,7 +137,7 @@ const MyRect = defineSVGLayer<MyExtendContext, MyPluginParams, MyLayerParams>({
 
 Put `new MyRect()` in a Plugin's `config.layers`, and users can show it through params and tune its `fillColor` and `height`.
 
-> **Tip**: A Layer should not own its own DOM container or create its own `<g>`—`svgG` is created and injected by the system, and the Layer only draws inside it. On every param change, `setup` re-runs with the new streams (after calling the previous cleanup), so always unsubscribe everything in cleanup.
+> **Tip**: A Layer should not own its own DOM container or create its own `<g>`—`svgG` is created and injected by the system, and the Layer only draws inside it.
 
 ## Canvas variant
 

@@ -1,4 +1,6 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import * as d3 from 'd3'
+import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
   shareReplay,
   map,
@@ -13,7 +15,7 @@ import {
 } from 'rxjs'
 
 import type { HierarchyPlotExtendContext, HierarchyPlotPluginParams, HierarchyPlotAllLayerParams } from './types'
-import { defineSVGPlugin } from '@orbcharts/core'
+import { definePlotPlugin } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_HIERARCHY_PLOT_PLUGIN_PARAMS } from './defaults'
 import {
@@ -30,18 +32,24 @@ import {
   categoryLabelsObservable,
   treeVisibleComputedDataObservable
 } from './contextObservables'
-import { TreeMap } from './layers/TreeMap'
+import { Treemap } from './layers/Treemap'
+import { Sunburst } from './layers/Sunburst'
+import { Icicle } from './layers/Icicle'
+import { Tree } from './layers/Tree'
+import { CirclePack } from './layers/CirclePack'
+import { ForceTree } from './layers/ForceTree'
 import { createAutoPadding } from '../../utils/autoPadding'
-export const HierarchyPlot = defineSVGPlugin<
+export const HierarchyPlot = definePlotPlugin<
   HierarchyPlotExtendContext,
   HierarchyPlotPluginParams,
   HierarchyPlotAllLayerParams
 >({
   name: 'HierarchyPlot',
   defaultParams: DEFAULT_HIERARCHY_PLOT_PLUGIN_PARAMS,
-  // 同時支援 svg 與 canvas 的資料圖形 Layer（如 TreeMap）依 graphicRenderer 選擇繪製方式
+  // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  layers: [TreeMap],
+  dataLayers: ['Treemap', 'Sunburst', 'Icicle', 'Tree', 'CirclePack', 'ForceTree'],
+  layers: [Treemap, Sunburst, Icicle, Tree, CirclePack, ForceTree],
   setup: (props) => {
 
     const selectedTreeData$ = combineLatest({
@@ -60,7 +68,9 @@ export const HierarchyPlot = defineSVGPlugin<
     // -- 自動留白 --
     // 避開 Legend 等佔用的邊
     const autoPadding = createAutoPadding({
+      waitForInitialLegend: true,
       pluginName: 'HierarchyPlot',
+      size$: props.context.size$,
       padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
       plugins$: props.context.plugins$,
       updateShared: props.updateShared
@@ -169,9 +179,7 @@ export const HierarchyPlot = defineSVGPlugin<
         unhighlightedOpacity: {
           toBeTypes: ['number']
         },
-        transitionDuration: {
-          toBeTypes: ['number']
-        },
+        ...MOTION_VALIDATOR_RULES,
         transitionEase: {
           toBeTypes: ['string']
         }
@@ -180,20 +188,7 @@ export const HierarchyPlot = defineSVGPlugin<
         return stylesResult
       }
       if (params.styles.padding) {
-        const paddingResult = validateObject(params.styles.padding, {
-          top: {
-            toBeTypes: ['number']
-          },
-          right: {
-            toBeTypes: ['number']
-          },
-          bottom: {
-            toBeTypes: ['number']
-          },
-          left: {
-            toBeTypes: ['number']
-          }
-        })
+        const paddingResult = validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
         if (paddingResult.status === 'error') {
           return paddingResult
         }

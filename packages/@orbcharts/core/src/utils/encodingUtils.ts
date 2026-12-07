@@ -1,18 +1,157 @@
-import type { RawDataColumn } from '../types'
+import type { RawData, RawDataColumn, Encoding, EncodingValueFoldItem } from '../types'
+import { formatTimeKey, parseTimeValue } from './time'
+import { sortNamesBySpecifiedOrder } from './commonUtils'
 
 /**
  * 解析單筆資料在某個 Encoding 維度（dataset / series / category）上的分組 key。
  * 若該維度設定 ignore: true，所有資料一律回傳空字串，等於忽略此維度、全部視為同一組。
  * fallback 預設為空字串，避免內部佔位值外洩成使用者看得到的顯示文字（例如 name）。
+ * 維度宣告 type: 'time'（類別）且值為 Date 物件或數字時，轉成可讀的時間名稱（見 formatTimeKey），
+ * 讓相同時間的資料歸為同一組。
  */
 export function resolveGroupKey(
   datum: RawDataColumn,
-  dim: { from: string; ignore?: boolean },
+  dim: { from: string; ignore?: boolean; type?: string },
   fallback: string = ''
 ): string {
   if (dim.ignore) {
     return ''
   }
   const key = (datum as any)[dim.from]
+  if (dim.type === 'time' && (key instanceof Date || typeof key === 'number')) {
+    const time = parseTimeValue(key)
+    return time === null ? fallback : formatTimeKey(time)
+  }
   return key || fallback
+}
+
+// fold 展開後 series 與 value 使用的內部欄位（不會出現在 Plugin 收到的資料上）
+const FOLD_SERIES_KEY = '__orbchartsFoldSeries__'
+const FOLD_VALUE_KEY = '__orbchartsFoldValue__'
+
+/** encoding.value.fold 是否有展開的設定 */
+export function getValueFoldItems (encoding: Encoding): EncodingValueFoldItem[] | null {
+  const fold = encoding.value.fold
+  return Array.isArray(fold) && fold.length ? fold : null
+}
+
+/**
+ * 套用 encoding.value.fold：把每一列的多個數值欄位展開成多筆（寬表格 → 長表格）
+ * - fold 為 'none'：原樣回傳
+ * - 展開後每筆的 series 為 fold 項目的 name（資料本身也有 series 欄位時為「原本的 series + 空白 + name」），
+ *   value 為該項目 from 欄位的值；回傳的 encoding 的 series.from、value.from 指向內部欄位
+ * - 原始資料有 id 時，展開後的 id 為 `${id}-${name}`，避免重複
+ * 只用於 series、grid 資料的計算
+ */
+export function applyValueFold (rawData: RawData, encoding: Encoding): { rawData: RawData, encoding: Encoding } {
+  const items = getValueFoldItems(encoding)
+  if (!items) {
+    return { rawData, encoding }
+  }
+  const foldRows = (rows: RawDataColumn[]): RawDataColumn[] => {
+    const result: RawDataColumn[] = []
+    rows.forEach(d => {
+      const baseSeries = resolveGroupKey(d, encoding.series, '')
+      items.forEach(item => {
+        const folded: any = {
+          ...d,
+          [FOLD_SERIES_KEY]: baseSeries ? `${baseSeries} ${item.name}` : item.name,
+          [FOLD_VALUE_KEY]: (d as any)[item.from]
+        }
+        if (d.id) {
+          folded.id = `${d.id}-${item.name}`
+        }
+        result.push(folded)
+      })
+    })
+    return result
+  }
+  const is2DArray = Array.isArray(rawData[0])
+  const foldedData: RawData = is2DArray
+    ? (rawData as RawDataColumn[][]).map(rows => foldRows(rows))
+    : foldRows(rawData as RawDataColumn[])
+  return {
+    rawData: foldedData,
+    encoding: {
+      ...encoding,
+      series: { ...encoding.series, from: FOLD_SERIES_KEY, ignore: false },
+      value: { ...encoding.value, from: FOLD_VALUE_KEY }
+    }
+  }
+}
+
+/** 依 encoding.dataset 把原始資料分組（保留出現的順序，與各資料模型的分組規則相同） */
+function groupRowsByDataset (rawData: RawData, encoding: Encoding): Map<string, RawDataColumn[]> {
+  const datasetMap = new Map<string, RawDataColumn[]>()
+  const push = (key: string, d: RawDataColumn) => {
+    if (!datasetMap.has(key)) {
+      datasetMap.set(key, [])
+    }
+    datasetMap.get(key)!.push(d)
+  }
+  if (Array.isArray(rawData[0])) {
+    (rawData as RawDataColumn[][]).forEach((rows, datasetIndex) => {
+      rows.forEach(d => push(resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`), d))
+    })
+  } else {
+    (rawData as RawDataColumn[]).forEach(d => push(resolveGroupKey(d, encoding.dataset, ''), d))
+  }
+  return datasetMap
+}
+
+/** 依 encoding.series.sort 排出 series 名稱的順序（與各資料模型的排序規則相同） */
+function sortSeriesNames (rows: RawDataColumn[], encoding: Encoding): string[] {
+  const names: string[] = []
+  const seen = new Set<string>()
+  rows.forEach(d => {
+    const key = resolveGroupKey(d, encoding.series, '')
+    if (!seen.has(key)) {
+      seen.add(key)
+      names.push(key)
+    }
+  })
+  const sort = encoding.series.sort
+  if (Array.isArray(sort)) {
+    return sortNamesBySpecifiedOrder(sort as string[], names)
+  }
+  if (sort === 'alphabetical') {
+    return names.slice().sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  }
+  return names
+}
+
+/** 跨 dataset 共用的系列色票順序。 */
+export type SeriesColorKeys = string[]
+
+/**
+ * 整張圖共用的 series 顏色順序（encoding.color.by 為 'series' 時，各資料模型依 series 名稱在此順序中的位置取色）：
+ * 1. 先放 value 那一側（series、grid 資料）的 series：有 fold 時為展開後的名稱，沒有時為原本的 series
+ * 2. 再接上 multivariate 那一側（原本的 series）中還沒出現過的名稱
+ * 只依原始資料與 encoding 計算，與畫面上有哪些 Plugin 無關；沒有 fold 時順序與各資料模型的 series 順序相同。
+ * 各 dataset 依序共用一份去重的系列順序。
+ */
+export function resolveSeriesColorKeys (rawData: RawData, encoding: Encoding): SeriesColorKeys {
+  const result = new Map<string, string[]>()
+  const folded = applyValueFold(rawData, encoding)
+  groupRowsByDataset(folded.rawData, folded.encoding).forEach((rows, datasetName) => {
+    result.set(datasetName, sortSeriesNames(rows, folded.encoding))
+  })
+  if (folded.encoding !== encoding) {
+    groupRowsByDataset(rawData, encoding).forEach((rows, datasetName) => {
+      const keys = result.get(datasetName) ?? []
+      const keySet = new Set(keys)
+      sortSeriesNames(rows, encoding).forEach(name => {
+        if (!keySet.has(name)) {
+          keySet.add(name)
+          keys.push(name)
+        }
+      })
+      result.set(datasetName, keys)
+    })
+  }
+  const names = Array.from(result.keys())
+  const order = encoding.dataset.sort
+  const datasets = Array.isArray(order) ? sortNamesBySpecifiedOrder(order, names)
+    : order === 'alphabetical' ? names.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) : names
+  return Array.from(new Set(datasets.flatMap(name => result.get(name) ?? [])))
 }

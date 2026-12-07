@@ -1,3 +1,4 @@
+import { createCanvasBubbleHighlight } from '../baseLayers/bubbleCanvasUtils'
 import * as d3 from 'd3'
 import { bindCanvasHoverEvents } from './canvasHoverEvents'
 import {
@@ -19,15 +20,11 @@ import { interpolateMatrix } from './canvasTransition'
 /**
  * GridPlot canvas Layer 共用的工具（StackedBar、TriangleBar 等 canvas 版使用）
  * 行為與 BaseBarCanvas 中的對應部份相同：
- * - 外層變形：layout translate → series container translate/scale → gridAxesTransform；圖形群組變形（gridGraphicTransform）以 50ms 補間
- * - highlight：套用時立即改變透明度，清除時以 200ms 淡回
+ * - 外層變形：layout translate → series container translate/scale → gridAxesTransform；圖形群組變形（gridGraphicTransform）依 viewportTransitionDuration 補間
+ * - highlight：進入與清除高亮的時間由 styles 控制
  * - 事件：以座標命中判斷，發出與 SVG 版相同的 mouseover / mousemove / mouseout / click
  */
 
-// 圖形群組變形的補間時間（同 SVG 版 gridSelectionsObservable 中群組 transform 的 transition）
-const GRAPHIC_TRANSFORM_DURATION = 50
-// 清除 highlight 時淡回的時間（同 SVG 版）
-const HIGHLIGHT_CLEAR_DURATION = 200
 
 export interface GridCanvasFrame {
   size: Size
@@ -40,15 +37,16 @@ export interface GridCanvasFrame {
 }
 
 /**
- * 訂閱外層變形與尺寸，維護目前的變形狀態；改變時呼叫 redraw（圖形群組變形以 50ms 補間）
+ * 訂閱外層變形與尺寸，維護目前的變形狀態；改變時呼叫 redraw（圖形群組變形依 viewportTransitionDuration 補間）
  */
-export function observeGridCanvasFrame ({ destroy$, size$, layout$, gridContainerPosition$, gridAxesTransform$, gridAxesSize$, gridGraphicTransform$, redraw }: {
+export function observeGridCanvasFrame ({ destroy$, size$, layout$, gridContainerPosition$, gridAxesTransform$, gridAxesSize$, styles$, gridGraphicTransform$, redraw }: {
   destroy$: Subject<void>
   size$: Observable<Size>
   layout$: Observable<Layout>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   gridAxesTransform$: Observable<TransformData>
   gridAxesSize$: Observable<{ width: number, height: number }>
+  styles$: Observable<{ viewportTransitionDuration: number }>
   gridGraphicTransform$: Observable<TransformData>
   redraw: () => void
 }) {
@@ -69,6 +67,7 @@ export function observeGridCanvasFrame ({ destroy$, size$, layout$, gridContaine
     gridContainerPosition: gridContainerPosition$,
     gridAxesTransform: gridAxesTransform$,
     gridAxesSize: gridAxesSize$,
+    styles: styles$,
     gridGraphicTransform: gridGraphicTransform$
   }).pipe(
     takeUntil(destroy$),
@@ -88,7 +87,7 @@ export function observeGridCanvasFrame ({ destroy$, size$, layout$, gridContaine
     graphicMatrixFrom = frame.graphicMatrix
     graphicMatrixTo = nextGraphicMatrix
     // 第一次繪製直接套用（不從單位矩陣補間）
-    if (!hasGraphicMatrix) {
+    if (!hasGraphicMatrix || data.styles.viewportTransitionDuration === 0) {
       hasGraphicMatrix = true
       frame.graphicMatrix = nextGraphicMatrix
       redraw()
@@ -99,7 +98,7 @@ export function observeGridCanvasFrame ({ destroy$, size$, layout$, gridContaine
       return
     }
     graphicTimer = d3.timer(elapsed => {
-      const t = d3.easeCubic(Math.min(1, elapsed / GRAPHIC_TRANSFORM_DURATION))
+      const t = d3.easeCubic(Math.min(1, elapsed / data.styles.viewportTransitionDuration))
       frame.graphicMatrix = interpolateMatrix(graphicMatrixFrom, graphicMatrixTo, t)
       redraw()
       if (t >= 1) {
@@ -126,59 +125,11 @@ export function observeGridCanvasHighlight ({ destroy$, gridHighlight$, styles$,
   styles$: Observable<GraphicStyles>
   redraw: () => void
 }) {
-  let highlightIds = new Set<string>()
-  let unhighlightedOpacity = 1
-  let highlightFade = 1 // 清除 highlight 時，未 highlight 的圖形從 unhighlightedOpacity 淡回 1 的進度
-  let fadingFromIds = new Set<string>()
-  let highlightTimer: d3.Timer | null = null
-
-  combineLatest({
-    highlight: gridHighlight$.pipe(map(data => data.map(d => d.id))),
-    styles: styles$
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
-  ).subscribe(data => {
-    highlightTimer?.stop()
-    unhighlightedOpacity = data.styles.unhighlightedOpacity
-    if (data.highlight.length) {
-      highlightIds = new Set(data.highlight)
-      highlightFade = 1
-      redraw()
-      return
-    }
-    // 清除 highlight：以 200ms 淡回
-    fadingFromIds = highlightIds
-    highlightIds = new Set()
-    highlightFade = 0
-    highlightTimer = d3.timer(elapsed => {
-      const progress = Math.min(1, elapsed / HIGHLIGHT_CLEAR_DURATION)
-      highlightFade = d3.easeCubic(progress)
-      redraw()
-      if (progress >= 1) {
-        highlightTimer?.stop()
-        highlightTimer = null
-        fadingFromIds = new Set()
-      }
-    })
-  })
-
-  return {
-    getOpacity: (id: string) => {
-      if (highlightIds.size) {
-        return highlightIds.has(id) ? 1 : unhighlightedOpacity
-      }
-      if (highlightFade < 1 && fadingFromIds.size && !fadingFromIds.has(id)) {
-        return unhighlightedOpacity + (1 - unhighlightedOpacity) * highlightFade
-      }
-      return 1
-    },
-    // 所有圖形的透明度是否相同（皆為 1）
-    isOpacityUniform: () => !highlightIds.size && (highlightFade >= 1 || !fadingFromIds.size),
-    stop: () => {
-      highlightTimer?.stop()
-    }
-  }
+  const motion = createCanvasBubbleHighlight(redraw)
+  combineLatest({ highlight: gridHighlight$, styles: styles$ }).pipe(
+    takeUntil(destroy$), debounceTime(0)
+  ).subscribe(({ highlight, styles }) => motion.update(highlight.map(d => d.id), styles))
+  return motion
 }
 
 // 相對於 canvas（圖表）左上角的滑鼠座標（CSS 像素）

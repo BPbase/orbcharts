@@ -1,6 +1,6 @@
 ---
 title: 架構總覽
-description: 從高層次理解 OrbCharts v4——資料驅動的單向資料流、以 RxJS 管理狀態的 ChartContext、Plugin / Layer 系統，以及 D3.js 渲染。
+description: 從高層次理解 OrbCharts——資料驅動的單向資料流、以 RxJS 管理狀態的 ChartContext、Plugin / Layer 系統，以及 D3.js 渲染。
 nav:
   group: 進階
   order: 3
@@ -12,14 +12,14 @@ related:
 
 # 架構總覽
 
-本頁從高層次說明 OrbCharts v4 的運作方式，幫助你理解資料如何一路變成畫面上的圖。日常使用不需要這些細節，但在自訂 Plugin/Layer、除錯，或評估擴充可能性時會很有幫助。
+本頁從高層次說明 OrbCharts 的運作方式，幫助你理解資料如何一路變成畫面上的圖。日常使用不需要這些細節，但在自訂 Plugin/Layer、除錯，或評估擴充可能性時會很有幫助。
 
 ## 核心設計：資料驅動
 
-OrbCharts v4 是**資料驅動**的圖表函式庫。你提供資料與設定，函式庫負責把它們轉換並渲染成圖；整個過程是一條**單向資料流**：
+OrbCharts 是**資料驅動**的圖表函式庫。你提供資料與設定，函式庫負責把它們轉換並渲染成圖；整個過程是一條**單向資料流**：
 
 ```
-RawData ──(Encoding)──▶ ModelData ──(Plugin/Layer 計算)──▶ ComputedData ──(D3.js)──▶ SVG
+RawData ──(Encoding)──▶ ModelData ──(Plugin/Layer 計算)──▶ ComputedData ──▶ SVG / Canvas
 ```
 
 | 階段 | 內容 | 由誰處理 |
@@ -27,11 +27,11 @@ RawData ──(Encoding)──▶ ModelData ──(Plugin/Layer 計算)──▶
 | **RawData** | 你輸入的原始資料（物件陣列） | 使用者 |
 | **ModelData** | 依 Encoding 正規化後的模型資料 | OrbCharts 核心 |
 | **ComputedData** | 加上視覺座標的資料 | Plugin / Layer |
-| **SVG** | 實際畫到畫面上的元素 | Layer（用 D3.js） |
+| **SVG / Canvas** | 實際畫到畫面上的元素 | Layer（用 D3.js） |
 
 - **RawData → ModelData**：核心依 [Encoding](/docs/api/encoding) 把原始欄位映射到 `series`、`category`、`value` 等維度，並依資料格式（[ModelType](/docs/data-formats/overview)）正規化。
 - **ModelData → ComputedData**：Plugin/Layer 接手，計算每筆資料在畫面上的座標。
-- **ComputedData → SVG**：Layer 用 D3.js 把資料繪製成 SVG 元素。
+- **ComputedData → SVG / Canvas**：Layer 將座標與樣式繪成圖形。
 
 > **提示**：因為是單向資料流，你只要更新「來源」（資料、Encoding、Theme、參數），下游的計算與畫面就會自動跟著更新——這正是下面 RxJS 機制的作用。
 
@@ -65,15 +65,15 @@ OrbCharts（主容器）
 ```
 
 - **Plugin** 是一個完整的圖表邏輯單元：持有 Plugin 層級參數、組合一組 Layer，並可在初始化時計算共用資料。
-- **Layer** 是實際繪圖的單位，對應一個 SVG `<g>` 元素，負責一種視覺呈現。
+- **Layer** 負責一種視覺元素，例如長條、標籤或座標軸。
 
 **列出哪些 Layer，就顯示哪些 Layer**——這正是同一個 `GridPlot` 能畫出長條圖、折線圖、區域圖的原因（詳見 [Plugin 通用 API](/docs/api/plugin-api)）。
 
 Plugin 還能透過 **ExtendContext** 機制，把自己算好的衍生 Observable（例如座標轉換、highlight 狀態）注入 `context`，讓旗下各 Layer 共用同一份運算結果，避免重複計算。想自己打造圖表，請見 [自訂 Plugin](/docs/advanced/custom-plugin) 與 [自訂 Layer](/docs/advanced/custom-layer)。
 
-## 渲染：D3.js 與 SVG
+## SVG 與 Canvas 渲染
 
-Layer 用 **D3.js** 在自己的 `<g>` 元素內繪製：以 D3 scale 計算座標映射、以 D3 shape 產生 path、以 data join 與 transition 處理進出場與動畫。最終的 DOM 結構大致如下：
+支援雙渲染的圖表 Plugin 以 `graphicRenderer` 選擇資料圖形的繪製方式。Canvas 將圖形畫到畫布；座標軸與圖例仍可使用 SVG。選用 SVG 時，資料 Layer 的 DOM 結構如下：
 
 ```html
 <div id="chart">           <!-- 你提供的容器 -->
@@ -89,15 +89,12 @@ Layer 用 **D3.js** 在自己的 `<g>` 元素內繪製：以 D3 scale 計算座�
 
 ## 套件分層：core 不依賴 D3
 
-OrbCharts v4 在依賴關係上刻意分層：
+OrbCharts 在依賴關係上刻意分層：
 
 - **`@orbcharts/core`** — 框架核心、型別系統、Plugin/Layer 基礎設施與資料流。**只依賴 RxJS，不依賴 D3.js。**
-- **`@orbcharts/plugin-basic`** — 所有內建 Plugin 與 Layer。**D3.js 只在這裡使用**（在各 Layer 的繪製中）。
-- **`orbcharts`** — 統一 re-export 的整合包。
-
-這種分層讓「狀態與資料流」與「繪圖技術」解耦：core 不綁定任何渲染函式庫，繪圖細節留在 plugin 層，因此理論上也能以其他技術（如 Canvas）實作 Layer。
-
-> **提示**：core 與 plugin 都依賴 RxJS `^7`、D3 `^7`（D3 僅 plugin 需要）。
+- **`@orbcharts/plugin-basic`** 提供 GridPlot、PartitionPlot、Legend 等常用 Plugin。
+- **`@orbcharts/theme-basic`** 提供 17 款亮暗主題。
+- **`orbcharts`** 統一匯出 core、theme-basic 與 plugin-basic。密度、流向、集合與文字雲 Plugin 可[按需安裝](/docs/getting-started/installation)。
 
 ## 相關連結
 

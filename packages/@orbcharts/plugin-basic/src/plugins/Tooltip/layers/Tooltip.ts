@@ -24,7 +24,7 @@ export const Tooltip = defineSVGLayer<TooltipExtendContext, TooltipPluginParams,
       backgroundColorType: {
         toBe: 'ColorType',
         test: (value: any) => {
-          const colorTypes: ColorType[] = ['data', 'primary', 'secondary', 'dataContrast', 'background', 'none']
+          const colorTypes: ColorType[] = ['data', 'primary', 'secondary', 'dataContrast', 'background', 'positive', 'negative', 'none']
           return typeof value === 'string'
             && colorTypes.includes(value as ColorType)
         }
@@ -35,7 +35,7 @@ export const Tooltip = defineSVGLayer<TooltipExtendContext, TooltipPluginParams,
       strokeColorType: {
         toBe: 'ColorType',
         test: (value: any) => {
-          const colorTypes: ColorType[] = ['data', 'primary', 'secondary', 'dataContrast', 'background', 'none']
+          const colorTypes: ColorType[] = ['data', 'primary', 'secondary', 'dataContrast', 'background', 'positive', 'negative', 'none']
           return typeof value === 'string'
             && colorTypes.includes(value as ColorType)
         }
@@ -55,7 +55,7 @@ export const Tooltip = defineSVGLayer<TooltipExtendContext, TooltipPluginParams,
       textColorType: {
         toBe: 'ColorType',
         test: (value: any) => {
-          const colorTypes: ColorType[] = ['data', 'primary', 'secondary', 'dataContrast', 'background', 'none']
+          const colorTypes: ColorType[] = ['data', 'primary', 'secondary', 'dataContrast', 'background', 'positive', 'negative', 'none']
           return typeof value === 'string'
             && colorTypes.includes(value as ColorType)
         }
@@ -79,7 +79,8 @@ export const Tooltip = defineSVGLayer<TooltipExtendContext, TooltipPluginParams,
       layout$: context.layout$,
       event$: context.event$,
       SeriesDataMap$: context.SeriesDataMap$,
-      CategoryDataMap$: context.CategoryDataMap$
+      CategoryDataMap$: context.CategoryDataMap$,
+      locale$: context.locale$
     })
 
     return () => {

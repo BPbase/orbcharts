@@ -12,7 +12,9 @@ related:
 
 # Custom Plugin
 
-Built-in Plugins like `GridPlot` and `PartitionPlot` are all built with `defineSVGPlugin`. When the built-in Plugins don't fit your needs, you can use the same API to create your own.
+Built-in plot plugins use `definePlotPlugin`, which follows the `defineSVGPlugin` configuration and lifecycle. To participate in cross-dataset highlight, use this factory and supply `datasetIndex` and `styles.unhighlightedOpacity`. The source plot publishes `shared.hoveredDataset`; other plots dim their declared data layers and labels (layer index 7).
+
+Declare the names of layers that draw data marks in the plugin configuration’s `dataLayers` array to include their dataset in the automatic Legend while they are visible.
 
 > **Note**: This is an **advanced API**. It assumes you are comfortable with [Core Concepts](/docs/getting-started/core-concepts) and the [Plugin API](/docs/api/plugin-api), and have a basic understanding of RxJS Observables and D3.js. Most use cases never need a custom Plugin.
 
@@ -187,9 +189,11 @@ export const MyPlugin = defineSVGPlugin<
 Usage is identical to the built-in Plugins:
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [new MyPlugin({ padding: 30 })],
 })
@@ -199,7 +203,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ## Canvas variant
 
-`defineCanvasPlugin` takes exactly the same config fields as `defineSVGPlugin`. A Plugin's type is only the **default type** of its Layers: whether each Layer actually uses SVG or Canvas is decided by building it with `defineSVGLayer` or `defineCanvasLayer`, so one Plugin can mix both kinds of Layers (see the Canvas variant in [Custom Layer](/docs/advanced/custom-layer)).
+`defineCanvasPlugin` takes exactly the same config fields as `defineSVGPlugin`. A Plugin's type is only the **default type** of its Layers: whether each Layer actually uses SVG or Canvas depends on the setups supplied by the Layer and the Plugin’s `layerRenderer`, so one Plugin can mix both kinds of Layers (see the Canvas variant in [Custom Layer](/docs/advanced/custom-layer)).
 
 ```ts
 import { defineCanvasPlugin } from '@orbcharts/core'

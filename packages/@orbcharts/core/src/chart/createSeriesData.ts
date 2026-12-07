@@ -1,10 +1,23 @@
 import type { RawData, RawDataColumn, Encoding, ModelDataSeries, ModelDatumSeries, Theme } from '../types'
+import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
-import { getColorByFrom } from '../utils/colorUtils'
-import { resolveGroupKey } from '../utils/encodingUtils'
+import { getDatumColor } from '../utils/colorUtils'
+import { resolveGroupKey, applyValueFold, resolveSeriesColorKeys } from '../utils/encodingUtils'
+import type { SeriesColorKeys } from '../utils/encodingUtils'
+import { applyCategoryTime, isTimeCategory, sortNamesByTime } from '../utils/time'
 
-export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Theme): ModelDataSeries[] => {
+/**
+ * seriesColorKeys：整張圖共用的 series 顏色順序（見 resolveSeriesColorKeys），由 createChart 傳入；未提供時自行計算
+ */
+export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encoding, theme: Theme, seriesColorKeys?: SeriesColorKeys): ModelDataSeries[] => {
+  // encoding.color.by 為 'series' 時依 series 名稱在整張圖的顏色順序中的位置取色
+  const colorKeys = sourceEncoding.color.by === 'series'
+    ? (seriesColorKeys ?? resolveSeriesColorKeys(sourceRawData, sourceEncoding))
+    : null
+  // encoding.value.fold：多個數值欄位展開成 series
+  const { rawData, encoding } = applyValueFold(sourceRawData, sourceEncoding)
+
   // 依據 dataset 欄位將資料分組
   const datasetMap = new Map<string, RawDataColumn[]>()
   
@@ -106,7 +119,11 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
     // 這樣可確保相同的 category 在不同 series 中擁有相同的 categoryIndex
     const globalCategoryOrder: string[] = []
     const globalCategoryOrderSeen = new Set<string>()
-    if (encoding.category.sort === 'original') {
+    // time 排序只在類別宣告為時間時有效，否則視同 original
+    const categorySort = encoding.category.sort === 'time' && !isTimeCategory(encoding)
+      ? 'original'
+      : encoding.category.sort
+    if (categorySort === 'original') {
       // original：依照原始資料中 category 名稱出現的全域順序，不進行排序
       data.forEach((d) => {
         const categoryKey = resolveGroupKey(d, encoding.category, '')
@@ -124,6 +141,14 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
       // 不使用 push(...array)：類別數量很大時展開參數會超過呼叫堆疊上限
       Array.from(allCategoryNames)
         .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .forEach(name => globalCategoryOrder.push(name))
+    } else if (categorySort === 'time') {
+      // time：依時間先後排序（無法解析的排在最後）
+      const allCategoryNames = new Set<string>()
+      data.forEach((d) => {
+        allCategoryNames.add(resolveGroupKey(d, encoding.category, ''))
+      })
+      sortNamesByTime(Array.from(allCategoryNames))
         .forEach(name => globalCategoryOrder.push(name))
     } else if (Array.isArray(encoding.category.sort)) {
       // 自訂順序：指定的 category 優先，其餘依原始順序補上
@@ -162,7 +187,7 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
       // 處理每個 category
       const seriesData: ModelDatumSeries[] = []
 
-      if (encoding.category.sort === 'original' && encoding.value.aggregate === 'none') {
+      if (categorySort === 'original' && encoding.value.aggregate === 'none') {
         // sort=original + 不聚合：直接依照 seriesItems 的原始排列順序，不進行分組重排
         seriesItems.forEach((d, index) => {
           const categoryName = resolveGroupKey(d, encoding.category, '')
@@ -170,17 +195,21 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
           const value = (d as any)[encoding.value.from]
           seriesData.push({
             id: d.id || `${datasetName}-${seriesName}-${categoryName}-${index}`,
+            idGenerated: !d.id,
             index: categoryIndex, // Series 模式下 index 對應 categoryIndex
             modelType: 'series',
             name: d.name || '',
             data: d.data,
             value: typeof value === 'number' ? value : null,
-            color: getColorByFrom(encoding.color.by, {
+            color: getDatumColor(encoding, {
               index: categoryIndex,
               seriesIndex,
               categoryIndex,
-              datasetIndex
-            }, theme),
+              datasetIndex,
+              series: seriesName,
+              category: categoryName,
+              dataset: datasetName
+            }, theme, colorKeys),
             series: seriesName,
             seriesIndex,
             category: categoryName,
@@ -217,17 +246,21 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
               const value = (d as any)[encoding.value.from]
               return {
                 id: d.id || `${datasetName}-${seriesName}-${categoryName}-${index}`,
+                idGenerated: !d.id,
                 index: categoryIndex, // Series 模式下 index 對應 categoryIndex
                 modelType: 'series',
                 name: d.name || '',
                 data: d.data,
                 value: typeof value === 'number' ? value : null,
-                color: getColorByFrom(encoding.color.by, { 
+                color: getDatumColor(encoding, { 
                   index: categoryIndex, 
                   seriesIndex,
                   categoryIndex,
-                  datasetIndex
-                }, theme),
+                  datasetIndex,
+                  series: seriesName,
+                  category: categoryName,
+                  dataset: datasetName
+                }, theme, colorKeys),
                 series: seriesName,
                 seriesIndex,
                 category: categoryName,
@@ -270,17 +303,21 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
             const firstItem = categoryItems[0]
             const modelData: ModelDatumSeries = {
               id: firstItem.id || `${datasetName}-${seriesName}-${categoryName}-aggregated`,
+              idGenerated: !firstItem.id,
               index: categoryIndex, // Series 模式下 index 對應 categoryIndex
               modelType: 'series',
               name: firstItem.name || categoryName,
               data: firstItem.data,
               value: aggregatedValue,
-              color: getColorByFrom(encoding.color.by, { 
+              color: getDatumColor(encoding, { 
                 index: categoryIndex, 
                 seriesIndex,
                 categoryIndex,
-                datasetIndex
-              }, theme),
+                datasetIndex,
+                series: seriesName,
+                category: categoryName,
+                dataset: datasetName
+              }, theme, colorKeys),
               series: seriesName,
               seriesIndex,
               category: categoryName,
@@ -296,6 +333,12 @@ export const createSeriesData = (rawData: RawData, encoding: Encoding, theme: Th
 
     result.push(gridData)
   })
+
+  // encoding.color.by 為 'value' 時依數值重新上色
+  // 類別為時間時寫入 categoryTime
+  result.forEach(dataset => applyCategoryTime(dataset, encoding))
+
+    applyValueColors(result.map(dataset => dataset.flat()), 'series', encoding, theme)
 
   return result
 }

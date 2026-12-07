@@ -1,6 +1,6 @@
 ---
 title: Architecture Overview
-description: A high-level look at OrbCharts v4—data-driven one-way data flow, a ChartContext that manages state with RxJS, the Plugin / Layer system, and D3.js rendering.
+description: A high-level look at OrbCharts—data-driven one-way data flow, a ChartContext that manages state with RxJS, the Plugin / Layer system, and D3.js rendering.
 nav:
   group: Advanced
   order: 3
@@ -12,14 +12,14 @@ related:
 
 # Architecture Overview
 
-This page explains how OrbCharts v4 works at a high level, to help you understand how data becomes a chart on screen. You don't need these details for everyday use, but they're helpful when building custom Plugins/Layers, debugging, or assessing extensibility.
+This page explains how OrbCharts works at a high level, to help you understand how data becomes a chart on screen. You don't need these details for everyday use, but they're helpful when building custom Plugins/Layers, debugging, or assessing extensibility.
 
 ## Core design: data-driven
 
-OrbCharts v4 is a **data-driven** charting library. You provide data and configuration, and the library transforms and renders them into a chart. The whole process is a **one-way data flow**:
+OrbCharts is a **data-driven** charting library. You provide data and configuration, and the library transforms and renders them into a chart. The whole process is a **one-way data flow**:
 
 ```
-RawData ──(Encoding)──▶ ModelData ──(Plugin/Layer compute)──▶ ComputedData ──(D3.js)──▶ SVG
+RawData ──(Encoding)──▶ ModelData ──(Plugin/Layer compute)──▶ ComputedData ──▶ SVG / Canvas
 ```
 
 | Stage | Content | Handled by |
@@ -27,11 +27,11 @@ RawData ──(Encoding)──▶ ModelData ──(Plugin/Layer compute)──�
 | **RawData** | The raw data you provide (array of objects) | You |
 | **ModelData** | Model data normalized by Encoding | OrbCharts core |
 | **ComputedData** | Data with visual coordinates added | Plugin / Layer |
-| **SVG** | The elements actually drawn on screen | Layer (via D3.js) |
+| **SVG / Canvas** | The elements actually drawn on screen | Layer (via D3.js) |
 
 - **RawData → ModelData**: the core maps raw fields to dimensions such as `series`, `category`, `value` per the [Encoding](/docs/api/encoding), and normalizes by data format ([ModelType](/docs/data-formats/overview)).
 - **ModelData → ComputedData**: Plugins/Layers take over and compute each datum's on-screen coordinates.
-- **ComputedData → SVG**: Layers render the data into SVG elements with D3.js.
+- **ComputedData → SVG / Canvas**: each layer draws its computed marks using its renderer.
 
 > **Tip**: Because the flow is one-way, you only update the "sources" (data, Encoding, Theme, params) and the downstream compute and rendering update automatically—exactly what the RxJS mechanism below provides.
 
@@ -65,15 +65,15 @@ OrbCharts (root container)
 ```
 
 - A **Plugin** is a complete chart logic unit: it holds Plugin-level params, composes a set of Layers, and can compute shared data during setup.
-- A **Layer** is the actual drawing unit, corresponding to one SVG `<g>` element and rendering one kind of visual.
+- A **Layer** draws one visual element, such as bars, labels or an axis.
 
 **The Layers you list are the Layers that get shown**—that is exactly why a single `GridPlot` can render a bar chart, a line chart, or an area chart (see [Plugin API](/docs/api/plugin-api)).
 
 A Plugin can also use the **ExtendContext** mechanism to inject its own derived Observables (such as coordinate transforms or highlight state) into `context`, so its Layers share the same computed result and avoid redundant computation. To build your own chart, see [Custom Plugin](/docs/advanced/custom-plugin) and [Custom Layer](/docs/advanced/custom-layer).
 
-## Rendering: D3.js and SVG
+## SVG and Canvas rendering
 
-Layers draw inside their own `<g>` element using **D3.js**: D3 scales compute coordinate mappings, D3 shapes generate paths, and data joins and transitions handle enter/exit and animation. The resulting DOM structure looks roughly like:
+For plugins that support both renderers, `graphicRenderer` selects how data marks are drawn. Canvas paints marks on a drawing surface; axes and legends can still use SVG. With SVG data marks the DOM looks like this:
 
 ```html
 <div id="chart">           <!-- the container you provide -->
@@ -89,15 +89,12 @@ Layers draw inside their own `<g>` element using **D3.js**: D3 scales compute co
 
 ## Package layering: core does not depend on D3
 
-OrbCharts v4 is deliberately layered in its dependencies:
+OrbCharts is deliberately layered in its dependencies:
 
 - **`@orbcharts/core`** — the framework core, type system, Plugin/Layer infrastructure, and data flow. **It depends only on RxJS, not on D3.js.**
-- **`@orbcharts/plugin-basic`** — all built-in Plugins and Layers. **D3.js is used only here** (inside each Layer's rendering).
-- **`orbcharts`** — the all-in-one re-export bundle.
-
-This layering decouples "state and data flow" from "rendering technology": the core is not tied to any rendering library, and rendering details stay in the plugin layer—so Layers could in principle be implemented with other technologies (such as Canvas).
-
-> **Tip**: Both core and plugin depend on RxJS `^7` and D3 `^7` (D3 only needed by the plugin layer).
+- **`@orbcharts/plugin-basic`** provides common plugins such as GridPlot, PartitionPlot and Legend.
+- **`@orbcharts/theme-basic`** provides 17 light/dark presets.
+- **`orbcharts`** re-exports core, theme-basic and plugin-basic. [Install specialized plugins](/docs/getting-started/installation) separately for density, flow, set and word cloud charts.
 
 ## Related
 

@@ -1,9 +1,12 @@
+import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
+  distinctUntilChanged,
   shareReplay,
   map, 
   combineLatest,
   debounceTime} from 'rxjs'
 
+import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import type { LegendExtendContext, LegendPluginParams, LegendAllLayerParams, LegendShared } from './types'
 import type { Padding } from '../../types/PluginParams'
 import { ZERO_PADDING } from '../../utils/requiredPadding'
@@ -31,15 +34,20 @@ export const Legend = defineSVGPlugin<
   layers: [LegendLayer],
   setup: (props) => {
 
-    const selectedSeriesData$ = combineLatest({
-      seriesData: props.context.seriesData$,
-      datasetIndex: props.pluginParams$.pipe(
-        map(pluginParams => pluginParams.datasetIndex)
-      )
-    }).pipe(
-      debounceTime(0),
-      map(({ seriesData, datasetIndex }) => seriesData[datasetIndex]),
-      shareReplay(1)
+    const datasetIndices$ = combineLatest([props.pluginParams$, props.context.plugins$]).pipe(
+      map(([params, plugins]) => {
+        if (params.datasetIndex !== 'auto') return [params.datasetIndex]
+        const indices = plugins
+          .filter(p => p.hasVisibleDataLayer)
+          .map(p => p.params.datasetIndex)
+          .filter((index): index is number => Number.isInteger(index) && index >= 0)
+        return [...new Set(indices)].sort((a, b) => a - b)
+      }),
+      distinctUntilChanged((a, b) => a.length === b.length && a.every((v, i) => v === b[i])),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+    const selectedSeriesData$ = combineLatest([props.context.seriesData$, datasetIndices$]).pipe(
+      map(([datasets, indices]) => indices.map(index => datasets[index] ?? []))
     )
 
     const layout$ = layoutObservable({
@@ -92,6 +100,7 @@ export const Legend = defineSVGPlugin<
 
     const extendsContext: LegendExtendContext = {
       layout$,
+      datasetIndices$,
       fontSizePx$,
       SeriesDataMap$,
       CategoryDataMap$,
@@ -113,7 +122,8 @@ export const Legend = defineSVGPlugin<
         toBeTypes: ['object'],
       },
       datasetIndex: {
-        toBeTypes: ['number']
+        toBe: "non-negative integer | 'auto'",
+        test: value => value === 'auto' || (Number.isInteger(value) && value >= 0)
       }
     })
     if (params.styles) {
@@ -130,9 +140,7 @@ export const Legend = defineSVGPlugin<
         unhighlightedOpacity: {
           toBeTypes: ['number']
         },
-        transitionDuration: {
-          toBeTypes: ['number']
-        },
+        ...MOTION_VALIDATOR_RULES,
         transitionEase: {
           toBeTypes: ['string']
         }
@@ -141,20 +149,7 @@ export const Legend = defineSVGPlugin<
         return stylesResult
       }
       if (params.styles.padding) {
-        const paddingResult = validateObject(params.styles.padding, {
-          top: {
-            toBeTypes: ['number']
-          },
-          right: {
-            toBeTypes: ['number']
-          },
-          bottom: {
-            toBeTypes: ['number']
-          },
-          left: {
-            toBeTypes: ['number']
-          }
-        })
+        const paddingResult = validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
         if (paddingResult.status === 'error') {
           return paddingResult
         }

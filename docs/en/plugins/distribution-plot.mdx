@@ -1,0 +1,114 @@
+---
+title: DistributionPlot
+description: Compare sample frequencies, interquartile ranges and individual observations across series.
+nav:
+  group: Plugins
+  order: 10
+related:
+  - /docs/data-formats/multivariate
+  - /docs/api/encoding
+  - /docs/plugins/tooltip
+---
+
+# DistributionPlot
+
+Each row is a sample and its series determines the group. Groups occupy separate rows and share a horizontal numeric scale. Use the same data and encoding for all three charts.
+
+```ts
+import { orionSpur } from '@orbcharts/theme-basic'
+import { OrbCharts } from '@orbcharts/core'
+import { DistributionPlot, Tooltip } from '@orbcharts/plugin-basic'
+
+const plot = new DistributionPlot({ Histogram: {}, ValueAxis: {} })
+const chart = new OrbCharts(element, {
+  theme: orionSpur,
+  data: [
+    { id: 'a1', series: 'A', seconds: 16 },
+    { id: 'a2', series: 'A', seconds: 20 },
+    { id: 'b1', series: 'B', seconds: 18 },
+  ],
+  encoding: { multivariate: [{ from: 'seconds', name: 'Seconds' }] },
+  plugins: [plot, new Tooltip()],
+})
+plot.showOnly(['BoxPlot', 'Strip', 'ValueAxis'])
+```
+
+| Plugin parameter | Default | Purpose |
+|---|---|---|
+| `sampleDimensions` | `'auto'` | Uses the first dimension. A one-element array selects a dimension by name or zero-based index. Only finite values enter the sample statistics. |
+| `datasetIndex` | `0` | Selects the dataset. |
+| `visibleFilter` | `() => true` | Selects the samples used for statistics, marks and the numeric domain. |
+| `graphicRenderer` | `'canvas'` | Switch to `'svg'` at runtime. |
+| `styles` | 20 px padding on each side, 300 ms transitions | Controls padding and highlighting. Axis labels and legends reserve space automatically. |
+
+## Histogram
+
+Histogram and ValueAxis are visible by default. Set `binCount` to a positive integer or use the default `'auto'`. Automatic binning uses Sturges' rule to suggest a bin count. d3.bin determines the actual boundaries. All series share bin boundaries and a frequency scale. Hover a bar to inspect the interval and count.
+
+## BoxPlot
+
+With `boxDimensions: 'auto'`, each series supplies samples for the first quartile, median and third quartile using d3's linear interpolation. Whiskers reach the outermost observations within 1.5 interquartile ranges of the box. Points beyond those fences are shown individually.
+
+For precomputed summaries, include all five fields in `encoding.multivariate` and set `BoxPlot: { boxDimensions: ['Low', 'Q1', 'Median', 'Q3', 'High'] }`. Names or indices select the lower whisker, first quartile, median, third quartile and upper whisker in that order. Each valid row produces a box. Rows with missing or unordered statistics are skipped.
+
+## Strip
+
+Each finite observation is drawn as a point. The default `radius` is 4 pixels. Vertical jitter derives from the sample ID and stays stable across redraws and renderer changes. Overlay Strip on BoxPlot to inspect individual observations within their group.
+
+## ValueAxis
+
+The horizontal axis displays numeric sample values, with a series label for each row. When Histogram is active, a small scale on the left indicates frequency. This auxiliary layer uses SVG. The `tickFormat` parameter accepts a shared `NumberFormat` and defaults to locale-aware `'auto'`.
+
+## SwarmBubble
+
+Arranges sample bubbles along the numeric axis using force-directed X alignment (`forceX`) and collision avoidance (`forceCollide`) so nearby observations never overlap. Supports both `svg` and `canvas`.
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `radiusRange` | `[number, number]` | `[5, 14]` | Min and max bubble radius (px), scaled by area. |
+| `sizeDimension` | `'auto' \| 'none' \| string \| number` | `'auto'` | Dimension controlling bubble size; `'auto'` uses the 2nd dimension when present or falls back to the sample dimension, `'none'` uses uniform radius. |
+| `collisionSpacing` | `number` | `1.5` | Spacing between colliding bubbles (px). |
+
+## Beeswarm
+
+Shares the same force-directed collision layout as `SwarmBubble` with a fixed dot radius for classic beeswarm plots. Supports both `svg` and `canvas`.
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `radius` | `number` | `4.5` | Dot radius (px). |
+| `collisionSpacing` | `number` | `1.5` | Spacing between colliding dots (px). |
+
+## Violin
+
+Draws symmetrical Gaussian kernel density estimation (KDE) profiles per series. Positioned beneath `BoxPlot` so you can overlay `Violin` + `BoxPlot` or `Strip` cleanly. Supports both `svg` and `canvas`.
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `bandwidth` | `number \| 'auto'` | `'auto'` | KDE bandwidth; `'auto'` uses Silverman's rule of thumb. |
+| `fillOpacity` | `number` | `0.35` | Area fill opacity (`0`–`1`). |
+| `strokeWidth` | `number` | `1.5` | Outline stroke width (px). |
+
+## Ridgeline
+
+Stacks per-series kernel density curves vertically with configurable overlap (joyplot) to compare peaks and skewness across groups. Supports both `svg` and `canvas`.
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `bandwidth` | `number \| 'auto'` | `'auto'` | KDE bandwidth; `'auto'` uses Silverman's rule of thumb. |
+| `overlap` | `number` | `1.5` | Vertical overlap multiplier (`0.5`–`4`) between adjacent ridges. |
+| `fillOpacity` | `number` | `0.72` | Area fill opacity (`0`–`1`). |
+| `strokeWidth` | `number` | `1.5` | Outline stroke width (px). |
+
+## Statistic labels
+
+Each label defaults to `auto`, using Chinese for Chinese locales and English otherwise. Override individual fields with e.g. `new DistributionPlot({ Histogram: { countLabel: 'Observations' } })`.
+
+| Layer | Label parameters |
+|---|---|
+| Histogram | `fromLabel`, `toLabel`, `countLabel` |
+| BoxPlot | `lowLabel`, `q1Label`, `medianLabel`, `q3Label`, `highLabel` |
+| Violin / Ridgeline | `countLabel`, `meanLabel`, `medianLabel`, `minLabel`, `maxLabel` |
+
+## Axis titles
+
+`ValueAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).

@@ -15,7 +15,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="border-t border-border/40">
-      <div className="container max-w-screen-2xl mx-auto px-4 md:px-6 py-10">
+      <div className="w-full max-w-site mx-auto px-4 md:px-6 py-10">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           {/* Brand */}
           <div className="flex flex-col items-center md:items-start gap-1">

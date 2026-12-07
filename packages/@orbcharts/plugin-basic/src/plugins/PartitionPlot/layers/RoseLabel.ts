@@ -54,11 +54,11 @@ const textClassName = createClassName(pluginName, layerName, 'text')
 
 const pieOuterCentroid = 2
 
-function makeRenderData ({ pieData, labelCentroid, arcScaleType, maxValue, axisWidth, outerRadius, lineStartCentroid, layerParams }: {
+function makeRenderData ({ pieData, labelCentroidFactor, sizeScaleType, maxValue, axisWidth, outerRadius, lineStartCentroid, layerParams }: {
   pieData: PieDatum[]
   // arc: d3.Arc<any, d3.DefaultArcObject>
-  labelCentroid: number
-  arcScaleType: 'area' | 'radius'
+  labelCentroidFactor: number
+  sizeScaleType: 'area' | 'radius'
   maxValue: number
   axisWidth: number
   outerRadius: number
@@ -68,7 +68,7 @@ function makeRenderData ({ pieData, labelCentroid, arcScaleType, maxValue, axisW
 
   const outerRadiusWidth = (axisWidth / 2) * outerRadius
 
-  const exponent = arcScaleType === 'area'
+  const exponent = sizeScaleType === 'area'
     ? 0.5 // 比例映射面積（0.5為取平方根）
     : 1 // 比例映射半徑
 
@@ -99,10 +99,10 @@ function makeRenderData ({ pieData, labelCentroid, arcScaleType, maxValue, axisW
         lineStartY: _y * lineStartCentroid,
         lineStartMouseoverX: _mouseoverX * lineStartCentroid,
         lineStartMouseoverY: _mouseoverY * lineStartCentroid,
-        x: _x * labelCentroid!,
-        y: _y * labelCentroid!,
-        mouseoverX: _mouseoverX * labelCentroid!,
-        mouseoverY: _mouseoverY * labelCentroid!,
+        x: _x * labelCentroidFactor!,
+        y: _y * labelCentroidFactor!,
+        mouseoverX: _mouseoverX * labelCentroidFactor!,
+        mouseoverY: _mouseoverY * labelCentroidFactor!,
         textWidth: 0, // 後面再做計算
         collisionShiftX: 0, // 後面再做計算
         collisionShiftY: 0, // 後面再做計算
@@ -177,8 +177,9 @@ function renderLabel ({ labelGSelection, data, layerParams, pluginParams, theme,
 }
 
 // 獲取每個文字元素的邊界框並檢查是否重疊
-function resolveCollisions(textSelection: d3.Selection<SVGTextElement, RenderDatum, any, any>, data: RenderDatum[], fontSizePx: number) {
+function resolveCollisions(textSelection: d3.Selection<SVGTextElement, RenderDatum, any, any>, fontSizePx: number) {
   const textArray = textSelection.nodes();
+  const data = textSelection.data()
   const padding = fontSizePx  // 調整文字間的間距
   
   // 存儲每個標籤的當前位置
@@ -322,20 +323,21 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
   ids: string[]
   pluginParams: PartitionPlotPluginParams
 }) {
+  const duration = ids.length ? pluginParams.styles.highlightEnterDuration : pluginParams.styles.highlightLeaveDuration
   textSelection.interrupt('highlight')
   lineSelection.interrupt('highlight')
   
   if (!ids.length) {
     textSelection
       .transition('highlight')
-      .duration(200)
+      .duration(duration)
       .attr('transform', (d) => {
         return `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
       })
       .style('opacity', 1)
     lineSelection
       .transition('highlight')
-      .duration(200)
+      .duration(duration)
       .style('opacity', 1)
     return
   }
@@ -345,17 +347,15 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
 
     if (ids.includes(d.pieDatum.data.id)) {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', 1)
-        .transition('highlight')
-        .duration(200)
         .attr('transform', (d) => {
           return `translate(${d.mouseoverX + d.collisionShiftX},${d.mouseoverY + d.collisionShiftY})`
         })
     } else {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', pluginParams.styles.unhighlightedOpacity)
-        .transition('highlight')
-        .duration(200)
         .attr('transform', (d) => {
           return `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
         })
@@ -366,14 +366,12 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
 
     if (ids.includes(d.pieDatum.data.id)) {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', 1)
-        .transition('highlight')
-        .duration(200)
     } else {
       segment
+        .transition('highlight').duration(duration)
         .style('opacity', pluginParams.styles.unhighlightedOpacity)
-        .transition('highlight')
-        .duration(200)
     }
   })
 }
@@ -394,6 +392,7 @@ function createEachPieLabel (context: {
   eventTrigger$: Subject<EventData>
 }) {
   const destroy$ = new Subject()
+  let collisionTimer: ReturnType<typeof setTimeout>
 
   context.containerSelection.selectAll('g').remove()
 
@@ -420,9 +419,9 @@ function createEachPieLabel (context: {
   const lineStartCentroid$ = context.layerParams$.pipe(
     takeUntil(destroy$),
     map(d => {
-      return d.labelCentroid >= pieOuterCentroid
+      return d.labelCentroidFactor >= pieOuterCentroid
         ? pieOuterCentroid // 當 label在 pie的外側時，線條從 pie的邊緣開始
-        : d.labelCentroid // 當 label在 pie的內側時，線條從 label未偏移前的位置開始
+        : d.labelCentroidFactor // 當 label在 pie的內側時，線條從 label未偏移前的位置開始
 
     })
   )
@@ -438,8 +437,8 @@ function createEachPieLabel (context: {
     fontSizePx: context.fontSizePx$,
     lineStartCentroid: lineStartCentroid$
   }).pipe(
-    takeUntil(destroy$),
     switchMap(async (d) => d),
+    takeUntil(destroy$),
   ).subscribe(data => {
 
     const eachAngle = Math.PI * 2 / data.containerVisibleComputedSortedData.length
@@ -459,8 +458,8 @@ function createEachPieLabel (context: {
 
     renderData = makeRenderData({
       pieData,
-      labelCentroid: data.layerParams.labelCentroid,
-      arcScaleType: data.layerParams.arcScaleType,
+      labelCentroidFactor: data.layerParams.labelCentroidFactor,
+      sizeScaleType: data.layerParams.sizeScaleType,
       maxValue: data.maxValue,
       axisWidth: data.shorterSideWith,
       outerRadius: data.layerParams.outerRadius,
@@ -481,9 +480,10 @@ function createEachPieLabel (context: {
     })
 
     // 等 label 本身的 transition 結束後再進行碰撞檢測
-    setTimeout(() => {
+    clearTimeout(collisionTimer)
+    collisionTimer = setTimeout(() => {
       // 偏移 label
-      resolveCollisions(textSelection, renderData, data.fontSizePx)
+      resolveCollisions(textSelection, data.fontSizePx)
 
       const lineSelection = renderLine({ lineGSelection, data: renderData, layerParams: data.layerParams, theme: data.theme })
 
@@ -515,6 +515,7 @@ function createEachPieLabel (context: {
   })
 
   return () => {
+    clearTimeout(collisionTimer)
     destroy$.next(undefined)
   }
 }
@@ -530,7 +531,7 @@ export const RoseLabel = defineSVGLayer<PartitionPlotExtendContext, PartitionPlo
       outerRadius: {
         toBeTypes: ['number'],
       },
-      labelCentroid: {
+      labelCentroidFactor: {
         toBeTypes: ['number'],
       },
       labelFn: {
@@ -539,7 +540,7 @@ export const RoseLabel = defineSVGLayer<PartitionPlotExtendContext, PartitionPlo
       labelColorType: {
         toBeOption: 'ColorType'
       },
-      arcScaleType: {
+      sizeScaleType: {
         toBe: '"area" | "radius"',
         test: (value: any) => value === 'area' || value === 'radius'
       },

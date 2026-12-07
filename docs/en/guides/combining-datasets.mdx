@@ -1,0 +1,29 @@
+---
+title: Mapping data to multiple plugins
+description: Choose between datasetIndex and fold using two dual-axis charts.
+nav:
+  group: Guides
+  order: 2
+---
+
+# Mapping data to multiple plugins
+
+Start with what one source row represents. Both examples overlay two GridPlot instances; the shape of the source tables determines how each plot gets its rows.
+
+## Two tables, one per plot
+
+In [Bar + Line Combo](/playground/grid-plot-bar-line), quarterly revenue and orders come from separate tables. Pass `data: [revenueRows, orderRows]`. Set `datasetIndex: 0` on the bar GridPlot and `datasetIndex: 1` on the line GridPlot. Both share quarters as categories and use their own value axes.
+
+## One table with multiple measure columns
+
+In [Dual Axes from a Wide Table](/playground/grid-plot-fold-dual-axis), each row holds both revenue and growth rate. Both plugins read the same dataset. Fold the columns into named series, then select a series for each plot. Place the growth axis opposite the revenue axis to distinguish percentages from amounts.
+```js
+const encoding = { value: { fold: [
+  { from: 'revenue', name: 'Revenue' },
+  { from: 'growthRate', name: 'Growth rate' },
+] } }
+const plugins = [
+  new GridPlot({ visibleFilter: d => d.series === 'Revenue', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+  new GridPlot({ visibleFilter: d => d.series === 'Growth rate', Line: {}, ValueAxis: { opposite: true } }),
+]
+```

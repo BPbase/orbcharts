@@ -17,16 +17,16 @@ related:
 
 ## 資料流
 
-OrbCharts 是**資料驅動**的：你提供原始資料，函式庫負責一連串轉換，最終輸出 SVG。整個流程如下：
+OrbCharts 是**資料驅動**的：你提供原始資料，函式庫負責一連串轉換，最終渲染為 SVG 或 Canvas。整個流程如下：
 
 ```text
-RawData ──(Encoding 欄位對應)──▶ ModelData ──(Plugin 計算座標 + Theme 上色)──▶ SVG
+RawData ──(Encoding 欄位對應)──▶ ModelData ──(Plugin 計算座標 + Theme 上色)──▶ SVG / Canvas
 ```
 
 1. **RawData**：你提供的原始資料陣列。
 2. **Encoding**：把原始欄位對應到 OrbCharts 內部使用的欄位（例如指定哪個欄位作為 `value`、是否聚合）。
 3. **ModelData**：經過對應與計算後的標準化資料，這也是你在事件（如點擊、Tooltip）中拿到的結構。
-4. **Plugin + Theme**：Plugin 計算每筆資料的座標與形狀，Theme 決定顏色，最終渲染成 SVG。
+4. **Plugin + Theme**：Plugin 計算每筆資料的座標與形狀，Theme 決定顏色，最終渲染成 SVG 或 Canvas。
 
 ## 5 種資料格式
 
@@ -34,10 +34,10 @@ OrbCharts 用 `ModelType` 區分資料的「形狀」。不同的資料格式對
 
 | ModelType | 說明 | 對應 Plugin |
 |---|---|---|
-| `'series'` | 分類數值（每筆一個數值） | PartitionPlot、CategoricalPlot |
-| `'grid'` | 類別軸 × 數值軸 | GridPlot、RacingPlot、RankedPlot |
-| `'multivariate'` | 多維數值（如 XY 散佈） | ScatterPlot |
-| `'graph'` | 節點與連線 | NetworkPlot |
+| `'series'` | 分類數值（每筆一個數值） | PartitionPlot、OrbitPlot、WordCloudPlot、SetPlot |
+| `'grid'` | 類別軸 × 數值軸 | GridPlot、RacingPlot、RankPlot、MatrixPlot、PolarPlot |
+| `'multivariate'` | 多維數值（如 XY 散佈） | ScatterPlot、RangePlot、DistributionPlot、TimelinePlot、ScatterPlotWithHexbin |
+| `'graph'` | 節點與連線 | NetworkPlot、FlowPlot、MatrixPlot（鄰接矩陣） |
 | `'tree'` | 層級結構 | HierarchyPlot |
 
 > **提示**：先想清楚「我的資料是什麼形狀」，再選對應的格式與 Plugin。完整說明請見 [資料格式概述](/docs/data-formats/overview)。
@@ -60,9 +60,11 @@ new PartitionPlot({ Pie: {} })   // 只顯示 Pie Layer → 圓餅圖
 `Theme` 控制整張圖表的**色彩與明暗模式**。它與資料、Plugin 解耦——切換 Theme 不需要改動資料或 Plugin。Layer 參數中常見的 `ColorType`（如 `'data'`、`'primary'`）就是指向 Theme 中定義的色彩。
 
 ```ts
+import { orionSpur } from 'orbcharts'
+
 const chart = new OrbCharts(element, {
   data,
-  theme: { colorScheme: 'dark' },
+  theme: { ...orionSpur, colorScheme: 'dark' },
   plugins: [/* ... */],
 })
 ```
@@ -96,15 +98,15 @@ chart.resize({ width: 800, height: 500 })
 OrbCharts 的建構式為：
 
 ```ts
-new OrbCharts(element, options?)
+new OrbCharts(element, options)
 ```
 
-`options` 為 `PartialChartOptions`，所有欄位皆可選填：
+`options` 為 `PartialChartOptions`，只有 `theme` 必填。
 
 ```ts
 interface PartialChartOptions {
   size?: SizeConfig        // 尺寸（預設 'auto'）
-  theme?: PartialTheme     // 主題
+  theme: ThemePreset     // 主題
   data?: RawData           // 原始資料
   encoding?: Encoding      // 欄位對應
   plugins?: Plugin[]       // Plugin 列表

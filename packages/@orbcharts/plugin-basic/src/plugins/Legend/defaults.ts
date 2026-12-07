@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { LegendLegendParams, LegendPluginParams } from './types'
 
 export const DEFAULT_LEGEND_PLUGIN_PARAMS: LegendPluginParams = {
@@ -11,18 +12,19 @@ export const DEFAULT_LEGEND_PLUGIN_PARAMS: LegendPluginParams = {
     highlightTarget: 'datum',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
-    transitionDuration: 800,
+    ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
   visibleFilter: (datum) => true,
   sort: null,
-  datasetIndex: 0
+  datasetIndex: 'auto'
 }
 DEFAULT_LEGEND_PLUGIN_PARAMS.visibleFilter.toString = () => '(datum) => true'
 
 export const DEFAULT_LEGEND_LEGEND_PARAMS: LegendLegendParams = {
   // position: 'right',
   // justify: 'end',
+  items: 'auto',
   placement: 'bottom',
   padding: 5,
   // offset: [0, 0],
@@ -33,5 +35,7 @@ export const DEFAULT_LEGEND_LEGEND_PARAMS: LegendLegendParams = {
   listRectHeight: 14,
   listRectRadius: 0,
   // highlightEvent: false
-  textColorType: 'primary'
+  textColorType: 'primary',
+  legendType: 'auto',
+  valueFormat: 'auto'
 }

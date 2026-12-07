@@ -1,6 +1,6 @@
 ---
 title: RacingPlot
-description: RacingPlot 是 grid 資料格式的核心 Plugin，依時間幀逐幀播放，呈現動態排名競賽長條圖。
+description: RacingPlot 是 grid 資料格式的核心 Plugin，依時間幀逐幀播放，呈現動態排名競賽長條圖與競賽泡泡圖。
 nav:
   group: Plugins
   order: 6
@@ -20,13 +20,16 @@ related:
 
 ## 支援的圖表
 
-- [競賽長條圖（Racing Chart）](#競賽長條圖) — `RacingBar`、`ValueLabel`、`SeriesLabel`、`CounterText`、`ValueAxis` Layer
+- [競賽長條圖（Racing Chart）](#競賽長條圖) — `RacingBar`、`ValueLabel`、`SeriesLabel`、`FrameLabel`、`ValueAxis` Layer
+- [競賽泡泡圖（Racing Bubble）](#競賽泡泡圖) — `RacingBubble`、`FrameLabel` Layer
+- [競賽折線圖](#競賽折線圖) — `RacingLine`, `RacingAxes`, `FrameLabel`
 
 ## 快速開始
 
-最少的設定就能播放一張競賽長條圖。RacingPlot 預設會顯示 `RacingBar`、`ValueLabel`、`SeriesLabel`、`CounterText`、`ValueAxis` 全部 Layer：
+最少的設定就能播放一張競賽長條圖。RacingPlot 預設會顯示 `RacingBar`、`ValueLabel`、`SeriesLabel`、`FrameLabel`、`ValueAxis` 全部 Layer：
 
 ```ts
+import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import type { RawData } from '@orbcharts/core'
 import { RacingPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
@@ -39,9 +42,10 @@ const data: RawData = [
 ]
 
 const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: orionSpur,
   data,
   plugins: [
-    new RacingPlot({ autorun: true, loop: true, frameInterval: 300 }),
+    new RacingPlot({ autoplay: true, loop: true, frameInterval: 300 }),
     new Tooltip(),
     new Legend(),
   ],
@@ -52,11 +56,11 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 > **提示**：圖表預設會填滿容器，請設定 `#chart` 容器的寬高。詳見 [核心概念](/docs/getting-started/core-concepts)。
 
-這份 `grid` 資料每筆包含 `series`、`category`、`value`：與一般長條圖不同，RacingPlot 將 `category` 當作「時間幀」，圖表會依 `category` 順序（如 `2000`、`2001`）逐幀播放；每一幀依各 `series` 的 `value` 重新排名並重繪長條，`CounterText` 通常用來顯示目前的幀（`category`）。
+這份 `grid` 資料每筆包含 `series`、`category`、`value`：與一般長條圖不同，RacingPlot 將 `category` 當作「時間幀」，圖表會依 `category` 順序（如 `2000`、`2001`）逐幀播放；每一幀依各 `series` 的 `value` 重新排名並重繪長條，`FrameLabel` 通常用來顯示目前的幀（`category`）。
 
 ## Layer 顯示機制
 
-RacingPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。若不指定任何 Layer（`new RacingPlot()`），預設顯示全部 5 個 Layer：`RacingBar`、`ValueLabel`、`SeriesLabel`、`CounterText`、`ValueAxis`。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
+RacingPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。若不指定任何 Layer（`new RacingPlot()`），預設顯示全部 5 個 Layer：`RacingBar`、`ValueLabel`、`SeriesLabel`、`FrameLabel`、`ValueAxis`。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 
@@ -65,12 +69,43 @@ RacingPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱�
 ### 競賽長條圖
 
 ```ts
-new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
+new RacingPlot({ autoplay: true, loop: true, frameInterval: 300 })
 ```
 
-`autorun`、`loop`、`frameInterval` 三個 Plugin 參數控制播放行為：`autorun` 決定載入後是否自動開始播放、`loop` 決定播放至最後一幀後是否循環、`frameInterval` 則是每一幀停留的毫秒數。上例會在載入後自動以每幀 300 毫秒的速度循環播放。
+`autoplay`、`loop`、`frameInterval` 三個 Plugin 參數控制播放行為：`autoplay` 決定載入後是否自動開始播放、`loop` 決定播放至最後一幀後是否循環、`frameInterval` 則是每一幀停留的毫秒數。上例會在載入後自動以每幀 300 毫秒的速度循環播放。
+
+啟用 `FrameLabel` 可透過右上角按鈕播放或暫停，支援滑鼠、Enter 與空白鍵。暫停後會從目前影格繼續；非循環模式播放完畢後，再按播放會從第一幀重播。
+
+### 競賽泡泡圖
+
+```ts
+new RacingPlot({ RacingBubble: {}, FrameLabel: {}, autoplay: true, loop: true })
+```
+
+`RacingBubble` 為每個系列畫一個泡泡，面積依目前這一幀的數值。換幀時半徑以動畫變化（時間為 `styles.transitionDuration`），並以力導向重新聚集在繪圖區中央。泡泡大小的比例尺以加總最大的那一幀為準，因此數值成長時泡泡會逐幀變大。沒有值或數值不大於 0 的系列不顯示（縮小後消失）。`rankedScale.limit` 只影響 `RacingBar`，`RacingBubble` 顯示所有系列。
 
 > **提示**：可搭配 [Legend](/docs/plugins/legend) 與 [Tooltip](/docs/plugins/tooltip) 增加互動，加入方式與 [GridPlot](/docs/plugins/grid-plot) 相同。
+
+## 競賽折線圖
+
+`RacingLine` 使用與競賽長條相同的 grid 資料，保留已揭露的歷史，依影格進度延伸線尾。橫軸是有序類別，縱軸是原始數值，使用全期可見資料範圍。缺值會斷線，零值照常繪製。以 `RacingAxes` 顯示對應座標軸，搭配 `FrameLabel` 可暫停、續播、重播。支援 SVG 與 Canvas。可設 `RacingLine.strokeWidth`（預設 2）及 `labelVisible`（預設 true）。
+
+橫軸使用短刻度，縱軸使用橫跨繪圖區的輔助線。兩軸沿用主題文字與線條色。以 `RacingAxes.tickPadding` 設定軸線到刻度文字的距離（預設 20 px），以 `styles.padding` 設定繪圖區的最小外距。圖軸會為刻度文字及 Legend 自動預留空間。
+
+線尾圓點預設顯示，樣式與 GridPlot.Point 一致。
+
+| 圓點參數 | 預設值 |
+|---|---|
+| `pointVisible` | `true` |
+| `pointRadius` | `4` |
+| `pointFillColorType` | `'background'` |
+| `pointStrokeColorType` | `'data'` |
+| `pointStrokeWidth` | `2` |
+| `pointOnlyShowHighlighted` | `false` |
+
+```ts
+new RacingPlot({ RacingLine: {}, RacingAxes: {}, FrameLabel: {} })
+```
 
 ## Plugin 參數
 
@@ -79,11 +114,11 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `rankedScale` | `{ limit: number \| 'auto' }` | `{ limit: 10 }` | 排名軸設定：`limit` 為顯示的名次上限（`'auto'` 為自動） |
-| `autorun` | `boolean` | `true` | 載入後是否自動開始播放 |
+| `autoplay` | `boolean` | `true` | 載入後是否自動開始播放 |
 | `loop` | `boolean` | `false` | 播放至最後一幀後是否循環 |
 | `frameInterval` | `number` | `1000` | 每一幀停留的毫秒數 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
-| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RacingBar`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
+| `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RacingBar`、`RacingBubble`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 60, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
@@ -109,20 +144,20 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 |---|---|---|---|
 | `padding` | `number` | `8` | 標籤與長條末端的間距 |
 | `colorType` | `ColorType` | `'primary'` | 標籤文字顏色 |
-| `valueFormat` | `string \| ((text) => string)` | `text => text` | 數值文字格式化 |
+| `valueFormat` | `NumberFormat` | `'auto'` | 數值文字格式（見[語系與數字格式](/docs/api/format)） |
 
 ### SeriesLabel（項目標籤）
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `label` | `string` | `''` | 軸標籤 |
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `seriesLabelPosition` | `'inside-left' \| 'inside-right' \| 'outside'` | `'inside-right'` | 項目標籤位置 |
 | `seriesLabelPadding` | `number` | `20` | 項目標籤內距 |
 | `seriesLabelColorType` | `ColorType` | `'dataContrast'` | 項目標籤文字顏色 |
 
-### CounterText（計數文字）
+### FrameLabel（計數文字）
 
 通常用來顯示目前播放到的幀（`category`，例如年份）。
 
@@ -138,18 +173,31 @@ new RacingPlot({ autorun: true, loop: true, frameInterval: 300 })
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
-| `labelOffset` | `[number, number]` | `[0, 0]` | 軸標籤位移 |
-| `labelColorType` | `ColorType` | `'primary'` | 軸標籤顏色 |
+| `title` | `string` | `''` | 軸標題 |
+| `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
+| `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
 | `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
 | `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
-| `tickFormat` | `string \| ((text) => string)` | `text => text` | 刻度文字格式化 |
+| `tickFormat` | `NumberFormat` | `'auto'` | 刻度數字格式（見[語系與數字格式](/docs/api/format)） |
 | `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
 | `tickPadding` | `number` | `20` | 刻度與文字間距 |
 | `tickFullLine` | `boolean` | `true` | 是否畫滿格線 |
+| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
 | `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 | `placement` | `'top' \| 'bottom'` | `'top'` | 數值軸位置 |
+
+### RacingBubble（競賽泡泡）
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `force.strength` | `number` | `0.08` | 拉向繪圖區中心的強度 |
+| `force.velocityDecay` | `number` | `0.3` | 速度衰減 |
+| `force.collisionSpacing` | `number` | `2` | 泡泡之間的間距（像素） |
+| `bubbleLabel.labelFn` | `(datum) => string` | 顯示系列名稱 | 泡泡中的文字 |
+| `bubbleLabel.colorType` | `ColorType` | `'dataContrast'` | 文字顏色 |
+| `bubbleLabel.fillRate` | `number` | `0.8` | 文字寬度占泡泡直徑的比例；文字小於 6px 時不顯示 |
 
 ## 完整 TypeScript 介面
 
@@ -162,7 +210,7 @@ interface RacingPlotPluginParams {
   rankedScale: {
     limit: number | 'auto'
   }
-  autorun: boolean
+  autoplay: boolean
   loop: boolean
   frameInterval: number
 }
@@ -171,8 +219,11 @@ interface RacingPlotAllLayerParams {
   RacingBar: RacingPlotRacingBarParams
   ValueLabel: RacingPlotValueLabelParams
   SeriesLabel: RacingPlotSeriesLabelParams
-  CounterText: RacingPlotCounterTextParams
+  FrameLabel: RacingPlotFrameLabelParams
   ValueAxis: RacingPlotValueAxisParams
+  RacingLine: RacingPlotRacingLineParams
+  RacingAxes: RacingPlotRacingAxesParams
+  RacingBubble: RacingPlotRacingBubbleParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）
@@ -184,3 +235,7 @@ new RacingPlot(params?: DeepPartial<RacingPlotPluginParams & RacingPlotAllLayerP
 - [資料格式概述](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
+
+## 圖軸標題
+
+`SeriesLabel`、`ValueAxis`、`RacingAxes.xAxis`、`RacingAxes.yAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。

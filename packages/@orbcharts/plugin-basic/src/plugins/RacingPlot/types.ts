@@ -1,3 +1,5 @@
+import type { AxisTitleParams } from '../../utils/axisTitle'
+import type { NumberFormat } from '../../types/PluginParams'
 import type { Padding } from '../../types/PluginParams'
 import * as d3 from 'd3'
 import { Observable, BehaviorSubject } from 'rxjs'
@@ -24,6 +26,9 @@ export interface RacingPlotExtendContext {
   SeriesDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   CategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   visibleComputedData$: Observable<ComputedDatumGrid[][]>
+  playing$: Observable<boolean>
+  frameProgress: () => number
+  togglePlayback: () => void
   // racing-specific
   currentFrameIndex$: BehaviorSubject<number>
   maxFrameIndex$: Observable<number>
@@ -49,13 +54,14 @@ export interface RacingPlotPluginParams {
   rankedScale: {
     limit: number | 'auto'
   }
-  autorun: boolean
+  /** 資料就緒後是否自動開始播放影格。 */
+  autoplay: boolean
   loop: boolean
   frameInterval: number
   /**
-   * 資料圖形（長條）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
-   * 座標軸、標籤（SeriesLabel、ValueLabel、CounterText）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
-   * 目前支援 canvas 的 Layer：RacingBar。
+   * 資料圖形（長條、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
+   * 座標軸、標籤（SeriesLabel、ValueLabel、FrameLabel）、Legend、Tooltip 等一律以 svg 繪製，不受此參數影響。
+   * 目前支援 canvas 的 Layer：RacingBar、RacingBubble。
    */
   graphicRenderer: 'svg' | 'canvas'
 }
@@ -63,11 +69,14 @@ export interface RacingPlotPluginParams {
 // ---- all layer params ----
 
 export interface RacingPlotAllLayerParams {
+  RacingLine: RacingPlotRacingLineParams
+  RacingAxes: RacingPlotRacingAxesParams
   RacingBar: RacingPlotRacingBarParams
   ValueLabel: RacingPlotValueLabelParams
   SeriesLabel: RacingPlotSeriesLabelParams
-  CounterText: RacingPlotCounterTextParams
+  FrameLabel: RacingPlotFrameLabelParams
   ValueAxis: RacingPlotValueAxisParams
+  RacingBubble: RacingPlotRacingBubbleParams
 }
 
 // ---- layer params ----
@@ -82,19 +91,16 @@ export interface RacingPlotRacingBarParams {
 export interface RacingPlotValueLabelParams {
   padding: number
   colorType: ColorType
-  valueFormat: string | ((n: number | d3.NumberValue) => string | d3.NumberValue)
+  valueFormat: NumberFormat
 }
 
-export interface RacingPlotSeriesLabelParams {
-  label: string
-  labelOffset: [number, number]
-  labelColorType: ColorType
+export interface RacingPlotSeriesLabelParams extends AxisTitleParams {
   seriesLabelPosition: 'inside-left' | 'inside-right' | 'outside'
   seriesLabelPadding: number
   seriesLabelColorType: ColorType
 }
 
-export interface RacingPlotCounterTextParams {
+export interface RacingPlotFrameLabelParams {
   renderFn: (
     categoryLabel: string,
     frameIndex: number,
@@ -106,19 +112,64 @@ export interface RacingPlotCounterTextParams {
   paddingBottom: number
 }
 
-export interface RacingPlotValueAxisParams {
-  labelOffset: [number, number]
-  labelColorType: ColorType
+export interface RacingPlotValueAxisParams extends AxisTitleParams {
   axisLineVisible: boolean
   axisLineColorType: ColorType
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
   ticks: number | 'auto' | null
-  tickFormat: string | ((n: number | d3.NumberValue) => string | d3.NumberValue)
+  tickFormat: NumberFormat
   tickLineVisible: boolean
   tickPadding: number
   tickFullLine: boolean
-  tickFullLineDasharray: string
+  /** 刻度線的 SVG 虛線樣式。 */
+  tickLineDashArray: string
   tickColorType: ColorType
   tickTextColorType: ColorType
   placement: 'top' | 'bottom'
+}
+
+export interface RacingPlotRacingBubbleParams {
+  force: {
+    /** 拉向繪圖區中心的強度 */
+    strength: number
+    /** 速度衰減 */
+    velocityDecay: number
+    /** 泡泡之間的間距（像素） */
+    collisionSpacing: number
+  }
+  bubbleLabel: {
+    /** 泡泡中的文字（預設為 series 名稱） */
+    labelFn: (d: ComputedDatumGrid) => string
+    /** 文字顏色 */
+    colorType: ColorType
+    /** 文字寬度占泡泡直徑的比例；文字小於 6px 時不顯示 */
+    fillRate: number
+  }
+}
+
+
+export interface RacingPlotRacingAxesParams {
+  xAxis: AxisTitleParams
+  yAxis: AxisTitleParams
+  /** Distance in pixels from each axis to its tick labels. */
+  tickPadding: number
+}
+
+export interface RacingPlotRacingLineParams {
+  /** 顯示目前線尾的圓點。 */
+  pointVisible: boolean
+  /** 線尾圓點半徑（px）。 */
+  pointRadius: number
+  /** 線尾圓點的填色來源。 */
+  pointFillColorType: ColorType
+  /** 線尾圓點的外框顏色來源。 */
+  pointStrokeColorType: ColorType
+  /** 線尾圓點的外框寬度（px）。 */
+  pointStrokeWidth: number
+  /** 只在所屬系列反白時顯示線尾圓點。 */
+  pointOnlyShowHighlighted: boolean
+  /** 折線寬度（px）。 */
+  strokeWidth: number
+  /** 顯示線尾的系列名稱與目前數值。 */
+  labelVisible: boolean
 }

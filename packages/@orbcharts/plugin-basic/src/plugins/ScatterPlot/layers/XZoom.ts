@@ -34,7 +34,6 @@ export const XZoom = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPluginP
       pluginName,
       layerName,
       initXAxis$: pluginParams$.pipe(map(params => params.xScale)),
-      initYAxis$: pluginParams$.pipe(map(params => params.yScale)),
       xyMinMax$: context.xyMinMax$,
       layout$: context.layout$,
       eventTrigger$: context.eventTrigger$,

@@ -1,6 +1,6 @@
 {
   "name": "orbcharts",
-  "version": "4.1.1",
+  "version": "5.0.0",
   "description": "OrbCharts is a data-driven Javascript chart library",
   "author": "Blue Planet Inc.",
   "license": "Apache-2.0",
@@ -19,29 +19,39 @@
     "registry": "https://registry.npmjs.org/"
   },
   "files": [
-    "*"
+    "*",
+    "!test"
   ],
   "main": "./dist/orbcharts.umd.js",
-  "module": "./dist/orbcharts.es.js",
+  "module": "./dist/es/index.mjs",
   "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/es/index.mjs",
+      "default": "./dist/orbcharts.umd.js"
+    }
+  },
   "unpkg": "./dist/orbcharts.umd.js",
   "jsdelivr": "./dist/orbcharts.umd.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "vite build --mode production",
-    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('請使用 pnpm publish，不要用 npm publish'); process.exit(1); }\" && node ../../scripts/check-package-dist.mjs"
+    "test": "node --test test/exports.test.mjs",
+    "build": "vite build --mode production && vite build --mode umd",
+    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent || !process.env.npm_config_user_agent.startsWith('pnpm')) { console.error('\u8acb\u4f7f\u7528 pnpm publish\uff0c\u4e0d\u8981\u7528 npm publish'); process.exit(1); }\" && node ../../scripts/check-package-dist.mjs"
   },
   "devDependencies": {
     "@types/d3": "^7.4.0",
     "ts-loader": "^9.4.2",
     "typescript": "^5.9.2",
-    "vite": "^5.3.5",
+    "vite": "^6.4.6",
     "vite-plugin-dts": "^3.7.3"
   },
   "dependencies": {
+    "@orbcharts/theme-basic": "workspace:*",
     "@orbcharts/core": "workspace:*",
     "@orbcharts/plugin-basic": "workspace:*",
     "d3": "^7.9.0",
     "rxjs": "^7.8.2"
-  }
+  },
+  "sideEffects": false
 }

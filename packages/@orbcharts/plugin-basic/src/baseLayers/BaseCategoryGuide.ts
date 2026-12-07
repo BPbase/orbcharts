@@ -13,28 +13,37 @@ import type { BaseLayerFn } from '../types/BaseLayer'
 import type { AxisPosition } from '../types/PluginParams'
 import { getColor, createClassName } from '../utils/orbchartsUtils'
 import { parseTickFormatValue, getTickTextTransform } from '../utils/d3Utils'
+import { createDateFormatter } from '../utils/format'
+import type { DateFormat } from '../types/PluginParams'
 import type { CategoryAxisTickLabelLayout } from './BaseCategoryAxis'
 import { measureTextWidth } from '../utils/commonUtils'
 import { renderTspansOnAxis } from '../utils/d3Graphics'
 
 // Shared rendering logic for the category guide (hover line + label).
-// Used by GridPlot/CategoryGuide and CategoricalPlot/CategoryGuide.
+// Shared SVG renderer for category guides.
 // Each plugin computes categoryPosition$ (mouse → category) externally and passes it in.
 
 export interface BaseCategoryGuideParams {
-  showLine: boolean
-  showLabel: boolean
+  lineVisible: boolean
+  // 'auto'：此 Plugin 顯示 CategoryAxis 時才顯示標籤（由各 Plugin 的 CategoryGuide 依 categoryLink 解析後傳入）
+  labelVisible: boolean | 'auto'
   lineDashArray: string
   lineColorType: ColorType
   labelColorType: ColorType
   labelTextColorType: ColorType
-  labelTextFormat: string | ((text: any) => string)
+  /**
+   * 標籤文字格式：'auto'（預設）文字類別原樣顯示、時間類別依語系顯示日期；
+   * 文字類別可用 d3-format 字串或函式（參數為類別名稱）；
+   * 時間類別可用 DateFormat（d3-time-format 字串、Intl.DateTimeFormatOptions 或函式，函式參數為 Date）
+   */
+  labelTextFormat: 'auto' | string | Intl.DateTimeFormatOptions | ((text: any) => string)
   labelPadding: number
   // 'auto'：與類別軸刻度文字的角度、位置、對齊方式相同（見 tickLabelLayout$）
   labelRotate: number | 'auto'
 }
 
 export interface BaseCategoryGuideContext {
+
   // The D3 selection to render the guide line and label into
   selection$: Observable<d3.Selection<any, unknown, any, unknown>>
   pluginName: string
@@ -44,8 +53,12 @@ export interface BaseCategoryGuideContext {
   categoryPosition$: Observable<{
     categoryIndex: number
     categoryLabel: string
+    // 類別為時間時的時間（epoch 毫秒），標籤依日期格式顯示
+    categoryTime?: number | null
     axisX: number
   }>
+  // Optional: 圖表語系（時間類別的日期格式），未提供時為 'en-US'
+  locale$?: Observable<string>
   // When this Observable emits, the guide is cleared (e.g. mouseleave / mouseout).
   clearTrigger$: Observable<unknown>
   gridAxesSize$: Observable<{ width: number; height: number }>
@@ -57,7 +70,7 @@ export interface BaseCategoryGuideContext {
   tickLabelLayout$?: Observable<CategoryAxisTickLabelLayout | null>
   // Optional: 抵消外層變形的 transform（不含 labelRotate），tickLabelLayout$ 有值時使用
   textReverseTransform$?: Observable<string>
-  rowAmount$: Observable<number>
+  rows$: Observable<number>
   fontSizePx$: Observable<number>
   theme$: Observable<Theme>
   eventTrigger$: Subject<EventData>
@@ -89,22 +102,45 @@ function createLineData({
   axisHeight: number
   layerParams: BaseCategoryGuideParams
 }): LineDatum[] {
-  return layerParams.showLine && categoryLabel
+  return layerParams.lineVisible && categoryLabel
     ? [{ id: categoryLabel, x1: axisX, x2: axisX, y1: 0, y2: axisHeight }]
     : []
 }
 
+/**
+ * 類別標籤文字：時間類別依日期格式（'auto' 依語系，函式參數為 Date），文字類別依 d3-format 字串或函式（'auto' 原樣顯示）
+ */
+export function formatCategoryLabel (
+  categoryLabel: string,
+  categoryTime: number | null | undefined,
+  format: BaseCategoryGuideParams['labelTextFormat'],
+  locale: string
+): string {
+  if (categoryTime != null) {
+    if (typeof format === 'function') {
+      return String(format(new Date(categoryTime)) ?? '')
+    }
+    return createDateFormatter(format as DateFormat, locale)(new Date(categoryTime))
+  }
+  if (format === 'auto' || (format && typeof format === 'object')) {
+    return categoryLabel
+  }
+  return parseTickFormatValue(categoryLabel, format as string | ((text: any) => string))
+}
+
 function createLabelData({
-  categoryLabel, axisX, layerParams, textSizePx, rowAmount
+  categoryLabel, categoryTime, axisX, layerParams, textSizePx, rows, locale
 }: {
   categoryLabel: string
+  categoryTime?: number | null
   axisX: number
   layerParams: BaseCategoryGuideParams
   textSizePx: number
-  rowAmount: number
+  rows: number
+  locale: string
 }): LabelDatum[] {
-  if (!layerParams.showLabel || !categoryLabel) return []
-  const text = parseTickFormatValue(categoryLabel, layerParams.labelTextFormat)
+  if (!layerParams.labelVisible || !categoryLabel) return []
+  const text = formatCategoryLabel(categoryLabel, categoryTime, layerParams.labelTextFormat, locale)
   const textArr = text.split('\n')
   const maxLengthText = textArr.reduce((acc, cur) => cur.length > acc.length ? cur : acc, '')
   const textWidth = measureTextWidth(maxLengthText, textSizePx)
@@ -112,7 +148,7 @@ function createLabelData({
   return [{
     id: categoryLabel,
     x: axisX,
-    y: -layerParams.labelPadding * rowAmount,
+    y: -layerParams.labelPadding * rows,
     text, textArr, textWidth, textHeight
   }]
 }
@@ -139,7 +175,6 @@ function renderLine({
         .attr('x1', d => d.x1).attr('y1', d => d.y1)
         .attr('x2', d => d.x2).attr('y2', d => d.y2),
       update => update
-        .transition().duration(50)
         .attr('x1', d => d.x1).attr('y1', d => d.y1)
         .attr('x2', d => d.x2).attr('y2', d => d.y2),
       exit => exit.remove()
@@ -182,7 +217,6 @@ function renderLabel({
         .style('cursor', 'pointer')
         .attr('transform', d => `translate(${d.x}, ${d.y})`),
       update => update
-        .transition().duration(50)
         .attr('transform', d => `translate(${d.x}, ${d.y})`),
       exit => exit.remove()
     )
@@ -293,7 +327,6 @@ export function renderAxisAlignedLabel({
         .style('cursor', 'pointer')
         .attr('transform', d => `translate(${d.x}, 0)`),
       update => update
-        .transition().duration(50)
         .attr('transform', d => `translate(${d.x}, 0)`),
       exit => exit.remove()
     )
@@ -362,6 +395,7 @@ function removeLabel(
 }
 
 export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
+
   selection$,
   pluginName,
   layerName,
@@ -373,10 +407,11 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
   textReverseTransformWithRotate$,
   tickLabelLayout$,
   textReverseTransform$,
-  rowAmount$,
+  rows$,
   fontSizePx$,
   theme$,
-  eventTrigger$
+  eventTrigger$,
+  locale$ = of('en-US')
 }) => {
   const destroy$ = new Subject<void>()
 
@@ -389,6 +424,7 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
   // ---- Render guide on mouse move ----
   combineLatest({
     selection: selection$,
+
     categoryPosition: categoryPosition$,
     gridAxesSize: gridAxesSize$,
     layerParams: layerParams$,
@@ -396,9 +432,10 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
     textReverseTransformWithRotate: textReverseTransformWithRotate$,
     tickLabelLayout: tickLabelLayout$ ?? of(null),
     textReverseTransform: textReverseTransform$ ?? of(''),
-    rowAmount: rowAmount$,
+    rows: rows$,
     fontSizePx: fontSizePx$,
-    theme: theme$
+    theme: theme$,
+    locale: locale$
   }).pipe(
     takeUntil(destroy$),
     switchMap(async d => d)
@@ -420,10 +457,12 @@ export const createBaseCategoryGuide: BaseLayerFn<BaseCategoryGuideContext> = ({
 
     const labelData = createLabelData({
       categoryLabel,
+      categoryTime: data.categoryPosition.categoryTime,
       axisX,
       layerParams: data.layerParams,
       textSizePx: data.fontSizePx,
-      rowAmount: data.rowAmount
+      rows: data.rows,
+      locale: data.locale
     })
     // 兩種繪製方式的元素結構不同，切換時先移除舊的標籤
     const isAxisAligned = data.layerParams.labelRotate === 'auto' && !!data.tickLabelLayout

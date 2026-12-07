@@ -1,3 +1,7 @@
+import { createSvgViewportMotion } from './viewportMotion'
+import { gridViewportUpdates } from './directPan'
+import { rootPointerMoveObservable } from './categoryLink'
+import { nearestTimeIndex, type GridCategoryScale } from './continuousTime'
 import * as d3 from 'd3'
 import {
   Observable,
@@ -25,7 +29,8 @@ import { GridPlotPluginParams } from '../plugins/GridPlot/types'
 import type { ReversibleCategoryAxis } from '../types/PluginParams'
 
 // 建立 grid 主要的 selection 
-export const gridSelectionsObservable = ({ selection, pluginName, layerName, clipPathID, seriesLabels$, gridContainerPosition$, gridAxesTransform$, gridGraphicTransform$ }: {
+export const gridSelectionsObservable = ({ destroy$, selection, pluginName, layerName, clipPathID, seriesLabels$, gridContainerPosition$, gridAxesTransform$, styles$, gridGraphicTransform$ }: {
+  destroy$: Observable<unknown>
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
@@ -34,6 +39,7 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
   seriesLabels$: Observable<string[]>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   gridAxesTransform$: Observable<TransformData>
+  styles$: Observable<{ viewportTransitionDuration: number }>
   gridGraphicTransform$: Observable<TransformData>
 }) => {
   const seriesClassName = createClassName(pluginName, layerName, 'series')
@@ -86,18 +92,21 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
           exit => exit.remove()
         )
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <g> series selection
   combineLatest({
+    styles: styles$,
     seriesSelection: seriesSelection$,
     gridContainerPosition: gridContainerPosition$                                                                                                                                                                                       
   }).pipe(
-    switchMap(async d => d)
+    switchMap(async d => d),
+    takeUntil(destroy$)
   ).subscribe(data => {
     data.seriesSelection
       .transition()
+      .duration(data.styles.viewportTransitionDuration)
       .attr('transform', (d, i) => {
         const gridContainerPosition = data.gridContainerPosition[i] ?? data.gridContainerPosition[0]
         const translate = gridContainerPosition.translate
@@ -117,7 +126,7 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
         .select<SVGGElement>(`g.${axesClassName}`)
         .style('transform', data.gridAxesTransform.value)
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <defs> clipPath selection
@@ -125,25 +134,31 @@ export const gridSelectionsObservable = ({ selection, pluginName, layerName, cli
     map(axesSelection => {
       return axesSelection.select<SVGDefsElement>('defs')
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   // <g> graphic selection
+  const moveGraphic = createSvgViewportMotion(destroy$)
   const graphicGSelection$ = combineLatest({
     axesSelection: axesSelection$,
+    styles: styles$,
     gridGraphicTransform: gridGraphicTransform$
   }).pipe(
     switchMap(async d => d),
     map(data => {
       const graphicGSelection = data.axesSelection
         .select<SVGGElement>(`g.${graphicClassName}`)
+      if (gridViewportUpdates.has(data.gridGraphicTransform)) {
+        moveGraphic(graphicGSelection, data.gridGraphicTransform, data.styles.viewportTransitionDuration)
+        return graphicGSelection
+      }
       graphicGSelection
         .transition()
-        .duration(50)
+        .duration(data.styles.viewportTransitionDuration)
         .style('transform', data.gridGraphicTransform.value)
       return graphicGSelection
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   return {
@@ -213,6 +228,23 @@ export const gridContainerSelectionsObservable = ({ selection, pluginName, layer
   return containerSelection$
 }
 
+// 連續軸可縮放到兩筆樣本的空檔。線與面仍可見，但此時沒有可供命中的資料點。
+export function gridSeriesPointerEnabledObservable (
+  pluginParams$: Observable<GridPlotPluginParams>,
+  computedData$: Observable<ComputedData<'grid'>>
+): Observable<boolean> {
+  return combineLatest([pluginParams$, computedData$]).pipe(
+    map(([params, rows]) => {
+      const axis = params.categoryScale
+      if (axis.scaleType !== 'time') return true
+      const [start, end] = axis.scaleDomain
+      return (rows[0] ?? []).some(({ categoryTime }) =>
+        categoryTime != null && categoryTime >= start && (end === 'max' || categoryTime <= end))
+    }),
+    distinctUntilChanged()
+  )
+}
+
 // 由事件取得category data的function
 export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$, computedData$, gridContainerPosition$, layout$ }: {
   pluginParams$: Observable<GridPlotPluginParams>
@@ -226,7 +258,6 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   layout$: Observable<Layout>
 }): Observable<(event: any) => { categoryIndex: number; categoryLabel: string }> => {
-  const destroy$ = new Subject()
 
   // 顯示範圍內的category labels
   // const scaleRangeCategoryLabels$: Observable<string[]> = new Observable(subscriber => {
@@ -317,7 +348,7 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
     })
   )
 
-  const columnAmount$ = gridContainerPosition$.pipe(
+  const panelColumnCount$ = gridContainerPosition$.pipe(
     map(gridContainerPosition => {
       const maxColumnIndex = gridContainerPosition.reduce((acc, current) => {
         return current.columnIndex > acc ? current.columnIndex : acc
@@ -327,7 +358,7 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
     distinctUntilChanged()
   )
 
-  const rowAmount$ = gridContainerPosition$.pipe(
+  const panelRowCount$ = gridContainerPosition$.pipe(
     map(gridContainerPosition => {
       const maxRowIndex = gridContainerPosition.reduce((acc, current) => {
         return current.rowIndex > acc ? current.rowIndex : acc
@@ -338,17 +369,17 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
   )
 
   return new Observable<(event: any) => { categoryIndex: number; categoryLabel: string }>(subscriber => {
-    combineLatest({
+    const subscription = combineLatest({
       pluginParams: pluginParams$,
+      rows: computedData$, containers: gridContainerPosition$,
       axisSize: gridAxesSize$,
       scaleRangeCategoryLabels: scaleRangeCategoryLabels$,
       categoryLabels: categoryLabels$,
       categoryScaleDomain: categoryScaleDomain$,
-      columnAmount: columnAmount$,
-      rowAmount: rowAmount$,
+      panelColumnCount: panelColumnCount$,
+      panelRowCount: panelRowCount$,
       layout: layout$
     }).pipe(
-      takeUntil(destroy$),
       switchMap(async (d) => d),
     ).subscribe(data => {
       
@@ -374,11 +405,24 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
       const createEventCategoryData: (event: MouseEvent) => { categoryIndex: number; categoryLabel: string } = (event: any) => {
         // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
         const eventData = {
-          offsetX: event.offsetX * data.columnAmount % data.layout.rootWidth,
-          offsetY: event.offsetY * data.rowAmount % data.layout.rootHeight
+          offsetX: event.offsetX * data.panelColumnCount % data.layout.rootWidth,
+          offsetY: event.offsetY * data.panelRowCount % data.layout.rootHeight
         }
-        // console.log('data.columnAmount', data.columnAmount, 'data.rowAmount', data.rowAmount, 'data.layout.rootWidth', data.layout.rootWidth, 'data.layout.rootHeight', data.layout.rootHeight)
+        // console.log('data.panelColumnCount', data.panelColumnCount, 'data.panelRowCount', data.panelRowCount, 'data.layout.rootWidth', data.layout.rootWidth, 'data.layout.rootHeight', data.layout.rootHeight)
         const axisValue = axisValuePredicate(eventData)
+        if (data.pluginParams.categoryScale.scaleType === 'time') {
+          const svg = (event.target as Element)?.closest?.('svg')
+          const bounds = svg?.getBoundingClientRect()
+          const px = bounds ? event.clientX - bounds.left : event.offsetX
+          const py = bounds ? event.clientY - bounds.top : event.offsetY
+          const point = isHorizontalCategory ? px - data.layout.left : py - data.layout.top
+          const dim = isHorizontalCategory ? 0 : 1
+          const cell = data.containers.find(c => point >= c.translate[dim] && point <= c.translate[dim] + data.axisSize.width * c.scale[dim])
+          const fraction = (point - (cell?.translate[dim] ?? 0)) / (data.axisSize.width * (cell?.scale[dim] ?? 1))
+          const [lo, hi] = data.categoryScaleDomain
+          const index = nearestTimeIndex(data.rows[0] ?? [], lo + (hi - lo) * (reverse ? 1 - fraction : fraction), [lo, hi])
+          return { categoryIndex: index, categoryLabel: data.categoryLabels[index] ?? '' }
+        }
         const xIndex = xIndexScale(axisValue)
         const currentxIndexStart = Math.ceil(data.categoryScaleDomain[0]) // 因為有padding所以會有小數點，所以要無條件進位
         const categoryIndex =  xIndex + currentxIndexStart
@@ -391,10 +435,8 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
 
       subscriber.next(createEventCategoryData)
 
-      return function unsubscribe () {
-        destroy$.next(undefined)
-      }
     })
+    return () => subscription.unsubscribe()
   })
 }
 
@@ -402,27 +444,13 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
   rootSelection: d3.Selection<any, unknown, any, unknown>
   pluginParams$: Observable<GridPlotPluginParams>
   // zoomedCategoryAxis$: use the zoom-aware axis so the guide stays in sync after zooming
-  zoomedCategoryAxis$: Observable<ReversibleCategoryAxis>
+  zoomedCategoryAxis$: Observable<GridCategoryScale>
   gridAxesContainerSize$: Observable<ContainerSize>
   computedData$: Observable<ComputedData<'grid'>>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   layout$: Observable<Layout>
 }) => {
-  // 滑鼠在圖表上的位置（相對根 svg 左上角）。
-  // 在 document 的 capture 階段監聽：圖形（如長條）命中時會 stopPropagation，
-  // 若在根 svg 監聽，滑鼠移到圖形上時會收不到事件，輔助線會停在進入圖形前的類別
-  const rootMousemove$ = new Observable<{ offsetX: number, offsetY: number }>(subscriber => {
-    const rootNode = rootSelection.node() as Element | null
-    if (!rootNode) return
-    const doc = rootNode.ownerDocument
-    const handler = (event: MouseEvent) => {
-      if (!(event.target instanceof Node) || !rootNode.contains(event.target)) return
-      const rect = rootNode.getBoundingClientRect()
-      subscriber.next({ offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top })
-    }
-    doc.addEventListener('mousemove', handler, true)
-    return () => doc.removeEventListener('mousemove', handler, true)
-  })
+  const rootMousemove$ = rootPointerMoveObservable(rootSelection.node())
 
   const categoryScaleDomain$ = combineLatest({
     zoomedCategoryAxis: zoomedCategoryAxis$,
@@ -480,7 +508,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
     })
   )
 
-  // const columnAmount$ = gridContainerPosition$.pipe(
+  // const panelColumnCount$ = gridContainerPosition$.pipe(
   //   map(gridContainerPosition => {
   //     const maxColumnIndex = gridContainerPosition.reduce((acc, current) => {
   //       return current.columnIndex > acc ? current.columnIndex : acc
@@ -490,7 +518,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
   //   distinctUntilChanged()
   // )
 
-  // const rowAmount$ = gridContainerPosition$.pipe(
+  // const panelRowCount$ = gridContainerPosition$.pipe(
   //   map(gridContainerPosition => {
   //     const maxRowIndex = gridContainerPosition.reduce((acc, current) => {
   //       return current.rowIndex > acc ? current.rowIndex : acc
@@ -505,16 +533,16 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
     rootMousemove: rootMousemove$,
     // containerSize: containerSize$,
     gridContainerPosition: gridContainerPosition$,
-    // columnAmount: columnAmount$,
-    // rowAmount: rowAmount$,
+    // panelColumnCount: panelColumnCount$,
+    // panelRowCount: panelRowCount$,
     layout: layout$
   }).pipe(
     switchMap(async d => d),
     map(data => {
       // // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
       // const eventData = {
-      //   offsetX: data.rootMousemove.offsetX * data.columnAmount % data.layout.rootWidth,
-      //   offsetY: data.rootMousemove.offsetY * data.rowAmount % data.layout.rootHeight
+      //   offsetX: data.rootMousemove.x * data.panelColumnCount % data.layout.rootWidth,
+      //   offsetY: data.rootMousemove.y * data.panelRowCount % data.layout.rootHeight
       // }
       // return data.pluginParams.categoryAxis.position === 'bottom'
       //     || data.pluginParams.categoryAxis.position === 'top'
@@ -522,7 +550,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
       //       : eventData.offsetY - data.layout.top
       
       if (data.pluginParams.direction === 'bottom-up' || data.pluginParams.direction === 'top-down') {
-        let x = data.rootMousemove.offsetX
+        let x = data.rootMousemove.x
         const rangeArr = data.gridContainerPosition
           .map((d, i) => [d.translate[0], data.gridContainerPosition[i + 1]?.translate[0] ?? data.layout.rootWidth])
           .filter(d => d[0] < d[1])
@@ -532,7 +560,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
         }
         return x - data.layout.left
       } else {
-        let y = data.rootMousemove.offsetY
+        let y = data.rootMousemove.y
         const rangeArr = data.gridContainerPosition
           .map((d, i) => [d.translate[1], data.gridContainerPosition[i + 1]?.translate[1] ?? data.layout.rootHeight])
           .filter(d => d[0] < d[1])
@@ -547,11 +575,17 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
 
   const categoryIndex$ = combineLatest({
     xIndexScale: xIndexScale$,
+    axis: zoomedCategoryAxis$, rows: computedData$, size: gridAxesContainerSize$,
     axisValue: axisValue$,
     categoryScaleDomain: categoryScaleDomain$
   }).pipe(
     switchMap(async d => d),
     map(data => {
+      if (data.axis.scaleType === 'time') {
+        const [lo, hi] = data.categoryScaleDomain
+        const fraction = data.axisValue / data.size.width
+        return nearestTimeIndex(data.rows[0] ?? [], lo + (hi - lo) * (data.axis.reverse ? 1 - fraction : fraction), [lo, hi])
+      }
       const xIndex = data.xIndexScale(data.axisValue)
       const currentxIndexStart = Math.ceil(data.categoryScaleDomain[0]) // 因為有padding所以會有小數點，所以要無條件進位
       return xIndex + currentxIndexStart
@@ -590,7 +624,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
 //   offsetX: number;
 //   offsetY: number;
 // }> => {
-//   const columnAmount$ = gridContainerPosition$.pipe(
+//   const panelColumnCount$ = gridContainerPosition$.pipe(
 //     map(gridContainerPosition => {
 //       const maxColumnIndex = gridContainerPosition.reduce((acc, current) => {
 //         return current.columnIndex > acc ? current.columnIndex : acc
@@ -600,7 +634,7 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
 //     distinctUntilChanged()
 //   )
 
-//   const rowAmount$ = gridContainerPosition$.pipe(
+//   const panelRowCount$ = gridContainerPosition$.pipe(
 //     map(gridContainerPosition => {
 //       const maxRowIndex = gridContainerPosition.reduce((acc, current) => {
 //         return current.rowIndex > acc ? current.rowIndex : acc
@@ -614,15 +648,15 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
 //     eventData: eventData$,
 //     gridContainerPosition: gridContainerPosition$,
 //     layout: layout$,
-//     columnAmount: columnAmount$,
-//     rowAmount: rowAmount$
+//     panelColumnCount: panelColumnCount$,
+//     panelRowCount: panelRowCount$
 //   }).pipe(
 //     switchMap(async d => d),
 //     map(data => {
 //       // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
 //       const eventData = {
-//         offsetX: data.eventData.offsetX * data.columnAmount % data.layout.rootWidth,
-//         offsetY: data.eventData.offsetY * data.rowAmount % data.layout.rootHeight
+//         offsetX: data.eventData.offsetX * data.panelColumnCount % data.layout.rootWidth,
+//         offsetY: data.eventData.offsetY * data.panelRowCount % data.layout.rootHeight
 //       }
 //       return eventData
 //     })
