@@ -337,39 +337,40 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
     <div className="flex flex-col lg:h-[calc(100dvh-4rem)]">
       {/* Playground header：範例切換 + 功能按鈕（內容寬度與 SiteHeader 一致） */}
       <div className="shrink-0 border-b bg-background">
-        <div className="mx-auto flex h-14 w-full max-w-site items-center gap-2 overflow-x-auto px-4 md:px-6">
-          <DemoThemeContext.Provider value={theme}><ExampleSwitcher currentId={spec.id} currentTitle={exampleTitle} /></DemoThemeContext.Provider>
-          <PaletteControls />
-          <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handleReset}>
-            <RotateCcw aria-hidden="true" />
-            <span className="hidden sm:inline">{t('reset')}</span>
-            <span className="sr-only sm:hidden">{t('reset')}</span>
-          </Button>
-          {/*
-           * 重新繪圖：桌機為強調色主按鈕；< lg 時退為 outline——
-           * 行動版的唯一強調色按鈕讓給「功能面板」（所有功能的入口），層級單一明確
-           */}
-          <Button
-            variant="outline"
-            size="sm"
-            className="lg:border-transparent lg:bg-brand lg:text-brand-foreground lg:hover:bg-brand/90"
-            onClick={handleRerun}
-          >
-            <Play aria-hidden="true" />
-            <span className="hidden sm:inline">{t('rerun')}</span>
-            <span className="sr-only sm:hidden">{t('rerun')}</span>
-          </Button>
-          {/* 功能面板按鈕（< lg 才出現）：行動版唯一的強調色按鈕；平板（sm+）顯示文字 */}
-          <Button
-            size="sm"
-            className="bg-brand text-brand-foreground hover:bg-brand/90 lg:hidden"
-            onClick={() => setPanelOpen(true)}
-            aria-label={t('openPanel')}
-          >
-            <PanelBottomOpen aria-hidden="true" />
-            <span className="hidden sm:inline">{t('panelTitle')}</span>
-          </Button>
+        <div className="mx-auto flex w-full max-w-site flex-col gap-2 px-4 py-2 md:px-6 lg:h-14 lg:flex-row lg:items-center lg:py-0">
+          <div className="flex min-w-0 items-center gap-2">
+            <DemoThemeContext.Provider value={theme}><ExampleSwitcher currentId={spec.id} currentTitle={exampleTitle} /></DemoThemeContext.Provider>
+            <PaletteControls compactOnMobile />
+          </div>
+          <div className="flex shrink-0 items-center gap-2 lg:ml-auto">
+            <Button variant="outline" size="sm" onClick={handleReset}>
+              <RotateCcw aria-hidden="true" />
+              <span className="hidden lg:inline">{t('reset')}</span>
+              <span className="lg:hidden">{t('resetShort')}</span>
+            </Button>
+            {/*
+             * 重新繪圖：桌機為強調色主按鈕；< lg 時退為 outline——
+             * 行動版的唯一強調色按鈕讓給「功能面板」（所有功能的入口），層級單一明確
+             */}
+            <Button
+              variant="outline"
+              size="sm"
+              className="lg:border-transparent lg:bg-brand lg:text-brand-foreground lg:hover:bg-brand/90"
+              onClick={handleRerun}
+            >
+              <Play aria-hidden="true" />
+              <span className="hidden lg:inline">{t('rerun')}</span>
+              <span className="lg:hidden">{t('rerunShort')}</span>
+            </Button>
+            <Button
+              size="sm"
+              className="bg-brand text-brand-foreground hover:bg-brand/90 lg:hidden"
+              onClick={() => setPanelOpen(true)}
+              aria-haspopup="dialog"
+            >
+              <PanelBottomOpen aria-hidden="true" />
+              {t('toolsMenu')}
+            </Button>
           </div>
         </div>
       </div>

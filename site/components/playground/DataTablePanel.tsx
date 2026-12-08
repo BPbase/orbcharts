@@ -79,23 +79,20 @@ export function DataTablePanel({ data, onChange }: Props) {
         {is2D && (
           <div className="flex gap-1" role="group" aria-label="Dataset">
             {datasets.map((_, i) => (
-              <button
+              <Button
                 key={i}
                 type="button"
+                variant="toggle"
+                size="xs"
+                className="h-auto py-1"
                 aria-pressed={i === safeIndex}
                 onClick={() => {
                   setDatasetIndex(i)
                   setEditing(null)
                 }}
-                className={cn(
-                  'rounded-md border px-2 py-1 text-xs font-medium',
-                  i === safeIndex
-                    ? 'border-brand bg-brand/10 text-brand'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
               >
                 {t('dataset', { index: i })}
-              </button>
+              </Button>
             ))}
           </div>
         )}

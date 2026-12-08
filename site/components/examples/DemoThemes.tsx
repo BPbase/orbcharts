@@ -14,15 +14,15 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { DemoThemeContext } from './DemoThemeContext'
 
-function Swatches({ colors }: { colors: readonly string[] }) {
-  return <span aria-hidden="true" className="flex shrink-0 gap-0.5">
+function Swatches({ colors, compactOnMobile = false }: { colors: readonly string[], compactOnMobile?: boolean }) {
+  return <span aria-hidden="true" className={'flex shrink-0 gap-0.5' + (compactOnMobile ? ' max-lg:[&>i:nth-child(n+3)]:hidden' : '')}>
     {colors.slice(0, 6).map(color =>
       <i key={color} className="size-3 rounded-xs" style={{ backgroundColor: color }} />
     )}
   </span>
 }
 
-export function PaletteControls() {
+export function PaletteControls({ compactOnMobile = false }: { compactOnMobile?: boolean }) {
   const t = useTranslations('Demo.palette')
   const locale = useLocale() === 'en' ? 'en' : 'zh'
   const { palette, mode, theme, select } = usePalette()
@@ -33,7 +33,8 @@ export function PaletteControls() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" aria-label={`${t('label')} · ${displayName(palette)}`}>
-                {displayName(palette)} <Swatches colors={theme.colors[mode].data} /><ChevronDown />
+                <span className={compactOnMobile ? 'max-lg:sr-only' : undefined}>{displayName(palette)}</span>
+                <Swatches colors={theme.colors[mode].data} compactOnMobile={compactOnMobile} /><ChevronDown />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-96 max-w-[calc(100vw-2rem)]">
@@ -61,9 +62,10 @@ export function PaletteControls() {
           </DropdownMenu>
           <div role="group" aria-label={t('mode')} className="flex gap-1">
             {(['light', 'dark'] as const).map(m =>
-              <Button key={m} size="sm" variant={m === mode ? 'default' : 'outline'}
+              <Button key={m} size="sm" variant={compactOnMobile ? 'toggle' : m === mode ? 'default' : 'outline'}
                 aria-pressed={m === mode} onClick={() => select(palette.id, m)}>
-                {m === 'light' ? <Sun /> : <Moon />}{t(m)}
+                {m === 'light' ? <Sun /> : <Moon />}
+                <span className={compactOnMobile ? 'max-lg:sr-only' : undefined}>{t(m)}</span>
               </Button>
             )}
           </div>
