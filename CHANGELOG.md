@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 官網首頁的圓環底圖在不同螢幕像素倍率下都保留相同的放大裁切構圖。
+
 ## [5.0.2] - 2026-12-08
 
 適用套件為 `@orbcharts/plugin-basic`、`@orbcharts/plugin-density` 與 `orbcharts`。

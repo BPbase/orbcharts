@@ -13,9 +13,9 @@ export function surface(canvas) {
 
 /**
  * @param {HTMLCanvasElement} terrain
- * @param {{ parallax?: boolean, glowScale?: number, coreScale?: number, speed?: number, orb?: HTMLElement | null }} options
+ * @param {{ artworkScale?: number, parallax?: boolean, glowScale?: number, coreScale?: number, speed?: number, orb?: HTMLElement | null }} options
  */
-export function mountTerrain(terrain, { parallax = true, glowScale = .14, coreScale = 0, speed = 1, orb = null } = {}) {
+export function mountTerrain(terrain, { artworkScale, parallax = true, glowScale = .14, coreScale = 0, speed = 1, orb = null } = {}) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const paper = document.createElement('canvas')
   let phase = 0, shift = 0, frame = 0, visible = true
@@ -67,12 +67,17 @@ export function mountTerrain(terrain, { parallax = true, glowScale = .14, coreSc
         point.y = clamp(point.y, hero.clientHeight)
       }
     }
-    const {w,h} = surface(terrain)
+    const { ctx: display, w, h } = surface(terrain)
     paper.width = terrain.width
     paper.height = terrain.height
     const ctx = paper.getContext('2d')
     const d = paper.width/w
     ctx.scale(d,d)
+    if (artworkScale !== undefined) {
+      // Bake the composition into the cached artwork and copy its pixels 1:1.
+      ctx.scale(artworkScale, artworkScale)
+      display.resetTransform()
+    }
     const s = Math.min(w*.50,h*.66)
     ctx.translate(w*.53,h*.53)
     ctx.scale(s,s)
@@ -109,7 +114,7 @@ export function mountTerrain(terrain, { parallax = true, glowScale = .14, coreSc
       ctx.lineWidth=.007+v*.00017;ctx.stroke()
     })
     if (orb) {
-      // Use the final displayed coordinates, including the original canvas compositing scale.
+      // Use the final displayed coordinates, including the canvas compositing scale.
       const composite = terrain.getContext('2d').getTransform().multiply(ringTransform)
       const bounds = terrain.getBoundingClientRect()
       const heroBounds = hero.getBoundingClientRect()
@@ -201,7 +206,7 @@ export function mountTerrain(terrain, { parallax = true, glowScale = .14, coreSc
   }
   if (parallax) plate.addEventListener('pointermove', move)
   const resize = new ResizeObserver(field)
-  resize.observe(terrain)
+  resize.observe(terrain, { box: 'devicePixelContentBoxSize' in ResizeObserverEntry.prototype ? 'device-pixel-content-box' : 'content-box' })
   return () => {
     listeners.abort()
     observer.disconnect()
