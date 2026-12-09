@@ -1,6 +1,6 @@
 {
   "name": "@orbcharts/plugin-wordcloud",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "description": "Weighted word clouds for OrbCharts",
   "author": "Blue Planet Inc.",
   "license": "Apache-2.0",
