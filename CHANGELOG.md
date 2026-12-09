@@ -9,11 +9,17 @@
 
 ## [Unreleased]
 
+## [5.0.3] - 2026-12-09
+
+所有套件都依賴 `@orbcharts/core` 的確切版本，因此一併發布：`@orbcharts/core` 5.0.2、`@orbcharts/theme-basic` 5.0.2、`@orbcharts/plugin-basic` 5.0.3、`@orbcharts/plugin-density` 5.0.3、`@orbcharts/plugin-flow` 5.0.2、`@orbcharts/plugin-set` 5.0.2、`@orbcharts/plugin-wordcloud` 5.0.2 與 `orbcharts` 5.0.3。
+
 ### Changed
 
 - 官網遊樂場在手機上將工具列分成靠左對齊的兩列，保留圖表名稱，並以圖示搭配「功能選單」文字顯示面板入口。亮暗模式沿用 Dataset 頁籤的選取樣式。
 
 ### Fixed
+
+- 修正 `graph` 資料中不同 `id` 但同名的節點會互相取代的問題：連線的 `source`、`target` 依節點 `id` 對應，以 `name` 指定節點時，同名者取第一個節點，`name` 也不再覆蓋其他節點的 `id`。原本只有最後一個同名節點有連線（而且是第一個同名節點的連線），其他同名節點的連線會被遺漏。
 
 - 官網首頁的圓環底圖在不同螢幕像素倍率下都保留相同的放大裁切構圖。
 

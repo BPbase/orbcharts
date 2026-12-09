@@ -21,4 +21,38 @@ describe('createGraphData', () => {
     const [graph] = createGraphData(rawData, createEncoding(), testTheme)
     expect(graph.edges.map(d => [d.sourceIndex, d.targetIndex])).toEqual([[0, 1], [1, 2]])
   })
+
+  it('不同 id 但同名的節點，edge 依 id 對應到各自的節點', () => {
+    const [graph] = createGraphData([
+      { id: 'root', name: '公司' },
+      { id: 'a', name: '王小明' },
+      { id: 'b', name: '王小明' },
+      { id: 'c', name: '王小明' },
+      { id: 'e1', source: 'a', target: 'root' },
+      { id: 'e2', source: 'b', target: 'root' },
+      { id: 'e3', source: 'c', target: 'root' }
+    ], createEncoding(), testTheme)
+    const idOf = (index: number) => graph.nodes.find(d => d.index === index)?.id
+    expect(graph.edges.map(d => [d.id, idOf(d.sourceIndex), idOf(d.targetIndex)])).toEqual([
+      ['e1', 'a', 'root'],
+      ['e2', 'b', 'root'],
+      ['e3', 'c', 'root']
+    ])
+  })
+
+  it('source、target 也可以用 name 指定節點；同名時取第一個，name 不會覆蓋其他節點的 id', () => {
+    const [graph] = createGraphData([
+      { id: 'n1', name: 'A' },
+      { id: 'n2', name: 'B' },
+      { id: 'n3', name: 'B' },
+      { id: 'n4', name: 'n1' },
+      { id: 'e1', source: 'A', target: 'B' },
+      { id: 'e2', source: 'n1', target: 'n3' }
+    ], createEncoding(), testTheme)
+    const idOf = (index: number) => graph.nodes.find(d => d.index === index)?.id
+    expect(graph.edges.map(d => [d.id, idOf(d.sourceIndex), idOf(d.targetIndex)])).toEqual([
+      ['e1', 'n1', 'n2'],
+      ['e2', 'n1', 'n3']
+    ])
+  })
 })
