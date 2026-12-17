@@ -1,4 +1,5 @@
-import type { AxisTitleParams } from '../../utils/axisTitle'
+import type { CartesianAxisStyle, NumericAxisStyle, LegacyAxisParams } from '../../types/AxisParams'
+import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
 import type { DimensionsParam } from '../../utils/dimensions'
 import type { CategoryListItem } from '../../utils/categoryList'
@@ -26,6 +27,7 @@ export type RangePlotPosition = 'left' | 'right'
 // ---- context ----
 
 export interface RangePlotExtendContext {
+  axisOwner: number
   // 共用類別軸（縮放、輔助線、繪圖區對齊），見 utils/categoryLink.ts
   categoryLink: CategoryLinkController
   layout$: Observable<Layout>
@@ -126,9 +128,7 @@ export interface RangePlotRangeBarParams {
   barRadius: number | boolean
 }
 
-export interface RangePlotCategoryAxisParams extends AxisTitleParams {
-  axisLineVisible: boolean
-  axisLineColorType: ColorType
+export interface RangePlotCategoryAxisParams extends PositionedAxisTitleParams, CartesianAxisStyle, LegacyAxisParams {
   /**
    * 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'）。
    * 類別為時間時，'auto' 依時間單位選擇刻度，也可以用 { every: 'month', step?: number } 指定時間間隔
@@ -136,31 +136,15 @@ export interface RangePlotCategoryAxisParams extends AxisTitleParams {
   ticks: BaseCategoryAxisParams['ticks']
   /** 刻度文字格式：'auto' 文字類別原樣顯示、時間類別依刻度單位與語系顯示日期；時間類別可用 DateFormat */
   tickFormat: BaseCategoryAxisParams['tickFormat']
-  tickLineVisible: boolean
-  tickPadding: number
-  tickFullLine: boolean
-  /** 刻度線的 SVG 虛線樣式。 */
-  tickLineDashArray: string
-  tickColorType: ColorType
   /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0） */
   tickTextRotate: number | 'auto'
-  tickTextColorType: ColorType
 }
 
-export interface RangePlotValueAxisParams extends AxisTitleParams {
-  axisLineVisible: boolean
-  axisLineColorType: ColorType
+export interface RangePlotValueAxisParams extends PositionedAxisTitleParams, NumericAxisStyle, LegacyAxisParams {
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
   ticks: number | 'auto' | null
   tickFormat: NumberFormat
-  tickLineVisible: boolean
-  tickPadding: number
-  tickFullLine: boolean
-  /** 刻度線的 SVG 虛線樣式。 */
-  tickLineDashArray: string
-  tickColorType: ColorType
   tickTextRotate: number
-  tickTextColorType: ColorType
 }
 
 export interface RangePlotCategoryZoomParams {

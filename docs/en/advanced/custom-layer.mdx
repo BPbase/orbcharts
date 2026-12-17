@@ -57,6 +57,8 @@ const MyLayer = defineSVGLayer<ExtendContext, PluginParams, LayerParams>(config)
 | `pluginParams$` | `Observable<PluginParams>` | The owning Plugin's Plugin-level params stream |
 | `layerParams$` | `Observable<LayerParams>` | **This Layer's own** params stream (merged with defaults) |
 
+Import `getExplicitLayerParams` from `@orbcharts/core`. Call `getExplicitLayerParams(params)` on the original object emitted by `layerParams$` or a single Layer object in `plugin.getParams()`. It returns the fields explicitly supplied at construction and through updates, including `false` and `0` equal to defaults. Extract these fields before copying or saving to JSON. Plain objects are treated as fully explicit. `forceReplaceParams()` replaces the previous settings for the supplied Layer.
+
 How to draw: select `svgG` with **D3.js** (`d3.select(svgG)`), subscribe to data Observables on `context` (such as `computedData$`, `layout$`) and to `layerParams$`, and update SVG elements with a data join whenever the data changes.
 
 Return a cleanup function from `setup` to unsubscribe and release resources when the Layer is hidden, destroyed, or given a replacement drawing element. By default, changing a visible Layer’s parameters also runs cleanup and starts a new setup.

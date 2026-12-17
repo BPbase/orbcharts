@@ -122,7 +122,7 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [
         {
           type: 'GridPlot',
-          params: { StackedBar: {}, CategoryAxis: {}, StackedValueAxis: { title: 'Total revenue (USD thousands)' }, CategoryZoom: {} },
+          params: { StackedBar: {}, CategoryAxis: {}, StackedValueAxis: { title: 'Total revenue (USD thousands)', titlePosition: 'center' }, CategoryZoom: {} },
         },
         { type: 'Tooltip' },
         { type: 'Legend' },
@@ -218,7 +218,7 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [
         {
           type: 'GridPlot',
-          params: { Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {}, direction: 'left-right' },
+          params: { Bar: {}, CategoryAxis: { title: 'Quarter' }, ValueAxis: { title: 'Revenue (USD thousands)' }, CategoryZoom: {}, direction: 'left-right' },
         },
         { type: 'Tooltip' },
         { type: 'Legend' },
@@ -579,7 +579,7 @@ export const exampleRegistry: ExampleSpec[] = [
     id: 'grid-plot-pareto', plugin: 'GridPlot', titleKey: 'gridPareto', dataKey: 'defectCounts',
     chart: { encoding: { value: { fold: [{ from: 'value', name: 'Cases' }, { from: 'value', name: 'Cumulative' }] } }, plugins: [
       { type: 'GridPlot', params: { visibleFilter: (d: { series: string }) => d.series === 'Cases', Bar: {}, CategoryAxis: {}, ValueAxis: {} } },
-      { type: 'GridPlot', params: { visibleFilter: (d: { series: string }) => d.series === 'Cumulative', Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', tickFullLine: false } } },
+      { type: 'GridPlot', params: { visibleFilter: (d: { series: string }) => d.series === 'Cumulative', Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', zeroLineVisible: false } } },
       { type: 'Tooltip' }, { type: 'Legend' },
     ] }
   },
@@ -960,7 +960,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'densityData',
     chart: {
       plugins: [
-        { type: 'ScatterPlotWithHexbin', params: { Hexbin: { radius: 12 }, XYAxes: { xAxis: { title: 'X measurement' }, yAxis: { title: 'Y measurement' } }, XZoom: {} } },
+        { type: 'ScatterPlotWithHexbin', params: { Hexbin: { radius: 12 }, XYAxes: { xAxis: { title: 'X measurement' }, yAxis: { title: 'Y measurement', titlePosition: 'center' } }, XZoom: {} } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
@@ -1229,7 +1229,7 @@ export const exampleRegistry: ExampleSpec[] = [
           type: 'RankPlot',
           params: {
             RankBubble: {},
-            RankAxis: { title: 'Destination rank' },
+            RankAxis: { title: 'Destination rank', gridLineVisible: true },
             CategoryAxis: { title: 'Month' },
             CategoryZoom: {},
           },
@@ -1712,7 +1712,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       encoding: timelineEncoding,
       plugins: [
-        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickLineDashArray: '3 3' } } },
+        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: { gridLineVisible: true, gridLineDashArray: '3 3' } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },

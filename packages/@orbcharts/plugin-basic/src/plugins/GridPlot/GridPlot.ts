@@ -206,10 +206,15 @@ export const GridPlot = definePlotPlugin<
     }
     const padding$ = autoPadding.padding$
 
-    const layout$ = layoutObservable({
-      size$: props.context.size$,
-      padding$
-    }).pipe(
+    const outerLayout$ = layoutObservable({ size$: props.context.size$, padding$ })
+    // An inner gutter can change without changing the outside margins. Give
+    // that trial a new identity so each axis reports on the same panel sizes.
+    const panelPadding$ = combineLatest([splitPanels$, autoPadding.ownRequiredPadding$]).pipe(
+      map(([split, axes]) => split ? axes : undefined),
+      distinctUntilChanged()
+    )
+    const layout$ = combineLatest([outerLayout$, panelPadding$]).pipe(
+      map(([layout, panelPadding]) => ({ ...layout, panelPadding })),
       shareReplay(1)
     )
 
@@ -268,8 +273,8 @@ export const GridPlot = definePlotPlugin<
     )
     
     // Only facing axes need room inside the grid. Legend and outer padding stay at the perimeter.
-    const panelParams$ = combineLatest([props.pluginParams$, splitPanels$, autoPadding.ownRequiredPadding$]).pipe(
-      map(([params, split, axes]) => split ? {
+    const panelParams$ = combineLatest([props.pluginParams$, panelPadding$]).pipe(
+      map(([params, axes]) => axes ? {
         ...params,
         container: {
           ...params.container,
@@ -286,6 +291,16 @@ export const GridPlot = definePlotPlugin<
     }).pipe(
       shareReplay(1)
     )
+
+    // The common case already has a shared plotArea. Publish additional
+    // transforms only for panels that occupy a portion of the plot.
+    const panelSubscription = combineLatest([gridContainerPosition$, isSeriesSeprate$])
+      .subscribe(([positions, separate]) => {
+        const panels = separate ? positions : positions.slice(0, 1)
+        const fullSize = panels.length === 1 && panels[0].scale.every(n => n === 1)
+        // updateShared compares with the last published value before notifying peers.
+        props.updateShared({ gridAxisPositions: fullSize ? undefined : panels })
+      })
 
     const containerSize$ = containerSizeObservable({
       layout$: layout$,
@@ -555,6 +570,7 @@ export const GridPlot = definePlotPlugin<
         originCategoryAxis$: initialCategoryAxis$, computedData$: lineValues$, categoryScaleDomainValue$, filteredMinMaxValue$,
         categoryAxis$: zoomedCategoryAxis$, valueAxis$, direction$, layout$: graphicLayout$ })))
     const extendsContext: GridPlotExtendContext = {
+      gridScaleOwner: owner,
       categoryLink,
       lineAxesData$, lineGraphicTransform$,
       lineCategoryDataMap$: lineMode$.pipe(switchMap(mode => mode === 'none' ? CategoryDataMap$ :
@@ -611,6 +627,7 @@ export const GridPlot = definePlotPlugin<
     }
     
     return () => {
+      panelSubscription.unsubscribe()
       autoPadding.destroy()
       categoryLinkZoomSubscription.unsubscribe()
       categoryLink.destroy()

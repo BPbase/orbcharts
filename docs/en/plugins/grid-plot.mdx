@@ -345,22 +345,50 @@ The stacking is controlled by the Plugin parameters `stackNormalize` and `stackO
 | `barGroupPadding` | `number \| 'auto'` | `'auto'` | Spacing between groups: `'auto'` is 30% of the category width, capped at 20px (it shrinks together with the bars when there are many categories, so bars are not squeezed to 1px); a number is fixed pixels (set `20` to keep the look from before 4.1) |
 | `linearGradientOpacity` | `[number, number]` | `[1, 0]` | Gradient opacity (start to end) |
 
+### Axis styles and migration
+
+Both `tickVisible` and `gridLineVisible` default to `'auto'`. Set either field to `true` or `false` to fix its visibility. `getParams()` preserves the configured values. Restore automatic behavior with `plot.updateParams({ ValueAxis: { tickVisible: 'auto', gridLineVisible: 'auto' } })`.
+
+| Effective scale and role | Automatic short marks | Automatic gridlines |
+|---|---|---|
+| Band, including dates and fallback from continuous time | Off | Off |
+| Continuous time | Off | On |
+| Single or primary numeric axis | Off | On |
+| Secondary numeric axis | On | Off |
+
+Each panel selects a primary axis among visible numeric axes of the same orientation. Preference goes to the default side, then the lower `datasetIndex`, then plugin declaration order. Within one GridPlot, `ValueAxis` wins a tie with `StackedValueAxis`. The only remaining axis is primary even on the opposite side. Showing or hiding axes updates their roles. Changing gridline visibility alone leaves roles unchanged.
+
+Each numeric axis shows its zero line when 0 is in view, even if tick sampling skips it. Different zero positions produce separate lines. Coincident segments are drawn once, with priority given to the zero line, then the axis boundary, then the grid. With `zeroLineVisible: false`, an ordinary gridline still appears at 0 when gridlines are enabled and the ticks include 0.
+
+The following legacy options are **deprecated**. Each new field explicitly supplied at construction or through `updateParams()`, including an explicit `'auto'`, takes precedence over its legacy equivalent. Defaults apply to the remaining fields.
+
+- `tickLineVisible: false` hides marks and gridlines. When enabled, `tickFullLine: true` draws only gridlines and `false` draws only short marks. If only one legacy switch is supplied, the other keeps its old default (`tickLineVisible` on, `tickFullLine` off for categories and on for numeric axes). Either legacy switch disables the new zero line unless you explicitly set `zeroLineVisible: true`.
+- Replace `tickLineDashArray` with `gridLineDashArray` for full lines or `tickDashArray` for short marks. In legacy full-line mode, an explicit `tickColorType` also sets the grid color unless you supply `gridLineColorType`.
+
 ### CategoryAxis
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `title` | `string` | `''` | Axis title |
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Position along the axis, left to right or top to bottom |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise rotation in degrees. Centered vertical titles rotate automatically. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Align the start, middle or end of the text to its position |
+| `titlePadding` | `number` | `8` | Gap from ticks or the axis end in non-negative pixels |
 | `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
 | `titleColorType` | `ColorType` | `'primary'` | Axis title color |
-| `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
-| `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
+| `axisLineVisible` | `boolean` | `false` | Draw the axis boundary |
+| `axisLineColorType` | `ColorType` | `'secondary'` | Boundary color |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)). For time categories, `'auto'` picks ticks by time unit and `{ every: 'month', step?: number }` sets the interval (see [Date formats](/docs/api/format#date-formats)) |
 | `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | Tick text format: `'auto'` shows the text as-is (dates by tick unit and locale for time categories); text categories accept a d3-format string or function; time categories accept a `DateFormat` (see [Date formats](/docs/api/format#date-formats)) |
-| `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
-| `tickPadding` | `number` | `20` | Spacing between tick and text |
-| `tickFullLine` | `boolean` | `false` | Whether to draw full gridlines |
-| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
-| `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode hides short marks |
+| `tickSize` | `number` | `6` | Tick length in px |
+| `tickColorType` | `ColorType` | `'secondary'` | Tick mark color |
+| `tickDashArray` | `string` | `'none'` | SVG dash pattern for tick marks |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode shows gridlines for continuous time and hides them for bands |
+| `gridLineColorType` | `ColorType` | `'secondary'` | Gridline color |
+| `gridLineDashArray` | `string` | `'none'` | SVG gridline dash pattern, e.g. `'4 2'` |
+| `tickTextVisible` | `boolean` | `true` | Show tick labels |
+| `tickPadding` | `number` | `20` | Distance from the plot edge to the label anchor in px, independent of tick length |
 | `tickTextRotate` | `number \| 'auto'` | `'auto'` | Tick text rotation angle; `'auto'` rotates when space is short (when `ticks` is `'auto'`, the number is reduced instead of rotating) |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 
@@ -369,16 +397,28 @@ The stacking is controlled by the Plugin parameters `stackNormalize` and `stackO
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `title` | `string` | `''` | Axis title |
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Position along the axis, left to right or top to bottom |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise rotation in degrees. Centered vertical titles rotate automatically. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Align the start, middle or end of the text to its position |
+| `titlePadding` | `number` | `8` | Gap from ticks or the axis end in non-negative pixels |
 | `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
 | `titleColorType` | `ColorType` | `'primary'` | Axis title color |
-| `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
+| `axisLineVisible` | `boolean` | `false` | Draw the axis boundary |
+| `axisLineColorType` | `ColorType` | `'secondary'` | Boundary color |
 | `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (see [Locale and Number Formats](/docs/api/format)) |
-| `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
-| `tickPadding` | `number` | `20` | Spacing between tick and text |
-| `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
-| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
-| `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode shows short marks only on secondary axes |
+| `tickSize` | `number` | `6` | Tick length in px |
+| `tickColorType` | `ColorType` | `'secondary'` | Tick mark color |
+| `tickDashArray` | `string` | `'none'` | SVG dash pattern for tick marks |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode shows gridlines only on single or primary axes |
+| `gridLineColorType` | `ColorType` | `'secondary'` | Gridline color |
+| `gridLineDashArray` | `string` | `'none'` | SVG gridline dash pattern, e.g. `'4 2'` |
+| `zeroLineVisible` | `boolean` | `true` | Draw the zero line when 0 is in view |
+| `zeroLineColorType` | `ColorType` | `'primary'` | Zero line color |
+| `tickTextRotate` | `number` | `0` | Tick label rotation in degrees |
+| `tickTextVisible` | `boolean` | `true` | Show tick labels |
+| `tickPadding` | `number` | `20` | Distance from the plot edge to the label anchor in px, independent of tick length |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 | `opposite` | `boolean \| 'auto'` | `'auto'` | Whether to place the axis on the opposite side; see `'auto'` below |
 
@@ -519,4 +559,31 @@ For a 100% stacked area chart use `StackedArea`, `stackNormalize: true` and `Sta
 
 ## Axis titles
 
-`CategoryAxis`, `ValueAxis`, `StackedValueAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+Set `title` independently on `CategoryAxis`, `ValueAxis` and `StackedValueAxis`. An empty string hides the title and releases its space. Titles use the theme font size, bold weight and the `primary` color. Hiding tick text keeps the title visible.
+
+With `titlePosition: 'auto'`, each title goes at the end farthest from the intersection of the axes. On a vertical bar chart the category title appears at the right and the value title at the top. On a horizontal bar chart (`direction: 'left-right'`), the value axis runs across the top, so the category title appears at the bottom and the value title at the right. Moving the value axis to the bottom (`opposite: true`) moves the category title to the top. At either end of a vertical axis, titles extend horizontally to the right.
+
+`'start'` fixes the title at the left or top and `'end'` at the right or bottom. To keep a horizontal bar chart’s category title at the top, set `CategoryAxis: { title: 'Quarter', titlePosition: 'start' }`. Reversing the data, changing the locale or resizing the container preserves the selected end.
+
+On a dual-axis chart the category title follows the value axis in the same GridPlot. If the regular and stacked axes are on opposite sides, or both are hidden, the default side applies. Grid line priority does not affect title placement.
+
+Use `titlePosition: 'center'` to center a long title beyond the ticks. Left and right titles rotate by −90° and +90° respectively. Set `titleRotate: 0` to keep a centered title horizontal. Each automatic setting can be reset to `'auto'` independently.
+
+```ts
+new GridPlot({
+  Bar: {},
+  CategoryAxis: { title: 'Quarter' },
+  ValueAxis: { title: 'Average quarterly revenue (USD thousands)', titlePosition: 'center' }
+})
+```
+
+**Upgrading**. Set `titleTextAnchor: 'end'` to extend a left axis title to the left as before. Use `titlePadding` for the title gap independently of `tickPadding`. Automatic margins include the rotated and offset text bounds.
+
+For compatibility, `titleOffset` retains the original direction mapping. The table shows the screen movement for `[x, y]`, with positive values pointing right and down. Vertical category axes apply only the first component.
+
+| `direction` | Category axis | Default value axis | Opposite value axis |
+|---|---|---|---|
+| `bottom-up` | `[x, y]` | `[x, -y]` | `[-x, -y]` |
+| `top-down` | `[x, -y]` | `[x, y]` | `[-x, y]` |
+| `left-right` | `[-x, 0]` | `[-x, -y]` | `[-x, y]` |
+| `right-left` | `[x, 0]` | `[x, -y]` | `[x, y]` |

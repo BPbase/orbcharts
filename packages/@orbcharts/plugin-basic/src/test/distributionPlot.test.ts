@@ -12,6 +12,13 @@ const sample = (name: string, values: number[], series = 'A'): ModelDatumMultiva
 })
 
 describe('DistributionPlot 統計', () => {
+  it('空資料仍依直方圖開關決定 X 軸角色', () => {
+    for (const count of [undefined, 'auto', 3] as const) {
+      const model = computeDistribution([], params, count, 'auto', false)
+      expect(model.histogramActive).toBe(count !== undefined)
+      expect(model.maxCount).toBe(0)
+    }
+  })
   it('自動與指定箱數均符合 d3，包括邊界值、重複值與空箱', () => {
     const values = [-3, -2, -1, 0, 0, 3, 9]
     for (const count of ['auto', 5] as const) {

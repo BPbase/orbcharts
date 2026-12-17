@@ -1,3 +1,7 @@
+import { renderAxisTitle } from '../utils/axisTitle'
+import { farTitlePosition } from '../utils/axis/titleLayout'
+import { clearAxisLines, renderAxisLines } from '../utils/axis/renderLines'
+import type { ResolvedAxisStyle } from '../types/AxisParams'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -14,8 +18,7 @@ import type { Theme } from '@orbcharts/core'
 import type { ComputedDatumGrid } from '../types/ComputedData'
 import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout, Padding } from '../types'
 import { fontSizePxObservable } from '../utils/observables'
-import { measureTextWidth } from '../utils/commonUtils'
-import { ZERO_PADDING, renderedAxisPaddingObservable, maxPadding } from '../utils/requiredPadding'
+import { axisRequiredPadding, ZERO_PADDING } from '../utils/requiredPadding'
 import type { RankPlotRankAxisParams } from '../plugins/RankPlot/types'
 import { getColor, createClassName, createUniID } from '../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../utils/d3Utils'
@@ -34,9 +37,9 @@ export interface BaseRankAxisContext {
   layerName: string
   computedData$: Observable<ComputedDatumGrid[][]>
   rankedSeriesData$: Observable<ComputedDatumGrid[][]>
-  fullParams$: Observable<RankPlotRankAxisParams>
+  fullParams$: Observable<RankPlotRankAxisParams & ResolvedAxisStyle>
   styles$: Observable<GraphicStyles>
-  rankingAxisLabel$: Observable<string>
+  partnerSide$: Observable<'top' | 'bottom'>
   rankingScaleList$: Observable<d3.ScalePoint<string>[]>
   rankMode$?: Observable<'total' | 'category'>
   containerPosition$: Observable<ContainerPositionScaled[]>
@@ -45,7 +48,7 @@ export interface BaseRankAxisContext {
   // Optional: 回報此軸需要的留白，供 plugin 自動調整 layout
   onRequiredPaddingChange?: (padding: Padding, layout?: Layout) => void
   // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
-  layout$?: Observable<Layout>
+  layout$: Observable<Layout>
 }
 
 // ---- Render helpers ----
@@ -78,38 +81,6 @@ function renderClipPath ({
     })
 }
 
-function renderAxisLabel ({
-  labelSelection,
-  axisLabel,
-  fullParams,
-  theme
-}: {
-  labelSelection: d3.Selection<SVGGElement, any, any, any>
-  axisLabel: string
-  fullParams: RankPlotRankAxisParams
-  containerSize: ContainerSize
-  theme: Theme
-}) {
-  const offsetX = fullParams.titleOffset[0]
-  const offsetY = fullParams.titleOffset[1]
-
-  labelSelection
-    .selectAll<SVGTextElement, string>('text.axis-label')
-    .data([axisLabel])
-    .join(
-      enter => enter.append('text').attr('class', 'axis-label'),
-      update => update,
-      exit => exit.remove()
-    )
-    .attr('text-anchor', 'end')
-    .attr('dominant-baseline', 'auto')
-    .attr('x', -offsetX)
-    .attr('y', -offsetY)
-    .attr('font-size', theme.fontSize)
-    .style('fill', getColor(fullParams.titleColorType, theme))
-    .text(d => d)
-}
-
 function renderSeriesLabels ({
   labelsSelection,
   seriesLabelClassName,
@@ -131,7 +102,7 @@ function renderSeriesLabels ({
   transitionEase: string
   theme: Theme
 }) {
-  const padding = fullParams.seriesLabelPadding
+  const padding = fullParams.tickPadding
   const labelItems = rankedSeriesData
     .map((categoryArr, idx) => {
       const first = categoryArr[0]
@@ -145,7 +116,7 @@ function renderSeriesLabels ({
 
   labelsSelection
     .selectAll<SVGTextElement, { key: string, text: string, y: number }>(`text.${seriesLabelClassName}`)
-    .data(labelItems, d => d.key)
+    .data(fullParams.tickTextVisible ? labelItems : [], d => d.key)
     .join(
       enter => enter
         .append('text')
@@ -164,7 +135,7 @@ function renderSeriesLabels ({
     .attr('dominant-baseline', 'middle')
     .attr('x', -padding)
     .attr('font-size', theme.fontSize)
-    .style('fill', () => getColor(fullParams.seriesLabelColorType, theme))
+    .style('fill', () => getColor(fullParams.tickTextColorType, theme))
     .text(d => d.text)
 }
 
@@ -177,7 +148,7 @@ export function createBaseRankAxis ({
   rankedSeriesData$,
   fullParams$,
   styles$,
-  rankingAxisLabel$,
+  partnerSide$,
   rankingScaleList$,
   rankMode$,
   containerPosition$,
@@ -194,8 +165,6 @@ export function createBaseRankAxis ({
   const seriesLabelClassName = createClassName(pluginName, layerName, 'series-label')
   const axisLabelClassName = createClassName(pluginName, layerName, 'axis-label-g')
 
-  // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
-  const labelRendered$ = new Subject<number>()
 
   // ---- container selection (single container) ----
   const containerG = selection
@@ -203,7 +172,6 @@ export function createBaseRankAxis ({
     .data([null])
     .join('g')
     .classed(containerClassName, true)
-    .attr('clip-path', `url(#${clipPathID})`)
 
   containerPosition$.pipe(takeUntil(destroy$)).subscribe(positions => {
     const pos = positions[0]
@@ -213,11 +181,14 @@ export function createBaseRankAxis ({
   })
 
   // Sub-group selections
+  const ticksG = containerG.selectAll<SVGGElement, null>('g.rank-ticks')
+    .data([null]).join('g').attr('class', 'rank-ticks')
   const labelsG = containerG
     .selectAll<SVGGElement, any>('g.labels-g')
     .data([null])
     .join('g')
     .classed('labels-g', true)
+    .attr('clip-path', `url(#${clipPathID})`)
 
   const axisLabelG = containerG
     .selectAll<SVGGElement, any>(`g.${axisLabelClassName}`)
@@ -244,17 +215,30 @@ export function createBaseRankAxis ({
   combineLatest({
     rankedSeriesData: rankedSeriesData$,
     rankingScaleList: rankingScaleList$,
+    size: containerSize$,
     rankMode: effectiveRankMode$,
     fullParams: fullParams$,
     transitionDuration: styles$.pipe(map(d => d.transitionDuration), distinctUntilChanged()),
     transitionEase: styles$.pipe(map(d => d.transitionEase), distinctUntilChanged()),
     theme: theme$
   }).pipe(
-    takeUntil(destroy$),
-    switchMap(async d => d)
+    switchMap(async d => d),
+    takeUntil(destroy$)
   ).subscribe(data => {
     const rankingScale = data.rankingScaleList[0]
-    if (!rankingScale) return
+    // Lines mark rank slots. Only the series names move between slots.
+    const positions = rankingScale?.domain().map(name => rankingScale(name)!)
+      .filter(y => y >= 0 && y <= data.size.height) ?? []
+    ticksG.selectAll<SVGGElement, number>('g.tick').data(positions).join('g')
+      .attr('class', 'tick').attr('transform', y => `translate(0,${y})`)
+    renderAxisLines(selection.node(), ticksG.nodes(), {
+      ...data.size, style: data.fullParams, horizontal: false, theme: data.theme,
+      scale: d3.scaleLinear(), tickScale: 1, duration: 0
+    })
+    if (!rankingScale) {
+      labelsG.selectAll('text').remove()
+      return
+    }
 
     renderSeriesLabels({
       labelsSelection: labelsG,
@@ -267,27 +251,6 @@ export function createBaseRankAxis ({
       transitionEase: data.transitionEase,
       theme: data.theme
     })
-  })
-
-  // ---- axis label ----
-  combineLatest({
-    axisLabel: rankingAxisLabel$,
-    fullParams: fullParams$,
-    containerSize: containerSize$,
-    theme: theme$
-  }).pipe(
-    takeUntil(destroy$),
-    switchMap(async d => d)
-  ).subscribe(data => {
-    renderAxisLabel({
-      labelSelection: axisLabelG,
-      axisLabel: data.axisLabel,
-      fullParams: data.fullParams,
-      containerSize: data.containerSize,
-      theme: data.theme
-    })
-
-    labelRendered$.next(0)
   })
 
   // 計算需要的留白：
@@ -310,26 +273,30 @@ export function createBaseRankAxis ({
         const displayLabels = data.rankMode === 'category'
           ? seriesLabels.map((_, idx) => `#${idx + 1}`)
           : seriesLabels
-        const maxWidth = displayLabels.reduce((max, label) => Math.max(max, measureTextWidth(String(label), data.fontSizePx)), 0)
-        // 標籤以每列的中線上下置中，第一列與最後一列會往繪圖區外凸出半個字高
-        const halfLineHeight = Math.ceil(data.fontSizePx / 2)
-        return {
-          ...ZERO_PADDING,
-          top: halfLineHeight,
-          bottom: halfLineHeight,
-          left: Math.ceil(data.fullParams.seriesLabelPadding + maxWidth)
-        } as Padding
+        const padding = axisRequiredPadding({
+          position: 'left', texts: displayLabels, fontSizePx: data.fontSizePx, rotate: 0,
+          tickPadding: data.fullParams.tickPadding, lineStyle: data.fullParams
+        })
+        const halfLineHeight = data.fullParams.tickTextVisible ? Math.ceil(data.fontSizePx / 2) : 0
+        return { ...padding, top: halfLineHeight, bottom: halfLineHeight }
       })
     )
 
-    const overflow$ = renderedAxisPaddingObservable(layout$, labelRendered$, () => selection.node(),
-      () => axisLabelG.selectAll<SVGTextElement, unknown>('text').nodes())
-    combineLatest([seriesLabelRequiredPadding$, overflow$]).pipe(takeUntil(destroy$))
-      .subscribe(([ticks, measured]) => onRequiredPaddingChange(maxPadding([ticks, measured.padding]), measured.layout))
+    // Measure against all series, independently of the animated rank slots.
+    combineLatest([seriesLabelRequiredPadding$, fullParams$, partnerSide$, theme$, layout$])
+      .pipe(debounceTime(0), takeUntil(destroy$))
+      .subscribe(([ticks, params, partner, theme, layout]) => {
+        const [dx, dy] = params.titleOffset
+        const padding = renderAxisTitle(axisLabelG.node()!, params, theme,
+          { ...layout, left: 0, top: 0 }, ticks, 'left', farTitlePosition(partner), [-dx, -dy])
+        onRequiredPaddingChange(padding, layout)
+      })
   }
 
   return () => {
     destroy$.next()
     destroy$.complete()
+    clearAxisLines(selection.node())
+    labelsG.selectAll('text').interrupt()
   }
 }

@@ -1,4 +1,6 @@
-import { axisTitleRules } from '../../../utils/axisTitle'
+import { resolveAxisStyle } from '../../../utils/axis/resolveParams'
+import { axisStyleRules, legacyAxisRules } from '../../../utils/axis/validator'
+import { positionedAxisTitleRules } from '../../../utils/axisTitle'
 import { TIME_UNITS } from '../../../utils/timeTicks'
 import * as d3 from 'd3'
 import {
@@ -24,11 +26,12 @@ export const CategoryAxis = defineSVGLayer<RankPlotExtendContext, RankPlotPlugin
   defaultParams: DEFAULT_RANK_PLOT_CATEGORY_AXIS_PARAMS,
   layerIndex: LAYER_INDEX_OF_AXIS,
   initShow: true,
+  reuseSetupOnParamsChange: true,
   validator: (params) => {
     const result = validateObject(params, {
-      ...axisTitleRules,
-      axisLineVisible: { toBeTypes: ['boolean'] },
-      axisLineColorType: { toBeOption: 'ColorType' },
+      ...positionedAxisTitleRules,
+      ...axisStyleRules,
+      ...legacyAxisRules,
       ticks: {
         toBe: 'number | "auto" | "all" | { every: TimeUnit, step?: number }',
         // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
@@ -57,9 +60,9 @@ export const CategoryAxis = defineSVGLayer<RankPlotExtendContext, RankPlotPlugin
     const gridAxesTransform$ = gridAxesTransformObservable({
       layout$: context.layout$,
       categoryAxisPosition$: layerParams$.pipe(map(p => p.placement))
-    }).pipe(shareReplay(1))
+    }).pipe(shareReplay({ bufferSize: 1, refCount: true }))
 
-    const gridAxesReverseTransform$ = gridAxesReverseTransformObservable({ gridAxesTransform$ }).pipe(shareReplay(1))
+    const gridAxesReverseTransform$ = gridAxesReverseTransformObservable({ gridAxesTransform$ }).pipe(shareReplay({ bufferSize: 1, refCount: true }))
 
     const unsubscribe = createBaseCategoryAxis({
       selection: d3.select(svgG),
@@ -67,7 +70,9 @@ export const CategoryAxis = defineSVGLayer<RankPlotExtendContext, RankPlotPlugin
       pluginName,
       layerName,
       computedData$: context.computedData$,
-      baseCategoryAxisParams$: layerParams$,
+      baseCategoryAxisParams$: layerParams$.pipe(
+        map(params => ({ ...params, lineStyle: resolveAxisStyle(params, 'discrete') }))
+      ),
       gridAxesTransform$: gridAxesTransform$,
       gridAxesReverseTransform$: gridAxesReverseTransform$,
       gridAxesSize$: context.gridAxesSize$,

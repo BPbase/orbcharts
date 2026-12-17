@@ -9,6 +9,11 @@ import { getD3TransitionEase } from '../../utils/d3Utils'
 import type { Layout } from '../../types/PluginParams'
 import type { DistributionData, DistributionPlotExtendContext as Context, DistributionPlotPluginParams as Plugin } from './types'
 
+// The count axis and the bars must share the same baseline and vertical extent.
+export function histogramRowBounds(height: number) {
+  return { top: height * 0.09, bottom: height * 0.91 }
+}
+
 export function valueScale(domain: [number, number], width: number) {
   const inset = Math.min(8, width / 2)
   return scaleLinear().domain(domain).range([inset, width - inset])

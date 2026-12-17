@@ -371,6 +371,17 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, XYAxes: {} } as any)]
   },
   {
+    id: 'scatter-cross-zero',
+    data: Array.from({ length: 30 }, (_, i) => ({
+      series: series[i % 3], name: `p${i}`, x: (i * 37) % 100 - 50, y: (i * 53) % 100 - 50
+    })),
+    renderers: BOTH,
+    createPlugins: r => [new ScatterPlot({
+      ...noAnimation, ...withRenderer(r), xScale: { scaleRange: [0.05, 0.95] }, yScale: { scaleRange: [0.05, 0.95] },
+      Point: {}, XYAxes: {}, XZoom: {}
+    })]
+  },
+  {
     id: 'scatter-bubble',
     data: multivariateData,
     renderers: BOTH,
@@ -413,7 +424,7 @@ export const visualCases: VisualCase[] = [
     id: 'ranked-bubble',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RankPlot({ ...noAnimation, ...withRenderer(r), RankBubble: {}, CategoryAxis: {}, RankAxis: {} } as any)]
+    createPlugins: r => [new RankPlot({ ...noAnimation, ...withRenderer(r), RankBubble: {}, CategoryAxis: {}, RankAxis: { gridLineVisible: true } } as any)]
   },
   {
     id: 'categorical-bubble',
@@ -1395,7 +1406,7 @@ export const visualCases: VisualCase[] = [
     encoding: { value: { fold: [{ from: 'value', name: 'Cases' }, { from: 'value', name: 'Cumulative' }] } },
     createPlugins: r => [
       new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: { series: string }) => d.series === 'Cases', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
-      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: { series: string }) => d.series === 'Cumulative', Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', tickFullLine: false } }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: { series: string }) => d.series === 'Cumulative', Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', zeroLineVisible: false } }),
       new Tooltip()
     ]
   },
@@ -1486,7 +1497,7 @@ export const visualCases: VisualCase[] = [
   },
   {
     id: 'timeline-milestones', data: timelineCaseData(), renderers: BOTH, encoding: timelineEncoding(),
-    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickLineDashArray: '3 3' } }), new Tooltip()]
+    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: { gridLineVisible: true, gridLineDashArray: '3 3' } }), new Tooltip()]
   },
   {
     // #90 泡泡大小表示使用人數，同一天的事件沿垂直方向避讓。

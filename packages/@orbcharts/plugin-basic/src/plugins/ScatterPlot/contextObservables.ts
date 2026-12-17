@@ -1,3 +1,4 @@
+import type { ViewportTransform } from '../../utils/viewportMotion'
 import { trackPanDomain } from '../../utils/directPan'
 import {
   combineLatest,
@@ -531,7 +532,7 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
     yAxis: XYAxis
     width: number
     height: number
-  }): TransformData {
+  }): ViewportTransform {
     // const flatData = data.flat()
 
     let translateX = 0
@@ -640,6 +641,7 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
     scaleY = rangeMinY - rangeMaxY
 
     return {
+      relative: { x: rangeMinX, y: rangeMaxY, width, height },
       translate: [translateX, translateY],
       scale: [scaleX, scaleY],
       rotate: 0,

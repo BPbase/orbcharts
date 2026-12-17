@@ -1,9 +1,10 @@
+import type { ResolvedNumericAxisStyle } from '../types/AxisParams'
+import { clearAxisLines, renderAxisLines } from '../utils/axis/renderLines'
 import { renderAxisTitle } from '../utils/axisTitle'
 import * as d3 from 'd3'
 import {
   combineLatest,
-  map,
-  switchMap,
+  debounceTime,
   takeUntil,
   Subject,
   Observable
@@ -14,7 +15,7 @@ import { fontSizePxObservable } from '../utils/observables'
 import { axisRequiredPadding } from '../utils/requiredPadding'
 import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
 import type { RacingPlotValueAxisParams } from '../plugins/RacingPlot/types'
-import { createClassName, createUniID, getColor } from '../utils/orbchartsUtils'
+import { createClassName, getColor } from '../utils/orbchartsUtils'
 import { parseTickFormatValue } from '../utils/d3Utils'
 
 // ---- Types ----
@@ -23,7 +24,7 @@ export interface BaseValueAxisRacingContext {
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
-  fullParams$: Observable<RacingPlotValueAxisParams>
+  fullParams$: Observable<RacingPlotValueAxisParams & ResolvedNumericAxisStyle>
   position$: Observable<'top' | 'bottom'>
   xScale$: Observable<(n: number) => number>
   containerPosition$: Observable<ContainerPositionScaled[]>
@@ -31,12 +32,10 @@ export interface BaseValueAxisRacingContext {
   theme$: Observable<Theme>
   transitionDuration$: Observable<number>
   // Optional: 回報此軸需要的留白，供 plugin 自動調整 layout
-  onRequiredPaddingChange?: (padding: Padding) => void
+  onRequiredPaddingChange?: (padding: Padding, layout: Layout) => void
   // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
-  layout$?: Observable<Layout>
+  layout$: Observable<Layout>
 }
-
-const defaultTickSize = 6
 
 // ---- Main export ----
 
@@ -51,6 +50,7 @@ export function createBaseValueAxisRacing ({
   containerSize$,
   theme$,
   transitionDuration$,
+  layout$,
   onRequiredPaddingChange
 }: BaseValueAxisRacingContext) {
   const destroy$ = new Subject<void>()
@@ -103,8 +103,10 @@ export function createBaseValueAxisRacing ({
     })
   }
 
+  let lastSize: ContainerSize | undefined
   // ---- render ----
   combineLatest({
+    layout: layout$,
     fullParams: fullParams$,
     position: position$,
     xScale: xScale$,
@@ -113,8 +115,8 @@ export function createBaseValueAxisRacing ({
     transitionDuration: transitionDuration$,
     fontSizePx: fontSizePx$
   }).pipe(
-    takeUntil(destroy$),
-    switchMap(async d => d)
+    debounceTime(0),
+    takeUntil(destroy$)
   ).subscribe(data => {
     const { fullParams, position, xScale, containerSize, theme, transitionDuration } = data
 
@@ -129,52 +131,37 @@ export function createBaseValueAxisRacing ({
     d3Axis.tickValues(getTickValues(fullParams, xScale, containerSize.width, data.fontSizePx))
     d3Axis
       .tickFormat(d => parseTickFormatValue(d, fullParams.tickFormat as any))
-      .tickSize(fullParams.tickFullLine
-        ? -containerSize.height
-        : defaultTickSize)
-      .tickSizeOuter(0)
-      .tickPadding(fullParams.tickPadding)
-
-    // position by plugin param
-    axisG.attr('transform', `translate(0, ${position === 'bottom' ? containerSize.height : 0})`)
-
-    axisG
-      .transition()
-      .duration(transitionDuration)
-      .ease(d3.easeLinear)
-      .call(d3Axis)
-
-    axisG.selectAll('line')
-      .style('fill', 'none')
-      .style('stroke', fullParams.tickLineVisible
-        ? getColor(fullParams.tickColorType, theme)
-        : 'none')
-      .style('stroke-dasharray', fullParams.tickLineDashArray)
-      .attr('pointer-events', 'none')
-
-    axisG.selectAll('path')
-      .style('fill', 'none')
-      .style('stroke', fullParams.axisLineVisible
-        ? getColor(fullParams.axisLineColorType, theme)
-        : 'none')
-      .style('shape-rendering', 'crispEdges')
+      .offset(0).tickSize(0).tickPadding(fullParams.tickPadding)
+    const { width, height } = containerSize
+    const bottom = position === 'bottom'
+    const duration = lastSize?.width === width && lastSize.height === height ? transitionDuration : 0
+    lastSize = containerSize
+    axisG.attr('transform', `translate(0, ${bottom ? height : 0})`)
+    axisG.interrupt().selectAll('*').interrupt()
+    if (duration > 0) axisG.transition().duration(duration).ease(d3.easeLinear).call(d3Axis)
+    else axisG.call(d3Axis)
+    renderAxisLines(axisG.node()!, [axisG.node()!], {
+      style: fullParams, theme, horizontal: true, width, height, bottom, scale, duration, tickScale: 1
+    })
 
     axisG.selectAll('text')
       .attr('font-size', theme.fontSize)
       .style('color', getColor(fullParams.tickTextColorType, theme))
-      .attr('dy', 0)
+      .attr('dy', 0).attr('dominant-baseline', bottom ? 'hanging' : 'auto')
 
     const ticks = axisRequiredPadding({
       position, texts: d3Axis.tickValues()!.map(v => String(parseTickFormatValue(Number(v), fullParams.tickFormat as any))),
-      fontSizePx: data.fontSizePx, rotate: 0, tickPadding: fullParams.tickPadding
+      fontSizePx: data.fontSizePx, rotate: 0, tickPadding: fullParams.tickPadding, lineStyle: fullParams
     })
     const padding = renderAxisTitle(labelG.node()!, fullParams, theme,
       { left: 0, top: 0, ...containerSize }, ticks, position)
-    onRequiredPaddingChange?.(padding)
+    onRequiredPaddingChange?.(padding, data.layout)
   })
 
   return () => {
     destroy$.next()
+    axisG.interrupt().selectAll('*').interrupt()
+    clearAxisLines(axisG.node()!)
     destroy$.complete()
   }
 }

@@ -1,10 +1,12 @@
-import { axisTitleRules } from '../../../utils/axisTitle'
+import { resolveAxisStyle } from '../../../utils/axis/resolveParams'
+import { axisStyleRules, legacyAxisRules } from '../../../utils/axis/validator'
+import { positionedAxisTitleRules } from '../../../utils/axisTitle'
 import { TIME_UNITS } from '../../../utils/timeTicks'
 import * as d3 from 'd3'
 import {
+  combineLatest,
   Subject,
   of,
-  combineLatest,
   map,
   takeUntil
 } from 'rxjs'
@@ -24,11 +26,12 @@ export const CategoryAxis = defineSVGLayer<RangePlotExtendContext, RangePlotPlug
   defaultParams: DEFAULT_RANGE_PLOT_CATEGORY_AXIS_PARAMS,
   layerIndex: LAYER_INDEX_OF_AXIS,
   initShow: true,
+  reuseSetupOnParamsChange: true,
   validator: (params) => {
     const result = validateObject(params, {
-      ...axisTitleRules,
-      axisLineVisible: { toBeTypes: ['boolean'] },
-      axisLineColorType: { toBeOption: 'ColorType' },
+      ...positionedAxisTitleRules,
+      ...axisStyleRules,
+      ...legacyAxisRules,
       ticks: {
         toBe: 'number | "auto" | "all" | { every: TimeUnit, step?: number }',
         // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
@@ -62,7 +65,14 @@ export const CategoryAxis = defineSVGLayer<RangePlotExtendContext, RangePlotPlug
       pluginName,
       layerName,
       computedData$: categoryAxisData$ as any,
-      baseCategoryAxisParams$: layerParams$,
+      baseCategoryAxisParams$: combineLatest([layerParams$, pluginParams$]).pipe(
+        map(([params, plot]) => ({
+          ...params, lineStyle: resolveAxisStyle(params, 'discrete'),
+          // Preserve the old offset sign when the numeric axis is on the right.
+          titleOffset: plot.valueAxisPosition === 'right'
+            ? [-params.titleOffset[0], params.titleOffset[1]] as [number, number] : params.titleOffset
+        }))
+      ),
       gridAxesTransform$: context.gridAxesTransform$,
       gridAxesReverseTransform$: context.gridAxesReverseTransform$,
       gridAxesSize$: context.gridAxesSize$,
@@ -75,6 +85,7 @@ export const CategoryAxis = defineSVGLayer<RangePlotExtendContext, RangePlotPlug
           reverse: false
         }
       })),
+      valueAxisPosition$: pluginParams$.pipe(map(params => params.valueAxisPosition)),
       valueAxis$: pluginParams$.pipe(map(params => params.valueScale)),
       styles$: pluginParams$.pipe(map(params => params.styles)),
       theme$: context.theme$,

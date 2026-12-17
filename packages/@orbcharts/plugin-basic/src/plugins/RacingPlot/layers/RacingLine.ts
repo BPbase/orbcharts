@@ -1,8 +1,13 @@
+import { axisStyleRules, zeroLineRules } from '../../../utils/axis/validator'
+import { farTitlePosition } from '../../../utils/axis/titleLayout'
+import { axisPlacementObservable } from '../../../utils/axis/placement'
+import { resolveVisibility } from '../../../utils/axis/resolveParams'
+import { clearAxisLines, renderAxisLines } from '../../../utils/axis/renderLines'
 import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
-import { axisTitleRules, renderAxisTitle } from '../../../utils/axisTitle'
+import { positionedAxisTitleRules, renderAxisTitle } from '../../../utils/axisTitle'
 import { axisBottom, axisLeft, extent, scaleLinear, select } from 'd3'
-import { combineLatest } from 'rxjs'
-import { defineLayer, defineSVGLayer, prepareCanvasContext, validateObject } from '@orbcharts/core'
+import { combineLatest, debounceTime } from 'rxjs'
+import { defineLayer, defineSVGLayer, getExplicitLayerParams, prepareCanvasContext, validateObject } from '@orbcharts/core'
 import type { LayerSetupProps } from '@orbcharts/core'
 import type { ComputedDatumGrid as Datum } from '../../../types/ComputedData'
 import type { Layout } from '../../../types/PluginParams'
@@ -33,7 +38,7 @@ export const RacingAxes = defineSVGLayer<Context, Plugin, RacingPlotRacingAxesPa
     if (result.status === 'error') return result
     for (const axis of [p.xAxis, p.yAxis]) {
       if (axis !== undefined) {
-        const result = validateObject(axis, axisTitleRules)
+        const result = validateObject(axis, { ...positionedAxisTitleRules, ...axisStyleRules, ...(axis === p.yAxis ? zeroLineRules : {}) })
         if (result.status === 'error') return result
       }
     }
@@ -42,36 +47,57 @@ export const RacingAxes = defineSVGLayer<Context, Plugin, RacingPlotRacingAxesPa
   setup: ({ svgG, context, layerParams$ }) => {
     const root = select(svgG)
     const xTitle = root.append('g'), yTitle = root.append('g')
-    const vertical = root.append('g')
-    const horizontal = root.append('g')
-    const sub = combineLatest([context.computedData$, context.layout$, context.theme$, layerParams$]).subscribe(([data, layout, theme, params]) => {
-      const { x, y } = scales(data, layout)
-      const labels = data[0] ?? []
-      const stride = Math.max(1, Math.ceil(labels.length / Math.max(1, Math.floor(layout.width / 76))))
-      const bottom = layout.top + layout.height
-      const right = layout.left + layout.width
-      horizontal.attr('transform', `translate(0,${bottom})`)
-        .call(axisBottom(x).tickSizeOuter(0).tickSizeInner(6).tickPadding(params.tickPadding - 6)
-          .tickValues(labels.map((_, i) => i).filter(i => i % stride === 0)).tickFormat(i => labels[Number(i)].category))
-      vertical.attr('transform', `translate(${layout.left},0)`)
-        .call(axisLeft(y).ticks(5).tickSizeInner(-layout.width).tickSizeOuter(0).tickPadding(params.tickPadding))
-      root.selectAll('.domain').attr('stroke', getColor('primary', theme)).attr('shape-rendering', 'crispEdges')
-      root.selectAll('.tick line').attr('stroke', getColor('secondary', theme)).attr('pointer-events', 'none')
-      root.selectAll('.tick text').attr('font-size', theme.fontSize).attr('fill', getColor('primary', theme))
-      const h = horizontal.node()!.getBBox()
-      const v = vertical.node()!.getBBox()
-      const outerGap = 6
-      const ticks = {
-        top: outerGap + Math.ceil(Math.max(0, layout.top - v.y)),
-        right: outerGap + Math.ceil(Math.max(0, h.x + h.width - right)),
-        left: outerGap + Math.ceil(Math.max(0, -v.x, layout.left - h.x)),
-        bottom: outerGap + Math.ceil(Math.max(0, h.y + h.height, v.y + v.height - bottom))
-      }
-      const xPadding = renderAxisTitle(xTitle.node()!, params.xAxis, theme, layout, ticks, 'bottom')
-      const yPadding = renderAxisTitle(yTitle.node()!, params.yAxis, theme, layout, xPadding, 'left')
-      context.updateAxisRequiredPadding('RacingAxes', yPadding)
-    })
-    return () => { sub.unsubscribe(); xTitle.remove(); yTitle.remove(); horizontal.remove(); vertical.remove(); context.updateAxisRequiredPadding('RacingAxes', null) }
+    const vertical = root.append('g').attr('class', 'y-axis')
+    const horizontal = root.append('g').attr('class', 'x-axis')
+    const placement$ = axisPlacementObservable(context.plugins$, context.axisOwner, 'RacingY')
+    const sub = combineLatest([context.computedData$, context.layout$, context.theme$, layerParams$, placement$])
+      .pipe(debounceTime(0)).subscribe(([data, layout, theme, params, placement]) => {
+        const { width, height, left, top } = layout
+        const { x, y } = scales(data, { ...layout, left: 0, top: 0 })
+        const explicit = getExplicitLayerParams(params)
+        const xStyle = { ...params.xAxis, ...resolveVisibility(params.xAxis, 'discrete'),
+          tickPadding: explicit.xAxis?.tickPadding ?? params.tickPadding }
+        const yStyle = { ...params.yAxis, ...resolveVisibility(params.yAxis, placement.roles[0]),
+          tickPadding: explicit.yAxis?.tickPadding ?? params.tickPadding }
+        const labels = data[0] ?? []
+        const stride = Math.max(1, Math.ceil(labels.length / Math.max(1, Math.floor(width / 76))))
+        horizontal.attr('transform', `translate(${left},${top + height})`)
+          .call(axisBottom(x).offset(0).tickSize(0).tickPadding(xStyle.tickPadding)
+            .tickValues(labels.map((_, i) => i).filter(i => i % stride === 0)).tickFormat(i => labels[Number(i)].category))
+          .attr('color', getColor(xStyle.tickTextColorType, theme)).attr('font-size', theme.fontSize)
+        vertical.attr('transform', `translate(${left},${top})`)
+          .call(axisLeft(y).offset(0).ticks(5).tickSize(0).tickPadding(yStyle.tickPadding))
+          .attr('color', getColor(yStyle.tickTextColorType, theme)).attr('font-size', theme.fontSize)
+        const common = { width, height, theme, duration: 0, tickScale: 1 }
+        renderAxisLines(horizontal.node()!, [horizontal.node()!], {
+          ...common, style: xStyle, horizontal: true, bottom: true, scale: x
+        })
+        renderAxisLines(vertical.node()!, [vertical.node()!], {
+          ...common, style: yStyle, horizontal: false, scale: y
+        })
+        const h = horizontal.node()!.getBBox()
+        const v = vertical.node()!.getBBox()
+        const outerGap = 6
+        const ticks = {
+          top: outerGap + Math.ceil(Math.max(0, -v.y)),
+          right: outerGap + Math.ceil(Math.max(0, h.x + h.width - width)),
+          left: outerGap + Math.ceil(Math.max(0, -v.x, -h.x)),
+          bottom: outerGap + Math.ceil(Math.max(0, h.y + h.height, v.y + v.height - height))
+        }
+        const xPadding = renderAxisTitle(xTitle.node()!, params.xAxis, theme, layout, ticks, 'bottom', farTitlePosition('left'))
+        const yPadding = renderAxisTitle(yTitle.node()!, params.yAxis, theme, layout, xPadding, 'left', farTitlePosition('bottom'))
+        context.updateAxisRequiredPadding('RacingAxes', yPadding, layout)
+      })
+    return () => {
+      sub.unsubscribe()
+      clearAxisLines(horizontal.node()!)
+      clearAxisLines(vertical.node()!)
+      xTitle.remove()
+      yTitle.remove()
+      horizontal.remove()
+      vertical.remove()
+      context.updateAxisRequiredPadding('RacingAxes', null)
+    }
   }
 })
 
@@ -108,16 +134,14 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
   let redraw = () => {}
   const motion = createHighlightMotion(() => redraw())
   let raf = 0
-  const sub = combineLatest({
-    data: context.computedData$, layout: context.layout$, frame: context.currentFrameIndex$,
-    playing: context.playing$, params: props.layerParams$, size: context.size$, font: context.fontSizePx$,
-    theme: context.theme$, plugin: props.pluginParams$, highlight: context.gridHighlight$
-  }).subscribe(({ data, layout, frame, playing, params, size, font, theme, plugin, highlight }) => {
-    cancelAnimationFrame(raf)
-    const { x, y } = scales(data, layout)
-    const active = new Set(highlight.map(d => d.series))
-    motion.update([...active], plugin.styles)
-    const labelOffset = params.pointVisible ? Math.max(6, params.pointRadius + params.pointStrokeWidth / 2 + 2) : 6
+  const tipLabelOffset = (params: Params) => params.pointVisible
+    ? Math.max(6, params.pointRadius + params.pointStrokeWidth / 2 + 2) : 6
+  // Reserve the widest tip before releasing the first frame. Measuring on the
+  // drawing stream would resize the plot immediately after playback starts.
+  const measure = combineLatest({
+    data: context.computedData$, params: props.layerParams$, font: context.fontSizePx$
+  }).subscribe(({ data, params, font }) => {
+    const labelOffset = tipLabelOffset(params)
     let right = 0
     if (params.labelVisible) {
       for (const row of data) {
@@ -127,6 +151,17 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
       }
     }
     context.updateAxisRequiredPadding('RacingLine', { top: font, left: 0, bottom: font, right: Math.ceil(right) })
+  })
+  const sub = combineLatest({
+    data: context.computedData$, layout: context.graphicLayout$, frame: context.currentFrameIndex$,
+    playing: context.playing$, params: props.layerParams$, size: context.size$, font: context.fontSizePx$,
+    theme: context.theme$, plugin: props.pluginParams$, highlight: context.gridHighlight$
+  }).subscribe(({ data, layout, frame, playing, params, size, font, theme, plugin, highlight }) => {
+    cancelAnimationFrame(raf)
+    const { x, y } = scales(data, layout)
+    const active = new Set(highlight.map(d => d.series))
+    motion.update([...active], plugin.styles)
+    const labelOffset = tipLabelOffset(params)
     const series = data.filter(row => row.some(d => d.visible && d.value != null))
     function draw() {
       cancelAnimationFrame(raf)
@@ -225,5 +260,5 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
     redraw = draw
     draw()
   })
-  return () => { motion.stop(); cancelAnimationFrame(raf); sub.unsubscribe(); svg?.remove(); hover?.destroy(); context.updateAxisRequiredPadding('RacingLine', null) }
+  return () => { motion.stop(); cancelAnimationFrame(raf); measure.unsubscribe(); sub.unsubscribe(); svg?.remove(); hover?.destroy(); context.updateAxisRequiredPadding('RacingLine', null) }
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { RawData } from '@orbcharts/core'
 import { classic } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
@@ -31,7 +31,6 @@ const data: RawData = [
 export default function GridPlotPage() {
 
   const domRef = useRef<HTMLDivElement | null>(null)
-  const chartRef = useRef<OrbCharts | null>(null)
 
   useEffect(() => {
 
@@ -39,8 +38,10 @@ export default function GridPlotPage() {
 
     const gridPlot = new GridPlot({
       Bar: {},
-      CategoryAxis: {},
+      CategoryAxis: { title: 'Category' },
       ValueAxis: {
+        title: 'Measurement',
+        titlePosition: 'center',
         opposite: false
       },
       CategoryGuide: {},
@@ -117,13 +118,17 @@ export default function GridPlotPage() {
     // chart.updateTheme({})
     // chart.setPlugins([seriesPlugin])
     // chart.setData(data)
-    chart.context.gridData$.subscribe(data => {
+    const subscription = chart.context.gridData$.subscribe(data => {
       console.log('Grid Data Updated:', data)
     })
 
     console.log(chart)
 
+    return () => {
+      subscription.unsubscribe()
+      chart.destroy()
+    }
   }, [])
 
-  return <div ref={domRef}></div>
+  return <div ref={domRef} style={{ height: '100dvh' }} />
 }

@@ -9,7 +9,7 @@ import type {
   CanvasLayerEnableProps,
   SVGLayerEnableProps
 } from "../types"
-import { deepOverwrite } from "../utils/commonUtils"
+import { initialLayerParams, mergeLayerParams } from "./explicitParams"
 import { createOrbChartsErrorMessage, createValidatorErrorMessage, createValidatorWarningMessage } from "../utils"
 
 export const createLayer = <
@@ -36,7 +36,7 @@ export const createMultiRendererLayer = <
   // let svgElement: SVGSVGElement | null = null
   // let canvasElement: HTMLCanvasElement | null = null
 
-  const layerParams$ = new BehaviorSubject<LayerParams>(Object.assign({}, config.defaultParams))
+  const layerParams$ = new BehaviorSubject<LayerParams>(initialLayerParams(config.defaultParams))
 
   // let _context: ChartContext<ExtendContext> = {} as ChartContext<ExtendContext>
   let destroySetup = () => {}
@@ -113,7 +113,7 @@ export const createMultiRendererLayer = <
         // 驗證失敗仍繼續執行，才不會把 Observable 資料流給中斷掉
         console.error(createOrbChartsErrorMessage(e))
       }
-      const layerParams = deepOverwrite(layerParams$.getValue(), patch)
+      const layerParams = mergeLayerParams(layerParams$.getValue(), patch)
       layerParams$.next(layerParams)
     },
     _forceReplaceParams: (full) => {

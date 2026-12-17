@@ -1,3 +1,5 @@
+import { renderAxisTitle } from '../utils/axisTitle'
+import { farTitlePosition } from '../utils/axis/titleLayout'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -13,7 +15,7 @@ import type { ComputedDatumGrid } from '../types/ComputedData'
 import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout, Padding } from '../types'
 import { fontSizePxObservable } from '../utils/observables'
 import { measureTextWidth } from '../utils/commonUtils'
-import { ZERO_PADDING, renderedAxisPaddingObservable, maxPadding } from '../utils/requiredPadding'
+import { ZERO_PADDING } from '../utils/requiredPadding'
 import type { RacingPlotSeriesLabelParams } from '../plugins/RacingPlot/types'
 import { createClassName, createUniID, getColor, getDatumColor } from '../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../utils/d3Utils'
@@ -35,7 +37,7 @@ export interface BaseRacingSeriesLabelContext {
   xScale$: Observable<(n: number) => number>
   fullParams$: Observable<RacingPlotSeriesLabelParams>
   styles$: Observable<GraphicStyles>
-  rankingAxisLabel$: Observable<string>
+  partnerSide$: Observable<'top' | 'bottom'>
   rankedScaleList$: Observable<d3.ScalePoint<string>[]>
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>
@@ -43,7 +45,7 @@ export interface BaseRacingSeriesLabelContext {
   // Optional: 回報需要的留白（series 標籤在外側時的寬度、軸標題），供 plugin 自動調整 layout
   onRequiredPaddingChange?: (padding: Padding, layout?: Layout) => void
   // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
-  layout$?: Observable<Layout>
+  layout$: Observable<Layout>
 }
 
 // ---- Render helpers ----
@@ -74,40 +76,6 @@ function renderClipPath ({
         .attr('width', _d => _d.width * 2)
         .attr('height', _d => _d.height)
     })
-}
-
-function renderAxisLabel ({
-  labelSelection,
-  axisLabel,
-  fullParams,
-  containerSize,
-  theme
-}: {
-  labelSelection: d3.Selection<SVGGElement, any, any, any>
-  axisLabel: string
-  fullParams: RacingPlotSeriesLabelParams
-  containerSize: ContainerSize
-  theme: Theme
-}) {
-  const offsetX = fullParams.titleOffset[0]
-  const offsetY = fullParams.titleOffset[1]
-
-  labelSelection
-    .attr('transform', `translate(0, ${containerSize.height})`)
-    .selectAll<SVGTextElement, string>('text.axis-label')
-    .data([axisLabel])
-    .join(
-      enter => enter.append('text').attr('class', 'axis-label').style('font-weight', 'bold'),
-      update => update,
-      exit => exit.remove()
-    )
-    .attr('text-anchor', 'end')
-    .attr('dominant-baseline', 'auto')
-    .attr('x', -offsetX)
-    .attr('y', -offsetY)
-    .attr('font-size', theme.fontSize)
-    .style('fill', getColor(fullParams.titleColorType, theme))
-    .text(d => d)
 }
 
 function renderSeriesLabels ({
@@ -195,7 +163,7 @@ export function createBaseRacingSeriesLabel ({
   xScale$,
   fullParams$,
   styles$,
-  rankingAxisLabel$,
+  partnerSide$,
   rankedScaleList$,
   containerPosition$,
   containerSize$,
@@ -205,8 +173,6 @@ export function createBaseRacingSeriesLabel ({
 }: BaseRacingSeriesLabelContext) {
   const destroy$ = new Subject<void>()
 
-  // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
-  const labelRendered$ = new Subject<number>()
 
   const clipPathID = createUniID(pluginName, layerName, 'clipPath-box')
   const containerClassName = createClassName(pluginName, layerName, 'container')
@@ -286,27 +252,6 @@ export function createBaseRacingSeriesLabel ({
     })
   })
 
-  // ---- axis label ----
-  combineLatest({
-    rankingAxisLabel: rankingAxisLabel$,
-    fullParams: fullParams$,
-    containerSize: containerSize$,
-    theme: theme$
-  }).pipe(
-    takeUntil(destroy$),
-    switchMap(async d => d)
-  ).subscribe(data => {
-    renderAxisLabel({
-      labelSelection: axisLabelG,
-      axisLabel: data.rankingAxisLabel,
-      fullParams: data.fullParams,
-      containerSize: data.containerSize,
-      theme: data.theme
-    })
-
-    labelRendered$.next(0)
-  })
-
   // 計算需要的留白：
   // - seriesLabelPosition 為 'outside' 時，series 標籤位於繪圖區左側，以「所有」series 名稱的最大寬度計算（排名變動時不會跳動）
   // - 軸標題以實際繪製結果量測超出繪圖區的距離
@@ -330,10 +275,15 @@ export function createBaseRacingSeriesLabel ({
       })
     )
 
-    const overflow$ = renderedAxisPaddingObservable(layout$, labelRendered$, () => selection.node(),
-      () => axisLabelG.selectAll<SVGTextElement, unknown>('text').nodes())
-    combineLatest([seriesLabelRequiredPadding$, overflow$]).pipe(takeUntil(destroy$))
-      .subscribe(([ticks, measured]) => onRequiredPaddingChange(maxPadding([ticks, measured.padding]), measured.layout))
+    // Measure against all series, independently of the animated rank slots.
+    combineLatest([seriesLabelRequiredPadding$, fullParams$, partnerSide$, theme$, layout$])
+      .pipe(debounceTime(0), takeUntil(destroy$))
+      .subscribe(([ticks, params, partner, theme, layout]) => {
+        const [dx, dy] = params.titleOffset
+        const padding = renderAxisTitle(axisLabelG.node()!, params, theme,
+          { ...layout, left: 0, top: 0 }, ticks, 'left', farTitlePosition(partner), [-dx, -dy])
+        onRequiredPaddingChange(padding, layout)
+      })
   }
 
   return () => {

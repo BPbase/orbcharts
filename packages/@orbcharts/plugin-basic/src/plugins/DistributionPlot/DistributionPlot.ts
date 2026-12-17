@@ -51,6 +51,8 @@ export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, 
     const padding = createAutoPadding({ waitForInitialLegend: true, pluginName: 'DistributionPlot', size$: props.context.size$, plugins$: props.context.plugins$,
       padding$: props.pluginParams$.pipe(map(p => p.styles.padding)), updateShared: props.updateShared })
     const layout$ = layoutObservable({ size$: props.context.size$, padding$: padding.padding$ })
+    const panel = layout$.pipe(debounceTime(0)).subscribe(({ left, top, width, height }) =>
+      props.updateShared({ plotArea: { x: left, y: top, width, height } }))
     const rows$ = combineLatest([props.context.multivariateData$, props.pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())])
       .pipe(map(([data, i]) => data[i] ?? []))
     const distribution$ = combineLatest([rows$, props.pluginParams$, bins$, boxes$, sampleActive$]).pipe(debounceTime(0),
@@ -59,11 +61,14 @@ export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, 
     const graphicLayout$ = layout$.pipe(padding.afterInitialAxes(layout$, {
       ValueAxis: ['ValueAxis']
     }, props.layerGroups))
-    props.context = { ...props.context, layout$, graphicLayout$, distribution$, highlight$,
+    props.context = { ...props.context, axisOwner: padding.owner, layout$, graphicLayout$, distribution$, highlight$,
       setStripActive: v => setSampleLayerActive('Strip', v),
       setSampleLayerActive,
       setHistogramBins: v => bins$.next(v),
       setBoxDimensions: v => boxes$.next(v), updateAxisRequiredPadding: padding.updateRequiredPadding }
-    return () => padding.destroy()
+    return () => {
+      panel.unsubscribe()
+      padding.destroy()
+    }
   }
 })

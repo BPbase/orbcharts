@@ -1,4 +1,5 @@
-import type { AxisTitleParams } from '../../utils/axisTitle'
+import type { CartesianAxisStyle } from '../../types/AxisParams'
+import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { Observable } from 'rxjs'
 import type { ModelDatumGraphEdge, ModelDatumGrid } from '@orbcharts/core'
 import type { GraphicStyles, Layout, Padding } from '../../types/PluginParams'
@@ -32,11 +33,13 @@ export interface MatrixPlotMatrixBubbleParams {
   /** 是否顯示零值泡泡，缺值一律留白。 */
   showZeroValue: boolean
 }
+export interface MatrixAxisParams extends PositionedAxisTitleParams, CartesianAxisStyle {}
+
 export interface MatrixPlotAllLayerParams {
   HeatCell: MatrixPlotHeatCellParams
   MatrixBubble: MatrixPlotMatrixBubbleParams
-  SeriesAxis: AxisTitleParams
-  CategoryAxis: AxisTitleParams
+  SeriesAxis: MatrixAxisParams
+  CategoryAxis: MatrixAxisParams
 }
 export interface MatrixPlotExtendContext {
   layout$: Observable<Layout>

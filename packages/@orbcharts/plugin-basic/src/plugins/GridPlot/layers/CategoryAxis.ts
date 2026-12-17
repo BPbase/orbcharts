@@ -1,20 +1,21 @@
-import { axisTitleRules } from '../../../utils/axisTitle'
+import { defineSVGLayer, validateObject } from '@orbcharts/core'
+import { resolveAxisStyle } from '../../../utils/axis/resolveParams'
+import { axisStyleRules, legacyAxisRules } from '../../../utils/axis/validator'
+import { positionedAxisTitleRules } from '../../../utils/axisTitle'
 import { TIME_UNITS } from '../../../utils/timeTicks'
 import * as d3 from 'd3'
 import {
   Subject,
-  Observable,
-  map,
+  combineLatest,
   distinctUntilChanged,
-  shareReplay,
+  map,
   takeUntil
 } from 'rxjs'
-import type { GridPlotCategoryAxisParams, GridPlotPluginParams } from '../types'
+import type { GridPlotCategoryAxisParams, GridPlotPluginParams, GridPlotExtendContext } from '../types'
 import { DEFAULT_CATEGORY_AXIS_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_AXIS } from '../../../const/layerIndex'
-import { defineSVGLayer } from '@orbcharts/core'
-import { GridPlotExtendContext } from '../types'
-import { validateObject } from '@orbcharts/core'
+import { categoryPartnerOpposite } from '../../../utils/axis/placement'
+import { getValueAxisPositionFromDirection } from '../contextObservables'
 import { createBaseCategoryAxis } from '../../../baseLayers/BaseCategoryAxis'
 
 const pluginName = 'GridPlot'
@@ -24,16 +25,13 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
   name: layerName,
   defaultParams: DEFAULT_CATEGORY_AXIS_PARAMS,
   layerIndex: LAYER_INDEX_OF_AXIS,
+  reuseSetupOnParamsChange: true,
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
-      ...axisTitleRules,
-      axisLineVisible: {
-        toBeTypes: ['boolean']
-      },
-      axisLineColorType: {
-        toBeOption: 'ColorType',
-      },
+      ...positionedAxisTitleRules,
+      ...axisStyleRules,
+      ...legacyAxisRules,
       ticks: {
         toBe: 'number | "auto" | "all" | { every: TimeUnit, step?: number }',
         // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
@@ -66,7 +64,12 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
       pluginName,
       layerName,
       computedData$: context.computedData$,
-      baseCategoryAxisParams$: layerParams$,
+      baseCategoryAxisParams$: combineLatest([layerParams$, context.zoomedCategoryAxis$]).pipe(
+        map(([params, scale]) => ({
+          ...params,
+          lineStyle: resolveAxisStyle(params, scale.scaleType === 'time' ? 'time' : 'discrete')
+        }))
+      ),
       gridAxesTransform$: context.gridAxesTransform$,
       gridAxesReverseTransform$: context.gridAxesReverseTransform$,
       gridAxesSize$: context.measurementAxesSize$,
@@ -80,7 +83,12 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
       ),
       theme$: context.theme$,
       categoryAxisPosition$: context.categoryAxisPosition$,
-      // valueAxisPosition$: context.valueAxisPosition$,
+      valueAxisPosition$: combineLatest([pluginParams$, context.plugins$]).pipe(
+        map(([params, plugins]) => getValueAxisPositionFromDirection(
+          params.direction, categoryPartnerOpposite(plugins, context.gridScaleOwner)
+        )),
+        distinctUntilChanged()
+      ),
       // 回報刻度與軸標題需要的留白，GridPlot 會據以自動加大 layout 的 padding
       onRequiredPaddingChange: (padding, layout) => context.updateAxisRequiredPadding(layerName, padding, layout),
       layout$: context.measurementLayout$,

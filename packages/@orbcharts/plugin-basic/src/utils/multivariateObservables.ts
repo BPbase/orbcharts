@@ -198,29 +198,14 @@ export const multivariateContainerSelectionsObservable = ({ selection, pluginNam
         .classed(containerClassName, true)
         .attr('clip-path', _ => clipPathID ? `url(#${clipPathID})` : 'none')
     }),
-    shareReplay(1)
   )
 
-  combineLatest({
-    containerSelection: containerSelection$,
-    gridContainerPosition: containerPosition$
-  }).pipe(
-    debounceTime(0)
-  ).subscribe(data => {
-    data.containerSelection
-      .attr('transform', (d, i) => {
-        const gridContainerPosition = data.gridContainerPosition[i] ?? data.gridContainerPosition[0]
-        const translate = gridContainerPosition.translate
-        const scale = gridContainerPosition.scale
-        // return `translate(${translate[0]}, ${translate[1]}) scale(${scale[0]}, ${scale[1]})`
-        return `translate(${translate[0]}, ${translate[1]})`
-      })
-      // .attr('opacity', 0)
-      // .transition()
-      // .attr('opacity', 1)
-  })
-
-  return containerSelection$
+  return combineLatest([containerSelection$, containerPosition$]).pipe(
+    map(([containers, positions]) => containers.attr('transform', (_, i) => {
+      const position = positions[i] ?? positions[0]
+      return position ? `translate(${position.translate[0]}, ${position.translate[1]})` : null
+    }))
+  )
 }
 
 

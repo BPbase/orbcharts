@@ -1,4 +1,5 @@
-import type { AxisTitleParams } from '../../utils/axisTitle'
+import type { CartesianAxisStyle, LegacyAxisParams } from '../../types/AxisParams'
+import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { GridPlotPointParams } from '../GridPlot/types'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
 import type { BaseCategoryAxisParams } from '../../baseLayers/BaseCategoryAxis'
@@ -52,6 +53,7 @@ export interface RankPlotExtendContext {
   /** 各類別內部的 0-based 排名對照表（鍵值由 makeCategoryRankKey 產生） */
   categoryRankMap$: Observable<Map<string, number>>
   // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
+  axisOwner: number
   updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout) => void
 }
 
@@ -120,8 +122,10 @@ export interface RankPlotRankBubbleParams {
   showZeroValue: boolean
 }
 
-export interface RankPlotRankAxisParams extends AxisTitleParams {
+export interface RankPlotRankAxisParams extends PositionedAxisTitleParams, CartesianAxisStyle {
+  /** @deprecated 不建議使用，改用 tickPadding。 */
   seriesLabelPadding: number
+  /** @deprecated 不建議使用，改用 tickTextColorType。 */
   seriesLabelColorType: ColorType
 }
 
@@ -138,9 +142,7 @@ export interface RankPlotCategoryGuideParams {
   labelPadding: number
 }
 
-export interface RankPlotCategoryAxisParams extends AxisTitleParams {
-  axisLineVisible: boolean
-  axisLineColorType: ColorType
+export interface RankPlotCategoryAxisParams extends PositionedAxisTitleParams, CartesianAxisStyle, LegacyAxisParams {
   /**
    * 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'）。
    * 類別為時間時，'auto' 依時間單位選擇刻度，也可以用 { every: 'month', step?: number } 指定時間間隔
@@ -148,15 +150,8 @@ export interface RankPlotCategoryAxisParams extends AxisTitleParams {
   ticks: BaseCategoryAxisParams['ticks']
   /** 刻度文字格式：'auto' 文字類別原樣顯示、時間類別依刻度單位與語系顯示日期；時間類別可用 DateFormat */
   tickFormat: BaseCategoryAxisParams['tickFormat']
-  tickLineVisible: boolean
-  tickPadding: number
-  tickFullLine: boolean
-  /** 刻度線的 SVG 虛線樣式。 */
-  tickLineDashArray: string
-  tickColorType: ColorType
   /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0） */
   tickTextRotate: number | 'auto'
-  tickTextColorType: ColorType
   placement: 'top' | 'bottom'
 }
 

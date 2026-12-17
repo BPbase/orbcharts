@@ -9,6 +9,17 @@ const TICK_LABEL_GAP = 8
 /** tickTextRotate 為 'auto' 時依序嘗試的角度（類別軸；時間類別共用） */
 export const AUTO_ROTATE_CANDIDATES = [0, -45, -90]
 
+// An angled last tick can push the endpoint title outwards. Switching to
+// vertical ticks then frees that space again. Keep the steepest angle needed
+// during this layout pass so the two fits cannot invalidate one another.
+export function createTickRotationFit() {
+  let angle = 0
+  return (candidate: number) => {
+    angle = Math.min(angle, candidate)
+    return angle
+  }
+}
+
 // -- null 相容（不建議使用，下一個 major 版本移除）--
 
 const warnedNullKeys = new Set<string>()

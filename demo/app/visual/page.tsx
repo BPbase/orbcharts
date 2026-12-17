@@ -3,7 +3,7 @@
 // 視覺回歸測試專用頁面：/visual?case=<id>&renderer=<svg|canvas>
 // 案例定義在 visual-tests/cases.ts；繪製完成後在 window.__visualReady 設為 true
 import { useEffect, useRef, useState } from 'react'
-import { classic } from '@orbcharts/theme-basic'
+import { classic, pulsar } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot, Legend } from '@orbcharts/plugin-basic'
 import { visualCases } from '../../visual-tests/cases'
@@ -24,8 +24,12 @@ declare global {
   interface Window {
     __visualSetSeparateBy?: (mode: 'none' | 'category' | 'name' | 'series') => void
     __visualShowWaffle?: () => void
+    __visualShowValueAxis?: (visible: boolean, index?: number) => void
+    __visualShowCategoryAxis?: (visible: boolean) => void
+    __visualShowHistogram?: (visible: boolean) => void
+    __visualShowRankLine?: (visible: boolean) => void
     __visualShowLine?: (visible: boolean) => void
-    __visualUpdatePlot?: (params: Record<string, unknown>) => void
+    __visualUpdatePlot?: (params: Record<string, unknown>, index?: number) => void
     __visualSetData?: OrbCharts['setData']
   }
 }
@@ -55,10 +59,19 @@ export default function VisualPage () {
         new GridPlot({ styles: { transitionDuration: 0 }, separateSeries: true, container: { columns: 1 }, Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
         new GridPlot({ styles: { transitionDuration: 0 }, Line: {}, CategoryAxis: {}, ValueAxis: {} }))
     }
+    if (params.has('axisTitles') && visualCase.id === 'grid-horizontal-bar') {
+      plugins[0].updateParams({
+        CategoryAxis: { title: 'Quarter' },
+        ValueAxis: { title: 'Revenue (USD thousands)' }
+      })
+    }
     if (params.has('axisTitles') && visualCase.id === 'grid-stacked-bar') {
       plugins[0].updateParams({
         CategoryAxis: { title: 'Quarter' },
-        StackedValueAxis: { title: 'Total revenue (USD thousands)' }
+        StackedValueAxis: {
+          title: 'Total revenue (USD thousands)',
+          titlePosition: params.get('axisTitles') === 'center' ? 'center' : 'auto'
+        }
       })
     }
     if (params.get('legend') === 'left') plugins.push(new Legend({ Legend: { placement: 'left' } }))
@@ -76,7 +89,7 @@ export default function VisualPage () {
     const chart = new OrbCharts(domRef.current!, {
       data: visualCase.data,
       encoding: visualCase.encoding,
-      theme: visualCase.theme ?? classic,
+      theme: params.get('theme') === 'pulsar' ? pulsar : visualCase.theme ?? classic,
       locale: visualCase.locale,
       plugins
     })
@@ -87,7 +100,17 @@ export default function VisualPage () {
     if (visualCase.id === 'grid-bar-line') {
       window.__visualShowLine = visible => plugins[1].showOnly(visible ? ['ValueAxis', 'Line'] : ['ValueAxis'])
     }
-    window.__visualUpdatePlot = params => plugins[0].updateParams(params)
+    if (visualCase.id === 'distribution-box-plot') {
+      window.__visualShowHistogram = visible => visible ? plugins[0].show('Histogram') : plugins[0].hide('Histogram')
+    }
+    if (visualCase.id === 'ranked-bubble') {
+      window.__visualShowRankLine = visible => visible ? plugins[0].show('RankLine') : plugins[0].hide('RankLine')
+    }
+    if (visualCase.id.startsWith('grid-') || visualCase.id === 'fold-with-multivariate') {
+      window.__visualShowValueAxis = (visible, index = 0) => visible ? plugins[index].show('ValueAxis') : plugins[index].hide('ValueAxis')
+      window.__visualShowCategoryAxis = visible => visible ? plugins[0].show('CategoryAxis') : plugins[0].hide('CategoryAxis')
+    }
+    window.__visualUpdatePlot = (params, index = 0) => plugins[index].updateParams(params)
     window.__visualSetData = chart.setData
     const timer = window.setTimeout(() => {
       (window as any).__visualReady = true
@@ -96,6 +119,10 @@ export default function VisualPage () {
       window.clearTimeout(timer)
       delete window.__visualSetSeparateBy
       delete window.__visualShowWaffle
+      delete window.__visualShowValueAxis
+      delete window.__visualShowCategoryAxis
+      delete window.__visualShowHistogram
+      delete window.__visualShowRankLine
       delete window.__visualShowLine
       delete window.__visualUpdatePlot
       delete window.__visualSetData

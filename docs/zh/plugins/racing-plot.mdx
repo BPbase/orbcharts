@@ -90,7 +90,7 @@ new RacingPlot({ RacingBubble: {}, FrameLabel: {}, autoplay: true, loop: true })
 
 `RacingLine` 使用與競賽長條相同的 grid 資料，保留已揭露的歷史，依影格進度延伸線尾。橫軸是有序類別，縱軸是原始數值，使用全期可見資料範圍。缺值會斷線，零值照常繪製。以 `RacingAxes` 顯示對應座標軸，搭配 `FrameLabel` 可暫停、續播、重播。支援 SVG 與 Canvas。可設 `RacingLine.strokeWidth`（預設 2）及 `labelVisible`（預設 true）。
 
-橫軸使用短刻度，縱軸使用橫跨繪圖區的輔助線。兩軸沿用主題文字與線條色。以 `RacingAxes.tickPadding` 設定軸線到刻度文字的距離（預設 20 px），以 `styles.padding` 設定繪圖區的最小外距。圖軸會為刻度文字及 Legend 自動預留空間。
+`RacingAxes.xAxis` 預設只顯示類別文字，`RacingAxes.yAxis` 預設顯示數值格線及可見的零值線。`RacingAxes.tickPadding` 仍可設定兩軸共用間距，各軸明確指定的 `tickPadding` 優先。
 
 線尾圓點預設顯示，樣式與 GridPlot.Point 一致。
 
@@ -176,17 +176,22 @@ new RacingPlot({ RacingLine: {}, RacingAxes: {}, FrameLabel: {} })
 | `title` | `string` | `''` | 軸標題 |
 | `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
 | `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
-| `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
-| `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `NumberFormat` | `'auto'` | 刻度數字格式（見[語系與數字格式](/docs/api/format)） |
-| `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
-| `tickPadding` | `number` | `20` | 刻度與文字間距 |
-| `tickFullLine` | `boolean` | `true` | 是否畫滿格線 |
-| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
-| `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
-| `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 | `placement` | `'top' \| 'bottom'` | `'top'` | 數值軸位置 |
+
+下表也適用於 `RacingAxes` 的個別軸。零值線僅適用於數值軸。
+
+| 參數 | 預設值與用途 |
+|---|---|
+| `axisLineVisible`、`axisLineColorType` | 預設隱藏軸線，顏色為 `'secondary'`。 |
+| `tickVisible`、`gridLineVisible` | 各自預設 `'auto'`。可用 `true` 或 `false` 固定單一開關，設回 `'auto'` 恢復依角色判斷。 |
+| `tickSize`、`tickColorType`、`tickDashArray` | 短刻度長度 6 px，顏色 `'secondary'`，虛線設定 `'none'`。 |
+| `gridLineColorType`、`gridLineDashArray` | 格線顏色 `'secondary'`，虛線設定 `'none'`。 |
+| `tickTextVisible`、`tickTextColorType`、`tickPadding` | 預設顯示文字，顏色為 `'primary'`，文字錨點距繪圖區邊界 20 px，與短刻度長度無關。 |
+| `zeroLineVisible`、`zeroLineColorType` | 數值軸預設在可見範圍含 0 時用 `'primary'` 標示零點，取代重合的格線。 |
+
+不建議使用 `tickLineVisible`、`tickFullLine`、`tickLineDashArray`。請改用 `tickVisible`、`gridLineVisible`、`tickDashArray`、`gridLineDashArray`。明確指定的新參數逐欄優先，包含 `'auto'`。 在 `ValueAxis` 明確使用舊開關時，若需要零值線，請另設 `zeroLineVisible: true`。
 
 ### RacingBubble（競賽泡泡）
 
@@ -239,3 +244,14 @@ new RacingPlot(params?: DeepPartial<RacingPlotPluginParams & RacingPlotAllLayerP
 ## 圖軸標題
 
 `SeriesLabel`、`ValueAxis`、`RacingAxes.xAxis`、`RacingAxes.yAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。
+
+標題採用粗體。競賽長條的數值標題在刻度外側置中。數值軸在上方時，系列標題在左下方，數值軸在下方時則移到左上方。競賽折線的 X 軸標題在右端，Y 軸標題在左上方。標題不隨排名或播放進度移動。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 自動定位，或指定左／上端、外側置中、右／下端。反轉資料順序不交換端點。 |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針角度。左、右軸置中時分別為 −90°、90°，其他為 0°。 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 文字錨點。預設置中用 middle，水平軸左端用 end，其餘用 start。 |
+| `titlePadding` | `number` | `8` | 標題與刻度或端點的間距（非負 px），獨立於 tickPadding。 |
+
+為相容舊設定，`titleOffset: [x, y]` 在定位後套用。以下以向右、向下為正。`SeriesLabel` 為 `[-x, -y]`，其餘為 `[x, y]`。

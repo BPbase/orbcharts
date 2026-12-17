@@ -72,6 +72,29 @@ plot.updateParams({ layout: 'calendar' })
 
 預設顯示 `HeatCell` 與兩個軸。呼叫 `plot.showOnly(['MatrixBubble', 'SeriesAxis', 'CategoryAxis'])` 可將色塊換成泡泡。兩個軸均以 SVG 繪製。
 
+## 矩陣圖軸
+
+`SeriesAxis` 與 `CategoryAxis` 是離散軸，預設只顯示文字。開啟短刻度或格線時，位置與取樣後的標籤一致，對準儲存格中心。
+
+| 參數 | 預設值與用途 |
+|---|---|
+| `axisLineVisible`、`axisLineColorType` | 預設隱藏軸線，顏色為 `'secondary'`。 |
+| `tickVisible`、`gridLineVisible` | 各自預設 `'auto'`。可用 `true` 或 `false` 固定單一開關，設回 `'auto'` 恢復依角色判斷。 |
+| `tickSize`、`tickColorType`、`tickDashArray` | 短刻度長度 6 px，顏色 `'secondary'`，虛線設定 `'none'`。 |
+| `gridLineColorType`、`gridLineDashArray` | 格線顏色 `'secondary'`，虛線設定 `'none'`。 |
+| `tickTextVisible`、`tickTextColorType`、`tickPadding` | 預設顯示文字，顏色為 `'primary'`，文字錨點距繪圖區邊界 20 px，與短刻度長度無關。 |
+
 ## 圖軸標題
 
 `SeriesAxis`、`CategoryAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。
+
+標題採用粗體。欄標題在整組矩陣下方置中。列標題在左側置中並旋轉 −90°。若要水平閱讀列標題，設定 `SeriesAxis: { title: '通路', titleRotate: 0 }`。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 自動定位，或指定左／上端、外側置中、右／下端。反轉資料順序不交換端點。 |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針角度。左、右軸置中時分別為 −90°、90°，其他為 0°。 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 文字錨點。預設置中用 middle，水平軸左端用 end，其餘用 start。 |
+| `titlePadding` | `number` | `8` | 標題與刻度或端點的間距（非負 px），獨立於 tickPadding。 |
+
+為相容舊設定，`titleOffset: [x, y]` 在定位後套用。以下以向右、向下為正。兩個分量均沿畫面正方向套用。

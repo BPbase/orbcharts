@@ -163,8 +163,22 @@ Hidden by default; enabled when listed. Renders beneath `RankBubble` to connect 
 | `title` | `string` | `''` | Axis title |
 | `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
 | `titleColorType` | `ColorType` | `'primary'` | Axis title color |
-| `seriesLabelPadding` | `number` | `20` | Series label padding |
-| `seriesLabelColorType` | `ColorType` | `'primary'` | Series label color |
+| `axisLineVisible` | `boolean` | `false` | Draw the axis boundary |
+| `axisLineColorType` | `ColorType` | `'secondary'` | Boundary color |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode hides short marks |
+| `tickSize` | `number` | `6` | Tick length in px |
+| `tickColorType` | `ColorType` | `'secondary'` | Tick mark color |
+| `tickDashArray` | `string` | `'none'` | SVG dash pattern for tick marks |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode hides gridlines |
+| `gridLineColorType` | `ColorType` | `'secondary'` | Gridline color |
+| `gridLineDashArray` | `string` | `'none'` | SVG gridline dash pattern, e.g. `'4 2'` |
+| `tickTextVisible` | `boolean` | `true` | Show tick labels |
+| `tickPadding` | `number` | `20` | Distance from the plot edge to the label anchor in px, independent of tick length |
+| `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
+
+Rank and category axes show labels only by default. The ranked bubble example sets `RankAxis: { gridLineVisible: true }` to help compare rows across columns. Switching between `RankBubble` and `RankLine` preserves this setting.
+
+`seriesLabelPadding` and `seriesLabelColorType` are deprecated. Use `tickPadding` and `tickTextColorType` respectively. Each new field takes precedence over its legacy counterpart.
 
 ### CategoryAxis
 
@@ -173,18 +187,24 @@ Hidden by default; enabled when listed. Renders beneath `RankBubble` to connect 
 | `title` | `string` | `''` | Axis title |
 | `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
 | `titleColorType` | `ColorType` | `'primary'` | Axis title color |
-| `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
-| `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
+| `axisLineVisible` | `boolean` | `false` | Draw the axis boundary |
+| `axisLineColorType` | `ColorType` | `'secondary'` | Boundary color |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)). For time categories, `'auto'` picks ticks by time unit and `{ every: 'month', step?: number }` sets the interval (see [Date formats](/docs/api/format#date-formats)) |
 | `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | Tick text format: `'auto'` shows the text as-is (dates by tick unit and locale for time categories); text categories accept a d3-format string or function; time categories accept a `DateFormat` (see [Date formats](/docs/api/format#date-formats)) |
-| `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
-| `tickPadding` | `number` | `20` | Spacing between tick and text |
-| `tickFullLine` | `boolean` | `false` | Whether to draw full gridlines |
-| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
-| `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode hides short marks |
+| `tickSize` | `number` | `6` | Tick length in px |
+| `tickColorType` | `ColorType` | `'secondary'` | Tick mark color |
+| `tickDashArray` | `string` | `'none'` | SVG dash pattern for tick marks |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode hides gridlines |
+| `gridLineColorType` | `ColorType` | `'secondary'` | Gridline color |
+| `gridLineDashArray` | `string` | `'none'` | SVG gridline dash pattern, e.g. `'4 2'` |
+| `tickTextVisible` | `boolean` | `true` | Show tick labels |
+| `tickPadding` | `number` | `20` | Distance from the plot edge to the label anchor in px, independent of tick length |
 | `tickTextRotate` | `number \| 'auto'` | `'auto'` | Tick text rotation angle; `'auto'` rotates when space is short (when `ticks` is `'auto'`, the number is reduced instead of rotating) |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 | `placement` | `'top' \| 'bottom'` | `'top'` | Category axis position |
+
+On `CategoryAxis`, `tickLineVisible`, `tickFullLine` and `tickLineDashArray` are deprecated. Use `tickVisible`, `gridLineVisible`, `tickDashArray` and `gridLineDashArray`. New settings, including explicit `'auto'`, take precedence per field.
 
 ### CategoryGuide
 
@@ -248,3 +268,14 @@ new RankPlot(params?: DeepPartial<RankPlotPluginParams & RankPlotAllLayerParams>
 ## Axis titles
 
 `CategoryAxis`, `RankAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+
+Titles use bold text. The category title sits at the right. The rank title sits at the bottom left when categories are above the chart and at the top left when categories are below it. The title stays in place when ranks change.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Text anchor. Centered titles use middle, left ends of horizontal axes use end and others use start. |
+| `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
+
+For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. Category offsets are `[x, -y]` at the top and `[x, y]` at the bottom. Rank offsets are `[-x, -y]`.

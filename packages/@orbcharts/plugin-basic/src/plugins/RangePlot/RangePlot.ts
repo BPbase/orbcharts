@@ -240,6 +240,7 @@ export const RangePlot = definePlotPlugin<
     const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], ValueAxis: ['ValueAxis'] }, props.layerGroups)
     const extendsContext: RangePlotExtendContext = {
       categoryLink,
+      axisOwner: autoPadding.owner,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       updateValueDimensions,
       dimensionNames$,

@@ -1,4 +1,5 @@
-import type { AxisTitleParams } from '../../utils/axisTitle'
+import type { CartesianAxisStyle, NumericAxisStyle, LegacyAxisParams } from '../../types/AxisParams'
+import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { LineCurve, AreaCurve } from '../../utils/d3Registry'
 import type { ReferenceValue } from '../../utils/referenceValues'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
@@ -46,6 +47,7 @@ export interface ComputedStackedLayoutDatumGrid extends ComputedLayoutDatumGrid 
 export type ComputedStackedAxesDataGrid = ComputedStackedLayoutDatumGrid[][]
 
 export interface GridPlotExtendContext {
+  gridScaleOwner: number
   // 共用類別軸（縮放、輔助線、繪圖區對齊），見 utils/categoryLink.ts
   categoryLink: CategoryLinkController
   measurementLayout$: Observable<Layout>
@@ -308,9 +310,7 @@ export interface GridPlotTriangleBarParams {
   linearGradientOpacity: [number, number]
 }
 
-export interface GridPlotCategoryAxisParams extends AxisTitleParams {
-  axisLineVisible: boolean
-  axisLineColorType: ColorType
+export interface GridPlotCategoryAxisParams extends PositionedAxisTitleParams, CartesianAxisStyle, LegacyAxisParams {
   /**
    * 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'）。
    * 類別為時間時，'auto' 依時間單位選擇刻度，也可以用 { every: 'month', step?: number } 指定時間間隔
@@ -318,36 +318,16 @@ export interface GridPlotCategoryAxisParams extends AxisTitleParams {
   ticks: BaseCategoryAxisParams['ticks']
   /** 刻度文字格式：'auto' 文字類別原樣顯示、時間類別依刻度單位與語系顯示日期；時間類別可用 DateFormat */
   tickFormat: BaseCategoryAxisParams['tickFormat']
-  tickLineVisible: boolean
-  tickPadding: number
-  tickFullLine: boolean
-  /** 刻度線的 SVG 虛線樣式。 */
-  tickLineDashArray: string
-  tickColorType: ColorType
-  // axisLineColor: string
-  // axisLabelColor: string
   /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0） */
   tickTextRotate: number | 'auto'
-  tickTextColorType: ColorType
 }
 
-export interface GridPlotValueAxisParams extends AxisTitleParams {
-  axisLineVisible: boolean
-  axisLineColorType: ColorType
+export interface GridPlotValueAxisParams extends PositionedAxisTitleParams, NumericAxisStyle, LegacyAxisParams {
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
   ticks: number | 'auto' | null
   tickFormat: NumberFormat
-  tickLineVisible: boolean
-  tickPadding: number
-  tickFullLine: boolean
-  /** 刻度線的 SVG 虛線樣式。 */
-  tickLineDashArray: string
-  tickColorType: ColorType
-  // axisLineColor: string
-  // axisLabelColor: string
   tickTextRotate: number
-  tickTextColorType: ColorType
-  // 數值軸是否置於對側；'auto' 時同一張圖中 datasetIndex 最大的 GridPlot 會自動置於對側
+  /** 數值軸是否置於對側；'auto' 時同一張圖中 datasetIndex 最大的 GridPlot 會自動置於對側。 */
   opposite: boolean | 'auto'
 }
 

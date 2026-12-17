@@ -3945,9 +3945,9 @@ export default function GridPlotPage() {
             //     showZeroValue: true
             // }
         },
-        RankAxis: {},
+        RankAxis: { title: '網站排名', gridLineVisible: true },
         CategoryAxis: {
-            placement: 'top'
+            title: '期別', placement: 'top'
         },
         CategoryZoom: {},
         CategoryGuide: {},

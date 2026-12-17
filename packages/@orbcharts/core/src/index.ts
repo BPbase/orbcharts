@@ -9,3 +9,5 @@ export * from './types'
 export * from './utils'
 
 export { definePlotPlugin } from './definePlotPlugin'
+
+export { getExplicitLayerParams } from './layer/explicitParams'

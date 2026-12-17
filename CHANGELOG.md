@@ -9,6 +9,36 @@
 
 ## [Unreleased]
 
+### Added
+
+- GridPlot、RangePlot、RankPlot、ScatterPlot、RacingPlot、DistributionPlot、MatrixPlot、TimelinePlot 與 PolarPlot 的圖軸標題新增 `titlePosition`、`titleRotate`、`titleTextAnchor`、`titlePadding`。設為側邊置中時，左、右軸標題分別自動旋轉 −90° 與 +90°。
+- RacingPlot、TimelinePlot、DistributionPlot 和 MatrixPlot 的直角座標軸可分開設定短刻度、格線與文字。RacingAxes 的 X、Y 軸可獨立覆寫共用的 `tickPadding`。PolarAxis 新增 `tickTextVisible` 與 `tickTextColorType`。
+- RangePlot、RankPlot 和 ScatterPlot 的圖軸可獨立設定短刻度、格線與刻度文字，短刻度和格線預設為 `'auto'`。RangePlot 數值軸及 ScatterPlot 的 X、Y 軸各自支援零值線。
+- GridPlot 的 CategoryAxis、ValueAxis、StackedValueAxis 可獨立設定短刻度、格線和刻度文字。`tickVisible`、`gridLineVisible` 支援 `true`、`false` 和預設值 `'auto'`。數值軸新增 `zeroLineVisible` 與 `zeroLineColorType`，即使刻度略過 0 仍可標示零點。
+- core 新增 `getExplicitLayerParams`，供自訂 Layer 從原始參數快照取得使用者明確設定的欄位。
+
+### Changed
+
+- **圖軸標題的預設位置、字重與留白改變**。一般軸標題放在遠離兩軸交會處的端點，垂直軸標題水平向右延伸。GridPlot 橫向長條圖的數值軸在上方時，類別標題移到底端。可用 `titlePosition: 'start'` 固定在頂端，左軸可用 `titleTextAnchor: 'end'` 恢復向左延伸。標題間距預設為 8 px，可能改變可用繪圖區，既有 `titleOffset` 的位移方向保留。
+- 排名軸及時間軸標題改用粗體。共用尺度標題置中，矩陣列標題改為左側置中並旋轉 −90°，時間軸標題改為下方置中。競賽折線的水平標題移到右端，競賽長條的系列標題隨數值軸換側。
+- **競賽圖、時間軸、分布圖與矩陣圖預設外觀改變**。競賽類別軸只顯示文字，數值軸以零值線標示 0。連續時間軸預設顯示格線。分布圖啟用直方圖時 X 軸改用短刻度，每列頻數軸自動選取整數刻度並顯示水平格線與柱底零值線。停用直方圖後 X 軸改用格線。矩陣圖與分布圖的刻度文字間距改為 20 px，可用繪圖空間可能縮小。
+- **RangePlot、RankPlot 和 ScatterPlot 預設外觀改變**。等距類別軸與排名軸只顯示文字，數值軸以 `primary` 標示可見零點。同面板、同方向的數值軸跨 Plugin 也只保留主要格線，例如 RangePlot 左軸與 GridPlot 右軸疊圖時，右軸改用短刻度。軸線改用 `secondary`。`tickPadding` 從繪圖區邊界量到文字錨點，原先包含短刻度長度的留白會縮小，圖形位置可能改變。
+- **GridPlot 預設外觀改變**。等距類別軸只顯示文字，連續時間軸加上格線，數值軸在可見範圍內以 `primary` 強調零點。同面板、同方向多條數值軸預設只保留主要軸的格線，次要軸改用短刻度，各自保留可見零點。需要保留多組格線時可在次要軸設定 `gridLineVisible: true` 和 `tickVisible: false`。一般軸線採用 `secondary`。`tickPadding` 從繪圖區邊界量到文字錨點，移除固定的 6 px 刻度留白，既有圖表的繪圖區及文字位置可能改變。
+
+### Deprecated
+
+- RacingPlot.ValueAxis 與 TimelinePlot.TimeAxis 的 `tickLineVisible`、`tickFullLine`、`tickLineDashArray` 替代方式同 GridPlot。PolarAxis 的 `tickVisible`、`tickColorType` 仍控制徑向文字，建議改用 `tickTextVisible`、`tickTextColorType`。
+- RangePlot 的 CategoryAxis、ValueAxis，RankPlot 的 CategoryAxis 和 ScatterPlot 的 XYAxes 保留舊開關及虛線設定，替代方式同 GridPlot。RankAxis 的 `seriesLabelPadding`、`seriesLabelColorType` 改用 `tickPadding`、`tickTextColorType`。
+- GridPlot 的 `tickLineVisible`、`tickFullLine`、`tickLineDashArray` 保留相容性，改用 `tickVisible`、`gridLineVisible`、`tickDashArray`、`gridLineDashArray`。明確使用舊開關時不自動加上零值線，新參數逐欄優先。
+
+### Fixed
+
+- 修正類別軸標題靠近端點時，部分寬度下刻度自動旋轉與可用寬度互相影響，讓日期刻度角度反覆改變並裁切標題的問題。
+- 修正多組長條圖在部分視窗尺寸下，分面縮放後的 SVG 刻度量測誤差造成自動留白反覆增減 1 px、圖表上下抖動的問題。分面圖首次顯示前會等刻度與面板間距完成試排，避免窄容器中的圖軸在載入後移動。
+- 競賽折線圖在首幀繪製前為線尾標籤預留空間。官網快速捲出尚在試排的圖表時，不再保存只有圖軸的縮圖。
+- 修正 ScatterPlot 在縮放後因刻度文字寬度改變而再次移動資料點，導致拖曳起點與圖軸短暫錯位。
+- 修正 GridPlot 的格線覆蓋軸線。重合線段依零值線、軸線、格線的順序保留一條，不受 Layer 開關順序影響。
+
 ## [5.0.3] - 2026-12-09
 
 所有套件都依賴 `@orbcharts/core` 的確切版本，因此一併發布：`@orbcharts/core` 5.0.2、`@orbcharts/theme-basic` 5.0.2、`@orbcharts/plugin-basic` 5.0.3、`@orbcharts/plugin-density` 5.0.3、`@orbcharts/plugin-flow` 5.0.2、`@orbcharts/plugin-set` 5.0.2、`@orbcharts/plugin-wordcloud` 5.0.2 與 `orbcharts` 5.0.3。

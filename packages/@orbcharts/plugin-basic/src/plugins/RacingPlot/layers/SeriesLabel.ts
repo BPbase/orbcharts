@@ -1,6 +1,7 @@
-import { axisTitleRules } from '../../../utils/axisTitle'
+import { positionedAxisTitleRules } from '../../../utils/axisTitle'
 import * as d3 from 'd3'
 import {
+  distinctUntilChanged,
   Subject,
   map,
   takeUntil
@@ -23,7 +24,7 @@ export const SeriesLabel = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlu
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
-      ...axisTitleRules,
+      ...positionedAxisTitleRules,
       seriesLabelPosition: {
         toBe: '"inside-left" | "inside-right" | "outside"',
         test: (value: any) => {
@@ -55,7 +56,11 @@ export const SeriesLabel = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlu
       xScale$: context.xScale$,
       fullParams$: layerParams$,
       styles$: pluginParams$.pipe(map(p => p.styles)),
-      rankingAxisLabel$: layerParams$.pipe(map(p => p.title)),
+      partnerSide$: context.plugins$.pipe(
+        map(plugins => plugins.find(p => p.shared.paddingOwner === context.axisOwner)?.params.ValueAxis?.placement === 'bottom'
+          ? 'bottom' as const : 'top' as const),
+        distinctUntilChanged()
+      ),
       rankedScaleList$: context.rankedScaleList$,
       containerPosition$: context.gridContainerPosition$,
       containerSize$: context.containerSize$,

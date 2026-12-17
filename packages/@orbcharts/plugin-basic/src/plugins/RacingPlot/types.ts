@@ -1,4 +1,5 @@
-import type { AxisTitleParams } from '../../utils/axisTitle'
+import type { CartesianAxisStyle, LegacyAxisParams, NumericAxisStyle } from '../../types/AxisParams'
+import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { NumberFormat } from '../../types/PluginParams'
 import type { Padding } from '../../types/PluginParams'
 import * as d3 from 'd3'
@@ -16,6 +17,8 @@ import type { ContainerSize } from '../../types/Common'
 // ---- context ----
 
 export interface RacingPlotExtendContext {
+  axisOwner: number
+  graphicLayout$: Observable<Layout>
   layout$: Observable<Layout>
   computedData$: Observable<ComputedDatumGrid[][]>
   fontSizePx$: Observable<number>
@@ -94,7 +97,7 @@ export interface RacingPlotValueLabelParams {
   valueFormat: NumberFormat
 }
 
-export interface RacingPlotSeriesLabelParams extends AxisTitleParams {
+export interface RacingPlotSeriesLabelParams extends PositionedAxisTitleParams {
   seriesLabelPosition: 'inside-left' | 'inside-right' | 'outside'
   seriesLabelPadding: number
   seriesLabelColorType: ColorType
@@ -112,19 +115,10 @@ export interface RacingPlotFrameLabelParams {
   paddingBottom: number
 }
 
-export interface RacingPlotValueAxisParams extends AxisTitleParams {
-  axisLineVisible: boolean
-  axisLineColorType: ColorType
+export interface RacingPlotValueAxisParams extends PositionedAxisTitleParams, NumericAxisStyle, LegacyAxisParams {
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
   ticks: number | 'auto' | null
   tickFormat: NumberFormat
-  tickLineVisible: boolean
-  tickPadding: number
-  tickFullLine: boolean
-  /** 刻度線的 SVG 虛線樣式。 */
-  tickLineDashArray: string
-  tickColorType: ColorType
-  tickTextColorType: ColorType
   placement: 'top' | 'bottom'
 }
 
@@ -149,9 +143,9 @@ export interface RacingPlotRacingBubbleParams {
 
 
 export interface RacingPlotRacingAxesParams {
-  xAxis: AxisTitleParams
-  yAxis: AxisTitleParams
-  /** Distance in pixels from each axis to its tick labels. */
+  xAxis: PositionedAxisTitleParams & CartesianAxisStyle
+  yAxis: PositionedAxisTitleParams & NumericAxisStyle
+  /** 兩軸共用的文字間距（px）。各軸明確設定的 tickPadding 優先。 */
   tickPadding: number
 }
 

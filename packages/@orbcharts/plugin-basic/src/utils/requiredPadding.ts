@@ -9,8 +9,8 @@ import {
 import type { AxisPosition, Layout, Padding, PaddingParam, PaddingValue } from '../types/PluginParams'
 import { measureTextWidth } from './commonUtils'
 
-// 軸刻度線的預設長度（與 BaseValueAxis / BaseCategoryAxis 的 defaultTickSize 一致）
-const DEFAULT_TICK_SIZE = 6
+import { DEFAULT_TICK_SIZE } from '../const/axisDefaults'
+import type { ResolvedAxisStyle } from '../types/AxisParams'
 
 export const ZERO_PADDING: Padding = { top: 0, right: 0, bottom: 0, left: 0 }
 
@@ -112,20 +112,34 @@ export function axisTickTextThickness ({ texts, fontSizePx, rotate, position }: 
  * 軸（刻度線 + 刻度文字）在其所在那一邊需要的留白
  * 目前只計算刻度，不含軸標題（label）
  */
-export function axisRequiredPadding ({ position, texts, fontSizePx, rotate, tickPadding }: {
+export function axisRequiredPadding ({ position, texts, fontSizePx, rotate, tickPadding, lineStyle }: {
   position: AxisPosition
   texts: string[]
   fontSizePx: number
   rotate: number
   tickPadding: number
+  lineStyle?: ResolvedAxisStyle
 }): Padding {
-  const thickness = texts.length
+  // Migrated axes measure the text anchor from the boundary. Keep the previous
+  // allowance on axes that still delegate their tick geometry to D3.
+  const thickness = lineStyle
+    ? Math.ceil(Math.max(lineStyle.tickVisible ? lineStyle.tickSize : 0,
+      texts.length && lineStyle.tickTextVisible
+        ? tickPadding + axisTickTextThickness({ texts, fontSizePx, rotate, position }) : 0))
+    : texts.length
     ? Math.ceil(DEFAULT_TICK_SIZE + tickPadding + axisTickTextThickness({ texts, fontSizePx, rotate, position }))
     : 0
   return {
     ...ZERO_PADDING,
     [position]: thickness
   }
+}
+
+// Chrome returns transformed SVG bounds at float precision. A 37 px overflow
+// can read as 37.000122 after scaling a panel, making its next layout one pixel
+// smaller and triggering the opposite rounding on the following frame.
+export function ceilOverflow(value: number): number {
+  return Math.max(0, Math.ceil(Math.round(value * 1000) / 1000))
 }
 
 /**
@@ -154,10 +168,10 @@ export function measureOverflowPadding (svgG: SVGGElement, elements: Element[], 
     const minY = Math.min(corners[0].y, corners[1].y)
     const maxY = Math.max(corners[0].y, corners[1].y)
     return maxPadding([padding, {
-      top: Math.max(0, Math.ceil(-minY)),
-      right: Math.max(0, Math.ceil(maxX - width)),
-      bottom: Math.max(0, Math.ceil(maxY - height)),
-      left: Math.max(0, Math.ceil(-minX)),
+      top: ceilOverflow(-minY),
+      right: ceilOverflow(maxX - width),
+      bottom: ceilOverflow(maxY - height),
+      left: ceilOverflow(-minX),
     }])
   }, ZERO_PADDING)
 }
@@ -174,7 +188,7 @@ export function renderedAxisPaddingObservable (
   rendered$: Observable<number>,
   getGroup: () => SVGGElement | null,
   getLabels: () => Element[]
-) {
+): Observable<{ padding: Padding, layout: Layout | undefined }> {
   if (!layout$) return of({ padding: ZERO_PADDING, layout: undefined })
   return layout$.pipe(switchMap(layout => rendered$.pipe(
     switchMap(duration => duration > 0

@@ -70,6 +70,7 @@
       },
       "CategoryAxis.axisLineColorType": {
         "type": "ColorType",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -83,10 +84,12 @@
         ]
       },
       "CategoryAxis.axisLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
       },
-      "CategoryAxis.tickColorType": {
+      "CategoryAxis.gridLineColorType": {
         "type": "ColorType",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -99,26 +102,64 @@
           "negative"
         ]
       },
+      "CategoryAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "CategoryAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "CategoryAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CategoryAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
+      },
       "CategoryAxis.tickFormat": {
         "type": "BaseCategoryAxisParams['tickFormat']",
         "doc": "刻度文字格式：'auto' 文字類別原樣顯示、時間類別依刻度單位與語系顯示日期；時間類別可用 DateFormat",
         "expanded": "string | DateTimeFormatOptions | (text: any) => string | NumberValue"
       },
       "CategoryAxis.tickFullLine": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "CategoryAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "CategoryAxis.tickLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "CategoryAxis.tickPadding": {
-        "type": "number"
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "CategoryAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "CategoryAxis.tickTextColorType": {
         "type": "ColorType",
+        "doc": "刻度文字的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -134,6 +175,17 @@
       "CategoryAxis.tickTextRotate": {
         "type": "number | 'auto'",
         "doc": "刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0）",
+        "options": [
+          "auto"
+        ]
+      },
+      "CategoryAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "CategoryAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
         "options": [
           "auto"
         ]
@@ -169,6 +221,37 @@
       "CategoryAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "CategoryAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "CategoryAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "CategoryAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "CategoryAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
       },
       "CategoryBubble": {
         "type": "GridPlotCategoryBubbleParams"
@@ -591,6 +674,7 @@
       },
       "StackedValueAxis.axisLineColorType": {
         "type": "ColorType",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -604,16 +688,12 @@
         ]
       },
       "StackedValueAxis.axisLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
       },
-      "StackedValueAxis.opposite": {
-        "type": "boolean | 'auto'",
-        "options": [
-          "auto"
-        ]
-      },
-      "StackedValueAxis.tickColorType": {
+      "StackedValueAxis.gridLineColorType": {
         "type": "ColorType",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -626,6 +706,43 @@
           "negative"
         ]
       },
+      "StackedValueAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "StackedValueAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "StackedValueAxis.opposite": {
+        "type": "boolean | 'auto'",
+        "doc": "數值軸是否置於對側；'auto' 時同一張圖中 datasetIndex 最大的 GridPlot 會自動置於對側。",
+        "options": [
+          "auto"
+        ]
+      },
+      "StackedValueAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "StackedValueAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
+      },
       "StackedValueAxis.tickFormat": {
         "type": "NumberFormat",
         "expanded": "'auto' | 'compact' | 'percent' | 'integer' | (string & {}) | Intl.NumberFormatOptions | ((value: number) => string | number)",
@@ -637,20 +754,28 @@
         ]
       },
       "StackedValueAxis.tickFullLine": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "StackedValueAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "StackedValueAxis.tickLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "StackedValueAxis.tickPadding": {
-        "type": "number"
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "StackedValueAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "StackedValueAxis.tickTextColorType": {
         "type": "ColorType",
+        "doc": "刻度文字的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -665,6 +790,17 @@
       },
       "StackedValueAxis.tickTextRotate": {
         "type": "number"
+      },
+      "StackedValueAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "StackedValueAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
+        ]
       },
       "StackedValueAxis.ticks": {
         "type": "number | 'auto' | null",
@@ -696,6 +832,56 @@
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
+      "StackedValueAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "StackedValueAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "StackedValueAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "StackedValueAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
+      },
+      "StackedValueAxis.zeroLineColorType": {
+        "type": "ColorType",
+        "doc": "零值線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "StackedValueAxis.zeroLineVisible": {
+        "type": "boolean",
+        "doc": "數值 0 在可見範圍內時顯示零值線，不受刻度抽樣影響。"
+      },
       "TriangleBar": {
         "type": "GridPlotTriangleBarParams"
       },
@@ -725,6 +911,7 @@
       },
       "ValueAxis.axisLineColorType": {
         "type": "ColorType",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -738,16 +925,12 @@
         ]
       },
       "ValueAxis.axisLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
       },
-      "ValueAxis.opposite": {
-        "type": "boolean | 'auto'",
-        "options": [
-          "auto"
-        ]
-      },
-      "ValueAxis.tickColorType": {
+      "ValueAxis.gridLineColorType": {
         "type": "ColorType",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -760,6 +943,43 @@
           "negative"
         ]
       },
+      "ValueAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "ValueAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "ValueAxis.opposite": {
+        "type": "boolean | 'auto'",
+        "doc": "數值軸是否置於對側；'auto' 時同一張圖中 datasetIndex 最大的 GridPlot 會自動置於對側。",
+        "options": [
+          "auto"
+        ]
+      },
+      "ValueAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
+      },
       "ValueAxis.tickFormat": {
         "type": "NumberFormat",
         "expanded": "'auto' | 'compact' | 'percent' | 'integer' | (string & {}) | Intl.NumberFormatOptions | ((value: number) => string | number)",
@@ -771,20 +991,28 @@
         ]
       },
       "ValueAxis.tickFullLine": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "ValueAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "ValueAxis.tickLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "ValueAxis.tickPadding": {
-        "type": "number"
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "ValueAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "ValueAxis.tickTextColorType": {
         "type": "ColorType",
+        "doc": "刻度文字的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -799,6 +1027,17 @@
       },
       "ValueAxis.tickTextRotate": {
         "type": "number"
+      },
+      "ValueAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "ValueAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
+        ]
       },
       "ValueAxis.ticks": {
         "type": "number | 'auto' | null",
@@ -829,6 +1068,56 @@
       "ValueAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "ValueAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "ValueAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "ValueAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "ValueAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
+      },
+      "ValueAxis.zeroLineColorType": {
+        "type": "ColorType",
+        "doc": "零值線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.zeroLineVisible": {
+        "type": "boolean",
+        "doc": "數值 0 在可見範圍內時顯示零值線，不受刻度抽樣影響。"
       },
       "ValueLabel": {
         "type": "GridPlotValueLabelParams"
@@ -1794,6 +2083,7 @@
       },
       "XYAxes.xAxis.axisLineColorType": {
         "type": "ColorType",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -1807,10 +2097,12 @@
         ]
       },
       "XYAxes.xAxis.axisLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
       },
-      "XYAxes.xAxis.tickColorType": {
+      "XYAxes.xAxis.gridLineColorType": {
         "type": "ColorType",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -1822,6 +2114,36 @@
           "positive",
           "negative"
         ]
+      },
+      "XYAxes.xAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "XYAxes.xAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "XYAxes.xAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.xAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
       },
       "XYAxes.xAxis.tickFormat": {
         "type": "NumberFormat",
@@ -1834,20 +2156,28 @@
         ]
       },
       "XYAxes.xAxis.tickFullLine": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "XYAxes.xAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "XYAxes.xAxis.tickLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "XYAxes.xAxis.tickPadding": {
-        "type": "number"
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "XYAxes.xAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "XYAxes.xAxis.tickTextColorType": {
         "type": "ColorType",
+        "doc": "刻度文字的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -1858,6 +2188,17 @@
           "background",
           "positive",
           "negative"
+        ]
+      },
+      "XYAxes.xAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "XYAxes.xAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
         ]
       },
       "XYAxes.xAxis.ticks": {
@@ -1890,11 +2231,62 @@
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
+      "XYAxes.xAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "XYAxes.xAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "XYAxes.xAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "XYAxes.xAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
+      },
+      "XYAxes.xAxis.zeroLineColorType": {
+        "type": "ColorType",
+        "doc": "零值線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.xAxis.zeroLineVisible": {
+        "type": "boolean",
+        "doc": "數值 0 在可見範圍內時顯示零值線，不受刻度抽樣影響。"
+      },
       "XYAxes.yAxis": {
         "type": "ScatterPlotAxisParams"
       },
       "XYAxes.yAxis.axisLineColorType": {
         "type": "ColorType",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -1908,10 +2300,12 @@
         ]
       },
       "XYAxes.yAxis.axisLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
       },
-      "XYAxes.yAxis.tickColorType": {
+      "XYAxes.yAxis.gridLineColorType": {
         "type": "ColorType",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -1923,6 +2317,36 @@
           "positive",
           "negative"
         ]
+      },
+      "XYAxes.yAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "XYAxes.yAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "XYAxes.yAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.yAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
       },
       "XYAxes.yAxis.tickFormat": {
         "type": "NumberFormat",
@@ -1935,20 +2359,28 @@
         ]
       },
       "XYAxes.yAxis.tickFullLine": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "XYAxes.yAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "XYAxes.yAxis.tickLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "XYAxes.yAxis.tickPadding": {
-        "type": "number"
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "XYAxes.yAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "XYAxes.yAxis.tickTextColorType": {
         "type": "ColorType",
+        "doc": "刻度文字的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -1959,6 +2391,17 @@
           "background",
           "positive",
           "negative"
+        ]
+      },
+      "XYAxes.yAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "XYAxes.yAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
         ]
       },
       "XYAxes.yAxis.ticks": {
@@ -1990,6 +2433,56 @@
       "XYAxes.yAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "XYAxes.yAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "XYAxes.yAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "XYAxes.yAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "XYAxes.yAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
+      },
+      "XYAxes.yAxis.zeroLineColorType": {
+        "type": "ColorType",
+        "doc": "零值線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.yAxis.zeroLineVisible": {
+        "type": "boolean",
+        "doc": "數值 0 在可見範圍內時顯示零值線，不受刻度抽樣影響。"
       },
       "XYGuide": {
         "type": "ScatterPlotXYGuideParams"
@@ -3383,59 +3876,13 @@
       },
       "RacingAxes.tickPadding": {
         "type": "number",
-        "doc": "Distance in pixels from each axis to its tick labels."
+        "doc": "兩軸共用的文字間距（px）。各軸明確設定的 tickPadding 優先。"
       },
       "RacingAxes.xAxis": {
-        "type": "AxisTitleParams"
-      },
-      "RacingAxes.xAxis.title": {
-        "type": "string",
-        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
-      },
-      "RacingAxes.xAxis.titleColorType": {
-        "type": "ColorType",
-        "doc": "標題使用的主題色，例如 primary 或 secondary。",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "RacingAxes.xAxis.titleOffset": {
-        "type": "[number, number]",
-        "doc": "標題相對預設位置的水平與垂直位移（px）。"
+        "type": "PositionedAxisTitleParams & CartesianAxisStyle"
       },
       "RacingAxes.yAxis": {
-        "type": "AxisTitleParams"
-      },
-      "RacingAxes.yAxis.title": {
-        "type": "string",
-        "doc": "整條圖軸的標題，例如「年營收（億元）」。空字串隱藏標題。"
-      },
-      "RacingAxes.yAxis.titleColorType": {
-        "type": "ColorType",
-        "doc": "標題使用的主題色，例如 primary 或 secondary。",
-        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
-        "options": [
-          "none",
-          "data",
-          "primary",
-          "secondary",
-          "dataContrast",
-          "background",
-          "positive",
-          "negative"
-        ]
-      },
-      "RacingAxes.yAxis.titleOffset": {
-        "type": "[number, number]",
-        "doc": "標題相對預設位置的水平與垂直位移（px）。"
+        "type": "PositionedAxisTitleParams & NumericAxisStyle"
       },
       "RacingBar": {
         "type": "RacingPlotRacingBarParams"
@@ -3605,11 +4052,43 @@
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
+      "SeriesLabel.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "SeriesLabel.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "SeriesLabel.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "SeriesLabel.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
+      },
       "ValueAxis": {
         "type": "RacingPlotValueAxisParams"
       },
       "ValueAxis.axisLineColorType": {
         "type": "ColorType",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -3623,17 +4102,12 @@
         ]
       },
       "ValueAxis.axisLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
       },
-      "ValueAxis.placement": {
-        "type": "'top' | 'bottom'",
-        "options": [
-          "top",
-          "bottom"
-        ]
-      },
-      "ValueAxis.tickColorType": {
+      "ValueAxis.gridLineColorType": {
         "type": "ColorType",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -3645,6 +4119,43 @@
           "positive",
           "negative"
         ]
+      },
+      "ValueAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "ValueAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "ValueAxis.placement": {
+        "type": "'top' | 'bottom'",
+        "options": [
+          "top",
+          "bottom"
+        ]
+      },
+      "ValueAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
       },
       "ValueAxis.tickFormat": {
         "type": "NumberFormat",
@@ -3657,20 +4168,28 @@
         ]
       },
       "ValueAxis.tickFullLine": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "ValueAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "ValueAxis.tickLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "ValueAxis.tickPadding": {
-        "type": "number"
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "ValueAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "ValueAxis.tickTextColorType": {
         "type": "ColorType",
+        "doc": "刻度文字的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -3681,6 +4200,17 @@
           "background",
           "positive",
           "negative"
+        ]
+      },
+      "ValueAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "ValueAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
         ]
       },
       "ValueAxis.ticks": {
@@ -3712,6 +4242,56 @@
       "ValueAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "ValueAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "ValueAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "ValueAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "ValueAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
+      },
+      "ValueAxis.zeroLineColorType": {
+        "type": "ColorType",
+        "doc": "零值線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.zeroLineVisible": {
+        "type": "boolean",
+        "doc": "數值 0 在可見範圍內時顯示零值線，不受刻度抽樣影響。"
       },
       "ValueLabel": {
         "type": "RacingPlotValueLabelParams"
@@ -3841,6 +4421,7 @@
       },
       "CategoryAxis.axisLineColorType": {
         "type": "ColorType",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -3854,17 +4435,12 @@
         ]
       },
       "CategoryAxis.axisLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
       },
-      "CategoryAxis.placement": {
-        "type": "'top' | 'bottom'",
-        "options": [
-          "top",
-          "bottom"
-        ]
-      },
-      "CategoryAxis.tickColorType": {
+      "CategoryAxis.gridLineColorType": {
         "type": "ColorType",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -3877,26 +4453,71 @@
           "negative"
         ]
       },
+      "CategoryAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "CategoryAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "CategoryAxis.placement": {
+        "type": "'top' | 'bottom'",
+        "options": [
+          "top",
+          "bottom"
+        ]
+      },
+      "CategoryAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CategoryAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
+      },
       "CategoryAxis.tickFormat": {
         "type": "BaseCategoryAxisParams['tickFormat']",
         "doc": "刻度文字格式：'auto' 文字類別原樣顯示、時間類別依刻度單位與語系顯示日期；時間類別可用 DateFormat",
         "expanded": "string | DateTimeFormatOptions | (text: any) => string | NumberValue"
       },
       "CategoryAxis.tickFullLine": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "CategoryAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "CategoryAxis.tickLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "CategoryAxis.tickPadding": {
-        "type": "number"
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "CategoryAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "CategoryAxis.tickTextColorType": {
         "type": "ColorType",
+        "doc": "刻度文字的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -3912,6 +4533,17 @@
       "CategoryAxis.tickTextRotate": {
         "type": "number | 'auto'",
         "doc": "刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0）",
+        "options": [
+          "auto"
+        ]
+      },
+      "CategoryAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "CategoryAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
         "options": [
           "auto"
         ]
@@ -3947,6 +4579,37 @@
       "CategoryAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "CategoryAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "CategoryAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "CategoryAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "CategoryAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
       },
       "CategoryGuide": {
         "type": "RankPlotCategoryGuideParams"
@@ -4020,6 +4683,51 @@
       "RankAxis": {
         "type": "RankPlotRankAxisParams"
       },
+      "RankAxis.axisLineColorType": {
+        "type": "ColorType",
+        "doc": "軸線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RankAxis.axisLineVisible": {
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
+      },
+      "RankAxis.gridLineColorType": {
+        "type": "ColorType",
+        "doc": "格線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RankAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "RankAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
       "RankAxis.seriesLabelColorType": {
         "type": "ColorType",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
@@ -4036,6 +4744,59 @@
       },
       "RankAxis.seriesLabelPadding": {
         "type": "number"
+      },
+      "RankAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RankAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "RankAxis.tickPadding": {
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "RankAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
+      },
+      "RankAxis.tickTextColorType": {
+        "type": "ColorType",
+        "doc": "刻度文字的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "RankAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "RankAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
+        ]
       },
       "RankAxis.title": {
         "type": "string",
@@ -4059,6 +4820,37 @@
       "RankAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "RankAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "RankAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "RankAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "RankAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
       },
       "RankBubble": {
         "type": "RankPlotRankBubbleParams"
@@ -4284,6 +5076,7 @@
       },
       "CategoryAxis.axisLineColorType": {
         "type": "ColorType",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -4297,10 +5090,12 @@
         ]
       },
       "CategoryAxis.axisLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
       },
-      "CategoryAxis.tickColorType": {
+      "CategoryAxis.gridLineColorType": {
         "type": "ColorType",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -4313,26 +5108,64 @@
           "negative"
         ]
       },
+      "CategoryAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "CategoryAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "CategoryAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CategoryAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
+      },
       "CategoryAxis.tickFormat": {
         "type": "BaseCategoryAxisParams['tickFormat']",
         "doc": "刻度文字格式：'auto' 文字類別原樣顯示、時間類別依刻度單位與語系顯示日期；時間類別可用 DateFormat",
         "expanded": "string | DateTimeFormatOptions | (text: any) => string | NumberValue"
       },
       "CategoryAxis.tickFullLine": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "CategoryAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "CategoryAxis.tickLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "CategoryAxis.tickPadding": {
-        "type": "number"
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "CategoryAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "CategoryAxis.tickTextColorType": {
         "type": "ColorType",
+        "doc": "刻度文字的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -4348,6 +5181,17 @@
       "CategoryAxis.tickTextRotate": {
         "type": "number | 'auto'",
         "doc": "刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0）",
+        "options": [
+          "auto"
+        ]
+      },
+      "CategoryAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "CategoryAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
         "options": [
           "auto"
         ]
@@ -4383,6 +5227,37 @@
       "CategoryAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "CategoryAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "CategoryAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "CategoryAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "CategoryAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
       },
       "CategoryGuide": {
         "type": "RangePlotCategoryGuideParams"
@@ -4513,6 +5388,7 @@
       },
       "ValueAxis.axisLineColorType": {
         "type": "ColorType",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -4526,10 +5402,12 @@
         ]
       },
       "ValueAxis.axisLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
       },
-      "ValueAxis.tickColorType": {
+      "ValueAxis.gridLineColorType": {
         "type": "ColorType",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -4542,6 +5420,36 @@
           "negative"
         ]
       },
+      "ValueAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "ValueAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "ValueAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
+      },
       "ValueAxis.tickFormat": {
         "type": "NumberFormat",
         "expanded": "'auto' | 'compact' | 'percent' | 'integer' | (string & {}) | Intl.NumberFormatOptions | ((value: number) => string | number)",
@@ -4553,20 +5461,28 @@
         ]
       },
       "ValueAxis.tickFullLine": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "ValueAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "ValueAxis.tickLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "ValueAxis.tickPadding": {
-        "type": "number"
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "ValueAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "ValueAxis.tickTextColorType": {
         "type": "ColorType",
+        "doc": "刻度文字的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -4581,6 +5497,17 @@
       },
       "ValueAxis.tickTextRotate": {
         "type": "number"
+      },
+      "ValueAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "ValueAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
+        ]
       },
       "ValueAxis.ticks": {
         "type": "number | 'auto' | null",
@@ -4611,6 +5538,56 @@
       "ValueAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "ValueAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "ValueAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "ValueAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "ValueAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
+      },
+      "ValueAxis.zeroLineColorType": {
+        "type": "ColorType",
+        "doc": "零值線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.zeroLineVisible": {
+        "type": "boolean",
+        "doc": "數值 0 在可見範圍內時顯示零值線，不受刻度抽樣影響。"
       },
       "categoryLink": {
         "type": "CategoryLinkParam",
@@ -5030,7 +6007,105 @@
     },
     "MatrixPlot": {
       "CategoryAxis": {
-        "type": "AxisTitleParams"
+        "type": "MatrixAxisParams"
+      },
+      "CategoryAxis.axisLineColorType": {
+        "type": "ColorType",
+        "doc": "軸線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CategoryAxis.axisLineVisible": {
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
+      },
+      "CategoryAxis.gridLineColorType": {
+        "type": "ColorType",
+        "doc": "格線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CategoryAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "CategoryAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "CategoryAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CategoryAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "CategoryAxis.tickPadding": {
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "CategoryAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
+      },
+      "CategoryAxis.tickTextColorType": {
+        "type": "ColorType",
+        "doc": "刻度文字的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "CategoryAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "CategoryAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
+        ]
       },
       "CategoryAxis.title": {
         "type": "string",
@@ -5054,6 +6129,37 @@
       "CategoryAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "CategoryAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "CategoryAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "CategoryAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "CategoryAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
       },
       "HeatCell": {
         "type": "MatrixPlotHeatCellParams"
@@ -5086,7 +6192,105 @@
         ]
       },
       "SeriesAxis": {
-        "type": "AxisTitleParams"
+        "type": "MatrixAxisParams"
+      },
+      "SeriesAxis.axisLineColorType": {
+        "type": "ColorType",
+        "doc": "軸線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "SeriesAxis.axisLineVisible": {
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
+      },
+      "SeriesAxis.gridLineColorType": {
+        "type": "ColorType",
+        "doc": "格線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "SeriesAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "SeriesAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "SeriesAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "SeriesAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "SeriesAxis.tickPadding": {
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "SeriesAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
+      },
+      "SeriesAxis.tickTextColorType": {
+        "type": "ColorType",
+        "doc": "刻度文字的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "SeriesAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "SeriesAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
+        ]
       },
       "SeriesAxis.title": {
         "type": "string",
@@ -5110,6 +6314,37 @@
       "SeriesAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "SeriesAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "SeriesAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "SeriesAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "SeriesAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
       },
       "categoryLink": {
         "type": "string",
@@ -5336,6 +6571,70 @@
       "ValueAxis": {
         "type": "DistributionPlotValueAxisParams"
       },
+      "ValueAxis.axisLineColorType": {
+        "type": "ColorType",
+        "doc": "軸線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.axisLineVisible": {
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
+      },
+      "ValueAxis.gridLineColorType": {
+        "type": "ColorType",
+        "doc": "格線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "ValueAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "ValueAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
+      },
       "ValueAxis.tickFormat": {
         "type": "NumberFormat",
         "doc": "水平數值軸的刻度文字格式，auto 依圖表語系。",
@@ -5345,6 +6644,40 @@
           "compact",
           "percent",
           "integer"
+        ]
+      },
+      "ValueAxis.tickPadding": {
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "ValueAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
+      },
+      "ValueAxis.tickTextColorType": {
+        "type": "ColorType",
+        "doc": "刻度文字的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "ValueAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
         ]
       },
       "ValueAxis.title": {
@@ -5369,6 +6702,56 @@
       "ValueAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "ValueAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "ValueAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "ValueAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "ValueAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
+      },
+      "ValueAxis.zeroLineColorType": {
+        "type": "ColorType",
+        "doc": "零值線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "ValueAxis.zeroLineVisible": {
+        "type": "boolean",
+        "doc": "數值 0 在可見範圍內時顯示零值線，不受刻度抽樣影響。"
       },
       "Violin": {
         "type": "DistributionPlotViolinParams"
@@ -5750,7 +7133,7 @@
       },
       "PolarAxis.tickColorType": {
         "type": "ColorType",
-        "doc": "徑向刻度文字顏色類型，預設 `'primary'`。",
+        "doc": "不建議使用。控制徑向刻度文字顏色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -5774,9 +7157,28 @@
           "integer"
         ]
       },
-      "PolarAxis.tickVisible": {
+      "PolarAxis.tickTextColorType": {
+        "type": "ColorType",
+        "doc": "徑向刻度文字顏色類型，預設 `'primary'`。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "PolarAxis.tickTextVisible": {
         "type": "boolean",
         "doc": "是否顯示徑向刻度數值文字，預設 true。"
+      },
+      "PolarAxis.tickVisible": {
+        "type": "boolean",
+        "doc": "不建議使用。控制徑向刻度文字。"
       },
       "PolarAxis.ticks": {
         "type": "number | 'auto'",
@@ -5807,6 +7209,37 @@
       "PolarAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "PolarAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "PolarAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "PolarAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "PolarAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
       },
       "Radar": {
         "type": "PolarPlotRadarParams"
@@ -6092,7 +7525,7 @@
       },
       "TimeAxis.axisLineColorType": {
         "type": "ColorType",
-        "doc": "時間軸基線的主題色。",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -6107,7 +7540,7 @@
       },
       "TimeAxis.axisLineVisible": {
         "type": "boolean",
-        "doc": "是否顯示時間軸基線。"
+        "doc": "顯示繪圖區邊界的軸線。"
       },
       "TimeAxis.dateFormat": {
         "type": "DateFormat",
@@ -6117,9 +7550,9 @@
           "auto"
         ]
       },
-      "TimeAxis.tickColorType": {
+      "TimeAxis.gridLineColorType": {
         "type": "ColorType",
-        "doc": "刻度線的主題色。",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -6132,6 +7565,36 @@
           "negative"
         ]
       },
+      "TimeAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "TimeAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "TimeAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "TimeAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
+      },
       "TimeAxis.tickFormat": {
         "type": "DateFormat",
         "doc": "時間刻度格式；auto 沿用 dateFormat。",
@@ -6142,19 +7605,23 @@
       },
       "TimeAxis.tickFullLine": {
         "type": "boolean",
-        "doc": "將短刻度延伸成貫穿繪圖區的格線。"
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "TimeAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線設定。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "TimeAxis.tickLineVisible": {
         "type": "boolean",
-        "doc": "是否顯示刻度線。"
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "TimeAxis.tickPadding": {
         "type": "number",
-        "doc": "時間軸到刻度文字的間距（px）。"
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "TimeAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "TimeAxis.tickTextColorType": {
         "type": "ColorType",
@@ -6174,6 +7641,17 @@
       "TimeAxis.tickTextRotate": {
         "type": "number | 'auto'",
         "doc": "刻度文字的旋轉角度；auto 依空間調整。",
+        "options": [
+          "auto"
+        ]
+      },
+      "TimeAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "TimeAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
         "options": [
           "auto"
         ]
@@ -6208,6 +7686,37 @@
       "TimeAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "TimeAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "TimeAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "TimeAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "TimeAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
       },
       "TimeBubble": {
         "type": "TimelinePlotTimeBubbleParams"
@@ -7033,6 +8542,7 @@
       },
       "XYAxes.xAxis.axisLineColorType": {
         "type": "ColorType",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -7046,10 +8556,12 @@
         ]
       },
       "XYAxes.xAxis.axisLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
       },
-      "XYAxes.xAxis.tickColorType": {
+      "XYAxes.xAxis.gridLineColorType": {
         "type": "ColorType",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -7061,6 +8573,36 @@
           "positive",
           "negative"
         ]
+      },
+      "XYAxes.xAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "XYAxes.xAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "XYAxes.xAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.xAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
       },
       "XYAxes.xAxis.tickFormat": {
         "type": "NumberFormat",
@@ -7073,20 +8615,28 @@
         ]
       },
       "XYAxes.xAxis.tickFullLine": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "XYAxes.xAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "XYAxes.xAxis.tickLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "XYAxes.xAxis.tickPadding": {
-        "type": "number"
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "XYAxes.xAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "XYAxes.xAxis.tickTextColorType": {
         "type": "ColorType",
+        "doc": "刻度文字的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -7097,6 +8647,17 @@
           "background",
           "positive",
           "negative"
+        ]
+      },
+      "XYAxes.xAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "XYAxes.xAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
         ]
       },
       "XYAxes.xAxis.ticks": {
@@ -7129,11 +8690,62 @@
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
       },
+      "XYAxes.xAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "XYAxes.xAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "XYAxes.xAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "XYAxes.xAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
+      },
+      "XYAxes.xAxis.zeroLineColorType": {
+        "type": "ColorType",
+        "doc": "零值線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.xAxis.zeroLineVisible": {
+        "type": "boolean",
+        "doc": "數值 0 在可見範圍內時顯示零值線，不受刻度抽樣影響。"
+      },
       "XYAxes.yAxis": {
         "type": "ScatterPlotAxisParams"
       },
       "XYAxes.yAxis.axisLineColorType": {
         "type": "ColorType",
+        "doc": "軸線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -7147,10 +8759,12 @@
         ]
       },
       "XYAxes.yAxis.axisLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "顯示繪圖區邊界的軸線。"
       },
-      "XYAxes.yAxis.tickColorType": {
+      "XYAxes.yAxis.gridLineColorType": {
         "type": "ColorType",
+        "doc": "格線的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -7162,6 +8776,36 @@
           "positive",
           "negative"
         ]
+      },
+      "XYAxes.yAxis.gridLineDashArray": {
+        "type": "string",
+        "doc": "格線的 SVG 虛線樣式，'none' 為實線。"
+      },
+      "XYAxes.yAxis.gridLineVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示格線，'auto' 在連續時間軸與一般主要數值軸開啟，分箱區間軸與離散軸關閉。",
+        "options": [
+          "auto"
+        ]
+      },
+      "XYAxes.yAxis.tickColorType": {
+        "type": "ColorType",
+        "doc": "短刻度的主題色。舊版完整格線模式下也作為未指定格線顏色時的相容值。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.yAxis.tickDashArray": {
+        "type": "string",
+        "doc": "短刻度的 SVG 虛線樣式，'none' 為實線。"
       },
       "XYAxes.yAxis.tickFormat": {
         "type": "NumberFormat",
@@ -7174,20 +8818,28 @@
         ]
       },
       "XYAxes.yAxis.tickFullLine": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版格線與短刻度切換。"
       },
       "XYAxes.yAxis.tickLineDashArray": {
         "type": "string",
-        "doc": "刻度線的 SVG 虛線樣式。"
+        "doc": "不建議使用。舊版刻度線虛線樣式。"
       },
       "XYAxes.yAxis.tickLineVisible": {
-        "type": "boolean"
+        "type": "boolean",
+        "doc": "不建議使用。舊版刻度線開關。"
       },
       "XYAxes.yAxis.tickPadding": {
-        "type": "number"
+        "type": "number",
+        "doc": "從繪圖區邊界到刻度文字錨點的距離（px），不累加短刻度長度。"
+      },
+      "XYAxes.yAxis.tickSize": {
+        "type": "number",
+        "doc": "短刻度長度（px），預設 6。"
       },
       "XYAxes.yAxis.tickTextColorType": {
         "type": "ColorType",
+        "doc": "刻度文字的主題色。",
         "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
         "options": [
           "none",
@@ -7198,6 +8850,17 @@
           "background",
           "positive",
           "negative"
+        ]
+      },
+      "XYAxes.yAxis.tickTextVisible": {
+        "type": "boolean",
+        "doc": "顯示刻度文字。"
+      },
+      "XYAxes.yAxis.tickVisible": {
+        "type": "boolean | 'auto'",
+        "doc": "顯示短刻度，'auto' 在次要數值軸與分箱區間軸開啟。可與格線並用。",
+        "options": [
+          "auto"
         ]
       },
       "XYAxes.yAxis.ticks": {
@@ -7229,6 +8892,56 @@
       "XYAxes.yAxis.titleOffset": {
         "type": "[number, number]",
         "doc": "標題相對預設位置的水平與垂直位移（px）。"
+      },
+      "XYAxes.yAxis.titlePadding": {
+        "type": "number",
+        "doc": "標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。"
+      },
+      "XYAxes.yAxis.titlePosition": {
+        "type": "'auto' | 'start' | 'center' | 'end'",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "options": [
+          "auto",
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "XYAxes.yAxis.titleRotate": {
+        "type": "number | 'auto'",
+        "doc": "整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。",
+        "options": [
+          "auto"
+        ]
+      },
+      "XYAxes.yAxis.titleTextAnchor": {
+        "type": "'auto' | 'start' | 'middle' | 'end'",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "options": [
+          "auto",
+          "start",
+          "middle",
+          "end"
+        ]
+      },
+      "XYAxes.yAxis.zeroLineColorType": {
+        "type": "ColorType",
+        "doc": "零值線的主題色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
+      "XYAxes.yAxis.zeroLineVisible": {
+        "type": "boolean",
+        "doc": "數值 0 在可見範圍內時顯示零值線，不受刻度抽樣影響。"
       },
       "XYGuide": {
         "type": "ScatterPlotXYGuideParams"

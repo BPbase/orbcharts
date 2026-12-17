@@ -28,7 +28,10 @@ export default function ScatterPlotPage() {
 
     const scatterPlugin = new ScatterPlot({
       Bubble: {},
-      XYAxes: {},
+      XYAxes: {
+        xAxis: { title: 'X' },
+        yAxis: { title: 'Y', titlePosition: 'center' }
+      },
       XYGuide: {},
       XZoom: {}
       // styles: {

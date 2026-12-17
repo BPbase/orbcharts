@@ -1,6 +1,9 @@
-import { axisTitleRules } from '../../../utils/axisTitle'
+import { resolveVisibility } from '../../../utils/axis/resolveParams'
+import { axisStyleRules } from '../../../utils/axis/validator'
+import { positionedAxisTitleRules } from '../../../utils/axisTitle'
 import * as d3 from 'd3'
 import {
+  distinctUntilChanged,
   Subject,
   map,
   takeUntil
@@ -8,21 +11,33 @@ import {
 import type { RankPlotRankAxisParams, RankPlotPluginParams } from '../types'
 import { DEFAULT_RANK_PLOT_RANK_AXIS_PARAMS } from '../defaults'
 import { LAYER_INDEX_OF_AXIS } from '../../../const/layerIndex'
-import { defineSVGLayer, validateObject } from '@orbcharts/core'
+import { defineSVGLayer, getExplicitLayerParams, validateObject } from '@orbcharts/core'
 import type { RankPlotExtendContext } from '../types'
 import { createBaseRankAxis } from '../../../baseLayers/BaseRankAxis'
 
 const pluginName = 'RankPlot'
 const layerName = 'RankAxis'
 
+export function resolveRankAxisParams(params: RankPlotRankAxisParams) {
+  const explicit = getExplicitLayerParams(params)
+  return {
+    ...params,
+    ...resolveVisibility(params, 'discrete'),
+    tickPadding: explicit.tickPadding ?? explicit.seriesLabelPadding ?? params.tickPadding,
+    tickTextColorType: explicit.tickTextColorType ?? explicit.seriesLabelColorType ?? params.tickTextColorType
+  }
+}
+
 export const RankAxis = defineSVGLayer<RankPlotExtendContext, RankPlotPluginParams, RankPlotRankAxisParams>({
   name: layerName,
   defaultParams: DEFAULT_RANK_PLOT_RANK_AXIS_PARAMS,
   layerIndex: LAYER_INDEX_OF_AXIS,
   initShow: true,
+  reuseSetupOnParamsChange: true,
   validator: (params) => {
     const result = validateObject(params, {
-      ...axisTitleRules,
+      ...positionedAxisTitleRules,
+      ...axisStyleRules,
       seriesLabelPadding: {
         toBeTypes: ['number']
       },
@@ -45,9 +60,13 @@ export const RankAxis = defineSVGLayer<RankPlotExtendContext, RankPlotPluginPara
       layerName,
       computedData$: context.computedData$,
       rankedSeriesData$: context.rankedSeriesData$,
-      fullParams$: layerParams$,
+      fullParams$: layerParams$.pipe(map(resolveRankAxisParams)),
       styles$: pluginParams$.pipe(map(params => params.styles)),
-      rankingAxisLabel$: layerParams$.pipe(map(params => params.title)),
+      partnerSide$: context.plugins$.pipe(
+        map(plugins => plugins.find(p => p.shared.paddingOwner === context.axisOwner)?.params.CategoryAxis?.placement === 'bottom'
+          ? 'bottom' as const : 'top' as const),
+        distinctUntilChanged()
+      ),
       rankingScaleList$: context.rankedScaleList$,
       rankMode$: context.rankMode$,
       containerPosition$: context.gridContainerPosition$,

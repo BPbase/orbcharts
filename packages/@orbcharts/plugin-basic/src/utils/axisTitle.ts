@@ -1,6 +1,8 @@
 import { select } from 'd3'
 import type { ColorType, Theme, ValidatorRule } from '@orbcharts/core'
-import type { Layout, Padding } from '../types/PluginParams'
+import { placeAxisTitle, resolveAxisTitle, rotatedTitleBounds } from './axis/titleLayout'
+import type { AxisPosition, Layout, Padding } from '../types/PluginParams'
+import { ceilOverflow } from './requiredPadding'
 import { getColor } from './orbchartsUtils'
 
 export interface AxisTitleParams {
@@ -22,26 +24,63 @@ export const axisTitleRules: ValidatorRule<AxisTitleParams> = {
   titleColorType: { toBeOption: 'ColorType' }
 }
 
-/** Place the title beyond the ticks and include its measured bounds in the layer's padding. */
-export function renderAxisTitle(group: SVGGElement, params: AxisTitleParams, theme: Theme,
-  layout: Pick<Layout, 'left' | 'top' | 'width' | 'height'>, ticks: Padding, side: 'bottom' | 'top' | 'left'): Padding {
-  const title = select(group).selectAll<SVGTextElement, string>('text.axis-title')
-    .data(params.title ? [params.title] : []).join('text').attr('class', 'axis-title')
-  if (!params.title) return ticks
+export interface PositionedAxisTitleParams extends AxisTitleParams {
+  /** 標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。 */
+  titlePosition: 'auto' | 'start' | 'center' | 'end'
+  /** 整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。 */
+  titleRotate: number | 'auto'
+  /** 以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。 */
+  titleTextAnchor: 'auto' | 'start' | 'middle' | 'end'
+  /** 標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。 */
+  titlePadding: number
+}
+
+export const defaultPositionedAxisTitle: PositionedAxisTitleParams = {
+  ...defaultAxisTitle, titlePosition: 'auto', titleRotate: 'auto', titleTextAnchor: 'auto', titlePadding: 8
+}
+
+export const positionedAxisTitleRules: ValidatorRule<PositionedAxisTitleParams> = {
+  ...axisTitleRules,
+  titlePosition: { toBe: 'auto | start | center | end', test: v => ['auto', 'start', 'center', 'end'].includes(v) },
+  titleRotate: { toBe: 'number | "auto"', test: v => v === 'auto' || Number.isFinite(v) },
+  titleTextAnchor: { toBe: 'auto | start | middle | end', test: v => ['auto', 'start', 'middle', 'end'].includes(v) },
+  titlePadding: { toBe: 'non-negative number', test: v => Number.isFinite(v) && v >= 0 }
+}
+
+/** Measure the mounted SVG text once, in unrotated local coordinates. */
+export function drawAxisTitle(group: SVGGElement, params: PositionedAxisTitleParams, theme: Theme,
+  layout: Pick<Layout, 'left' | 'top' | 'width' | 'height'>, ticks: Padding,
+  style: ReturnType<typeof resolveAxisTitle>, offset = params.titleOffset) {
   const { left, top, width, height } = layout
-  const bottom = side === 'bottom'
-  title.attr('font-size', theme.fontSize).attr('font-weight', 'bold')
-    .attr('fill', getColor(params.titleColorType, theme)).attr('pointer-events', 'none')
-    .attr('text-anchor', side === 'left' ? 'start' : 'middle')
-    .attr('dominant-baseline', bottom ? 'hanging' : 'auto')
-    .attr('x', left + (side === 'left' ? 0 : width / 2) + params.titleOffset[0])
-    .attr('y', top + (bottom ? height + ticks.bottom + 4 : -ticks.top - 4) + params.titleOffset[1])
+  const title = select(group).selectAll<SVGTextElement, string>('text.axis-title')
+    .data([params.title]).join('text').attr('class', 'axis-title')
+    .attr('font-size', theme.fontSize).attr('font-weight', 'bold')
+    .attr('pointer-events', 'none').attr('dominant-baseline', 'auto')
+    .attr('text-anchor', style.anchor).attr('fill', getColor(params.titleColorType, theme))
     .text(d => d)
-  const box = title.node()!.getBBox()
+  const node = title.node()!
+  const box = node.getBBox()
+  const { x, y } = placeAxisTitle(style, box, width, height, ticks, offset)
+  title.attr('transform', `translate(${left + x},${top + y}) rotate(${style.rotate})`)
+  return { node, box, x, y }
+}
+
+/** Return overflow in plot coordinates, including rotation and the legacy offset. */
+export function renderAxisTitle(group: SVGGElement, params: PositionedAxisTitleParams, theme: Theme,
+  layout: Pick<Layout, 'left' | 'top' | 'width' | 'height'>, ticks: Padding, side: AxisPosition,
+  defaultPosition: Exclude<PositionedAxisTitleParams['titlePosition'], 'auto'> = 'center',
+  offset = params.titleOffset): Padding {
+  if (!params.title) {
+    select(group).selectAll('text.axis-title').remove()
+    return ticks
+  }
+  const style = resolveAxisTitle(params, side, defaultPosition)
+  const { box, x, y } = drawAxisTitle(group, params, theme, layout, ticks, style, offset)
+  const bounds = rotatedTitleBounds(box, style.rotate)
   return {
-    top: Math.max(ticks.top, Math.ceil(top - box.y)),
-    bottom: Math.max(ticks.bottom, Math.ceil(box.y + box.height - top - height)),
-    left: Math.max(ticks.left, Math.ceil(left - box.x)),
-    right: Math.max(ticks.right, Math.ceil(box.x + box.width - left - width))
+    top: Math.max(ticks.top, ceilOverflow(-y - bounds.top)),
+    bottom: Math.max(ticks.bottom, ceilOverflow(y + bounds.bottom - layout.height)),
+    left: Math.max(ticks.left, ceilOverflow(-x - bounds.left)),
+    right: Math.max(ticks.right, ceilOverflow(x + bounds.right - layout.width))
   }
 }

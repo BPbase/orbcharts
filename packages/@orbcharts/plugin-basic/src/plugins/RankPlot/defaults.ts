@@ -1,3 +1,5 @@
+import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
+import { CARTESIAN_AXIS_STYLE } from '../../const/axisDefaults'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import { DEFAULT_DOTS_PARAMS } from '../GridPlot/defaults'
 import type {
@@ -57,11 +59,10 @@ export const DEFAULT_RANK_PLOT_RANK_BUBBLE_PARAMS: RankPlotRankBubbleParams = {
 }
 
 export const DEFAULT_RANK_PLOT_RANK_AXIS_PARAMS: RankPlotRankAxisParams = {
-  title: '',
-  titleOffset: [0, 0],
-  titleColorType: 'primary',
-  seriesLabelPadding: 20,
-  seriesLabelColorType: 'primary'
+  ...CARTESIAN_AXIS_STYLE,
+  ...defaultPositionedAxisTitle,
+  seriesLabelPadding: CARTESIAN_AXIS_STYLE.tickPadding,
+  seriesLabelColorType: CARTESIAN_AXIS_STYLE.tickTextColorType
 }
 
 export const DEFAULT_RANK_PLOT_CATEGORY_GUIDE_PARAMS: RankPlotCategoryGuideParams = {
@@ -77,20 +78,14 @@ export const DEFAULT_RANK_PLOT_CATEGORY_GUIDE_PARAMS: RankPlotCategoryGuideParam
 DEFAULT_RANK_PLOT_CATEGORY_GUIDE_PARAMS.labelTextFormat.toString = () => `text => text`
 
 export const DEFAULT_RANK_PLOT_CATEGORY_AXIS_PARAMS: RankPlotCategoryAxisParams = {
-  title: '',
-  titleOffset: [0, 0],
-  titleColorType: 'primary',
-  axisLineVisible: true,
-  axisLineColorType: 'primary',
+  ...CARTESIAN_AXIS_STYLE,
+  ...defaultPositionedAxisTitle,
   ticks: 'all',
   tickFormat: 'auto',
   tickLineVisible: true,
-  tickPadding: 20,
   tickFullLine: false,
   tickLineDashArray: 'none',
-  tickColorType: 'secondary',
   tickTextRotate: 'auto',
-  tickTextColorType: 'primary',
   placement: 'top'
 }
 

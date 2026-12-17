@@ -156,15 +156,28 @@ Contains an `xAxis` and a `yAxis` config with the same structure:
 | `title` | `string` | `''` | Axis title |
 | `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
 | `titleColorType` | `ColorType` | `'primary'` | Axis title color |
-| `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
+| `axisLineVisible` | `boolean` | `false` | Draw the axis boundary |
+| `axisLineColorType` | `ColorType` | `'secondary'` | Boundary color |
 | `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (see [Locale and Number Formats](/docs/api/format)) |
-| `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
-| `tickPadding` | `number` | `20` | Spacing between tick and text |
-| `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
-| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
-| `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode shows marks on secondary axes only |
+| `tickSize` | `number` | `6` | Tick length in px |
+| `tickColorType` | `ColorType` | `'secondary'` | Tick mark color |
+| `tickDashArray` | `string` | `'none'` | SVG dash pattern for tick marks |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode shows gridlines on single or primary axes |
+| `gridLineColorType` | `ColorType` | `'secondary'` | Gridline color |
+| `gridLineDashArray` | `string` | `'none'` | SVG gridline dash pattern, e.g. `'4 2'` |
+| `zeroLineVisible` | `boolean` | `true` | Draw the zero line when 0 is in view |
+| `zeroLineColorType` | `ColorType` | `'primary'` | Zero line color |
+| `tickTextVisible` | `boolean` | `true` | Show tick labels |
+| `tickPadding` | `number` | `20` | Distance from the plot edge to the label anchor in px, independent of tick length |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
+
+Numeric axes with the same direction in one panel share one primary grid. Secondary axes use short tick marks by default. A single scatter plot shows both grids because X and Y run in different directions.
+
+X and Y control their gridlines and zero lines independently. The zero lines cross when both visible domains include 0. Setting `XYAxes: { xAxis: { gridLineVisible: false } }` hides vertical gridlines while preserving the X zero line and the Y settings.
+
+On `xAxis` and `yAxis`, `tickLineVisible`, `tickFullLine` and `tickLineDashArray` are deprecated. Use `tickVisible`, `gridLineVisible`, `tickDashArray` and `gridLineDashArray`. New settings, including explicit `'auto'`, take precedence per field. When using either legacy visibility switch, set `zeroLineVisible: true` to show the zero line on that numeric axis.
 
 ### XYGuide
 
@@ -312,3 +325,14 @@ subscription.unsubscribe()
 ## Axis titles
 
 `XYAxes.xAxis`, `XYAxes.yAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+
+Titles use bold text. The X title sits at the right end. The Y title extends right from the top left. Set `titlePosition: 'center'` on `XYAxes.yAxis` to center a long title on the left and rotate it by −90°.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Text anchor. Centered titles use middle, left ends of horizontal axes use end and others use start. |
+| `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
+
+For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. X offsets are `[x, y]` and Y offsets are `[x, -y]`.

@@ -1,7 +1,15 @@
+import type { PositionedAxisTitleParams } from '../utils/axisTitle'
+import { createPanelTitles } from '../utils/axis/panelTitles'
+import { gridTitleOffset } from '../utils/axis/titleLayout'
+import { tickAnchor } from '../utils/axis/tickAnchor'
+import type { ResolvedNumericAxisStyle } from '../types/AxisParams'
+import { renderAxisLines, clearAxisLines } from '../utils/axis/renderLines'
+import { DEFAULT_TICK_SIZE as defaultTickSize } from '../const/axisDefaults'
 import type { NumberFormat } from '../types/PluginParams'
 import * as d3 from 'd3'
 import {
   combineLatest,
+  filter,
   debounceTime,
   switchMap,
   distinctUntilChanged,
@@ -34,10 +42,8 @@ import { fontSizePxObservable } from '../utils/observables'
 import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
 import { axisRequiredPadding, renderedAxisPaddingObservable, maxPadding } from '../utils/requiredPadding'
 
-export interface BaseValueAxisParams {
-    title: string;
-    titleOffset: [number, number];
-    titleColorType: ColorType;
+export interface BaseValueAxisParams extends PositionedAxisTitleParams {
+    lineStyles?: ResolvedNumericAxisStyle[]
     axisLineVisible: boolean;
     axisLineColorType: ColorType;
     /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
@@ -92,90 +98,7 @@ interface TextAlign {
 // const yAxisGClassName = createClassName(pluginName, 'yAxisG')
 // const yAxisClassName = createClassName(pluginName, 'yAxis')
 // const textClassName = createClassName(pluginName, 'text')
-const defaultTickSize = 6
 
-function renderAxisLabel ({ selection, textClassName, baseValueAxisParams, axisLabelAlign, gridAxesSize, categoryAxisPosition, valueAxisPosition, valueAxisLabel, theme, textReverseTransform }: {
-  selection: d3.Selection<SVGGElement, any, any, any>,
-  textClassName: string
-  baseValueAxisParams: BaseValueAxisParams
-  axisLabelAlign: TextAlign
-  gridAxesSize: ContainerSize
-  categoryAxisPosition: AxisPosition
-  valueAxisPosition: AxisPosition
-  valueAxisLabel: string
-  theme: Theme
-  textReverseTransform: string,
-}) {
-  const offsetX = baseValueAxisParams.tickPadding - baseValueAxisParams.titleOffset[0]
-  const offsetY = baseValueAxisParams.tickPadding + baseValueAxisParams.titleOffset[1]
-  let labelX = 0
-  let labelY = 0
-  if (categoryAxisPosition === 'bottom') {
-    // labelY = - gridAxesSize.height - offsetY
-    labelY = - offsetY
-    if (valueAxisPosition === 'left') {
-      labelX = - offsetX
-    } else if (valueAxisPosition === 'right') {
-      labelX = offsetX
-    }
-  } else if (categoryAxisPosition === 'top') {
-    // labelY = gridAxesSize.height + offsetY
-    labelY = offsetY
-    if (valueAxisPosition === 'left') {
-      labelX = - offsetX
-    } else if (valueAxisPosition === 'right') {
-      labelX = offsetX
-    }
-  } else if (categoryAxisPosition === 'left') {
-    // labelX = gridAxesSize.width + offsetX
-    labelX = offsetX
-    if (valueAxisPosition === 'bottom') {
-      labelY = offsetY
-    } else if (valueAxisPosition === 'top') {
-      labelY = - offsetY
-    }
-  } else if (categoryAxisPosition === 'right') {
-    labelX = - offsetX
-    if (valueAxisPosition === 'bottom') {
-      labelY = offsetY
-    } else if (valueAxisPosition === 'top') {
-      labelY = - offsetY
-    }
-  }
-
-  const axisLabelSelection = selection
-    .selectAll<SVGGElement, BaseValueAxisParams>(`g.${textClassName}`)
-    .data([baseValueAxisParams])
-    .join('g')
-    .classed(textClassName, true)
-    .each((d, i, g) => {
-      const text = d3.select(g[i])
-        .selectAll<SVGTextElement, BaseValueAxisParams>(`text`)
-        .data([d])
-        .join(
-          enter => {
-            return enter
-              .append('text')
-              .style('font-weight', 'bold')
-          },
-          update => update,
-          exit => exit.remove()
-        )
-        .attr('text-anchor', axisLabelAlign.textAnchor)
-        .attr('dominant-baseline', axisLabelAlign.dominantBaseline)
-        .attr('font-size', theme.fontSize)
-        .style('fill', getColor(baseValueAxisParams.titleColorType, theme))
-        .style('transform', textReverseTransform)
-        // 偏移使用 x, y 而非 transform 才不會受到外層 scale 變形影響
-        .attr('x', labelX)
-        .attr('y', labelY)
-        .text(d => valueAxisLabel)
-    })
-    .attr('transform', d => `translate(0, ${gridAxesSize.height})`)
-    // .attr('transform', d => `translate(${- baseValueAxisParams.tickPadding + baseValueAxisParams.titleOffset[0]}, ${gridAxesSize.height + baseValueAxisParams.tickPadding + baseValueAxisParams.titleOffset[1]})`)
-
-
-}
 
 function renderAxis ({ viewportDuration, selection, yAxisClassName, baseValueAxisParams, tickTextAlign, gridAxesSize, valueAxisPosition, valueScale, tickValues, textReverseTransform, theme }: {
   viewportDuration: number
@@ -202,23 +125,9 @@ function renderAxis ({ viewportDuration, selection, yAxisClassName, baseValueAxi
   //   .range([416.5, 791.349])
 
   // 刻度文字偏移
-  let tickPadding = 0
-  let textY = 0
-  if (valueAxisPosition === 'left') {
-    tickPadding = baseValueAxisParams.tickPadding
-    textY = 0
-  } else if (valueAxisPosition === 'right') {
-    tickPadding = - baseValueAxisParams.tickPadding
-    textY = 0
-  } else if (valueAxisPosition === 'bottom') {
-    tickPadding = 0
-    textY = baseValueAxisParams.tickPadding
-  } else if (valueAxisPosition === 'top') {
-    tickPadding = 0
-    textY = - baseValueAxisParams.tickPadding
-  }
-
-  const tickSize = baseValueAxisParams.tickFullLine == true
+  const { textX, textY } = tickAnchor(valueAxisPosition, baseValueAxisParams.tickPadding)
+  const tickPadding = -textX
+  const tickSize = baseValueAxisParams.lineStyles ? 0 : baseValueAxisParams.tickFullLine == true
     ? -gridAxesSize.width
     : defaultTickSize
 
@@ -230,6 +139,8 @@ function renderAxis ({ viewportDuration, selection, yAxisClassName, baseValueAxi
     .tickSize(tickSize)
     .tickPadding(tickPadding)
   
+  if (baseValueAxisParams.lineStyles) yAxis.offset(0).tickSizeOuter(0)
+
   if (viewportDuration === 0) {
     yAxisSelection.selectAll('*').interrupt()
     yAxisSelection.interrupt().call(yAxis)
@@ -237,19 +148,21 @@ function renderAxis ({ viewportDuration, selection, yAxisClassName, baseValueAxi
     yAxisSelection.transition().duration(viewportDuration).ease(d3.easeLinear).call(yAxis)
   }
 
-  yAxisSelection.selectAll('line')
-    .style('fill', 'none')
-    .style('stroke', baseValueAxisParams.tickLineVisible == true ? getColor(baseValueAxisParams.tickColorType, theme) : 'none')
-    .style('stroke-dasharray', baseValueAxisParams.tickLineDashArray)
-    .style('vector-effect', 'non-scaling-stroke') // 避免 scale 導致線條變形
-    .attr('pointer-events', 'none')
-  
-  yAxisSelection.selectAll('path')
-    .style('fill', 'none')
-    // .style('stroke', this.baseValueAxisParams.axisLineColor!)
-    .style('stroke', baseValueAxisParams.axisLineVisible == true ? getColor(baseValueAxisParams.axisLineColorType, theme) : 'none')
-    .style('shape-rendering', 'crispEdges')
-  
+  if (!baseValueAxisParams.lineStyles) {
+    yAxisSelection.selectAll('line')
+      .style('fill', 'none')
+      .style('stroke', baseValueAxisParams.tickLineVisible == true ? getColor(baseValueAxisParams.tickColorType, theme) : 'none')
+      .style('stroke-dasharray', baseValueAxisParams.tickLineDashArray)
+      .style('vector-effect', 'non-scaling-stroke') // 避免 scale 導致線條變形
+      .attr('pointer-events', 'none')
+
+    yAxisSelection.selectAll('path')
+      .style('fill', 'none')
+      // .style('stroke', this.baseValueAxisParams.axisLineColor!)
+      .style('stroke', baseValueAxisParams.axisLineVisible == true ? getColor(baseValueAxisParams.axisLineColorType, theme) : 'none')
+      .style('shape-rendering', 'crispEdges')
+  }
+
   // const yText = yAxisSelection.selectAll('text')
   const yText = yAxisSelection.selectAll('text')
     // .style('font-family', 'sans-serif')
@@ -318,6 +231,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
   const textClassName = createClassName(pluginName, layerName, 'text')
 
   const containerSelection$ = gridContainerSelectionsObservable({
+    destroy$,
     selection,
     pluginName,
     layerName,
@@ -512,6 +426,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
 
   // 軸標題繪製完成通知（用於量測軸標題佔用的空間）
   const labelRendered$ = new Subject<number>()
+  const titles = createPanelTitles(selection.node(), textClassName, duration => labelRendered$.next(duration))
   let previousSize: { width: number, height: number } | undefined
 
   // 計算刻度需要的留白（軸的厚度）：刻度值的數量取決於軸長，但厚度是另一個方向
@@ -526,13 +441,19 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
           texts,
           fontSizePx: data.fontSizePx,
           rotate: data.baseValueAxisParams.tickTextRotate,
-          tickPadding: data.baseValueAxisParams.tickPadding
+          tickPadding: data.baseValueAxisParams.tickPadding,
+          // All panels share padding. A short mark in any panel needs room.
+          lineStyle: data.baseValueAxisParams.lineStyles?.find(style => style.tickVisible)
+            ?? data.baseValueAxisParams.lineStyles?.[0]
         })
       })
     )
 
     const overflow$ = renderedAxisPaddingObservable(layout$, labelRendered$, () => selection.node(),
-      () => selection.selectAll<SVGTextElement, unknown>(`g.${textClassName} text, g.${yAxisClassName} .tick text`).nodes())
+      () => {
+        titles.measure()
+        return selection.selectAll<SVGTextElement, unknown>(`g.${textClassName} text, g.${yAxisClassName} .tick text`).nodes()
+      }).pipe(filter(({ layout }) => titles.matches(layout)))
     combineLatest([tickRequiredPadding$, overflow$]).pipe(takeUntil(destroy$))
       .subscribe(([ticks, measured]) => onRequiredPaddingChange(maxPadding([ticks, measured.padding]), measured.layout))
   }
@@ -576,48 +497,11 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     })
   )
 
-  const axisLabelAlign$: Observable<TextAlign> = combineLatest({
-    categoryAxisPosition: effectiveCategoryAxisPosition$,
-    valueAxisPosition: effectiveValueAxisPosition$
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0),
-    map(d => {
-      let textAnchor: 'start' | 'middle' | 'end' = 'start'
-      let dominantBaseline: 'auto' | 'middle' | 'hanging' = 'hanging'
-
-      if (d.categoryAxisPosition === 'bottom') {
-        dominantBaseline = 'auto'
-      } else if (d.categoryAxisPosition === 'top') {
-        dominantBaseline = 'hanging'
-      } else if (d.categoryAxisPosition === 'left') {
-        textAnchor = 'start'
-      } else if (d.categoryAxisPosition === 'right') {
-        textAnchor = 'end'
-      }
-      if (d.valueAxisPosition === 'left') {
-        textAnchor = 'end'
-      } else if (d.valueAxisPosition === 'right') {
-        textAnchor = 'start'
-      } else if (d.valueAxisPosition === 'bottom') {
-        dominantBaseline = 'hanging'
-      } else if (d.valueAxisPosition === 'top') {
-        dominantBaseline = 'auto'
-      }
-      return {
-        textAnchor,
-        dominantBaseline
-      }
-    })
-  )
-  
-
   combineLatest({
     viewportDuration: viewportDuration$,
     axisSelection: axisSelection$,
     geometry: axisGeometry$,
     tickTextAlign: tickTextAlign$,
-    axisLabelAlign: axisLabelAlign$,
     categoryAxisPosition: effectiveCategoryAxisPosition$,
     textReverseTransform: textReverseTransform$,
     theme: theme$
@@ -631,7 +515,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     const resized = previousSize?.width !== data.gridAxesSize.width || previousSize?.height !== data.gridAxesSize.height
     previousSize = data.gridAxesSize
     const duration = resized || selection.node()?.style.visibility === 'hidden' ? 0 : data.viewportDuration
-    renderAxis({
+    const rendered = renderAxis({
       viewportDuration: duration,
       selection: data.axisSelection,
       yAxisClassName,
@@ -644,24 +528,28 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
       textReverseTransform: data.textReverseTransform,
       theme: data.theme
     })
+    if (data.baseValueAxisParams.lineStyles) {
+      const vertical = data.valueAxisPosition === 'left' || data.valueAxisPosition === 'right'
+      renderAxisLines(selection.node(), rendered.nodes(), {
+        style: data.baseValueAxisParams.lineStyles, theme: data.theme, horizontal: false,
+        tickScale: data.gridContainerPosition[0]?.scale[vertical ? 0 : 1] ?? 1,
+        ...data.gridAxesSize, scale: data.valueScale, duration
+      })
+    }
 
-    renderAxisLabel({
-      selection: data.axisSelection,
-      textClassName,
-      baseValueAxisParams: data.baseValueAxisParams,
-      axisLabelAlign: data.axisLabelAlign,
-      gridAxesSize: data.gridAxesSize,
-      categoryAxisPosition: data.categoryAxisPosition,
-      valueAxisPosition: data.valueAxisPosition,
-      valueAxisLabel: data.baseValueAxisParams.title,
-      theme: data.theme,
-      textReverseTransform: data.textReverseTransform,
-    })
+    const title = data.baseValueAxisParams
+    const swapped = data.categoryAxisPosition === 'left' || data.categoryAxisPosition === 'right'
+    const size = swapped ? { width: data.gridAxesSize.height, height: data.gridAxesSize.width } : data.gridAxesSize
+    titles.update(title, data.theme, data.valueAxisPosition, data.categoryAxisPosition,
+      gridTitleOffset('value', data.categoryAxisPosition, data.valueAxisPosition, title.titleOffset),
+      rendered.nodes(), data.gridContainerPosition, size, duration)
 
     labelRendered$.next(duration)
   })
 
   return () => {
     destroy$.next(undefined)
+    titles.destroy()
+    clearAxisLines(selection.node())
   }
 }

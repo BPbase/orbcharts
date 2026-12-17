@@ -90,7 +90,7 @@ new RacingPlot({ RacingBubble: {}, FrameLabel: {}, autoplay: true, loop: true })
 
 `RacingLine` uses the same grid records as a bar race. Each line retains its history while its tip advances between ordered categories. The value axis uses the full visible history. Missing observations break the line and zeros remain visible. Add `RacingAxes` for the axes and `FrameLabel` for playback controls. SVG and Canvas support `strokeWidth` (default 2) and `labelVisible` (default true).
 
-The category axis uses short ticks and the value axis draws horizontal grid lines. Both axes use theme colors and font size. Set `RacingAxes.tickPadding` for the distance from the axis to its tick labels (default 20 px), and `styles.padding` for the minimum outer margins. The layout reserves space for tick labels and the legend.
+`RacingAxes.xAxis` shows category labels alone by default. `RacingAxes.yAxis` shows numeric grid lines and marks zero when visible. `RacingAxes.tickPadding` still sets the shared spacing. Explicit per-axis `tickPadding` values take priority.
 
 The tip marker is visible by default and uses the same styling as GridPlot.Point.
 
@@ -176,17 +176,22 @@ Typically used to show the current frame (`category`, e.g. a year).
 | `title` | `string` | `''` | Axis title |
 | `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
 | `titleColorType` | `ColorType` | `'primary'` | Axis title color |
-| `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
-| `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
 | `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (see [Locale and Number Formats](/docs/api/format)) |
-| `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
-| `tickPadding` | `number` | `20` | Spacing between tick and text |
-| `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
-| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
-| `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
-| `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 | `placement` | `'top' \| 'bottom'` | `'top'` | Value axis placement |
+
+These options also apply to each axis of `RacingAxes`. Only numeric axes support zero lines.
+
+| Parameters | Defaults and behavior |
+|---|---|
+| `axisLineVisible`, `axisLineColorType` | The baseline is hidden by default and uses `'secondary'`. |
+| `tickVisible`, `gridLineVisible` | Both default to `'auto'`. Use `true` or `false` to override each independently. Set it back to `'auto'` to follow the axis role again. |
+| `tickSize`, `tickColorType`, `tickDashArray` | Short ticks are 6 px long and use `'secondary'` with dash pattern `'none'`. |
+| `gridLineColorType`, `gridLineDashArray` | Grid lines use `'secondary'` with dash pattern `'none'`. |
+| `tickTextVisible`, `tickTextColorType`, `tickPadding` | Labels are visible in `'primary'`. Their anchors sit 20 px from the plot edge regardless of tick length. |
+| `zeroLineVisible`, `zeroLineColorType` | Numeric axes mark zero in `'primary'` by default when it is in view, replacing any coincident grid line. |
+
+The legacy options `tickLineVisible`, `tickFullLine` and `tickLineDashArray` are deprecated. Use `tickVisible`, `gridLineVisible`, `tickDashArray` and `gridLineDashArray`. Explicit new settings take precedence per field, including `'auto'`. When using legacy switches on `ValueAxis`, explicitly set `zeroLineVisible: true` to show zero.
 
 ### RacingBubble
 
@@ -239,3 +244,14 @@ new RacingPlot(params?: DeepPartial<RacingPlotPluginParams & RacingPlotAllLayerP
 ## Axis titles
 
 `SeriesLabel`, `ValueAxis`, `RacingAxes.xAxis`, `RacingAxes.yAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+
+Titles use bold text. The racing bar value title is centered outside its ticks. The series title is at the bottom left for a top value axis, and at the top left for a bottom value axis. Racing lines put the X title at the right and the Y title at the top left. Titles stay in place during playback.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Text anchor. Centered titles use middle, left ends of horizontal axes use end and others use start. |
+| `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
+
+For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. `SeriesLabel` uses `[-x, -y]`. All other axes use `[x, y]`.

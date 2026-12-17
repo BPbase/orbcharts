@@ -83,9 +83,11 @@ Draws concentric grid rings/polygons, radial spokes, value tick labels, and peri
 | `gridLineColorType` | `ColorType` | `'secondary'` | Color type for grid rings and spokes. |
 | `gridLineDashArray` | `string` | `'none'` | SVG dash array (e.g. `'3, 3'`); `'none'` draws solid lines. |
 | `ticks` | `number \| 'auto'` | `5` | Target number of radial value ticks. |
-| `tickVisible` | `boolean` | `true` | Show radial tick value labels. |
+| `tickTextVisible` | `boolean` | `true` | Show radial tick value labels. |
+| `tickVisible` | `boolean` | `true` | Deprecated. Still controls radial labels. Use `tickTextVisible`. |
 | `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (`'auto'` switches to percentages when normalized stacking is active). |
-| `tickColorType` | `ColorType` | `'primary'` | Color type for radial tick labels. |
+| `tickTextColorType` | `ColorType` | `'primary'` | Color type for radial tick labels. |
+| `tickColorType` | `ColorType` | `'primary'` | Deprecated. Still controls radial labels. Use `tickTextColorType`. |
 | `tickAngle` | `number` | `0` | Angle (radians) along which radial tick labels are placed. |
 | `categoryLabelVisible` | `boolean` | `true` | Show perimeter category labels. |
 | `categoryLabelColorType` | `ColorType` | `'primary'` | Color type for category labels. |
@@ -124,4 +126,15 @@ Draws concentric grid rings/polygons, radial spokes, value tick labels, and peri
 
 ## Axis titles
 
-`PolarAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+`PolarAxis` accepts `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+
+Titles use bold text. The title is centered above the radial scale with room for the outer category labels. `start` and `end` refer to the left and right ends of the top edge regardless of the starting angle.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Text anchor. Centered titles use middle, left ends of horizontal axes use end and others use start. |
+| `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
+
+For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. Both components use screen coordinates.

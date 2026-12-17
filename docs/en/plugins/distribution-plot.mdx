@@ -57,7 +57,20 @@ Each finite observation is drawn as a point. The default `radius` is 4 pixels. V
 
 ## ValueAxis
 
-The horizontal axis displays numeric sample values, with a series label for each row. When Histogram is active, a small scale on the left indicates frequency. This auxiliary layer uses SVG. The `tickFormat` parameter accepts a shared `NumberFormat` and defaults to locale-aware `'auto'`.
+`ValueAxis` uses SVG to draw the horizontal sample axis and each row’s series name. When `Histogram` is active, it also draws a frequency axis to the left of each row. The horizontal axis uses the shared `NumberFormat` for `tickFormat`, which defaults to locale-aware `'auto'`.
+
+These `ValueAxis` settings control the horizontal sample axis. With `Histogram` active, short ticks appear without vertical grid lines so readers can distinguish ticks from bin edges, even with a box plot overlay. Hiding the histogram restores vertical grid lines and hides short ticks. Only settings on `'auto'` switch.
+
+Each histogram row uses the same maximum frequency. Row height and font size determine which whole counts to label. Horizontal grid lines help compare bar heights, and a zero line marks the base of each row. The axis line and short ticks are hidden by default. Hiding the histogram removes the frequency axes and keeps series names. The X axis option `zeroLineVisible` controls only the vertical zero line.
+
+| Parameters | Defaults and behavior |
+|---|---|
+| `axisLineVisible`, `axisLineColorType` | The baseline is hidden by default and uses `'secondary'`. |
+| `tickVisible`, `gridLineVisible` | Both default to `'auto'`. Use `true` or `false` to override each independently. Set it back to `'auto'` to follow the axis role again. |
+| `tickSize`, `tickColorType`, `tickDashArray` | Short ticks are 6 px long and use `'secondary'` with dash pattern `'none'`. |
+| `gridLineColorType`, `gridLineDashArray` | Grid lines use `'secondary'` with dash pattern `'none'`. |
+| `tickTextVisible`, `tickTextColorType`, `tickPadding` | Labels are visible in `'primary'`. Their anchors sit 20 px from the plot edge regardless of tick length. |
+| `zeroLineVisible`, `zeroLineColorType` | Numeric axes mark zero in `'primary'` by default when it is in view, replacing any coincident grid line. |
 
 ## SwarmBubble
 
@@ -111,4 +124,15 @@ Each label defaults to `auto`, using Chinese for Chinese locales and English oth
 
 ## Axis titles
 
-`ValueAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+`ValueAxis` accepts `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+
+Titles use bold text. The horizontal title is centered beneath all rows, even when the histogram is toggled. The frequency axis of each row has no separate title.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Text anchor. Centered titles use middle, left ends of horizontal axes use end and others use start. |
+| `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
+
+For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. Both components use screen coordinates.

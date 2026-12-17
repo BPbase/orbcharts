@@ -72,6 +72,29 @@ Pass the same nodes and edges used by NetworkPlot to `new MatrixPlot({ layout: '
 
 The default view shows `HeatCell` and both axes. Call `plot.showOnly(['MatrixBubble', 'SeriesAxis', 'CategoryAxis'])` to switch to bubbles. Both axes render in SVG.
 
+## Matrix axes
+
+`SeriesAxis` and `CategoryAxis` are discrete axes. Only labels appear by default. Optional ticks and grid lines follow the sampled labels at cell centers.
+
+| Parameters | Defaults and behavior |
+|---|---|
+| `axisLineVisible`, `axisLineColorType` | The baseline is hidden by default and uses `'secondary'`. |
+| `tickVisible`, `gridLineVisible` | Both default to `'auto'`. Use `true` or `false` to override each independently. Set it back to `'auto'` to follow the axis role again. |
+| `tickSize`, `tickColorType`, `tickDashArray` | Short ticks are 6 px long and use `'secondary'` with dash pattern `'none'`. |
+| `gridLineColorType`, `gridLineDashArray` | Grid lines use `'secondary'` with dash pattern `'none'`. |
+| `tickTextVisible`, `tickTextColorType`, `tickPadding` | Labels are visible in `'primary'`. Their anchors sit 20 px from the plot edge regardless of tick length. |
+
 ## Axis titles
 
 `SeriesAxis`, `CategoryAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+
+Titles use bold text. The column title is centered below the matrix. The row title is centered on the left and rotated by −90°. Use `SeriesAxis: { title: 'Channel', titleRotate: 0 }` for horizontal text.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Text anchor. Centered titles use middle, left ends of horizontal axes use end and others use start. |
+| `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
+
+For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. Both components use screen coordinates.

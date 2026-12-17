@@ -1,3 +1,4 @@
+import { defaultPositionedAxisTitle } from '../utils/axisTitle'
 import type { Container, ReversibleCategoryAxis, ValueAxis, XYAxis } from '../types/PluginParams'
 
 export const DEFAULT_VALUE_AXIS: ValueAxis = {
@@ -27,10 +28,7 @@ export const DEFAULT_CONTAINER: Container = {
 }
 
 export const DEFAULT_CATEGORY_AXIS_STYLE = {
-  title: '',
-  // labelAnchor: 'start',
-  titleOffset: [0, 0] as [number, number],
-  titleColorType: 'primary',
+  ...defaultPositionedAxisTitle,
   axisLineVisible: true,
   axisLineColorType: 'primary',
   ticks: 'all',

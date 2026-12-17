@@ -1,5 +1,5 @@
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
-import { defaultAxisTitle } from '../../utils/axisTitle'
+import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
 import type {
   PolarPlotPluginParams,
   PolarPlotPolarAxisParams,
@@ -39,15 +39,17 @@ export const DEFAULT_POLAR_PLOT_PARAMS: PolarPlotPluginParams = {
 DEFAULT_POLAR_PLOT_PARAMS.visibleFilter.toString = () => '(_datum) => true'
 
 export const DEFAULT_POLAR_AXIS_PARAMS: PolarPlotPolarAxisParams = {
-  ...defaultAxisTitle,
+  ...defaultPositionedAxisTitle,
   gridShape: 'auto',
   gridLineVisible: true,
   spokeLineVisible: true,
   gridLineColorType: 'secondary',
   gridLineDashArray: 'none',
   ticks: 5,
+  tickTextVisible: true,
   tickVisible: true,
   tickFormat: 'auto',
+  tickTextColorType: 'primary',
   tickColorType: 'primary',
   tickAngle: 0,
   categoryLabelVisible: true,

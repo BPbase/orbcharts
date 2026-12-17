@@ -159,7 +159,7 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
 
   // 座標軸繼續使用初步 layout，資料圖層只在首次繪製前等待可見軸的回報。
   function afterInitialAxes(
-    layout$: Observable<Layout>, axes: Record<string, readonly string[]>,
+    layout$: Observable<Layout & { panelPadding?: Padding }>, axes: Record<string, readonly string[]>,
     layerGroups: ReadonlyArray<{ element: SVGElement }> = []
   ) {
     const ready$ = combineLatest([plugins$, requiredPaddingMap$, layout$, occupiedPadding$, userPadding$, peerRequiredPadding$, groupGap$]).pipe(
@@ -175,6 +175,9 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
         // A smaller second measurement also changes the target. The chart's own
         // published padding may still describe the previous pass through updateShared.
         const own = maxPadding(Object.values(requirements).map(report => report.padding))
+        // Inner panel gaps depend on the plot's own axes, even when the
+        // external padding is already covered by the user or a peer plot.
+        if (layout.panelPadding && !isSamePadding(own, layout.panelPadding)) return false
         return isSamePadding(layout, effectivePadding(user, own, peers, occupied, gap))
       }),
       take(1),
@@ -193,6 +196,7 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
   }
 
   return {
+    owner,
     padding$: autoPadding$,
     ownRequiredPadding$,
     afterInitialAxes,

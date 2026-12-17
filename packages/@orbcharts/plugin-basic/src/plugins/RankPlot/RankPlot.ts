@@ -238,6 +238,7 @@ export const RankPlot = definePlotPlugin<
     const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], RankAxis: ['RankAxis'] }, props.layerGroups)
     const extendsContext: RankPlotExtendContext = {
       categoryLink,
+      axisOwner: autoPadding.owner,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,

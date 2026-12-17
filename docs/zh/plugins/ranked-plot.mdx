@@ -163,8 +163,22 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 | `title` | `string` | `''` | 軸標題 |
 | `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
 | `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
-| `seriesLabelPadding` | `number` | `20` | 系列標籤內距 |
-| `seriesLabelColorType` | `ColorType` | `'primary'` | 系列標籤顏色 |
+| `axisLineVisible` | `boolean` | `false` | 顯示繪圖區邊界的軸線 |
+| `axisLineColorType` | `ColorType` | `'secondary'` | 軸線顏色 |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | 自動時隱藏短刻度 |
+| `tickSize` | `number` | `6` | 短刻度長度（px） |
+| `tickColorType` | `ColorType` | `'secondary'` | 短刻度顏色 |
+| `tickDashArray` | `string` | `'none'` | 短刻度的 SVG 虛線樣式 |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | 自動時隱藏格線 |
+| `gridLineColorType` | `ColorType` | `'secondary'` | 格線顏色 |
+| `gridLineDashArray` | `string` | `'none'` | 格線的 SVG 虛線樣式，例如 `'4 2'` |
+| `tickTextVisible` | `boolean` | `true` | 顯示刻度文字 |
+| `tickPadding` | `number` | `20` | 繪圖區邊界到文字錨點的距離（px），不累加短刻度長度 |
+| `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
+
+排名軸與類別軸預設只顯示文字。排名泡泡圖範例設定 `RankAxis: { gridLineVisible: true }`，方便跨欄比對。切換 `RankBubble` 和 `RankLine` 時，格線設定維持不變。
+
+`seriesLabelPadding` 和 `seriesLabelColorType` 仍可使用，但已不建議使用。請分別改用 `tickPadding` 和 `tickTextColorType`，同時指定時各欄以新參數為準。
 
 ### CategoryAxis（類別軸）
 
@@ -173,18 +187,24 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 | `title` | `string` | `''` | 軸標題 |
 | `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
 | `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
-| `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
-| `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
+| `axisLineVisible` | `boolean` | `false` | 顯示繪圖區邊界的軸線 |
+| `axisLineColorType` | `ColorType` | `'secondary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)）。類別為時間時 `'auto'` 依時間單位選擇刻度，`{ every: 'month', step?: number }` 指定時間間隔（見 [日期格式](/docs/api/format#日期格式)） |
 | `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | 刻度文字格式：`'auto'` 原樣顯示（類別為時間時依刻度單位與語系顯示日期）；文字類別可用 d3-format 字串或函式；時間類別可用 `DateFormat`（見 [日期格式](/docs/api/format#日期格式)） |
-| `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
-| `tickPadding` | `number` | `20` | 刻度與文字間距 |
-| `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
-| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
-| `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | 自動時隱藏短刻度 |
+| `tickSize` | `number` | `6` | 短刻度長度（px） |
+| `tickColorType` | `ColorType` | `'secondary'` | 短刻度顏色 |
+| `tickDashArray` | `string` | `'none'` | 短刻度的 SVG 虛線樣式 |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | 自動時隱藏格線 |
+| `gridLineColorType` | `ColorType` | `'secondary'` | 格線顏色 |
+| `gridLineDashArray` | `string` | `'none'` | 格線的 SVG 虛線樣式，例如 `'4 2'` |
+| `tickTextVisible` | `boolean` | `true` | 顯示刻度文字 |
+| `tickPadding` | `number` | `20` | 繪圖區邊界到文字錨點的距離（px），不累加短刻度長度 |
 | `tickTextRotate` | `number \| 'auto'` | `'auto'` | 刻度文字旋轉角度；`'auto'` 為空間不足時自動旋轉（`ticks` 為 `'auto'` 時改以減少數量處理，不旋轉） |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 | `placement` | `'top' \| 'bottom'` | `'top'` | 類別軸位置 |
+
+`CategoryAxis` 的 `tickLineVisible`、`tickFullLine`、`tickLineDashArray` 已不建議使用。改用 `tickVisible`、`gridLineVisible`、`tickDashArray` 和 `gridLineDashArray`。新參數逐欄優先，明確指定 `'auto'` 也適用。
 
 ### CategoryGuide（類別輔助線）
 
@@ -248,3 +268,14 @@ new RankPlot(params?: DeepPartial<RankPlotPluginParams & RankPlotAllLayerParams>
 ## 圖軸標題
 
 `CategoryAxis`、`RankAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。
+
+標題採用粗體。類別標題在右端。類別軸在上方時，排名標題在左下角。類別軸移到下方時，排名標題移到左上角。排名文字移動時標題不跟著移動。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 自動定位，或指定左／上端、外側置中、右／下端。反轉資料順序不交換端點。 |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針角度。左、右軸置中時分別為 −90°、90°，其他為 0°。 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 文字錨點。預設置中用 middle，水平軸左端用 end，其餘用 start。 |
+| `titlePadding` | `number` | `8` | 標題與刻度或端點的間距（非負 px），獨立於 tickPadding。 |
+
+為相容舊設定，`titleOffset: [x, y]` 在定位後套用。以下以向右、向下為正。類別軸在上方時為 `[x, -y]`，下方為 `[x, y]`。排名軸為 `[-x, -y]`。

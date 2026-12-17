@@ -1,7 +1,11 @@
-import { axisTitleRules } from '../../../utils/axisTitle'
+import { axisStyleRules, legacyAxisRules, zeroLineRules } from '../../../utils/axis/validator'
+import { axisPlacementObservable } from '../../../utils/axis/placement'
+import { resolveAxisStyle } from '../../../utils/axis/resolveParams'
+import { positionedAxisTitleRules } from '../../../utils/axisTitle'
 import { withNumberFormats } from '../../../utils/format'
 import * as d3 from 'd3'
 import {
+  combineLatest,
   Subject,
   map,
   takeUntil
@@ -24,13 +28,8 @@ export const ValueAxis = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlugi
   initShow: true,
   validator: (params) => {
     const result = validateObject(params, {
-      ...axisTitleRules,
-      axisLineVisible: {
-        toBeTypes: ['boolean']
-      },
-      axisLineColorType: {
-        toBeOption: 'ColorType',
-      },
+      ...positionedAxisTitleRules,
+      ...axisStyleRules, ...legacyAxisRules, ...zeroLineRules,
       ticks: {
         toBe: 'number | "auto"',
         // null 已不建議使用（視同 'auto'），保留相容至下一個 major 版本
@@ -38,24 +37,6 @@ export const ValueAxis = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlugi
       },
       tickFormat: {
         toBeTypes: ['string', 'Function', 'object']
-      },
-      tickLineVisible: {
-        toBeTypes: ['boolean']
-      },
-      tickPadding: {
-        toBeTypes: ['number']
-      },
-      tickFullLine: {
-        toBeTypes: ['boolean']
-      },
-      tickLineDashArray: {
-        toBeTypes: ['string']
-      },
-      tickColorType: {
-        toBeOption: 'ColorType',
-      },
-      tickTextColorType: {
-        toBeOption: 'ColorType',
       },
       placement: {
         toBe: '"top" | "bottom"',
@@ -66,7 +47,9 @@ export const ValueAxis = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlugi
   },
   setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
     // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）
-    const layerParams$ = withNumberFormats(rawLayerParams$, context.locale$, ['tickFormat'])
+    const resolved$ = combineLatest([rawLayerParams$, axisPlacementObservable(context.plugins$, context.axisOwner, 'RacingValueAxis')])
+      .pipe(map(([p, placement]) => ({ ...p, ...resolveAxisStyle(p, placement.roles[0]) })))
+    const layerParams$ = withNumberFormats(resolved$, context.locale$, ['tickFormat'])
     const destroy$ = new Subject<void>()
 
     context.layout$.pipe(takeUntil(destroy$)).subscribe(layout => {
@@ -85,7 +68,7 @@ export const ValueAxis = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlugi
       theme$: context.theme$,
       transitionDuration$: pluginParams$.pipe(map(p => p.styles.transitionDuration)),
       // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
-      onRequiredPaddingChange: padding => context.updateAxisRequiredPadding(layerName, padding),
+      onRequiredPaddingChange: (padding, layout) => context.updateAxisRequiredPadding(layerName, padding, layout),
       layout$: context.layout$,
     })
 

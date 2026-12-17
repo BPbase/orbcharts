@@ -199,6 +199,15 @@ export const scatterPlotConfig: DefinePluginConfig<
       shareReplay(1)
     )
 
+    // XYAxes can share either direction with another plot in the same panel.
+    const panels = combineLatest([layout$, containerPosition$, isSeriesSeprate$])
+      .pipe(debounceTime(0)).subscribe(([layout, positions, separate]) => {
+        props.updateShared({
+          plotArea: { x: layout.left, y: layout.top, width: layout.width, height: layout.height },
+          gridAxisPositions: separate ? positions : undefined
+        })
+      })
+
     const containerSize$ = containerSizeObservable({
       layout$: layout$,
       containerPosition$: containerPosition$,
@@ -433,6 +442,7 @@ export const scatterPlotConfig: DefinePluginConfig<
     )
     const extendsContext: ScatterPlotExtendContext = {
       setCountDomain: countDomain => props.updateShared({ countDomain }),
+      axisOwner: autoPadding.owner,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
@@ -467,6 +477,7 @@ export const scatterPlotConfig: DefinePluginConfig<
     return () => {
       autoPadding.destroy()
       zoomSubscription.unsubscribe()
+      panels.unsubscribe()
       // layoutSubscription.unsubscribe()
     }
   },

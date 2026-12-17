@@ -1,3 +1,5 @@
+import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
+import { NUMERIC_AXIS_STYLE } from '../../const/axisDefaults'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { ScatterPlotFramePlayerParams, ScatterPlotDensityContourParams, ScatterPlotConnectedLineParams, ScatterPlotQuadrantGuideParams, ScatterPlotPointLabelParams, ScatterPlotTrendLineParams, ScatterPlotPluginParams, ScatterPlotXZoomParams, ScatterPlotXYAxesParams, ScatterPlotXYGuideParams, ScatterPlotBubbleParams, ScatterPlotPointParams } from './types'
 import { DEFAULT_X_Y_AXIS, DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
@@ -75,34 +77,22 @@ export const DEFAULT_SCATTER_PLOT_X_Y_GUIDE_PARAMS: ScatterPlotXYGuideParams = {
 
 export const DEFAULT_SCATTER_PLOT_X_Y_AXES_PARAMS: ScatterPlotXYAxesParams = {
   xAxis: {
-    title: '',
-    titleOffset: [0, 0],
-    titleColorType: 'primary',
-    axisLineVisible: false,
-    axisLineColorType: 'primary',
+    ...NUMERIC_AXIS_STYLE,
+    ...defaultPositionedAxisTitle,
     ticks: 'auto',
     tickFormat: 'auto',
     tickLineVisible: true,
-    tickPadding: 20,
     tickFullLine: true,
     tickLineDashArray: 'none',
-    tickColorType: 'secondary',
-    tickTextColorType: 'primary'
   },
   yAxis: {
-    title: '',
-    titleOffset: [0, 0],
-    titleColorType: 'primary',
-    axisLineVisible: false,
-    axisLineColorType: 'primary',
+    ...NUMERIC_AXIS_STYLE,
+    ...defaultPositionedAxisTitle,
     ticks: 'auto',
     tickFormat: 'auto',
     tickLineVisible: true,
-    tickPadding: 20,
     tickFullLine: true,
     tickLineDashArray: 'none',
-    tickColorType: 'secondary',
-    tickTextColorType: 'primary'
   }
 }
 

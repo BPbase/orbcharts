@@ -1,4 +1,4 @@
-import type { AxisTitleParams } from '../../utils/axisTitle'
+import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { LineCurve } from '../../utils/d3Registry'
 import type { Observable } from 'rxjs'
 import type { ColorType, ModelDatumGrid } from '@orbcharts/core'
@@ -117,7 +117,7 @@ export interface PolarPlotAllLayerParams {
 
 // -- layer params --
 
-export interface PolarPlotPolarAxisParams extends AxisTitleParams {
+export interface PolarPlotPolarAxisParams extends PositionedAxisTitleParams {
   /**
    * 同心網格線的形狀：
    * - `'auto'`（預設）：Radar 顯示時為多邊形（polygon），否則為同心圓（circle）
@@ -136,10 +136,16 @@ export interface PolarPlotPolarAxisParams extends AxisTitleParams {
   /** 徑向刻度數量（`'auto'` 預設為 5 格），預設 5。 */
   ticks: number | 'auto'
   /** 是否顯示徑向刻度數值文字，預設 true。 */
+  tickTextVisible: boolean
+  /** 不建議使用。控制徑向刻度文字。
+   * @deprecated 改用 tickTextVisible。 */
   tickVisible: boolean
   /** 徑向刻度數值格式，預設 `'auto'`（百分比堆疊時自動使用百分比格式）。 */
   tickFormat: NumberFormat
   /** 徑向刻度文字顏色類型，預設 `'primary'`。 */
+  tickTextColorType: ColorType
+  /** 不建議使用。控制徑向刻度文字顏色。
+   * @deprecated 改用 tickTextColorType。 */
   tickColorType: ColorType
   /** 徑向刻度文字擺放角度（弧度，0 朝正上方），預設 0。 */
   tickAngle: number

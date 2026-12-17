@@ -1,6 +1,6 @@
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
-import { defaultAxisTitle } from '../../utils/axisTitle'
-import { DEFAULT_CATEGORY_AXIS_STYLE } from '../../const/sharedPluginParams'
+import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
+import { CARTESIAN_AXIS_STYLE, NUMERIC_AXIS_STYLE } from '../../const/axisDefaults'
 import type {
   RacingPlotPluginParams, RacingPlotRacingLineParams, RacingPlotRacingAxesParams,
   RacingPlotRacingBarParams,
@@ -53,7 +53,7 @@ export const DEFAULT_RACING_PLOT_VALUE_LABEL_PARAMS: RacingPlotValueLabelParams 
 }
 
 export const DEFAULT_RACING_PLOT_SERIES_LABEL_PARAMS: RacingPlotSeriesLabelParams = {
-  ...defaultAxisTitle,
+  ...defaultPositionedAxisTitle,
   seriesLabelPosition: 'inside-right',
   seriesLabelPadding: 20,
   seriesLabelColorType: 'dataContrast'
@@ -70,17 +70,13 @@ export const DEFAULT_RACING_PLOT_FRAME_LABEL_PARAMS: RacingPlotFrameLabelParams 
   '(categoryLabel, frameIndex, data) => categoryLabel'
 
 export const DEFAULT_RACING_PLOT_VALUE_AXIS_PARAMS: RacingPlotValueAxisParams = {
-  ...defaultAxisTitle,
-  axisLineVisible: true,
-  axisLineColorType: 'primary',
+  ...defaultPositionedAxisTitle,
+  ...NUMERIC_AXIS_STYLE,
   ticks: 'auto',
   tickFormat: 'auto',
   tickLineVisible: true,
-  tickPadding: 20,
   tickFullLine: true,
   tickLineDashArray: 'none',
-  tickColorType: 'secondary',
-  tickTextColorType: 'primary',
   placement: 'top'
 }
 
@@ -99,8 +95,9 @@ export const DEFAULT_RACING_PLOT_RACING_BUBBLE_PARAMS: RacingPlotRacingBubblePar
 DEFAULT_RACING_PLOT_RACING_BUBBLE_PARAMS.bubbleLabel.labelFn.toString = () => 'd => d.series'
 
 export const DEFAULT_RACING_PLOT_RACING_AXES_PARAMS: RacingPlotRacingAxesParams = {
-  xAxis: { ...defaultAxisTitle }, yAxis: { ...defaultAxisTitle },
-  tickPadding: DEFAULT_CATEGORY_AXIS_STYLE.tickPadding
+  xAxis: { ...defaultPositionedAxisTitle, ...CARTESIAN_AXIS_STYLE },
+  yAxis: { ...defaultPositionedAxisTitle, ...NUMERIC_AXIS_STYLE },
+  tickPadding: CARTESIAN_AXIS_STYLE.tickPadding
 }
 
 export const DEFAULT_RACING_PLOT_RACING_LINE_PARAMS: RacingPlotRacingLineParams = {

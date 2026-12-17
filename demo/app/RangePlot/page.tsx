@@ -27,10 +27,10 @@ export default function RangePlotPage () {
         rangeDimensions: ['low', 'high'],
         barRadius: true
       },
-      CategoryAxis: {},
+      CategoryAxis: { title: '月份' },
       CategoryGuide: {},
       CategoryZoom: {},
-      ValueAxis: {}
+      ValueAxis: { title: '氣溫（°C）' }
     })
 
     const chart = new OrbCharts(domRef.current!, {

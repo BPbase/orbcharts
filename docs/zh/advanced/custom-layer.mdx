@@ -57,6 +57,8 @@ const MyLayer = defineSVGLayer<ExtendContext, PluginParams, LayerParams>(config)
 | `pluginParams$` | `Observable<PluginParams>` | 所屬 Plugin 層級參數串流 |
 | `layerParams$` | `Observable<LayerParams>` | **此 Layer 自己**的參數串流（已合併預設值） |
 
+從 `@orbcharts/core` 匯入 `getExplicitLayerParams`，對 `layerParams$` 發出的原物件或 `plugin.getParams()` 中單一 Layer 的原物件呼叫 `getExplicitLayerParams(params)`，即可取得建構及歷次更新時明確設定的欄位，包含等於預設值的 `false` 和 `0`。讀取時請保留原物件，若要複製或存成 JSON，請先取出這些欄位。一般物件會視為全部欄位皆已指定。`forceReplaceParams()` 會取代對應 Layer 的舊設定。
+
 繪製方式：用 **D3.js** 選取 `svgG`（`d3.select(svgG)`），訂閱 `context` 上的資料 Observable（如 `computedData$`、`layout$`）與 `layerParams$`，在資料變動時以 data join 更新 SVG 元素。
 
 `setup` 必須回傳 cleanup 函式，在 Layer 隱藏、銷毀或替換繪圖元素時取消訂閱並釋放資源。預設情況下，修改顯示中 Layer 的參數也會先執行 cleanup，再重新執行 setup。

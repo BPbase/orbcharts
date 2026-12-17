@@ -154,7 +154,8 @@ export const gridSelectionsObservable = ({ destroy$, selection, pluginName, laye
 }
 
 // 建立 grid 主要的 selection - 只取的container
-export const gridContainerSelectionsObservable = ({ selection, pluginName, layerName, computedData$, gridContainerPosition$, isSeriesSeprate$ }: {
+export const gridContainerSelectionsObservable = ({ destroy$, selection, pluginName, layerName, computedData$, gridContainerPosition$, isSeriesSeprate$ }: {
+  destroy$: Observable<unknown>
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
@@ -188,14 +189,15 @@ export const gridContainerSelectionsObservable = ({ selection, pluginName, layer
         .join('g')
         .classed(containerClassName, true)
     }),
-    shareReplay(1)
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
   combineLatest({
     containerSelection: containerSelection$,
     gridContainerPosition: gridContainerPosition$
   }).pipe(
-    switchMap(async d => d)
+    switchMap(async d => d),
+    takeUntil(destroy$)
   ).subscribe(data => {
     data.containerSelection
       .attr('transform', (d, i) => {

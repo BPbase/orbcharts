@@ -104,7 +104,11 @@ export function ExampleChart({ exampleId, className }: Props) {
       window.clearTimeout(captureTimer)
       window.clearTimeout(captureDeadline)
       const svg = el.querySelector<SVGSVGElement>('svg.orbcharts-root-svg')
-      if (svg?.querySelector('path,rect,circle,line,text,polygon,ellipse,image')) {
+      // 圖軸試排期間，SVG 已經有格線和文字，資料圖層仍隱藏。
+      // 快速捲出時略過這張快照，回到可見範圍時重新建立圖表。
+      const measuring = svg && Array.from(svg.children).some(child =>
+        child instanceof SVGGElement && child.style.visibility === 'hidden')
+      if (!measuring && svg?.querySelector('path,rect,circle,line,text,polygon,ellipse,image')) {
         const copy = svg.cloneNode(true) as SVGSVGElement
         const inherited = getComputedStyle(svg)
         copy.style.fontFamily = inherited.fontFamily

@@ -1,4 +1,5 @@
-import type { AxisTitleParams } from '../../utils/axisTitle'
+import type { NumericAxisStyle, LegacyAxisParams } from '../../types/AxisParams'
+import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { NumberFormat } from '../../types/PluginParams'
 import type { Padding } from '../../types/PluginParams'
 
@@ -16,6 +17,7 @@ export interface ComputedXYDatumMultivariate extends ComputedDatumMultivariate {
 export type ComputedXYDataMultivariate = ComputedXYDatumMultivariate[][]
 
 export interface ScatterPlotExtendContext {
+  axisOwner: number
   /** 切換可見影格；關閉播放器時以 null 還原所有點。 */
   setFrame: (frame: { index: number, value?: number } | null) => void
   layout$: Observable<Layout>
@@ -169,19 +171,10 @@ export interface ScatterPlotXYGuideParams {
   }
 }
 
-export interface ScatterPlotAxisParams extends AxisTitleParams {
-  axisLineVisible: boolean
-  axisLineColorType: ColorType
+export interface ScatterPlotAxisParams extends PositionedAxisTitleParams, NumericAxisStyle, LegacyAxisParams {
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
   ticks: number | 'auto' | null
   tickFormat: NumberFormat
-  tickLineVisible: boolean
-  tickPadding: number
-  tickFullLine: boolean
-  /** 刻度線的 SVG 虛線樣式。 */
-  tickLineDashArray: string
-  tickColorType: ColorType
-  tickTextColorType: ColorType
 }
 
 export interface ScatterPlotXYAxesParams {

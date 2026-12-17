@@ -72,3 +72,28 @@ it('即使留白數值相同，仍等待兩個可見軸針對目前版面回報�
     padding.destroy()
   }
 })
+
+it('外圍留白足夠時，仍等分面間距符合圖軸量測後才首次繪製', () => {
+  const user = { ...ZERO_PADDING, bottom: 50 }
+  const measured = { ...ZERO_PADDING, bottom: 37 }
+  const first = { ...user, rootWidth: 400, rootHeight: 300, width: 400, height: 250, panelPadding: ZERO_PADDING }
+  const current = { ...first, panelPadding: measured }
+  const layout$ = new BehaviorSubject(first)
+  const plugins$ = new BehaviorSubject<PluginInfo[]>([])
+  const padding = createAutoPadding({
+    pluginName: 'GridPlot', size$: layout$, padding$: of(user), plugins$,
+    updateShared: shared => plugins$.next([{ ...legend('grid', true), name: 'GridPlot', shownLayers: ['X'], shared }])
+  })
+  const onDraw = vi.fn()
+  const sub = layout$.pipe(padding.afterInitialAxes(layout$, { X: ['x'] })).subscribe(onDraw)
+  try {
+    padding.updateRequiredPadding('x', measured, first)
+    expect(onDraw).not.toHaveBeenCalled()
+    layout$.next(current)
+    expect(onDraw).not.toHaveBeenCalled()
+    padding.updateRequiredPadding('x', measured, current)
+    expect(onDraw).toHaveBeenCalledExactlyOnceWith(current)
+  } finally {
+    sub.unsubscribe()
+  }
+})

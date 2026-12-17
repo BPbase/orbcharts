@@ -91,6 +91,8 @@ export const RacingPlot = definePlotPlugin<
       padding$: autoPadding.padding$
     }).pipe(shareReplay(1))
 
+    const panel = layout$.pipe(debounceTime(0)).subscribe(({ left, top, width, height }) =>
+      props.updateShared({ plotArea: { x: left, y: top, width, height } }))
     const computedData$ = gridComputedDataObservable({
       selectedGridData$,
       pluginParams$: props.pluginParams$
@@ -103,7 +105,7 @@ export const RacingPlot = definePlotPlugin<
     }).pipe(shareReplay(1))
 
     const afterAxes = autoPadding.afterInitialAxes(layout$, {
-      ValueAxis: ['ValueAxis'], SeriesLabel: ['SeriesLabel']
+      ValueAxis: ['ValueAxis'], RacingAxes: ['RacingAxes'], RacingLine: ['RacingLine'], SeriesLabel: ['SeriesLabel']
     }, props.layerGroups)
     // The axis measures the provisional container. Compute rank positions from
     // the settled layout so the first rank never sees a cached provisional size.
@@ -186,6 +188,8 @@ export const RacingPlot = definePlotPlugin<
       playing$: player.playing$,
       frameProgress: player.progress,
       togglePlayback: player.toggle,
+      axisOwner: autoPadding.owner,
+      graphicLayout$: layout$.pipe(afterAxes),
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
@@ -213,6 +217,7 @@ export const RacingPlot = definePlotPlugin<
     }
 
     return () => {
+      panel.unsubscribe()
       autoPadding.destroy()
       player.destroy()
       destroy$.next()

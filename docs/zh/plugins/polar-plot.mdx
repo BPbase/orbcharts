@@ -83,9 +83,11 @@ polar.showOnly(['RadialStackedBar', 'PolarAxis'])
 | `gridLineColorType` | `ColorType` | `'secondary'` | 網格線與放射軸線顏色。 |
 | `gridLineDashArray` | `string` | `'none'` | 網格線虛線樣式（例如 `'3, 3'`），`'none'` 為實線。 |
 | `ticks` | `number \| 'auto'` | `5` | 徑向刻度數量。 |
-| `tickVisible` | `boolean` | `true` | 是否顯示徑向刻度文字。 |
+| `tickTextVisible` | `boolean` | `true` | 是否顯示徑向刻度文字。 |
+| `tickVisible` | `boolean` | `true` | 不建議使用。仍控制徑向文字，改用 `tickTextVisible`。 |
 | `tickFormat` | `NumberFormat` | `'auto'` | 刻度數值格式（百分比堆疊時 `'auto'` 會顯示百分比）。 |
-| `tickColorType` | `ColorType` | `'primary'` | 刻度文字顏色。 |
+| `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色。 |
+| `tickColorType` | `ColorType` | `'primary'` | 不建議使用。仍控制徑向文字，改用 `tickTextColorType`。 |
 | `tickAngle` | `number` | `0` | 刻度文字擺放角度（弧度）。 |
 | `categoryLabelVisible` | `boolean` | `true` | 是否顯示外圍類別標籤。 |
 | `categoryLabelColorType` | `ColorType` | `'primary'` | 外圍類別標籤文字顏色。 |
@@ -125,3 +127,14 @@ polar.showOnly(['RadialStackedBar', 'PolarAxis'])
 ## 圖軸標題
 
 `PolarAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。
+
+標題採用粗體。標題在整組徑向尺度的上方置中，留白計入外圍類別標籤。`start` 和 `end` 分別指上方的左端與右端，不隨起始角度旋轉。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 自動定位，或指定左／上端、外側置中、右／下端。反轉資料順序不交換端點。 |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針角度。左、右軸置中時分別為 −90°、90°，其他為 0°。 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 文字錨點。預設置中用 middle，水平軸左端用 end，其餘用 start。 |
+| `titlePadding` | `number` | `8` | 標題與刻度或端點的間距（非負 px），獨立於 tickPadding。 |
+
+為相容舊設定，`titleOffset: [x, y]` 在定位後套用。以下以向右、向下為正。兩個分量均沿畫面正方向套用。
