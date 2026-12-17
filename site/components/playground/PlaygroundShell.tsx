@@ -61,7 +61,6 @@ function buildReadback(result: SandboxResult): PlaygroundReadback | null {
 
 /**
  * 遊樂場主體（Client）。
- * 狀態模型見 docs-ai/demo-playground-plan.md §6.1：
  * - 設定檔（spec）為還原基準
  * - 表格編輯 → setData + codegen 重產程式碼
  * - 程式碼執行 → 沙盒重建圖表 → 自實例讀回 encoding/theme/params 刷新面板

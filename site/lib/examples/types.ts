@@ -2,7 +2,6 @@ import type { ThemePreset } from '@orbcharts/core'
 
 /**
  * 範例設定檔型別 — 展示頁與遊樂場共用的單一事實來源。
- * 設計原則見 docs-ai/demo-playground-plan.md。
  */
 
 /** 所有可用的 Plugin 名稱（與 @orbcharts/plugin-basic exports 一致） */

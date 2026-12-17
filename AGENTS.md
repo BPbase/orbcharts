@@ -14,6 +14,7 @@
 3. **為儀表板而生的彈性**——Plugin/Layer 可組合、可在執行期動態開關與更新參數。
 
 ## 變更原則
+- **維持資料欄位的語意。** 設計參數前，先依[資料格式](docs/zh/data-formats/overview.mdx)與 [Encoding](docs/zh/api/encoding.mdx) 核對每個欄位的職責。Plugin 與 Layer 可以用不同方式呈現同一欄位，但不得為了控制版面或互動，要求使用者改變欄位的資料含義。例如 `dataset` 區分資料集、`series` 區分系列、`category` 表示類別、`name` 是資料項目的名稱、`value` 是數值。若新需求需要獨立的資料維度，先討論它與既有欄位的關係，避免讓一個欄位同時承擔兩種彼此獨立的職責。
 - **core 變更門檻高**：修改 `@orbcharts/core` 須有充分理由，且必須是**通用能力**，不得為單一 Plugin 的例外情況而存在。
   例：Plugin 預設彼此隔離，但「取得同圖表中其他 Plugin 的資訊」是多個 Plugin 都可能需要的通用需求，可以加入 core。
 - **分層依賴**：core 只依賴 RxJS，不得引入 D3 或其他繪圖函式庫；新增 runtime dependency 須說明理由。
@@ -22,7 +23,7 @@
 
 ## 新圖表的跨 Plugin 一致性
 
-- **先查設計規範。** 新增或修改 Plugin、Layer、圖表範例或共用繪製邏輯前，先讀[設計規範索引](docs/design/README.md)及相關文件。涉及圖軸時，依[圖軸設計規範](docs/design/axes.md)判定尺度與預設外觀，再用對照表驗收。既有實作與規範有差異時，新設計以規範為準，既有 API 與預設行為的遷移仍依「變更原則」處理。共通設計決議變更時，同步更新規範。
+- **先查設計規範。** 新增或修改 Plugin、Layer、圖表範例或共用繪製邏輯前，先讀[設計規範索引](docs-ai/design/README.md)及相關文件。涉及圖軸時，依[圖軸設計規範](docs-ai/design/axes.md)判定尺度與預設外觀，再用對照表驗收。既有實作與規範有差異時，新設計以規範為準，既有 API 與預設行為的遷移仍依「變更原則」處理。共通設計決議變更時，同步更新規範。
 - **設計前先盤點。** 每次新增圖表（包含在既有 Plugin 加入 Layer 或用既有 Layer 組合新範例），先搜尋各 `@orbcharts/plugin-*` 模組中相似的圖型與功能。逐項找出資料圖形、圖軸、標籤及互動控制最接近的既有 Plugin／Layer，查看實作、型別、預設值與範例。同一張新圖可以有多個參照。
 - **依既有元素設計。** 相同功能應沿用對應元素的預設外觀、主題色角色、間距、互動與動畫行為，以及參數的名稱、型別、單位、預設值與語意。元素即使內嵌在另一個 Layer，也適用這項規則。例如競賽折線的線尾圓點應比對 GridPlot 的 Point（半徑、填色、描邊、顯示控制），其雙軸則應比對既有類別軸與數值軸（軸線、刻度、字級、格線、`tickPadding` 及繪圖區留白）。
 - **優先沿用共用實作。** 實作前先查找共用常數、預設值與函式。已有適用的定義就直接使用，避免在各 Layer 複製數值或邏輯。例如縮放造成的位置變化應讀取 `styles.viewportTransitionDuration`，讓使用者調整速度時，各圖表能一致回應。
@@ -43,6 +44,7 @@
 - canvas Layer 的滑鼠事件透過 core 的 `registerCanvasPointerTarget` 處理，不直接在 canvas 上監聽，以免遮住其他 Layer。
 
 ## 參數設計一致性
+- **優先使用可序列化的參數。** 資料映射、視覺樣式、版面與常用互動優先以可用 JSON 儲存及還原的值表達，讓使用者能在遊樂場直接設定、切換並重現畫面。常用選項應可透過參數完成，避免要求使用者撰寫程式碼。需要自訂邏輯時可提供函式作為進階用法。
 - 同一概念在所有 Plugin/Layer 使用相同名稱、型別與預設值（如顏色用 `xxxColorType: ColorType`、顯示開關用 `xxxVisible: boolean`、由函式庫自動決定用 `'auto'`）。
 - 參數值**不使用 `null`** 表示「未設定／自動」：由函式庫決定用 `'auto'`、全部用 `'all'`、不使用或不顯示用 `'none'`，讓參數易讀，也能在介面（如遊樂場的輸入框）中設定。例外：值為任意字串（如 series 名稱）或函式的參數，字串值可能與合法值衝突，可保留 `null`，但須在 JSDoc 與文件說明其意義。
 - 新增或修改參數時，**必須同步更新**：型別（`types.ts`）、預設值（`defaults.ts`）、validator、`docs/zh` 與 `docs/en` 文件、受影響的 `demo/` 與 `site/` 範例。
@@ -76,4 +78,4 @@
 - Commit 訊息使用 `feat:` / `fix:` / `docs:` / `chore:` 前綴，描述可用繁體中文。
 - 影響使用者的變更（新增/修改/棄用/移除 API、改變預設行為、修正 bug）須同步更新 `CHANGELOG.md` 的 `[Unreleased]` 區塊，依 Added / Changed / Deprecated / Removed / Fixed 分類；改變預設行為時須寫明對既有使用者的影響。內部重構、文件、範例調整不需記錄。
 - 發版時將 `[Unreleased]` 改為版本號與日期並推送 `v*` tag，GitHub Release 會由 `.github/workflows/release.yml` 依 CHANGELOG 自動建立，不要手動撰寫 Release 說明。
-- 官網文件以繁體中文（`docs/zh/`）為主，`docs/en/` 同步更新。內部設計規範（`docs/design/`）使用繁體中文。
+- 官網文件以繁體中文（`docs/zh/`）為主，`docs/en/` 同步更新。[內部文件](docs-ai/README.md)使用繁體中文。`docs-ai/design/` 記錄共用設計規範，`docs-ai/proposals/` 只保留仍可考慮或已定案但尚未實作的提案。實作完成後，將持續適用的規則與使用方式分別寫入設計規範與官網文件，再移除已完成的提案。
