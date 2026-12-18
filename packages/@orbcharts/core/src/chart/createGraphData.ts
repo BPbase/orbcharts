@@ -3,7 +3,7 @@ import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getDatumColor } from '../utils/colorUtils'
-import { forEachDatasetRow, resolveSeriesColorKeys, type SeriesColorKeys, resolveGroupKey } from '../utils/encodingUtils'
+import { forEachDatasetRow, sortDatasetNames, resolveSeriesColorKeys, type SeriesColorKeys, resolveGroupKey } from '../utils/encodingUtils'
 
 export const createGraphData = (rawData: RawData, encoding: Encoding, theme: Theme, seriesColorKeys?: SeriesColorKeys): ModelDataGraph[] => {
   const keys = encoding.color.by === 'series' ? seriesColorKeys ?? resolveSeriesColorKeys(rawData, encoding) : undefined
@@ -18,12 +18,7 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
   })
 
   // 只有節點決定哪些 dataset 會產生 graph，以及 original 排序的先後。
-  let sortedDatasetNames = Array.from(nodesByDataset.keys())
-  if (Array.isArray(encoding.dataset.sort)) {
-    sortedDatasetNames = sortNamesBySpecifiedOrder(encoding.dataset.sort, sortedDatasetNames)
-  } else if (encoding.dataset.sort === 'alphabetical') {
-    sortedDatasetNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-  }
+  const sortedDatasetNames = sortDatasetNames(nodesByDataset.keys(), encoding.dataset.sort)
 
   // 對每個 dataset 進行 graph 資料的處理
   const result: ModelDataGraph[] = []

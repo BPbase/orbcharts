@@ -2,7 +2,7 @@ import type { RawData, RawDataColumn, Encoding, ModelDataMultivariate, ModelDatu
 import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { getDatumColor } from '../utils/colorUtils'
-import { resolveGroupKey, resolveSeriesColorKeys } from '../utils/encodingUtils'
+import { forEachDataset, resolveGroupKey, resolveSeriesColorKeys } from '../utils/encodingUtils'
 import type { SeriesColorKeys } from '../utils/encodingUtils'
 import { applyCategoryTime, isTimeCategory, parseTimeValue, sortNamesByTime } from '../utils/time'
 
@@ -15,72 +15,8 @@ export const createMultivariateData = (rawData: RawData, encoding: Encoding, the
     ? (seriesColorKeys ?? resolveSeriesColorKeys(rawData, encoding))
     : null
 
-  // 依據 dataset 欄位將資料分組
-  const datasetMap = new Map<string, RawDataColumn[]>()
-  
-  // 判斷是一維陣列還是二維陣列
-  const is2DArray = Array.isArray(rawData[0])
-  
-  if (is2DArray) {
-    // 二維陣列：每個子陣列代表一個 dataset
-    (rawData as RawDataColumn[][]).forEach((datasetArray, datasetIndex) => {
-      datasetArray.forEach((d) => {
-        const datasetKey = resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`)
-        if (!datasetMap.has(datasetKey)) {
-          datasetMap.set(datasetKey, [])
-        }
-        datasetMap.get(datasetKey)!.push(d)
-      })
-    })
-  } else {
-    // 一維陣列：依據 dataset 欄位分組
-    (rawData as RawDataColumn[]).forEach((d) => {
-      const datasetKey = resolveGroupKey(d, encoding.dataset, '')
-      if (!datasetMap.has(datasetKey)) {
-        datasetMap.set(datasetKey, [])
-      }
-      datasetMap.get(datasetKey)!.push(d)
-    })
-  }
-
-  // 建立排序後的 dataset 名稱陣列
-  let sortedDatasetNames: string[] = Array.from(datasetMap.keys())
-  if (Array.isArray(encoding.dataset.sort)) {
-    sortedDatasetNames = sortNamesBySpecifiedOrder(encoding.dataset.sort as string[], sortedDatasetNames)
-  } else if (encoding.dataset.sort === 'original') {
-    // original 排序：依照原始資料中 dataset 名稱出現的順序
-    const datasetOrder: string[] = []
-    const datasetOrderSeen = new Set<string>()
-    if (is2DArray) {
-      (rawData as RawDataColumn[][]).forEach((datasetArray, datasetIndex) => {
-        datasetArray.forEach((d) => {
-          const datasetKey = resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`)
-          if (!datasetOrderSeen.has(datasetKey)) {
-            datasetOrderSeen.add(datasetKey)
-            datasetOrder.push(datasetKey)
-          }
-        })
-      })
-    } else {
-      (rawData as RawDataColumn[]).forEach((d) => {
-        const datasetKey = resolveGroupKey(d, encoding.dataset, '')
-        if (!datasetOrderSeen.has(datasetKey)) {
-          datasetOrderSeen.add(datasetKey)
-          datasetOrder.push(datasetKey)
-        }
-      })
-    }
-    sortedDatasetNames = datasetOrder
-  } else if (encoding.dataset.sort === 'alphabetical') {
-    // alphabetical 排序：依照字母順序
-    sortedDatasetNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-  }
-
-  // 對每個 dataset 進行 multivariate 資料的處理
   const result: ModelDataMultivariate[] = []
-  sortedDatasetNames.forEach((datasetName, datasetIndex) => {
-    const data = datasetMap.get(datasetName)!
-    
+  forEachDataset(rawData, encoding, (data, datasetName, datasetIndex) => {
     // 依據 series 欄位將資料分組
     const seriesMap = new Map<string, RawDataColumn[]>()
     data.forEach((d) => {

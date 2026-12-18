@@ -108,6 +108,27 @@ function groupRowsByDataset (rawData: RawData, encoding: Encoding): Map<string, 
   return datasetMap
 }
 
+/** Map 的鍵已按首次出現順序排列。排序只影響輸出索引，不改變原始分組。 */
+export function sortDatasetNames (keys: Iterable<string>, sort: Encoding['dataset']['sort']): string[] {
+  const names = Array.from(keys)
+  if (Array.isArray(sort)) return sortNamesBySpecifiedOrder(sort, names)
+  if (sort === 'alphabetical') {
+    names.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  }
+  return names
+}
+
+/** 逐組提供原始資料列、組名和排序後的 datasetIndex。 */
+export function forEachDataset (
+  rawData: RawData,
+  encoding: Encoding,
+  visit: (rows: RawDataColumn[], name: string, index: number) => void
+): void {
+  const groups = groupRowsByDataset(rawData, encoding)
+  const names = sortDatasetNames(groups.keys(), encoding.dataset.sort)
+  names.forEach((name, index) => visit(groups.get(name)!, name, index))
+}
+
 /** 依 encoding.series.sort 排出 series 名稱的順序（與各資料模型的排序規則相同） */
 function sortSeriesNames (rows: RawDataColumn[], encoding: Encoding): string[] {
   const names: string[] = []
@@ -158,9 +179,6 @@ export function resolveSeriesColorKeys (rawData: RawData, encoding: Encoding): S
       result.set(datasetName, keys)
     })
   }
-  const names = Array.from(result.keys())
-  const order = encoding.dataset.sort
-  const datasets = Array.isArray(order) ? sortNamesBySpecifiedOrder(order, names)
-    : order === 'alphabetical' ? names.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) : names
+  const datasets = sortDatasetNames(result.keys(), encoding.dataset.sort)
   return Array.from(new Set(datasets.flatMap(name => result.get(name) ?? [])))
 }
