@@ -16,6 +16,7 @@ const LAYER_INDEX_OF_GRAPHIC = 4
 
 export const Alluvial = defineLayer<FlowPlotExtendContext, FlowPlotPluginParams, FlowPlotAlluvialParams>({
   name: layerName,
+  reuseSetupOnParamsChange: true,
   defaultParams: DEFAULT_FLOW_PLOT_ALLUVIAL_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
   initShow: false,

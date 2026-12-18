@@ -163,6 +163,12 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 
 > **Tip**: Pair with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity, added the same way as in [GridPlot](/docs/plugins/grid-plot).
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, `Pie` retains its radius change and `Rose` its angle increase. Labels and leader lines follow the data. Hovering the text also selects its sector.
+
+All `Waffle` cells for one observation respond together. `Funnel`, `GaugeNeedle` and `Bubble` follow the associated data. `ProgressRing` preserves its track and total. `LiquidFill` uses each sphere's members. Bubble area and liquid levels stay unchanged.
+
 ## Plugin parameters
 
 These parameters affect the whole PartitionPlot's behavior, listed alongside Layer names in the same params object:

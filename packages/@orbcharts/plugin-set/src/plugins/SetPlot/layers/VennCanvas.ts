@@ -1,3 +1,5 @@
+import { DEFAULT_SET_PLOT_PLUGIN_PARAMS } from '../defaults'
+import { vennHighlight } from '../vennHighlight'
 import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
 import {
@@ -80,44 +82,28 @@ export function createVennCanvas ({
   let valueFont = 'normal 12px sans-serif'
 
   let circles: VennSetCircleDatum[] = []
+  let intersections: VennIntersectionDatum[] = []
   let builtIntersections: BuiltIntersection[] = []
   const motion = createHighlightValues(() => draw())
   const enter = createMarkEnter(() => draw())
 
   let highlightIds = new Set<string>()
-  let unhighlightedOpacity = 0.25
+  let unhighlightedOpacity = DEFAULT_SET_PLOT_PLUGIN_PARAMS.styles.unhighlightedOpacity
 
   const draw = () => {
     motion.beginFrame()
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !layout || !currentParams || !currentTheme) return
 
-    const hasHl = highlightIds.size > 0
-    const activeSetNames = new Set<string>()
-    const activeIntersectionIds = new Set<string>()
-
-    if (hasHl) {
-      for (const c of circles) {
-        if (highlightIds.has(c.id)) activeSetNames.add(c.setName)
-      }
-      for (const bi of builtIntersections) {
-        if (highlightIds.has(bi.item.id)) {
-          activeIntersectionIds.add(bi.item.id)
-          for (const s of bi.item.sets) activeSetNames.add(s)
-        }
-      }
-    }
+    const focus = vennHighlight(circles, intersections, highlightIds, unhighlightedOpacity)
 
     ctx.save()
     ctx.translate(layout.left, layout.top)
 
     // 1. 集合圓形（先填色後描邊，半透明自然呈現交集混色）
     for (const c of circles) {
-      const isHighlighted = !hasHl || activeSetNames.has(c.setName)
-      const fillAlpha = isHighlighted
-        ? (hasHl && highlightIds.has(c.id) ? Math.min(0.85, currentParams.fillOpacity + 0.15) : currentParams.fillOpacity)
-        : currentParams.fillOpacity * unhighlightedOpacity
-      const strokeAlpha = isHighlighted ? 1 : unhighlightedOpacity
+      const fillAlpha = focus.fill(c, currentParams.fillOpacity)
+      const strokeAlpha = focus.opacity(c.setName)
 
       ctx.save()
       ctx.beginPath()
@@ -143,7 +129,7 @@ export function createVennCanvas ({
     {
       const highlightStrokeColor = getThemeColor('primary', currentTheme)
       for (const bi of builtIntersections) {
-        const weight = motion.value('intersection:' + bi.item.id, activeIntersectionIds.has(bi.item.id) ? 1 : 0)
+        const weight = motion.value('intersection:' + bi.item.id, highlightIds.has(bi.item.id) ? 1 : 0)
         if (!weight) continue
         ctx.save()
         ctx.globalAlpha = weight * 0.2 * enter.alpha('intersection:' + bi.item.id)
@@ -167,7 +153,7 @@ export function createVennCanvas ({
 
     if (currentParams.labelVisible || currentParams.valueLabelVisible) {
       for (const c of circles) {
-        const alpha = motion.value('stroke:' + c.setName, !hasHl || activeSetNames.has(c.setName) ? 1 : unhighlightedOpacity) * enter.alpha('set:' + c.setName)
+        const alpha = motion.value('stroke:' + c.setName, focus.opacity(c.setName)) * enter.alpha('set:' + c.setName)
         const color = currentParams.labelColorType === 'data' ? c.datum.color : textColor
         ctx.save()
         ctx.globalAlpha = alpha
@@ -177,7 +163,7 @@ export function createVennCanvas ({
           ctx.font = labelFont
           ctx.fillText(c.setName, c.labelX, c.labelY - fontSizePx * 0.55)
           ctx.font = valueFont
-          ctx.globalAlpha = alpha * 0.85
+          ctx.globalAlpha = motion.value('value:' + c.setName, focus.opacity(c.setName, 0.85)) * enter.alpha('set:' + c.setName)
           ctx.fillText(formatVennValue(c.size), c.labelX, c.labelY + fontSizePx * 0.55)
         } else if (currentParams.labelVisible) {
           ctx.font = labelFont
@@ -192,9 +178,8 @@ export function createVennCanvas ({
       if (currentParams.valueLabelVisible) {
         for (const bi of builtIntersections) {
           const item = bi.item
-          const isHighlighted = !hasHl || activeIntersectionIds.has(item.id) || item.sets.every(s => activeSetNames.has(s))
           ctx.save()
-          ctx.globalAlpha = motion.value('label:' + item.id, isHighlighted ? 0.9 : unhighlightedOpacity) * enter.alpha('intersection:' + item.id)
+          ctx.globalAlpha = motion.value('label:' + item.id, focus.label(item)) * enter.alpha('intersection:' + item.id)
           ctx.fillStyle = textColor
           ctx.font = valueFont
           ctx.fillText(formatVennValue(item.size), item.labelX, item.labelY)
@@ -235,7 +220,8 @@ export function createVennCanvas ({
       layerParams: data.layerParams
     })
     circles = venn.circles
-    builtIntersections = venn.intersections.map(item => ({
+    intersections = venn.intersections
+    builtIntersections = intersections.map(item => ({
       item,
       path: new Path2D(item.path)
     }))

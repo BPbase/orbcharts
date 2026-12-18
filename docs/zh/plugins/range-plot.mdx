@@ -100,6 +100,10 @@ const plot = new RangePlot({
 
 你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer。若不指定任何 Layer（`new RangePlot()`），預設顯示 `RangeBar`、`CategoryAxis`、`ValueAxis`。完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。移到 `RangeArea` 時，包含該筆觀測的整段色帶提高填色不透明度，遇到缺值就中斷。提示框仍跟隨最近的觀測值。`Candlestick` 的實體和影線一起淡化，`RangeBar` 維持原尺寸。
+
 ## Plugin 參數
 
 | 參數 | 型別 | 預設值 | 說明 |

@@ -100,6 +100,10 @@ Automatic gaps fit adjacent tick labels plus 8 px of space. With panel headings,
 
 The Layers you list in the parameters are the ones shown. With no Layers (`new RangePlot()`), `RangeBar`, `CategoryAxis`, and `ValueAxis` are shown. See [Plugin API](/docs/api/plugin-api).
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, hovering a `RangeArea` increases fill opacity across the continuous band containing the observation. Gaps separate bands. The tooltip follows the nearest observation. A `Candlestick` body and wick dim together. `RangeBar` keeps its dimensions.
+
 ## Plugin parameters
 
 | Parameter | Type | Default | Description |

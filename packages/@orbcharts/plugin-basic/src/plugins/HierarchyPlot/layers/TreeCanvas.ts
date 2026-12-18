@@ -1,7 +1,6 @@
 import * as d3 from 'd3'
 import {
   combineLatest,
-  map,
   debounceTime,
   takeUntil,
   Observable,
@@ -10,13 +9,14 @@ import {
 import type { EventData, Size, Theme } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
 import type { HierarchyPlotTreeParams } from '../types'
-import type { ComputedData, ComputedDatumTree } from '../../../types/ComputedData'
-import type { GraphicStyles, Layout } from '../../../types/PluginParams'
+import type { ComputedData } from '../../../types/ComputedData'
+import type { GraphicStyles, HighlightSelection, Layout } from '../../../types/PluginParams'
 import { getColor, getDatumColor } from '../../../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../../../utils/d3Utils'
 import { createCanvasTransition } from '../../../utils/canvasTransition'
 import { bindCanvasHoverEvents } from '../../../utils/canvasHoverEvents'
-import { createCanvasBubbleHighlight, createDrawScheduler } from '../../../baseLayers/bubbleCanvasUtils'
+import { createTreeHighlight } from '../treeHighlight'
+import { createDrawScheduler } from '../../../baseLayers/bubbleCanvasUtils'
 import {
   computeTreeLayout,
   type TreeNodeDatum,
@@ -34,7 +34,7 @@ interface TreeCanvasContext {
   layerParams$: Observable<HierarchyPlotTreeParams>
   theme$: Observable<Theme>
   fontSizePx$: Observable<number>
-  treeHighlight$: Observable<ComputedDatumTree[]>
+  treeHighlightState$: Observable<HighlightSelection>
   styles$: Observable<GraphicStyles>
   eventTrigger$: Subject<EventData<'tree'>>
 }
@@ -61,7 +61,7 @@ export function createTreeCanvas ({
   layerParams$,
   theme$,
   fontSizePx$,
-  treeHighlight$,
+  treeHighlightState$,
   styles$,
   eventTrigger$
 }: TreeCanvasContext) {
@@ -115,10 +115,7 @@ export function createTreeCanvas ({
         const target = nodeMap.get(pair.targetId)
         if (!source || !target) continue
 
-        const sourceOp = highlight.getOpacity(source.id, 1)
-        const targetOp = highlight.getOpacity(target.id, 1)
-        const linkHighlightFactor = Math.max(sourceOp, targetOp)
-        const opacity = currentParams.linkOpacity * linkHighlightFactor * Math.min(source.alpha, target.alpha)
+        const opacity = highlight.linkOpacity(source.id, target.id, currentParams.linkOpacity) * Math.min(source.alpha, target.alpha)
         if (opacity <= 0) continue
 
         ctx.globalAlpha = opacity
@@ -138,7 +135,7 @@ export function createTreeCanvas ({
 
     // 2. 繪製節點與標籤
     for (const node of nodes) {
-      const opacity = highlight.getOpacity(node.id, 1) * node.alpha
+      const opacity = highlight.nodeOpacity(node.id) * node.alpha
       if (opacity <= 0) continue
 
       ctx.save()
@@ -147,12 +144,12 @@ export function createTreeCanvas ({
 
       // 節點圓點
       ctx.beginPath()
-      ctx.arc(0, 0, currentParams.nodeRadius, 0, Math.PI * 2)
+      ctx.arc(0, 0, highlight.radius(node.id, currentParams.nodeRadius), 0, Math.PI * 2)
       ctx.fillStyle = node.datum.color
       ctx.fill()
       if (currentParams.nodeStrokeWidth > 0 && node.strokeColor !== 'none') {
         ctx.strokeStyle = node.strokeColor
-        ctx.lineWidth = currentParams.nodeStrokeWidth
+        ctx.lineWidth = highlight.strokeWidth(node.id, currentParams.nodeStrokeWidth)
         ctx.stroke()
       }
 
@@ -178,7 +175,7 @@ export function createTreeCanvas ({
   }
 
   const scheduler = createDrawScheduler(() => drawItems(transition.getCurrent()))
-  const highlight = createCanvasBubbleHighlight(scheduler.request)
+  const highlight = createTreeHighlight(scheduler.request)
 
   const transition = createCanvasTransition<TreeNodeRenderItem>({
     key: d => d.id,
@@ -253,7 +250,7 @@ export function createTreeCanvas ({
   })
 
   combineLatest({
-    highlight: treeHighlight$.pipe(map(data => data.map(d => d.id))),
+    highlight: treeHighlightState$,
     styles: styles$
   }).pipe(
     takeUntil(destroy$),

@@ -10,7 +10,7 @@ import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import {
   fontSizePxObservable,
-  highlightObservable,
+  plotHighlightState,
   layoutObservable
 } from '../../utils/observables'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
@@ -226,11 +226,8 @@ export const PolarPlot = definePlotPlugin<
       isRadarMode$
     })
 
-    const gridHighlight$ = highlightObservable({
-      datumList$: computedData$.pipe(map(d => d.flat())),
-      styles$: props.pluginParams$.pipe(map(p => p.styles)),
-      event$: props.context.event$
-    })
+    const gridHighlightState$ = plotHighlightState(props, visibleComputedData$.pipe(map(groups => groups.flat().filter(d => d.value != null))))
+    const gridHighlight$ = gridHighlightState$.pipe(map(state => state.rows))
 
     props.context = {
       ...props.context,
@@ -240,6 +237,7 @@ export const PolarPlot = definePlotPlugin<
       categoryLabels$,
       seriesLabels$,
       fontSizePx$,
+      gridHighlightState$,
       gridHighlight$,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       isRadarMode$,

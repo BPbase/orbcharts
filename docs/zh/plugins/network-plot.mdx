@@ -150,10 +150,33 @@ new NetworkPlot({ ForceDirectedBubble: {}, GroupHull: {} })
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`ForceDirected`、`ForceDirectedBubble`、`Chord`、`ArcDiagram`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
-| `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `styles` | `NetworkPlotStyles` | `highlightTarget: 'adjacent'`，四邊留白各 20 px | 其餘樣式見 [Plugin 通用 API](/docs/api/plugin-api) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
-> **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 NetworkPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`）。
+### 選取節點與連線
+
+`styles.highlightTarget` 預設為 NetworkPlot 專用的 `'adjacent'`。四種圖都依目前可見的節點與連線判斷，入邊與出邊都算一階相鄰。
+
+| 游標位置 | 保持清楚的節點 | 保持清楚的連線 |
+|---|---|---|
+| 節點 | 該節點與直接相連的鄰居 | 該節點的入邊與出邊 |
+| 弧線或弦帶 | 該連線兩端的節點 | 只保留這條連線 |
+
+例如有 A→B、C→A、B→C、B→D 四條連線。移到 A 時，A、B、C 和 A→B、C→A 保持清楚。B→C 的兩端雖然都亮起，連線仍會淡化。移到孤立節點時只保留該節點。
+
+直接命中的固定大小圓點會放大，既有描邊也會加粗。泡泡與相鄰節點保持原尺寸。`GroupHull` 只強調直接命中節點所在的群組。弦圖若將多筆連線合併成一條弦，任一成員被選取時整條弦都會亮起。
+
+`'datum'` 只選取命中的節點或邊。`'series'` 和 `'category'` 依同系列或同類別選取，都不延伸到鄰居。`'none'` 關閉強調，仍可使用 Tooltip。
+
+```ts
+new NetworkPlot({ styles: { highlightTarget: 'datum' }, ForceDirected: {} })
+```
+
+`highlightDefault` 預設為 `null`。在 `'adjacent'` 和 `'datum'` 模式下，移出後會比對節點及連線的 ID 或名稱，所有符合的項目都會選取。若只希望選取一個起點，請使用不與其他 ID 或名稱重複的字串。
+
+跨資料集時，`'adjacent'` 與 `'datum'` 都不會選取另一組同 ID 的節點。使用二維陣列時，請為節點和連線明確設定 [`dataset`](/docs/data-formats/graph)，以免連線遺失。
+
+**升級提醒**　力導向圖若要維持單筆選取，請明寫 `'datum'`。弦圖和弧線圖若先前明寫 `'datum'` 並希望繼續顯示鄰居，請改為 `'adjacent'` 或移除該設定。
 
 ## Layer 參數
 
@@ -271,8 +294,12 @@ new NetworkPlot({ ForceDirectedBubble: {}, GroupHull: {} })
 ## 完整 TypeScript 介面
 
 ```ts
+interface NetworkPlotStyles extends Omit<GraphicStyles, 'highlightTarget'> {
+  highlightTarget: HighlightTarget | 'adjacent'
+}
+
 interface NetworkPlotPluginParams {
-  styles: GraphicStyles
+  styles: NetworkPlotStyles
   visibleFilter: (datum: ModelDatumGraph) => boolean | null
   datasetIndex: number
   graphicRenderer: 'svg' | 'canvas'

@@ -20,7 +20,7 @@ import {
   containerSizeObservable,
   layoutObservable,
   fontSizePxObservable,
-  highlightObservable,
+  plotHighlightState,
   seriesDataMapObservable
 } from '../../utils/observables'
 import {
@@ -176,12 +176,6 @@ export const RankPlot = definePlotPlugin<
 
     const datumList$ = computedData$.pipe(map(d => d.flat()), shareReplay(1))
 
-    const gridHighlight$ = highlightObservable({
-      datumList$,
-      styles$: props.pluginParams$.pipe(map(p => p.styles)),
-      event$: props.context.event$
-    }).pipe(shareReplay(1))
-
     const seriesLabels$ = gridSeriesLabelsObservable({ computedData$ })
 
     const SeriesDataMap$ = seriesDataMapObservable({ datumList$ }).pipe(shareReplay(1))
@@ -236,6 +230,9 @@ export const RankPlot = definePlotPlugin<
     }).pipe(shareReplay(1))
 
     const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], RankAxis: ['RankAxis'] }, props.layerGroups)
+    const gridHighlightState$ = plotHighlightState(props, rankedSeriesData$.pipe(map(groups => groups.flat().filter(d => d.value != null))))
+    const gridHighlight$ = gridHighlightState$.pipe(map(state => state.rows))
+
     const extendsContext: RankPlotExtendContext = {
       categoryLink,
       axisOwner: autoPadding.owner,
@@ -244,6 +241,7 @@ export const RankPlot = definePlotPlugin<
       computedData$,
       fontSizePx$,
       containerSize$,
+      gridHighlightState$,
       gridHighlight$,
       gridContainerPosition$,
       seriesLabels$,

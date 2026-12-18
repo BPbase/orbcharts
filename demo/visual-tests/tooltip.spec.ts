@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 for (const example of [
-  { id: 'scatter-trend-line', marks: '.orbcharts-ScatterPlot-Point circle', text: 'New sample' },
+  // The hit ellipse stays at the original radius as the visible point grows.
+  { id: 'scatter-trend-line', marks: '.orbcharts-ScatterPlot-Point ellipse', text: 'New sample' },
   { id: 'scatter-hexbin', marks: '.orbcharts-ScatterPlot-Hexbin path', text: /Count\s*3/ }
 ]) {
   test(`${example.id} 的 Tooltip 在清空後可讀取新資料`, async ({ page }) => {

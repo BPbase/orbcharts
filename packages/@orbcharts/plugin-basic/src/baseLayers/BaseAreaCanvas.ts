@@ -1,3 +1,4 @@
+import type { HighlightSelection } from '../types/PluginParams'
 import * as d3 from 'd3'
 import { combineLatest, map, Observable, Subject } from 'rxjs'
 import type { EventData, Size } from '@orbcharts/core'
@@ -37,7 +38,7 @@ interface BaseAreaCanvasContext {
   gridAxesTransform$: Observable<TransformData>
   gridGraphicTransform$: Observable<TransformData>
   gridAxesSize$: Observable<{ width: number, height: number }>
-  gridHighlight$: Observable<ComputedDatumGrid[]>
+  gridHighlightState$: Observable<HighlightSelection>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   allContainerPosition$: Observable<ContainerPositionScaled[]>
   eventTrigger$: Subject<EventData<'grid'>>
@@ -77,7 +78,7 @@ export function createBaseAreaCanvas ({ baseAreaParams$, getAreaStartY, ...conte
       areaPath.context(ctx)(segment.data)
       areaPath.context(null)
     },
-    paint: (ctx, segment) => {
+    paint: (ctx, segment, highlight) => {
       if (!params || !areaPath || !segment.data[0]) return
       // 漸層的範圍：路徑的 bounding box（y 方向），由下（100%）往上（0%）
       const extentContext = createYExtentContext()
@@ -88,8 +89,9 @@ export function createBaseAreaCanvas ({ baseAreaParams$, getAreaStartY, ...conte
       if (!extent || extent[1] - extent[0] <= 0) return
       const color = segment.data[0].color
       const gradient = ctx.createLinearGradient(0, extent[1], 0, extent[0])
-      gradient.addColorStop(0, colorWithOpacity(color, params.linearGradientOpacity[0]))
-      gradient.addColorStop(1, colorWithOpacity(color, params.linearGradientOpacity[1]))
+      for (const { offset, alpha } of highlight.stops(segment.data, params.linearGradientOpacity)) {
+        gradient.addColorStop(offset, colorWithOpacity(color, alpha))
+      }
       ctx.fillStyle = gradient
       ctx.fill()
     },

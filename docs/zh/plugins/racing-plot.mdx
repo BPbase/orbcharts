@@ -107,6 +107,10 @@ new RacingPlot({ RacingBubble: {}, FrameLabel: {}, autoplay: true, loop: true })
 new RacingPlot({ RacingLine: {}, RacingAxes: {}, FrameLabel: {} })
 ```
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。長條、氣泡和所屬標籤依目前影格的資料選取。移到 `RacingLine` 已播放的歷史點時，包含該筆資料的連續線段加粗 1 px，該系列的線尾與名稱保持清楚。只有直接命中線尾點時，半徑才增加 2 px，既有描邊加粗 1 px。`pointOnlyShowHighlighted` 仍依系列是否反白控制線尾點的顯示。
+
 ## Plugin 參數
 
 這些參數影響整個 RacingPlot 的行為，與 Layer 名稱並列在同一個參數物件中：

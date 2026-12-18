@@ -41,6 +41,12 @@ plot.showOnly(['BoxPlot', 'Strip', 'ValueAxis'])
 | `graphicRenderer` | `'canvas'` | 可於執行期間切換至 `'svg'`。 |
 | `styles` | 四邊留白 20、轉場 300 ms | 共用留白與反白設定，數值軸回報文字所需空間，並避開 Legend。 |
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。直接指到 `Strip`、`Beeswarm` 或盒鬚圖的離群點時，半徑增加 2 px，既有描邊加粗 1 px。`SwarmBubble` 的半徑表示數值，移入時維持原大小。蜂群的碰撞與排版不受影響。
+
+移到樣本上，包含該樣本的分箱、盒鬚圖或密度區域也會保持清楚。直接指到統計圖形時，會選取它所包含的樣本，沒有任何單一樣本放大。半透明區域的填色會加深。提示框仍顯示該圖形的統計值。若樣本跨多個類別，提示框的類別文字沿用代表樣本的類別。若使用預先計算的五數摘要，則依該筆摘要選取。
+
 ## Histogram
 
 預設顯示 `Histogram` 與 `ValueAxis`。`binCount` 可設為正整數或預設的 `'auto'`。自動模式以 Sturges 法則決定箱數提示，再由 d3.bin 決定實際邊界。所有系列共用分箱邊界及頻數比例。滑鼠移至長條會顯示區間與筆數。

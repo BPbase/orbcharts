@@ -52,6 +52,10 @@ Pass the same nodes and edges used by NetworkPlot to `new MatrixPlot({ layout: '
 
 `HeatCell` draws one mark per edge, including unweighted edges. Parallel edges in the same direction appear side by side in their cell. Each mark retains its original edge for tooltips and events. Set `encoding.color.by: 'value'` to color by weight. When adding a continuous legend, set `encoding.color.domain` to the desired edge-weight range so the cells and legend use the same scale.
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, `HeatCell` and `MatrixBubble` select a visible observation by ID. Bubbles retain their radius and original opacity. `styles.unhighlightedOpacity` caps the opacity of other marks, so faint bubbles never get brighter.
+
 ## Parameters
 
 | Plugin parameter | Default | Purpose |

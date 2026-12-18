@@ -92,19 +92,21 @@ The following parameter types appear in most chart Plugins. Each Plugin may have
 
 ### `styles` (GraphicStyles)
 
-Controls padding, highlight behavior, and animation—the shared visual styles across all chart Plugins.
+Controls padding, [highlighting and dimming](/docs/guides/highlight), and animation. Available fields vary by Plugin.
 
 | Property | Type | Description |
 |---|---|---|
 | `padding` | `{ top, right, bottom, left }` | Plotting-area padding: pixels, or a percentage string relative to the chart width (left/right) or height (top/bottom), such as `'30%'` (useful for arranging panels, see [Multiple panels and shared category axes](#multiple-panels-and-shared-category-axes-categorylink)); a minimum that is enlarged automatically when needed (see "Automatic padding" below) |
-| `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | The unit that triggers highlight |
-| `highlightDefault` | `string \| null` | The default highlighted target id |
-| `unhighlightedOpacity` | `number` | Opacity of non-highlighted items |
+| `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | Selection scope. [NetworkPlot](/docs/plugins/network-plot) also supports and defaults to `'adjacent'`. |
+| `highlightDefault` | `string \| null` | Selection restored on pointer exit. Defaults to `null`. Matching varies by Plugin. FlowPlot and SetPlot accept an ID or series name. |
+| `unhighlightedOpacity` | `number` | Opacity cap for unrelated marks, default `0.3`. Lower opacities stay unchanged. |
 | `transitionDuration` | `number` | Mark entry and geometry changes when updating data or parameters (500 ms) |
 | `viewportTransitionDuration` | `number` | Marks and axes moving to a new viewport during zoom or pan (100 ms) |
 | `highlightEnterDuration` | `number` | Entering or switching highlight targets (0 ms) |
 | `highlightLeaveDuration` | `number` | Restoring the original appearance when clearing a highlight (200 ms) |
 | `transitionEase` | `string` | Animation easing (D3 ease name, e.g. `'easeCubic'`) |
+
+Most plots default to `highlightTarget: 'datum'`. Pointer events and Tooltip updates continue in `'none'` mode. [FlowPlot](/docs/plugins/flow-plot) and [SetPlot](/docs/plugins/set-plot) retain the ID-based `'group'` option. SetPlot also matches `'category'` by ID. [WordCloudPlot](/docs/plugins/word-cloud-plot) always selects individual words and has no `highlightTarget` or `highlightDefault`.
 
 > [Animation settings](/docs/guides/animation)
 

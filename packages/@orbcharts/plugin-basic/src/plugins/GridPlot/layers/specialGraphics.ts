@@ -1,3 +1,4 @@
+import { POINT_RADIUS_INCREASE } from '../../../../../../shared/highlight'
 import { createProjectionDuration } from '../../../utils/projectionDuration'
 import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import { easeCubic, now, select } from 'd3'
@@ -18,6 +19,7 @@ export interface Mark extends Rect {
   shape: 'rect' | 'circle'
   color: string
   part: string
+  otherId?: string
   opacity?: number
 }
 export interface Panel {
@@ -91,6 +93,15 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
             .attr('fill', m => m.color).attr('opacity', markOpacity)
             .attr('clip-path', m => 'url(#' + clipId + '-' + m.panel + ')')
             .on('mouseover mousemove mouseout click', (e: MouseEvent, m) => emit(e.type as CanvasHoverEventName, m, e))
+          if (hasDots) {
+            // Keep the original rect as the event target.
+            root.selectAll<SVGCircleElement, Frame>('circle.emphasis')
+              .data(marks.filter(m => increase(m) > 0), m => m.key).join('circle')
+              .attr('class', 'emphasis').attr('pointer-events', 'none')
+              .attr('cx', m => m.x + m.width / 2).attr('cy', m => m.y + m.height / 2)
+              .attr('r', m => m.width / 2 + increase(m)).attr('fill', m => m.color)
+              .attr('opacity', markOpacity).attr('clip-path', m => 'url(#' + clipId + '-' + m.panel + ')')
+          }
         } else if (canvas) {
           const ctx = prepareCanvasContext(canvas, size)
           if (!ctx) return
@@ -103,7 +114,7 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
             ctx.fillStyle = m.color
             if (m.shape === 'circle') {
               ctx.beginPath()
-              ctx.ellipse(m.x + m.width / 2, m.y + m.height / 2, m.width / 2, m.height / 2, 0, 0, 2 * Math.PI)
+              ctx.ellipse(m.x + m.width / 2, m.y + m.height / 2, m.width / 2 + increase(m), m.height / 2 + increase(m), 0, 0, 2 * Math.PI)
               ctx.fill()
             } else ctx.fillRect(m.x, m.y, m.width, m.height)
             ctx.restore()
@@ -111,13 +122,22 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
         }
       }
     })
-    function markOpacity(mark: Frame) {
-      return isBubble ? highlight.getOpacity(mark.datum.id, mark.opacity)
-        : mark.opacity * highlight.getOpacity(mark.datum.id)
-    }
+    const hasDots = config.name === 'Dumbbell' || config.name === 'Lollipop'
+    const direct = hasDots ? createHighlightMotion(() => transition.redraw()) : null
     const highlight = createHighlightMotion(() => transition.redraw())
-    combineLatest([context.gridHighlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
-      .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))
+    function increase(m: Frame) {
+      return direct && m.part === 'dot' ? POINT_RADIUS_INCREASE * direct.getEmphasis(m.datum.id) : 0
+    }
+    function markOpacity(mark: Frame) {
+      if (isBubble) return highlight.getOpacity(mark.datum.id, mark.opacity)
+      const opacity = highlight.getOpacity(mark.datum.id)
+      return mark.opacity * (mark.otherId == null ? opacity : Math.max(opacity, highlight.getOpacity(mark.otherId)))
+    }
+    combineLatest([context.gridHighlightState$, props.pluginParams$]).pipe(takeUntil(destroy$))
+      .subscribe(([{ ids, directId }, params]) => {
+        highlight.update([...ids], params.styles)
+        direct?.update(directId == null ? [] : [directId], params.styles)
+      })
     const events = canvas && bindCanvasHoverEvents<Frame>({
       canvas, emit, isSameTarget: (a, b) => a.datum.id === b.datum.id,
       hitTest: (x, y) => transition.getCurrent().findLast(m => {
@@ -203,6 +223,7 @@ export function specialLayer<P extends object>(config: Config<P>, project: (pane
     return () => {
       destroy$.next()
       highlight.stop()
+      direct?.stop()
       transition.stop()
       events?.destroy()
       root?.remove()

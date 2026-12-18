@@ -3,7 +3,7 @@ import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, map
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { isDimensionsParam } from '../../utils/dimensions'
-import { layoutObservable, highlightObservable } from '../../utils/observables'
+import { layoutObservable, plotHighlightState } from '../../utils/observables'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import { computeDistribution } from './contextObservables'
 import { DEFAULT_DISTRIBUTION_PLOT_PARAMS } from './defaults'
@@ -55,13 +55,23 @@ export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, 
       props.updateShared({ plotArea: { x: left, y: top, width, height } }))
     const rows$ = combineLatest([props.context.multivariateData$, props.pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())])
       .pipe(map(([data, i]) => data[i] ?? []))
-    const distribution$ = combineLatest([rows$, props.pluginParams$, bins$, boxes$, sampleActive$]).pipe(debounceTime(0),
+    // Style changes must not restart swarm simulations.
+    const inputs$ = props.pluginParams$.pipe(distinctUntilChanged((a, b) =>
+      a.visibleFilter === b.visibleFilter && a.sampleDimensions[0] === b.sampleDimensions[0] &&
+      (a.sampleDimensions === 'auto') === (b.sampleDimensions === 'auto')))
+    const distribution$ = combineLatest([rows$, inputs$, bins$, boxes$, sampleActive$]).pipe(debounceTime(0),
       map(([rows, params, bins, boxes, sampleActive]) => computeDistribution(rows, params, bins, boxes, sampleActive)), shareReplay({ bufferSize: 1, refCount: true }))
-    const highlight$ = highlightObservable({ datumList$: rows$.pipe(map(rows => rows.flat())), styles$: props.pluginParams$.pipe(map(p => p.styles)), event$: props.context.event$ }).pipe(shareReplay({ bufferSize: 1, refCount: true }))
+    const highlightState$ = plotHighlightState(props, distribution$.pipe(map(data =>
+      data.groups.flatMap(group => {
+        const members = new Map(group.samples.map(s => [s.datum.id, s.datum]))
+        for (const box of group.boxes) members.set(box.datum.id, box.datum)
+        return [...members.values()]
+      }))))
+    const highlight$ = highlightState$.pipe(map(state => state.rows))
     const graphicLayout$ = layout$.pipe(padding.afterInitialAxes(layout$, {
       ValueAxis: ['ValueAxis']
     }, props.layerGroups))
-    props.context = { ...props.context, axisOwner: padding.owner, layout$, graphicLayout$, distribution$, highlight$,
+    props.context = { ...props.context, axisOwner: padding.owner, layout$, graphicLayout$, distribution$, highlightState$, highlight$,
       setStripActive: v => setSampleLayerActive('Strip', v),
       setSampleLayerActive,
       setHistogramBins: v => bins$.next(v),

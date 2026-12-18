@@ -134,6 +134,7 @@ export interface DistributionPlotExtendContext {
   layout$: Observable<Layout>
   graphicLayout$: Observable<Layout>
   distribution$: Observable<DistributionData & { histogramActive: boolean }>
+  highlightState$: Observable<import('../../types/PluginParams').HighlightSelection>
   highlight$: Observable<ModelDatumMultivariate[]>
   setStripActive: (active: boolean) => void
   /** 通知需要原始樣本的圖層（如 SwarmBubble、Beeswarm、Violin、Ridgeline）是否啟用。 */

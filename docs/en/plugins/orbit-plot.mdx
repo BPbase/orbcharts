@@ -70,6 +70,10 @@ Larger values sit closer to the center: the largest value at the center, the sma
 
 When `radiusBy` is switched at runtime with `updateParams({ radiusBy })`, the bubbles animate from their current positions to the new orbits.
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, a bubble and its label respond together. The radius and orbital layout stay unchanged. `OrbitRing` tracks and ticks remain visible. `'series'` selects by data series even with `radiusBy: 'value'`.
+
 ## Plugin parameters
 
 | Parameter | Type | Default | Description |

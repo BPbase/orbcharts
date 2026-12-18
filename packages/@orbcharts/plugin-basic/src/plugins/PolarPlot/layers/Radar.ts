@@ -1,3 +1,4 @@
+import { AREA_OPACITY_FACTOR, dimOpacity, hasHighlightMember, highlightStrokeWidth, POINT_RADIUS_INCREASE } from '../../../../../../shared/highlight'
 import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { isLineCurve } from '../../../utils/d3Registry'
 import * as d3 from 'd3'
@@ -54,14 +55,23 @@ function setupRadar (
   let currentLayerParams: PolarPlotRadarParams = DEFAULT_POLAR_RADAR_PARAMS
   let currentTheme: Theme | null = null
   let currentComputedData: any = []
-  let activeIds = new Set<string>()
-  let activeSeries = new Set<string>()
-  const motion = createHighlightValues(() => transition.redraw())
-  const activeOpacity = (series: string) => motion.value('opacity:' + series,
-    !activeSeries.size || activeSeries.has(series) ? 1 : currentUnhighlightedOpacity)
-  const boost = (series: string) => motion.value('boost:' + series, activeSeries.has(series) ? 1 : 0)
-  const pointBoost = (id: string) => motion.value('point:' + id, activeIds.has(id) ? 1.8 : 0)
+  let activeIds: ReadonlySet<string> = new Set()
+  let directId: string | null = null
   let currentUnhighlightedOpacity = 0.3
+  const motion = createHighlightValues(() => transition.redraw())
+  const pointBoost = (id: string) => motion.value('point:' + id, Number(id === directId))
+  const pointOpacity = (id: string) => motion.value('alpha:' + id,
+    !activeIds.size || activeIds.has(id) ? 1 : currentUnhighlightedOpacity)
+  function polygonStyle(s: RadarDrawSeriesItem) {
+    const selected = hasHighlightMember(s.vertices, activeIds)
+    const dim = activeIds.size > 0 && !selected
+    const fill = selected ? Math.min(1, s.fillOpacity * AREA_OPACITY_FACTOR) : s.fillOpacity
+    return {
+      fill: motion.value('fill:' + s.series, dim ? dimOpacity(fill, currentUnhighlightedOpacity) : fill),
+      stroke: motion.value('stroke:' + s.series, dim ? dimOpacity(s.strokeOpacity, currentUnhighlightedOpacity) : s.strokeOpacity),
+      width: motion.value('width:' + s.series, highlightStrokeWidth(s.lineWidth, Number(selected)))
+    }
+  }
 
   const emitVertexEvent = (eventName: CanvasHoverEventName, vertex: RadarVertexItem, event: MouseEvent) => {
     context.eventTrigger$.next({
@@ -113,6 +123,7 @@ function setupRadar (
       const curveFactory = getD3Curve(lp.lineCurve)
       const { cx, cy } = currentGeometry
 
+      const polygons = seriesList.map(s => ({ ...s, style: polygonStyle(s) }))
       if (polygonG && pointG) {
         polygonG.attr('transform', `translate(${cx}, ${cy})`)
         pointG.attr('transform', `translate(${cx}, ${cy})`)
@@ -123,16 +134,16 @@ function setupRadar (
           .curve(curveFactory)
 
         polygonG
-          .selectAll<SVGPathElement, RadarDrawSeriesItem>('path')
-          .data(seriesList, d => d.series)
+          .selectAll<SVGPathElement, typeof polygons[number]>('path')
+          .data(polygons, d => d.series)
           .join('path')
           .classed(createClassName(pluginName, layerName, 'polygon'), true)
           .attr('d', d => radialLine(d.vertices) ?? '')
           .attr('fill', d => lp.fillVisible ? d.color : 'none')
-          .attr('fill-opacity', d => lp.fillVisible ? Math.min(1, d.fillOpacity * (1 + 0.35 * boost(d.series))) * activeOpacity(d.series) : 0)
+          .attr('fill-opacity', d => lp.fillVisible ? d.style.fill : 0)
           .attr('stroke', d => d.color)
-          .attr('stroke-width', d => d.lineWidth + 0.8 * boost(d.series))
-          .attr('stroke-opacity', d => d.strokeOpacity * activeOpacity(d.series))
+          .attr('stroke-width', d => d.style.width)
+          .attr('stroke-opacity', d => d.style.stroke)
           .attr('stroke-linejoin', 'round')
           .style('cursor', 'pointer')
           .on('mouseover mousemove mouseout click', (event: MouseEvent, seriesItem) => {
@@ -151,18 +162,10 @@ function setupRadar (
             emitVertexEvent(event.type as CanvasHoverEventName, best, event)
           })
 
-        const flatVertices: Array<{
-          vertex: RadarVertexItem
-          radius: number
-          opacity: number
-        }> = lp.pointVisible
-          ? seriesList.flatMap(s =>
-              s.vertices.map(v => ({
-                vertex: v,
-                radius: lp.pointRadius + pointBoost(v.id),
-                opacity: activeOpacity(s.series)
-              }))
-            )
+        const flatVertices = lp.pointVisible && lp.pointRadius > 0
+          ? seriesList.flatMap(s => s.vertices.map(vertex => ({
+              vertex, emphasis: pointBoost(vertex.id), opacity: pointOpacity(vertex.id)
+            })))
           : []
 
         pointG
@@ -172,12 +175,18 @@ function setupRadar (
           .classed(createClassName(pluginName, layerName, 'point'), true)
           .attr('cx', d => d.vertex.x - cx)
           .attr('cy', d => d.vertex.y - cy)
-          .attr('r', d => Math.max(0, d.radius))
+          .attr('r', d => lp.pointRadius + POINT_RADIUS_INCREASE * d.emphasis)
           .attr('fill', d => d.vertex.color)
           .attr('fill-opacity', d => d.opacity)
           .attr('stroke', bgColor)
-          .attr('stroke-width', 1.5)
+          .attr('stroke-width', d => highlightStrokeWidth(1.5, d.emphasis))
           .attr('stroke-opacity', d => d.opacity)
+          .attr('pointer-events', 'none')
+        pointG.selectAll<SVGEllipseElement, typeof flatVertices[number]>('ellipse')
+          .data(flatVertices, d => d.vertex.id).join('ellipse')
+          .attr('cx', d => d.vertex.x - cx).attr('cy', d => d.vertex.y - cy)
+          .attr('rx', lp.pointRadius + 0.75).attr('ry', lp.pointRadius + 0.75)
+          .attr('fill', 'transparent')
           .style('cursor', 'pointer')
           .on('mouseover mousemove mouseout click', (event: MouseEvent, d) => {
             event.stopPropagation()
@@ -196,19 +205,19 @@ function setupRadar (
           .context(ctx)
 
         // 先畫全部多邊形與折線
-        for (const s of seriesList) {
+        for (const s of polygons) {
           if (s.vertices.length === 0) continue
           ctx.beginPath()
           radialLine(s.vertices)
           if (lp.fillVisible && s.fillOpacity > 0) {
-            ctx.globalAlpha = Math.min(1, s.fillOpacity * (1 + 0.35 * boost(s.series))) * activeOpacity(s.series)
+            ctx.globalAlpha = s.style.fill
             ctx.fillStyle = s.color
             ctx.fill()
           }
           if (s.lineWidth > 0) {
-            ctx.globalAlpha = s.strokeOpacity * activeOpacity(s.series)
+            ctx.globalAlpha = s.style.stroke
             ctx.strokeStyle = s.color
-            ctx.lineWidth = s.lineWidth + 0.8 * boost(s.series)
+            ctx.lineWidth = s.style.width
             ctx.lineJoin = 'round'
             ctx.stroke()
           }
@@ -217,16 +226,15 @@ function setupRadar (
         // 再畫所有頂點圓點，避免被其他系列的線遮住
         if (lp.pointVisible && lp.pointRadius > 0) {
           for (const s of seriesList) {
-            const opacity = activeOpacity(s.series)
             for (const v of s.vertices) {
-              const r = lp.pointRadius + pointBoost(v.id)
+              const r = lp.pointRadius + POINT_RADIUS_INCREASE * pointBoost(v.id)
               ctx.beginPath()
               ctx.arc(v.x - cx, v.y - cy, Math.max(0, r), 0, Math.PI * 2)
-              ctx.globalAlpha = opacity
+              ctx.globalAlpha = pointOpacity(v.id)
               ctx.fillStyle = v.color
               ctx.fill()
               ctx.strokeStyle = bgColor
-              ctx.lineWidth = 1.5
+              ctx.lineWidth = highlightStrokeWidth(1.5, pointBoost(v.id))
               ctx.stroke()
             }
           }
@@ -254,9 +262,9 @@ function setupRadar (
       })
     : null
 
-  combineLatest([context.gridHighlight$, pluginParams$]).pipe(takeUntil(destroy$)).subscribe(([rows, plugin]) => {
-    activeIds = new Set(rows.map(d => d.id))
-    activeSeries = new Set(rows.map(d => d.series))
+  combineLatest([context.gridHighlightState$, pluginParams$]).pipe(takeUntil(destroy$)).subscribe(([state, plugin]) => {
+    activeIds = state.ids
+    directId = state.directId
     currentUnhighlightedOpacity = plugin.styles.unhighlightedOpacity
     motion.update(activeIds.size ? plugin.styles.highlightEnterDuration : plugin.styles.highlightLeaveDuration)
   })

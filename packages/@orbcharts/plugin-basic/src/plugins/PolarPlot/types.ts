@@ -41,6 +41,7 @@ export interface PolarPlotExtendContext {
   categoryLabels$: Observable<string[]>
   seriesLabels$: Observable<string[]>
   fontSizePx$: Observable<number>
+  gridHighlightState$: Observable<import('../../types/PluginParams').HighlightSelection>
   gridHighlight$: Observable<ComputedDatumGrid[]>
   /** 軸層回報外圍標籤所需留白 */
   updateAxisRequiredPadding: (layerName: string, padding: Padding | null, measuredLayout?: Layout) => void

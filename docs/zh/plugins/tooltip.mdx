@@ -14,6 +14,8 @@ related:
 
 `Tooltip` 是一個工具型 Plugin，適用於**所有圖表**。它會自動監聽圖形的 `mouseover`、`mousemove`、`mouseout` 事件，在游標附近顯示提示框，並依資料類型自動渲染內容。
 
+將繪圖 Plugin 的 `styles.highlightTarget` 設為 `'none'` 仍會收到滑鼠事件。例如沿著 GridPlot 的折線移動，提示框會跟著最近的資料點更新。
+
 Tooltip 只有單一 Layer（同名的 `Tooltip`），預設即會顯示，因此通常 `new Tooltip()` 就能使用。
 
 ## 用法

@@ -41,6 +41,12 @@ plot.showOnly(['BoxPlot', 'Strip', 'ValueAxis'])
 | `graphicRenderer` | `'canvas'` | Switch to `'svg'` at runtime. |
 | `styles` | 20 px padding on each side, 300 ms transitions | Controls padding and highlighting. Axis labels and legends reserve space automatically. |
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, hovering a `Strip` point, a `Beeswarm` point or a box plot outlier adds 2 px to its radius and 1 px to any existing stroke. `SwarmBubble` keeps its value-encoded radius. Swarm placement and collision detection stay unchanged.
+
+Hovering a sample also highlights its bin, box or density region. Hovering a statistical shape selects its members without enlarging any individual sample. Translucent areas gain fill opacity. The tooltip still reports the statistics for that shape. When samples span multiple categories, the tooltip uses the representative sample's category label. A precomputed five-number summary selects its own row.
+
 ## Histogram
 
 Histogram and ValueAxis are visible by default. Set `binCount` to a positive integer or use the default `'auto'`. Automatic binning uses Sturges' rule to suggest a bin count. d3.bin determines the actual boundaries. All series share bin boundaries and a frequency scale. Hover a bar to inspect the interval and count.

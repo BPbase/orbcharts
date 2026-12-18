@@ -33,6 +33,7 @@ export interface ScatterPlotExtendContext {
   panelHeadings$: Observable<PanelHeading[]>
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>
+  highlightState$: Observable<import('../../types/PluginParams').HighlightSelection>
   highlight$: Observable<ComputedDatumMultivariate[]>
   
   seriesLabels$: Observable<string[]>

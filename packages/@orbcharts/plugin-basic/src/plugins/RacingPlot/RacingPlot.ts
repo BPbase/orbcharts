@@ -21,7 +21,7 @@ import {
   containerSizeObservable,
   layoutObservable,
   fontSizePxObservable,
-  highlightObservable,
+  plotHighlightState,
   seriesDataMapObservable
 } from '../../utils/observables'
 import {
@@ -119,12 +119,6 @@ export const RacingPlot = definePlotPlugin<
 
     const datumList$ = computedData$.pipe(map(d => d.flat()), shareReplay(1))
 
-    const gridHighlight$ = highlightObservable({
-      datumList$,
-      styles$: props.pluginParams$.pipe(map(p => p.styles)),
-      event$: props.context.event$
-    }).pipe(shareReplay(1))
-
     const seriesLabels$ = gridSeriesLabelsObservable({ computedData$ })
 
     const SeriesDataMap$ = seriesDataMapObservable({ datumList$ }).pipe(shareReplay(1))
@@ -184,6 +178,18 @@ export const RacingPlot = definePlotPlugin<
     })
 
     // ---- extend context ----
+    const gridHighlightState$ = plotHighlightState(props, combineLatest([computedData$, currentFrameIndex$]).pipe(
+      map(([groups, frame]) => groups.flatMap(row => row.slice(0, frame + 1).filter(d => d.visible && d.value != null)))
+    ))
+    // Only the line has historical marks. Bars, labels and bubbles use this frame's IDs.
+    const gridHighlight$ = combineLatest([computedData$, currentFrameIndex$, gridHighlightState$]).pipe(
+      map(([groups, frame, state]) => groups.flatMap(row => {
+        const datum = row[frame]
+        return datum && state.ids.has(datum.id) ? [datum] : []
+      })),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+
     const extendsContext: RacingPlotExtendContext = {
       playing$: player.playing$,
       frameProgress: player.progress,
@@ -195,6 +201,7 @@ export const RacingPlot = definePlotPlugin<
       computedData$,
       fontSizePx$,
       containerSize$,
+      gridHighlightState$,
       gridHighlight$,
       gridContainerPosition$,
       seriesLabels$,

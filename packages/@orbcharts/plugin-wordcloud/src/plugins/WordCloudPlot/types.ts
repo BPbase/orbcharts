@@ -16,7 +16,7 @@ export interface WordCloudPlotPluginParams {
     highlightEnterDuration: number
     /** 清除高亮、恢復原透明度的動畫時間（毫秒），預設 200。 */
     highlightLeaveDuration: number
-    /** 反白時，其他詞語的不透明度，介於 0 與 1。 */
+    /** 命中單字時，其他詞語的不透明度上限（0–1），預設 0.3。字級與排版維持不變。 */
     unhighlightedOpacity: number
   }
 }

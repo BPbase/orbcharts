@@ -163,6 +163,12 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 
 > **提示**：可搭配 [Legend](/docs/plugins/legend) 與 [Tooltip](/docs/plugins/tooltip) 增加互動，加入方式與 [GridPlot](/docs/plugins/grid-plot) 相同。
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。`Pie` 保留外半徑變化，`Rose` 保留角度增量。兩者的標籤和引導線都跟隨資料，移到文字也能選取對應扇形。
+
+同一筆資料的 `Waffle` 方格一起回應。`Funnel`、`GaugeNeedle` 和 `Bubble` 依所屬資料選取。`ProgressRing` 保留背景軌道與總進度，`LiquidFill` 依水球所包含的資料判斷。氣泡面積和水位維持原值。
+
 ## Plugin 參數
 
 這些參數影響整個 PartitionPlot 的行為，與 Layer 名稱並列在同一個參數物件中：

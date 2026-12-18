@@ -1,3 +1,4 @@
+import { plotHighlightStyles } from '../../../../../shared/highlight'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
   combineLatest,
@@ -72,16 +73,20 @@ export const FlowPlot = definePlotPlugin<
     }).pipe(shareReplay(1))
 
     const fontSizePx$ = fontSizePxObservable(props.context.theme$)
+    const styles$ = combineLatest([props.pluginParams$, props.context.plugins$]).pipe(
+      map(pair => plotHighlightStyles(pair)),
+      distinctUntilChanged()
+    )
 
     const graphHighlightNodes$ = flowHighlightObservable({
-      datumList$: computedData$.pipe(map(d => d.nodes)),
-      styles$: props.pluginParams$.pipe(map(p => p.styles)),
+      datumList$: visibleComputedData$.pipe(map(d => d.nodes)),
+      styles$,
       event$: props.context.event$
     })
 
     const graphHighlightEdges$ = flowHighlightObservable({
-      datumList$: computedData$.pipe(map(d => d.edges)),
-      styles$: props.pluginParams$.pipe(map(p => p.styles)),
+      datumList$: visibleComputedData$.pipe(map(d => d.edges)),
+      styles$,
       event$: props.context.event$
     })
 
@@ -120,7 +125,7 @@ export const FlowPlot = definePlotPlugin<
         padding: { toBeTypes: ['object'] },
         highlightTarget: { toBeTypes: ['string'] },
         highlightDefault: { toBeTypes: ['string', 'null'] },
-        unhighlightedOpacity: { toBeTypes: ['number'] },
+        unhighlightedOpacity: { toBe: '0–1', test: v => Number.isFinite(v) && v >= 0 && v <= 1 },
         ...MOTION_VALIDATOR_RULES,
         transitionEase: { toBeTypes: ['string'] }
       })

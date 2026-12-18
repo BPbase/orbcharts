@@ -1,3 +1,4 @@
+import { dimOpacity } from '../../../../../../shared/highlight'
 import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
@@ -141,7 +142,7 @@ function highlightBubbles ({ selection, ids, styles }: {
 }) {
   const active = new Set(ids)
   highlightOpacity(selection, active.size > 0, styles, d =>
-    !active.size ? d.opacity : active.has(d.id) ? d.opacity : styles.unhighlightedOpacity)
+    !active.size ? d.opacity : active.has(d.id) ? d.opacity : dimOpacity(d.opacity, styles.unhighlightedOpacity))
 }
 
 function renderClipPath ({ defsSelection, clipPathData }: {
@@ -674,7 +675,7 @@ export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPar
         styles$: pluginParams$.pipe(
           map(params => params.styles)
         ),
-        highlight$: context.highlight$,
+        highlightState$: context.highlightState$,
         eventTrigger$: context.eventTrigger$
       })
       return () => {

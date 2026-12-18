@@ -73,7 +73,7 @@ export function partitionLayer<P extends object>(
                 .attr('font-family', 'sans-serif').style('pointer-events', 'none')
               return g
             }).attr('transform', m => `translate(${m.x},${m.y}) rotate(${m.angle ?? 0})`)
-            .attr('opacity', m => m.opacity * (m.passive || !m.datum ? 1 : highlight.getOpacity(m.datum.id))).style('pointer-events', m => m.passive ? 'none' : 'auto')
+            .attr('opacity', m => m.passive || !m.datum ? m.opacity : highlight.getOpacity(m.datum.id, m.opacity)).style('pointer-events', m => m.passive ? 'none' : 'auto')
           groups.select('path').attr('d', m => m.path).attr('fill', m => m.color)
             .attr('transform', m => `scale(${m.scale ?? 1})`)
           groups.select('text').text(m => m.label ?? '').attr('fill', m => m.labelColor ?? m.color)
@@ -86,7 +86,7 @@ export function partitionLayer<P extends object>(
             ctx.save()
             ctx.translate(m.x, m.y)
             ctx.rotate((m.angle ?? 0) * Math.PI / 180)
-            ctx.globalAlpha = m.opacity * (m.passive || !m.datum ? 1 : highlight.getOpacity(m.datum.id))
+            ctx.globalAlpha = m.passive || !m.datum ? m.opacity : highlight.getOpacity(m.datum.id, m.opacity)
             ctx.fillStyle = m.color
             ctx.save()
             ctx.scale(m.scale ?? 1, m.scale ?? 1)

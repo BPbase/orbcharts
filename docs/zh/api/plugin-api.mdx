@@ -92,19 +92,21 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 
 ### `styles`（GraphicStyles）
 
-控制內距、highlight 行為與動畫，是所有圖表 Plugin 共用的視覺樣式。
+控制內距、[強調與淡化](/docs/guides/highlight)和動畫。可用欄位依圖表 Plugin 而定。
 
 | 屬性 | 型別 | 說明 |
 |---|---|---|
 | `padding` | `{ top, right, bottom, left }` | 繪圖區內距：像素，或相對於圖表寬（左右）、高（上下）的百分比字串（如 `'30%'`，可用來排列多個面板，見[多面板與共用類別軸](#多面板與共用類別軸categorylink)）；為最小值，不足時會自動加大（見下方「自動留白」） |
-| `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | highlight 的觸發單位 |
-| `highlightDefault` | `string \| null` | 預設 highlight 的目標 id |
-| `unhighlightedOpacity` | `number` | 未被 highlight 時的透明度 |
+| `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | 選取範圍。[NetworkPlot](/docs/plugins/network-plot) 另支援並預設使用 `'adjacent'` |
+| `highlightDefault` | `string \| null` | 移出時還原的目標，預設 `null`。比對方式依 Plugin 而定，FlowPlot 和 SetPlot 依 ID 或系列名稱比對 |
+| `unhighlightedOpacity` | `number` | 無關圖形的不透明度上限，預設 `0.3`。原本較淡的圖形維持原值 |
 | `transitionDuration` | `number` | 圖形進場、資料或參數改變造成的圖形變化 (500 ms) |
 | `viewportTransitionDuration` | `number` | 縮放或平移時，圖形與座標軸移到新位置 (100 ms) |
 | `highlightEnterDuration` | `number` | 移入資料或切換高亮目標 (0 ms) |
 | `highlightLeaveDuration` | `number` | 清除高亮後恢復原本的透明度 (200 ms) |
 | `transitionEase` | `string` | 動畫緩動函式（D3 ease 名稱，如 `'easeCubic'`） |
+
+一般圖表的 `highlightTarget` 預設為 `'datum'`。`'none'` 關閉高亮後，滑鼠事件與 Tooltip 仍會更新。[FlowPlot](/docs/plugins/flow-plot) 和 [SetPlot](/docs/plugins/set-plot) 保留依 ID 比對的 `'group'`，SetPlot 的 `'category'` 也依 ID 比對。[WordCloudPlot](/docs/plugins/word-cloud-plot) 固定以單字為單位，沒有 `highlightTarget` 和 `highlightDefault`。
 
 > [動畫設定](/docs/guides/animation)
 

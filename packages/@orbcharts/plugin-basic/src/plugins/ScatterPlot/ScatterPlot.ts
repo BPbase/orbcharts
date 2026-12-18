@@ -20,7 +20,7 @@ import { DEFAULT_SCATTER_PLOT_PARAMS } from './defaults'
 import {
   categoryDataMapObservable,
   fontSizePxObservable,
-  highlightObservable,
+  plotHighlightState,
   seriesDataMapObservable
 } from '../../utils/observables'
 import {
@@ -193,16 +193,6 @@ export const scatterPlotConfig: DefinePluginConfig<
     const datumList$ = computedData$.pipe(
       map(d => d.flat())
     ).pipe(
-      shareReplay(1)
-    )
-
-    const highlight$ = highlightObservable({
-      datumList$,
-      styles$: props.pluginParams$.pipe(
-        map(params => params.styles)
-      ),
-      event$: props.context.event$
-    }).pipe(
       shareReplay(1)
     )
 
@@ -411,6 +401,9 @@ export const scatterPlotConfig: DefinePluginConfig<
       afterAxes,
       shareReplay({ bufferSize: 1, refCount: true })
     )
+    const highlightState$ = plotHighlightState(props, framePoints$.pipe(map(groups => groups.flat())))
+    const highlight$ = highlightState$.pipe(map(state => state.rows))
+
     const extendsContext: ScatterPlotExtendContext = {
       isSeparated$,
       panelKeys$,
@@ -427,6 +420,7 @@ export const scatterPlotConfig: DefinePluginConfig<
       isSeriesSeprate$,
       containerPosition$,
       containerSize$,
+      highlightState$,
       highlight$,
       seriesLabels$,
       SeriesDataMap$,

@@ -41,7 +41,7 @@ export function matrixLayer<P extends object>(
         if (svg) {
           const tag = round ? 'circle' : 'rect'
           const shapes = svg.selectAll<SVGGraphicsElement, Mark>(tag).data(marks, m => m.datum.id).join(tag)
-            .attr('fill', m => m.datum.color).attr('opacity', m => m.opacity * highlight.getOpacity(m.datum.id)).style('cursor', 'pointer')
+            .attr('fill', m => m.datum.color).attr('opacity', m => highlight.getOpacity(m.datum.id, m.opacity)).style('cursor', 'pointer')
             .on('mouseover mouseout mousemove click', (e: MouseEvent, m) => emit(e.type as CanvasHoverEventName, m, e))
           if (round) shapes.attr('cx', m => m.x).attr('cy', m => m.y).attr('r', m => m.width / 2)
           else shapes.attr('x', m => m.x - m.width / 2).attr('y', m => m.y - m.height / 2)
@@ -51,7 +51,7 @@ export function matrixLayer<P extends object>(
           if (!ctx) return
           for (const m of marks) {
             ctx.fillStyle = m.datum.color
-            ctx.globalAlpha = m.opacity * highlight.getOpacity(m.datum.id)
+            ctx.globalAlpha = highlight.getOpacity(m.datum.id, m.opacity)
             if (round) {
               ctx.beginPath()
               ctx.arc(m.x, m.y, m.width / 2, 0, Math.PI * 2)

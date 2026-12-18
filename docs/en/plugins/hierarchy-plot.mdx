@@ -148,6 +148,12 @@ HierarchyPlot is composed of multiple Layers, and **the Layer names you list in 
 
 > **Tip**: Layer visibility and the `show`/`hide`/`showOnly`/`toggle` methods are common to all Plugins. See [Plugin API](/docs/api/plugin-api) for the full explanation.
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, directly hovering a `Tree` or `ForceTree` node adds 2 px to its radius and 1 px to an existing stroke. Incident links gain opacity without selecting parent or child nodes. `linkOpacity: 0` keeps links hidden.
+
+`Treemap`, `Icicle`, `Sunburst` and `CirclePack` select by node ID and keep mark sizes and text positions stable. `CirclePack` caps fill and stroke opacity separately.
+
 ## Plugin parameters
 
 These parameters affect the whole HierarchyPlot's behavior, listed alongside Layer names in the same params object:

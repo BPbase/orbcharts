@@ -16,7 +16,7 @@ export const DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS: NetworkPlotPluginParams = {
       bottom: 20,
       left: 20
     },
-    highlightTarget: 'datum',
+    highlightTarget: 'adjacent',
     highlightDefault: null,
     unhighlightedOpacity: 0.3,
     ...DEFAULT_MOTION_DURATIONS,

@@ -1,4 +1,5 @@
-import { highlightOpacity } from '../utils/highlightOpacity'
+import type { HighlightSelection } from '../types/PluginParams'
+import { highlightStrokeWidth, POINT_RADIUS_INCREASE } from '../../../../shared/highlight'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -6,7 +7,6 @@ import {
   debounceTime,
   switchMap,
   takeUntil,
-  distinctUntilChanged,
   Observable,
   Subject } from 'rxjs'
 import type { BaseLayerFn } from '../types/BaseLayer'
@@ -44,8 +44,6 @@ interface BasePointContext {
   // visibleComputedData$: Observable<ComputedDatumGrid[][]>
   visibleComputedAxesData$: Observable<ComputedAxesDataGrid>
   seriesLabels$: Observable<string[]>
-  SeriesDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
-  CategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   basePointParams$: Observable<BasePointParams>
   styles$: Observable<GraphicStyles>
   theme$: Observable<Theme>
@@ -56,7 +54,7 @@ interface BasePointContext {
     width: number;
     height: number;
   }>
-  gridHighlight$: Observable<ComputedDatumGrid[]>
+  gridHighlightState$: Observable<HighlightSelection>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   eventTrigger$: Subject<EventData<'grid'>>
 }
@@ -96,7 +94,7 @@ function renderPoint ({ graphicGSelection, circleGClassName, circleClassName, vi
     .each((seriesData, seriesIndex, g) => {
       d3.select(g[seriesIndex])
         .selectAll<SVGGElement, ComputedDatumGrid>('g')
-        .data(visibleComputedAxesData[seriesIndex] ?? [], d => d.id)
+        .data((visibleComputedAxesData[seriesIndex] ?? []).filter(d => d.value != null), d => d.id)
         .join(
           enter => {
             // enterDuration
@@ -122,6 +120,7 @@ function renderPoint ({ graphicGSelection, circleGClassName, circleClassName, vi
                   .style('vector-effect', 'non-scaling-stroke')
                   .classed(circleClassName, true)
                   .attr('opacity', 0)
+                  .style('opacity', () => basePointParams.onlyShowHighlighted ? 0 : null)
                   .transition()
                   .duration(enterDuration)
                   .delay((_d, _i) => {
@@ -139,30 +138,25 @@ function renderPoint ({ graphicGSelection, circleGClassName, circleClassName, vi
               },
               exit => exit.remove()
             )
+            .attr('pointer-events', 'none')
             .attr('r', basePointParams.radius)
             .attr('fill', (d, i) => getDatumColor({ datum: d, colorType: basePointParams.fillColorType, theme }))
             .attr('stroke', (d, i) => getDatumColor({ datum: d, colorType: basePointParams.strokeColorType, theme }))
             .attr('stroke-width', basePointParams.strokeWidth)
             .attr('transform', `scale(${(graphicReverseScale[seriesIndex] ?? graphicReverseScale[0])?.[0] ?? 1}, ${(graphicReverseScale[seriesIndex] ?? graphicReverseScale[0])?.[1] ?? 1})`)
+          // The painted circle can grow without enlarging its hit area.
+          const r = basePointParams.radius
+          d3.select(g[i]).selectAll<SVGPathElement, typeof d>('path.hit').data([d]).join('path')
+            .classed('hit', true).style('cursor', 'pointer')
+            .attr('d', `M${r},0A${r},${r} 0 1,1 ${-r},0A${r},${r} 0 1,1 ${r},0`)
+            .attr('transform', circle.attr('transform')).style('vector-effect', 'non-scaling-stroke')
+            .attr('fill', circle.attr('fill') === 'none' ? 'none' : 'transparent')
+            .attr('stroke', circle.attr('stroke') === 'none' ? 'none' : 'transparent')
+            .attr('stroke-width', basePointParams.strokeWidth)
         })
     })
 
-  const graphicCircleSelection: d3.Selection<SVGCircleElement, ComputedDatumGrid, SVGGElement, unknown>  = graphicGSelection.selectAll(`circle.${circleClassName}`)
-
-  return graphicCircleSelection
-}
-
-
-function highlightPoint ({ selection, ids, onlyShowHighlighted, styles }: {
-  selection: d3.Selection<SVGCircleElement, ComputedDatumGrid, any, any>
-  ids: string[]
-  onlyShowHighlighted: boolean
-  // basePointParams: BasePointParams
-  styles: GraphicStyles
-}) {
-  const active = new Set(ids)
-  highlightOpacity(selection, active.size > 0, styles, d =>
-    !active.size ? onlyShowHighlighted ? 0 : 1 : active.has(d.id) ? 1 : onlyShowHighlighted ? 0 : styles.unhighlightedOpacity)
+  return graphicGSelection.selectAll<SVGCircleElement, ComputedDatumGrid>(`circle.${circleClassName}`)
 }
 
 function renderClipPath ({ defsSelection, clipPathData }: {
@@ -203,8 +197,6 @@ export const createBasePoint: BaseLayerFn<BasePointContext> = ({
   computedData$,
   visibleComputedAxesData$,
   seriesLabels$,
-  SeriesDataMap$,
-  CategoryDataMap$,
   basePointParams$,
   styles$,
   theme$,
@@ -212,7 +204,7 @@ export const createBasePoint: BaseLayerFn<BasePointContext> = ({
   gridGraphicTransform$,
   gridGraphicReverseScale$,
   gridAxesSize$,
-  gridHighlight$,
+  gridHighlightState$,
   gridContainerPosition$,
   eventTrigger$
 }) => {
@@ -223,16 +215,7 @@ export const createBasePoint: BaseLayerFn<BasePointContext> = ({
   const circleGClassName = createClassName(pluginName, layerName, 'circleG')
   const circleClassName = createClassName(pluginName, layerName, 'circle')
 
-  // const axisSelection: d3.Selection<SVGGElement, any, any, any> = selection
-  //   .append('g')
-  //   .attr('clip-path', `url(#${clipPathID})`)
-  // const defsSelection: d3.Selection<SVGDefsElement, any, any, any> = axisSelection.append('defs')
-  // const dataAreaSelection: d3.Selection<SVGGElement, any, any, any> = axisSelection.append('g')
-  // const graphicSelection$: Subject<d3.Selection<SVGGElement, ComputedDatumGrid, any, any>> = new Subject()
-
   const { 
-    seriesSelection$,
-    axesSelection$,
     defsSelection$,
     graphicGSelection$
   } = gridSelectionsObservable({
@@ -264,7 +247,7 @@ export const createBasePoint: BaseLayerFn<BasePointContext> = ({
     })
   )
 
-  const clipPathSubscription = combineLatest({
+  combineLatest({
     defsSelection: defsSelection$,
     gridAxesSize: gridAxesSize$,
   }).pipe(
@@ -283,186 +266,37 @@ export const createBasePoint: BaseLayerFn<BasePointContext> = ({
     })
   })
 
-  const highlightTarget$ = styles$.pipe(
-    takeUntil(destroy$),
-    map(d => d.highlightTarget),
-    distinctUntilChanged()
-  )
-  
   const graphicSelection$ = combineLatest({
-    graphicGSelection: graphicGSelection$,
-    visibleComputedAxesData: visibleComputedAxesData$,
-    graphicReverseScale: graphicReverseScale$,
-    styles: styles$,
-    theme: theme$,
-    basePointParams: basePointParams$,
-  }).pipe(
-    takeUntil(destroy$),
-    switchMap(async (d) => d),
-    map(data => {
-      return renderPoint({
-        graphicGSelection: data.graphicGSelection,
-        circleGClassName,
-        circleClassName,
-        visibleComputedAxesData: data.visibleComputedAxesData,
-        basePointParams: data.basePointParams,
-        styles: data.styles,
-        theme: data.theme,
-        graphicReverseScale: data.graphicReverseScale
+    graphicGSelection: graphicGSelection$, visibleComputedAxesData: visibleComputedAxesData$,
+    graphicReverseScale: graphicReverseScale$, styles: styles$, theme: theme$, basePointParams: basePointParams$
+  }).pipe(map(data => {
+    const circles = renderPoint({ ...data, circleGClassName, circleClassName })
+    data.graphicGSelection.selectAll<SVGPathElement, ComputedDatumGrid>('path.hit')
+      .on('mouseover mousemove mouseout click', (event: MouseEvent, target) => {
+        eventTrigger$.next({ pluginName, layerName, target, event,
+          eventName: event.type as 'mouseover' | 'mousemove' | 'mouseout' | 'click' })
       })
-    })
-  )
+    return { circles, params: data.basePointParams }
+  }))
 
-  combineLatest({
-    graphicSelection: graphicSelection$,
-    computedData: computedData$,
-    SeriesDataMap: SeriesDataMap$,
-    CategoryDataMap: CategoryDataMap$,
-    highlightTarget: highlightTarget$
-  }).pipe(
-    takeUntil(destroy$),
-    switchMap(async (d) => d),
-  ).subscribe(data => {
-    
-    data.graphicSelection
-      .on('mouseover', (event, datum) => {
-        // event.stopPropagation()
-  
-        eventTrigger$.next({
-          // type: 'grid',
-          // eventName: 'mouseover',
-          // pluginName,
-          // highlightTarget: data.highlightTarget,
-          // datum,
-          // gridIndex: datum.gridIndex,
-          // series: data.SeriesDataMap.get(datum.seriesLabel)!,
-          // seriesIndex: datum.seriesIndex,
-          // seriesLabel: datum.seriesLabel,
-          // group: data.CategoryDataMap.get(datum.groupLabel)!,
-          // groupIndex: datum.groupIndex,
-          // groupLabel: datum.groupLabel,
-          // event,
-          // data: data.computedData
-          eventName: 'mouseover',
-          pluginName,
-          layerName,
-          target: datum,
-          event
-        })
-      })
-      .on('mousemove', (event, datum) => {
-        // event.stopPropagation()
-
-        eventTrigger$.next({
-          // type: 'grid',
-          // eventName: 'mousemove',
-          // pluginName,
-          // highlightTarget: data.highlightTarget,
-          // data: data.computedData,
-          // datum,
-          // gridIndex: datum.gridIndex,
-          // series: data.SeriesDataMap.get(datum.seriesLabel)!,
-          // seriesIndex: datum.seriesIndex,
-          // seriesLabel: datum.seriesLabel,
-          // group: data.CategoryDataMap.get(datum.groupLabel)!,
-          // groupIndex: datum.groupIndex,
-          // groupLabel: datum.groupLabel,
-          // event
-          eventName: 'mousemove',
-          pluginName,
-          layerName,
-          target: datum,
-          event
-        })
-      })
-      .on('mouseout', (event, datum) => {
-        // event.stopPropagation()
-
-        eventTrigger$.next({
-          // type: 'grid',
-          // eventName: 'mouseout',
-          // pluginName,
-          // highlightTarget: data.highlightTarget,
-          // datum,
-          // gridIndex: datum.gridIndex,
-          // series: data.SeriesDataMap.get(datum.seriesLabel)!,
-          // seriesIndex: datum.seriesIndex,
-          // seriesLabel: datum.seriesLabel,
-          // group: data.CategoryDataMap.get(datum.groupLabel)!,
-          // groupIndex: datum.groupIndex,
-          // groupLabel: datum.groupLabel,
-          // event,
-          // data: data.computedData
-          eventName: 'mouseout',
-          pluginName,
-          layerName,
-          target: datum,
-          event
-        })
-      })
-      .on('click', (event, datum) => {
-        // event.stopPropagation()
-
-        eventTrigger$.next({
-          // type: 'grid',
-          // eventName: 'click',
-          // pluginName,
-          // highlightTarget: data.highlightTarget,
-          // datum,
-          // gridIndex: datum.gridIndex,
-          // series: data.SeriesDataMap.get(datum.seriesLabel)!,
-          // seriesIndex: datum.seriesIndex,
-          // seriesLabel: datum.seriesLabel,
-          // group: data.CategoryDataMap.get(datum.groupLabel)!,
-          // groupIndex: datum.groupIndex,
-          // groupLabel: datum.groupLabel,
-          // event,
-          // data: data.computedData
-          eventName: 'click',
-          pluginName,
-          layerName,
-          target: datum,
-          event
-        })
-      })
-
+  combineLatest([graphicSelection$, gridHighlightState$, styles$]).pipe(
+    debounceTime(0), takeUntil(destroy$)
+  ).subscribe(([{ circles, params }, { ids, directId }, styles]) => {
+    const duration = ids.size ? styles.highlightEnterDuration : styles.highlightLeaveDuration
+    const opacity = (d: ComputedDatumGrid) => ids.has(d.id) ? 1
+      : params.onlyShowHighlighted ? 0 : ids.size ? styles.unhighlightedOpacity : 1
+    const enlarged = (d: ComputedDatumGrid) => params.radius > 0 && d.id === directId
+    const radius = (d: ComputedDatumGrid) => params.radius + (enlarged(d) ? POINT_RADIUS_INCREASE : 0)
+    const strokeWidth = (d: ComputedDatumGrid) => highlightStrokeWidth(params.strokeWidth,
+      enlarged(d) && params.strokeColorType !== 'none' ? 1 : 0)
+    circles.interrupt('highlight')
+    if (duration) {
+      circles.transition('highlight').duration(duration)
+        .style('opacity', opacity).attr('r', radius).attr('stroke-width', strokeWidth)
+    } else {
+      circles.style('opacity', opacity).attr('r', radius).attr('stroke-width', strokeWidth)
+    }
   })
 
-  // const datumList$ = computedData$.pipe(
-  //   takeUntil(destroy$),
-  //   map(d => d.flat())
-  // )
-  // const highlight$ = highlightObservable({ datumList$, fullChartParams$, eventTrigger$: store.eventTrigger$ })
-  // const highlightSubscription = gridHighlight$.subscribe()
-  const onlyShowHighlighted$ = basePointParams$.pipe(
-    takeUntil(destroy$),
-    map(d => d.onlyShowHighlighted),
-    distinctUntilChanged()
-  )
-  
-  combineLatest({
-    graphicSelection: graphicSelection$,
-    highlight: gridHighlight$.pipe(
-      map(data => data.map(d => d.id))
-    ),
-    onlyShowHighlighted: onlyShowHighlighted$,
-    // basePointParams: basePointParams$,
-    styles: styles$
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
-  ).subscribe(data => {
-    highlightPoint({
-      selection: data.graphicSelection,
-      ids: data.highlight,
-      onlyShowHighlighted: data.onlyShowHighlighted,
-      // basePointParams: data.basePointParams,
-      styles: data.styles
-    })
-  })
-
-  return () => {
-    destroy$.next(undefined)
-    // highlightSubscription.unsubscribe()
-  }
+  return () => destroy$.next(undefined)
 }

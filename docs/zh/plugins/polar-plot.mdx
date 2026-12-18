@@ -52,6 +52,10 @@ polar.showOnly(['RadialStackedBar', 'PolarAxis'])
 | 放射長條圖（#69） | `RadialBar` + `PolarAxis` | 各類別占據一個扇區，同類別內的多個系列並排成弧形長條；`innerRadius: 'auto'` 會自動留出中心空間。 |
 | 放射堆疊長條圖（#95） | `RadialStackedBar` + `PolarAxis` | 將同類別的各系列依半徑向外堆疊；支援 `stackNormalize`（100% 百分比堆疊）、`stackOffset` 與 `stackGroups`（分組堆疊），語意與 `GridPlot` 一致。 |
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。`Radar` 會加粗包含該筆資料的多邊形輪廓並提高填色不透明度。只有直接命中的頂點放大，其他頂點依選取範圍淡化。`RadialBar` 和 `RadialStackedBar` 保留原尺寸與既有描邊。
+
 ## Plugin 參數
 
 | 參數 | 型別 | 預設值 | 說明 |

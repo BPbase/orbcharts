@@ -14,6 +14,47 @@ function projection(chart: Locator) {
 }
 
 for (const renderer of ['svg', 'canvas']) {
+  test('ScatterPlot highlights the trajectory but only enlarges the hit point ' + renderer, async ({ page }) => {
+    await page.goto('/visual?case=scatter-connected-line&renderer=' + renderer)
+    await page.waitForFunction(() => Reflect.get(window, '__visualReady'))
+    const chart = page.locator('[data-visual-chart]')
+    const project = projection(chart)
+    const points = await Promise.all([project(0, 41, 58), project(0, 49, 62), project(0, 18, 39)])
+    const state = () => chart.evaluate((el, [a, b, c]) => {
+      const dots = el.querySelector('.orbcharts-ScatterPlot-Point')!
+      const lines = el.querySelector('.orbcharts-ScatterPlot-ConnectedLine')!
+      const canvas = dots.querySelector('canvas')
+      if (canvas) {
+        const pixel = (layer: HTMLCanvasElement, x: number, y: number) => {
+          const rect = layer.getBoundingClientRect()
+          return layer.getContext('2d')!.getImageData(x - rect.left, y - rect.top, 1, 1).data[3]
+        }
+        const marks = [a, b, c].map(({ x, y }) =>
+          pixel(canvas, x, y) < 150 ? '-' : pixel(canvas, x + 6, y) > 100 ? '+' : 'o')
+        const midX = (a.x + b.x) / 2, midY = (a.y + b.y) / 2
+        const alpha = Array.from({ length: 9 }, (_, i) =>
+          pixel(lines.querySelector('canvas')!, midX, midY + i - 4)).reduce((sum, v) => sum + v)
+        return [marks.join(''), Math.round(alpha / 255 / Math.hypot(1, (a.y - b.y) / (a.x - b.x)))]
+      }
+      const circles = Array.from(dots.querySelectorAll('circle'))
+      const marks = [a, b, c].map(({ x, y }) => {
+        const dot = circles.find(p => Math.hypot(p.getScreenCTM()!.e - x, p.getScreenCTM()!.f - y) < 1)!
+        return Number(getComputedStyle(dot).opacity) < 0.6 ? '-' : dot.r.baseVal.value > 5 ? '+' : 'o'
+      })
+      return [marks.join(''), parseFloat(getComputedStyle(lines.querySelector('path')!).strokeWidth)]
+    }, points)
+    await expect.poll(state).toEqual(['ooo', 2])
+    await page.mouse.move(points[0].x, points[0].y)
+    await expect.poll(state).toEqual(['+--', 3])
+    await page.evaluate(() => window.__visualUpdatePlot!({ styles: { highlightTarget: 'series' } }))
+    await expect.poll(state).toEqual(['+o-', 3])
+    await page.mouse.move(points[1].x, points[1].y)
+    await expect.poll(state).toEqual(['o+-', 3])
+    // Just outside the original 5 px radius, still inside the enlarged circle.
+    await page.mouse.move(points[1].x, points[1].y + 6)
+    await expect.poll(state).toEqual(['ooo', 2])
+  })
+
   test('ScatterPlot keeps shared titles, guides and hit targets aligned in series panels ' + renderer, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))

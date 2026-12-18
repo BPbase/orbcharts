@@ -40,6 +40,10 @@ plot.updateParams({ Milestone: { timeDimension: 'end' } })
 plot.showOnly(['Milestone', 'TimeAxis'])
 ```
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。`TaskBar`、`Milestone` 與文字依資料 ID 一起回應。`TimeBubble` 保留原有大小，`ReferenceLine` 不參與選取。若要同時強調一組任務，可設為 `'series'`。
+
 ## 圖層與參數
 
 | 圖層 | 參數與預設值 | 用途 |

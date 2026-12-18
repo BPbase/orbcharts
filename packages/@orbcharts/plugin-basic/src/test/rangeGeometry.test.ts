@@ -56,9 +56,12 @@ describe('RangeArea', () => {
     expect(a.points[3]).toEqual(b.points[5])
     expect(b.points[1]).toEqual([10, 80])
     expect(a.opacity).toBe(0.4)
+    expect(a.band).toBe(b.band)
+    expect(a.band).toEqual([a.datum, b.datum])
   })
   it('缺失類別與無效端點會中斷色帶，孤立觀測仍有寬度', () => {
     const marks = bandMarks(project([[datum(0, [1, 2]), datum(1, [null, 3]), datum(2, [3, 6]), datum(4, [4, 5])]], [0, 1]), 1)
+    for (const mark of marks) expect(mark.band).toEqual([mark.datum])
     expect(marks.map(m => [m.points[0][0], m.points[2][0]])).toEqual([[-0.5, 0.5], [19.5, 20.5], [39.5, 40.5]])
   })
 })

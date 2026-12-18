@@ -1,4 +1,4 @@
-import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
+import { createTreeHighlight } from '../treeHighlight'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext, validateObject } from '@orbcharts/core'
@@ -102,7 +102,8 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
     }
   }
 
-  const motion = createHighlightMotion(() => draw())
+  const motion = createTreeHighlight(draw)
+  const strokeWidth = (d: TreeNode) => d.collapsed ? Math.max(2, params.nodeStrokeWidth) : params.nodeStrokeWidth
   function draw () {
     if (svg && linksG && nodesG) {
       linksG.selectAll<SVGLineElement, TreeLink>(`line.${linkClassName}`)
@@ -115,24 +116,29 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
         .attr('y2', d => d.target.y ?? 0)
         .attr('stroke', colors.link)
         .attr('stroke-width', params.linkWidth)
-        .attr('stroke-opacity', d => params.linkOpacity * Math.min(motion.getOpacity(d.source.id), motion.getOpacity(d.target.id)))
+        .attr('stroke-opacity', d => motion.linkOpacity(d.source.id, d.target.id, params.linkOpacity))
       const groups = nodesG.selectAll<SVGGElement, TreeNode>(`g.${nodeClassName}`)
         .data(nodes, d => d.id)
         .join(enter => {
           const g = enter.append('g').classed(nodeClassName, true)
-          g.append('circle')
+          g.append('circle').attr('pointer-events', 'none')
+          g.append('ellipse').attr('fill', 'transparent')
           g.append('text').attr('dominant-baseline', 'central').attr('font-family', 'sans-serif')
             .style('pointer-events', 'none')
           return g
         })
         .attr('transform', d => `translate(${d.x ?? 0},${d.y ?? 0})`)
-        .attr('opacity', d => motion.getOpacity(d.id))
+        .attr('opacity', d => motion.nodeOpacity(d.id))
         .style('cursor', d => params.collapsible && d.childCount > 0 ? 'pointer' : 'default')
       groups.select('circle')
-        .attr('r', params.nodeRadius)
+        .attr('r', d => motion.radius(d.id, params.nodeRadius))
         .attr('fill', d => d.collapsed ? colors.background : d.datum.color)
         .attr('stroke', d => d.collapsed ? d.datum.color : colors.stroke)
-        .attr('stroke-width', d => d.collapsed ? Math.max(2, params.nodeStrokeWidth) : params.nodeStrokeWidth)
+        .attr('stroke-width', d => motion.strokeWidth(d.id, strokeWidth(d)))
+      groups.select('ellipse')
+        .attr('rx', params.nodeRadius).attr('ry', params.nodeRadius)
+        .attr('stroke', colors.stroke === 'none' ? 'none' : 'transparent')
+        .attr('stroke-width', strokeWidth)
       groups.select('text')
         .text(d => params.labelVisible ? d.datum.name : '')
         .attr('x', params.nodeRadius + params.labelOffset)
@@ -145,7 +151,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
       ctx.lineWidth = params.linkWidth
       ctx.strokeStyle = colors.link
       for (const link of links) {
-        ctx.globalAlpha = params.linkOpacity * Math.min(motion.getOpacity(link.source.id), motion.getOpacity(link.target.id))
+        ctx.globalAlpha = motion.linkOpacity(link.source.id, link.target.id, params.linkOpacity)
         ctx.beginPath()
         ctx.moveTo(link.source.x ?? 0, link.source.y ?? 0)
         ctx.lineTo(link.target.x ?? 0, link.target.y ?? 0)
@@ -155,14 +161,14 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
       ctx.textBaseline = 'middle'
       ctx.textAlign = 'left'
       for (const node of nodes) {
-        ctx.globalAlpha = motion.getOpacity(node.id)
+        ctx.globalAlpha = motion.nodeOpacity(node.id)
         ctx.beginPath()
-        ctx.arc(node.x ?? 0, node.y ?? 0, params.nodeRadius, 0, Math.PI * 2)
+        ctx.arc(node.x ?? 0, node.y ?? 0, motion.radius(node.id, params.nodeRadius), 0, Math.PI * 2)
         ctx.fillStyle = node.collapsed ? colors.background : node.datum.color
         ctx.fill()
-        const strokeWidth = node.collapsed ? Math.max(2, params.nodeStrokeWidth) : params.nodeStrokeWidth
-        if (strokeWidth > 0) {
-          ctx.lineWidth = strokeWidth
+        const width = motion.strokeWidth(node.id, strokeWidth(node))
+        if (width > 0 && (node.collapsed || colors.stroke !== 'none')) {
+          ctx.lineWidth = width
           ctx.strokeStyle = node.collapsed ? node.datum.color : colors.stroke
           ctx.stroke()
         }
@@ -256,13 +262,13 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Hierar
 
   // highlight：未 highlight 的節點與連線降低透明度
   combineLatest({
-    highlight: context.treeHighlight$,
+    highlight: context.treeHighlightState$,
     plugin: props.pluginParams$
   }).pipe(
     debounceTime(0),
     takeUntil(destroy$)
   ).subscribe(({ highlight, plugin }) => {
-    motion.update(highlight.map(d => d.id), plugin.styles)
+    motion.update(highlight, plugin.styles)
   })
 
   return () => {

@@ -19,7 +19,7 @@ import { SERIES_MODES, separateByRule } from '../../utils/panel/grouping'
 import { rangePanels } from '../../baseLayers/rangePanels'
 import {
   fontSizePxObservable,
-  highlightObservable,
+  plotHighlightState,
   seriesDataMapObservable
 } from '../../utils/observables'
 import {
@@ -145,12 +145,6 @@ export const RangePlot = definePlotPlugin<
 
     const SeriesDataMap$ = seriesDataMapObservable({ datumList$ }).pipe(shareReplay(1))
 
-    const gridHighlight$ = highlightObservable({
-      datumList$,
-      styles$: props.pluginParams$.pipe(map(p => p.styles)),
-      event$: props.context.event$
-    }).pipe(shareReplay(1))
-
     const seriesLabels$ = seriesLabelsObservable({ computedData$ })
 
     // 依 categoryIndex 整理所有 series 的類別（series 模型不補空資料，第一個 series 不一定含有所有類別）
@@ -228,6 +222,11 @@ export const RangePlot = definePlotPlugin<
       afterAxes,
       shareReplay({ bufferSize: 1, refCount: true })
     )
+    const gridHighlightState$ = plotHighlightState(props, combineLatest([visibleComputedData$, categoryScaleDomainValue$]).pipe(
+      map(([groups, [lo, hi]]) => groups.flat().filter(d => d.categoryIndex >= lo && d.categoryIndex <= hi))
+    ))
+    const gridHighlight$ = gridHighlightState$.pipe(map(state => state.rows))
+
     const extendsContext: RangePlotExtendContext = {
       categoryLink,
       axisOwner: autoPadding.owner,
@@ -240,6 +239,7 @@ export const RangePlot = definePlotPlugin<
       computedData$,
       fontSizePx$,
       containerSize$,
+      gridHighlightState$,
       gridHighlight$,
       gridContainerPosition$,
       rangePanels$,

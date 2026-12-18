@@ -2,7 +2,7 @@ import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { combineLatest, debounceTime, distinctUntilChanged, map, shareReplay } from 'rxjs'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
-import { layoutObservable, highlightObservable } from '../../utils/observables'
+import { layoutObservable, plotHighlightState } from '../../utils/observables'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import type { ComputedDatumSeries } from '../../types/ComputedData'
 import { DEFAULT_ORBIT_PLOT_PARAMS } from './defaults'
@@ -87,12 +87,8 @@ export const OrbitPlot = definePlotPlugin<OrbitPlotExtendContext, OrbitPlotPlugi
       shareReplay(1)
     )
 
-    const seriesHighlight$ = highlightObservable({
-      datumList$: computedData$,
-      styles$: props.pluginParams$.pipe(map(params => params.styles)),
-      event$: props.context.event$
-    }).pipe(
-      shareReplay(1)
+    const seriesHighlight$ = plotHighlightState(props, computedData$.pipe(map(rows => rows.filter(d => d.visible)))).pipe(
+      map(state => state.rows)
     )
 
     const orbitLayout$ = combineLatest({

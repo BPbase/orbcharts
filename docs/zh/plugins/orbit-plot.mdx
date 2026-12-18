@@ -70,6 +70,10 @@ new OrbitPlot({ OrbitRing: {}, OrbitBubble: {}, radiusBy: 'value' })
 
 在執行期以 `updateParams({ radiusBy })` 切換時，泡泡從目前的位置以動畫移動到新的軌道。
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。氣泡和所屬文字一起回應，保留原始半徑與軌道配置。`OrbitRing` 的背景軌道與刻度不參與淡化。`'series'` 依資料系列選取，即使 `radiusBy` 設為 `'value'` 也一樣。
+
 ## Plugin 參數
 
 | 參數 | 型別 | 預設值 | 說明 |

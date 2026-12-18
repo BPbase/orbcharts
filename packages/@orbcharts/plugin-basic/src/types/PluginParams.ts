@@ -89,11 +89,19 @@ export interface Layout extends Padding {
 
 export type HighlightTarget = 'series' | 'category' | 'datum' | 'none'
 
+export interface HighlightSelection {
+  ids: ReadonlySet<string>
+  directId: string | null
+}
+
 export interface GraphicStyles {
   /** 留白：像素或百分比（例如 '30%'，相對於圖表的寬或高），可用來把多個 Plugin 排成不同的面板 */
   padding: PaddingParam,
+  /** 選取範圍。datum 選單筆資料，series 選同系列，category 選同類別，none 關閉強調。 */
   highlightTarget: HighlightTarget
+  /** 移出時，datum 依 ID 或名稱選取，series 或 category 依該維度名稱選取。預設 null 表示清除。 */
   highlightDefault: string | null
+  /** 未選取圖形的不透明度上限（0–1），預設 0.3。原本較淡的圖形維持原值。 */
   unhighlightedOpacity: number
   /** 圖形進場與資料變化的動畫時間（毫秒），預設 500。 */
   transitionDuration: number

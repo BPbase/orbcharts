@@ -21,7 +21,7 @@ import {
   containerSizeObservable,
   layoutObservable,
   fontSizePxObservable,
-  highlightObservable,
+  plotHighlightState,
   seriesDataMapObservable
 } from '../../utils/observables'
 import {
@@ -147,14 +147,8 @@ export const PartitionPlot = definePlotPlugin<
       shareReplay(1)
     )
 
-    const seriesHighlight$ = highlightObservable({
-      datumList$,
-      styles$: props.pluginParams$.pipe(
-        map(pluginParams => pluginParams.styles)
-      ),
-      event$: props.context.event$
-    }).pipe(
-      shareReplay(1)
+    const seriesHighlight$ = plotHighlightState(props, visibleComputedSortedData$.pipe(map(groups => groups.flat()))).pipe(
+      map(state => state.rows)
     )
 
     const seriesLabels$ = seriesLabelsObservable({

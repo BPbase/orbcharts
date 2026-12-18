@@ -89,8 +89,18 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | 資料圖形的繪製方式（`Sankey` 與 `Alluvial` 皆支援 `svg` 與 `canvas`，可在執行期切換） |
-| `styles` | `GraphicStyles` | `padding: 24`、`unhighlightedOpacity: 0.25`、`transitionDuration: 500` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `styles` | `GraphicStyles` | `padding: 24`、`unhighlightedOpacity: 0.3`、`transitionDuration: 500` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的節點或邊 |
+
+### 滑鼠高亮
+
+預設 `styles.highlightTarget: 'datum'` 依 ID 選取。移到節點時，直接相連的流量帶和另一端的節點會一起強調。移到流量帶時，只強調該帶與兩端節點。Sankey 與 Alluvial 都使用 `linkHighlightOpacity`，流量帶寬度不變。
+
+`'series'` 依系列選取，`'category'` 依事件目標的類別選取，缺少類別欄位時依 ID。舊選項 `'group'` 沿用 ID 比對。
+
+`styles.highlightDefault` 預設為 `null`。指定 ID 或系列名稱後，滑鼠移出時會回到符合任一條件的可見資料。`'none'` 會關閉高亮，包括預設目標，Tooltip 仍可使用。
+
+`styles.unhighlightedOpacity` 是未選取圖形的不透明度上限，預設由 `0.25` 調整為 `0.3`。例如原始不透明度為 `0.45` 和 `0.15` 的圖形，淡化後分別為 `0.3` 和 `0.15`。明寫 `0.25` 可沿用舊參數值，無法完全重現舊版的乘法效果。
 
 ## Layer 參數
 

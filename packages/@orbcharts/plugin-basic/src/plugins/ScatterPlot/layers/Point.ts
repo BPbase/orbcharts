@@ -1,4 +1,4 @@
-import { highlightOpacity } from '../../../utils/highlightOpacity'
+import { POINT_RADIUS_INCREASE, highlightStrokeWidth } from '../../../../../../shared/highlight'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -33,7 +33,8 @@ type ClipPathDatum = {
 const pluginName = 'ScatterPlot'
 const layerName = 'Point'
 
-function renderDots ({ graphicGSelection, circleGClassName, circleClassName, visibleComputedXYData, layerParams, styles, theme, graphicReverseScale }: {
+function renderDots ({ onPointer, graphicGSelection, circleGClassName, circleClassName, visibleComputedXYData, layerParams, styles, theme, graphicReverseScale }: {
+  onPointer: (event: MouseEvent, target: ComputedDatumMultivariate) => void
   graphicGSelection: d3.Selection<SVGGElement, any, any, any>
   circleGClassName: string
   circleClassName: string
@@ -98,11 +99,24 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, vis
               },
               exit => exit.remove()
             )
+            .attr('pointer-events', 'none')
             .attr('r', layerParams.radius)
             .attr('fill', (d, i) => getDatumColor({ datum: d, colorType: layerParams.fillColorType, theme }))
             .attr('stroke', (d, i) => getDatumColor({ datum: d, colorType: layerParams.strokeColorType, theme }))
             .attr('stroke-width', layerParams.strokeWidth)
             .attr('transform', `scale(${graphicReverseScale[categoryIndex]?.[0] ?? 1}, ${graphicReverseScale[categoryIndex]?.[1] ?? 1})`)
+
+          // Keep the hit geometry independent of the highlighted radius.
+          d3.select(g[i]).selectAll<SVGEllipseElement, typeof d>('ellipse')
+            .data([d]).join('ellipse')
+            // A layer toggle can reuse the SVG nodes with a new event stream.
+            .on('mouseover mousemove mouseout click', onPointer)
+            .attr('rx', layerParams.radius).attr('ry', layerParams.radius)
+            .attr('transform', circle.attr('transform'))
+            .attr('fill', circle.attr('fill') === 'none' ? 'none' : 'transparent')
+            .attr('stroke', circle.attr('stroke') === 'none' ? 'none' : 'transparent')
+            .attr('stroke-width', layerParams.strokeWidth)
+            .style('vector-effect', 'non-scaling-stroke').style('cursor', 'pointer')
         })
     })
 
@@ -111,16 +125,6 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, vis
   return graphicCircleSelection
 }
 
-
-function highlightDots ({ selection, ids, styles }: {
-  selection: d3.Selection<SVGCircleElement, ComputedDatumMultivariate, any, any>
-  ids: string[]
-  styles: GraphicStyles
-}) {
-  const active = new Set(ids)
-  highlightOpacity(selection, active.size > 0, styles, d =>
-    !active.size ? 1 : active.has(d.id) ? 1 : styles.unhighlightedOpacity)
-}
 
 function renderClipPath ({ defsSelection, clipPathData }: {
   defsSelection: d3.Selection<SVGDefsElement, any, any, any>
@@ -221,8 +225,8 @@ export const Point = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPara
         defsSelection: defsSelection$,
         layout: context.layout$,
       }).pipe(
-        takeUntil(destroy$),
         debounceTime(0),
+        takeUntil(destroy$),
       ).subscribe(data => {
         // 外層的遮罩
         const clipPathData = [{
@@ -246,10 +250,13 @@ export const Point = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPara
         ),
         theme: context.theme$
       }).pipe(
-        takeUntil(destroy$),
         debounceTime(0),
+        takeUntil(destroy$),
         map(data => {
           return renderDots({
+            onPointer(event, target) {
+              context.eventTrigger$.next({ eventName: event.type as EventData['eventName'], pluginName, layerName, target, event })
+            },
             graphicGSelection: data.graphicGSelection,
             circleGClassName,
             circleClassName,
@@ -262,215 +269,16 @@ export const Point = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPara
         })
       )
 
-      const valueLabels$ = context.valueLabels$.pipe(
-        takeUntil(destroy$),
-        map(valueLabels => {
-          return [
-            valueLabels[0] ?? 'X',
-            valueLabels[1] ?? 'Y'
-          ]
-        }),
-        distinctUntilChanged((a, b) => a[0] === b[0] && a[1] === b[1])
-      )
-
-      const highlightTarget$ = pluginParams$.pipe(
-        takeUntil(destroy$),
-        map(d => d.styles.highlightTarget),
-        distinctUntilChanged()
-      )
-
-      combineLatest({
-        graphicSelection: graphicSelection$,
-        computedData: context.computedData$,
-        // CategoryDataMap: context.CategoryDataMap$,
-        highlightTarget: highlightTarget$,
-        valueLabels: valueLabels$
-      }).pipe(
-        takeUntil(destroy$),
-        debounceTime(0),
-      ).subscribe(data => {
-
-        data.graphicSelection
-          .on('mouseover', (event, datum) => {
-            // event.stopPropagation()
-            // console.log({
-            //   type: 'multiValue',
-            //   eventName: 'mouseover',
-            //   pluginName,
-            //   highlightTarget: data.highlightTarget,
-            //   datum,
-            //   category: data.CategoryDataMap.get(datum.categoryLabel)!,
-            //   categoryIndex: datum.categoryIndex,
-            //   categoryLabel: datum.categoryLabel,
-            //   data: data.computedData,
-            //   event,
-            // })
-            context.eventTrigger$.next({
-              // type: 'multiValue',
-              // eventName: 'mouseover',
-              // pluginName,
-              // highlightTarget: data.highlightTarget,
-              // valueDetail: [
-              //   {
-              //     value: datum.value[0],
-              //     valueIndex: 0,
-              //     valueLabel: data.valueLabels[0]
-              //   },
-              //   {
-              //     value: datum.value[1],
-              //     valueIndex: 1,
-              //     valueLabel: data.valueLabels[1]
-              //   }
-              // ],
-              // datum,
-              // category: data.CategoryDataMap.get(datum.categoryLabel)!,
-              // categoryIndex: datum.categoryIndex,
-              // categoryLabel: datum.categoryLabel,
-              // data: data.computedData,
-              // event,
-              eventName: 'mouseover',
-              pluginName,
-              layerName,
-              target: datum,
-              event
-            })
-          })
-          .on('mousemove', (event, datum) => {
-            // event.stopPropagation()
-
-            context.eventTrigger$.next({
-              // type: 'multiValue',
-              // eventName: 'mousemove',
-              // pluginName,
-              // highlightTarget: data.highlightTarget,
-              // valueDetail: [
-              //   {
-              //     value: datum.value[0],
-              //     valueIndex: 0,
-              //     valueLabel: data.valueLabels[0]
-              //   },
-              //   {
-              //     value: datum.value[1],
-              //     valueIndex: 1,
-              //     valueLabel: data.valueLabels[1]
-              //   }
-              // ],
-              // datum,
-              // category: data.CategoryDataMap.get(datum.categoryLabel)!,
-              // categoryIndex: datum.categoryIndex,
-              // categoryLabel: datum.categoryLabel,
-              // data: data.computedData,
-              // event,
-              eventName: 'mousemove',
-              pluginName,
-              layerName,
-              target: datum,
-              event
-            })
-          })
-          .on('mouseout', (event, datum) => {
-            // event.stopPropagation()
-
-            context.eventTrigger$.next({
-              // type: 'multiValue',
-              // eventName: 'mouseout',
-              // pluginName,
-              // highlightTarget: data.highlightTarget,
-              // valueDetail: [
-              //   {
-              //     value: datum.value[0],
-              //     valueIndex: 0,
-              //     valueLabel: data.valueLabels[0]
-              //   },
-              //   {
-              //     value: datum.value[1],
-              //     valueIndex: 1,
-              //     valueLabel: data.valueLabels[1]
-              //   }
-              // ],
-              // datum,
-              // category: data.CategoryDataMap.get(datum.categoryLabel)!,
-              // categoryIndex: datum.categoryIndex,
-              // categoryLabel: datum.categoryLabel,
-              // data: data.computedData,
-              // event,
-              eventName: 'mouseout',
-              pluginName,
-              layerName,
-              target: datum,
-              event
-            })
-          })
-          .on('click', (event, datum) => {
-            // event.stopPropagation()
-
-            context.eventTrigger$.next({
-              // type: 'multiValue',
-              // eventName: 'click',
-              // pluginName,
-              // highlightTarget: data.highlightTarget,
-              // valueDetail: [
-              //   {
-              //     value: datum.value[0],
-              //     valueIndex: 0,
-              //     valueLabel: data.valueLabels[0]
-              //   },
-              //   {
-              //     value: datum.value[1],
-              //     valueIndex: 1,
-              //     valueLabel: data.valueLabels[1]
-              //   }
-              // ],
-              // datum,
-              // category: data.CategoryDataMap.get(datum.categoryLabel)!,
-              // categoryIndex: datum.categoryIndex,
-              // categoryLabel: datum.categoryLabel,
-              // data: data.computedData,
-              // event,
-              eventName: 'click',
-              pluginName,
-              layerName,
-              target: datum,
-              event
-            })
-          })
-
-      })
-
-      combineLatest({
-        graphicSelection: graphicSelection$,
-        highlight: context.highlight$.pipe(
-          map(data => data.map(d => d.id))
-        ),
-        styles: pluginParams$.pipe(
-          map(pluginName => pluginName.styles)
-        )
-      }).pipe(
-        takeUntil(destroy$),
-        switchMap(async d => d)
-      ).subscribe(data => {
-        highlightDots({
-          selection: data.graphicSelection,
-          ids: data.highlight,
-          styles: data.styles
+      combineLatest([graphicSelection$, context.highlightState$, layerParams$, pluginParams$])
+        .pipe(takeUntil(destroy$)).subscribe(([dots, { ids, directId }, params, { styles }]) => {
+          const duration = ids.size ? styles.highlightEnterDuration : styles.highlightLeaveDuration
+          const radius = (d: ComputedDatumMultivariate) => params.radius + POINT_RADIUS_INCREASE * Number(d.id === directId)
+          const width = (d: ComputedDatumMultivariate) => highlightStrokeWidth(params.strokeWidth, Number(d.id === directId))
+          const opacity = (d: ComputedDatumMultivariate) => !ids.size || ids.has(d.id) ? 1 : styles.unhighlightedOpacity
+          dots.interrupt('highlight')
+          if (duration) dots.transition('highlight').duration(duration).attr('r', radius).attr('stroke-width', width).style('opacity', opacity)
+          else dots.attr('r', radius).attr('stroke-width', width).style('opacity', opacity)
         })
-      })
-
-      // graphicGSelection$.subscribe(data => {
-      //   console.log('graphicGSelection$', data)
-      // })
-
-      // observer.visibleComputedXYData$.subscribe(data => {
-      //   console.log('visibleComputedXYData$', data)
-      // })
-
-      // observer.fullChartParams$.subscribe(data => {
-      //   console.log('fullChartParams$', data)
-      // })
-
-      // observer.layerParams$.subscribe(data => {
-      //   console.log('layerParams$', data)
-      // })
 
       return () => {
         destroy$.next(undefined)
@@ -500,7 +308,7 @@ export const Point = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPara
         styles$: pluginParams$.pipe(
           map(params => params.styles)
         ),
-        highlight$: context.highlight$,
+        highlightState$: context.highlightState$,
         eventTrigger$: context.eventTrigger$
       })
       return () => {

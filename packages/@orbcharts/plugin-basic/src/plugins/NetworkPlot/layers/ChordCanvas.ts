@@ -1,9 +1,9 @@
+import { highlightDuration, nodeOpacity, ribbonOpacity } from '../networkHighlight'
 import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
 import * as d3 from 'd3'
 import {
   combineLatest,
-  map,
   debounceTime,
   takeUntil,
   Observable,
@@ -11,9 +11,9 @@ import {
 } from 'rxjs'
 import type { EventData, Size, Theme } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
-import type { NetworkPlotChordParams } from '../types'
-import type { ComputedData, ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../../../types/ComputedData'
-import type { GraphicStyles, Layout } from '../../../types/PluginParams'
+import type { NetworkHighlight, NetworkPlotStyles, NetworkPlotChordParams } from '../types'
+import type { ComputedData } from '../../../types/ComputedData'
+import type { Layout } from '../../../types/PluginParams'
 import { getDatumColor } from '../../../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../../../utils/d3Utils'
 import { bindCanvasHoverEvents } from '../../../utils/canvasHoverEvents'
@@ -39,9 +39,8 @@ interface ChordCanvasContext {
   layerParams$: Observable<NetworkPlotChordParams>
   theme$: Observable<Theme>
   fontSizePx$: Observable<number>
-  graphHighlightNodes$: Observable<ComputedDatumGraphNode[]>
-  graphHighlightEdges$: Observable<ComputedDatumGraphEdge[]>
-  styles$: Observable<GraphicStyles>
+  graphHighlight$: Observable<NetworkHighlight>
+  styles$: Observable<NetworkPlotStyles>
   eventTrigger$: Subject<EventData<'graph'>>
 }
 
@@ -64,8 +63,7 @@ export function createChordCanvas ({
   layerParams$,
   theme$,
   fontSizePx$,
-  graphHighlightNodes$,
-  graphHighlightEdges$,
+  graphHighlight$,
   styles$,
   eventTrigger$
 }: ChordCanvasContext) {
@@ -88,34 +86,12 @@ export function createChordCanvas ({
   const motion = createHighlightValues(() => draw())
   const enter = createMarkEnter(() => draw())
 
-  let highlightNodeIds = new Set<string>()
-  let highlightEdgeIds = new Set<string>()
-  let unhighlightedOpacity = 0.3
+  let state: NetworkHighlight | undefined
 
   const draw = () => {
     motion.beginFrame()
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !layout || !currentParams || !currentTheme) return
-
-    const hasNodeHl = highlightNodeIds.size > 0
-    const hasEdgeHl = highlightEdgeIds.size > 0
-    const activeNodeIds = new Set<string>(highlightNodeIds)
-    if (hasEdgeHl) {
-      for (const r of ribbons) {
-        const eid = r.edgeDatum?.id ?? r.id
-        if (highlightEdgeIds.has(eid)) {
-          activeNodeIds.add(r.sourceNode.id)
-          activeNodeIds.add(r.targetNode.id)
-        }
-      }
-    } else if (hasNodeHl) {
-      for (const r of ribbons) {
-        if (highlightNodeIds.has(r.sourceNode.id) || highlightNodeIds.has(r.targetNode.id)) {
-          activeNodeIds.add(r.sourceNode.id)
-          activeNodeIds.add(r.targetNode.id)
-        }
-      }
-    }
 
     const arcGen = d3.arc<ChordGroupDatum>()
       .innerRadius(currentInnerR)
@@ -131,16 +107,7 @@ export function createChordCanvas ({
 
     // 1. 弦帶
     for (const r of ribbons) {
-      const eid = r.edgeDatum?.id ?? r.id
-      let alpha = currentParams.ribbonOpacity
-      if (hasNodeHl || hasEdgeHl) {
-        const connected = hasEdgeHl
-          ? highlightEdgeIds.has(eid)
-          : (highlightNodeIds.has(r.sourceNode.id) || highlightNodeIds.has(r.targetNode.id))
-        alpha = connected
-          ? Math.min(1, currentParams.ribbonOpacity + 0.25)
-          : currentParams.ribbonOpacity * unhighlightedOpacity
-      }
+      const alpha = ribbonOpacity(state, r.members, currentParams.ribbonOpacity)
       ctx.save()
       ctx.globalAlpha = motion.value(ribbonKey(r), alpha) * enter.alpha(ribbonKey(r))
       ctx.beginPath()
@@ -158,9 +125,7 @@ export function createChordCanvas ({
 
     // 2. 外環弧段
     for (const g of groups) {
-      const alpha = (!hasNodeHl && !hasEdgeHl) || activeNodeIds.has(g.id)
-        ? 1
-        : unhighlightedOpacity
+      const alpha = nodeOpacity(state, g.id)
       ctx.save()
       ctx.globalAlpha = motion.value('group:' + g.id, alpha) * enter.alpha('group:' + g.id)
       ctx.beginPath()
@@ -182,9 +147,7 @@ export function createChordCanvas ({
       ctx.textBaseline = 'middle'
       ctx.fontKerning = 'normal'
       for (const g of groups) {
-        const alpha = (!hasNodeHl && !hasEdgeHl) || activeNodeIds.has(g.id)
-          ? 1
-          : unhighlightedOpacity
+        const alpha = nodeOpacity(state, g.id)
         const t = computeChordLabelTransform(g, currentOuterR, currentParams.labelOffset)
         ctx.save()
         ctx.globalAlpha = motion.value('group:' + g.id, alpha) * enter.alpha('group:' + g.id)
@@ -211,8 +174,8 @@ export function createChordCanvas ({
     fontSizePx: fontSizePx$,
     styles: styles$
   }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
+    debounceTime(0),
+    takeUntil(destroy$)
   ).subscribe(data => {
 
     size = data.size
@@ -247,18 +210,9 @@ export function createChordCanvas ({
     ], data.styles.transitionDuration, getD3TransitionEase(data.styles.transitionEase))
   })
 
-  combineLatest({
-    highlightNodes: graphHighlightNodes$.pipe(map(data => data.map(d => d.id))),
-    highlightEdges: graphHighlightEdges$.pipe(map(data => data.map(d => d.id))),
-    styles: styles$
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
-  ).subscribe(data => {
-    highlightNodeIds = new Set(data.highlightNodes)
-    highlightEdgeIds = new Set(data.highlightEdges)
-    unhighlightedOpacity = data.styles.unhighlightedOpacity
-    motion.update(data.highlightNodes.length || data.highlightEdges.length ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration)
+  graphHighlight$.pipe(takeUntil(destroy$)).subscribe(next => {
+    state = next
+    motion.update(highlightDuration(next))
   })
 
   const hitTestCtx = document.createElement('canvas').getContext('2d')

@@ -21,6 +21,11 @@
 
 ### Changed
 
+- **Breaking change**　FlowPlot 和 SetPlot 的 `styles.unhighlightedOpacity` 預設由 `0.25` 改為 `0.3`。無關流量帶與集合填色改用不透明度上限，原始不透明度比上限低時維持原值。明寫 `0.25` 可保留舊參數值，無法完全還原舊版乘法效果。兩者仍預設以 `'datum'` 選取，保留 `'group'` 和 `'category'` 的既有比對方式。
+- **Breaking change**　NetworkPlot 的 `styles.highlightTarget` 預設改為 `'adjacent'`。節點會連同一階鄰居與直接連線一起強調，弧線與弦帶會連同兩端節點一起強調。力導向圖若只要單筆選取，請明寫 `'datum'`。Chord、ArcDiagram 明寫 `'datum'` 時不再展開鄰居，若要保留原本的相鄰效果，請改用 `'adjacent'` 或省略設定。其他 Plugin 的選項與預設值不變。
+- **DistributionPlot、MatrixPlot、TimelinePlot、OrbitPlot、PartitionPlot 與 HierarchyPlot 的強調效果更新**。`styles.highlightTarget` 預設仍為 `'datum'`。固定大小的點與樹節點在直接命中時放大，既有描邊同步加粗。分箱和統計圖形與所屬樣本聯動，Tree 與 ForceTree 強調直接相接的線。玫瑰圖可從標籤選取扇形。淡化不透明度改用上限，原本較淡的圖形不會變亮。設為 `'none'` 可關閉整個 Plugin 的強調，無法逐一關閉放大或連線效果。
+- **ScatterPlot、ScatterPlotWithHexbin、RankPlot、RacingPlot、RangePlot 與 PolarPlot 的預設強調效果改變**。`styles.highlightTarget` 仍為 `'datum'`。相關線段加粗、色帶與雷達圖填色加深，直接命中的固定大小圓點放大，既有描邊同步加粗。六角箱會聯動箱內資料，競賽長條與氣泡依目前影格選取。無關圖形的不透明度以 `unhighlightedOpacity` 為上限。需要整系列聯動時可用 `'series'`，關閉強調可用 `'none'`。
+- **GridPlot 的預設強調效果改變**。`styles.highlightTarget` 仍為 `'datum'`，Line、Area、StackedArea 會強調包含該筆資料的整段圖形，資料標籤同步淡化。只有直接命中的固定大小資料點半徑增加 2 px、既有描邊加粗 1 px，長條與氣泡維持原尺寸。`unhighlightedOpacity` 改為淡化後的不透明度上限。使用 `'series'` 可讓同系列的點全部保持清楚，`'none'` 可關閉整個 Plugin 的強調效果。
 - **GridPlot 與 ScatterPlot 分面共用軸標題**。每條軸的標題預設在整組外側置中，垂直軸在左側旋轉 −90°、右側旋轉 +90°。既有分面不再逐格重複標題，刻度仍逐格顯示。顯示 `PanelLabel` 時，自動列間額外留白由 8 px 增為 16 px。指定的列距與欄距保持原值。三種分面圖的面板標題在標題區內垂直置中，過長時以省略號截短。
 - **水平軸端點標題改在刻度外側另起一行**，預設沿繪圖區邊緣向內對齊。原本為標題預留的側邊空間可能縮小，上下留白可能增加。曾手動指定 `titleTextAnchor` 或 `titleOffset` 的圖表請核對對齊位置。
 - **圖軸標題的預設位置、字重與留白改變**。一般軸標題放在遠離兩軸交會處的端點，垂直軸標題水平向右延伸。GridPlot 橫向長條圖的數值軸在上方時，類別標題移到底端。可用 `titlePosition: 'start'` 固定在頂端，左軸可用 `titleTextAnchor: 'end'` 恢復向左延伸。標題間距預設為 8 px，可能改變可用繪圖區，既有 `titleOffset` 的位移方向保留。
@@ -42,6 +47,11 @@
 
 ### Fixed
 
+- 修正 NetworkPlot 明寫 `highlightTarget: 'datum'` 且有 `highlightDefault` 時，移入另一個 dataset 會讓未選取節點重複淡化的問題。移出後恢復原本的預設選取。
+- 修正 NetworkPlot 指定的 dataset 尚未載入或被清空時，因讀取不存在的節點而中斷資料更新的問題。
+- 修正 FlowPlot 與 SetPlot 在點擊圖形、移動滑鼠或更新 Layer 參數時遺失高亮，以及 SVG 流量帶置頂後移出未還原的問題。過濾掉的預設目標不再讓整張圖變淡。WordCloudPlot 會在更新排版後重新核對可見單字，避免留下無效的淡化狀態。
+- 修正 NetworkPlot 在 SVG 模式更新 ArcDiagram 或 Chord 的 Layer 參數後，舊圖形與滑鼠命中區域重複保留的問題。
+- 沿同一條折線或區域移動時，強調的資料點會跟隨最近的類別。GridPlot 的 Point 不再將缺值畫成零點，SVG 的 `onlyShowHighlighted` 在首次移入前也會隱藏未選取的點。
 - 修正 GridPlot、RangePlot 與 RankPlot 的 `CategoryZoom` 在縮放後拖曳時，可見類別數量忽多忽少的問題。等距類別軸平移到資料邊界時也會保留原本的類別數量。
 - 修正 ScatterPlot 同時更新資料與分面排列時，新面板刻度短暫沿用前一份資料的數值範圍，造成刻度與資料點、命中位置不一致的問題。
 - ScatterPlot 忽略 X 或 Y 缺值或無效的觀測，避免在零點產生圖形或命中區。篩選掉整個系列後，後續系列仍留在原本的格位。

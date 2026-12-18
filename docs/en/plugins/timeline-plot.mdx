@@ -40,6 +40,10 @@ plot.updateParams({ Milestone: { timeDimension: 'end' } })
 plot.showOnly(['Milestone', 'TimeAxis'])
 ```
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, `TaskBar`, `Milestone` and labels follow the same observation ID. `TimeBubble` keeps its size and `ReferenceLine` stays unchanged. Set `'series'` to highlight a group of tasks together.
+
 ## Layers and parameters
 
 | Layer | Parameters and defaults | Behavior |

@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -33,12 +34,8 @@ interface RenderDatum {
   arcLabels: string[]
   lineStartX: number
   lineStartY: number
-  lineStartMouseoverX: number
-  lineStartMouseoverY: number
   x: number
   y: number
-  mouseoverX: number
-  mouseoverY: number
   textWidth: number, // 文字寬度
   collisionShiftX: number // 避免碰撞的位移
   collisionShiftY: number
@@ -89,7 +86,6 @@ function makeRenderData ({ pieData, labelCentroidFactor, sizeScaleType, maxValue
         .cornerRadius(0)
 
       const [_x, _y] = arc!.centroid(d as any)
-      const [_mouseoverX, _mouseoverY] = [_x, _y]
       const arcLabel = layerParams.labelFn(d.data)
       return {
         pieDatum: d,
@@ -97,12 +93,8 @@ function makeRenderData ({ pieData, labelCentroidFactor, sizeScaleType, maxValue
         arcLabels: arcLabel.split('\n'),
         lineStartX: _x * lineStartCentroid,
         lineStartY: _y * lineStartCentroid,
-        lineStartMouseoverX: _mouseoverX * lineStartCentroid,
-        lineStartMouseoverY: _mouseoverY * lineStartCentroid,
         x: _x * labelCentroidFactor!,
         y: _y * labelCentroidFactor!,
-        mouseoverX: _mouseoverX * labelCentroidFactor!,
-        mouseoverY: _mouseoverY * labelCentroidFactor!,
         textWidth: 0, // 後面再做計算
         collisionShiftX: 0, // 後面再做計算
         collisionShiftY: 0, // 後面再做計算
@@ -323,59 +315,12 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
   ids: string[]
   pluginParams: PartitionPlotPluginParams
 }) {
-  const duration = ids.length ? pluginParams.styles.highlightEnterDuration : pluginParams.styles.highlightLeaveDuration
-  textSelection.interrupt('highlight')
-  lineSelection.interrupt('highlight')
-  
-  if (!ids.length) {
-    textSelection
-      .transition('highlight')
-      .duration(duration)
-      .attr('transform', (d) => {
-        return `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
-      })
-      .style('opacity', 1)
-    lineSelection
-      .transition('highlight')
-      .duration(duration)
-      .style('opacity', 1)
-    return
-  }
-
-  textSelection.each((d, i, n) => {
-    const segment = d3.select<SVGTextElement, RenderDatum>(n[i])
-
-    if (ids.includes(d.pieDatum.data.id)) {
-      segment
-        .transition('highlight').duration(duration)
-        .style('opacity', 1)
-        .attr('transform', (d) => {
-          return `translate(${d.mouseoverX + d.collisionShiftX},${d.mouseoverY + d.collisionShiftY})`
-        })
-    } else {
-      segment
-        .transition('highlight').duration(duration)
-        .style('opacity', pluginParams.styles.unhighlightedOpacity)
-        .attr('transform', (d) => {
-          return `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
-        })
-    }
-  })
-  lineSelection.each((d, i, n) => {
-    const segment = d3.select<SVGPolylineElement, RenderDatum>(n[i])
-
-    if (ids.includes(d.pieDatum.data.id)) {
-      segment
-        .transition('highlight').duration(duration)
-        .style('opacity', 1)
-    } else {
-      segment
-        .transition('highlight').duration(duration)
-        .style('opacity', pluginParams.styles.unhighlightedOpacity)
-    }
-  })
+  const active = new Set(ids)
+  const styles = pluginParams.styles
+  const opacity = (d: RenderDatum) => !active.size || active.has(d.pieDatum.data.id) ? 1 : styles.unhighlightedOpacity
+  highlightOpacity(lineSelection, active.size > 0, styles, opacity)
+  highlightOpacity(textSelection, active.size > 0, styles, opacity)
 }
-
 
 function createEachPieLabel (context: {
   containerSelection: d3.Selection<SVGGElement, any, any, unknown>
@@ -479,6 +424,12 @@ function createEachPieLabel (context: {
       fontSizePx: data.fontSizePx
     })
 
+    for (const eventName of ['mouseover', 'mousemove', 'mouseout', 'click'] as const) {
+      textSelection.on(eventName, (event: MouseEvent, datum) => {
+        context.eventTrigger$.next({ eventName, pluginName, layerName, target: datum.pieDatum.data, event })
+      })
+    }
+
     // 等 label 本身的 transition 結束後再進行碰撞檢測
     clearTimeout(collisionTimer)
     collisionTimer = setTimeout(() => {
@@ -491,6 +442,7 @@ function createEachPieLabel (context: {
 
     }, 1000)
 
+    lineSelection$.next(lineGSelection.selectAll<SVGPolylineElement, RenderDatum>('polyline'))
     textSelection$.next(textSelection)
     
   })

@@ -89,8 +89,18 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | Dataset index when using multi-dataset input |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering mode (`Sankey` and `Alluvial` support both `'svg'` and `'canvas'`, switchable at runtime) |
-| `styles` | `GraphicStyles` | `padding: 24`, `unhighlightedOpacity: 0.25`, `transitionDuration: 500` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `styles` | `GraphicStyles` | `padding: 24`, `unhighlightedOpacity: 0.3`, `transitionDuration: 500` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter visible nodes or edges |
+
+### Hover highlighting
+
+The default `styles.highlightTarget: 'datum'` matches by ID. Hovering a node highlights its incident bands and their endpoints. Hovering a band highlights that band and its two endpoints. Sankey and Alluvial use `linkHighlightOpacity` without changing band widths.
+
+`'series'` matches by series. `'category'` uses the event target’s category and falls back to ID if the field is absent. The legacy `'group'` option matches by ID.
+
+`styles.highlightDefault` defaults to `null`. Supply an ID or series name to restore all visible matches when the pointer leaves. `'none'` disables highlighting, including the default selection. Tooltips still work.
+
+`styles.unhighlightedOpacity` now caps unrelated marks at `0.3` by default, up from `0.25`. For example, fills with original opacities of `0.45` and `0.15` render at `0.3` and `0.15`. Explicitly setting `0.25` preserves the old parameter value but cannot fully reproduce the previous multiplication rule.
 
 ## Layer parameters
 

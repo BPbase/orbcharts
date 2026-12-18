@@ -1,5 +1,5 @@
 import { createProjectionDuration } from '../../../utils/projectionDuration'
-import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
+import { createSegmentHighlight } from '../../../baseLayers/segmentHighlight'
 import { select } from 'd3'
 import { combineLatest, debounceTime, distinctUntilChanged, map, shareReplay, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
@@ -61,7 +61,7 @@ export function rangeGraphic<P extends object>(
             .attr('clip-path', 'url(#' + clipId + ')')
             .attr('d', outline)
             .attr('fill', mark => mark.color)
-            .attr('opacity', mark => mark.opacity * highlight.getOpacity(mark.datum.id))
+            .attr('opacity', mark => opacity(mark))
         } else if (canvas) {
           const ctx = prepareCanvasContext(canvas, size)
           if (!ctx) return
@@ -69,7 +69,7 @@ export function rangeGraphic<P extends object>(
           ctx.translate(layout.left, layout.top)
           drawRangePanels(ctx, marks, m => {
             ctx.fillStyle = m.color
-            ctx.globalAlpha = m.opacity * highlight.getOpacity(m.datum.id)
+            ctx.globalAlpha = opacity(m)
             ctx.beginPath()
             ctx.moveTo(...m.points[0])
             for (let i = 1; i < m.points.length; i++) ctx.lineTo(...m.points[i])
@@ -112,13 +112,18 @@ export function rangeGraphic<P extends object>(
       map(([params, names]) => resolveDimensionIndexes(dimensions(params), names, count)),
       distinctUntilChanged((a, b) => a.every((v, i) => v === b[i])), shareReplay({ bufferSize: 1, refCount: true }))
     indexes$.pipe(takeUntil(destroy$)).subscribe(indexes => context.updateValueDimensions(config.name, indexes))
-    const highlight = createHighlightMotion(() => transition.redraw())
-    combineLatest([context.gridHighlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
-      .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))
+    const highlight = createSegmentHighlight(() => transition.redraw())
+    const opacity = (mark: RangeMark) => mark.band
+      ? highlight.fill(mark.band, mark.opacity) : highlight.opacity([mark.datum], mark.opacity)
     const marks$ = combineLatest([context.rangePanels$, indexes$, context.theme$, props.layerParams$]).pipe(
       map(([panels, indexes, theme, params]) => panels.flatMap(panel =>
-        project({ ...panel, indexes, theme }, params).map(mark => ({ ...mark, panel }))))
+        project({ ...panel, indexes, theme }, params).map(mark => ({ ...mark, panel })))),
+      shareReplay({ bufferSize: 1, refCount: true })
     )
+    const segments$ = marks$.pipe(map(marks => marks.flatMap(m =>
+      m.band ? m.band[0] === m.datum ? [m.band] : [] : [[m.datum]])))
+    combineLatest([segments$, context.gridHighlightState$, props.pluginParams$]).pipe(takeUntil(destroy$))
+      .subscribe(([segments, state, params]) => highlight.update(segments, state, params.styles))
     const projectionDuration = createProjectionDuration()
     combineLatest([marks$, context.layout$, context.size$, props.pluginParams$, context.ordinalScale$, context.containerSize$])
       .pipe(debounceTime(0), takeUntil(destroy$)).subscribe(([marks, nextLayout, nextSize, { styles }, scale, panelSize]) => {

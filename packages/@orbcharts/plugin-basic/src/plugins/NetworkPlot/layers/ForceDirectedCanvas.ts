@@ -1,3 +1,4 @@
+import { POINT_RADIUS_INCREASE, highlightStrokeWidth } from '../../../../../../shared/highlight'
 import * as d3 from 'd3'
 import { Observable, Subject } from 'rxjs'
 import type { ChartContext } from '@orbcharts/core'
@@ -140,28 +141,28 @@ export function createForceDirectedCanvas ({ canvas, pluginParams$, layerParams$
           const paint = nodePaints.get(node.id)
           return radius + (paint && isPaintColor(paint.stroke) ? paint.strokeWidth / 2 : 0)
         },
-        drawNode: (ctx, node, k) => {
+        drawNode: (ctx, node, k, emphasis, alpha) => {
           const paint = nodePaints.get(node.id)
           if (!paint) return
-          const baseAlpha = ctx.globalAlpha
+          const baseAlpha = alpha(node.id, paint.opacity)
           const x = node.x!
           const y = node.y!
           ctx.beginPath()
-          ctx.arc(x, y, radius, 0, Math.PI * 2)
+          ctx.arc(x, y, radius + POINT_RADIUS_INCREASE * emphasis, 0, Math.PI * 2)
           if (isPaintColor(paint.fill)) {
-            ctx.globalAlpha = baseAlpha * paint.opacity * paint.fillOpacity
+            ctx.globalAlpha = baseAlpha * paint.fillOpacity
             ctx.fillStyle = paint.fill
             ctx.fill()
           }
           if (isPaintColor(paint.stroke) && paint.strokeWidth > 0) {
-            ctx.globalAlpha = baseAlpha * paint.opacity * paint.strokeOpacity
+            ctx.globalAlpha = baseAlpha * paint.strokeOpacity
             ctx.strokeStyle = paint.stroke
-            ctx.lineWidth = paint.strokeWidth
+            ctx.lineWidth = highlightStrokeWidth(paint.strokeWidth, emphasis)
             ctx.stroke()
           }
           const label = paint.label
           if (label && isPaintColor(label.color)) {
-            ctx.globalAlpha = baseAlpha * label.opacity
+            ctx.globalAlpha = alpha(node.id, label.opacity, true)
             ctx.fillStyle = label.color
             ctx.font = label.font
             if (pointLabelSizeFixed && k !== 1) {
@@ -175,7 +176,7 @@ export function createForceDirectedCanvas ({ canvas, pluginParams$, layerParams$
               ctx.fillText(label.text, x, y - labelOffset)
             }
           }
-          ctx.globalAlpha = baseAlpha
+          ctx.globalAlpha = 1
         }
       }
     }

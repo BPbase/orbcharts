@@ -12,6 +12,6 @@ export const Strip = distributionLayer({
   const row = layout.height / data.groups.length
   const path = circlePath(params.radius)
   return data.groups.flatMap((group, i) => group.samples.map(({ datum, value }) => ({
-    key: datum.id, datum, path, x: scale(value), y: row * (i + 0.5) + jitterFraction(datum.id) * Math.max(0, row * 0.66 - 2 * params.radius)
+    key: datum.id, datum, path, radius: params.radius, x: scale(value), y: row * (i + 0.5) + jitterFraction(datum.id) * Math.max(0, row * 0.66 - 2 * params.radius)
   })))
 }, (ctx, p) => ctx.setStripActive(!!p))

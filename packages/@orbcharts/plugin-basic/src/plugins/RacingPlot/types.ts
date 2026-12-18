@@ -23,6 +23,7 @@ export interface RacingPlotExtendContext {
   computedData$: Observable<ComputedDatumGrid[][]>
   fontSizePx$: Observable<number>
   containerSize$: Observable<ContainerSize>
+  gridHighlightState$: Observable<import('../../types/PluginParams').HighlightSelection>
   gridHighlight$: Observable<ComputedDatumGrid[]>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   seriesLabels$: Observable<string[]>

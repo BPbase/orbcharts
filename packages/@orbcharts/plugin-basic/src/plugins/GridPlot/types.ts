@@ -6,7 +6,7 @@ import type { ReferenceValue } from '../../utils/referenceValues'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
 import type { BaseCategoryGuideParams } from '../../baseLayers/BaseCategoryGuide'
 import type { BaseCategoryAxisParams } from '../../baseLayers/BaseCategoryAxis'
-import type { NumberFormat } from '../../types/PluginParams'
+import type { NumberFormat, HighlightSelection } from '../../types/PluginParams'
 
 import { Observable, Subject } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
@@ -57,6 +57,7 @@ export interface GridPlotExtendContext {
   fontSizePx$: Observable<number>
   containerSize$: Observable<ContainerSize>
   gridHighlight$: Observable<ComputedDatumGrid[]>
+  gridHighlightState$: Observable<HighlightSelection>
   
   panelHeadings$: Observable<PanelHeading[]>
   isSeriesSeprate$: Observable<boolean>
@@ -137,6 +138,7 @@ export interface GridPlotPluginParams {
    * 同一組的 Plugin 應有相同的類別（縮放範圍以類別索引同步）
    */
   categoryLink: CategoryLinkParam
+  /** 預設依單筆資料強調。折線與區域只要包含選取的資料就會整段強調，只有直接命中的固定大小資料點會放大。unhighlightedOpacity 是淡化後的不透明度上限。 */
   styles: GraphicStyles
   visibleFilter: VisibleFilter<'grid'>
   container: Container

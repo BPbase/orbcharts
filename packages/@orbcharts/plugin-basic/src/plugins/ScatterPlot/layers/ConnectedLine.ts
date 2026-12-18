@@ -12,7 +12,7 @@ const setup = panelPathSetup<ScatterPlotConnectedLineParams>((panel, params, the
   const path = line<ScatterPoint>().x(p => panel.xScale(p.x)).y(p => panel.yScale(p.y))
   return orderedTrajectories(panel.points, params.orderDimension).map(points => ({
     path: path(points) ?? '', color: getDatumColor({ datum: points[0].datum, colorType: params.lineColorType, theme }),
-    strokeWidth: params.strokeWidth, opacity: 1
+    strokeWidth: params.strokeWidth, opacity: 1, members: points.map(p => p.datum)
   }))
 })
 

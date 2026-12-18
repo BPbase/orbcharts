@@ -52,6 +52,10 @@ polar.showOnly(['RadialStackedBar', 'PolarAxis'])
 | Radial Bar Chart (#69) | `RadialBar` + `PolarAxis` | Allocates an angular sector per category and arranges series side-by-side as radial arcs; `innerRadius: 'auto'` opens a clean center hole. |
 | Radial Stacked Bar Chart (#95) | `RadialStackedBar` + `PolarAxis` | Stacks series radially per category; supports `stackNormalize` (100% stacked), `stackOffset`, and `stackGroups` matching `GridPlot`. |
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, `Radar` thickens the outline and increases fill opacity for the polygon containing the observation. Only the directly targeted vertex grows. Other vertices dim according to the selection. `RadialBar` and `RadialStackedBar` keep their dimensions and existing strokes.
+
 ## Plugin Params
 
 | Param | Type | Default | Description |

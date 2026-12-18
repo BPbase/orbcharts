@@ -257,6 +257,23 @@ The initial `scaleDomain` selects original category indices and uses their valid
 
 Use `ticks: 'all'` for sample times or `'auto'` and `{ every, step }` for calendar ticks across gaps. Zoom and guide positions follow elapsed time. Panels in the same link group synchronize with others using the same scale type. Time zoom events carry `categoryUnit: 'time'` and a domain in epoch milliseconds.
 
+### Hover highlighting
+
+`styles.highlightTarget` controls which data the plot selects. In a monthly sales chart with Line and Point, hover over the North region's March point or the part of its line nearest March.
+
+| Setting | Points that stay clear | Lines that thicken |
+|---|---|---|
+| `'datum'` (default) | North in March | The North segment containing that point |
+| `'series'` | All months for North | All North segments |
+| `'category'` | March in every region | Each segment containing March |
+| `'none'` | All points stay unchanged | None |
+
+As you move along a line, the nearest point gains 2 px in radius. Its existing stroke and the related lines each gain 1 px in width. Points with `strokeWidth: 0` or `strokeColorType: 'none'` stay borderless. Area and StackedArea increase the fill opacity of related regions. Each panel and each segment separated by missing values is evaluated independently. ValueLabel follows individual items and EndLabel follows the series in its panel.
+
+`styles.unhighlightedOpacity` caps the opacity of dimmed marks at 0.3 by default. For example, a CategoryBubble with an original opacity of 0.15 stays at 0.15. Bars and bubbles keep their size. Moving away restores `styles.highlightDefault`, which clears the highlight by default.
+
+Earlier versions highlighted lines and areas only in `'series'` mode. Set `'series'` explicitly to keep all points in a series clear. Setting `'none'` turns off highlighting for the whole GridPlot. There is no separate switch for the line.
+
 ## Layer parameters
 
 Each Layer has its own parameters. The main parameters and defaults of each Layer are listed below.

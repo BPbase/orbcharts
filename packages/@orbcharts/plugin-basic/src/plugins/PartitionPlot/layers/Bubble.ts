@@ -1,3 +1,4 @@
+import { dimOpacity } from '../../../../../../shared/highlight'
 import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, map, shareReplay, Subject, takeUntil } from 'rxjs'
@@ -284,12 +285,14 @@ export const Bubble = defineSVGLayer<PartitionPlotExtendContext, PartitionPlotPl
       shareReplay({ bufferSize: 1, refCount: true })
     )
 
-    combineLatest({ groups: selection$, highlighted: context.seriesHighlight$, plugin: pluginParams$ })
+    combineLatest({ groups: selection$, highlighted: context.seriesHighlight$, plugin: pluginParams$, params: layerParams$ })
       .pipe(takeUntil(destroy$))
-      .subscribe(({ groups, highlighted, plugin }) => {
+      .subscribe(({ groups, highlighted, plugin, params }) => {
         const ids = new Set(highlighted.map(d => d.id))
-        highlightOpacity(groups, ids.size > 0, plugin.styles, d =>
-          !ids.size || ids.has(d.id) ? 1 : plugin.styles.unhighlightedOpacity)
+        const opacity = (base: number) => (d: BubbleNode) =>
+          !ids.size || ids.has(d.id) ? base : dimOpacity(base, plugin.styles.unhighlightedOpacity)
+        highlightOpacity(groups.select('circle'), ids.size > 0, plugin.styles, opacity(1))
+        highlightOpacity(groups.select('.bubble-label'), ids.size > 0, plugin.styles, opacity(params.labelOnly ? 1 : 0.8))
       })
 
     return () => {

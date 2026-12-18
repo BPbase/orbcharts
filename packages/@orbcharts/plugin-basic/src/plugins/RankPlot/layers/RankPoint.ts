@@ -1,3 +1,4 @@
+import { POINT_RADIUS_INCREASE, highlightStrokeWidth } from '../../../../../../shared/highlight'
 import { createProjectionDuration } from '../../../utils/projectionDuration'
 import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { select } from 'd3'
@@ -41,8 +42,14 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', RankPlotExtendContext, R
       motion.beginFrame()
       if (group) {
         group.selectAll<SVGCircleElement, Dot>('circle').data(points, p => p.datum.id).join('circle')
-          .attr('cx', p => p.x).attr('cy', p => p.y).attr('r', p => p.radius)
-          .attr('fill', p => p.fill).attr('stroke', p => p.stroke).attr('stroke-width', p => p.strokeWidth)
+          .attr('cx', p => p.x).attr('cy', p => p.y).attr('r', radius)
+          .attr('fill', p => p.fill).attr('stroke', p => p.stroke).attr('stroke-width', width)
+          .attr('pointer-events', 'none').attr('opacity', opacity)
+        group.selectAll<SVGEllipseElement, Dot>('ellipse').data(points, p => p.datum.id).join('ellipse')
+          .attr('cx', p => p.x).attr('cy', p => p.y).attr('rx', p => p.radius).attr('ry', p => p.radius)
+          .attr('fill', p => p.fill === 'none' ? 'none' : 'transparent')
+          .attr('stroke', p => p.stroke === 'none' ? 'none' : 'transparent')
+          .attr('stroke-width', p => p.strokeWidth)
           .attr('opacity', p => opacity(p)).attr('pointer-events', p => opacity(p) ? 'auto' : 'none')
           .on('mouseover mousemove mouseout click', (e: MouseEvent, p) => emit(e.type as CanvasHoverEventName, p, e))
       } else if (canvas) {
@@ -55,11 +62,11 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', RankPlotExtendContext, R
         for (const p of points) {
           ctx.globalAlpha = opacity(p)
           ctx.beginPath()
-          ctx.arc(p.x, p.y, p.radius, 0, 2 * Math.PI)
+          ctx.arc(p.x, p.y, radius(p), 0, 2 * Math.PI)
           if (p.fill !== 'none') { ctx.fillStyle = p.fill; ctx.fill() }
           if (p.stroke !== 'none' && p.strokeWidth > 0) {
             ctx.strokeStyle = p.stroke
-            ctx.lineWidth = p.strokeWidth
+            ctx.lineWidth = width(p)
             ctx.stroke()
           }
         }
@@ -68,13 +75,18 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', RankPlotExtendContext, R
     }
   })
   const motion = createHighlightValues(() => transition.redraw())
-  let ids = new Set<string>()
+  let ids: ReadonlySet<string> = new Set()
+  let directId: string | null = null
+  const emphasis = (p: Dot) => motion.value('size:' + p.datum.id, Number(p.datum.id === directId))
+  const radius = (p: Dot) => p.radius + POINT_RADIUS_INCREASE * emphasis(p)
+  const width = (p: Dot) => highlightStrokeWidth(p.strokeWidth, emphasis(p))
   let onlyHighlighted = false
   let dimOpacity = 1
-  const opacity = (p: Dot) => motion.value(p.datum.id, ids.has(p.datum.id) ? 1 : onlyHighlighted ? 0 : ids.size ? dimOpacity : 1)
-  combineLatest([context.gridHighlight$, props.pluginParams$, props.layerParams$]).pipe(takeUntil(destroy$))
-    .subscribe(([rows, plugin, params]) => {
-      ids = new Set(rows.map(d => d.id))
+  const opacity = (p: Dot) => motion.value('alpha:' + p.datum.id, ids.has(p.datum.id) ? 1 : onlyHighlighted ? 0 : ids.size ? dimOpacity : 1)
+  combineLatest([context.gridHighlightState$, props.pluginParams$, props.layerParams$]).pipe(takeUntil(destroy$))
+    .subscribe(([state, plugin, params]) => {
+      ids = state.ids
+      directId = state.directId
       onlyHighlighted = params.onlyShowHighlighted
       dimOpacity = plugin.styles.unhighlightedOpacity
       motion.update(ids.size ? plugin.styles.highlightEnterDuration : plugin.styles.highlightLeaveDuration)

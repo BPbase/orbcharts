@@ -94,6 +94,10 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。移到 `RankPoint` 或沿 `RankLine` 移動時，最近的資料點半徑增加 2 px，既有描邊加粗 1 px，包含該筆資料的連續線段加粗 1 px。`RankBubble` 保留原尺寸。上方凹凸圖範例明寫 `'series'`，因此同系列的其他點也保持清楚，大小不變。
+
 ## Plugin 參數
 
 這些參數影響整個 RankPlot 的行為，與 Layer 名稱並列在同一個參數物件中：

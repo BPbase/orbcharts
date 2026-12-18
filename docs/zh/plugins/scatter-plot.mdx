@@ -122,6 +122,12 @@ plot.updateParams({
 
 分面時，`container.columnGap` 和 `container.rowGap` 的 `'auto'` 會先容納相鄰軸的刻度與文字，再留 8 px。顯示 `PanelLabel` 時，列間留白改為 16 px，欄間仍為 8 px。指定像素值會取代該方向的自動間距，面板標題區仍保留。共用軸標題與圖例只在整組外側佔位一次。
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。移到 `Point` 時，半徑增加 2 px，既有描邊加粗 1 px。包含該點的 `ConnectedLine` 在所屬面板內加粗 1 px。`PointLabel` 跟隨資料淡化。`Bubble` 保留大小，趨勢線與等高線維持原樣。
+
+`ScatterPlotWithHexbin` 在此模式下會選取命中的六角箱及箱內所有可見成員，個別點維持原尺寸。提示框仍顯示分箱資料。
+
 ## Plugin 參數
 
 這些參數影響整個 ScatterPlot 的行為，與 Layer 名稱並列在同一個參數物件中：

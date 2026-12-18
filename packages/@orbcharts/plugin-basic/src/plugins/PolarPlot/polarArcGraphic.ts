@@ -97,10 +97,10 @@ export function setupPolarArcLayer<P extends PolarArcStyleParams> (
           .classed(createClassName('PolarPlot', layerName, 'bar'), true)
           .attr('d', d => arcGen(d) ?? '')
           .attr('fill', d => d.color)
-          .attr('fill-opacity', d => d.opacity * highlight.getOpacity(d.id))
+          .attr('fill-opacity', d => highlight.getOpacity(d.id, d.opacity))
           .attr('stroke', strokeColor)
           .attr('stroke-width', strokeWidth)
-          .attr('stroke-opacity', d => d.opacity * highlight.getOpacity(d.id))
+          .attr('stroke-opacity', d => highlight.getOpacity(d.id, d.opacity))
           .style('cursor', 'pointer')
           .on('mouseover mousemove mouseout click', (event: MouseEvent, d) => {
             event.stopPropagation()
@@ -125,7 +125,7 @@ export function setupPolarArcLayer<P extends PolarArcStyleParams> (
           }
           ctx.beginPath()
           canvasArc(item)
-          ctx.globalAlpha = item.opacity * highlight.getOpacity(item.id)
+          ctx.globalAlpha = highlight.getOpacity(item.id, item.opacity)
           ctx.fillStyle = item.color
           ctx.fill()
           if (strokeWidth > 0 && strokeColor !== 'none') {

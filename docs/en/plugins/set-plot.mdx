@@ -67,8 +67,18 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | Dataset index when using multi-dataset input |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering mode (`Venn` supports both `'svg'` and `'canvas'`, switchable at runtime) |
-| `styles` | `GraphicStyles` | `padding: 24`, `unhighlightedOpacity: 0.25`, `transitionDuration: 500` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `styles` | `GraphicStyles` | `padding: 24`, `unhighlightedOpacity: 0.3`, `transitionDuration: 500` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter visible set or intersection records |
+
+### Hover highlighting
+
+The default `styles.highlightTarget: 'datum'` matches by ID. Hovering a single set strengthens its fill. Hovering an intersection keeps the participating sets at their original opacity and outlines the overlap using `intersectionHighlightStrokeWidth`. Set the width to `0` to hide this outline.
+
+`'series'` matches by series. The legacy `'category'` and `'group'` options both match by ID, even on rows with a category.
+
+`styles.highlightDefault` defaults to `null`. Supply an ID or series name to restore all visible matches when the pointer leaves. `'none'` disables highlighting, including the default selection. Tooltips still work.
+
+`styles.unhighlightedOpacity` now caps unrelated marks at `0.3` by default, up from `0.25`. For example, fills with original opacities of `0.45` and `0.15` render at `0.3` and `0.15`. Explicitly setting `0.25` preserves the old parameter value but cannot fully reproduce the previous multiplication rule.
 
 ## Layer parameters
 

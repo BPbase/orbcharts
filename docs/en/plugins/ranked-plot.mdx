@@ -94,6 +94,10 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // also enab
 
 > **Tip**: Layer visibility and the `show`/`hide`/`showOnly`/`toggle` methods are common to all Plugins. See [Plugin API](/docs/api/plugin-api) for the full explanation.
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, hovering a `RankPoint` or moving along a `RankLine` enlarges the nearest point by 2 px in radius and thickens its existing stroke by 1 px. The continuous line segment containing that observation thickens by 1 px. `RankBubble` keeps its size. The bump chart example explicitly uses `'series'` to keep other points in the series clear at their original size.
+
 ## Plugin parameters
 
 These parameters affect the whole RankPlot's behavior, listed alongside Layer names in the same params object:

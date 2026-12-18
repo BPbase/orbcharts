@@ -64,6 +64,7 @@ export function validateFlowLayerParams (params: Partial<FlowPlotSankeyParams>) 
 
 export const Sankey = defineLayer<FlowPlotExtendContext, FlowPlotPluginParams, FlowPlotSankeyParams>({
   name: layerName,
+  reuseSetupOnParamsChange: true,
   defaultParams: DEFAULT_FLOW_PLOT_SANKEY_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
   initShow: true,

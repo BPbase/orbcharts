@@ -14,6 +14,8 @@ related:
 
 `Tooltip` is a utility Plugin that works with **all charts**. It automatically listens to `mouseover`, `mousemove`, and `mouseout` events on the graphics, showing a tooltip near the cursor and rendering its content automatically based on the data type.
 
+Setting a plot’s `styles.highlightTarget` to `'none'` keeps pointer events active. For example, moving along a GridPlot line updates the tooltip to the nearest data point.
+
 Tooltip has a single Layer (also named `Tooltip`) that is shown by default, so `new Tooltip()` is usually all you need.
 
 ## Usage

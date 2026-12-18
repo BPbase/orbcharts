@@ -11,7 +11,7 @@ export const DEFAULT_SET_PLOT_PLUGIN_PARAMS: SetPlotPluginParams = {
     },
     highlightTarget: 'datum',
     highlightDefault: null,
-    unhighlightedOpacity: 0.25,
+    unhighlightedOpacity: 0.3,
     ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },

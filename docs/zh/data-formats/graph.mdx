@@ -51,6 +51,18 @@ const data: RawData = [
 
 > **提示**：一筆資料是否被視為「連線」，取決於它是否同時具有 `source` 與 `target`；其餘資料列則視為「節點」。節點的 `id` 必填，連線的 `source` / `target` 必須對應到既有節點的 `id`。
 
+### 多個資料集
+
+使用二維陣列傳入多組網路圖或流量圖時，請在同一組的節點和連線都明寫相同的 `dataset`，不同組使用不同名稱。目前省略這個欄位時，節點會依子陣列分組，連線可能無法配對到該組，畫面只剩節點。
+
+```ts
+const data = ['North', 'South'].map(dataset => [
+  { dataset, id: 'A', name: 'A', value: 10 },
+  { dataset, id: 'B', name: 'B', value: 10 },
+  { dataset, id: 'AB', source: 'A', target: 'B', value: 10 },
+])
+```
+
 ## 模型資料（ModelDataGraph）
 
 當 OrbCharts 處理完 RawData 後，graph 資料會被拆分為節點與連線兩個陣列，整體結構為 `ModelDataGraph`：

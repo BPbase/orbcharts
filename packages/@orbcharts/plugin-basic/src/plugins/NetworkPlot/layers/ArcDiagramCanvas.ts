@@ -1,8 +1,9 @@
+import { POINT_RADIUS_INCREASE, highlightStrokeWidth } from '../../../../../../shared/highlight'
+import { highlightDuration, nodeOpacity, edgeOpacity } from '../networkHighlight'
 import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
 import {
   combineLatest,
-  map,
   debounceTime,
   takeUntil,
   Observable,
@@ -10,9 +11,9 @@ import {
 } from 'rxjs'
 import type { EventData, Size, Theme } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
-import type { NetworkPlotArcDiagramParams } from '../types'
-import type { ComputedData, ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../../../types/ComputedData'
-import type { GraphicStyles, Layout } from '../../../types/PluginParams'
+import type { NetworkHighlight, NetworkPlotStyles, NetworkPlotArcDiagramParams } from '../types'
+import type { ComputedData } from '../../../types/ComputedData'
+import type { Layout } from '../../../types/PluginParams'
 import { getDatumColor } from '../../../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../../../utils/d3Utils'
 import { bindCanvasHoverEvents } from '../../../utils/canvasHoverEvents'
@@ -38,9 +39,8 @@ interface ArcDiagramCanvasContext {
   layerParams$: Observable<NetworkPlotArcDiagramParams>
   theme$: Observable<Theme>
   fontSizePx$: Observable<number>
-  graphHighlightNodes$: Observable<ComputedDatumGraphNode[]>
-  graphHighlightEdges$: Observable<ComputedDatumGraphEdge[]>
-  styles$: Observable<GraphicStyles>
+  graphHighlight$: Observable<NetworkHighlight>
+  styles$: Observable<NetworkPlotStyles>
   eventTrigger$: Subject<EventData<'graph'>>
 }
 
@@ -63,8 +63,7 @@ export function createArcDiagramCanvas ({
   layerParams$,
   theme$,
   fontSizePx$,
-  graphHighlightNodes$,
-  graphHighlightEdges$,
+  graphHighlight$,
   styles$,
   eventTrigger$
 }: ArcDiagramCanvasContext) {
@@ -82,34 +81,12 @@ export function createArcDiagramCanvas ({
   const motion = createHighlightValues(() => draw())
   const enter = createMarkEnter(() => draw())
 
-  let highlightNodeIds = new Set<string>()
-  let highlightEdgeIds = new Set<string>()
-  let unhighlightedOpacity = 0.3
+  let state: NetworkHighlight | undefined
 
   const draw = () => {
     motion.beginFrame()
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !layout || !currentParams || !currentTheme) return
-
-    const hasNodeHl = highlightNodeIds.size > 0
-    const hasEdgeHl = highlightEdgeIds.size > 0
-    const activeNodeIds = new Set<string>(highlightNodeIds)
-
-    if (hasEdgeHl) {
-      for (const e of edges) {
-        if (highlightEdgeIds.has(e.id)) {
-          activeNodeIds.add(e.source.id)
-          activeNodeIds.add(e.target.id)
-        }
-      }
-    } else if (hasNodeHl) {
-      for (const e of edges) {
-        if (highlightNodeIds.has(e.source.id) || highlightNodeIds.has(e.target.id)) {
-          activeNodeIds.add(e.source.id)
-          activeNodeIds.add(e.target.id)
-        }
-      }
-    }
 
     const isHorizontal = currentParams.direction === 'horizontal'
     const labelGap = currentParams.nodeRadius + currentParams.labelOffset
@@ -119,15 +96,7 @@ export function createArcDiagramCanvas ({
 
     // 1. 弧線
     for (const edge of edges) {
-      let alpha = currentParams.arcOpacity
-      if (hasNodeHl || hasEdgeHl) {
-        const connected = hasEdgeHl
-          ? highlightEdgeIds.has(edge.id)
-          : (highlightNodeIds.has(edge.source.id) || highlightNodeIds.has(edge.target.id))
-        alpha = connected
-          ? Math.min(1, currentParams.arcOpacity + 0.4)
-          : currentParams.arcOpacity * unhighlightedOpacity
-      }
+      const alpha = edgeOpacity(state, edge.id, currentParams.arcOpacity)
       ctx.save()
       ctx.globalAlpha = motion.value('edge:' + edge.id, alpha) * enter.alpha('edge:' + edge.id)
       ctx.strokeStyle = getDatumColor({ colorType: currentParams.arcColorType, datum: edge.source.datum, theme: currentTheme })
@@ -146,19 +115,18 @@ export function createArcDiagramCanvas ({
 
     // 2. 節點圓點
     for (const node of nodes) {
-      const alpha = (!hasNodeHl && !hasEdgeHl) || activeNodeIds.has(node.id)
-        ? 1
-        : unhighlightedOpacity
+      const alpha = nodeOpacity(state, node.id)
       ctx.save()
       ctx.globalAlpha = motion.value('node:' + node.id, alpha) * enter.alpha('node:' + node.id)
       ctx.beginPath()
-      ctx.arc(node.x, node.y, currentParams.nodeRadius, 0, Math.PI * 2)
+      const emphasis = motion.value('point:' + node.id, Number(state?.directNode?.id === node.id))
+      ctx.arc(node.x, node.y, currentParams.nodeRadius + POINT_RADIUS_INCREASE * emphasis, 0, Math.PI * 2)
       ctx.fillStyle = node.datum.color
       ctx.fill()
       const stroke = getDatumColor({ colorType: currentParams.nodeStrokeColorType, datum: node.datum, theme: currentTheme })
       if (currentParams.nodeStrokeWidth > 0 && stroke !== 'none') {
         ctx.strokeStyle = stroke
-        ctx.lineWidth = currentParams.nodeStrokeWidth
+        ctx.lineWidth = highlightStrokeWidth(currentParams.nodeStrokeWidth, emphasis)
         ctx.stroke()
       }
       ctx.restore()
@@ -170,9 +138,7 @@ export function createArcDiagramCanvas ({
       ctx.textBaseline = 'middle'
       ctx.fontKerning = 'normal'
       for (const node of nodes) {
-        const alpha = (!hasNodeHl && !hasEdgeHl) || activeNodeIds.has(node.id)
-          ? 1
-          : unhighlightedOpacity
+        const alpha = nodeOpacity(state, node.id)
         ctx.save()
         ctx.globalAlpha = motion.value('node:' + node.id, alpha) * enter.alpha('node:' + node.id)
         ctx.fillStyle = getDatumColor({ colorType: currentParams.labelColorType, datum: node.datum, theme: currentTheme })
@@ -203,8 +169,8 @@ export function createArcDiagramCanvas ({
     fontSizePx: fontSizePx$,
     styles: styles$
   }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
+    debounceTime(0),
+    takeUntil(destroy$)
   ).subscribe(data => {
 
     size = data.size
@@ -233,18 +199,9 @@ export function createArcDiagramCanvas ({
     ], data.styles.transitionDuration, getD3TransitionEase(data.styles.transitionEase))
   })
 
-  combineLatest({
-    highlightNodes: graphHighlightNodes$.pipe(map(data => data.map(d => d.id))),
-    highlightEdges: graphHighlightEdges$.pipe(map(data => data.map(d => d.id))),
-    styles: styles$
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
-  ).subscribe(data => {
-    highlightNodeIds = new Set(data.highlightNodes)
-    highlightEdgeIds = new Set(data.highlightEdges)
-    unhighlightedOpacity = data.styles.unhighlightedOpacity
-    motion.update(data.highlightNodes.length || data.highlightEdges.length ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration)
+  graphHighlight$.pipe(takeUntil(destroy$)).subscribe(next => {
+    state = next
+    motion.update(highlightDuration(next))
   })
 
   const hitTestCtx = document.createElement('canvas').getContext('2d')

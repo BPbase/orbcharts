@@ -22,7 +22,7 @@ import { DEFAULT_SERIES_PLOT_PARAMS } from './defaults'
 import {
   categoryDataMapObservable,
   fontSizePxObservable,
-  highlightObservable,
+  plotHighlightState,
   seriesDataMapObservable
 } from '../../utils/observables'
 import { createCartesianPanels } from '../../utils/panel/cartesian'
@@ -285,16 +285,6 @@ export const GridPlot = definePlotPlugin<
       shareReplay(1)
     )
 
-    const gridHighlight$ = highlightObservable({
-      datumList$,
-      styles$: props.pluginParams$.pipe(
-        map(params => params.styles)
-      ),
-      event$: props.context.event$
-    }).pipe(
-      shareReplay(1)
-    )
-
     const seriesLabels$ = gridSeriesLabelsObservable({
       computedData$: computedData$,
     })
@@ -374,6 +364,15 @@ export const GridPlot = definePlotPlugin<
     }).pipe(
       shareReplay(1)
     )
+
+    const gridHighlightState$ = plotHighlightState(props,
+      combineLatest([datumList$, categoryScaleDomainValue$, mode$]).pipe(
+        map(([rows, [lo, hi], mode]) => rows.filter(d => {
+          const x = mode === 'time' ? d.categoryTime : d.categoryIndex
+          return d.visible && d.value != null && x != null && x >= lo && x <= hi
+        }))
+      ))
+    const gridHighlight$ = gridHighlightState$.pipe(map(state => state.rows))
 
     const activeBarParams$ = new BehaviorSubject<GridPlotBarParams | null>(null)
     const lineMode$ = new BehaviorSubject<NonNullable<GridPlotLineParams['accumulate']>>('none')
@@ -534,6 +533,7 @@ export const GridPlot = definePlotPlugin<
       gridAxesSize$: graphicAxesSize$,
       gridAxesContainerSize$,
       gridHighlight$,
+      gridHighlightState$,
       seriesLabels$,
       SeriesDataMap$,
       CategoryDataMap$,

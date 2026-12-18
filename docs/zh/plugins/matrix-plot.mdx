@@ -52,6 +52,10 @@ plot.updateParams({ layout: 'calendar' })
 
 `HeatCell` 為每條連線畫一個色塊，沒有權重的連線也會顯示。同方向的平行邊在格內並排，每個色塊的 Tooltip 與事件都對應原本的連線。依權重上色時使用 `encoding.color.by: 'value'`。若也顯示連續圖例，請設定涵蓋連線權重的 `encoding.color.domain`，讓色塊與圖例共用範圍。
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。移到 `HeatCell` 或 `MatrixBubble` 時，依目前可見資料的 ID 選取。氣泡保留半徑與原本的不透明度。`styles.unhighlightedOpacity` 是其餘圖形的不透明度上限，原本較淡的點不會變亮。
+
 ## 參數
 
 | Plugin 參數 | 預設值 | 用途 |

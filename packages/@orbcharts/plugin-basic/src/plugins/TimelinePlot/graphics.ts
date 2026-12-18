@@ -48,12 +48,12 @@ export function timelineLayer<P extends object>(
         if (svg) {
           const tag = round ? 'circle' : 'rect'
           const shapes = svg.selectAll<SVGGraphicsElement, Mark>(tag).data(marks, m => m.datum.id).join(tag)
-            .attr('fill', m => m.datum.color).attr('opacity', m => m.opacity * highlight.getOpacity(m.datum.id)).style('cursor', 'pointer')
+            .attr('fill', m => m.datum.color).attr('opacity', m => highlight.getOpacity(m.datum.id, m.opacity)).style('cursor', 'pointer')
             .on('mouseover mouseout mousemove click', (e: MouseEvent, m) => emit(e.type as CanvasHoverEventName, m, e))
           svg.selectAll<SVGTextElement, Mark>('text').data(marks.filter(m => m.label), m => m.datum.id).join('text')
             .attr('x', m => m.label!.x).attr('y', m => m.y - m.height / 2 - 4)
             .attr('text-anchor', 'middle').attr('font-family', 'sans-serif').attr('font-size', fontSize)
-            .attr('pointer-events', 'none').attr('fill', textColor).attr('opacity', m => m.opacity * highlight.getOpacity(m.datum.id)).text(m => m.label!.text)
+            .attr('pointer-events', 'none').attr('fill', textColor).attr('opacity', m => highlight.getOpacity(m.datum.id, m.opacity)).text(m => m.label!.text)
           if (round) shapes.attr('cx', m => m.x).attr('cy', m => m.y).attr('r', m => m.width / 2)
           else shapes.attr('x', m => m.x - m.width / 2).attr('y', m => m.y - m.height / 2)
             .attr('width', m => m.width).attr('height', m => m.height)
@@ -62,7 +62,7 @@ export function timelineLayer<P extends object>(
           if (!ctx) return
           for (const m of marks) {
             ctx.fillStyle = m.datum.color
-            ctx.globalAlpha = m.opacity * highlight.getOpacity(m.datum.id)
+            ctx.globalAlpha = highlight.getOpacity(m.datum.id, m.opacity)
             if (round) {
               ctx.beginPath()
               ctx.arc(m.x, m.y, m.width / 2, 0, Math.PI * 2)
@@ -74,7 +74,7 @@ export function timelineLayer<P extends object>(
           ctx.fillStyle = textColor
           for (const m of marks) {
             if (!m.label) continue
-            ctx.globalAlpha = m.opacity * highlight.getOpacity(m.datum.id)
+            ctx.globalAlpha = highlight.getOpacity(m.datum.id, m.opacity)
             ctx.fillText(m.label.text, m.label.x, m.y - m.height / 2 - 4)
           }
           ctx.globalAlpha = 1

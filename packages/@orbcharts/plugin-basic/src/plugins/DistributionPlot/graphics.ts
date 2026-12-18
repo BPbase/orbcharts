@@ -1,6 +1,7 @@
+import { AREA_OPACITY_FACTOR, POINT_RADIUS_INCREASE, hasHighlightMember } from '../../../../../shared/highlight'
 import { createHighlightMotion } from '../../../../../shared/highlightMotion'
 import { path, scaleLinear, select } from 'd3'
-import { combineLatest, debounceTime, map, Subject, takeUntil } from 'rxjs'
+import { combineLatest, debounceTime, map, shareReplay, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
 import type { DefineMultiRendererLayerConfig, LayerSetupProps, ModelDatumMultivariate } from '@orbcharts/core'
 import { bindCanvasHoverEvents, type CanvasHoverEventName } from '../../utils/canvasHoverEvents'
@@ -28,6 +29,7 @@ export interface Mark {
   path: string
   strokeWidth?: number
   fillOpacity?: number
+  radius?: number
 }
 
 export function circlePath(radius: number) {
@@ -83,13 +85,20 @@ export function distributionLayer<P extends object>(
     if (report) props.layerParams$.pipe(takeUntil(destroy$)).subscribe(p => report(context, p))
 
     function emit(eventName: CanvasHoverEventName, m: Frame, event: MouseEvent) {
-      context.eventTrigger$.next({ pluginName: 'DistributionPlot', layerName: config.name, eventName, target: m.datum, event })
+      context.eventTrigger$.next({
+        pluginName: 'DistributionPlot', layerName: config.name, eventName, target: m.datum, event,
+        data: m.members ? { highlightMembers: m.members } : undefined
+      })
     }
-    function opacity(mark: Frame) {
-      let alpha = highlight.getOpacity(mark.datum.id)
-      for (const member of mark.members ?? []) alpha = Math.max(alpha, highlight.getOpacity(member.id))
-      return mark.opacity * alpha
+    function fillOpacity(m: Frame) {
+      const base = m.fillOpacity ?? 1
+      const boost = m.members ? highlight.getEmphasis(m.key) * (Math.min(1, base * AREA_OPACITY_FACTOR) - base) : 0
+      return m.opacity * (highlight.getOpacity(m.key, base) + boost)
     }
+    function radius(m: Frame) {
+      return m.radius ? m.radius + POINT_RADIUS_INCREASE * direct.getEmphasis(m.datum.id) : 0
+    }
+    const onPointer = (e: MouseEvent, m: Frame) => emit(e.type as CanvasHoverEventName, m, e)
     const transition = createCanvasTransition<Frame>({
       key: m => m.key,
       enter: m => ({ ...m, opacity: 0 }),
@@ -98,10 +107,17 @@ export function distributionLayer<P extends object>(
       draw: marks => {
         if (svg) {
           svg.selectAll<SVGPathElement, Frame>('path').data(marks, m => m.key).join('path')
-            .attr('d', m => m.path).attr('transform', m => `translate(${m.x},${m.y})`)
-            .attr('opacity', m => opacity(m)).attr('fill', m => m.datum.color).attr('fill-opacity', m => m.fillOpacity ?? 1)
+            .attr('d', m => m.radius && radius(m) !== m.radius ? circlePath(radius(m)) : m.path)
+            .attr('transform', m => `translate(${m.x},${m.y})`)
+            .attr('fill', m => m.datum.color).attr('fill-opacity', fillOpacity)
             .attr('stroke', m => m.datum.color).attr('stroke-width', m => m.strokeWidth ?? 0)
-            .style('cursor', 'pointer').on('mouseover mouseout mousemove click', (e: MouseEvent, m) => emit(e.type as CanvasHoverEventName, m, e))
+            .attr('stroke-opacity', m => m.opacity * highlight.getOpacity(m.key))
+            .attr('pointer-events', m => m.radius != null ? 'none' : null)
+            .style('cursor', 'pointer').on('mouseover mouseout mousemove click', onPointer)
+          svg.selectAll<SVGEllipseElement, Frame>('ellipse').data(marks.filter(m => m.radius), m => m.key)
+            .join('ellipse').attr('cx', m => m.x).attr('cy', m => m.y)
+            .attr('rx', m => m.radius!).attr('ry', m => m.radius!).attr('fill', 'transparent')
+            .style('cursor', 'pointer').on('mouseover mouseout mousemove click', onPointer)
         } else if (canvas) {
           const ctx = prepareCanvasContext(canvas, size)
           if (!ctx) return
@@ -109,11 +125,15 @@ export function distributionLayer<P extends object>(
             ctx.save()
             ctx.translate(m.x, m.y)
             ctx.fillStyle = m.datum.color
-            ctx.globalAlpha = opacity(m) * (m.fillOpacity ?? 1)
-            ctx.fill(m.shape)
+            ctx.globalAlpha = fillOpacity(m)
+            if (m.radius && radius(m) !== m.radius) {
+              ctx.beginPath()
+              ctx.arc(0, 0, radius(m), 0, Math.PI * 2)
+              ctx.fill()
+            } else ctx.fill(m.shape)
             if (m.strokeWidth) {
               ctx.strokeStyle = m.datum.color
-              ctx.globalAlpha = opacity(m)
+              ctx.globalAlpha = m.opacity * highlight.getOpacity(m.key)
               ctx.lineWidth = m.strokeWidth
               ctx.stroke(m.shape)
             }
@@ -123,8 +143,7 @@ export function distributionLayer<P extends object>(
       }
     })
     const highlight = createHighlightMotion(() => transition.redraw())
-    combineLatest([context.highlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
-      .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))
+    const direct = createHighlightMotion(() => transition.redraw())
     const events = canvas && bindCanvasHoverEvents<Frame>({
       canvas, emit, isSameTarget: (a, b) => a.key === b.key,
       hitTest(x, y) {
@@ -147,8 +166,16 @@ export function distributionLayer<P extends object>(
       map(({ data, layout, params, locale }) => {
         const marks = layout.width > 0 && layout.height > 0 ? project(data, layout, params, locale) : []
         return marks.map(m => ({ ...m, x: layout.left + m.x, y: layout.top + m.y, shape: new Path2D(m.path) }))
-      })
+      }),
+      shareReplay({ bufferSize: 1, refCount: true })
     )
+    combineLatest([geometry$, context.highlightState$, props.pluginParams$]).pipe(takeUntil(destroy$))
+      .subscribe(([marks, { ids, directId }, { styles }]) => {
+        // A box and its first outlier can share a datum ID but have distinct mark keys.
+        const keys = marks.filter(m => m.members ? hasHighlightMember(m.members, ids) : ids.has(m.datum.id))
+        highlight.update(keys.map(m => m.key), styles, ids.size > 0)
+        direct.update(directId == null ? [] : [directId], styles, ids.size > 0)
+      })
     combineLatest({ marks: geometry$, params: props.pluginParams$, size: context.size$ })
       .pipe(debounceTime(0), takeUntil(destroy$)).subscribe(({ marks, params, size: nextSize }) => {
         size = nextSize
@@ -160,6 +187,7 @@ export function distributionLayer<P extends object>(
     return () => {
       destroy$.next()
       highlight.stop()
+      direct.stop()
       transition.stop()
       events?.destroy()
       svg?.remove()

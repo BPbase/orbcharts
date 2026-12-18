@@ -51,6 +51,18 @@ const data: RawData = [
 
 > **Tip**: Whether a record is treated as an "edge" depends on whether it has both `source` and `target`; all other records are treated as "nodes". A node's `id` is required, and an edge's `source` / `target` must match the `id` of an existing node.
 
+### Multiple datasets
+
+When passing a nested array of networks or flows, set the same explicit `dataset` on the nodes and edges of each graph. Give different graphs distinct names. If the field is omitted, nodes are grouped by subarray, but edges may fail to join that group and disappear.
+
+```ts
+const data = ['North', 'South'].map(dataset => [
+  { dataset, id: 'A', name: 'A', value: 10 },
+  { dataset, id: 'B', name: 'B', value: 10 },
+  { dataset, id: 'AB', source: 'A', target: 'B', value: 10 },
+])
+```
+
 ## Model data (ModelDataGraph)
 
 After OrbCharts processes RawData, graph data is split into node and edge arrays, forming an overall `ModelDataGraph` structure:

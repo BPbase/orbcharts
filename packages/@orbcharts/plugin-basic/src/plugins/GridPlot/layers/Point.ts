@@ -1,10 +1,7 @@
 import * as d3 from 'd3'
 import {
   Subject,
-  Observable,
   map,
-  distinctUntilChanged,
-  shareReplay,
   takeUntil
 } from 'rxjs'
 import type { GridPlotPointParams, GridPlotPluginParams } from '../types'
@@ -69,8 +66,6 @@ export const Point = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gr
         // visibleComputedData$: context.visibleComputedData$,
         visibleComputedAxesData$: context.visibleComputedAxesData$,
         seriesLabels$: context.seriesLabels$,
-        SeriesDataMap$: context.SeriesDataMap$,
-        CategoryDataMap$: context.CategoryDataMap$,
         basePointParams$: layerParams$,
         styles$: pluginParams$.pipe(
           map(params => params.styles),
@@ -80,7 +75,7 @@ export const Point = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gr
         gridGraphicTransform$: context.gridGraphicTransform$,
         gridGraphicReverseScale$: context.gridGraphicReverseScale$,
         gridAxesSize$: context.gridAxesSize$,
-        gridHighlight$: context.gridHighlight$,
+        gridHighlightState$: context.gridHighlightState$,
         gridContainerPosition$: context.gridContainerPosition$,
         // isSeriesSeprate$: context.isSeriesSeprate$,
         eventTrigger$: context.eventTrigger$,
@@ -110,7 +105,7 @@ export const Point = defineLayer<GridPlotExtendContext, GridPlotPluginParams, Gr
         gridGraphicTransform$: context.gridGraphicTransform$,
         gridGraphicReverseScale$: context.gridGraphicReverseScale$,
         gridAxesSize$: context.gridAxesSize$,
-        gridHighlight$: context.gridHighlight$,
+        gridHighlightState$: context.gridHighlightState$,
         gridContainerPosition$: context.gridContainerPosition$,
         eventTrigger$: context.eventTrigger$
       })

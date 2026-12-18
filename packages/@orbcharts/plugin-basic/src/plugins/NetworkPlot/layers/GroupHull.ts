@@ -52,11 +52,13 @@ function setupGroupHull (
   })
 
   let redraw = () => {}
-  let highlightedSeries = new Set<string>()
+  let highlightedSeries: string | undefined
+  let active = false
   const motion = createHighlightValues(() => redraw())
-  combineLatest([context.graphHighlightNodes$, pluginParams$]).pipe(takeUntil(destroy$)).subscribe(([nodes, plugin]) => {
-    highlightedSeries = new Set(nodes.map(n => n.series))
-    motion.update(highlightedSeries.size ? plugin.styles.highlightEnterDuration : plugin.styles.highlightLeaveDuration)
+  context.graphHighlight$.pipe(takeUntil(destroy$)).subscribe(state => {
+    highlightedSeries = state.directNode?.series
+    active = highlightedSeries != null || (state.active && !state.nodeIds.size && !state.edgeIds.size)
+    motion.update(active ? state.styles.highlightEnterDuration : state.styles.highlightLeaveDuration)
   })
   combineLatest({
     scene: context.forceScene$,
@@ -78,12 +80,13 @@ function setupGroupHull (
     fontSizePx
   }) => {
     const hulls = computeGroupHulls(scene.nodes, layerParams.padding)
-    const fill = (series: string) => motion.value('fill:' + series, !highlightedSeries.size ? layerParams.fillOpacity :
-      highlightedSeries.has(series) ? Math.min(1, layerParams.fillOpacity * 1.6) : layerParams.fillOpacity * pluginParams.styles.unhighlightedOpacity)
+    const limit = pluginParams.styles.unhighlightedOpacity
+    const fill = (series: string) => motion.value('fill:' + series, !active ? layerParams.fillOpacity :
+      highlightedSeries === series ? Math.min(1, layerParams.fillOpacity * 1.6) : Math.min(layerParams.fillOpacity, limit))
     const stroke = (series: string) => motion.value('stroke:' + series,
-      !highlightedSeries.size || highlightedSeries.has(series) ? 0.75 : pluginParams.styles.unhighlightedOpacity)
+      !active || highlightedSeries === series ? 0.75 : Math.min(0.75, limit))
     const label = (series: string) => motion.value('label:' + series,
-      !highlightedSeries.size || highlightedSeries.has(series) ? 1 : pluginParams.styles.unhighlightedOpacity)
+      !active || highlightedSeries === series ? 1 : limit)
     const bgColor = getColor('background', theme)
     const dashAttr = layerParams.strokeDashArray === 'none' ? null : layerParams.strokeDashArray
     const dashNums = parseDashArray(layerParams.strokeDashArray)

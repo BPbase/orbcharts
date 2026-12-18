@@ -53,6 +53,7 @@ export const SeriesLabel = defineSVGLayer<RacingPlotExtendContext, RacingPlotPlu
       layerName,
       racingRankedSeriesData$: context.racingRankedSeriesData$,
       currentFrameIndex$: context.currentFrameIndex$,
+      gridHighlight$: context.gridHighlight$,
       xScale$: context.xScale$,
       fullParams$: layerParams$,
       styles$: pluginParams$.pipe(map(p => p.styles)),

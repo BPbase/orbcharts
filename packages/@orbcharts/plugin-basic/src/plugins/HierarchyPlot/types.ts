@@ -8,6 +8,7 @@ export interface HierarchyPlotExtendContext {
   layout$: Observable<Layout>
   computedData$: Observable<ComputedData<'tree'>>
   fontSizePx$: Observable<number>
+  treeHighlightState$: Observable<import('../../types/PluginParams').HighlightSelection>
   treeHighlight$: Observable<ComputedDatumTree[]>
   categoryLabels$: Observable<string[]>
   CategoryDataMap$: Observable<Map<string, ComputedDatumTree[]>>

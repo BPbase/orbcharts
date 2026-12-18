@@ -275,7 +275,7 @@ export const visualCases: VisualCase[] = [
     id: 'grid-line',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, Point: {}, CategoryAxis: {}, ValueAxis: {} })]
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, Point: {}, CategoryAxis: {}, ValueAxis: {} }), new Tooltip()]
   },
   {
     id: 'grid-curved-line',

@@ -4,6 +4,7 @@ import {
   map,
   debounceTime,
   takeUntil,
+  shareReplay,
   Subject
 } from 'rxjs'
 import { defineLayer, validateObject } from '@orbcharts/core'
@@ -16,7 +17,8 @@ import { DEFAULT_NETWORK_PLOT_CHORD_PARAMS } from '../defaults'
 import { getDatumColor, createClassName } from '../../../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../../../utils/d3Utils'
 import type { ComputedDatumGraphEdge } from '../../../types/ComputedData'
-import type { GraphicStyles } from '../../../types/PluginParams'
+import { highlightOpacity } from '../../../utils/highlightOpacity'
+import { nodeOpacity, ribbonOpacity } from '../networkHighlight'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import {
   computeChordLayout,
@@ -87,79 +89,6 @@ export function computeChordLabelTransform (
   }
 }
 
-function highlightChord ({
-  groupSelection,
-  ribbonSelection,
-  labelSelection,
-  highlightNodeIds,
-  highlightEdgeIds,
-  ribbons,
-  ribbonOpacity,
-  styles
-}: {
-  groupSelection: d3.Selection<SVGPathElement, ChordGroupDatum, any, any>
-  ribbonSelection: d3.Selection<SVGPathElement, ChordRibbonDatum, any, any>
-  labelSelection: d3.Selection<SVGTextElement, ChordGroupDatum, any, any>
-  highlightNodeIds: string[]
-  highlightEdgeIds: string[]
-  ribbons: ChordRibbonDatum[]
-  ribbonOpacity: number
-  styles: GraphicStyles
-}) {
-  groupSelection.interrupt('highlight')
-  ribbonSelection.interrupt('highlight')
-  labelSelection.interrupt('highlight')
-
-  const hasNodeHighlight = highlightNodeIds.length > 0
-  const hasEdgeHighlight = highlightEdgeIds.length > 0
-
-  if (!hasNodeHighlight && !hasEdgeHighlight) {
-    groupSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', 1)
-    ribbonSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', ribbonOpacity)
-    labelSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', 1)
-    return
-  }
-
-  const nodeIdSet = new Set(highlightNodeIds)
-  const edgeIdSet = new Set(highlightEdgeIds)
-
-  // 找出關聯的節點 id 集合
-  const activeNodeIds = new Set<string>(highlightNodeIds)
-  if (hasEdgeHighlight) {
-    for (const r of ribbons) {
-      const rEdgeId = r.edgeDatum?.id ?? r.id
-      if (edgeIdSet.has(rEdgeId)) {
-        activeNodeIds.add(r.sourceNode.id)
-        activeNodeIds.add(r.targetNode.id)
-      }
-    }
-  } else if (hasNodeHighlight) {
-    for (const r of ribbons) {
-      if (nodeIdSet.has(r.sourceNode.id) || nodeIdSet.has(r.targetNode.id)) {
-        activeNodeIds.add(r.sourceNode.id)
-        activeNodeIds.add(r.targetNode.id)
-      }
-    }
-  }
-
-  groupSelection.each((d, i, nodes) => {
-    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
-  })
-  labelSelection.each((d, i, nodes) => {
-    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
-  })
-  ribbonSelection.each((d, i, nodes) => {
-    const rEdgeId = d.edgeDatum?.id ?? d.id
-    const isConnected = hasEdgeHighlight
-      ? edgeIdSet.has(rEdgeId)
-      : (nodeIdSet.has(d.sourceNode.id) || nodeIdSet.has(d.targetNode.id))
-    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style(
-      'opacity',
-      isConnected ? Math.min(1, ribbonOpacity + 0.25) : ribbonOpacity * styles.unhighlightedOpacity
-    )
-  })
-}
-
 export const Chord = defineLayer<NetworkPlotExtendContext, NetworkPlotPluginParams, NetworkPlotChordParams>({
   name: layerName,
   defaultParams: DEFAULT_NETWORK_PLOT_CHORD_PARAMS,
@@ -207,8 +136,8 @@ export const Chord = defineLayer<NetworkPlotExtendContext, NetworkPlotPluginPara
         fontSizePx: context.fontSizePx$,
         styles: pluginParams$.pipe(map(p => p.styles))
       }).pipe(
-        takeUntil(destroy$),
         debounceTime(0),
+        takeUntil(destroy$),
         map(({ layout, visibleComputedData, layerParams, theme, styles }) => {
           const chord = computeChordLayout({
             layout,
@@ -237,13 +166,14 @@ export const Chord = defineLayer<NetworkPlotExtendContext, NetworkPlotPluginPara
                 const path = enter.append('path')
                   .attr('class', ribbonClassName)
                   .style('cursor', 'pointer')
-                  .style('opacity', duration > 0 ? 0 : layerParams.ribbonOpacity)
+                  .style('opacity', layerParams.ribbonOpacity)
                 if (duration > 0) {
-                  path.transition().duration(duration).ease(ease).style('opacity', layerParams.ribbonOpacity)
+                  path.attr('stroke-opacity', 0).attr('fill-opacity', 0)
+                    .transition().duration(duration).ease(ease).attr('stroke-opacity', 1).attr('fill-opacity', 1)
                 }
                 return path
               },
-              update => update.style('opacity', layerParams.ribbonOpacity),
+              update => update,
               exit => exit.remove()
             )
             .attr('d', d => (ribbonGen(d.chord) as unknown as string) ?? '')
@@ -260,13 +190,13 @@ export const Chord = defineLayer<NetworkPlotExtendContext, NetworkPlotPluginPara
                 const path = enter.append('path')
                   .attr('class', groupArcClassName)
                   .style('cursor', 'pointer')
-                  .style('opacity', duration > 0 ? 0 : 1)
                 if (duration > 0) {
-                  path.transition().duration(duration).ease(ease).style('opacity', 1)
+                  path.attr('stroke-opacity', 0).attr('fill-opacity', 0)
+                    .transition().duration(duration).ease(ease).attr('stroke-opacity', 1).attr('fill-opacity', 1)
                 }
                 return path
               },
-              update => update.style('opacity', 1),
+              update => update,
               exit => exit.remove()
             )
             .attr('d', d => arcGen(d) ?? '')
@@ -296,10 +226,10 @@ export const Chord = defineLayer<NetworkPlotExtendContext, NetworkPlotPluginPara
             groupSelection,
             ribbonSelection,
             labelSelection,
-            ribbons: chord.ribbons,
             ribbonOpacity: layerParams.ribbonOpacity
           }
-        })
+        }),
+        shareReplay({ bufferSize: 1, refCount: true })
       )
 
       rendered$.subscribe(({ groupSelection, ribbonSelection }) => {
@@ -390,27 +320,20 @@ export const Chord = defineLayer<NetworkPlotExtendContext, NetworkPlotPluginPara
 
       combineLatest({
         rendered: rendered$,
-        highlightNodes: context.graphHighlightNodes$.pipe(map(data => data.map(d => d.id))),
-        highlightEdges: context.graphHighlightEdges$.pipe(map(data => data.map(d => d.id))),
-        styles: pluginParams$.pipe(map(p => p.styles))
+        state: context.graphHighlight$
       }).pipe(
-        takeUntil(destroy$),
-        debounceTime(0)
-      ).subscribe(data => {
-        highlightChord({
-          groupSelection: data.rendered.groupSelection,
-          ribbonSelection: data.rendered.ribbonSelection,
-          labelSelection: data.rendered.labelSelection,
-          highlightNodeIds: data.highlightNodes,
-          highlightEdgeIds: data.highlightEdges,
-          ribbons: data.rendered.ribbons,
-          ribbonOpacity: data.rendered.ribbonOpacity,
-          styles: data.styles
-        })
+        debounceTime(0),
+        takeUntil(destroy$)
+      ).subscribe(({ rendered, state }) => {
+        const { active, styles } = state
+        highlightOpacity(rendered.labelSelection, active, styles, d => nodeOpacity(state, d.id))
+        highlightOpacity(rendered.groupSelection, active, styles, d => nodeOpacity(state, d.id))
+        highlightOpacity(rendered.ribbonSelection, active, styles, d => ribbonOpacity(state, d.members, rendered.ribbonOpacity))
       })
 
       return () => {
         destroy$.next(undefined)
+        centerG.remove()
       }
     },
     canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
@@ -424,8 +347,7 @@ export const Chord = defineLayer<NetworkPlotExtendContext, NetworkPlotPluginPara
         layerParams$,
         theme$: context.theme$,
         fontSizePx$: context.fontSizePx$,
-        graphHighlightNodes$: context.graphHighlightNodes$,
-        graphHighlightEdges$: context.graphHighlightEdges$,
+        graphHighlight$: context.graphHighlight$,
         styles$: pluginParams$.pipe(map(p => p.styles)),
         eventTrigger$: context.eventTrigger$
       })

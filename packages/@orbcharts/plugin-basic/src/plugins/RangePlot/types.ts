@@ -37,6 +37,7 @@ export interface RangePlotExtendContext {
   computedData$: Observable<ComputedDatumMultivariate[][]>
   fontSizePx$: Observable<number>
   containerSize$: Observable<ContainerSize>
+  gridHighlightState$: Observable<import('../../types/PluginParams').HighlightSelection>
   gridHighlight$: Observable<ComputedDatumMultivariate[]>
   panelHeadings$: Observable<PanelHeading[]>
   measurementPositions$: Observable<ContainerPositionScaled[]>

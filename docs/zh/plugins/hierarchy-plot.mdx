@@ -148,6 +148,12 @@ HierarchyPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名�
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。在 `Tree` 和 `ForceTree` 上直接命中節點時，半徑增加 2 px，既有描邊加粗 1 px。與節點直接相接的線提高不透明度，父節點和子節點不會因此被選取。`linkOpacity: 0` 仍隱藏連線。
+
+`Treemap`、`Icicle`、`Sunburst` 與 `CirclePack` 依各節點的 ID 選取，保留區塊尺寸與文字位置。`CirclePack` 分別限制填色和描邊的不透明度。
+
 ## Plugin 參數
 
 這些參數影響整個 HierarchyPlot 的行為，與 Layer 名稱並列在同一個參數物件中：

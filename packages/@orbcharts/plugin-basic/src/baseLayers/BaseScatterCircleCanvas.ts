@@ -1,3 +1,6 @@
+import { POINT_RADIUS_INCREASE, highlightStrokeWidth, dimOpacity } from '../../../../shared/highlight'
+import { createHighlightMotion } from '../../../../shared/highlightMotion'
+import type { HighlightSelection } from '../types/PluginParams'
 import { createViewportMotion } from '../utils/viewportMotion'
 import * as d3 from 'd3'
 import { getD3TransitionEase } from '../utils/d3Utils'
@@ -57,7 +60,7 @@ interface BaseScatterCircleCanvasContext<T extends ComputedDatumMultivariate & {
   params$: Observable<ScatterCircleParams>
   theme$: Observable<Theme>
   styles$: Observable<GraphicStyles>
-  highlight$: Observable<ComputedDatumMultivariate[]>
+  highlightState$: Observable<HighlightSelection>
   eventTrigger$: Subject<EventData>
 }
 
@@ -128,7 +131,7 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
   params$,
   theme$,
   styles$,
-  highlight$,
+  highlightState$,
   eventTrigger$
 }: BaseScatterCircleCanvasContext<T>) {
   const destroy$ = new Subject<void>()
@@ -220,8 +223,6 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !layout || !hasViewport) return
     const dpr = window.devicePixelRatio || 1
-    const lineWidth = strokeWidth * dpr // non-scaling-stroke：以螢幕像素為單位
-    ctx.lineWidth = lineWidth > 0 ? lineWidth : 1
 
     categories.forEach((list, categoryIndex) => {
       if (!list.length) return
@@ -263,8 +264,11 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
       for (const s of list) {
         const opacity = s.styleOpacity ?? s.attrOpacity
         if (!(opacity > 0) || !(s.r > 0)) continue
-        const rx = s.r * radiusScaleX
-        const ry = s.r * radiusScaleY
+        const emphasis = pointMotion.getEmphasis(s.id)
+        const radius = s.r + POINT_RADIUS_INCREASE * emphasis
+        const lineWidth = highlightStrokeWidth(strokeWidth, emphasis) * dpr
+        const rx = radius * radiusScaleX
+        const ry = radius * radiusScaleY
         const cx = m.a * s.axisX + m.c * s.axisY + m.e
         const cy = m.b * s.axisX + m.d * s.axisY + m.f
         const pad = lineWidth / 2
@@ -305,6 +309,7 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
         if (hasStroke) {
           ctx.beginPath()
           ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2)
+          ctx.lineWidth = lineWidth
           ctx.strokeStyle = s.stroke
           ctx.stroke()
         }
@@ -412,21 +417,24 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
     rendered$.next()
   })
 
+  const pointMotion = createHighlightMotion(requestAnimation)
+
   // -- highlight：每次繪製資料後、highlight 或 styles 改變時套用（同 SVG 版） --
 
   combineLatest({
     rendered: rendered$,
-    highlight: highlight$.pipe(map(data => data.map(d => d.id))),
+    highlight: highlightState$,
     styles: styles$
   }).pipe(
     takeUntil(destroy$)
   ).subscribe(data => {
     const now = d3.now()
-    const ids = new Set(data.highlight)
+    const { ids, directId } = data.highlight
+    if (layerName === 'Point') pointMotion.update(directId == null ? [] : [directId], data.styles, ids.size > 0)
     const duration = ids.size ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration
     for (const list of categories) {
       for (const s of list) {
-        const target = !ids.size || ids.has(s.id) ? s.targetOpacity : data.styles.unhighlightedOpacity
+        const target = !ids.size || ids.has(s.id) ? s.targetOpacity : dimOpacity(s.targetOpacity, data.styles.unhighlightedOpacity)
         const current = s.styleOpacity ?? s.attrOpacity
         s.styleTween = duration && current !== target ? { from: current, to: target, start: now, delay: 0, duration } : null
         if (!ids.size && s.styleOpacity === null) { s.styleTween = null; continue }
@@ -575,6 +583,7 @@ export function createBaseScatterCircleCanvas<T extends ComputedDatumMultivariat
 
   return () => {
     destroy$.next()
+    pointMotion.stop()
     rendered$.complete()
     timer?.stop()
     timer = null

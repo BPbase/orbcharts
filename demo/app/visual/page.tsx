@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { classic, pulsar } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
-import { GridPlot, Legend } from '@orbcharts/plugin-basic'
+import { GridPlot, Legend, NetworkPlot } from '@orbcharts/plugin-basic'
 import { visualCases } from '../../visual-tests/cases'
 import type { Renderer } from '../../visual-tests/cases'
 
@@ -55,6 +55,18 @@ export default function VisualPage () {
     }
     const renderer = (params.get('renderer') as Renderer | null) ?? null
     const plugins = visualCase.createPlugins(visualCase.renderers ? (renderer ?? 'canvas') : null)
+    if (params.has('twoNetworks') && visualCase.id === 'network-arc-diagram') {
+      plugins.splice(0, plugins.length, ...[0, 1].map(datasetIndex => new NetworkPlot({
+        datasetIndex,
+        graphicRenderer: renderer ?? 'canvas',
+        styles: {
+          highlightTarget: 'datum', highlightDefault: datasetIndex === 1 ? 'A' : null,
+          transitionDuration: 0, highlightLeaveDuration: 0,
+          padding: { top: 20, bottom: 20, left: datasetIndex ? 420 : 20, right: datasetIndex ? 20 : 420 }
+        },
+        ArcDiagram: { labelVisible: false, sortBy: 'none' }
+      })))
+    }
     if (params.has('overlayGrid') && visualCase.id === 'grid-multiple-bar') {
       plugins.splice(0, plugins.length,
         new GridPlot({ styles: { transitionDuration: 0 }, separateBy: 'series', container: { columns: 1 }, Bar: {}, CategoryAxis: {}, ValueAxis: {} }),

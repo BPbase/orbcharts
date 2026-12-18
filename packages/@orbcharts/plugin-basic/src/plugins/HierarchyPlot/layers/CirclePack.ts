@@ -1,3 +1,4 @@
+import { dimOpacity } from '../../../../../../shared/highlight'
 import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
@@ -132,8 +133,14 @@ function highlight ({ circleSelection, labelSelection, ids, styles }: {
   styles: GraphicStyles
 }) {
   const active = new Set(ids)
-  highlightOpacity(circleSelection, active.size > 0, styles, d =>
-    !active.size ? 1 : active.has(d.id) ? 1 : styles.unhighlightedOpacity)
+  const capped = (id: string, base: number) =>
+    !active.size || active.has(id) ? base : dimOpacity(base, styles.unhighlightedOpacity)
+  const fill = (d: ProjectedCirclePackNode) => capped(d.id, getCirclePackFillOpacity(d))
+  const stroke = (d: ProjectedCirclePackNode) => capped(d.id, getCirclePackStrokeOpacity(d))
+  const duration = active.size ? styles.highlightEnterDuration : styles.highlightLeaveDuration
+  circleSelection.interrupt('highlight')
+  if (duration) circleSelection.transition('highlight').duration(duration).attr('fill-opacity', fill).attr('stroke-opacity', stroke)
+  else circleSelection.attr('fill-opacity', fill).attr('stroke-opacity', stroke)
   highlightOpacity(labelSelection, active.size > 0, styles, d =>
     !active.size ? 1 : active.has(d.id) ? 1 : styles.unhighlightedOpacity)
 }

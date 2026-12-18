@@ -122,6 +122,12 @@ Panels follow the selected dataset’s category order. Set `encoding.category.so
 
 When faceting, `container.columnGap` and `container.rowGap` set to `'auto'` allow for adjacent ticks and labels plus 8 px. Showing `PanelLabel` increases the extra row spacing to 16 px. Column spacing stays at 8 px. A pixel value replaces the automatic gap in that direction. Each row still reserves its header. Shared axis titles and the legend take space only once around the grid.
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, hovering a `Point` adds 2 px to its radius and 1 px to any existing stroke. The `ConnectedLine` containing that point thickens by 1 px in its panel. `PointLabel` dims with its observation. Bubbles keep their size. Trend lines and density contours stay unchanged.
+
+In this mode, `ScatterPlotWithHexbin` selects the hovered bin and all its visible members. Individual points keep their size and the tooltip still describes the bin.
+
 ## Plugin parameters
 
 These parameters affect the whole ScatterPlot's behavior, listed alongside Layer names in the same params object:

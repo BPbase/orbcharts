@@ -107,6 +107,10 @@ The tip marker is visible by default and uses the same styling as GridPlot.Point
 new RacingPlot({ RacingLine: {}, RacingAxes: {}, FrameLabel: {} })
 ```
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, bars, bubbles and their labels follow the current frame's data. Hovering a past sample on `RacingLine` thickens its continuous segment by 1 px and keeps the series tip and label clear. Only hovering the tip itself adds 2 px to its radius and 1 px to an existing stroke. `pointOnlyShowHighlighted` still controls tip visibility by series.
+
 ## Plugin parameters
 
 These parameters affect the whole RacingPlot's behavior, listed alongside Layer names in the same params object:

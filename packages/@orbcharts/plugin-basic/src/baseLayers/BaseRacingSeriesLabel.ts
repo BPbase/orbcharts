@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../utils/highlightOpacity'
 import { renderAxisTitle } from '../utils/axisTitle'
 import { farTitlePosition } from '../utils/axis/titleLayout'
 import * as d3 from 'd3'
@@ -34,6 +35,7 @@ export interface BaseRacingSeriesLabelContext {
   layerName: string
   racingRankedSeriesData$: Observable<ComputedDatumGrid[][]>
   currentFrameIndex$: Observable<number>
+  gridHighlight$: Observable<ComputedDatumGrid[]>
   xScale$: Observable<(n: number) => number>
   fullParams$: Observable<RacingPlotSeriesLabelParams>
   styles$: Observable<GraphicStyles>
@@ -160,6 +162,7 @@ export function createBaseRacingSeriesLabel ({
   layerName,
   racingRankedSeriesData$,
   currentFrameIndex$,
+  gridHighlight$,
   xScale$,
   fullParams$,
   styles$,
@@ -172,6 +175,7 @@ export function createBaseRacingSeriesLabel ({
   layout$
 }: BaseRacingSeriesLabelContext) {
   const destroy$ = new Subject<void>()
+  const rendered$ = new Subject<void>()
 
 
   const clipPathID = createUniID(pluginName, layerName, 'clipPath-box')
@@ -250,6 +254,13 @@ export function createBaseRacingSeriesLabel ({
       transitionEase: data.transitionEase,
       theme: data.theme
     })
+    rendered$.next()
+  })
+
+  combineLatest([rendered$, gridHighlight$, styles$]).pipe(takeUntil(destroy$)).subscribe(([, rows, styles]) => {
+    const ids = new Set(rows.map(d => d.id))
+    const labels = labelsG.selectAll<SVGTextElement, ComputedDatumGrid>(`text.${seriesLabelClassName}`)
+    highlightOpacity(labels, ids.size > 0, styles, d => !ids.size || ids.has(d.id) ? 1 : styles.unhighlightedOpacity)
   })
 
   // 計算需要的留白：
