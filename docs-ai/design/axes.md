@@ -77,6 +77,20 @@
 - `tickFormat` 和 `tickTextRotate` 控制文字格式與旋轉角度。`tickPadding` 是沿著垂直於軸的方向，從繪圖區邊界到刻度文字錨點的距離，預設 20 px。切換線條時不移動錨點，短刻度長度也不累加到這個距離。
 - 試排時，短刻度與刻度文字各自計算向外延伸的範圍，取較大者，再納入軸標題的需求。隱藏文字時不保留文字空間，仍須容納可見的短刻度。
 
+### 縮放與平移
+
+新增支援平移的圖表時，先依尺度決定拖曳時要保持的範圍。縮放可改變範圍大小，平移只改變位置。刻度仍由各軸依 `ticks` 與排版規則選取，不能用畫面上的刻度數反推可見範圍。
+
+| 尺度與參照 | 平移規則 | `plugin-basic` 內部共用實作 |
+|---|---|---|
+| 等距類別，包括等距日期。GridPlot、RangePlot、RankPlot | 以完整類別移動，維持可見類別數。累積不足一格的位移，只對起點取整，再以原跨度求終點。到達資料邊界時整段停住，捨棄越界位移，反向拖曳即可移回。 | [createBaseCategoryZoom](../../packages/@orbcharts/plugin-basic/src/baseLayers/BaseCategoryZoom.ts) 統一呼叫 [panCategoryDomain](../../packages/@orbcharts/plugin-basic/src/utils/categoryPan.ts)。 |
+| 連續時間。GridPlot 的 `scaleType: 'time'` | 保持經過的時間長度，容許可見資料筆數改變。 | 同一個 `createBaseCategoryZoom` 的連續時間分支。 |
+| 連續數值 X 軸。ScatterPlot、ScatterPlotWithHexbin | 保持 X 軸數值跨度，保留小數位置。 | [createBaseXZoom](../../packages/@orbcharts/plugin-basic/src/baseLayers/BaseXZoom.ts)。ScatterPlotWithHexbin 沿用 ScatterPlot 的 Layer。 |
+
+新增 `CategoryZoom` 時，Layer 提供初始尺度、類別最大索引、軸長與方向，讓共用實作處理手勢及邊界。兩種縮放 Layer 都透過 [zoomDispatcher](../../packages/@orbcharts/plugin-basic/src/utils/zoomDispatcher.ts) 分派手勢，依[實際面板](../../packages/@orbcharts/plugin-basic/src/utils/panel/layout.ts)換算位置。分面間距及空格不觸發縮放。
+
+跨 Plugin 共用類別軸時，使用 [createCategoryLink](../../packages/@orbcharts/plugin-basic/src/utils/categoryLink.ts) 的 `zoomScaleDomain$`。只在同組、同尺度單位間連動，等距軸須共用類別順序。僅需跟隨範圍時可參照 [MatrixPlot](../../packages/@orbcharts/plugin-basic/src/plugins/MatrixPlot/MatrixPlot.ts) 的 `grid` 模式，由同組已啟用的 `CategoryZoom` 處理手勢。
+
 ### 軸標題
 
 軸標題（`title`）說明整條軸的維度或單位。刻度文字說明個別位置的值。兩者獨立顯示，隱藏刻度文字仍可保留軸標題。標題使用主題字級、粗體及 `primary` 色。
@@ -222,6 +236,7 @@
 實作時，除專案共通驗收項目外，逐項核對下列情境。
 
 - [ ] 依對照表檢查各軸，包含同一份日期資料的等距與連續時間排列，以及橫向、反向與對側位置。
+- [ ] 縮放到三個類別後慢速拖曳到兩端，再反向移動。逐次核對 `zoom` 事件中首尾索引差維持 2，完整顯示時不能再平移。同組不同面板交替操作時範圍一致。連續軸改核對時間或數值跨度。參照[平移單元測試](../../packages/@orbcharts/plugin-basic/src/test/categoryPan.test.ts)及[分面拖曳測試](../../demo/visual-tests/grid-panels.spec.ts)。
 - [ ] 分別測試未設定、明確設定為預設值、只設一個舊開關及新舊混用。對調更新先後，確認新參數只覆蓋對應欄位。
 - [ ] 獨立切換短刻度、格線與文字，核對虛線樣式、文字錨點、軸標題與自動留白。確認文字隱藏時仍能保留短刻度及格線。
 - [ ] 測試零點位於兩端、圖內、範圍外及刻度略過 0 的情境，核對格線與零值線的四種開關組合。

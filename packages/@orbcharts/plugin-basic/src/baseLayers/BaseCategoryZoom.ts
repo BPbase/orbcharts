@@ -11,6 +11,7 @@ import {
 } from 'rxjs'
 import type { BaseLayerFn } from '../types/BaseLayer'
 import { createValueToAxisScale } from '../utils/d3Scale'
+import { panCategoryDomain } from '../utils/categoryPan'
 import type { CategoryLinkController, PlotArea } from '../utils/categoryLink'
 import { panelAt, rebaseZoomOffset } from '../utils/panel/layout'
 import { registerZoomTarget } from '../utils/zoomDispatcher'
@@ -56,6 +57,12 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
 
   // Track last transform to prevent zooming beyond domain limits
   const lastTransform = { k: 1, x: 0, y: 0 }
+  let visibleDomain: [number, number] | null = null
+  categoryLink.zoomScaleDomain$.pipe(takeUntil(destroy$)).subscribe(domain => {
+    visibleDomain = domain
+  })
+  let pointerOffset = 0
+  let remainder = 0
 
   // 手勢的範圍：同組所有 Plugin 的繪圖區
   let linkedPlotAreas: PlotArea[] = []
@@ -96,6 +103,8 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
   // 縮放計算所需的最新狀態（資料或尺寸改變時更新，手勢處理時讀取）
   let zoomState: {
     continuous: boolean
+    initialDomain: [number, number]
+    scalePadding: number
     shadowScale: d3.ScaleLinear<number, number>
     categoryMaxIndex: number
     isHorizontal: boolean
@@ -117,6 +126,8 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
     shadowScale.range(shadowScale.range().map(r => r + offset))
     zoomState = {
       continuous: data.axis.scaleType === 'time',
+      initialDomain: [data.axis.scaleDomain[0], data.axis.scaleDomain[1] === 'max' ? data.categoryMaxIndex : data.axis.scaleDomain[1]],
+      scalePadding: data.axis.scalePadding,
       shadowScale,
       categoryMaxIndex: data.categoryMaxIndex,
       isHorizontal: data.isHorizontal
@@ -142,9 +153,11 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
         shadowScale.range(next)
         const prior = previousRange
         previousRange = next
-        if (!prior || (prior[0] === next[0] && prior[1] === next[1])) return current
         const axis = isHorizontal ? 'x' : 'y'
-        const offset = rebaseZoomOffset(current[axis], current.k, prior, next)
+        const offset = prior ? rebaseZoomOffset(current[axis], current.k, prior, next) : current[axis]
+        pointerOffset = offset
+        remainder = 0
+        if (offset === current[axis]) return current
         lastTransform[axis] = offset
         return new d3.ZoomTransform(current.k, isHorizontal ? offset : current.x, isHorizontal ? current.y : offset)
       },
@@ -165,6 +178,24 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
           const domain: [number, number] = [left, left + span]
           if (isPanGesture(event.sourceEvent)) directPanUpdates.add(domain)
           categoryLink.zoom(domain, layerName)
+          return
+        }
+
+        const axis = isHorizontal ? 'x' : 'y'
+        if (isPanGesture(event.sourceEvent)) {
+          const domain = visibleDomain ?? zoomState.initialDomain
+          const [a, b] = shadowScale.range()
+          if (a === b) return
+          // D3 measures the drag from pointer-down. Use the actual rendered
+          // category spacing, including padding and the direction of the axis.
+          const movement = (pointerOffset - t[axis]) / (b - a) * (domain[1] - domain[0] + 2 * zoomState.scalePadding)
+          pointerOffset = t[axis]
+          const pan = panCategoryDomain(domain, categoryMaxIndex, remainder + movement)
+          remainder = pan.remainder
+          // Keep the next gesture anchored to the snapped, bounded window.
+          lastTransform[axis] += t.k * (shadowScale(domain[0]) - shadowScale(pan.domain[0]))
+          Object.assign(t, { [axis]: lastTransform[axis] })
+          categoryLink.zoom(pan.domain, layerName)
           return
         }
 
@@ -192,6 +223,8 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
         }
 
         lastTransform.k = t.k; lastTransform.x = t.x; lastTransform.y = t.y
+        pointerOffset = t[axis]
+        remainder = 0
 
         categoryLink.zoom(zoomedDomain, layerName)
       }

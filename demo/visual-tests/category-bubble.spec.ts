@@ -121,12 +121,15 @@ for (const renderer of ['svg', 'canvas']) {
     await page.evaluate(() => window.__visualUpdatePlot!({ styles: { transitionDuration: 600, transitionEase: 'easeLinear' } }))
     for (const delta of [-700, 700]) {
       // The leftmost bubble stays in view and changes center and radius.
-      const trace = layer.evaluate(async el => {
+      const trace = layer.evaluate(async (el, delta) => {
         const canvas = el.querySelector('canvas')
         let wheeled = false
-        window.addEventListener('wheel', () => { wheeled = true }, { once: true, capture: true })
+        let end = performance.now() + 5000
+        window.addEventListener('wheel', () => {
+          wheeled = true
+          end = performance.now() + 1500
+        }, { once: true, capture: true })
         const frames = []
-        const end = performance.now() + 1500
         do {
           await new Promise(requestAnimationFrame)
           let first: number[]
@@ -137,10 +140,12 @@ for (const renderer of ['svg', 'canvas']) {
             first = [Number(rect.getAttribute('x')) + r, Number(rect.getAttribute('y')) + r, r]
           }
           frames.push({ wheeled, time: performance.now(), x: first[0], y: first[1], r: first[2] })
+          if (frames.length === 1) el.setAttribute('data-trace-ready', String(delta))
         } while (performance.now() < end)
         return frames
-      })
-      await page.waitForTimeout(80)
+      }, delta)
+      // The wheel must follow a recorded baseline frame even on a busy browser.
+      await expect(layer).toHaveAttribute('data-trace-ready', String(delta))
       await page.mouse.wheel(0, delta)
       const frames = await trace
       const first = frames.findLast(f => !f.wheeled)!, last = frames.at(-1)!

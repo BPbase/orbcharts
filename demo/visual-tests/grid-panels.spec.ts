@@ -84,6 +84,28 @@ for (const renderer of ['svg', 'canvas']) {
 }
 
 for (const renderer of ['svg', 'canvas']) {
+  test('CategoryZoom preserves three categories through a drag and reversal at the edge ' + renderer, async ({ page }) => {
+    await page.goto('/visual?case=grid-multiple-line&panelZoom&renderer=' + renderer)
+    await page.waitForFunction(() => Reflect.get(window, '__visualReady'))
+    const ticks = page.locator('.orbcharts-GridPlot-CategoryAxis .tick text')
+    const repeated = (first: number) => Array.from({ length: 3 }, () => ['c' + first, 'c' + (first + 1), 'c' + (first + 2)]).flat()
+    await expect(ticks).toHaveCount(18)
+    const { x, y, width } = await ticks.evaluateAll(nodes => {
+      const centers = nodes.map(node => node.getBoundingClientRect()).map(r => r.x + r.width / 2)
+      return { x: centers[3], y: nodes[3].getBoundingClientRect().y - 80, width: (centers[5] - centers[0]) * 6 / 5 }
+    })
+    await page.mouse.move(x, y)
+    // At this zoom the unrounded endpoints cross half-integers at different times.
+    await page.mouse.wheel(0, -950)
+    await expect(ticks).toHaveText(repeated(3))
+    await page.mouse.down()
+    for (const [distance, first] of [[0.35, 4], [0.8, 4], [0.56, 3], [0.23, 2], [-0.1, 1]]) {
+      await page.mouse.move(x - distance * width, y, { steps: 6 })
+      await expect(ticks).toHaveText(repeated(first))
+    }
+    await page.mouse.up()
+  })
+
   test('GridPlot zoom and guide use the local category in both columns ' + renderer, async ({ page }) => {
     const ticks = page.locator('.orbcharts-GridPlot-CategoryAxis .tick text')
     const labels = page.locator('.orbcharts-GridPlot-ValueLabel text')
