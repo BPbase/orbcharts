@@ -66,6 +66,8 @@ export interface PolarPlotExtendContext {
 // plugin params
 export interface PolarPlotPluginParams {
   styles: GraphicStyles
+  /** 依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。 */
+  visibleSeries: 'all' | string[]
   visibleFilter: VisibleFilter<'grid'>
   /** 使用第幾份 grid 資料集，預設 0。 */
   datasetIndex: number

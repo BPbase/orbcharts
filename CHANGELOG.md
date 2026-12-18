@@ -11,6 +11,7 @@
 
 ### Added
 
+- GridPlot、RankPlot、RacingPlot、PolarPlot、MatrixPlot、PartitionPlot、OrbitPlot、SetPlot 與 WordCloudPlot 新增 `visibleSeries: 'all' | string[]`。預設顯示所有系列，可用完整系列名稱選取一般資料或 `value.fold` 展開的系列，再以 `visibleFilter` 篩選資料列。
 - ScatterPlot 與 ScatterPlotWithHexbin 支援 `separateBy: 'category'`。同一類別的多個系列共用一格，各格共用 X、Y、泡泡大小與分箱筆數色階。預設仍合併顯示。
 - GridPlot、ScatterPlot 與 RangePlot 新增 `separateBy: 'none' | 'series'`，可在同一資料集內依系列分面。用 `PanelLabel: {}` 顯示各系列標題，預設關閉。合併時保留分面設定並釋放標題空間。
 - GridPlot、RangePlot、RankPlot、ScatterPlot、RacingPlot、DistributionPlot、MatrixPlot、TimelinePlot 與 PolarPlot 的圖軸標題新增 `titlePosition`、`titleRotate`、`titleTextAnchor`、`titlePadding`。設為側邊置中時，左、右軸標題分別自動旋轉 −90° 與 +90°。
@@ -47,6 +48,7 @@
 
 ### Fixed
 
+- 修正同一資料集由多個 Plugin 分別繪製時，滑鼠移入一個圖形，其他沒有符合資料的 Plugin 仍全部保持清楚的問題。使用 `visibleSeries`、`visibleFilter` 或 `value.fold` 的組合圖會同步淡化無關圖形。`highlightTarget: 'none'` 保持原樣。
 - 修正 core 處理二維陣列的 `graph` 資料時，省略 `dataset` 會遺失連線的問題。NetworkPlot、FlowPlot 與 MatrixPlot 的鄰接矩陣現在會將節點和連線依相同規則分組，並在各自的資料集內配對端點。
 - 修正 NetworkPlot 明寫 `highlightTarget: 'datum'` 且有 `highlightDefault` 時，移入另一個 dataset 會讓未選取節點重複淡化的問題。移出後恢復原本的預設選取。
 - 修正 NetworkPlot 指定的 dataset 尚未載入或被清空時，因讀取不存在的節點而中斷資料更新的問題。

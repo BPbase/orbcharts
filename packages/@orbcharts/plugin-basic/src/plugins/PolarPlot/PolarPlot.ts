@@ -1,3 +1,4 @@
+import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
   combineLatest,
@@ -52,6 +53,7 @@ export const PolarPlot = definePlotPlugin<
   validator: (params) => {
     const result = validateObject(params, {
       styles: { toBeTypes: ['object'] },
+      visibleSeries: VISIBLE_SERIES_RULE,
       visibleFilter: { toBeTypes: ['Function'] },
       datasetIndex: {
         toBe: 'non-negative integer',

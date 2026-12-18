@@ -28,6 +28,12 @@ As the pointer moves along a line, the nearest fixed-size point grows and its ex
 
 `'datum'` matches by ID. Points with the same name and different IDs stay distinct. Lines and areas respond as a whole when a segment contains a selected observation. Gaps and separate panels divide segments. Matching IDs in different datasets do not select one another. When comparing series by category, make sure the data distinguishes categories. Otherwise several rows may share a single empty category.
 
+## Linked plots
+
+In a [dual-axis chart](/docs/guides/combining-datasets), bars and lines can use separate datasets or select different series from one wide table with `visibleSeries`. In `'datum'` mode, hovering a bar dims unrelated lines and points. Hovering the line dims unrelated bars. If both plots draw the same record in the same dataset, both highlight it. To compare values for the same month, set `highlightTarget` to `'category'` on both plots.
+
+On pointer exit, each plot restores its own default selection. A filtered-out default leaves the plot undimmed. A plot set to `'none'` always keeps its normal appearance.
+
 ## Default selection and dimming
 
 This chart highlights North on load. Hover over South to highlight it, then move away to restore North.

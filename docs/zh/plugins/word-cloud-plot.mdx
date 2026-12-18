@@ -39,6 +39,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 |---|---|---|
 | `graphicRenderer` | `'canvas'` | 可選 `'svg'` 或 `'canvas'`。執行期以 `plot.updateParams({ graphicRenderer: 'svg' })` 切換。 |
 | `datasetIndex` | `0` | 資料集索引。 |
+| `visibleSeries` | `'all'` | 依[系列名稱](/docs/api/plugin-api#visibleseries)選取，再套用 `visibleFilter`。 |
 | `visibleFilter` | `() => true` | 保留傳回 true 的資料列。 |
 | `styles.transitionDuration` | `500` | 排版完成後的淡入時間（毫秒）。設為 0 可立即顯示。 |
 | `styles.unhighlightedOpacity` | `0.3` | 滑鼠命中單字時，其他單字的不透明度上限。依 ID 選取，字級、角度和位置不變。未提供 `highlightTarget`。 |

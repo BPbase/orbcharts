@@ -161,6 +161,21 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 | `columnGap` | `number \| 'auto'` | `'auto'` | 欄間距 |
 | `rowGap` | `number \| 'auto'` | `'auto'` | 列間距 |
 
+### `visibleSeries`
+
+用 `visibleSeries: 'all' | string[]` 指定這個 Plugin 要繪製的系列。支援 GridPlot、RankPlot、RacingPlot、PolarPlot、MatrixPlot、PartitionPlot、OrbitPlot、SetPlot 和 WordCloudPlot。
+
+- 預設 `'all'` 選取全部系列。`['all']` 只選取名稱為 `all` 的系列。
+- 名稱依模型中的 `series` 完整比對。使用 [`value.fold`](/docs/api/encoding) 時，若原始資料已有系列，請使用展開後的名稱，例如 `['2330 MA20']`。
+- 空陣列或沒有符合的名稱都不顯示資料。陣列順序不會改變系列順序或配色。
+- 先用 `datasetIndex` 選取資料集，再用 `visibleSeries` 選系列，最後對選中的資料套用 `visibleFilter`。只需要選系列時可省略函式。
+
+```ts
+const plot = new GridPlot({ visibleSeries: ['Revenue', 'Cost'], Bar: {} })
+plot.updateParams({ visibleSeries: ['Revenue'] })
+plot.updateParams({ visibleSeries: 'all' })
+```
+
 ### `visibleFilter`
 
 過濾要顯示的資料；回傳 `false` 的資料點不繪製。

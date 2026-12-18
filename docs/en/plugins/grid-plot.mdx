@@ -216,6 +216,7 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 | `categoryScale` | `GridCategoryScale` | see below | Category axis settings |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 | `stackNormalize` | `boolean` | `false` | Whether the stacked Layers (`StackedBar`, `StackedArea`) and `StackedValueAxis` normalize each category to sum to 100% (100% stack). Negative values count by absolute value; `StackedValueAxis` shows percentages when `tickFormat` is `'auto'` |
 | `stackOffset` | `'none' \| 'expand' \| 'wiggle' \| 'silhouette'` | `'none'` | Stack baseline: `'none'` stacks from 0 (positive values up, negative values down); `'expand'` is `'none'` normalized to 100% (same as `stackNormalize: true`); `'wiggle'` is a streamgraph that minimizes the movement of the layers; `'silhouette'` centers the stack around 0. `'wiggle'` and `'silhouette'` suit non-negative values |
@@ -453,7 +454,7 @@ The following legacy options are **deprecated**. Each new field explicitly suppl
 
 > **Dual value axes**: when a chart contains multiple GridPlots (each using a different dataset via `datasetIndex`), `opposite: 'auto'` places the value axis of the GridPlot with the largest `datasetIndex` (among GridPlots that show a value axis) on the opposite side, and the others on the default side. With a single GridPlot, or when all GridPlots share the same `datasetIndex`, every value axis stays on the default side. With more than two GridPlots only the largest `datasetIndex` moves to the opposite side and the rest still overlap; set `true` / `false` explicitly when needed.
 
-> **Dual axes from one wide table**: when each row has several values (such as `month, revenue, growthRate`), unpivot them into series with the Encoding's [`value.fold`](/docs/api/encoding#wide-tables-unpivoting-values-into-series), have each of two GridPlots show one of them with `visibleFilter`, and set `opposite: true` on the second ValueAxis (both share the same `datasetIndex`, so `'auto'` won't move it). The value axis is computed only from the visible data, so the two axes have independent ranges.
+> **Dual axes from one wide table**: when each row has several values (such as `month, revenue, growthRate`), unpivot them into series with the Encoding's [`value.fold`](/docs/api/encoding#wide-tables-unpivoting-values-into-series), have each of two GridPlots show one of them with `visibleSeries`, and set `opposite: true` on the second ValueAxis (both share the same `datasetIndex`, so `'auto'` won't move it). The value axis is computed only from the visible data, so the two axes have independent ranges.
 
 ### StackedValueAxis
 
@@ -490,6 +491,7 @@ Plugins in the same `categoryLink` group zoom together, and zooming works over a
 ```ts
 interface GridPlotPluginParams {
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   container: Container
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
@@ -554,7 +556,7 @@ new GridPlot({
 
 - **#29 and #30** add formatted values or a fixed target to a bar chart.
 - **#34** draws a sparkline with only `Line` and zero padding. **#35** uses two categories with `Line`, `Point` and `EndLabel` for a slope chart.
-- **#44** uses the date as the category and folds the wide-table columns `actual` and `ideal` with `encoding.value.fold`. Each GridPlot filters one series with `visibleFilter`. The ideal line is dashed, and a category reference marks the reporting date.
+- **#44** uses the date as the category and folds the wide-table columns `actual` and `ideal` with `encoding.value.fold`. Each GridPlot filters one series with `visibleSeries`. The ideal line is dashed, and a category reference marks the reporting date.
 - **#45** uses `item` as the category and folds `value` and `target`. Two GridPlot instances with the same value domain draw the actual bars and per-item ticks (`ReferenceLine: { value: 'data' }`). A `ReferenceArea` marks the threshold band.
 
 ## Special bars and cumulative lines

@@ -1,3 +1,4 @@
+import { sameVisibility, seriesFilter } from '../../../../../shared/visibleSeries'
 import { isDirectionHorizontal } from '../../utils/axis/placement'
 import { trackPanDomain } from '../../utils/directPan'
 import { scaleLinear } from 'd3'
@@ -67,8 +68,8 @@ export const gridComputedDataObservable = ({ selectedGridData$, pluginParams$ }:
   // 只依賴篩選與分面，避免 styles 之類的樣式更新
   // 也觸發整份資料重新計算，造成不必要的重繪與動畫
   const visibleFilter$ = pluginParams$.pipe(
-    map(pluginParams => pluginParams.visibleFilter),
-    distinctUntilChanged()
+    distinctUntilChanged((a, b) => sameVisibility(a, b)),
+    map(p => seriesFilter(p))
   )
   return combineLatest({
     selectedGridData: selectedGridData$,

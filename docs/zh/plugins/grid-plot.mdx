@@ -216,6 +216,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 | `categoryScale` | `GridCategoryScale` | 見下表 | 類別軸設定 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | 依[系列名稱](/docs/api/plugin-api#visibleseries)選取，再套用 `visibleFilter`。 |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `stackNormalize` | `boolean` | `false` | 堆疊的 Layer（`StackedBar`、`StackedArea`）與 `StackedValueAxis` 是否將每個類別正規化為加總 100%（百分比堆疊）。負值以絕對值計算比例；`StackedValueAxis` 的 `tickFormat` 為 `'auto'` 時顯示百分比 |
 | `stackOffset` | `'none' \| 'expand' \| 'wiggle' \| 'silhouette'` | `'none'` | 堆疊的基準線：`'none'` 從 0 開始堆疊（正值往上、負值往下）；`'expand'` 同 `'none'` 並正規化為 100%（等同 `stackNormalize: true`）；`'wiggle'` 串流圖，讓各層的起伏最小；`'silhouette'` 以 0 為中心上下對稱。`'wiggle'`、`'silhouette'` 適合非負數值 |
@@ -453,7 +454,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 
 > **雙數值軸**：同一張圖中使用多個 GridPlot（以 `datasetIndex` 指定不同資料集）時，`opposite: 'auto'` 會讓「有顯示數值軸的 GridPlot 中 `datasetIndex` 最大者」的數值軸自動置於對側，其餘置於原側。只有一個 GridPlot、或各 GridPlot 的 `datasetIndex` 相同時，數值軸皆置於原側。超過兩個 GridPlot 時，只有 `datasetIndex` 最大者會置於對側，其餘仍會重疊；需要時可直接指定 `true` / `false`。
 
-> **同一份寬表格的雙軸圖**：資料是一列多個數值（例如 `month, revenue, growthRate`）時，用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 把數值展開成 series，兩個 GridPlot 各以 `visibleFilter` 顯示其中一個，第二個的 ValueAxis 設 `opposite: true`（兩者的 `datasetIndex` 相同，`'auto'` 不會自動置於對側）。數值軸只依顯示中的資料計算，所以兩軸的範圍各自獨立。
+> **同一份寬表格的雙軸圖**：資料是一列多個數值（例如 `month, revenue, growthRate`）時，用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 把數值展開成 series，兩個 GridPlot 各以 `visibleSeries` 顯示其中一個，第二個的 ValueAxis 設 `opposite: true`（兩者的 `datasetIndex` 相同，`'auto'` 不會自動置於對側）。數值軸只依顯示中的資料計算，所以兩軸的範圍各自獨立。
 
 ### StackedValueAxis（堆疊數值軸）
 
@@ -490,6 +491,7 @@ new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} })
 ```ts
 interface GridPlotPluginParams {
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   container: Container
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
@@ -556,7 +558,7 @@ new GridPlot({
 
 - **#29、#30** 在長條加上數值標籤或固定目標線。
 - **#34** 迷你走勢圖只顯示 `Line`，四邊留白設為 0。**#35** 斜率圖用兩個類別搭配 `Line`、`Point` 與 `EndLabel`。
-- **#44** 燃盡圖以日期為類別，將寬表的 `actual` 與 `ideal` 用 `encoding.value.fold` 展開。兩個 GridPlot 以 `visibleFilter` 分別繪製實際線與理想虛線；類別參考線標出指定日期。
+- **#44** 燃盡圖以日期為類別，將寬表的 `actual` 與 `ideal` 用 `encoding.value.fold` 展開。兩個 GridPlot 以 `visibleSeries` 分別繪製實際線與理想虛線；類別參考線標出指定日期。
 - **#45** 子彈圖以 `item` 為類別，將 `value`、`target` 展開。兩個 GridPlot 使用相同數值範圍，分別繪製實績長條與 `ReferenceLine: { value: 'data' }` 目標刻線，`ReferenceArea` 標出門檻區間。
 
 ## 特殊長條與累計折線

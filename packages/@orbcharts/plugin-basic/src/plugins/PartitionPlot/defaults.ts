@@ -1,3 +1,4 @@
+import { DEFAULT_VISIBLE_SERIES } from '../../../../../shared/visibleSeries'
 import { DEFAULT_SEPARATE_BY } from '../../utils/panel/grouping'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { PartitionPlotLiquidFillParams, PartitionPlotWaffleParams, PartitionPlotFunnelParams, PartitionPlotProgressRingParams, PartitionPlotBubbleParams, PartitionPlotCenterTextParams, PartitionPlotPieLabelParams, PartitionPlotRoseLabelParams, PartitionPlotRoseParams, PartitionPlotPluginParams, PartitionPlotPieParams, PartitionPlotGaugeNeedleParams, } from './types'
@@ -20,6 +21,7 @@ export const DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS: PartitionPlotPluginParams = {
     ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
+  visibleSeries: DEFAULT_VISIBLE_SERIES,
   visibleFilter: (datum: ModelDatumSeries) => true,
   sort: null,
   // seriesLabels: [],

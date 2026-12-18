@@ -1,3 +1,4 @@
+import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import type { ComputedDatumGrid } from '../../types/ComputedData'
 import { createFramePlayback } from '../../utils/framePlayback'
@@ -234,6 +235,7 @@ export const RacingPlot = definePlotPlugin<
   validator: (params) => {
     const result = validateObject(params, {
       styles: { toBeTypes: ['object'] },
+      visibleSeries: VISIBLE_SERIES_RULE,
       visibleFilter: { toBeTypes: ['Function'] },
       // valueAxis: { toBeTypes: ['object'] },
       autoplay: { toBeTypes: ['boolean'] },

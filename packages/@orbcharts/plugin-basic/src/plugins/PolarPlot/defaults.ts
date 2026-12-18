@@ -1,3 +1,4 @@
+import { DEFAULT_VISIBLE_SERIES } from '../../../../../shared/visibleSeries'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
 import type {
@@ -22,6 +23,7 @@ export const DEFAULT_POLAR_PLOT_PARAMS: PolarPlotPluginParams = {
     ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
+  visibleSeries: DEFAULT_VISIBLE_SERIES,
   visibleFilter: (_datum) => true,
   datasetIndex: 0,
   graphicRenderer: 'canvas',

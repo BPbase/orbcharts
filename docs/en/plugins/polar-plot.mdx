@@ -62,6 +62,7 @@ With the default `styles.highlightTarget: 'datum'`, `Radar` thickens the outline
 |---|---|---|---|
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for graphic layers (`Radar`, `RadialBar`, `RadialStackedBar`). `PolarAxis` is always SVG. |
 | `datasetIndex` | `number` | `0` | Index of the `grid` dataset to render. |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. |
 | `visibleFilter` | `(datum) => boolean` | all visible | Filter function for grid datums. |
 | `startAngle` | `number` | `0` | Start angle in radians (`0` points to 12 o'clock, increasing clockwise). |
 | `endAngle` | `number` | `Math.PI * 2` | End angle in radians (full circle by default). |

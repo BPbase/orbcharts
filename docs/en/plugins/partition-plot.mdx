@@ -182,6 +182,7 @@ These parameters affect the whole PartitionPlot's behavior, listed alongside Lay
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. |
 | `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
 > **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only PartitionPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`).
@@ -336,6 +337,7 @@ interface PartitionPlotPluginParams {
   centerOffset: 'auto' | [number, number]
   graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   container: Container
   sort: ((a: ComputedDatumSeries, b: ComputedDatumSeries) => number) | null

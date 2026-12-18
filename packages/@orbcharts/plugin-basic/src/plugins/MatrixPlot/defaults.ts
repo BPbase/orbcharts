@@ -1,3 +1,4 @@
+import { DEFAULT_VISIBLE_SERIES } from '../../../../../shared/visibleSeries'
 import { CARTESIAN_AXIS_STYLE } from '../../const/axisDefaults'
 import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
 import type { MatrixAxisParams } from './types'
@@ -13,6 +14,7 @@ export const DEFAULT_MATRIX_PLOT_PARAMS: MatrixPlotPluginParams = {
   graphicRenderer: 'canvas',
   categoryLink: 'auto',
   datasetIndex: 0,
+  visibleSeries: DEFAULT_VISIBLE_SERIES,
   visibleFilter: () => true,
   styles: {
     padding: { left: 20, right: 20, top: 20, bottom: 20 },

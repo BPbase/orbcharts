@@ -1,3 +1,4 @@
+import { VISIBLE_SERIES_RULE, seriesFilter } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { combineLatest, distinctUntilChanged, map, shareReplay, switchMap } from 'rxjs'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
@@ -25,7 +26,8 @@ export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPl
       categoryLink: { toBeTypes: ['string'] },
       graphicRenderer: { toBe: 'svg | canvas', test: v => v === 'svg' || v === 'canvas' },
       datasetIndex: { toBe: 'non-negative integer', test: v => Number.isInteger(v) && v >= 0 },
-      styles: { toBeTypes: ['object'] }, visibleFilter: { toBeTypes: ['Function'] }
+      styles: { toBeTypes: ['object'] },
+      visibleSeries: VISIBLE_SERIES_RULE, visibleFilter: { toBeTypes: ['Function'] }
     })
     if (result.status === 'error' || !p.styles) return result
     const styles = validateObject(p.styles, {
@@ -49,7 +51,7 @@ export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPl
     const graph$ = combineLatest([context.graphData$, datasetIndex$]).pipe(map(([data, i]) => data[i]))
     const matrix$ = adjacency$.pipe(
       switchMap(adjacency => adjacency
-        ? combineLatest([graph$, pluginParams$]).pipe(map(([graph, p]) => adjacencyLayout(graph, p.visibleFilter)))
+        ? combineLatest([graph$, pluginParams$]).pipe(map(([graph, p]) => adjacencyLayout(graph, seriesFilter(p))))
         : combineLatest([rows$, pluginParams$, context.locale$, link.zoomScaleDomain$]).pipe(
           map(([rows, params, locale, domain]) => matrixLayout(rows, params, locale, domain)))),
       shareReplay({ bufferSize: 1, refCount: true }))

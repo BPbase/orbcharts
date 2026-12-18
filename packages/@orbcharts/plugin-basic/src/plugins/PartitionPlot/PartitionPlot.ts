@@ -1,3 +1,4 @@
+import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { panelHeaderHeight } from '../../utils/panel/layout'
 import { PARTITION_MODES, separateByRule } from '../../utils/panel/grouping'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
@@ -235,6 +236,7 @@ export const PartitionPlot = definePlotPlugin<
       styles: {
         toBeTypes: ['object'],
       },
+      visibleSeries: VISIBLE_SERIES_RULE,
       visibleFilter: {
         toBeTypes: ['Function', 'null']
       },

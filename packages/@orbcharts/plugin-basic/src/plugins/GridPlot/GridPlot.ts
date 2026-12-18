@@ -1,3 +1,4 @@
+import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { createPanelLabel } from '../../baseLayers/BasePanelLabel'
 import { SERIES_MODES, separateByRule } from '../../utils/panel/grouping'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
@@ -581,6 +582,7 @@ export const GridPlot = definePlotPlugin<
       styles: {
         toBeTypes: ['object'],
       },
+      visibleSeries: VISIBLE_SERIES_RULE,
       visibleFilter: {
         toBeTypes: ['Function']
       },

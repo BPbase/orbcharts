@@ -14,6 +14,8 @@ related:
 
 內建的繪圖 Plugin 使用 `definePlotPlugin`，沿用 `defineSVGPlugin` 的設定與生命週期。自訂繪圖 Plugin 如需參與跨資料集的高亮，可使用此工廠，提供 `datasetIndex` 與 `styles.unhighlightedOpacity`。它以 Plugin 的 `shared.hoveredDataset` 公開來源，僅對宣告的資料圖層與標籤層（layerIndex 7）套用跨資料集淡出。
 
+如果同一資料集由多個 Plugin 分別繪製，可在 `setup` 中設定 `props.highlightMatches$`。從現有的選取結果取得布林值，例如 `props.highlightMatches$ = selection$.pipe(map(state => state.ids.size > 0))`。請合併所有資料圖層的命中結果，並共用同一份選取計算。其他 Plugin 有有效的滑鼠目標而本地沒有符合資料時，工廠會淡化本地資料圖層與標籤。沒有滑鼠目標、預選失效或設為 `'none'` 時，不會因回報 `false` 而整層淡化。
+
 在 Plugin 設定的 `dataLayers` 陣列列出繪製資料圖形的 Layer 名稱。只要其中一層可見，自動 Legend 就會收錄該資料集。
 
 > **注意**：這是**進階 API**，假設你已熟悉 [核心概念](/docs/getting-started/core-concepts) 與 [Plugin 通用 API](/docs/api/plugin-api)，並對 RxJS Observable 與 D3.js 有基本了解。一般使用情境通常不需要自訂 Plugin。
@@ -65,6 +67,7 @@ const MyPlugin = defineSVGPlugin<ExtendContext, PluginParams, AllLayerParams>(co
 |---|---|---|
 | `props.context` | `ChartContext<ExtendContext>` | 共享的圖表 context（內含 `gridData$`、`theme$`、`size$`、`event$` 等 Observable） |
 | `props.pluginParams$` | `Observable<PluginParams>` | 合併預設值後的 Plugin 參數串流 |
+| `props.highlightMatches$` | `Observable<boolean>` | 可選，在 `definePlotPlugin` 的 setup 中提供目前是否命中任一可見資料圖形。 |
 | `props.updateShared` | `(patch: Record<string, unknown>) => void` | 公開 Plugin 執行期的狀態給同一張圖的其他 Plugin（見下方「與其他 Plugin 共享狀態」） |
 
 **ExtendContext** 是 Plugin 最重要的擴充機制：你在 `setup` 中以 `context` 的基礎 Observable 計算出衍生資料（例如座標轉換、highlight 狀態），再把這些 Observable 合併回 `props.context`。如此一來，旗下所有 Layer 都能從 `context` 取得**同一份運算結果**，避免每個 Layer 重複計算。

@@ -38,6 +38,22 @@
 - **跨 Plugin** 時，`'datum'` 與 `'adjacent'` 以來源 dataset 為界。不同 dataset 即使 ID 相同也不互相命中，`'datum'` 已由 core 對其他 dataset 整層淡化，須同步暫停該層的預設選取，避免重複淡化。`'series'` 與 `'category'` 保留依維度聯動的能力。
 - **輔助圖形**如圖軸、格線、參考線、趨勢線、密度等高線與背景軌道維持原樣。由實際資料點連成的 ConnectedLine 則跟隨其成員。
 
+### 多個 Plugin 繪製同一張圖
+
+**先判斷整張圖是否有有效的滑鼠目標，再判斷各 Plugin 是否有符合的可見資料。** 資料來自不同 dataset、同一 dataset 的不同系列，或由 `value.fold` 展開，都遵循同一套選取規則。各 Plugin 依自己的 `highlightTarget` 比對，不能只憑 dataset 相同就當作有命中，也不能只憑 Plugin 實例不同就淡化。
+
+| 滑鼠狀態 | 本 Plugin 的符合資料 | 本 Plugin 的呈現 |
+|---|---|---|
+| 沒有有效目標 | 有效的 `highlightDefault` | 顯示預選 |
+| 沒有有效目標 | 沒有預選或預選不可見 | 還原原樣 |
+| 有效目標 | 有符合的可見資料 | 依成員強調相關圖形，淡化其他圖形 |
+| 其他 Plugin 有有效目標 | 沒有符合的可見資料 | 淡化本 Plugin 的資料圖形與資料標籤 |
+
+- `'none'` 一律維持原樣。圖軸、格線與輔助元素不跟著淡化。資料圖層已整層淡化時，子圖形不可再次淡化。
+- 例如長條顯示 Revenue，折線顯示 Growth。`'datum'` 移入長條時，無關的折線與圓點都要淡化，移入折線時，無關的長條也要淡化。若兩個 Plugin 都畫到同一筆資料，該筆在兩邊都保持清楚。`'category'` 則可以同時選取同月份的長條與折線資料。
+- 先依 `datasetIndex` 選資料集。支援 `visibleSeries` 的繪圖 Plugin 用模型最終的完整系列名稱比對，再套用 `visibleFilter`。`'all'` 不限系列，`[]` 不顯示任何系列。兩者都遵循相同的可見性、配色與分面規則，不從 `fold.from` 推測系列。
+- [definePlotPlugin](../../packages/@orbcharts/core/src/definePlotPlugin.ts) 追蹤滑鼠來源。需要支援跨 Plugin 聯動的繪圖 Plugin 在 setup 提供 `props.highlightMatches$`，只回報是否有本地命中，重用已計算的選取結果。多個資料圖層共用同一結果，節點與連線等多種資料要合併判斷。來源圖形消失時要清除失效目標，即使瀏覽器沒有發出 `mouseout`。
+
 ### 同時開啟 Line 與 Point 的範例
 
 A、B 兩個系列各有第 1 至 3 月的資料。滑鼠移到 A 系列第 3 月的點 A3，或在折線上移到最靠近 A3 的位置。
@@ -102,6 +118,7 @@ ForceDirected、ForceDirectedBubble、Chord 與 ArcDiagram 共用 `'adjacent'` �
 
 ### 新圖表驗收
 
+- [ ] 同一雙軸圖分別用兩組 dataset、同一資料集的不同系列及 `fold` 繪製，雙向移入與移出。核對同 ID 聯動、無符合資料時整層淡化、`'category'`、`'none'`、失效預選與滑鼠停留時隱藏來源系列。
 - [ ] 列出每個圖形代表的資料成員、直接命中的單位、屬於資料編碼的尺寸與應保持不變的輔助元素。
 - [ ] 比較省略設定與明寫預設值，驗證支援的各目標、`highlightDefault`、`'none'`、資料同名與缺值。確認單筆資料無須額外加框。
 - [ ] 用組合 Layer、分面和不同 dataset 驗證聯動。連續移動、快速切換、移出與更新資料後，確認命中、Tooltip、標籤與還原狀態一致。

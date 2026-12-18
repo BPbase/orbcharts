@@ -81,6 +81,7 @@ With the default `styles.highlightTarget: 'datum'`, a bubble and its label respo
 | `radiusBy` | `'series' \| 'value'` | `'series'` | Which orbit the bubbles sit on: `'series'` gives one concentric orbit per series (the first innermost); `'value'` puts larger values closer to the center |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for `OrbitBubble`, switchable at runtime; `OrbitRing` always renders with svg |
 | `datasetIndex` | `number` | `0` | Which dataset to use when the data has multiple datasets |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. |
 | `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)); data without a positive value is not shown |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)); avoids the sides taken by Legend |
 
@@ -120,6 +121,7 @@ interface OrbitPlotPluginParams {
   graphicRenderer: 'svg' | 'canvas'
   radiusBy: 'series' | 'value'
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   datasetIndex: number
 }

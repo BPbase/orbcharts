@@ -1364,6 +1364,13 @@
       },
       "visibleFilter": {
         "type": "VisibleFilter<'grid'>"
+      },
+      "visibleSeries": {
+        "type": "'all' | string[]",
+        "doc": "依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。",
+        "options": [
+          "all"
+        ]
       }
     },
     "PartitionPlot": {
@@ -1887,6 +1894,13 @@
       },
       "visibleFilter": {
         "type": "(datum: ModelDatumSeries) => boolean | null"
+      },
+      "visibleSeries": {
+        "type": "'all' | string[]",
+        "doc": "依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。",
+        "options": [
+          "all"
+        ]
       }
     },
     "ScatterPlot": {
@@ -4477,6 +4491,13 @@
       },
       "visibleFilter": {
         "type": "VisibleFilter<'grid'>"
+      },
+      "visibleSeries": {
+        "type": "'all' | string[]",
+        "doc": "依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。",
+        "options": [
+          "all"
+        ]
       }
     },
     "RankPlot": {
@@ -5125,6 +5146,13 @@
       },
       "visibleFilter": {
         "type": "VisibleFilter<'grid'>"
+      },
+      "visibleSeries": {
+        "type": "'all' | string[]",
+        "doc": "依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。",
+        "options": [
+          "all"
+        ]
       }
     },
     "RangePlot": {
@@ -6563,6 +6591,13 @@
       "visibleFilter": {
         "type": "(datum: ModelDatumGrid | ModelDatumGraphEdge) => boolean",
         "doc": "篩選 grid 資料點或 adjacency 的 graph 連線。"
+      },
+      "visibleSeries": {
+        "type": "'all' | string[]",
+        "doc": "依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。",
+        "options": [
+          "all"
+        ]
       }
     },
     "DistributionPlot": {
@@ -7198,6 +7233,13 @@
       },
       "visibleFilter": {
         "type": "(datum: ModelDatumSeries) => boolean | null"
+      },
+      "visibleSeries": {
+        "type": "'all' | string[]",
+        "doc": "依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。",
+        "options": [
+          "all"
+        ]
       }
     },
     "PolarPlot": {
@@ -7621,6 +7663,13 @@
       },
       "visibleFilter": {
         "type": "VisibleFilter<'grid'>"
+      },
+      "visibleSeries": {
+        "type": "'all' | string[]",
+        "doc": "依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。",
+        "options": [
+          "all"
+        ]
       }
     },
     "TimelinePlot": {
@@ -8095,6 +8144,13 @@
       "visibleFilter": {
         "type": "SetVisibleFilter",
         "doc": "過濾要顯示的集合或交集資料"
+      },
+      "visibleSeries": {
+        "type": "'all' | string[]",
+        "doc": "依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。",
+        "options": [
+          "all"
+        ]
       }
     },
     "FlowPlot": {
@@ -8451,6 +8507,13 @@
       "visibleFilter": {
         "type": "(datum: ModelDatumSeries) => boolean",
         "doc": "傳回 true 的資料列才參與排版。"
+      },
+      "visibleSeries": {
+        "type": "'all' | string[]",
+        "doc": "依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。",
+        "options": [
+          "all"
+        ]
       }
     },
     "ScatterPlotWithHexbin": {

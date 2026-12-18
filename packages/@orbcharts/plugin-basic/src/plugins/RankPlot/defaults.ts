@@ -1,3 +1,4 @@
+import { DEFAULT_VISIBLE_SERIES } from '../../../../../shared/visibleSeries'
 import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
 import { CARTESIAN_AXIS_STYLE } from '../../const/axisDefaults'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
@@ -35,6 +36,7 @@ export const DEFAULT_RANK_PLOT_PLUGIN_PARAMS: RankPlotPluginParams = {
     ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
+  visibleSeries: DEFAULT_VISIBLE_SERIES,
   visibleFilter: (datum) => true,
   // RankPlot 的類別軸不支援 reverse（型別為 CategoryAxis），只取範圍相關的預設值
   categoryScale: {

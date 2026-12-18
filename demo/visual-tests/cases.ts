@@ -646,15 +646,15 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new RangePlot({ ...noAnimation, ...withRenderer(r), RangeBar: { rangeDimensions: ['low', 'high'], barRadius: true }, CategoryAxis: {}, ValueAxis: {} } as any)]
   },
   // ---- 寬表格 fold 與依名稱上色（INF-7）----
-  // 同一份寬表格的雙軸圖：兩個 GridPlot 以 visibleFilter 各顯示一個數值；assign 指定 Growth 用第 3 個色票
+  // 同一份寬表格的雙軸圖：兩個 GridPlot 以 visibleSeries 各顯示一個數值；assign 指定 Growth 用第 3 個色票
   {
     id: 'grid-fold-dual-axis',
     data: wideData,
     renderers: BOTH,
     encoding: wideFoldEncoding,
     createPlugins: r => [
-      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: any) => d.series === 'Revenue', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
-      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: any) => d.series === 'Growth', Line: {}, Point: {}, ValueAxis: { opposite: true } }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleSeries: ['Revenue'], Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleSeries: ['Growth'], Line: {}, Point: {}, ValueAxis: { opposite: true } }),
       new Legend({ ...noAnimation } as any)
     ]
   },
@@ -1199,7 +1199,7 @@ export const visualCases: VisualCase[] = [
         ...noAnimation,
         ...withRenderer(r),
         valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
-        visibleFilter: (d: { series: string, value: number | null }) => d.series === 'Actual' && d.value != null,
+        visibleSeries: ['Actual'], visibleFilter: (d: { value: number | null }) => d.value != null,
         Line: {},
         Point: {},
         CategoryAxis: {},
@@ -1211,7 +1211,7 @@ export const visualCases: VisualCase[] = [
         ...noAnimation,
         ...withRenderer(r),
         valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
-        visibleFilter: (d: { series: string }) => d.series === 'Ideal',
+        visibleSeries: ['Ideal'],
         Line: { lineDashArray: '6, 4' },
       }),
       new Tooltip(), new Legend()
@@ -1226,7 +1226,7 @@ export const visualCases: VisualCase[] = [
         ...withRenderer(r),
         direction: 'left-right',
         valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
-        visibleFilter: (d: { series: string }) => d.series === 'Value',
+        visibleSeries: ['Value'],
         Bar: { barWidth: 20 },
         ReferenceArea: { from: 70, to: 90 },
         CategoryAxis: {},
@@ -1237,7 +1237,7 @@ export const visualCases: VisualCase[] = [
         ...withRenderer(r),
         direction: 'left-right',
         valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
-        visibleFilter: (d: { series: string }) => d.series === 'Target',
+        visibleSeries: ['Target'],
         ReferenceLine: { value: 'data', lineWidth: 3, lineDashArray: 'none' },
       }),
       new Tooltip()
@@ -1459,8 +1459,8 @@ export const visualCases: VisualCase[] = [
     id: 'grid-pareto', data: defectCounts, renderers: BOTH,
     encoding: { value: { fold: [{ from: 'value', name: 'Cases' }, { from: 'value', name: 'Cumulative' }] } },
     createPlugins: r => [
-      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: { series: string }) => d.series === 'Cases', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
-      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: { series: string }) => d.series === 'Cumulative', Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', zeroLineVisible: false } }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleSeries: ['Cases'], Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleSeries: ['Cumulative'], Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', zeroLineVisible: false } }),
       new Tooltip()
     ]
   },

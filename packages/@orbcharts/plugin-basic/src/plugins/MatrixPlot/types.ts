@@ -12,6 +12,8 @@ export interface MatrixPlotPluginParams {
   graphicRenderer: 'svg' | 'canvas'
   /** 選取要顯示的資料集，索引從零開始。 */
   datasetIndex: number
+  /** 依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。 */
+  visibleSeries: 'all' | string[]
   /** 篩選 grid 資料點或 adjacency 的 graph 連線。 */
   visibleFilter: (datum: ModelDatumGrid | ModelDatumGraphEdge) => boolean
   /** grid 共用類別軸群組。auto 加入預設群組，none 獨立顯示，也可指定群組名稱。 */

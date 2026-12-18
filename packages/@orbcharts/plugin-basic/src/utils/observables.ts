@@ -143,13 +143,15 @@ export function highlightStateObservable<D extends HighlightDatum>({
 }
 
 export function plotHighlightState<D extends HighlightDatum>(
-  { context, pluginParams$ }: {
+  props: {
     context: { plugins$: Observable<readonly PluginInfo[]>, event$: Observable<EventData> }
     pluginParams$: Observable<{ styles: GraphicStyles, datasetIndex: number }>
+    highlightMatches$?: Observable<boolean>
   },
   datumList$: Observable<D[]>
 ) {
-  return highlightStateObservable({
+  const { context, pluginParams$ } = props
+  const state$ = highlightStateObservable({
     datumList$,
     styles$: combineLatest([pluginParams$, context.plugins$]).pipe(
       map(pair => plotHighlightStyles(pair)),
@@ -158,6 +160,8 @@ export function plotHighlightState<D extends HighlightDatum>(
     datasetIndex$: pluginParams$.pipe(map(params => params.datasetIndex), distinctUntilChanged()),
     event$: context.event$
   }).pipe(shareReplay({ bufferSize: 1, refCount: true }))
+  props.highlightMatches$ = state$.pipe(map(state => state.ids.size > 0))
+  return state$
 }
 
 // Existing layers and custom plugins consume the selected rows.

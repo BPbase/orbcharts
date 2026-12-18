@@ -139,6 +139,9 @@ export const NetworkPlot = definePlotPlugin<
       shareReplay({ bufferSize: 1, refCount: true })
     )
 
+    // Adjacent mode already dims unrelated networks at the mark level.
+    props.highlightMatches$ = graphHighlight$.pipe(map(state => state.active))
+
     const forceSceneSubject$ = new BehaviorSubject<ForceSceneState>({
       nodes: [],
       transform: { x: 0, y: 0, k: 1 }

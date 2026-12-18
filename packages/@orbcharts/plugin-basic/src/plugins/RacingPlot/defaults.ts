@@ -1,3 +1,4 @@
+import { DEFAULT_VISIBLE_SERIES } from '../../../../../shared/visibleSeries'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
 import { CARTESIAN_AXIS_STYLE, NUMERIC_AXIS_STYLE } from '../../const/axisDefaults'
@@ -25,6 +26,7 @@ export const DEFAULT_RACING_PLOT_PLUGIN_PARAMS: RacingPlotPluginParams = {
     ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeLinear'
   },
+  visibleSeries: DEFAULT_VISIBLE_SERIES,
   visibleFilter: (datum) => true,
   datasetIndex: 0,
   // valueAxis: {

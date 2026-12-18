@@ -1,3 +1,4 @@
+import { DEFAULT_VISIBLE_SERIES } from '../../../../../shared/visibleSeries'
 import { DEFAULT_SEPARATE_BY } from '../../utils/panel/grouping'
 import { CARTESIAN_AXIS_STYLE, NUMERIC_AXIS_STYLE } from '../../const/axisDefaults'
 import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
@@ -20,6 +21,7 @@ export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
     ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
+  visibleSeries: DEFAULT_VISIBLE_SERIES,
   visibleFilter: (datum) => true,
   container: { ...DEFAULT_CONTAINER },
   direction: 'bottom-up',

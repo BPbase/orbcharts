@@ -63,6 +63,7 @@ With the default `styles.highlightTarget: 'datum'`, `HeatCell` and `MatrixBubble
 | `layout` | `'grid'` | Arrange cells by series and category or use `'calendar'` for dated observations. Calendar mode skips unparseable dates. Use `'adjacency'` to arrange edges by source and target. |
 | `graphicRenderer` | `'canvas'` | Switch between `'svg'` and `'canvas'` with `updateParams`. |
 | `datasetIndex` | `0` | Select a dataset by index. |
+| `visibleSeries` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. Adjacency matrices filter edges and keep all node ticks. |
 | `visibleFilter` | All observations | Filter grid data. Hiding a whole series removes its row. In adjacency mode the filter applies to edges and both axes retain every node. |
 | `categoryLink` | `'auto'` | In grid mode, follow zoom and align padding with other category axes in the group. Accepts a group name or `'none'`. |
 | `styles` | 20 px padding | Configure padding, highlighting and transitions. The axes and legend reserve the space they need. |

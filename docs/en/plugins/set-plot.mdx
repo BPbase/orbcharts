@@ -68,6 +68,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 | `datasetIndex` | `number` | `0` | Dataset index when using multi-dataset input |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering mode (`Venn` supports both `'svg'` and `'canvas'`, switchable at runtime) |
 | `styles` | `GraphicStyles` | `padding: 24`, `unhighlightedOpacity: 0.3`, `transitionDuration: 500` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter visible set or intersection records |
 
 ### Hover highlighting
@@ -103,6 +104,7 @@ Shown by default.
 ```ts
 interface SetPlotPluginParams {
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   datasetIndex: number
   graphicRenderer: 'svg' | 'canvas'

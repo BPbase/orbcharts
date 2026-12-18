@@ -57,6 +57,9 @@ export interface PluginInfo extends PluginStateInfo {
 export interface PluginSetupProps<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>> {
   context: ChartContext<ExtendContext>
   pluginParams$: Observable<PluginParams>
+  /** Plot setup can report whether the current selection matches any visible mark.
+   * definePlotPlugin tracks the live hover separately from this local result. */
+  highlightMatches$?: Observable<boolean>
   /** SVG group containing each enabled layer, including Canvas layers. */
   layerGroups?: ReadonlyArray<{ element: SVGElement; layerIndex: number; layerName: string }>
   /**

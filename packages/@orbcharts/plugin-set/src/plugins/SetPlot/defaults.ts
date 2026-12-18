@@ -1,3 +1,4 @@
+import { DEFAULT_VISIBLE_SERIES } from '../../../../../shared/visibleSeries'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { SetPlotPluginParams, SetPlotVennParams } from './types'
 
@@ -15,6 +16,7 @@ export const DEFAULT_SET_PLOT_PLUGIN_PARAMS: SetPlotPluginParams = {
     ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
+  visibleSeries: DEFAULT_VISIBLE_SERIES,
   visibleFilter: () => true,
   datasetIndex: 0,
   graphicRenderer: 'canvas'

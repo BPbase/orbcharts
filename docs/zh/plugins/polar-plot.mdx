@@ -62,6 +62,7 @@ polar.showOnly(['RadialStackedBar', 'PolarAxis'])
 |---|---|---|---|
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | 資料圖形圖層（`Radar`、`RadialBar`、`RadialStackedBar`）的繪製方式；`PolarAxis` 一律為 SVG。 |
 | `datasetIndex` | `number` | `0` | 使用第幾份 `grid` 資料集。 |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | 依[系列名稱](/docs/api/plugin-api#visibleseries)選取，再套用 `visibleFilter`。 |
 | `visibleFilter` | `(datum) => boolean` | 全部顯示 | 篩選要繪製的資料點。 |
 | `startAngle` | `number` | `0` | 起始角度（弧度），`0` 朝正上方（12 點鐘方向），順時針增加。 |
 | `endAngle` | `number` | `Math.PI * 2` | 結束角度（弧度），預設為完整一圈。 |

@@ -90,6 +90,10 @@ export const FlowPlot = definePlotPlugin<
       event$: props.context.event$
     })
 
+    props.highlightMatches$ = combineLatest([graphHighlightNodes$, graphHighlightEdges$]).pipe(
+      map(([nodes, edges]) => nodes.length > 0 || edges.length > 0)
+    )
+
     const extendContext: FlowPlotExtendContext = {
       layout$,
       computedData$,

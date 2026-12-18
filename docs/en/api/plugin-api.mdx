@@ -161,6 +161,21 @@ When faceting is enabled, `container` lays out panels in row order. If there are
 | `columnGap` | `number \| 'auto'` | `'auto'` | Column gap |
 | `rowGap` | `number \| 'auto'` | `'auto'` | Row gap |
 
+### `visibleSeries`
+
+Use `visibleSeries: 'all' | string[]` to select the series drawn by GridPlot, RankPlot, RacingPlot, PolarPlot, MatrixPlot, PartitionPlot, OrbitPlot, SetPlot or WordCloudPlot.
+
+- The default `'all'` selects every series. `['all']` selects only the series named `all`.
+- Match the complete model `series` name. If the input already has series, use the combined name produced by [`value.fold`](/docs/api/encoding), such as `['2330 MA20']`.
+- An empty array or no matching names shows no data. The list does not reorder or recolor series.
+- `datasetIndex` selects the dataset, `visibleSeries` selects series within it, and `visibleFilter` applies any additional row predicate. Omit the function if you only need to select series.
+
+```ts
+const plot = new GridPlot({ visibleSeries: ['Revenue', 'Cost'], Bar: {} })
+plot.updateParams({ visibleSeries: ['Revenue'] })
+plot.updateParams({ visibleSeries: 'all' })
+```
+
 ### `visibleFilter`
 
 Filters which data to show; data points that return `false` are not drawn.

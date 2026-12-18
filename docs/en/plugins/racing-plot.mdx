@@ -124,6 +124,7 @@ These parameters affect the whole RacingPlot's behavior, listed alongside Layer 
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `RacingBar`, `RacingBubble`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, labels, Legend, and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 60, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
 > **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only RacingPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 60, bottom: 20, left: 20 }`, `transitionDuration` defaults to `500`, and `transitionEase` defaults to `'easeLinear'` for smooth frame-by-frame animation).
@@ -213,6 +214,7 @@ The legacy options `tickLineVisible`, `tickFullLine` and `tickLineDashArray` are
 ```ts
 interface RacingPlotPluginParams {
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   datasetIndex: number
   graphicRenderer: 'svg' | 'canvas'

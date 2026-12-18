@@ -14,6 +14,8 @@ related:
 
 Built-in plot plugins use `definePlotPlugin`, which follows the `defineSVGPlugin` configuration and lifecycle. To participate in cross-dataset highlight, use this factory and supply `datasetIndex` and `styles.unhighlightedOpacity`. The source plot publishes `shared.hoveredDataset`; other plots dim their declared data layers and labels (layer index 7).
 
+When several plots draw different parts of one dataset, set `props.highlightMatches$` during `setup`. Derive the boolean from the existing selection, for example `props.highlightMatches$ = selection$.pipe(map(state => state.ids.size > 0))`. Combine matches from all data layers and share the selection computation. If another plot has a live hover and this plot has no matching data, the factory dims this plot’s data layers and labels. A `false` result alone never dims an idle plot, a plot with a missing default or a plot set to `'none'`.
+
 Declare the names of layers that draw data marks in the plugin configuration’s `dataLayers` array to include their dataset in the automatic Legend while they are visible.
 
 > **Note**: This is an **advanced API**. It assumes you are comfortable with [Core Concepts](/docs/getting-started/core-concepts) and the [Plugin API](/docs/api/plugin-api), and have a basic understanding of RxJS Observables and D3.js. Most use cases never need a custom Plugin.
@@ -65,6 +67,7 @@ const MyPlugin = defineSVGPlugin<ExtendContext, PluginParams, AllLayerParams>(co
 |---|---|---|
 | `props.context` | `ChartContext<ExtendContext>` | The shared chart context (with Observables such as `gridData$`, `theme$`, `size$`, `event$`) |
 | `props.pluginParams$` | `Observable<PluginParams>` | The Plugin params stream, merged with defaults |
+| `props.highlightMatches$` | `Observable<boolean>` | Optional. Set in `definePlotPlugin` setup to report whether any visible mark matches the selection. |
 | `props.updateShared` | `(patch: Record<string, unknown>) => void` | Exposes the Plugin's runtime state to other Plugins in the same chart (see "Sharing state with other Plugins" below) |
 
 **ExtendContext** is the Plugin's most important extension mechanism: in `setup` you derive data from the base Observables on `context` (such as coordinate transforms or highlight state), then merge those Observables back into `props.context`. As a result, all of the Plugin's Layers can read the **same computed result** from `context`, avoiding redundant recomputation in each Layer.

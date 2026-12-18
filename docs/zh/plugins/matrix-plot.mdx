@@ -63,6 +63,7 @@ plot.updateParams({ layout: 'calendar' })
 | `layout` | `'grid'` | `'grid'` 依系列與類別排列；`'calendar'` 依日期排列，略過未解析為時間的類別。`'adjacency'` 依來源與目標節點排列。 |
 | `graphicRenderer` | `'canvas'` | `'svg'` 或 `'canvas'`，可用 `updateParams` 切換。 |
 | `datasetIndex` | `0` | 使用的資料集索引。 |
+| `visibleSeries` | `'all'` | 依[系列名稱](/docs/api/plugin-api#visibleseries)選取，再套用 `visibleFilter`。鄰接矩陣篩選連線，保留兩軸節點。 |
 | `visibleFilter` | 全部顯示 | 依 grid 資料點篩選，隱藏整個系列會移除該列。鄰接矩陣篩選連線，保留兩軸的所有節點。 |
 | `categoryLink` | `'auto'` | grid 模式跟隨同組類別軸的縮放與留白。可指定群組名稱或 `'none'`。 |
 | `styles` | 四邊留白 20 px | 可設定留白、反白對象及轉場。軸與圖例會自動保留空間。 |

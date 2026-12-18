@@ -1,3 +1,4 @@
+import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { plotHighlightStyles } from '../../../../../shared/highlight'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
@@ -75,6 +76,8 @@ export const SetPlot = definePlotPlugin<
       event$: props.context.event$
     })
 
+    props.highlightMatches$ = seriesHighlight$.pipe(map(rows => rows.length > 0))
+
     const extendContext: SetPlotExtendContext = {
       layout$,
       computedData$,
@@ -93,6 +96,7 @@ export const SetPlot = definePlotPlugin<
   validator: (params) => {
     const result = validateObject(params, {
       styles: { toBeTypes: ['object'] },
+      visibleSeries: VISIBLE_SERIES_RULE,
       visibleFilter: { toBeTypes: ['Function'] },
       datasetIndex: { toBeTypes: ['number'] },
       graphicRenderer: {

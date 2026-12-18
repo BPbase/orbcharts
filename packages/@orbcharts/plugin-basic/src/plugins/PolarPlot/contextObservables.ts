@@ -1,3 +1,4 @@
+import { sameVisibility, seriesFilter } from '../../../../../shared/visibleSeries'
 import {
   combineLatest,
   debounceTime,
@@ -22,8 +23,8 @@ export const polarComputedDataObservable = ({
   pluginParams$: Observable<PolarPlotPluginParams>
 }): Observable<ComputedDatumGrid[][]> => {
   const visibleFilter$ = pluginParams$.pipe(
-    map(p => p.visibleFilter),
-    distinctUntilChanged()
+    distinctUntilChanged((a, b) => sameVisibility(a, b)),
+    map(p => seriesFilter(p))
   )
   return combineLatest({
     selectedGridData: selectedGridData$,

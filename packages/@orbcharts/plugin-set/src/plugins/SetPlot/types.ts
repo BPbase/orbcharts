@@ -70,6 +70,8 @@ export interface SetPlotExtendContext {
 export interface SetPlotPluginParams {
   /** 共用視覺樣式（留白、高亮目標、動畫時間與緩動） */
   styles: GraphicStyles
+  /** 依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。 */
+  visibleSeries: 'all' | string[]
   /** 過濾要顯示的集合或交集資料 */
   visibleFilter: SetVisibleFilter
   /** 當資料為多資料集時，使用第幾個 */

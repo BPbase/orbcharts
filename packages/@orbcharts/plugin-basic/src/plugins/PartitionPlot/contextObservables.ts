@@ -1,3 +1,4 @@
+import { sameVisibility, seriesFilter } from '../../../../../shared/visibleSeries'
 import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
 import { groupPanels } from '../../utils/panel/grouping'
 import {
@@ -32,8 +33,8 @@ export const seriesComputedDataObservable = ({ selectedSeriesData$, pluginParams
   // 只依賴會影響資料計算的欄位（sort、visibleFilter），避免 styles 之類的樣式更新
   // 也觸發整份資料重新計算，造成不必要的重繪與動畫（例如force simulation重新啟動）
   const sortAndVisibleFilter$ = pluginParams$.pipe(
-    map(pluginParams => ({ sort: pluginParams.sort, visibleFilter: pluginParams.visibleFilter })),
-    distinctUntilChanged((a, b) => a.sort === b.sort && a.visibleFilter === b.visibleFilter)
+    distinctUntilChanged((a, b) => a.sort === b.sort && sameVisibility(a, b)),
+    map(p => ({ sort: p.sort, visibleFilter: seriesFilter(p) }))
   )
   return combineLatest({
     selectedSeriesData: selectedSeriesData$,

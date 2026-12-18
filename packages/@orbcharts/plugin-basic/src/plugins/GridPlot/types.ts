@@ -140,6 +140,8 @@ export interface GridPlotPluginParams {
   categoryLink: CategoryLinkParam
   /** 預設依單筆資料強調。折線與區域只要包含選取的資料就會整段強調，只有直接命中的固定大小資料點會放大。unhighlightedOpacity 是淡化後的不透明度上限。 */
   styles: GraphicStyles
+  /** 依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。 */
+  visibleSeries: 'all' | string[]
   visibleFilter: VisibleFilter<'grid'>
   container: Container
   // direction: 'vertical' | 'horizontal'

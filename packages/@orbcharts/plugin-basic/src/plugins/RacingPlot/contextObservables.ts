@@ -1,3 +1,4 @@
+import { sameVisibility, seriesFilter } from '../../../../../shared/visibleSeries'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -30,8 +31,8 @@ export const gridComputedDataObservable = ({
   // 只依賴會影響資料計算的欄位（visibleFilter），避免 styles 之類的樣式更新
   // 也觸發整份資料重新計算，造成不必要的重繪與動畫（例如影格時序被打斷）
   const visibleFilter$ = pluginParams$.pipe(
-    map(pluginParams => pluginParams.visibleFilter),
-    distinctUntilChanged()
+    distinctUntilChanged((a, b) => sameVisibility(a, b)),
+    map(p => seriesFilter(p))
   )
   return combineLatest({
     selectedGridData: selectedGridData$,

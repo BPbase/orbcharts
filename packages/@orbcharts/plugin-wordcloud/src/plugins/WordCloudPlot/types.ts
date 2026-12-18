@@ -3,6 +3,8 @@ import type { ModelDatumSeries } from '@orbcharts/core'
 export interface WordCloudPlotPluginParams {
   /** 資料集索引，從 0 起算。 */
   datasetIndex: number
+  /** 依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。 */
+  visibleSeries: 'all' | string[]
   /** 傳回 true 的資料列才參與排版。 */
   visibleFilter: (datum: ModelDatumSeries) => boolean
   /** Words 圖層的繪製方式，預設使用 Canvas。 */

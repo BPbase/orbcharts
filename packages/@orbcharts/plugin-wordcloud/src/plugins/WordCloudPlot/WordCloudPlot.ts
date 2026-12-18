@@ -1,18 +1,27 @@
+import { Subject } from 'rxjs'
+import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS } from './defaults'
 import type { WordCloudPlotPluginParams, WordCloudPlotAllLayerParams } from './types'
-import { Words } from './layers/Words'
+import { Words, type WordCloudContext } from './layers/Words'
 
-export const WordCloudPlot = definePlotPlugin<{}, WordCloudPlotPluginParams, WordCloudPlotAllLayerParams>({
+export const WordCloudPlot = definePlotPlugin<WordCloudContext, WordCloudPlotPluginParams, WordCloudPlotAllLayerParams>({
   name: 'WordCloudPlot',
   dataLayers: ['Words'],
   layers: [Words],
   layerRenderer: params => params.graphicRenderer,
   defaultParams: DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS,
+  setup: props => {
+    const matches$ = new Subject<boolean>()
+    props.highlightMatches$ = matches$
+    props.context = { ...props.context, reportWordMatch: matches => matches$.next(matches) }
+    return () => matches$.complete()
+  },
   validator: (p) => {
     const result = validateObject(p, {
       datasetIndex: { toBe: '非負整數', test: v => Number.isInteger(v) && v >= 0 },
+      visibleSeries: VISIBLE_SERIES_RULE,
       visibleFilter: { toBeTypes: ['Function'] },
       graphicRenderer: { toBe: 'svg | canvas', test: v => v === 'svg' || v === 'canvas' },
       styles: { toBeTypes: ['object'] }

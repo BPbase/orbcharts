@@ -1,3 +1,4 @@
+import { sameVisibility, seriesFilter } from '../../../../../../shared/visibleSeries'
 import { nextHighlightHover } from '../../../../../../shared/highlight'
 import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
@@ -9,7 +10,11 @@ import { layoutWords, type CloudWord } from '../wordLayout'
 import type { WordCloudPlotPluginParams, WordCloudPlotWordsParams } from '../types'
 import { canvasRenderer, svgRenderer } from './wordRenderer'
 
-type Props = LayerSetupProps<'svg' | 'canvas', {}, WordCloudPlotPluginParams, WordCloudPlotWordsParams>
+export interface WordCloudContext {
+  reportWordMatch: (matches: boolean) => void
+}
+
+type Props = LayerSetupProps<'svg' | 'canvas', WordCloudContext, WordCloudPlotPluginParams, WordCloudPlotWordsParams>
 
 function setup (props: Props) {
   const { context, layerParams$, pluginParams$ } = props
@@ -33,7 +38,9 @@ function setup (props: Props) {
     renderer.draw(w => enter.alpha(w.enterKey) * highlight.getOpacity(w.datum.id, 1))
   }
   function updateHighlight () {
-    highlight.update(highlightId && words.some(w => w.datum.id === highlightId) ? [highlightId] : [], styles)
+    const ids = highlightId && words.some(w => w.datum.id === highlightId) ? [highlightId] : []
+    context.reportWordMatch(ids.length > 0)
+    highlight.update(ids, styles)
   }
   pluginParams$.pipe(takeUntil(destroy$)).subscribe(params => {
     styles = params.styles
@@ -50,7 +57,7 @@ function setup (props: Props) {
   })
 
   const dataset$ = pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())
-  const visible$ = pluginParams$.pipe(map(p => p.visibleFilter), distinctUntilChanged())
+  const visible$ = pluginParams$.pipe(distinctUntilChanged((a, b) => sameVisibility(a, b)), map(p => seriesFilter(p)))
   const rows$ = combineLatest([context.seriesData$, dataset$, visible$]).pipe(
     map(([datasets, index, visible]) => (datasets[index] ?? []).flat().filter(visible))
   )
@@ -102,7 +109,7 @@ function setup (props: Props) {
   }
 }
 
-export const Words = defineLayer<{}, WordCloudPlotPluginParams, WordCloudPlotWordsParams>({
+export const Words = defineLayer<WordCloudContext, WordCloudPlotPluginParams, WordCloudPlotWordsParams>({
   name: 'Words',
   layerIndex: 4,
   initShow: true,
