@@ -41,7 +41,8 @@ const data: RawData = [
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `id` | `string` | Yes | Unique identifier; nodes are referenced by edges through it |
+| `id` | `string` | Yes | Unique within the dataset. Edges reference nodes by ID. |
+| `dataset` | `string` | No | Dataset name. Nested arrays group rows by subarray by default. |
 | `value` | `number \| null` | No | The value of a node or edge |
 | `series` | `string` | No | Series name; used for grouping and coloring by default |
 | `name` | `string` | No | Display name (e.g. the text shown in a Tooltip) |
@@ -53,15 +54,19 @@ const data: RawData = [
 
 ### Multiple datasets
 
-When passing a nested array of networks or flows, set the same explicit `dataset` on the nodes and edges of each graph. Give different graphs distinct names. If the field is omitted, nodes are grouped by subarray, but edges may fail to join that group and disappear.
+Each subarray in a nested array forms a dataset by default. You can omit `dataset` on both nodes and edges. An edge looks up its endpoints only within its own dataset, so different datasets can reuse the same IDs.
 
 ```ts
-const data = ['North', 'South'].map(dataset => [
-  { dataset, id: 'A', name: 'A', value: 10 },
-  { dataset, id: 'B', name: 'B', value: 10 },
-  { dataset, id: 'AB', source: 'A', target: 'B', value: 10 },
+const data = [5, 8].map(value => [
+  { id: 'A', name: 'A', value: 10 },
+  { id: 'B', name: 'B', value: 10 },
+  { id: 'AB', source: 'A', target: 'B', value },
 ])
 ```
+
+Here, the A → B edge has a value of 5 at `datasetIndex: 0` and 8 at `datasetIndex: 1`.
+
+To name a dataset, give its nodes and edges the same `dataset` value. Each row uses the field selected by [`encoding.dataset.from`](/docs/api/encoding) if present and falls back to its subarray otherwise. Edges never infer their dataset from their endpoints. Setting `encoding.dataset.ignore: true` merges all groups, so make sure IDs are unique across the merged dataset.
 
 ## Model data (ModelDataGraph)
 
@@ -125,6 +130,8 @@ The `graph` format works with the following Plugins:
 | Plugin | Charts |
 |---|---|
 | [NetworkPlot](/docs/plugins/network-plot) | Force-directed graph |
+| [FlowPlot](/docs/plugins/flow-plot) | Sankey and alluvial diagrams |
+| [MatrixPlot](/docs/plugins/matrix-plot) | Adjacency matrix (`layout: 'adjacency'`) |
 
 ## Full example
 

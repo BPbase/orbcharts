@@ -7,10 +7,13 @@ for (const renderer of ['svg', 'canvas']) {
     // The first render has only one dataset. The second is supplied later.
     await page.goto(`/visual?case=network-arc-diagram&twoNetworks&renderer=${renderer}`)
     await page.waitForFunction(() => Reflect.get(window, '__visualReady'))
-    const populate = () => page.evaluate(() => window.__visualSetData!(['one', 'two'].map(dataset => [
-      ...['A', 'B', 'C'].map(id => ({ id, name: id, dataset, value: 1 })),
-      { dataset, id: 'AC', source: 'A', target: 'C', value: 1 }
-    ])))
+    const populate = (named: boolean) => page.evaluate(named => window.__visualSetData!(['one', 'two'].map(name => {
+      const group = named ? { dataset: name } : {}
+      return [
+        ...['A', 'B', 'C'].map(id => ({ id, name: id, ...group, value: 1 })),
+        { ...group, id: 'AC', source: 'A', target: 'C', value: 1 }
+      ]
+    })), named)
     const root = page.locator('[data-visual-chart]')
     const box = (await root.boundingBox())!
     const move = (x: number) => page.mouse.move(box.x + x, box.y + 464)
@@ -21,8 +24,16 @@ for (const renderer of ['svg', 'canvas']) {
         : Array.from(el.querySelectorAll('circle:not(.hit)'), n => Number(getComputedStyle(n).opacity))
       return nodes.map(alpha => Math.round(alpha * Number(getComputedStyle(el).opacity) * 100))
     })
-    await populate()
+    // Both graphs have the same IDs. Check the A–C arc above each row of nodes.
+    const arcs = () => root.locator('[class$="-ArcDiagram"]').evaluateAll(layers =>
+      layers.map((layer, i) => {
+        const canvas = layer.querySelector('canvas')
+        if (!canvas) return layer.querySelectorAll('path').length === 1
+        return canvas.getContext('2d')!.getImageData(200 + i * 400, 308, 1, 1).data[3] > 0
+      }))
+    await populate(true)
     await expect.poll(opacity).toEqual([100, 30, 30])
+    await expect.poll(arcs).toEqual([true, true])
     await move(44)
     await expect.poll(opacity).toEqual([30, 30, 30])
     await move(200)
@@ -31,8 +42,9 @@ for (const renderer of ['svg', 'canvas']) {
     await expect.poll(opacity).toEqual([100, 30, 30])
     await page.evaluate(() => window.__visualSetData!([]))
     await expect.poll(opacity).toEqual(renderer === 'svg' ? [] : [0, 0, 0])
-    await populate()
+    await populate(false)
     await expect.poll(opacity).toEqual([100, 30, 30])
+    await expect.poll(arcs).toEqual([true, true])
     expect(errors).toEqual([])
   })
 

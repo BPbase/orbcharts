@@ -164,7 +164,7 @@ new NetworkPlot({ styles: { highlightTarget: 'datum' }, ForceDirected: {} })
 
 `highlightDefault` defaults to `null`. In `'adjacent'` and `'datum'` modes, moving the pointer away selects all nodes and links whose ID or name matches the string. To select a single starting point, use a string unique across IDs and names.
 
-In both `'adjacent'` and `'datum'` modes, matching IDs in different datasets stay separate. With nested arrays, set [`dataset`](/docs/data-formats/graph) explicitly on both nodes and edges to keep edges in the correct graph.
+In both `'adjacent'` and `'datum'` modes, matching IDs in different datasets stay separate. With [nested arrays](/docs/data-formats/graph), nodes and edges are grouped by subarray by default.
 
 **Upgrading**　Set `'datum'` explicitly to keep single-item selection on force-directed charts. If you previously set `'datum'` on Chord or ArcDiagram and want to keep highlighting neighbors, switch to `'adjacent'` or omit this setting.
 

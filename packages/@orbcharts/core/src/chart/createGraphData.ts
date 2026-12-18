@@ -3,92 +3,24 @@ import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getDatumColor } from '../utils/colorUtils'
-import { resolveSeriesColorKeys, type SeriesColorKeys, resolveGroupKey } from '../utils/encodingUtils'
+import { forEachDatasetRow, resolveSeriesColorKeys, type SeriesColorKeys, resolveGroupKey } from '../utils/encodingUtils'
 
 export const createGraphData = (rawData: RawData, encoding: Encoding, theme: Theme, seriesColorKeys?: SeriesColorKeys): ModelDataGraph[] => {
-  // 判斷是一維陣列還是二維陣列
-  const is2DArray = Array.isArray(rawData[0])
-  
-  // 分離 nodes 和 edges 資料
-  const nodeData: RawDataColumn[] = []
-  const edgeData: RawDataColumn[] = []
-  
-  if (is2DArray) {
-    (rawData as RawDataColumn[][]).forEach(datasetArray => {
-      datasetArray.forEach(d => {
-        if (d.source && d.target) {
-          edgeData.push(d)
-        } else {
-          nodeData.push(d)
-        }
-      })
-    })
-  } else {
-    (rawData as RawDataColumn[]).forEach(d => {
-      if (d.source && d.target) {
-        edgeData.push(d)
-      } else {
-        nodeData.push(d)
-      }
-    })
-  }
-
   const keys = encoding.color.by === 'series' ? seriesColorKeys ?? resolveSeriesColorKeys(rawData, encoding) : undefined
-  // 依據 dataset 欄位將 node 資料分組
-  const datasetMap = new Map<string, RawDataColumn[]>()
-  
-  if (is2DArray) {
-    // 二維陣列：需要追蹤每個 node 來自哪個子陣列
-    (rawData as RawDataColumn[][]).forEach((datasetArray, datasetIndex) => {
-      datasetArray.forEach((d) => {
-        if (!d.source || !d.target) {
-          const datasetKey = resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`)
-          if (!datasetMap.has(datasetKey)) {
-            datasetMap.set(datasetKey, [])
-          }
-          datasetMap.get(datasetKey)!.push(d)
-        }
-      })
-    })
-  } else {
-    nodeData.forEach((d) => {
-      const datasetKey = resolveGroupKey(d, encoding.dataset, '')
-      if (!datasetMap.has(datasetKey)) {
-        datasetMap.set(datasetKey, [])
-      }
-      datasetMap.get(datasetKey)!.push(d)
-    })
-  }
-
-  // 建立排序後的 dataset 名稱陣列
-  let sortedDatasetNames: string[] = Array.from(datasetMap.keys())
-  if (Array.isArray(encoding.dataset.sort)) {
-    sortedDatasetNames = sortNamesBySpecifiedOrder(encoding.dataset.sort as string[], sortedDatasetNames)
-  } else if (encoding.dataset.sort === 'original') {
-    const datasetOrder: string[] = []
-    const datasetOrderSeen = new Set<string>()
-    if (is2DArray) {
-      (rawData as RawDataColumn[][]).forEach((datasetArray, datasetIndex) => {
-        datasetArray.forEach((d) => {
-          if (!d.source || !d.target) {
-            const datasetKey = resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`)
-            if (!datasetOrderSeen.has(datasetKey)) {
-              datasetOrderSeen.add(datasetKey)
-              datasetOrder.push(datasetKey)
-            }
-          }
-        })
-      })
-    } else {
-      nodeData.forEach((d) => {
-        const datasetKey = resolveGroupKey(d, encoding.dataset, '')
-        if (!datasetOrderSeen.has(datasetKey)) {
-          datasetOrderSeen.add(datasetKey)
-          datasetOrder.push(datasetKey)
-        }
-      })
+  const nodesByDataset = new Map<string, RawDataColumn[]>()
+  const edgesByDataset = new Map<string, RawDataColumn[]>()
+  forEachDatasetRow(rawData, encoding, (key, row) => {
+    const groups = row.source && row.target ? edgesByDataset : nodesByDataset
+    if (!groups.has(key)) {
+      groups.set(key, [])
     }
-    sortedDatasetNames = datasetOrder
+    groups.get(key)!.push(row)
+  })
+
+  // 只有節點決定哪些 dataset 會產生 graph，以及 original 排序的先後。
+  let sortedDatasetNames = Array.from(nodesByDataset.keys())
+  if (Array.isArray(encoding.dataset.sort)) {
+    sortedDatasetNames = sortNamesBySpecifiedOrder(encoding.dataset.sort, sortedDatasetNames)
   } else if (encoding.dataset.sort === 'alphabetical') {
     sortedDatasetNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
   }
@@ -96,7 +28,7 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
   // 對每個 dataset 進行 graph 資料的處理
   const result: ModelDataGraph[] = []
   sortedDatasetNames.forEach((datasetName, datasetIndex) => {
-    const data = datasetMap.get(datasetName)!
+    const data = nodesByDataset.get(datasetName)!
     
     // 建立 nodes
     const nodes: ModelDatumGraphNode[] = []
@@ -291,11 +223,7 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
       return categoryNameToIndexMap.get(name)!
     }
 
-    // 依據 dataset 分組處理 edges（這裡使用所有邊的資料，但只處理目前 dataset 的邊）
-    const datasetEdges = edgeData.filter(d => {
-      const datasetKey = resolveGroupKey(d, encoding.dataset, '')
-      return datasetKey === datasetName
-    })
+    const datasetEdges = edgesByDataset.get(datasetName) ?? []
 
     // 聚合 edges 
     const edgeGroupMap = new Map<string, RawDataColumn[]>()

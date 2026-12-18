@@ -47,6 +47,7 @@
 
 ### Fixed
 
+- 修正 core 處理二維陣列的 `graph` 資料時，省略 `dataset` 會遺失連線的問題。NetworkPlot、FlowPlot 與 MatrixPlot 的鄰接矩陣現在會將節點和連線依相同規則分組，並在各自的資料集內配對端點。
 - 修正 NetworkPlot 明寫 `highlightTarget: 'datum'` 且有 `highlightDefault` 時，移入另一個 dataset 會讓未選取節點重複淡化的問題。移出後恢復原本的預設選取。
 - 修正 NetworkPlot 指定的 dataset 尚未載入或被清空時，因讀取不存在的節點而中斷資料更新的問題。
 - 修正 FlowPlot 與 SetPlot 在點擊圖形、移動滑鼠或更新 Layer 參數時遺失高亮，以及 SVG 流量帶置頂後移出未還原的問題。過濾掉的預設目標不再讓整張圖變淡。WordCloudPlot 會在更新排版後重新核對可見單字，避免留下無效的淡化狀態。

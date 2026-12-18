@@ -80,22 +80,31 @@ export function applyValueFold (rawData: RawData, encoding: Encoding): { rawData
   }
 }
 
-/** 依 encoding.dataset 把原始資料分組（保留出現的順序，與各資料模型的分組規則相同） */
+/** 逐列解析 dataset，二維陣列以排序前的子陣列索引作為預設分組。 */
+export function forEachDatasetRow (
+  rawData: RawData,
+  encoding: Encoding,
+  visit: (key: string, row: RawDataColumn) => void
+): void {
+  const visitRows = (rows: RawDataColumn[], fallback: string) => {
+    rows.forEach(row => visit(resolveGroupKey(row, encoding.dataset, fallback), row))
+  }
+  if (Array.isArray(rawData[0])) {
+    (rawData as RawDataColumn[][]).forEach((rows, index) => visitRows(rows, `dataset-${index}`))
+  } else {
+    visitRows(rawData as RawDataColumn[], '')
+  }
+}
+
+/** 依 encoding.dataset 把原始資料分組，保留出現的順序。 */
 function groupRowsByDataset (rawData: RawData, encoding: Encoding): Map<string, RawDataColumn[]> {
   const datasetMap = new Map<string, RawDataColumn[]>()
-  const push = (key: string, d: RawDataColumn) => {
+  forEachDatasetRow(rawData, encoding, (key, row) => {
     if (!datasetMap.has(key)) {
       datasetMap.set(key, [])
     }
-    datasetMap.get(key)!.push(d)
-  }
-  if (Array.isArray(rawData[0])) {
-    (rawData as RawDataColumn[][]).forEach((rows, datasetIndex) => {
-      rows.forEach(d => push(resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`), d))
-    })
-  } else {
-    (rawData as RawDataColumn[]).forEach(d => push(resolveGroupKey(d, encoding.dataset, ''), d))
-  }
+    datasetMap.get(key)!.push(row)
+  })
   return datasetMap
 }
 
