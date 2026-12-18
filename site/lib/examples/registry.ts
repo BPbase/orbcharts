@@ -226,7 +226,7 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    // 多組長條圖：separateSeries 讓每個系列各自一張圖，container 排成 2 × 2
+    // 多組長條圖：separateBy 讓每個系列各自一張圖，container 排成 2 × 2
     id: 'grid-plot-multiple-bar',
     plugin: 'GridPlot',
     titleKey: 'gridMultipleBar',
@@ -239,7 +239,8 @@ export const exampleRegistry: ExampleSpec[] = [
             Bar: {},
             CategoryAxis: {},
             ValueAxis: {},
-            separateSeries: true,
+            separateBy: 'series',
+            PanelLabel: {},
             container: { columns: 2, rows: 2 },
           },
         },
@@ -264,7 +265,8 @@ export const exampleRegistry: ExampleSpec[] = [
             CategoryAxis: {},
             ValueAxis: {},
             CategoryGuide: {},
-            separateSeries: true,
+            separateBy: 'series',
+            PanelLabel: {},
             container: { columns: 2, rows: 2 },
           },
         },
@@ -894,7 +896,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'scatterData',
     chart: {
       plugins: [
-        { type: 'ScatterPlot', params: { Point: {}, XYAxes: {}, XYGuide: {}, XZoom: {} } },
+        { type: 'ScatterPlot', params: { PanelLabel: {}, Point: {}, XYAxes: {}, XYGuide: {}, XZoom: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
@@ -1249,6 +1251,7 @@ export const exampleRegistry: ExampleSpec[] = [
         {
           type: 'RangePlot',
           params: {
+            PanelLabel: {},
             RangeBar: { rangeDimensions: ['low', 'high'], barRadius: true },
             CategoryAxis: { title: 'Month' },
             ValueAxis: { title: 'Temperature (°C)' },

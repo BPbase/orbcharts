@@ -1,25 +1,18 @@
+import { panelAreas, panelAt } from './panel/layout'
 import { rootPointerMoveObservable } from './categoryLink'
 import { createSvgViewportMotion, positionSeries } from './viewportMotion'
 import * as d3 from 'd3'
 import {
   Observable,
-  Subject,
   debounceTime,
   iif,
-  of,
   takeUntil,
-  filter,
   map,
   switchMap,
   combineLatest,
-  merge,
   shareReplay,
   distinctUntilChanged
 } from 'rxjs'
-import type {
-  ComputedData,
-  XYAxis
-} from '../types'
 import type {
   ComputedDatumMultivariate,
   TransformData,
@@ -27,14 +20,9 @@ import type {
   ContainerPositionScaled,
   Layout,
 } from '../types'
-import type {
-  ComputedXYDatumMultivariate,
-} from '../plugins/ScatterPlot/types'
 import {
   createAxisToLabelIndexScale,
-  createAxisToValueScale,
   createLabelToAxisScale,
-  createValueToAxisScale,
 } from './d3Scale'
 import { createClassName } from './orbchartsUtils'
 import { d3EventObservable } from './observables'
@@ -46,7 +34,6 @@ export const multivariateSelectionsObservable = ({ destroy$, selection, pluginNa
   pluginName: string
   layerName: string
   clipPathID: string
-  // computedData$: Observable<ComputedData<'multivariate'>>
   seriesLabels$: Observable<string[]>
   containerPosition$: Observable<ContainerPositionScaled[]>
   // multivariateAxesTransform$: Observable<TransformData>
@@ -161,224 +148,32 @@ export const multivariateSelectionsObservable = ({ destroy$, selection, pluginNa
   }
 }
 
-// 建立 multivariate 主要的 selection - 只取無scale的container selection
-export const multivariateContainerSelectionsObservable = ({ selection, pluginName, layerName, clipPathID, computedData$, containerPosition$, isSeriesSeprate$ }: {
-  selection: d3.Selection<any, unknown, any, unknown>
-  pluginName: string
-  layerName: string
-  clipPathID: string | null
-  computedData$: Observable<ComputedData<'multivariate'>>
-  containerPosition$: Observable<ContainerPositionScaled[]>
-  isSeriesSeprate$: Observable<boolean>
-}) => {
-  const containerClassName = createClassName(pluginName, layerName, 'container')
-
-  const containerSelection$ = combineLatest({
-    computedData: computedData$.pipe(
-      distinctUntilChanged((a, b) => {
-        // 只有當series的數量改變時，才重新計算
-        return a.length === b.length
-      }),
-    ),
-    isSeriesSeprate: isSeriesSeprate$
-  }).pipe(
-    switchMap(async (d) => d),
-    map(data => {
-      return data.isSeriesSeprate
-        // category分開的時候顯示各別axis
-        ? data.computedData
-        // category合併的時候只顯示第一個axis
-        : [data.computedData[0]]
-    }),
-    map((computedData, i) => {
-      return selection
-        .selectAll<SVGGElement, ComputedDatumMultivariate[]>(`g.${containerClassName}`)
-        .data(computedData, d => (d && d[0]) ? d[0].categoryIndex : i)
-        .join('g')
-        .classed(containerClassName, true)
-        .attr('clip-path', _ => clipPathID ? `url(#${clipPathID})` : 'none')
-    }),
-  )
-
-  return combineLatest([containerSelection$, containerPosition$]).pipe(
-    map(([containers, positions]) => containers.attr('transform', (_, i) => {
-      const position = positions[i] ?? positions[0]
-      return position ? `translate(${position.translate[0]}, ${position.translate[1]})` : null
-    }))
-  )
-}
-
-
-export const multivariateXYPositionObservable = ({ rootSelection, xAxis$, yAxis$, xyValueIndex$, filteredXYMinMaxData$, containerPosition$, containerSize$, layout$ }: {
+export const multivariateXYPositionObservable = ({ rootSelection, xScale$, yScale$, containerPosition$, layout$ }: {
   rootSelection: d3.Selection<any, unknown, any, unknown>
-  xAxis$: Observable<XYAxis>
-  yAxis$: Observable<XYAxis>
-  xyValueIndex$: Observable<[number, number]>
-  // computedData$: Observable<ComputedData<'multivariate'>>
-  // xyMinMax$: Observable<{ minX: number, maxX: number, minY: number, maxY: number }>
-  filteredXYMinMaxData$: Observable<{
-    minXDatum: ComputedXYDatumMultivariate | null
-    maxXDatum: ComputedXYDatumMultivariate | null
-    minYDatum: ComputedXYDatumMultivariate | null
-    maxYDatum: ComputedXYDatumMultivariate | null
-  }>
+  xScale$: Observable<d3.ScaleLinear<number, number>>
+  yScale$: Observable<d3.ScaleLinear<number, number>>
   containerPosition$: Observable<ContainerPositionScaled[]>
-  containerSize$: Observable<ContainerSize>
   layout$: Observable<Layout>
 }) => {
-  const rootMousemove$ = rootPointerMoveObservable(rootSelection.node())
-
-  // const panelColumnCount$ = containerPosition$.pipe(
-  //   map(containerPosition => {
-  //     const maxColumnIndex = containerPosition.reduce((acc, current) => {
-  //       return current.columnIndex > acc ? current.columnIndex : acc
-  //     }, 0)
-  //     return maxColumnIndex + 1
-  //   }),
-  //   distinctUntilChanged(),
-  //   shareReplay(1)
-  // )
-
-  // const panelRowCount$ = containerPosition$.pipe(
-  //   map(containerPosition => {
-  //     const maxRowIndex = containerPosition.reduce((acc, current) => {
-  //       return current.rowIndex > acc ? current.rowIndex : acc
-  //     }, 0)
-  //     return maxRowIndex + 1
-  //   }),
-  //   distinctUntilChanged(),
-  //   shareReplay(1)
-  // )
-
-  // const xyScale$ = combineLatest({
-  //   layout: layout$,
-  //   filteredXYMinMaxData: filteredXYMinMaxData$,
-  //   fullDataFormatter: fullDataFormatter$,
-  //   panelColumnCount: panelColumnCount$,
-  //   panelRowCount: panelRowCount$
-  // }).pipe(
-  //   debounceTime(0),
-  //   map(data => {
-  //     const xScale = createAxisToValueScale({
-  //       maxValue: data.filteredXYMinMaxData.maxXDatum.value[0],
-  //       minValue: data.filteredXYMinMaxData.minXDatum.value[0],
-  //       axisWidth: data.layout.width,
-  //       scaleDomain: data.fullDataFormatter.xAxis.scaleDomain,
-  //       scaleRange: data.fullDataFormatter.xAxis.scaleRange,
-  //     })
-  //     const yScale = createAxisToValueScale({
-  //       maxValue: data.filteredXYMinMaxData.maxYDatum.value[1],
-  //       minValue: data.filteredXYMinMaxData.minYDatum.value[1],
-  //       axisWidth: data.layout.height,
-  //       scaleDomain: data.fullDataFormatter.yAxis.scaleDomain,
-  //       scaleRange: data.fullDataFormatter.yAxis.scaleRange,
-  //       reverse: true
-  //     })
-  //     return { xScale, yScale }
-  //   })
-  // )
-
-  const xyScale$: Observable<{
-    xScale: d3.ScaleLinear<number, number, never>;
-    yScale: d3.ScaleLinear<number, number, never>;
-  }> = new Observable(subscriber => {
-    return combineLatest({
-      // layout: layout$,
-      containerSize: containerSize$,
-      filteredXYMinMaxData: filteredXYMinMaxData$,
-      xAxis: xAxis$,
-      yAxis: yAxis$,
-      xyValueIndex: xyValueIndex$,
-      // panelColumnCount: panelColumnCount$,
-      // panelRowCount: panelRowCount$
-    }).pipe(
-      debounceTime(0),
-    ).subscribe(data => {
-      // const xValueIndex = data.xAxis.valueIndex
-      // const yValueIndex = data.yAxis.valueIndex
-      const [xValueIndex, yValueIndex] = data.xyValueIndex
-      if (!data.filteredXYMinMaxData.minXDatum || !data.filteredXYMinMaxData.maxXDatum
-        || data.filteredXYMinMaxData.minXDatum.multivariate[xValueIndex].value == null || data.filteredXYMinMaxData.maxXDatum.multivariate[xValueIndex].value == null
-        || !data.filteredXYMinMaxData.minYDatum || !data.filteredXYMinMaxData.maxYDatum
-        || data.filteredXYMinMaxData.minYDatum.multivariate[yValueIndex].value == null || data.filteredXYMinMaxData.maxYDatum.multivariate[yValueIndex].value == null
-      ) {
-        return
-      }
-      const xScale = createAxisToValueScale({
-        maxValue: data.filteredXYMinMaxData.maxXDatum.multivariate[xValueIndex].value,
-        minValue: data.filteredXYMinMaxData.minXDatum.multivariate[xValueIndex].value,
-        axisWidth: data.containerSize.width,
-        scaleDomain: data.xAxis.scaleDomain,
-        scaleRange: data.xAxis.scaleRange,
-      })
-      const yScale = createAxisToValueScale({
-        maxValue: data.filteredXYMinMaxData.maxYDatum.multivariate[yValueIndex].value,
-        minValue: data.filteredXYMinMaxData.minYDatum.multivariate[yValueIndex].value,
-        axisWidth: data.containerSize.height,
-        scaleDomain: data.yAxis.scaleDomain,
-        scaleRange: data.yAxis.scaleRange,
-        reverse: true
-      })
-      subscriber.next({ xScale, yScale })
-    })
-  })
-
-  const axisValue$ = combineLatest({
-    rootMousemove: rootMousemove$,
-    // panelColumnCount: panelColumnCount$,
-    // panelRowCount: panelRowCount$,
-    layout: layout$,
-    containerPosition: containerPosition$
-  }).pipe(
-    debounceTime(0),
-    map(data => {
-      // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
-      // return {
-      //   x: ((data.rootMousemove.x - data.layout.left) / data.containerPosition[0].scale[0])
-      //     % (data.layout.rootWidth / data.panelColumnCount / data.containerPosition[0].scale[0]),
-      //   y: ((data.rootMousemove.y - data.layout.top) / data.containerPosition[0].scale[1])
-      //     % (data.layout.rootHeight / data.panelRowCount / data.containerPosition[0].scale[1])
-      // }
-      const x = (() => {
-        let x = data.rootMousemove.x
-        const rangeArr = data.containerPosition
-          .map((d, i) => [d.translate[0], data.containerPosition[i + 1]?.translate[0] ?? data.layout.rootWidth])
-          .filter(d => d[0] < d[1])
-        const range = rangeArr.find(d => x >= d[0] && x <= d[1])
-        if (range) {
-          x = x - range[0]
-        }
-        return x - data.layout.left
-      })()
-      
-      const y = (() => {
-        let y = data.rootMousemove.y
-        const rangeArr = data.containerPosition
-          .map((d, i) => [d.translate[1], data.containerPosition[i + 1]?.translate[1] ?? data.layout.rootHeight])
-          .filter(d => d[0] < d[1])
-        const range = rangeArr.find(d => y >= d[0] && y <= d[1])
-        if (range) {
-          y = y - range[0]
-        }
-        return y - data.layout.top
-      })()
-
-      return { x, y }
-    })
+  const areas$ = combineLatest([layout$, containerPosition$]).pipe(
+    map(([layout, positions]) => panelAreas({
+      x: layout.left, y: layout.top, width: layout.width, height: layout.height
+    }, positions))
   )
-
   return combineLatest({
-    xyScale: xyScale$,
-    axisValue: axisValue$,
-    containerPosition: containerPosition$
+    pointer: rootPointerMoveObservable(rootSelection.node()),
+    areas: areas$, layout: layout$, xScale: xScale$, yScale: yScale$
   }).pipe(
     debounceTime(0),
-    map(data => {
+    map(({ pointer, areas, layout, xScale, yScale }) => {
+      const panel = panelAt(areas, pointer.x, pointer.y)
+      if (!panel) return { x: -1, y: -1, xValue: 0, yValue: 0 }
+      const x = pointer.x - panel.x
+      const y = pointer.y - panel.y
+      // Guide lines live inside scaled groups, but the scales use panel pixels.
       return {
-        x: data.axisValue.x / data.containerPosition[0].scale[0],
-        y: data.axisValue.y / data.containerPosition[0].scale[1],
-        xValue: data.xyScale.xScale(data.axisValue.x),
-        yValue: data.xyScale.yScale(data.axisValue.y)
+        x: x * layout.width / panel.width, y: y * layout.height / panel.height,
+        xValue: xScale.invert(x), yValue: yScale.invert(y)
       }
     })
   )

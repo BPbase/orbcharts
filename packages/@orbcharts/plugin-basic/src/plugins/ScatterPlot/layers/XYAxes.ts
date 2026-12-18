@@ -70,10 +70,9 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
     const duration$ = pluginParams$.pipe(map(p => p.styles.viewportTransitionDuration))
     const shared = {
       pluginName: 'ScatterPlot',
-      computedData$: context.computedData$,
       theme$: context.theme$,
-      isSeriesSeprate$: context.isSeriesSeprate$,
-      containerPosition$: context.containerPosition$,
+      isSeriesSeprate$: context.isSeparated$,
+      containerPosition$: context.measurementPositions$,
       containerSize$: context.containerSize$,
       layout$: context.layout$
     }
@@ -85,13 +84,13 @@ export const XYAxes = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugin
       ...shared, selection: axisGroup('x-axis'), layerName: 'XYAxes-x',
       layerParams$: axes$.pipe(map(p => p.xAxis)), position$: of('bottom'),
       xScale$: context.xScale$, transitionDuration$: duration$,
-      onRequiredPaddingChange: (padding, layout) => context.updateAxisRequiredPadding('XYAxes-x', padding, layout)
+      onRequiredPaddingChange: (padding, layout, shared) => context.updateAxisRequiredPadding('XYAxes-x', padding, layout, shared)
     })
     const y = createBaseYAxis({
       ...shared, selection: axisGroup('y-axis'), layerName: 'XYAxes-y',
       layerParams$: axes$.pipe(map(p => p.yAxis)),
       yScale$: context.yScale$, viewportDuration$: duration$,
-      onRequiredPaddingChange: (padding, layout) => context.updateAxisRequiredPadding('XYAxes-y', padding, layout)
+      onRequiredPaddingChange: (padding, layout, shared) => context.updateAxisRequiredPadding('XYAxes-y', padding, layout, shared)
     })
     return () => {
       destroy$.next()

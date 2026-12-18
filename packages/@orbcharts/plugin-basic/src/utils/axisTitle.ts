@@ -25,11 +25,11 @@ export const axisTitleRules: ValidatorRule<AxisTitleParams> = {
 }
 
 export interface PositionedAxisTitleParams extends AxisTitleParams {
-  /** 標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。 */
+  /** 標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。 */
   titlePosition: 'auto' | 'start' | 'center' | 'end'
   /** 整段標題的順時針旋轉角度。'auto' 在左、右軸置中時分別為 −90°、90°，其他位置為 0°。 */
   titleRotate: number | 'auto'
-  /** 以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。 */
+  /** 以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。 */
   titleTextAnchor: 'auto' | 'start' | 'middle' | 'end'
   /** 標題與相鄰刻度或軸端的間距（px），預設 8，獨立於 tickPadding。 */
   titlePadding: number

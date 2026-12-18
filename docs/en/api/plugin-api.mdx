@@ -31,7 +31,7 @@ The rules:
 2. If you specify **no Layers at all** (e.g. `new GridPlot()`), the Plugin's **system default Layers** are shown (each Plugin page states its defaults).
 3. Plugin-level params (such as `direction`, `styles`, `container`) are **not** Layer names and don't affect which Layers are shown.
 
-> **Tip**: Layer names are always capitalized (`Bar`, `ValueAxis`); Plugin-level params are lowercase (`direction`, `separateSeries`). Both can appear in the same params object.
+> **Tip**: Layer names are always capitalized (`Bar`, `ValueAxis`); Plugin-level params are lowercase (`direction`, `separateBy`). Both can appear in the same params object.
 
 ### Switching Layers dynamically
 
@@ -136,9 +136,21 @@ Axis tick params use `'auto'` to let the library decide based on available space
 
 Tick text that extends past the ends of an axis (for example rotated labels, or long labels at the end positions) is measured from the actual rendering after the tick animation ends, so the layout may adjust once more after the first render; when dragging with CategoryZoom, the labels at the ends can change and the side padding may adjust accordingly.
 
+### `separateBy`
+
+`datasetIndex` selects one dataset. `separateBy` groups its observations into panels. The plugins below default to `'none'`, which combines all observations in one plot. `ScatterPlotWithHexbin` supports the same modes as ScatterPlot.
+
+| Plugin | Faceting modes | Contents of each panel |
+|---|---|---|
+| [GridPlot](/docs/plugins/grid-plot), [RangePlot](/docs/plugins/range-plot) | `'series'` | One series with a shared category order. |
+| [ScatterPlot](/docs/plugins/scatter-plot) | `'series'`, `'category'` | Observations for one series or category. A category can contain multiple series. |
+| [PartitionPlot](/docs/plugins/partition-plot) | `'series'`, `'category'`, `'name'` | Items with the same value in the selected field. |
+
+`PanelLabel` is a separate Layer, off by default. Add `PanelLabel: {}` to show the group name above each panel. Calling `plot.updateParams({ separateBy: 'none' })` releases the header space and preserves the Layer and grid settings. See [Multi-Chart Layout](/docs/guides/multi-chart-layout) for examples and migration instructions.
+
 ### `container` (Container)
 
-Controls multi-chart layout (arranging several charts of the same type in a grid within one chart).
+When faceting is enabled, `container` lays out panels in row order. If there are too few slots, the chart calculates the grid dimensions from the panel count.
 
 | Property | Type | Default | Description |
 |---|---|---|---|

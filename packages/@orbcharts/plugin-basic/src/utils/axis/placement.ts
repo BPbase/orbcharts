@@ -1,3 +1,4 @@
+import { panelAreas } from '../panel/layout'
 import type { PluginInfo } from '@orbcharts/core'
 import { distinctUntilChanged, filter, map, type Observable, shareReplay } from 'rxjs'
 import type { AxisDirection, ContainerPositionScaled } from '../../types/PluginParams'
@@ -22,9 +23,8 @@ function valueAxisPanels(plugin: PluginInfo) {
   const area = plugin.shared.plotArea as PlotArea | undefined
   if (!area) return []
   const positions = plugin.shared.gridAxisPositions as ContainerPositionScaled[] | undefined
-  const key = (x: number, y: number, w: number, h: number) =>
-    [area.x + x, area.y + y, area.width * w, area.height * h].map(coordinate).join(',')
-  return positions?.map(({ translate: [x, y], scale: [w, h] }) => key(x, y, w, h)) ?? [key(0, 0, 1, 1)]
+  return panelAreas(area, positions).map(({ x, y, width, height }) =>
+    [x, y, width, height].map(coordinate).join(','))
 }
 
 // GridPlot owns its automatic side selection. Other plots participate in

@@ -11,7 +11,7 @@ related:
 
 # 多圖表佈局
 
-要同時比較各系列的走勢，可以在一張圖內為每個系列保留獨立面板。以 GridPlot 為例，`separateSeries: true` 決定按系列分面，`container` 決定這些面板排成幾列、幾欄。單一 dataset 就能分面。
+要同時比較各系列的走勢，可以在一張圖內為每個系列保留獨立面板。以 GridPlot 為例，`separateBy: 'series'` 決定按系列分面，`container` 決定這些面板排成幾列、幾欄。單一 dataset 就能分面。
 
 ## container 參數
 
@@ -22,7 +22,7 @@ related:
 | `columnGap` | `number \| 'auto'` | `'auto'` | 欄間距 |
 | `rowGap` | `number \| 'auto'` | `'auto'` | 列間距 |
 
-預設配置為一欄一列。
+`container` 只控制排列。先以 [`separateBy`](/docs/api/plugin-api) 選擇分面欄位。若欄數乘以列數小於面板數，圖表會重新計算欄列。指定的格數足夠時則保留排列，空格不接受縮放或指標命中。
 
 ## 排成兩欄
 
@@ -33,30 +33,64 @@ import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'
 
+const plot = new GridPlot({
+  separateBy: 'series',
+  PanelLabel: {},
+  Bar: {},
+  CategoryAxis: { title: '季度' },
+  ValueAxis: { title: '營收（千美元）' },
+  container: {
+    columns: 2,
+    rows: 2,
+    columnGap: 40,
+  },
+})
+
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new GridPlot({
-      separateSeries: true,
-      Bar: {},
-      CategoryAxis: {},
-      ValueAxis: {},
-      container: {
-        columns: 2,
-        rows: 2,
-        columnGap: 40,
-      },
-    }),
+    plot,
   ],
 })
 ```
 
-每個面板顯示該系列的長條與座標軸。若要在同一面板切換長條和折線，見 [Layer 顯示控制](/docs/guides/layer-visibility)；若要疊加兩個指標，見[多個 Plugin 如何對應資料](/docs/guides/combining-datasets)。
+`PanelLabel` 在每格上方顯示系列名稱。所有面板共用數值尺度與類別順序。「季度」在整組下方置中，「營收（千美元）」在左側置中。每格保留刻度與文字。只要呼叫 `plot.updateParams({ separateBy: 'none' })`，所有系列就會在同一繪圖區顯示。切回 `'series'` 時會沿用原本的欄列與標題設定。
 
-> **提示**:`columnGap` 與 `rowGap` 留在預設的 `'auto'` 時會自動分配間距;若想精準控制,改填數字(像素)即可。
+[RangePlot](/docs/plugins/range-plot) 可依系列比較區間、浮動長條或 K 線。各格共用類別順序、縮放範圍及數值尺度，缺少某個月份時會保留該月的位置。
 
-> **注意**:子圖會在容器內均分空間,因此**容器仍需有明確的寬高**(見 [響應式尺寸](/docs/guides/responsive))。網格越密,每個子圖越小,記得保留足夠的整體尺寸。
+[ScatterPlot](/docs/plugins/scatter-plot) 支援依系列或類別分面，各格共用 X、Y 尺度。以地區為類別、通路為系列時，設定 `separateBy: 'category'` 就能在每個地區比較各通路。
+
+[PartitionPlot](/docs/plugins/partition-plot) 還可依 `'category'` 或 `'name'` 分面，例如依地區比較各通路的銷售占比。每張圓餅圖以該格的可見資料計算占比。
+
+若要在同一面板切換長條和折線，見 [Layer 顯示控制](/docs/guides/layer-visibility)；若要疊加兩個指標，見[多個 Plugin 如何對應資料](/docs/guides/combining-datasets)。
+
+## 面板間距與標題
+
+請先設定[容器的寬高](/docs/guides/responsive)。GridPlot、RangePlot 和 ScatterPlot 的自動間距會容納相鄰圖軸的刻度和文字，再留 8 px。啟用 `PanelLabel` 時，列間的額外留白增為 16 px，欄間仍為 8 px。指定像素值可取代該方向的自動間距，每列仍會保留標題高度。
+
+分面時每條共用軸的標題預設在整組外側置中。用 `plot.hide('PanelLabel')` 隱藏面板名稱，仍會保留共用的軸標題。若舊設定曾手動調整標題對齊、位移或間距，升級後請核對其位置。
+
+## 從 v5 升級分面設定
+
+以下變更適用於 v5 之後的下一個 major 版本。請同步更新建構參數、`updateParams()` 和儲存的 JSON，移除舊欄位。函式庫不會自動轉換。
+
+| v5 設定 | 新設定 |
+|---|---|
+| GridPlot、ScatterPlot 或 PartitionPlot 單獨啟用 `separateSeries: true` | `separateBy: 'series'` |
+| PartitionPlot 單獨啟用 `separateName: true` | `separateBy: 'name'` |
+| 關閉分面 | `separateBy: 'none'`，建構時也可省略。 |
+
+PartitionPlot 在 v5 已支援 `separateBy`。若與舊開關混用，保留已指定的非 `'none'` 模式。若省略或設為 `'none'`，則依舊開關實際生效的分組方式轉換。
+
+**同時按系列和名稱分面沒有等價選項。** 例如兩個系列都有「一月」，改為 `'name'` 會把兩者合在一格，改為 `'series'` 會把同一系列的各月份合在一格。需要每個組合各佔一格時，請分別建立圖表。
+
+讀取 `plot.getParams()` 時，若只關心系列分面，檢查 `separateBy === 'series'`。若要判斷任一分面模式，先確認回傳值含有此欄位，再排除 `'none'`。
+
+```ts
+const params = plot.getParams()
+const isFaceted = 'separateBy' in params && params.separateBy !== 'none'
+```
 
 ## 相關連結
 

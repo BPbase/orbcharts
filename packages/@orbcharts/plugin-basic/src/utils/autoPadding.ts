@@ -17,7 +17,7 @@ import {
 } from 'rxjs'
 import type { PluginInfo } from '@orbcharts/core'
 import type { Layout, Padding, PaddingParam } from '../types/PluginParams'
-import { maxPadding, addPadding, isSamePadding, resolvePadding } from './requiredPadding'
+import { ZERO_PADDING, maxPadding, addPadding, isSamePadding, resolvePadding } from './requiredPadding'
 
 let nextPaddingOwner = 0
 
@@ -44,9 +44,11 @@ export interface AutoPaddingShared {
  *
  * 只公開「需求」而非最終 layout，避免多個 Plugin 互相觸發
  */
-export function createAutoPadding ({ pluginName, padding$, size$, plugins$, updateShared, categoryLink$ = of(null), waitForInitialLegend = false, occupiedGap$ = of(0) }: {
+export function createAutoPadding ({ pluginName, padding$, size$, plugins$, updateShared, categoryLink$ = of(null), waitForInitialLegend = false, occupiedGap$ = of(0), panelHeader$ = of(0) }: {
   pluginName: string
   occupiedGap$?: Observable<number>
+  /** Above the top axis, once per row. Not part of the outer legend padding. */
+  panelHeader$?: Observable<number>
   waitForInitialLegend?: boolean
   padding$: Observable<PaddingParam | Padding>
   size$: Observable<{ width: number, height: number }>
@@ -60,13 +62,16 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
   updateShared({ paddingOwner: owner })
 
   // 各 layer 回報的留白（依 key 保存）
-  const requiredPaddingMap$ = new BehaviorSubject<Record<string, { padding: Padding, layout?: Layout }>>({})
-  const updateRequiredPadding = (key: string, padding: Padding | null, measuredLayout?: Layout) => {
+  // Shared title bounds already include the panel's tick and header space.
+  // Only local padding repeats in the gutters between panels.
+  type Reports = Record<string, { padding: Padding, layout?: Layout, shared: Padding }>
+  const requiredPaddingMap$ = new BehaviorSubject<Reports>({})
+  const updateRequiredPadding = (key: string, padding: Padding | null, measuredLayout?: Layout, shared = ZERO_PADDING) => {
     const current = requiredPaddingMap$.getValue()
     if (padding) {
       const previous = current[key]
-      if (!previous || !isSamePadding(previous.padding, padding) || previous.layout !== measuredLayout) {
-        requiredPaddingMap$.next({ ...current, [key]: { padding, layout: measuredLayout } })
+      if (!previous || !isSamePadding(previous.padding, padding) || !isSamePadding(previous.shared, shared) || previous.layout !== measuredLayout) {
+        requiredPaddingMap$.next({ ...current, [key]: { padding, layout: measuredLayout, shared } })
       }
     } else if (current[key]) {
       const { [key]: _, ...rest } = current
@@ -75,9 +80,21 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
   }
 
   // 此 Plugin 自己需要的留白
-  const ownRequiredPadding$ = requiredPaddingMap$.pipe(
+  function ownPadding(reports: Reports, header: number) {
+    const entries = Object.values(reports)
+    const axes = maxPadding(entries.map(report => report.padding))
+    const panel = { ...axes, top: axes.top + header }
+    return { panel, outer: maxPadding([panel, ...entries.map(report => report.shared)]) }
+  }
+
+  const measured$ = combineLatest([requiredPaddingMap$, panelHeader$]).pipe(
     debounceTime(0),
-    map(paddingMap => maxPadding(Object.values(paddingMap).map(report => report.padding))),
+    map(([reports, header]) => ownPadding(reports, header)),
+    shareReplay({ bufferSize: 1, refCount: true })
+  )
+  const panelRequiredPadding$ = measured$.pipe(map(d => d.panel), distinctUntilChanged(isSamePadding))
+  const ownRequiredPadding$ = measured$.pipe(
+    map(d => d.outer),
     distinctUntilChanged(isSamePadding),
     shareReplay(1)
   )
@@ -162,8 +179,8 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
     layout$: Observable<Layout & { panelPadding?: Padding }>, axes: Record<string, readonly string[]>,
     layerGroups: ReadonlyArray<{ element: SVGElement }> = []
   ) {
-    const ready$ = combineLatest([plugins$, requiredPaddingMap$, layout$, occupiedPadding$, userPadding$, peerRequiredPadding$, groupGap$]).pipe(
-      filter(([plugins, requirements, layout, occupied, user, peers, gap]) => {
+    const ready$ = combineLatest([plugins$, requiredPaddingMap$, layout$, occupiedPadding$, userPadding$, peerRequiredPadding$, groupGap$, panelHeader$]).pipe(
+      filter(([plugins, requirements, layout, occupied, user, peers, gap, header]) => {
         const self = plugins.find(plugin => plugin.shared?.paddingOwner === owner)
         if (!self || !layout.width || !layout.height) return false
         const measured = self.shownLayers.every(layer => (axes[layer] ?? []).every(key => {
@@ -174,11 +191,11 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
 
         // A smaller second measurement also changes the target. The chart's own
         // published padding may still describe the previous pass through updateShared.
-        const own = maxPadding(Object.values(requirements).map(report => report.padding))
+        const own = ownPadding(requirements, header)
         // Inner panel gaps depend on the plot's own axes, even when the
         // external padding is already covered by the user or a peer plot.
-        if (layout.panelPadding && !isSamePadding(own, layout.panelPadding)) return false
-        return isSamePadding(layout, effectivePadding(user, own, peers, occupied, gap))
+        if (layout.panelPadding && !isSamePadding(own.panel, layout.panelPadding)) return false
+        return isSamePadding(layout, effectivePadding(user, own.outer, peers, occupied, gap))
       }),
       take(1),
       shareReplay({ bufferSize: 1, refCount: true })
@@ -198,7 +215,7 @@ export function createAutoPadding ({ pluginName, padding$, size$, plugins$, upda
   return {
     owner,
     padding$: autoPadding$,
-    ownRequiredPadding$,
+    panelRequiredPadding$,
     afterInitialAxes,
     updateRequiredPadding,
     destroy: () => destroy$.next()

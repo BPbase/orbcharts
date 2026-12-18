@@ -80,7 +80,7 @@ export const gridVisibleComputedDataObservable = ({
   )
 }
 
-// RacingPlot always uses a single container (no separateSeries)
+// RacingPlot always uses a single container
 export const gridContainerPositionObservable = ({
   selectedGridData$
 }: {

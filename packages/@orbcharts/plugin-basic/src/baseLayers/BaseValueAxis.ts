@@ -83,7 +83,7 @@ interface BaseValueAxisContext {
   categoryAxisPosition$?: Observable<AxisPosition>
   valueAxisPosition$?: Observable<AxisPosition>
   // Optional: 回報此軸（刻度與軸標題）需要的留白，供 plugin 自動調整 layout
-  onRequiredPaddingChange?: (padding: Padding, layout?: Layout) => void
+  onRequiredPaddingChange?: (padding: Padding, layout?: Layout, shared?: Padding) => void
   // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
   layout$?: Observable<Layout>
 }
@@ -450,12 +450,10 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     )
 
     const overflow$ = renderedAxisPaddingObservable(layout$, labelRendered$, () => selection.node(),
-      () => {
-        titles.measure()
-        return selection.selectAll<SVGTextElement, unknown>(`g.${textClassName} text, g.${yAxisClassName} .tick text`).nodes()
-      }).pipe(filter(({ layout }) => titles.matches(layout)))
+      ({ panelPadding }) => titles.measure(yAxisClassName, panelPadding))
+      .pipe(filter(({ layout }) => titles.matches(layout)))
     combineLatest([tickRequiredPadding$, overflow$]).pipe(takeUntil(destroy$))
-      .subscribe(([ticks, measured]) => onRequiredPaddingChange(maxPadding([ticks, measured.padding]), measured.layout))
+      .subscribe(([ticks, measured]) => onRequiredPaddingChange(maxPadding([ticks, measured.padding]), measured.layout, measured.shared))
   }
 
   const tickTextAlign$: Observable<TextAlign> = combineLatest({
@@ -499,6 +497,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
 
   combineLatest({
     viewportDuration: viewportDuration$,
+    split: isSeriesSeprate$,
     axisSelection: axisSelection$,
     geometry: axisGeometry$,
     tickTextAlign: tickTextAlign$,
@@ -542,7 +541,7 @@ export const createBaseValueAxis: BaseLayerFn<BaseValueAxisContext> = ({
     const size = swapped ? { width: data.gridAxesSize.height, height: data.gridAxesSize.width } : data.gridAxesSize
     titles.update(title, data.theme, data.valueAxisPosition, data.categoryAxisPosition,
       gridTitleOffset('value', data.categoryAxisPosition, data.valueAxisPosition, title.titleOffset),
-      rendered.nodes(), data.gridContainerPosition, size, duration)
+      rendered.nodes(), data.gridContainerPosition, size, duration, { scope: data.split ? 'shared' : 'panel' })
 
     labelRendered$.next(duration)
   })

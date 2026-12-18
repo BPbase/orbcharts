@@ -83,7 +83,7 @@ export const gridVisibleComputedDataObservable = ({ computedData$ }: {
   )
 }
 
-// RankPlot always uses a single container (no separateSeries)
+// RankPlot always uses a single container
 export const gridContainerPositionObservable = ({
   selectedGridData$,
   layout$

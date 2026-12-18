@@ -1,3 +1,5 @@
+import { panelAreas, panelAt, rebaseZoomOffset } from '../utils/panel/layout'
+import type { ContainerPositionScaled } from '../types'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, takeUntil, Observable, Subject } from 'rxjs'
 import type { BaseLayerFn } from '../types/BaseLayer'
@@ -19,6 +21,7 @@ interface BaseXZoomContext {
     maxY: number;
   }>
   layout$: Observable<Layout>
+  containerPosition$: Observable<ContainerPositionScaled[]>
   eventTrigger$: Subject<EventData>
 }
 
@@ -29,6 +32,7 @@ export const createBaseXZoom: BaseLayerFn<BaseXZoomContext> = ({
   initXAxis$,
   xyMinMax$,
   layout$,
+  containerPosition$,
   eventTrigger$
 }) => {
 
@@ -36,20 +40,22 @@ export const createBaseXZoom: BaseLayerFn<BaseXZoomContext> = ({
 
   // Both domains include the configured axis margins, just like the rendered X scale.
   let zoomState: { scale: d3.ScaleLinear<number, number>, bounds: number[] } | undefined
-  let plotLayout: Layout | undefined
+  let areas: ReturnType<typeof panelAreas> = []
+  let activeArea: ReturnType<typeof panelAt>
+  let previousRange: number[] | undefined
   let lastDomain: number[] | undefined
   let lastTransform = d3.zoomIdentity
 
-  combineLatest({ axis: initXAxis$, extent: xyMinMax$, layout: layout$ }).pipe(
+  combineLatest({ axis: initXAxis$, extent: xyMinMax$, layout: layout$, positions: containerPosition$ }).pipe(
     debounceTime(0),
     takeUntil(destroy$)
-  ).subscribe(({ axis, extent, layout }) => {
-    plotLayout = layout
+  ).subscribe(({ axis, extent, layout, positions }) => {
+    areas = panelAreas({ x: layout.left, y: layout.top, width: layout.width, height: layout.height }, positions)
     const options = {
       minValue: extent.minX, maxValue: extent.maxX, axisWidth: layout.width,
       scaleRange: axis.scaleRange, scaleDomain: axis.scaleDomain
     }
-    const scale = createValueToAxisScale(options).range([layout.left, layout.left + layout.width])
+    const scale = createValueToAxisScale(options).range(previousRange ?? [layout.left, layout.left + layout.width])
     const full = createValueToAxisScale({ ...options, scaleDomain: ['min', 'max'] }).domain()
     const [left, right] = scale.domain()
     zoomState = { scale, bounds: [Math.min(left, full[0]), Math.max(right, full[1])] }
@@ -59,9 +65,21 @@ export const createBaseXZoom: BaseLayerFn<BaseXZoomContext> = ({
   const rootNode = rootSelection.node() as Element | null
   const unregister = rootNode
     ? registerZoomTarget(rootNode, {
-      hitTest: (x, y) => !!plotLayout
-        && x >= plotLayout.left && x <= plotLayout.left + plotLayout.width
-        && y >= plotLayout.top && y <= plotLayout.top + plotLayout.height,
+      hitTest: (x, y) => {
+        activeArea = panelAt(areas, x, y)
+        return !!activeArea
+      },
+      prepareTransform: current => {
+        if (!activeArea || !zoomState) return current
+        const next = [activeArea.x, activeArea.x + activeArea.width]
+        zoomState.scale.range(next)
+        const prior = previousRange
+        previousRange = next
+        if (!prior || (prior[0] === next[0] && prior[1] === next[1])) return current
+        const x = rebaseZoomOffset(current.x, current.k, prior, next)
+        lastTransform = new d3.ZoomTransform(current.k, x, current.y)
+        return lastTransform
+      },
       onZoom: event => {
         if (!zoomState) return
         const { scale, bounds } = zoomState

@@ -156,7 +156,9 @@ const typeMembers = text => text.split(' | ').map(t => t.trim()).sort().join(' |
 function expandedText (type, typeNode, text) {
   let expanded
   const alias = aliasDeclarationOf(typeNode)
-  if (alias && !alias.typeParameters) {
+  // T[number] aliases expose the values of a constant tuple as a literal union.
+  // Resolve the members so the playground can offer a closed select field.
+  if (alias && !alias.typeParameters && !ts.isIndexedAccessTypeNode(alias.type)) {
     expanded = normalizeText(alias.type.getText())
   } else {
     const members = unionMembers(type).map(member => checker.typeToString(member, undefined, ts.TypeFormatFlags.NoTruncation))

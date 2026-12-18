@@ -1,3 +1,8 @@
+import { scaleLinear } from 'd3'
+import { firstValueFrom, of, Subject } from 'rxjs'
+import { rangePanels, inRangePanel } from '../baseLayers/rangePanels'
+import { rangeBarDataObservable } from '../baseLayers/BaseRangeBar'
+import { DEFAULT_RANGE_PLOT_RANGE_BAR_PARAMS } from '../plugins/RangePlot/defaults'
 import { describe, expect, it } from 'vitest'
 import type { Theme } from '@orbcharts/core'
 import type { ComputedDatumMultivariate } from '../types/ComputedData'
@@ -55,5 +60,46 @@ describe('RangeArea', () => {
   it('缺失類別與無效端點會中斷色帶，孤立觀測仍有寬度', () => {
     const marks = bandMarks(project([[datum(0, [1, 2]), datum(1, [null, 3]), datum(2, [3, 6]), datum(4, [4, 5])]], [0, 1]), 1)
     expect(marks.map(m => [m.points[0][0], m.points[2][0]])).toEqual([[-0.5, 0.5], [19.5, 20.5], [39.5, 40.5]])
+  })
+})
+
+describe('RangePlot 系列分面', () => {
+  const first = datum(2, [2, 4, 0, 3])
+  const second = { ...first, id: 'second', series: 'Second', seriesIndex: 1 }
+  const x = scaleLinear().domain([-0.5, 4.5]).range([0, 200])
+  const y = scaleLinear().domain([0, 5]).range([100, 0])
+  const slots = [0, 1].map(i => ({
+    slotIndex: i, rowIndex: 0, columnIndex: i,
+    translate: [120 * i, 0] as [number, number], scale: [0.4, 1] as [number, number]
+  }))
+  const size = { width: 80, height: 100 }
+
+  it('隱藏第一個系列保留位置與全域類別索引，間距不命中', () => {
+    const [a, b] = rangePanels([[second]], slots, size, x, y)
+    expect(a.rows).toEqual([])
+    expect(b.rows[0][0]).toBe(second)
+    expect(b.x(second.categoryIndex)).toBe(40)
+    expect(b.y(3)).toBe(a.y(3))
+    expect(inRangePanel(b, 100, 50)).toBe(false)
+    expect(inRangePanel(b, 160, 50)).toBe(true)
+    expect(x.range()).toEqual([0, 200])
+  })
+
+  it('分面時長條與 K 線各自置中，合併後並排，影線維持一像素', async () => {
+    for (const split of [true, false]) {
+      const panels = rangePanels([[first], [second]], split ? slots : [slots[0]], size, x, y)
+      const candles = panels.flatMap(panel => candleMarks({ ...panel, indexes: [0, 1, 2, 3], theme }))
+      const bars = await firstValueFrom(rangeBarDataObservable({
+        rangePanels$: of(panels), params$: of(DEFAULT_RANGE_PLOT_RANGE_BAR_PARAMS), destroy$: new Subject()
+      }))
+      const centers = bars.map(bar => bar.x + bar.width / 2)
+      if (split) expect(centers).toEqual([40, 40])
+      else expect(bars[0].x + bars[0].width).toBeLessThan(bars[1].x)
+      candles.forEach(({ points }, i) => {
+        expect(points[1][0] - points[0][0]).toBeCloseTo(1)
+        expect(points[0][0] + 0.5).toBeCloseTo(centers[i])
+        expect(points[3][0] - points[10][0]).toBeCloseTo(bars[i].width)
+      })
+    }
   })
 })

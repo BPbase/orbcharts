@@ -31,7 +31,8 @@ for (const [id, axes] of Object.entries(cases)) {
       await expect(text).toHaveCSS('font-weight', '700')
       const centered = ['matrix-heatmap', 'distribution-histogram', 'timeline-gantt', 'polar-radar'].includes(id)
         || id === 'racing-bar' && layer === 'ValueAxis'
-      await expect(text).toHaveAttribute('text-anchor', centered ? 'middle' : 'start')
+      const horizontal = layer === 'CategoryAxis' || axis === 'xAxis'
+      await expect(text).toHaveAttribute('text-anchor', centered ? 'middle' : horizontal ? 'end' : 'start')
       await expect(text).toHaveAttribute('transform', id === 'matrix-heatmap' && layer === 'SeriesAxis'
         ? /rotate\(-90\)/ : /rotate\(0\)/)
       await expect(text).toHaveCSS('fill', id === 'matrix-heatmap' ? 'rgb(126, 166, 224)' : 'rgb(78, 121, 167)')
@@ -85,7 +86,10 @@ for (const renderer of ['svg', 'canvas']) {
     expect(start.x).toBeLessThan(end.x)
     expect(start.y).toBeLessThan(end.y)
     const label = (await page.locator('.orbcharts-GridPlot-CategoryAxis .tick text').last().boundingBox())!
-    expect(Math.abs(end.y + end.height - label.y - label.height)).toBeLessThanOrEqual(1)
+    await expect(category).toHaveAttribute('text-anchor', 'end')
+    expect(Math.abs(end.y - label.y - label.height - 8)).toBeLessThanOrEqual(1)
+    const chart = (await page.locator('[data-visual-chart]').boundingBox())!
+    expect(Math.abs(end.x + end.width - (chart.x + chart.width - 112))).toBeLessThanOrEqual(1)
     await patch({ ValueAxis: { titleOffset: [7, 5] }, CategoryAxis: { titleOffset: [7, 5] } })
     await expect.poll(async () => {
       const a = (await value.boundingBox())!, b = (await category.boundingBox())!
@@ -96,12 +100,12 @@ for (const renderer of ['svg', 'canvas']) {
       ValueAxis: { titleOffset: [0, 0], tickTextVisible: false } })
     await expect.poll(async () => {
       const a = (await value.boundingBox())!, b = (await category.boundingBox())!
-      return a.x < start.x && b.x > start.x && b.y > a.y + a.height
+      return Math.abs(a.x - start.x) <= 1 && b.x > start.x && b.y > a.y + a.height
     }).toBe(true)
     await patch({ CategoryAxis: { titlePosition: 'start' }, ValueAxis: { titlePosition: 'end' } })
     await expect.poll(async () => {
       const a = (await value.boundingBox())!, b = (await category.boundingBox())!
-      return b.x > start.x && b.y + b.height + 7 <= a.y
+      return Math.abs(b.x - (chart.x + chart.width - 112)) <= 1 && b.y + b.height + 7 <= a.y
     }).toBe(true)
     await patch({ ValueAxis: { titlePosition: 'center' }, CategoryAxis: { titlePosition: 'center' } })
     await expect(value).toHaveAttribute('text-anchor', 'middle')
@@ -145,13 +149,13 @@ for (const renderer of ['svg', 'canvas']) {
     await page.evaluate(() => window.__visualUpdatePlot!({ CategoryAxis: { title: 'Quarter' } }))
     const category = page.locator('.orbcharts-GridPlot-CategoryAxis text.axis-title')
     const rightGrid = page.locator('[class="orbcharts-GridPlot[1]-ValueAxis"] .grid-line[d]')
-    await expect(category).toHaveAttribute('text-anchor', 'start')
+    await expect(category).toHaveAttribute('text-anchor', 'end')
     await page.evaluate(() => window.__visualShowValueAxis!(false, 0))
     await expect(rightGrid.first()).toBeAttached()
-    await expect(category).toHaveAttribute('text-anchor', 'start')
+    await expect(category).toHaveAttribute('text-anchor', 'end')
     await page.evaluate(() => window.__visualShowValueAxis!(true, 0))
     await expect(rightGrid).toHaveCount(0)
-    await expect(category).toHaveAttribute('text-anchor', 'start')
+    await expect(category).toHaveAttribute('text-anchor', 'end')
     await patch({ title: 'Annual revenue (USD thousands)', titlePosition: 'center' })
     await patch({ title: 'Growth (%)', titlePosition: 'center', titlePadding: 16 }, 1)
     const titles = page.locator('[class$="-ValueAxis"] text.axis-title')
@@ -177,7 +181,8 @@ for (const renderer of ['svg', 'canvas']) {
 
   for (const [id, layer, position, angle] of [
     ['grid-stacked-bar', 'StackedValueAxis', 'center', -90],
-    ['grid-horizontal-bar', 'CategoryAxis', 'auto', 0]
+    ['grid-horizontal-bar', 'CategoryAxis', 'auto', 0],
+    ['grid-multiple-bar', 'ValueAxis', 'auto', -90]
   ] as const) {
     test(`${id} title uses the final height on the first visible frame ${renderer}`, async ({ page }) => {
       const selector = '.orbcharts-GridPlot-' + layer
@@ -244,7 +249,12 @@ test('a top endpoint title and rotated ticks settle together and refit after res
   const title = axis.locator('text.axis-title')
   const tick = axis.locator('.tick text').first()
   await expect(title).toBeVisible()
-  await expect(tick).toHaveAttribute('style', /rotate\(-90deg\)/)
+  // The title no longer shortens the axis. All twelve dates now fit at 45°.
+  await expect(tick).toHaveAttribute('style', /rotate\(-45deg\)/)
+  await expect.poll(() => axis.evaluate(group => {
+    const ticks = [...group.querySelectorAll('.tick text')].map(t => t.getBoundingClientRect().top)
+    return Math.min(...ticks) - group.querySelector('.axis-title')!.getBoundingClientRect().bottom
+  })).toBeGreaterThanOrEqual(7.99)
   await expect.poll(() => title.evaluate(node => node.getBoundingClientRect().right <=
     node.closest('svg')!.getBoundingClientRect().right + 1)).toBe(true)
   const states = await axis.evaluate(async group => {

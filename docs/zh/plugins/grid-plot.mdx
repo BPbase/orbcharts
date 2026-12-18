@@ -24,7 +24,7 @@ related:
 
 **資料格式：** `grid`
 
-依系列分面時，`container.rowGap` 和 `columnGap` 的 `auto` 會保留相向刻度標籤需要的空間，再加 8 px 間隔。Legend 的留白只計入圖表外側；指定數字可固定面板間距。
+依系列分面時，`container.columnGap` 和 `container.rowGap` 的 `'auto'` 會先容納相鄰軸的刻度與文字，再留 8 px。顯示 `PanelLabel` 時，列間留白改為 16 px，欄間仍為 8 px。指定像素值會取代該方向的自動間距，面板標題區仍保留。共用軸標題與圖例只在整組外側佔位一次。
 
 ## 支援的圖表
 
@@ -208,7 +208,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `direction` | `'bottom-up' \| 'top-down' \| 'left-right' \| 'right-left'` | `'bottom-up'` | 圖表方向（軸的起點與延伸方向） |
-| `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
+| `separateBy` | `'none' \| 'series'` | `'none'` | 合併系列，或依系列分面並共用尺度。排列由 `container` 控制。 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：`'auto'` 與其他 `'auto'` 的類別軸 Plugin 同一組、`'none'` 不同步、其他字串為自訂群組（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)） |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**（長條、線、點等）的繪製方式。canvas 在資料量大時縮放與更新明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、輔助線、標籤、Legend、Tooltip 一律以 svg 繪製，不受此參數影響。可在執行期以 `updateParams({ graphicRenderer })` 切換。支援 canvas 的 Layer：`Bar`、`DivergingBar`、`StackedBar`、`TriangleBar`、`Line`、`Area`、`StackedArea`、`Point` |
@@ -262,6 +262,18 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 每個 Layer 都有獨立的參數。以下列出各 Layer 的主要參數與預設值。
 
 > **關於 `ColorType`**：顏色相關參數使用 `ColorType`（`'data'`、`'primary'` 等），對應 Theme 中定義的色彩。完整說明見 [Theme](/docs/api/theme)。
+
+### PanelLabel（面板標題）
+
+預設關閉。使用 `separateBy: 'series'` 並加入 `PanelLabel: {}`，即可在每格頂部置中顯示系列名稱。標題使用主題字級與粗體，在兩倍字級高的標題區內水平及垂直置中。名稱過長時以省略號截短。可用 `plot.hide('PanelLabel')` 或 `plot.show('PanelLabel')` 切換，隱藏時會釋放空間。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `labelColorType` | `ColorType` | `'primary'` | 面板標題文字顏色 |
+
+即使只有一個系列也會顯示標題。切回 `'none'` 時，所有系列共用完整繪圖區，標題與佔位一起撤回。依系列分面時各格繪製原始值，暫停跨系列堆疊與百分比正規化。合併時恢復原設定。見[多圖表佈局](/docs/guides/multi-chart-layout)。
+
+> **從 v5 升級**　移除 `separateSeries`。將 `true` 改成 `separateBy: 'series'`，`false` 改成 `separateBy: 'none'` 或在建構時省略。請一併更新[儲存的設定及讀回邏輯](/docs/guides/multi-chart-layout)。
 
 ### Bar（長條）
 
@@ -466,7 +478,7 @@ interface GridPlotPluginParams {
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
   valueScale: ValueAxis
   categoryScale: GridCategoryScale
-  separateSeries: boolean
+  separateBy: 'none' | 'series'
   datasetIndex: number
   categoryLink: 'auto' | 'none' | string
   graphicRenderer: 'svg' | 'canvas'
@@ -477,6 +489,7 @@ interface GridPlotPluginParams {
 }
 
 interface GridPlotAllLayerParams {
+  PanelLabel: { labelColorType: ColorType }
   Bar: GridPlotBarParams
   Line: GridPlotLineParams
   Area: GridPlotAreaParams
@@ -556,14 +569,16 @@ const cumulative = new GridPlot({
 ## 相關連結
 
 - [資料格式概述](/docs/data-formats/overview)
-- [Legend](/docs/plugins/legend) — 加入可互動的圖例
+- [Legend](/docs/plugins/legend) — 加入共用圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
 
 ## 圖軸標題
 
 `CategoryAxis`、`ValueAxis` 和 `StackedValueAxis` 分別設定 `title`。空字串會隱藏標題並收回留白。標題預設採用主題字級、粗體與 `primary` 色。隱藏刻度文字仍可顯示標題。
 
-設定標題後，`titlePosition: 'auto'` 會選擇遠離兩軸交會處的端點。一般直向長條圖的類別標題在右端，數值標題在頂端。橫向長條圖（`direction: 'left-right'`）的數值軸在上方，因此類別標題在底端，數值標題在右端。若將數值軸移到下方（`opposite: true`），類別標題會回到頂端。垂直軸的兩端標題都水平向右延伸。
+**依系列分面時**，每條軸的標題只顯示一次，各格保留刻度及文字。預設水平標題在整組上方或下方置中，垂直標題在整組左側或右側置中，分別旋轉 −90° 或 +90°。即使只有一個系列，仍依分面模式定位。指定 `titlePosition: 'end'` 可把共用水平標題移到整組右端。切換 `PanelLabel` 不會隱藏軸標題。
+
+**合併顯示時**，`titlePosition: 'auto'` 會選擇遠離兩軸交會處的端點。水平標題在刻度外側另起一行，以繪圖區邊緣向內對齊。直向長條圖的類別標題在刻度下方靠右，數值標題在頂端。橫向長條圖（`direction: 'left-right'`）的數值軸在上方，因此類別標題在底端，數值標題在刻度上方靠右。若將數值軸移到下方（`opposite: true`），類別標題會回到頂端。垂直軸的兩端標題都水平向右延伸。
 
 `'start'` 固定在左端或頂端，`'end'` 固定在右端或底端。若要讓橫向長條圖的類別標題固定在上方，請設定 `CategoryAxis: { title: '季度', titlePosition: 'start' }`。反轉資料順序、切換語系或調整容器尺寸都不會交換端點。
 

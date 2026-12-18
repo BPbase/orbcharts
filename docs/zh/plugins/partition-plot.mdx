@@ -173,8 +173,6 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Waffle、Funnel、ProgressRing、LiquidFill 與 GaugeNeedle 的繪製方式，可在執行期切換。Bubble、Pie、Rose 僅支援 svg。 |
 | `sort` | `((a, b) => number) \| null` | `null` | 資料排序函式；`null` 為不排序 |
 | `separateBy` | `'none' \| 'series' \| 'category' \| 'name'` | `'none'` | 選擇每格的分圖欄位。預設合併。 |
-| `separateSeries` (不建議使用) | `boolean` | `false` | 是否將各系列分開繪製 |
-| `separateName` (不建議使用) | `boolean` | `false` | 是否依名稱分開繪製 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
@@ -237,7 +235,11 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 
 ### PanelLabel
 
-顯示各面板的分圖值，`labelColorType` 預設為 `'primary'`。合併成一張圖時，標題與其留白會一起收起。
+在每格頂部預留兩倍主題字級的高度，將分圖值水平與垂直置中。`labelColorType` 預設為 `'primary'`。合併成一張圖時，標題與其留白會一起收起。
+
+合併時使用完整繪圖區，保留 `container` 供下次分面。面板標題過長時以省略號截短，完整名稱保留在 SVG 的 `aria-label`。
+
+> **從 v5 升級**　請移除 `separateSeries` 和 `separateName`。單獨啟用時分別改用 `separateBy: 'series'` 和 `separateBy: 'name'`。合併時使用 `'none'`。同時依系列與名稱分組沒有等價選項，詳見[分面設定遷移方式](/docs/guides/multi-chart-layout)。
 
 ### PieLabel（圓餅標籤）
 
@@ -332,8 +334,6 @@ interface PartitionPlotPluginParams {
   container: Container
   sort: ((a: ComputedDatumSeries, b: ComputedDatumSeries) => number) | null
   separateBy: 'none' | 'series' | 'category' | 'name'
-  separateSeries: boolean
-  separateName: boolean
   datasetIndex: number
 }
 
@@ -359,5 +359,5 @@ new PartitionPlot(params?: DeepPartial<PartitionPlotPluginParams & PartitionPlot
 ## 相關連結
 
 - [資料格式概述](/docs/data-formats/overview)
-- [Legend](/docs/plugins/legend) — 加入可互動的圖例
+- [Legend](/docs/plugins/legend) — 加入共用圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框

@@ -1,6 +1,6 @@
 ---
 title: Legend
-description: Legend is a utility Plugin that adds an interactive legend to any chart, with click-to-toggle series visibility.
+description: Legend displays series, categories or a continuous color scale for a chart.
 nav:
   group: Plugins
   order: 10
@@ -12,7 +12,7 @@ related:
 
 # Legend
 
-`Legend` is a utility Plugin that works with **all charts**. It automatically reads the `series` of the current data and generates the corresponding legend. Legend items are clickable to toggle each series' visibility, notifying other Plugins to update accordingly through events.
+`Legend` is a utility Plugin for all chart types. It builds a legend from the data and color settings. Panels share one legend so readers can compare colors across the chart.
 
 Legend has a single Layer (also named `Legend`) that is shown by default, so `new Legend()` is usually all you need.
 
@@ -33,11 +33,12 @@ const data: RawData = [
   { series: 'B', category: 'category2', value: 80 },
 ]
 
+const plot = new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+    plot,
     new Legend({ Legend: { placement: 'top' } }),
   ],
 })
@@ -54,7 +55,7 @@ new Legend()                                   // placed at the bottom by defaul
 new Legend({ Legend: { placement: 'top' } })   // placed at the top
 ```
 
-> **Tip**: The legend generates items automatically from the `series` of the current data; clicking an item toggles that series' visibility and notifies the other Plugins in the same chart.
+To hide a series, set `visibleFilter` on the plotting plugin, for example `plot.updateParams({ visibleFilter: d => d.series !== 'B' })`. Legend items have no built-in click toggle.
 
 > **Tip**: Layer visibility and the `show`/`hide`/`showOnly`/`toggle` methods are common to all Plugins. See [Plugin API](/docs/api/plugin-api) for the full explanation.
 

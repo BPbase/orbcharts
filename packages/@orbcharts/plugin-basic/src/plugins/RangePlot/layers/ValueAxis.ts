@@ -7,7 +7,6 @@ import * as d3 from 'd3'
 import {
   Subject,
   combineLatest,
-  of,
   map,
   takeUntil
 } from 'rxjs'
@@ -73,10 +72,10 @@ export const ValueAxis = defineSVGLayer<RangePlotExtendContext, RangePlotPluginP
       gridAxesTransform$: context.gridAxesTransform$,
       gridAxesReverseTransform$: context.gridAxesReverseTransform$,
       gridAxesSize$: context.gridAxesSize$,
-      gridContainerPosition$: context.gridContainerPosition$,
-      isSeriesSeprate$: of(false),
+      gridContainerPosition$: context.measurementPositions$,
+      isSeriesSeprate$: context.isSeriesSeprate$,
       // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
-      onRequiredPaddingChange: (padding, layout) => context.updateAxisRequiredPadding(layerName, padding, layout),
+      onRequiredPaddingChange: (padding, layout, shared) => context.updateAxisRequiredPadding(layerName, padding, layout, shared),
       layout$: context.layout$,
     })
 

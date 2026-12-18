@@ -11,6 +11,8 @@
 
 ### Added
 
+- ScatterPlot 與 ScatterPlotWithHexbin 支援 `separateBy: 'category'`。同一類別的多個系列共用一格，各格共用 X、Y、泡泡大小與分箱筆數色階。預設仍合併顯示。
+- GridPlot、ScatterPlot 與 RangePlot 新增 `separateBy: 'none' | 'series'`，可在同一資料集內依系列分面。用 `PanelLabel: {}` 顯示各系列標題，預設關閉。合併時保留分面設定並釋放標題空間。
 - GridPlot、RangePlot、RankPlot、ScatterPlot、RacingPlot、DistributionPlot、MatrixPlot、TimelinePlot 與 PolarPlot 的圖軸標題新增 `titlePosition`、`titleRotate`、`titleTextAnchor`、`titlePadding`。設為側邊置中時，左、右軸標題分別自動旋轉 −90° 與 +90°。
 - RacingPlot、TimelinePlot、DistributionPlot 和 MatrixPlot 的直角座標軸可分開設定短刻度、格線與文字。RacingAxes 的 X、Y 軸可獨立覆寫共用的 `tickPadding`。PolarAxis 新增 `tickTextVisible` 與 `tickTextColorType`。
 - RangePlot、RankPlot 和 ScatterPlot 的圖軸可獨立設定短刻度、格線與刻度文字，短刻度和格線預設為 `'auto'`。RangePlot 數值軸及 ScatterPlot 的 X、Y 軸各自支援零值線。
@@ -19,6 +21,8 @@
 
 ### Changed
 
+- **GridPlot 與 ScatterPlot 分面共用軸標題**。每條軸的標題預設在整組外側置中，垂直軸在左側旋轉 −90°、右側旋轉 +90°。既有分面不再逐格重複標題，刻度仍逐格顯示。顯示 `PanelLabel` 時，自動列間額外留白由 8 px 增為 16 px。指定的列距與欄距保持原值。三種分面圖的面板標題在標題區內垂直置中，過長時以省略號截短。
+- **水平軸端點標題改在刻度外側另起一行**，預設沿繪圖區邊緣向內對齊。原本為標題預留的側邊空間可能縮小，上下留白可能增加。曾手動指定 `titleTextAnchor` 或 `titleOffset` 的圖表請核對對齊位置。
 - **圖軸標題的預設位置、字重與留白改變**。一般軸標題放在遠離兩軸交會處的端點，垂直軸標題水平向右延伸。GridPlot 橫向長條圖的數值軸在上方時，類別標題移到底端。可用 `titlePosition: 'start'` 固定在頂端，左軸可用 `titleTextAnchor: 'end'` 恢復向左延伸。標題間距預設為 8 px，可能改變可用繪圖區，既有 `titleOffset` 的位移方向保留。
 - 排名軸及時間軸標題改用粗體。共用尺度標題置中，矩陣列標題改為左側置中並旋轉 −90°，時間軸標題改為下方置中。競賽折線的水平標題移到右端，競賽長條的系列標題隨數值軸換側。
 - **競賽圖、時間軸、分布圖與矩陣圖預設外觀改變**。競賽類別軸只顯示文字，數值軸以零值線標示 0。連續時間軸預設顯示格線。分布圖啟用直方圖時 X 軸改用短刻度，每列頻數軸自動選取整數刻度並顯示水平格線與柱底零值線。停用直方圖後 X 軸改用格線。矩陣圖與分布圖的刻度文字間距改為 20 px，可用繪圖空間可能縮小。
@@ -31,8 +35,19 @@
 - RangePlot 的 CategoryAxis、ValueAxis，RankPlot 的 CategoryAxis 和 ScatterPlot 的 XYAxes 保留舊開關及虛線設定，替代方式同 GridPlot。RankAxis 的 `seriesLabelPadding`、`seriesLabelColorType` 改用 `tickPadding`、`tickTextColorType`。
 - GridPlot 的 `tickLineVisible`、`tickFullLine`、`tickLineDashArray` 保留相容性，改用 `tickVisible`、`gridLineVisible`、`tickDashArray`、`gridLineDashArray`。明確使用舊開關時不自動加上零值線，新參數逐欄優先。
 
+### Removed
+
+- **Breaking change，僅適用下一個 major 版本。** GridPlot、ScatterPlot 與 PartitionPlot 移除 `separateSeries`，不再讀取舊欄位。請將 `true` 改為 `separateBy: 'series'`，`false` 改為 `separateBy: 'none'`。建構時預設合併，切回合併時會使用完整繪圖區。請同步更新儲存的設定、`updateParams()` 及 `getParams()` 的讀取邏輯。
+- PartitionPlot 同時移除 `separateName`。單獨啟用時改用 `separateBy: 'name'`。舊版同時開啟系列與名稱的組合分面沒有等價選項，需選擇單一分組欄位或使用獨立圖表。
+
 ### Fixed
 
+- 修正 ScatterPlot 同時更新資料與分面排列時，新面板刻度短暫沿用前一份資料的數值範圍，造成刻度與資料點、命中位置不一致的問題。
+- ScatterPlot 忽略 X 或 Y 缺值或無效的觀測，避免在零點產生圖形或命中區。篩選掉整個系列後，後續系列仍留在原本的格位。
+- 修正 Tooltip 第一次移入資料點時可能沒有顯示，以及移至其他資料點時可能短暫沿用上一筆內容的問題。
+- RangePlot 的數值軸設在右側時，類別輔助線與縮放中心跟隨反向的類別順序。指標從背景移入圖形時，輔助線保持顯示。
+- ScatterPlot 的 XYGuide 和 XZoom 依實際面板邊界定位，排除面板間距與空格。XYAxes 在尺寸改變時等候符合新尺寸的比例尺，避免刻度與資料點不同步。切換圖層時，FramePlayer 會清除原有年份文字，避免重疊。
+- GridPlot 依系列分面時，隱藏系列會保留原格位，提示框只列出該面板的資料。折線與區域圖的指標位置、類別輔助線及縮放中心依實際面板位置及間距計算。修正 SVG 長條在首次顯示時從試排位置移動的問題。
 - 修正類別軸標題靠近端點時，部分寬度下刻度自動旋轉與可用寬度互相影響，讓日期刻度角度反覆改變並裁切標題的問題。
 - 修正多組長條圖在部分視窗尺寸下，分面縮放後的 SVG 刻度量測誤差造成自動留白反覆增減 1 px、圖表上下抖動的問題。分面圖首次顯示前會等刻度與面板間距完成試排，避免窄容器中的圖軸在載入後移動。
 - 競賽折線圖在首幀繪製前為線尾標籤預留空間。官網快速捲出尚在試排的圖表時，不再保存只有圖軸的縮圖。

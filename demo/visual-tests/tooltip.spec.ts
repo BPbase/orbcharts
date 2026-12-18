@@ -23,7 +23,6 @@ for (const example of [
     }))))
     const mark = marks.last()
     await expect(mark).toBeVisible()
-    // Tooltip 會在懸停後訂閱游標位置；連續移動模擬實際進入圖形。
     await expect(async () => {
       await mark.hover()
       await expect(tooltip).toContainText(example.text, { timeout: 300 })

@@ -132,7 +132,7 @@ plot.showOnly(['BoxPlot', 'Strip', 'ValueAxis'])
 |---|---|---|---|
 | `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 自動定位，或指定左／上端、外側置中、右／下端。反轉資料順序不交換端點。 |
 | `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針角度。左、右軸置中時分別為 −90°、90°，其他為 0°。 |
-| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 文字錨點。預設置中用 middle，水平軸左端用 end，其餘用 start。 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 置中時用 `middle`。水平標題在刻度外側另起一行，左端用 `start`，右端用 `end`。垂直軸兩端用 `start`。 |
 | `titlePadding` | `number` | `8` | 標題與刻度或端點的間距（非負 px），獨立於 tickPadding。 |
 
 為相容舊設定，`titleOffset: [x, y]` 在定位後套用。以下以向右、向下為正。兩個分量均沿畫面正方向套用。

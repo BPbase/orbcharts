@@ -61,8 +61,7 @@ export default function PartitionPlotPage() {
       //   columnGap: 'auto',
       //   rowGap: 'auto',
       // },
-      // separateSeries: false,
-      // separateName: false,
+      // separateBy: 'series',
       // // sumSeries: false,
       // datasetIndex: 0
     })

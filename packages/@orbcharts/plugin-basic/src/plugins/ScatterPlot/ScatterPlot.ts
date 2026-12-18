@@ -1,14 +1,13 @@
+import { createPanelLabel } from '../../baseLayers/BasePanelLabel'
+import { SCATTER_MODES, separateByRule } from '../../utils/panel/grouping'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
-import * as d3 from 'd3'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
   shareReplay,
   map,
-  filter,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
-  Subject,
   switchMap,
   Observable,
   BehaviorSubject
@@ -20,8 +19,6 @@ import { validateObject } from '@orbcharts/core'
 import { DEFAULT_SCATTER_PLOT_PARAMS } from './defaults'
 import {
   categoryDataMapObservable,
-  containerSizeObservable,
-  layoutObservable,
   fontSizePxObservable,
   highlightObservable,
   seriesDataMapObservable
@@ -38,8 +35,6 @@ import {
   visibleComputedRankingByIndexDataObservable,
   visibleComputedRankingBySumDataObservable,
   visibleComputedXYDataObservable,
-  containerPositionObservable,
-  // containerSizeObservable,
   xyMinMaxObservable,
   valueLabelsObservable,
   filteredXYMinMaxDataObservable,
@@ -67,7 +62,11 @@ import { DensityContour } from './layers/DensityContour'
 import { ConnectedLine } from './layers/ConnectedLine'
 import { isDimension } from './scatterSequence'
 import { XZoom } from './layers/XZoom'
-import { createAutoPadding } from '../../utils/autoPadding'
+import { scatterGroups, scatterRows } from './scatterPanels'
+import { createCartesianPanels } from '../../utils/panel/cartesian'
+
+const PanelLabel = createPanelLabel<ScatterPlotExtendContext, ScatterPlotPluginParams>(context => context.panelHeadings$)
+
 /** ScatterPlot 的共用設定。外部圖層可複製此設定與 layers 陣列，沿用同一套座標與互動。 */
 export const scatterPlotConfig: DefinePluginConfig<
   ScatterPlotExtendContext,
@@ -79,7 +78,7 @@ export const scatterPlotConfig: DefinePluginConfig<
   // 同時支援 svg 與 canvas 的資料圖形 Layer（Point、Bubble）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
   dataLayers: ['Point', 'Bubble', 'TrendLine', 'DensityContour', 'ConnectedLine'],
-  layers: [Point, Bubble, XYGuide, XYAxes, XZoom, QuadrantGuide, PointLabel, TrendLine, FramePlayer, DensityContour, ConnectedLine],
+  layers: [PanelLabel, Point, Bubble, XYGuide, XYAxes, XZoom, QuadrantGuide, PointLabel, TrendLine, FramePlayer, DensityContour, ConnectedLine],
   setup: (props) => {
     
     const zoomedScaleDomain$ = new BehaviorSubject<[number, number | "max"] | undefined>(undefined)
@@ -140,40 +139,6 @@ export const scatterPlotConfig: DefinePluginConfig<
       shareReplay(1)
     )
 
-    // -- 自動留白 --
-    // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
-    const autoPadding = createAutoPadding({
-      waitForInitialLegend: true,
-      pluginName: 'ScatterPlot',
-      size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
-      plugins$: props.context.plugins$,
-      updateShared: props.updateShared
-    })
-
-    const layout$ = layoutObservable({
-      size$: props.context.size$,
-      padding$: autoPadding.padding$
-    }).pipe(
-      shareReplay(1)
-    )
-
-    // combineLatest({
-    //   layout: layout$,
-    //   plugins: props.context.plugins$
-    // }).pipe(
-    //   debounceTime(0)
-    // ).subscribe(data => {
-    //   d3
-    //     .select(props.context.svg)
-    //     .selectAll(':scope > g') // 所有 layer
-    //     .attr('transform', `translate(${data.layout.left}, ${data.layout.top})`)
-    // })
-
-    // const layoutSubscription = layout$.subscribe(layout => {
-    //   props.svg.setAttribute('transform', `translate(${layout.left}, ${layout.top})`)
-    // })
-
     const computedData$ = multivariateComputedDataObservable({
       selectedMultivariateData$: selectedMultivariateData$,
       pluginParams$: props.pluginParams$
@@ -185,38 +150,38 @@ export const scatterPlotConfig: DefinePluginConfig<
       shareReplay(1)
     )
 
-    const isSeriesSeprate$ = props.pluginParams$.pipe(
-      map(d => d.separateSeries),
-      distinctUntilChanged(),
+    const mode$ = props.pluginParams$.pipe(map(params => params.separateBy), distinctUntilChanged())
+    const grouping$ = combineLatest([selectedMultivariateData$, mode$]).pipe(
+      map(([series, mode]) => ({ mode, groups: scatterGroups(series, mode) })),
       shareReplay(1)
     )
-    
-    const containerPosition$ = containerPositionObservable({
-      computedData$: computedData$,
+    const groups$ = grouping$.pipe(map(({ groups }) => groups))
+    const panelKeys$ = groups$.pipe(
+      map(groups => groups.map(group => group.key)),
+      distinctUntilChanged((a, b) => a.length === b.length && a.every((key, i) => key === b[i]))
+    )
+    const { autoPadding, layout$, panels$, containerSize$, isSeriesSeprate$, isSeparated$ } = createCartesianPanels({
+      pluginName: 'ScatterPlot',
+      groups$,
       pluginParams$: props.pluginParams$,
-      layout$: layout$,
-    }).pipe(
-      shareReplay(1)
-    )
+      fontSizePx$,
+      size$: props.context.size$,
+      padding$: props.pluginParams$.pipe(map(params => params.styles.padding)),
+      plugins$: props.context.plugins$,
+      updateShared: props.updateShared
+    })
 
-    // XYAxes can share either direction with another plot in the same panel.
-    const panels = combineLatest([layout$, containerPosition$, isSeriesSeprate$])
-      .pipe(debounceTime(0)).subscribe(([layout, positions, separate]) => {
+    // In merged mode circles retain one drawing group per series.
+    const measurementPositions$ = combineLatest([panels$, isSeparated$]).pipe(
+      map(([panels, split]) => split ? panels.slots : panels.positions)
+    )
+    const panels = combineLatest([layout$, panels$, isSeparated$])
+      .pipe(debounceTime(0)).subscribe(([layout, { slots }, separate]) => {
         props.updateShared({
           plotArea: { x: layout.left, y: layout.top, width: layout.width, height: layout.height },
-          gridAxisPositions: separate ? positions : undefined
+          gridAxisPositions: separate ? slots : undefined
         })
       })
-
-    const containerSize$ = containerSizeObservable({
-      layout$: layout$,
-      containerPosition$: containerPosition$,
-      container$: props.pluginParams$.pipe(
-        map(d => d.container)
-      )
-    }).pipe(
-      shareReplay(1)
-    )
 
     const xyValueIndex$: Observable<[number, number]> = props.context.encoding$.pipe(
       // map(d => [d.xAxis.valueIndex, d.yAxis.valueIndex] as [number, number]),
@@ -371,6 +336,7 @@ export const scatterPlotConfig: DefinePluginConfig<
     // )
     
     const afterAxes = autoPadding.afterInitialAxes(layout$, { XYAxes: ['XYAxes-x', 'XYAxes-y'] }, props.layerGroups)
+    const containerPosition$ = measurementPositions$.pipe(afterAxes, shareReplay({ bufferSize: 1, refCount: true }))
     const graphicTransform$ = graphicTransformObservable({
       xyMinMax$,
       xyValueIndex$,
@@ -440,9 +406,20 @@ export const scatterPlotConfig: DefinePluginConfig<
       )),
       shareReplay({ bufferSize: 1, refCount: true })
     )
+    const circleRows$ = combineLatest([framePoints$, grouping$]).pipe(
+      map(([rows, { groups, mode }]) => scatterRows(rows, groups, mode)),
+      afterAxes,
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
     const extendsContext: ScatterPlotExtendContext = {
+      isSeparated$,
+      panelKeys$,
+      circleKeys$: mode$.pipe(switchMap(mode => mode === 'category' ? panelKeys$ : seriesLabels$)),
+      circleRows$,
       setCountDomain: countDomain => props.updateShared({ countDomain }),
       axisOwner: autoPadding.owner,
+      measurementPositions$,
+      panelHeadings$: panels$.pipe(map(panels => panels.headings)),
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
@@ -498,9 +475,7 @@ export const scatterPlotConfig: DefinePluginConfig<
       yScale: {
         toBeTypes: ['object']
       },
-      separateSeries: {
-        toBeTypes: ['boolean']
-      },
+      separateBy: separateByRule(SCATTER_MODES),
       datasetIndex: {
         toBeTypes: ['number']
       },

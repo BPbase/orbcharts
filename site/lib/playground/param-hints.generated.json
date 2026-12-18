@@ -228,7 +228,7 @@
       },
       "CategoryAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -245,7 +245,7 @@
       },
       "CategoryAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -473,6 +473,24 @@
       "Marimekko.cellGap": {
         "type": "number",
         "doc": "相鄰方格間的距離（px）。"
+      },
+      "PanelLabel": {
+        "type": "PanelLabelParams"
+      },
+      "PanelLabel.labelColorType": {
+        "type": "ColorType",
+        "doc": "面板標題文字顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
       },
       "Point": {
         "type": "GridPlotPointParams"
@@ -838,7 +856,7 @@
       },
       "StackedValueAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -855,7 +873,7 @@
       },
       "StackedValueAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -1075,7 +1093,7 @@
       },
       "ValueAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -1092,7 +1110,7 @@
       },
       "ValueAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -1236,8 +1254,14 @@
         "type": "string[]",
         "doc": "往反方向繪製的 series 名稱（例如人口金字塔的女性）。數值軸以 0 對稱、刻度顯示絕對值；Tooltip 仍顯示原始數值。\n套用到所有資料圖形 Layer；預設 []（不反向）"
       },
-      "separateSeries": {
-        "type": "boolean"
+      "separateBy": {
+        "type": "SeriesPanelMode",
+        "doc": "分面方式。'none' 合併所有系列，'series' 依系列分面並共用尺度。",
+        "expanded": "'none' | 'series'",
+        "options": [
+          "none",
+          "series"
+        ]
       },
       "stackCenterSeries": {
         "type": "string | null",
@@ -1782,20 +1806,15 @@
         ]
       },
       "separateBy": {
-        "type": "'none' | 'name' | 'category' | 'series'",
+        "type": "SeparateBy",
         "doc": "分圖依據，none 合併繪製；name、category、series 各值各佔一格。",
+        "expanded": "'none' | 'series' | 'category' | 'name'",
         "options": [
           "none",
-          "name",
+          "series",
           "category",
-          "series"
+          "name"
         ]
-      },
-      "separateName": {
-        "type": "boolean"
-      },
-      "separateSeries": {
-        "type": "boolean"
       },
       "sort": {
         "type": "((a: ModelDatumSeries, b: ModelDatumSeries) => number) | null",
@@ -1972,6 +1991,24 @@
       "FramePlayer.frameInterval": {
         "type": "number",
         "doc": "自動切到下一幀的間隔（毫秒），預設 1000。"
+      },
+      "PanelLabel": {
+        "type": "PanelLabelParams"
+      },
+      "PanelLabel.labelColorType": {
+        "type": "ColorType",
+        "doc": "面板標題文字顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
       },
       "Point": {
         "type": "ScatterPlotPointParams"
@@ -2237,7 +2274,7 @@
       },
       "XYAxes.xAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -2254,7 +2291,7 @@
       },
       "XYAxes.xAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -2440,7 +2477,7 @@
       },
       "XYAxes.yAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -2457,7 +2494,7 @@
       },
       "XYAxes.yAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -2674,8 +2711,15 @@
         "type": "boolean",
         "doc": "到最後一幀後是否回到第一幀繼續播放，預設 false。"
       },
-      "separateSeries": {
-        "type": "boolean"
+      "separateBy": {
+        "type": "ScatterPanelMode",
+        "doc": "分面依據。'none'（預設）合併所有系列，'series' 每個系列一格，'category' 每個類別一格。各格共用 X、Y 尺度。",
+        "expanded": "'none' | 'series' | 'category'",
+        "options": [
+          "none",
+          "series",
+          "category"
+        ]
       },
       "styles": {
         "type": "GraphicStyles"
@@ -4058,7 +4102,7 @@
       },
       "SeriesLabel.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -4075,7 +4119,7 @@
       },
       "SeriesLabel.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -4249,7 +4293,7 @@
       },
       "ValueAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -4266,7 +4310,7 @@
       },
       "ValueAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -4586,7 +4630,7 @@
       },
       "CategoryAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -4603,7 +4647,7 @@
       },
       "CategoryAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -4827,7 +4871,7 @@
       },
       "RankAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -4844,7 +4888,7 @@
       },
       "RankAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -5234,7 +5278,7 @@
       },
       "CategoryAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -5251,7 +5295,7 @@
       },
       "CategoryAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -5335,6 +5379,24 @@
       },
       "CategoryZoom": {
         "type": "RangePlotCategoryZoomParams"
+      },
+      "PanelLabel": {
+        "type": "PanelLabelParams"
+      },
+      "PanelLabel.labelColorType": {
+        "type": "ColorType",
+        "doc": "面板標題文字顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
       },
       "RangeArea": {
         "type": "RangePlotRangeAreaParams"
@@ -5545,7 +5607,7 @@
       },
       "ValueAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -5562,7 +5624,7 @@
       },
       "ValueAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -5608,6 +5670,30 @@
       "categoryScale.scalePadding": {
         "type": "number"
       },
+      "container": {
+        "type": "Container",
+        "doc": "分面時的欄列與間距。合併時保留設定，使用整個繪圖區。"
+      },
+      "container.columnGap": {
+        "type": "number | 'auto'",
+        "options": [
+          "auto"
+        ]
+      },
+      "container.columns": {
+        "type": "number",
+        "doc": "面板容器的欄數。"
+      },
+      "container.rowGap": {
+        "type": "number | 'auto'",
+        "options": [
+          "auto"
+        ]
+      },
+      "container.rows": {
+        "type": "number",
+        "doc": "面板容器的列數。"
+      },
       "datasetIndex": {
         "type": "number"
       },
@@ -5617,6 +5703,15 @@
         "options": [
           "svg",
           "canvas"
+        ]
+      },
+      "separateBy": {
+        "type": "SeriesPanelMode",
+        "doc": "'none'（預設）合併所有系列，'series' 每個系列各一格，共用類別順序、縮放範圍與數值尺度。",
+        "expanded": "'none' | 'series'",
+        "options": [
+          "none",
+          "series"
         ]
       },
       "styles": {
@@ -6136,7 +6231,7 @@
       },
       "CategoryAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -6153,7 +6248,7 @@
       },
       "CategoryAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -6321,7 +6416,7 @@
       },
       "SeriesAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -6338,7 +6433,7 @@
       },
       "SeriesAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -6709,7 +6804,7 @@
       },
       "ValueAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -6726,7 +6821,7 @@
       },
       "ValueAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -7216,7 +7311,7 @@
       },
       "PolarAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -7233,7 +7328,7 @@
       },
       "PolarAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -7693,7 +7788,7 @@
       },
       "TimeAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -7710,7 +7805,7 @@
       },
       "TimeAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -8432,6 +8527,24 @@
         "type": "number",
         "doc": "六角箱中心到頂點的距離（CSS px），需為有限正數。放大時以相同像素半徑重新分箱。"
       },
+      "PanelLabel": {
+        "type": "PanelLabelParams"
+      },
+      "PanelLabel.labelColorType": {
+        "type": "ColorType",
+        "doc": "面板標題文字顏色。",
+        "expanded": "'none' | 'data' | 'primary' | 'secondary' | 'dataContrast' | 'background' | 'positive' | 'negative'",
+        "options": [
+          "none",
+          "data",
+          "primary",
+          "secondary",
+          "dataContrast",
+          "background",
+          "positive",
+          "negative"
+        ]
+      },
       "Point": {
         "type": "ScatterPlotPointParams"
       },
@@ -8696,7 +8809,7 @@
       },
       "XYAxes.xAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -8713,7 +8826,7 @@
       },
       "XYAxes.xAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -8899,7 +9012,7 @@
       },
       "XYAxes.yAxis.titlePosition": {
         "type": "'auto' | 'start' | 'center' | 'end'",
-        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離兩軸交會處的一端。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
+        "doc": "標題沿軸的位置。'auto' 在一般直角座標軸選遠離交會處的一端，共用標題在整組外側置中。'start' 與 'end' 分別為左與右、上與下，不隨資料反向。'center' 放在刻度外側置中。",
         "options": [
           "auto",
           "start",
@@ -8916,7 +9029,7 @@
       },
       "XYAxes.yAxis.titleTextAnchor": {
         "type": "'auto' | 'start' | 'middle' | 'end'",
-        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 依標題位置決定。",
+        "doc": "以文字開頭、中央或末尾對齊定位點。'auto' 讓水平軸端點標題向內延伸，垂直軸端點向右延伸，置中時對齊文字中央。",
         "options": [
           "auto",
           "start",
@@ -9133,8 +9246,15 @@
         "type": "boolean",
         "doc": "到最後一幀後是否回到第一幀繼續播放，預設 false。"
       },
-      "separateSeries": {
-        "type": "boolean"
+      "separateBy": {
+        "type": "ScatterPanelMode",
+        "doc": "分面依據。'none'（預設）合併所有系列，'series' 每個系列一格，'category' 每個類別一格。各格共用 X、Y 尺度。",
+        "expanded": "'none' | 'series' | 'category'",
+        "options": [
+          "none",
+          "series",
+          "category"
+        ]
       },
       "styles": {
         "type": "GraphicStyles"

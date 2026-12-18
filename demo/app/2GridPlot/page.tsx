@@ -86,7 +86,7 @@ export default function Grid() {
       //   columnGap: 'auto',
       //   rowGap: 'auto',
       // },
-      // separateSeries: false,
+      // separateBy: 'none',
       datasetIndex: 0
     })
 

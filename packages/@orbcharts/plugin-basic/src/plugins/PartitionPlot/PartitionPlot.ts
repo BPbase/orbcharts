@@ -1,3 +1,5 @@
+import { panelHeaderHeight } from '../../utils/panel/layout'
+import { PARTITION_MODES, separateByRule } from '../../utils/panel/grouping'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { centerPanel } from './centerOffset'
 import { filter } from 'rxjs'
@@ -26,7 +28,6 @@ import {
   datumContainerPositionMapObservable,
   datumLabelsObservable,
   partitionPanels,
-  panelMode,
   seriesComputedDataObservable,
   seriesContainerPositionObservable,
   seriesLabelsObservable,
@@ -126,9 +127,9 @@ export const PartitionPlot = definePlotPlugin<
       shareReplay(1)
     )
 
-    const mode$ = props.pluginParams$.pipe(map(panelMode), distinctUntilChanged<ReturnType<typeof panelMode>>())
-    const separateSeries$ = mode$.pipe(map(mode => mode === 'series' || mode === 'series-name'))
-    const separateName$ = mode$.pipe(map(mode => mode === 'name' || mode === 'series-name'))
+    const mode$ = props.pluginParams$.pipe(map(params => params.separateBy), distinctUntilChanged())
+    const separateSeries$ = mode$.pipe(map(mode => mode === 'series'))
+    const separateName$ = mode$.pipe(map(mode => mode === 'name'))
     const computedSortedData$ = combineLatest([computedData$, mode$]).pipe(
       map(([series, mode]) => partitionPanels(series, mode)),
       shareReplay(1)
@@ -189,7 +190,7 @@ export const PartitionPlot = definePlotPlugin<
       boxes: basePositions$, layers: layers$, params: props.pluginParams$, rows: visibleComputedSortedData$, font: fontSizePx$
     }).pipe(debounceTime(0), map(({ boxes, layers, params, rows, font }) =>
       boxes.map((box, i) => {
-        const header = layers.PanelLabel && panelMode(params) !== 'none' ? Math.min(box.height, font * 2) : 0
+        const header = layers.PanelLabel && params.separateBy !== 'none' ? panelHeaderHeight(font, box.height) : 0
         const plot = { ...box, height: box.height - header, startY: box.startY + header, centerY: box.centerY + header / 2 }
         return centerPanel(plot, params.centerOffset, layers, rows[i] ?? [], props.context.svg!, font)
       })
@@ -249,13 +250,7 @@ export const PartitionPlot = definePlotPlugin<
       container: {
         toBeTypes: ['object']
       },
-      separateBy: { toBe: 'none | series | name | category', test: v => ['none', 'series', 'name', 'category'].includes(v) },
-      separateSeries: {
-        toBeTypes: ['boolean']
-      },
-      separateName: {
-        toBeTypes: ['boolean']
-      },
+      separateBy: separateByRule(PARTITION_MODES),
       datasetIndex: {
         toBeTypes: ['number']
       }

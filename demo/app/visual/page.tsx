@@ -25,6 +25,7 @@ declare global {
     __visualSetSeparateBy?: (mode: 'none' | 'category' | 'name' | 'series') => void
     __visualShowWaffle?: () => void
     __visualShowValueAxis?: (visible: boolean, index?: number) => void
+    __visualShowPanelLabel?: (visible: boolean) => void
     __visualShowCategoryAxis?: (visible: boolean) => void
     __visualShowHistogram?: (visible: boolean) => void
     __visualShowRankLine?: (visible: boolean) => void
@@ -56,10 +57,14 @@ export default function VisualPage () {
     const plugins = visualCase.createPlugins(visualCase.renderers ? (renderer ?? 'canvas') : null)
     if (params.has('overlayGrid') && visualCase.id === 'grid-multiple-bar') {
       plugins.splice(0, plugins.length,
-        new GridPlot({ styles: { transitionDuration: 0 }, separateSeries: true, container: { columns: 1 }, Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+        new GridPlot({ styles: { transitionDuration: 0 }, separateBy: 'series', container: { columns: 1 }, Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
         new GridPlot({ styles: { transitionDuration: 0 }, Line: {}, CategoryAxis: {}, ValueAxis: {} }))
     }
-    if (params.has('axisTitles') && visualCase.id === 'grid-horizontal-bar') {
+    if (params.has('panelZoom') && visualCase.id === 'grid-multiple-line') {
+      plugins[0].updateParams({ container: { columnGap: 100 } })
+      plugins[0].showOnly(['Line', 'Point', 'CategoryAxis', 'ValueAxis', 'CategoryZoom', 'CategoryGuide', 'PanelLabel', 'ValueLabel', 'ReferenceLine'])
+    }
+    if (params.has('axisTitles') && ['grid-horizontal-bar', 'grid-multiple-bar'].includes(visualCase.id)) {
       plugins[0].updateParams({
         CategoryAxis: { title: 'Quarter' },
         ValueAxis: { title: 'Revenue (USD thousands)' }
@@ -110,6 +115,9 @@ export default function VisualPage () {
       window.__visualShowValueAxis = (visible, index = 0) => visible ? plugins[index].show('ValueAxis') : plugins[index].hide('ValueAxis')
       window.__visualShowCategoryAxis = visible => visible ? plugins[0].show('CategoryAxis') : plugins[0].hide('CategoryAxis')
     }
+    if (/^(grid|scatter|partition|range)-/.test(visualCase.id) || visualCase.id === 'fold-with-multivariate') {
+      window.__visualShowPanelLabel = visible => visible ? plugins[0].show('PanelLabel') : plugins[0].hide('PanelLabel')
+    }
     window.__visualUpdatePlot = (params, index = 0) => plugins[index].updateParams(params)
     window.__visualSetData = chart.setData
     const timer = window.setTimeout(() => {
@@ -120,6 +128,7 @@ export default function VisualPage () {
       delete window.__visualSetSeparateBy
       delete window.__visualShowWaffle
       delete window.__visualShowValueAxis
+      delete window.__visualShowPanelLabel
       delete window.__visualShowCategoryAxis
       delete window.__visualShowHistogram
       delete window.__visualShowRankLine

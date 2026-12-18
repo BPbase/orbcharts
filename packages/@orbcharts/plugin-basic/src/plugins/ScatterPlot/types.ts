@@ -1,3 +1,4 @@
+import type { PanelHeading, PanelLabelParams, ScatterPanelMode } from '../../utils/panel/grouping'
 import type { NumericAxisStyle, LegacyAxisParams } from '../../types/AxisParams'
 import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { NumberFormat } from '../../types/PluginParams'
@@ -23,7 +24,13 @@ export interface ScatterPlotExtendContext {
   layout$: Observable<Layout>
   computedData$: Observable<ComputedDatumMultivariate[][]>
   fontSizePx$: Observable<number>
+  isSeparated$: Observable<boolean>
+  panelKeys$: Observable<string[]>
+  circleKeys$: Observable<string[]>
+  circleRows$: Observable<ComputedXYDataMultivariate>
   isSeriesSeprate$: Observable<boolean>
+  measurementPositions$: Observable<ContainerPositionScaled[]>
+  panelHeadings$: Observable<PanelHeading[]>
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>
   highlight$: Observable<ComputedDatumMultivariate[]>
@@ -60,7 +67,7 @@ export interface ScatterPlotExtendContext {
   // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
   /** Publish a layer's computed count range for a continuous legend. */
   setCountDomain?: (domain: [number, number] | null) => void
-  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout) => void
+  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout, shared?: Padding) => void
 }
 
 // plugin params
@@ -70,7 +77,8 @@ export interface ScatterPlotPluginParams {
   container: Container
   xScale: XYAxis
   yScale: XYAxis
-  separateSeries: boolean
+  /** 分面依據。'none'（預設）合併所有系列，'series' 每個系列一格，'category' 每個類別一格。各格共用 X、Y 尺度。 */
+  separateBy: ScatterPanelMode
   datasetIndex: number
   /**
    * 資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
@@ -88,6 +96,7 @@ export interface ScatterPlotPluginParams {
 
 // all layer params
 export interface ScatterPlotAllLayerParams {
+  PanelLabel: PanelLabelParams
   Point: ScatterPlotPointParams
   Bubble: ScatterPlotBubbleParams
   XYGuide: ScatterPlotXYGuideParams

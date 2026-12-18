@@ -17,10 +17,12 @@ export interface ComputedDatumSeries extends RenderDatumBase<'series'> {
 }
 
 export interface ComputedDatumGrid extends RenderDatumBase<'grid'> {
+  panelBy?: 'series' | 'category'
   visible: boolean
 }
 
 export interface ComputedDatumMultivariate extends RenderDatumBase<'multivariate'> {
+  panelBy?: 'series' | 'category'
   visible: boolean
 }
 

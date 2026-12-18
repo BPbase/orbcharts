@@ -1,3 +1,4 @@
+import type { RangePanel } from './rangePanels'
 import { createProjectionDuration } from '../utils/projectionDuration'
 import { highlightOpacity } from '../utils/highlightOpacity'
 import * as d3 from 'd3'
@@ -13,7 +14,7 @@ import {
 } from 'rxjs'
 import type { EventData } from '@orbcharts/core'
 import type { ComputedDatumMultivariate } from '../types/ComputedData'
-import type { ContainerPositionScaled, ContainerSize, GraphicStyles, Layout } from '../types'
+import type { ContainerSize, GraphicStyles, Layout } from '../types'
 import type { DimensionsParam } from '../utils/dimensions'
 import { resolveDimensionIndexes, getDimensionValues } from '../utils/dimensions'
 import { calcBarWidthByCategoryWidth, AUTO_BAR_GROUP_PADDING_MAX } from '../utils/barLayout'
@@ -38,6 +39,7 @@ export interface BaseRangeBarParams {
 }
 
 export interface RangeBarDatum {
+  panel: RangePanel
   id: string
   x: number // 左上角（container 座標）
   y: number
@@ -74,23 +76,16 @@ export function calcRangeBarLayout ({ categoryWidth, seriesAmount, params }: {
 }
 
 /** 計算每根長條的位置與尺寸（svg、canvas 共用） */
-export function rangeBarDataObservable ({ visibleComputedData$, params$, ordinalScale$, valueScale$, destroy$ }: {
-  visibleComputedData$: Observable<ComputedDatumMultivariate[][]>
+export function rangeBarDataObservable ({ rangePanels$, params$, destroy$ }: {
+  rangePanels$: Observable<RangePanel[]>
   params$: Observable<BaseRangeBarParams>
-  ordinalScale$: Observable<d3.ScaleLinear<number, number>>
-  valueScale$: Observable<d3.ScaleLinear<number, number>>
   destroy$: Subject<void>
 }): Observable<RangeBarDatum[]> {
-  return combineLatest({
-    visibleComputedData: visibleComputedData$,
-    params: params$,
-    ordinalScale: ordinalScale$,
-    valueScale: valueScale$
-  }).pipe(
+  return combineLatest([rangePanels$, params$]).pipe(
     takeUntil(destroy$),
     debounceTime(0),
-    map(({ visibleComputedData, params, ordinalScale, valueScale }) => {
-      const seriesData = visibleComputedData.filter(series => series.length)
+    map(([panels, params]) => panels.flatMap(panel => {
+      const { rows: seriesData, x: ordinalScale, y: valueScale } = panel
       const dimensionNames = seriesData[0]?.[0]?.multivariate.map(d => d.name) ?? []
       const indexes = resolveDimensionIndexes(params.rangeDimensions, dimensionNames, 2)
       const categoryWidth = Math.abs(ordinalScale(1) - ordinalScale(0))
@@ -107,6 +102,7 @@ export function rangeBarDataObservable ({ visibleComputedData$, params$, ordinal
           const y1 = valueScale(start)
           const y2 = valueScale(end)
           bars.push({
+            panel,
             id: datum.id,
             x: ordinalScale(datum.categoryIndex) + offsets[seriesOrder],
             y: Math.min(y1, y2),
@@ -119,7 +115,7 @@ export function rangeBarDataObservable ({ visibleComputedData$, params$, ordinal
         })
       })
       return bars
-    })
+    }))
   )
 }
 
@@ -132,15 +128,13 @@ export interface BaseRangeBarContext {
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
-  visibleComputedData$: Observable<ComputedDatumMultivariate[][]>
+  rangePanels$: Observable<RangePanel[]>
   params$: Observable<BaseRangeBarParams>
   styles$: Observable<GraphicStyles>
   gridHighlight$: Observable<ComputedDatumMultivariate[]>
-  containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>
   layout$: Observable<Layout>
   ordinalScale$: Observable<d3.ScaleLinear<number, number>>
-  valueScale$: Observable<d3.ScaleLinear<number, number>>
   eventTrigger$: Subject<EventData<'multivariate'>>
 }
 
@@ -148,14 +142,12 @@ export function createBaseRangeBar ({
   selection,
   pluginName,
   layerName,
-  visibleComputedData$,
+  rangePanels$,
   params$,
   styles$,
   gridHighlight$,
-  containerPosition$,
   containerSize$,
   ordinalScale$,
-  valueScale$,
   eventTrigger$
 }: BaseRangeBarContext) {
   const destroy$ = new Subject<void>()
@@ -185,23 +177,18 @@ export function createBaseRangeBar ({
     .data([null])
     .join('g')
     .classed(containerClassName, true)
-    .attr('clip-path', `url(#${clipPathID})`)
-
-  containerPosition$.pipe(takeUntil(destroy$)).subscribe(positions => {
-    const pos = positions[0]
-    containerG.attr('transform', pos ? `translate(${pos.translate[0]}, ${pos.translate[1]})` : null)
-  })
 
   containerSize$.pipe(takeUntil(destroy$)).subscribe(size => {
     clipRect.attr('width', size.width).attr('height', size.height)
   })
 
   // ---- 繪製 ----
-  const barData$ = rangeBarDataObservable({ visibleComputedData$, params$, ordinalScale$, valueScale$, destroy$ })
+  const barData$ = rangeBarDataObservable({ rangePanels$, params$, destroy$ })
 
   const projectionDuration = createProjectionDuration()
   const graphicSelection$ = combineLatest({
     barData: barData$,
+    panelSize: containerSize$,
     ordinalScale: ordinalScale$,
     styles: styles$,
     transitionEase: styles$.pipe(map(d => d.transitionEase), distinctUntilChanged())
@@ -228,12 +215,14 @@ export function createBaseRangeBar ({
           update => update,
           exit => exit.remove()
         )
+        .attr('transform', d => `translate(${d.panel.left}, ${d.panel.top})`)
+        .attr('clip-path', `url(#${clipPathID})`)
         .attr('fill', d => d.color)
         .attr('rx', d => d.radius)
         .attr('ry', d => d.radius)
       bars
         .transition()
-        .duration(projectionDuration(data.styles, [...data.ordinalScale.domain(), ...data.ordinalScale.range()]))
+        .duration(projectionDuration(data.styles, [...data.ordinalScale.domain(), ...data.ordinalScale.range(), data.panelSize.width, data.panelSize.height]))
         .ease(getD3TransitionEase(data.transitionEase))
         .attr('x', d => d.x)
         .attr('y', d => d.y)

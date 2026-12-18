@@ -11,6 +11,9 @@ import { resolveDimensionIndexes, type DimensionsParam } from '../../../utils/di
 import { createUniID } from '../../../utils/orbchartsUtils'
 import type { RangePlotExtendContext as Context, RangePlotPluginParams as Plugin } from '../types'
 import type { RangeMark, Projection } from '../rangeGeometry'
+import { drawRangePanels, inRangePanel, type RangePanel } from '../../../baseLayers/rangePanels'
+
+type PanelMark = RangeMark & { panel: RangePanel }
 
 function outline(mark: RangeMark) {
   return 'M' + mark.points.map(([x, y]) => x + ',' + y).join('L') + 'Z'
@@ -29,14 +32,14 @@ export function rangeGraphic<P extends object>(
     const root = 'svgG' in props ? select(props.svgG).append('g') : undefined
     const clipId = createUniID('RangePlot', config.name, 'clip')
     const clip = root?.append('defs').append('clipPath').attr('id', clipId).append('rect')
-    const plot = root?.append('g').attr('clip-path', 'url(#' + clipId + ')')
+    const plot = root?.append('g')
     let size = { width: 0, height: 0 }
     let layout = { left: 0, top: 0, width: 0, height: 0 }
     function emit(eventName: CanvasHoverEventName, mark: RangeMark, event: MouseEvent) {
       context.eventTrigger$.next({ pluginName: 'RangePlot', layerName: config.name, eventName, target: mark.datum, event })
     }
 
-    const transition = createCanvasTransition<RangeMark>({
+    const transition = createCanvasTransition<PanelMark>({
       key: m => m.datum.id,
       enter: m => ({ ...m, opacity: 0 }),
       interpolate: (from, to, t) => ({
@@ -49,11 +52,13 @@ export function rangeGraphic<P extends object>(
       }),
       draw: marks => {
         if (plot) {
-          plot.selectAll<SVGPathElement, RangeMark>('path')
+          plot.selectAll<SVGPathElement, PanelMark>('path')
             .data(marks, mark => mark.datum.id)
             .join(enter => enter.append('path')
               .style('cursor', 'pointer')
               .on('mouseover mouseout mousemove click', (e: MouseEvent, mark) => emit(e.type as CanvasHoverEventName, mark, e)))
+            .attr('transform', m => `translate(${m.panel.left}, ${m.panel.top})`)
+            .attr('clip-path', 'url(#' + clipId + ')')
             .attr('d', outline)
             .attr('fill', mark => mark.color)
             .attr('opacity', mark => mark.opacity * highlight.getOpacity(mark.datum.id))
@@ -62,10 +67,7 @@ export function rangeGraphic<P extends object>(
           if (!ctx) return
           ctx.save()
           ctx.translate(layout.left, layout.top)
-          ctx.beginPath()
-          ctx.rect(0, 0, layout.width, layout.height)
-          ctx.clip()
-          for (const m of marks) {
+          drawRangePanels(ctx, marks, m => {
             ctx.fillStyle = m.color
             ctx.globalAlpha = m.opacity * highlight.getOpacity(m.datum.id)
             ctx.beginPath()
@@ -73,7 +75,7 @@ export function rangeGraphic<P extends object>(
             for (let i = 1; i < m.points.length; i++) ctx.lineTo(...m.points[i])
             ctx.closePath()
             ctx.fill()
-          }
+          })
           ctx.restore()
         }
       }
@@ -84,8 +86,7 @@ export function rangeGraphic<P extends object>(
       emit,
       isSameTarget: (a, b) => a.datum.id === b.datum.id,
       hitTest: (mouseX, mouseY) => {
-        const x = mouseX - layout.left, y = mouseY - layout.top
-        if (x < 0 || y < 0 || x > layout.width || y > layout.height) return null
+        const px = mouseX - layout.left, py = mouseY - layout.top
         const ctx = canvas.getContext('2d')
         if (!ctx) return null
         ctx.save()
@@ -95,6 +96,8 @@ export function rangeGraphic<P extends object>(
         // 由最上層向下測試，與 SVG 的繪製順序一致。
         for (let i = marks.length - 1; i >= 0; i--) {
           const mark = marks[i]
+          if (!inRangePanel(mark.panel, px, py)) continue
+          const x = px - mark.panel.left, y = py - mark.panel.top
           if (mark.points.every(p => p[0] < x) || mark.points.every(p => p[0] > x)) continue
           if (ctx.isPointInPath(new Path2D(outline(mark)), x, y)) {
             hit = mark
@@ -112,16 +115,18 @@ export function rangeGraphic<P extends object>(
     const highlight = createHighlightMotion(() => transition.redraw())
     combineLatest([context.gridHighlight$, props.pluginParams$]).pipe(takeUntil(destroy$))
       .subscribe(([rows, params]) => highlight.update(rows.map(d => d.id), params.styles))
-    const marks$ = combineLatest([context.visibleComputedData$, indexes$, context.ordinalScale$, context.valueScale$, context.theme$, props.layerParams$])
-      .pipe(debounceTime(0), map(([rows, indexes, x, y, theme, params]) => project({ rows, indexes, x, y, theme }, params)))
+    const marks$ = combineLatest([context.rangePanels$, indexes$, context.theme$, props.layerParams$]).pipe(
+      map(([panels, indexes, theme, params]) => panels.flatMap(panel =>
+        project({ ...panel, indexes, theme }, params).map(mark => ({ ...mark, panel }))))
+    )
     const projectionDuration = createProjectionDuration()
-    combineLatest([marks$, context.layout$, context.size$, props.pluginParams$, context.ordinalScale$])
-      .pipe(debounceTime(0), takeUntil(destroy$)).subscribe(([marks, nextLayout, nextSize, { styles }, scale]) => {
+    combineLatest([marks$, context.layout$, context.size$, props.pluginParams$, context.ordinalScale$, context.containerSize$])
+      .pipe(debounceTime(0), takeUntil(destroy$)).subscribe(([marks, nextLayout, nextSize, { styles }, scale, panelSize]) => {
         size = nextSize
         layout = nextLayout
         root?.attr('transform', `translate(${layout.left}, ${layout.top})`)
-        clip?.attr('width', Math.max(0, layout.width)).attr('height', Math.max(0, layout.height))
-        transition.update(marks, { duration: projectionDuration(styles, [...scale.domain(), ...scale.range(), nextLayout.height]), ease: getD3TransitionEase(styles.transitionEase) })
+        clip?.attr('width', panelSize.width).attr('height', panelSize.height)
+        transition.update(marks, { duration: projectionDuration(styles, [...scale.domain(), ...scale.range(), panelSize.width, panelSize.height]), ease: getD3TransitionEase(styles.transitionEase) })
       })
     return () => {
       destroy$.next()

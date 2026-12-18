@@ -755,8 +755,6 @@ export default function HierarchyPlotPage() {
       //   columnGap: 'auto',
       //   rowGap: 'auto',
       // },
-      // separateSeries: false,
-      // separateName: false,
       // // sumSeries: false,
       // datasetIndex: 0
     })

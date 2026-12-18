@@ -92,6 +92,36 @@ new ScatterPlot({ Bubble: {}, XYAxes: {}, XYGuide: {}, XZoom: {} })
 
 > **Tip**: Pair with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity, added the same way as in [GridPlot](/docs/plugins/grid-plot).
 
+### Faceting by series or category
+
+Use `separateBy: 'series'` to split the selected dataset into panels. Panels share X, Y and bubble size scales. Each panel computes its own connected lines and trend lines. Hiding a series with `visibleFilter` or playing a frame without it leaves its slot in place.
+
+Each panel keeps its ticks, labels and grid lines. In this example, Income appears once below the grid and Health appears once on the left, rotated −90°. Both titles are centered by default. Switching to `'none'` restores single-plot title positions and keeps the grid settings for later.
+
+```ts
+const plot = new ScatterPlot({
+  separateBy: 'series',
+  container: { columns: 2, rows: 2 },
+  PanelLabel: {},
+  Point: {},
+  XYAxes: { xAxis: { title: 'Income' }, yAxis: { title: 'Health' } }
+})
+// plot.updateParams({ separateBy: 'none' })
+```
+
+When `category` is a region and `series` is a channel, use `separateBy: 'category'` to give North and South one panel each. Both panels show online and retail sales with consistent channel colors. Try the [scatter playground](/playground/scatter-plot-scatter), where the categories are sales channels and the series are product groups.
+
+```ts
+plot.updateParams({
+  separateBy: 'category',
+  container: { columns: 2, rows: 1 }
+})
+```
+
+Panels follow the selected dataset’s category order. Set `encoding.category.sort` to change that order. Panels share a legend and a single `FramePlayer`. Filtering a channel with `visibleFilter` affects every region. An empty panel keeps its title and axes. Observations without a valid X and Y pair have no mark or hit target. Within each panel, `ConnectedLine` draws a separate line per series and `TrendLine` fits one line to all valid visible points. Label placement, quadrants and density estimates are also local to the panel.
+
+When faceting, `container.columnGap` and `container.rowGap` set to `'auto'` allow for adjacent ticks and labels plus 8 px. Showing `PanelLabel` increases the extra row spacing to 16 px. Column spacing stays at 8 px. A pixel value replaces the automatic gap in that direction. Each row still reserves its header. Shared axis titles and the legend take space only once around the grid.
+
 ## Plugin parameters
 
 These parameters affect the whole ScatterPlot's behavior, listed alongside Layer names in the same params object:
@@ -100,7 +130,7 @@ These parameters affect the whole ScatterPlot's behavior, listed alongside Layer
 |---|---|---|---|
 | `xScale` | `XYAxis` | see below | X axis settings |
 | `yScale` | `XYAxis` | see below | Y axis settings |
-| `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
+| `separateBy` | `'none' \| 'series' \| 'category'` | `'none'` | Combine all observations or draw one panel per series or category with shared scales. Set the layout with `container`. |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `loop` | `boolean` | `false` | Repeat after the last frame. |
 | `autoplay` | `boolean` | `true` | Start automatically when FramePlayer has multiple frames. |
@@ -126,6 +156,18 @@ The X axis and Y axis each use an `XYAxis` config with the same structure:
 Each Layer has its own parameters. The main parameters and defaults of each Layer are listed below.
 
 > **About `ColorType`**: color-related parameters use `ColorType` (`'data'`, `'primary'`, etc.), mapping to the colors defined in the Theme. See [Theme](/docs/api/theme) for the full explanation.
+
+### PanelLabel
+
+Off by default. Add `PanelLabel: {}` to center the series or category name above each panel, according to `separateBy`. Each header is twice the theme font size in height. The bold title is centered horizontally and vertically inside it. Long names are truncated with an ellipsis. Use `plot.hide('PanelLabel')` to release the space and `plot.show('PanelLabel')` to restore it.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `labelColorType` | `ColorType` | `'primary'` | Panel title color |
+
+Even a single series gets a title. Switching to `'none'` uses the full plot area and removes titles and their spacing. See [Multi-chart layout](/docs/guides/multi-chart-layout).
+
+> **Upgrading from v5**　Remove `separateSeries`. Replace `true` with `separateBy: 'series'` and `false` with `separateBy: 'none'` or omit it at construction. Update [saved settings and readback logic](/docs/guides/multi-chart-layout) too.
 
 ### Point
 
@@ -253,13 +295,14 @@ interface ScatterPlotPluginParams {
   container: Container
   xScale: XYAxis
   yScale: XYAxis
-  separateSeries: boolean
+  separateBy: 'none' | 'series' | 'category'
   datasetIndex: number
   graphicRenderer: 'svg' | 'canvas'
   frameDimension: string | number
 }
 
 interface ScatterPlotAllLayerParams {
+  PanelLabel: { labelColorType: ColorType }
   Point: ScatterPlotPointParams
   Bubble: ScatterPlotBubbleParams
   XYGuide: ScatterPlotXYGuideParams
@@ -280,14 +323,14 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 ## Related
 
 - [Data Formats Overview](/docs/data-formats/overview)
-- [Legend](/docs/plugins/legend) — add an interactive legend
+- [Legend](/docs/plugins/legend) — add a shared legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip
 
 ## Hexbin density layer
 
 Add `new Legend()` to show the count scale of the visible bins.
 
-The `Hexbin` layer from `@orbcharts/plugin-density` uses the same multivariate data and X and Y axes as ScatterPlot. Each visible observation with valid coordinates counts once, including observations at identical positions. With `separateSeries`, each panel has its own bins and equal counts have the same color across panels.
+The `Hexbin` layer from `@orbcharts/plugin-density` uses the same multivariate data and X and Y axes as ScatterPlot. Each visible observation with valid coordinates counts once, including observations at identical positions. When faceting by series or category, each panel has its own bins and equal counts have the same color across panels.
 
 | Parameter | Default | Purpose |
 |---|---|---|
@@ -305,7 +348,7 @@ const chart = new OrbCharts(el, { theme: orionSpur, data, plugins: [plot, new To
 plot.updateParams({ Hexbin: { radius: 16, countLabel: 'Observations' } })
 ```
 
-Custom layers can import `scatterPlotConfig` and `scatterPlotPanels(context)` from `@orbcharts/plugin-basic`. Copy the config and its `layers` array to add a layer with the same axes, panel positions, and scales.
+Custom layers can import `scatterPlotConfig` and `scatterPlotPanels(context)` from `@orbcharts/plugin-basic`. Copy the config and its `layers` array to add a layer with the same axes, panel positions, and scales. Use `context.isSeparated$` to detect either panel mode. The existing `context.isSeriesSeprate$` is true only for series panels.
 
 ### Filter Hexbin events
 
@@ -332,7 +375,7 @@ Titles use bold text. The X title sits at the right end. The Y title extends rig
 |---|---|---|---|
 | `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
 | `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
-| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Text anchor. Centered titles use middle, left ends of horizontal axes use end and others use start. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Centered titles use `middle`. Horizontal titles sit beyond the ticks on a separate row, using `start` on the left and `end` on the right. Both ends of vertical axes use `start`. |
 | `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
 
 For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. X offsets are `[x, y]` and Y offsets are `[x, -y]`.

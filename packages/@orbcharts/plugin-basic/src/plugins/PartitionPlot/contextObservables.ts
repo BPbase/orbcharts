@@ -1,3 +1,5 @@
+import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
+import { groupPanels } from '../../utils/panel/grouping'
 import {
   combineLatest,
   distinctUntilChanged,
@@ -80,16 +82,8 @@ export const datumLabelsObservable = ({ selectedSeriesData$ }: { selectedSeriesD
   )
 }
 
-export function panelMode(params: PartitionPlotPluginParams): PartitionPlotPluginParams['separateBy'] | 'series-name' {
-  if (params.separateBy && params.separateBy !== 'none') return params.separateBy
-  if (params.separateSeries && params.separateName) return 'series-name'
-  if (params.separateSeries) return 'series'
-  return params.separateName ? 'name' : 'none'
-}
-
-export function panelTitle(d: ComputedDatumSeries, mode: ReturnType<typeof panelMode>) {
+export function panelTitle(d: ComputedDatumSeries, mode: PartitionPlotPluginParams['separateBy']) {
   if (mode === 'none') return ''
-  if (mode === 'series-name') return d.series + ' / ' + d.name
   return d[mode]
 }
 
@@ -119,18 +113,9 @@ export const seriesVisibleComputedDataObservable = ({ seriesComputedData$ }: { s
   )
 }
 
-export function partitionPanels(series: ComputedDatumSeries[][], mode: ReturnType<typeof panelMode>) {
-  if (mode === 'none') return [series.flat().sort((a, b) => a.seq - b.seq)]
-  const groups = new Map<string, ComputedDatumSeries[]>()
-  for (const d of series.flat()) {
-    const key = mode === 'series-name' ? JSON.stringify([d.series, d.name]) : panelTitle(d, mode)
-    const group = groups.get(key)
-    if (group) group.push(d)
-    else groups.set(key, [d])
-  }
-  const panels = Array.from(groups.values())
-  if (mode === 'series-name') return panels.sort((a, b) => a[0].seq - b[0].seq)
-  return panels.map(rows => rows.sort((a, b) => a.seq - b.seq))
+export function partitionPanels(series: ComputedDatumSeries[][], mode: PartitionPlotPluginParams['separateBy']) {
+  return groupPanels(series.flat(), mode, d => panelTitle(d, mode))
+    .map(({ items }) => items.sort((a, b) => a.seq - b.seq))
 }
 
 // 所有container位置（對應series）
@@ -150,7 +135,8 @@ export const seriesContainerPositionObservable = ({ computedSortedData$, pluginP
       // 已分類資料的分類數量
       const amount = data.computedSortedData.length
 
-      return calcContainerPosition(data.layout, data.pluginParams.container, amount)
+      const container = data.pluginParams.separateBy === 'none' ? DEFAULT_CONTAINER : data.pluginParams.container
+      return calcContainerPosition(data.layout, container, amount)
     })
   )
 

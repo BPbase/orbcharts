@@ -1,3 +1,4 @@
+import type { SeriesPanelMode, PanelLabelParams, PanelHeading } from '../../utils/panel/grouping'
 import type { CartesianAxisStyle, NumericAxisStyle, LegacyAxisParams } from '../../types/AxisParams'
 import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { LineCurve, AreaCurve } from '../../utils/d3Registry'
@@ -57,8 +58,10 @@ export interface GridPlotExtendContext {
   containerSize$: Observable<ContainerSize>
   gridHighlight$: Observable<ComputedDatumGrid[]>
   
+  panelHeadings$: Observable<PanelHeading[]>
   isSeriesSeprate$: Observable<boolean>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
+  measurementPositions$: Observable<ContainerPositionScaled[]>
   measurementAxesSize$: Observable<ContainerSize>
   gridAxesSize$: Observable<ContainerSize> // 軸轉後的尺寸
   gridAxesContainerSize$: Observable<ContainerSize> // 軸轉後的container尺寸
@@ -68,7 +71,7 @@ export interface GridPlotExtendContext {
   computedAxesData$: Observable<ComputedAxesDataGrid> // 有座標的資料
   visibleComputedData$: Observable<ComputedDatumGrid[][]> // filter掉visible=false的資料
   visibleComputedAxesData$: Observable<ComputedAxesDataGrid>
-  computedStackedData$: Observable<ComputedDatumGrid[][]> // value 為堆疊後的終點（separateSeries 時為原始資料）
+  computedStackedData$: Observable<ComputedDatumGrid[][]> // value 為堆疊後的終點（依系列分面時為原始資料）
   categoryScaleDomainValue$: Observable<[number, number]>
   filteredMinMaxValue$: Observable<[number, number]>
   filteredStackedMinMaxValue$: Observable<[number, number]> // 類別範圍內堆疊後的數值範圍（含起點與終點）
@@ -81,7 +84,7 @@ export interface GridPlotExtendContext {
   zoomedCategoryAxis$: Observable<GridCategoryScale>
   categoryAxisPosition$: Observable<AxisPosition>
   // 軸 layer 回報自己需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
-  updateAxisRequiredPadding: (layerName: string, padding: Padding | null, measuredLayout?: Layout) => void
+  updateAxisRequiredPadding: (layerName: string, padding: Padding | null, measuredLayout?: Layout, shared?: Padding) => void
   // CategoryAxis 刻度文字的排版（未顯示 CategoryAxis 時為 null），供 CategoryGuide 的 labelRotate: 'auto' 對齊軸上的刻度文字
   categoryAxisTickLabelLayout$: Observable<CategoryAxisTickLabelLayout | null>
   updateCategoryAxisTickLabelLayout: (layout: CategoryAxisTickLabelLayout | null) => void
@@ -141,7 +144,8 @@ export interface GridPlotPluginParams {
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
   valueScale: ValueAxis
   categoryScale: GridCategoryScale
-  separateSeries: boolean
+  /** 分面方式。'none' 合併所有系列，'series' 依系列分面並共用尺度。 */
+  separateBy: SeriesPanelMode
   datasetIndex: number
   /**
    * 資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
@@ -178,6 +182,7 @@ export interface GridPlotPluginParams {
 
 // all layer params
 export interface GridPlotAllLayerParams {
+  PanelLabel: PanelLabelParams
   Line: GridPlotLineParams
   Area: GridPlotAreaParams
   CategoryBubble: GridPlotCategoryBubbleParams

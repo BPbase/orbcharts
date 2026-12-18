@@ -73,7 +73,7 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
       gridAxesTransform$: context.gridAxesTransform$,
       gridAxesReverseTransform$: context.gridAxesReverseTransform$,
       gridAxesSize$: context.measurementAxesSize$,
-      gridContainerPosition$: context.gridContainerPosition$,
+      gridContainerPosition$: context.measurementPositions$,
       isSeriesSeprate$: context.isSeriesSeprate$,
       fontSizePx$: context.fontSizePx$,
       categoryAxis$: context.zoomedCategoryAxis$,
@@ -90,7 +90,7 @@ export const CategoryAxis = defineSVGLayer<GridPlotExtendContext, GridPlotPlugin
         distinctUntilChanged()
       ),
       // 回報刻度與軸標題需要的留白，GridPlot 會據以自動加大 layout 的 padding
-      onRequiredPaddingChange: (padding, layout) => context.updateAxisRequiredPadding(layerName, padding, layout),
+      onRequiredPaddingChange: (padding, layout, shared) => context.updateAxisRequiredPadding(layerName, padding, layout, shared),
       layout$: context.measurementLayout$,
       onTickLabelLayoutChange: layout => context.updateCategoryAxisTickLabelLayout(layout),
     })

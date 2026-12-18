@@ -112,7 +112,7 @@ interface BaseCategoryAxisContext {
   categoryAxisPosition$?: Observable<AxisPosition>
   valueAxisPosition$?: Observable<AxisPosition>
   // Optional: 回報此軸（刻度與軸標題）需要的留白，供 plugin 自動調整 layout
-  onRequiredPaddingChange?: (padding: Padding, layout?: Layout) => void
+  onRequiredPaddingChange?: (padding: Padding, layout?: Layout, shared?: Padding) => void
   // Optional: 繪圖區 layout（selection 的原點即繪圖區左上角），用於量測軸標題超出繪圖區的距離
   layout$?: Observable<Layout>
   // Optional: 回報刻度文字的排版（角度、對齊、位置），layer 關閉時由呼叫端回報 null
@@ -362,7 +362,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
     switchMap(async data => data),
     map(data => {
       const isVerticalAxis = data.categoryAxisPosition === 'left' || data.categoryAxisPosition === 'right'
-      // 多個 container（如 separateSeries）時整張圖依 container 縮小繪製，但刻度文字不縮放，
+      // 多個 container（如依系列分面）時整張圖依 container 縮小繪製，但刻度文字不縮放，
       // 因此以縮放後的實際軸長判斷刻度文字是否重疊
       const containerScale = data.gridContainerPosition[0]?.scale ?? [1, 1]
       const axisLength = data.gridAxesSize.width * (isVerticalAxis ? containerScale[1] : containerScale[0])
@@ -720,15 +720,14 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
     )
 
     const overflow$ = renderedAxisPaddingObservable(layout$, labelRendered$, () => selection.node(),
-      () => {
-        titles.measure()
-        return selection.selectAll<SVGTextElement, unknown>(`g.${categoryLabelClassName} text, g.${xAxisClassName} .tick text`).nodes()
-      }).pipe(filter(({ layout }) => titles.matches(layout)))
+      ({ panelPadding }) => titles.measure(xAxisClassName, panelPadding))
+      .pipe(filter(({ layout }) => titles.matches(layout)))
     combineLatest([tickRequiredPadding$, overflow$]).pipe(takeUntil(destroy$))
-      .subscribe(([ticks, measured]) => onRequiredPaddingChange(maxPadding([ticks, measured.padding]), measured.layout))
+      .subscribe(([ticks, measured]) => onRequiredPaddingChange(maxPadding([ticks, measured.padding]), measured.layout, measured.shared))
   }
 
   combineLatest({
+    split: isSeriesSeprate$,
     axisSelection: axisSelection$,
     gridContainerPosition: gridContainerPosition$,
     gridAxesTransform: gridAxesTransform$,
@@ -797,7 +796,7 @@ export const createBaseCategoryAxis: BaseLayerFn<BaseCategoryAxisContext> = (({
     const size = swapped ? { width: data.gridAxesSize.height, height: data.gridAxesSize.width } : data.gridAxesSize
     titles.update(title, data.theme, data.categoryAxisPosition, data.valueAxisPosition,
       gridTitleOffset('category', data.categoryAxisPosition, data.valueAxisPosition, title.titleOffset),
-      rendered.nodes(), data.gridContainerPosition, size, duration)
+      rendered.nodes(), data.gridContainerPosition, size, duration, { scope: data.split ? 'shared' : 'panel' })
 
     labelRendered$.next(duration)
   })

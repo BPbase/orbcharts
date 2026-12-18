@@ -6,7 +6,6 @@ import * as d3 from 'd3'
 import {
   combineLatest,
   Subject,
-  of,
   map,
   takeUntil
 } from 'rxjs'
@@ -53,10 +52,13 @@ export const CategoryAxis = defineSVGLayer<RangePlotExtendContext, RangePlotPlug
       d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
     })
 
-    // BaseCategoryAxis 以第一個 series 的陣列位置當作類別索引；series 模型不補空資料，
-    // 因此以所有 series 依 categoryIndex 整理的類別清單（含時間類別的 categoryTime）轉成一個 series
-    const categoryAxisData$ = context.categoryList$.pipe(
-      map(categoryList => createCategoryAxisData(categoryList))
+    // 各格以同一份完整類別清單排刻度，不能用缺月系列的陣列索引。
+    const categoryAxisData$ = combineLatest([context.categoryList$, context.seriesLabels$, context.isSeriesSeprate$]).pipe(
+      map(([list, labels, split]) => {
+        const [categories] = createCategoryAxisData(list)
+        return split && labels.length > 1 ? labels.map((series, seriesIndex) =>
+          categories.map(d => ({ ...d, series, seriesIndex }))) : [categories]
+      })
     )
 
     const unsubscribe = createBaseCategoryAxis({
@@ -64,7 +66,7 @@ export const CategoryAxis = defineSVGLayer<RangePlotExtendContext, RangePlotPlug
       locale$: context.locale$,
       pluginName,
       layerName,
-      computedData$: categoryAxisData$ as any,
+      computedData$: categoryAxisData$,
       baseCategoryAxisParams$: combineLatest([layerParams$, pluginParams$]).pipe(
         map(([params, plot]) => ({
           ...params, lineStyle: resolveAxisStyle(params, 'discrete'),
@@ -76,8 +78,8 @@ export const CategoryAxis = defineSVGLayer<RangePlotExtendContext, RangePlotPlug
       gridAxesTransform$: context.gridAxesTransform$,
       gridAxesReverseTransform$: context.gridAxesReverseTransform$,
       gridAxesSize$: context.gridAxesSize$,
-      gridContainerPosition$: context.gridContainerPosition$,
-      isSeriesSeprate$: of(false),
+      gridContainerPosition$: context.measurementPositions$,
+      isSeriesSeprate$: context.isSeriesSeprate$,
       fontSizePx$: context.fontSizePx$,
       categoryAxis$: context.zoomedCategoryAxis$.pipe(map(zoomedCategoryAxis => {
         return {
@@ -90,7 +92,7 @@ export const CategoryAxis = defineSVGLayer<RangePlotExtendContext, RangePlotPlug
       styles$: pluginParams$.pipe(map(params => params.styles)),
       theme$: context.theme$,
       // 回報需要的留白，plugin 會據以自動加大 layout 的 padding
-      onRequiredPaddingChange: (padding, layout) => context.updateAxisRequiredPadding(layerName, padding, layout),
+      onRequiredPaddingChange: (padding, layout, shared) => context.updateAxisRequiredPadding(layerName, padding, layout, shared),
       layout$: context.layout$,
       onTickLabelLayoutChange: layout => context.updateCategoryAxisTickLabelLayout(layout),
     })

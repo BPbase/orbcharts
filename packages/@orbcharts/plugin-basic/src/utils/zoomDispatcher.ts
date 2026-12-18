@@ -12,6 +12,8 @@ import * as d3 from 'd3'
 export interface ZoomTarget {
   /** 座標（相對根 svg 左上角）是否由此目標處理 */
   hitTest: (x: number, y: number) => boolean
+  /** 在 d3 讀取手勢起點前，將既有縮放狀態對齊本次命中的面板。 */
+  prepareTransform?: (current: d3.ZoomTransform) => d3.ZoomTransform
   /** 縮放中：可修改 event.transform（例如限制縮放範圍），修改後的值會保存為此目標的縮放狀態 */
   onZoom: (event: d3.D3ZoomEvent<Element, unknown>) => void
 }
@@ -42,7 +44,9 @@ function bindDispatcher (element: Element, dispatcher: ZoomDispatcher) {
       if (!position) return false
       const target = dispatcher.targets.find(t => t.hitTest(position[0], position[1])) ?? null
       if (!target) return false
-      if (dispatcher.active !== target) {
+      const transform = target.prepareTransform?.(target.transform) ?? target.transform
+      if (dispatcher.active !== target || transform !== target.transform) {
+        target.transform = transform
         dispatcher.active = target
         // 換成此目標的縮放狀態（d3.zoom 在 filter 之後才讀取 __zoom）
         ;(element as any).__zoom = target.transform

@@ -1,3 +1,4 @@
+import { panelAxisPosition } from './panel/layout'
 import { createSvgViewportMotion, positionSeries } from './viewportMotion'
 import { rootPointerMoveObservable } from './categoryLink'
 import { nearestTimeIndex, type GridCategoryScale } from './continuousTime'
@@ -334,26 +335,6 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
     })
   )
 
-  const panelColumnCount$ = gridContainerPosition$.pipe(
-    map(gridContainerPosition => {
-      const maxColumnIndex = gridContainerPosition.reduce((acc, current) => {
-        return current.columnIndex > acc ? current.columnIndex : acc
-      }, 0)
-      return maxColumnIndex + 1
-    }),
-    distinctUntilChanged()
-  )
-
-  const panelRowCount$ = gridContainerPosition$.pipe(
-    map(gridContainerPosition => {
-      const maxRowIndex = gridContainerPosition.reduce((acc, current) => {
-        return current.rowIndex > acc ? current.rowIndex : acc
-      }, 0)
-      return maxRowIndex + 1
-    }),
-    distinctUntilChanged()
-  )
-
   return new Observable<(event: any) => { categoryIndex: number; categoryLabel: string }>(subscriber => {
     const subscription = combineLatest({
       pluginParams: pluginParams$,
@@ -362,8 +343,6 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
       scaleRangeCategoryLabels: scaleRangeCategoryLabels$,
       categoryLabels: categoryLabels$,
       categoryScaleDomain: categoryScaleDomain$,
-      panelColumnCount: panelColumnCount$,
-      panelRowCount: panelRowCount$,
       layout: layout$
     }).pipe(
       switchMap(async (d) => d),
@@ -381,30 +360,15 @@ export const gridCategoryPositionFnObservable = ({ pluginParams$, gridAxesSize$,
 
       // 依比例尺位置計算座標
       const isHorizontalCategory = data.pluginParams.direction === 'bottom-up' || data.pluginParams.direction === 'top-down'
-      const axisValuePredicate = (event: any) => {
-        return isHorizontalCategory
-          ? event.offsetX - data.layout.left
-          : event.offsetY - data.layout.top
-      }
-
-      // 比例尺座標取得categoryData的function
-      const createEventCategoryData: (event: MouseEvent) => { categoryIndex: number; categoryLabel: string } = (event: any) => {
-        // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
-        const eventData = {
-          offsetX: event.offsetX * data.panelColumnCount % data.layout.rootWidth,
-          offsetY: event.offsetY * data.panelRowCount % data.layout.rootHeight
-        }
-        // console.log('data.panelColumnCount', data.panelColumnCount, 'data.panelRowCount', data.panelRowCount, 'data.layout.rootWidth', data.layout.rootWidth, 'data.layout.rootHeight', data.layout.rootHeight)
-        const axisValue = axisValuePredicate(eventData)
+      const createEventCategoryData = (event: MouseEvent) => {
+        const svg = (event.target as Element)?.closest?.('svg')
+        const bounds = svg?.getBoundingClientRect()
+        const px = bounds ? event.clientX - bounds.left : event.offsetX
+        const py = bounds ? event.clientY - bounds.top : event.offsetY
+        const point = isHorizontalCategory ? px - data.layout.left : py - data.layout.top
+        const axisValue = panelAxisPosition(point, isHorizontalCategory ? 0 : 1, data.axisSize.width, data.containers)
         if (data.pluginParams.categoryScale.scaleType === 'time') {
-          const svg = (event.target as Element)?.closest?.('svg')
-          const bounds = svg?.getBoundingClientRect()
-          const px = bounds ? event.clientX - bounds.left : event.offsetX
-          const py = bounds ? event.clientY - bounds.top : event.offsetY
-          const point = isHorizontalCategory ? px - data.layout.left : py - data.layout.top
-          const dim = isHorizontalCategory ? 0 : 1
-          const cell = data.containers.find(c => point >= c.translate[dim] && point <= c.translate[dim] + data.axisSize.width * c.scale[dim])
-          const fraction = (point - (cell?.translate[dim] ?? 0)) / (data.axisSize.width * (cell?.scale[dim] ?? 1))
+          const fraction = axisValue / data.axisSize.width
           const [lo, hi] = data.categoryScaleDomain
           const index = nearestTimeIndex(data.rows[0] ?? [], lo + (hi - lo) * (reverse ? 1 - fraction : fraction), [lo, hi])
           return { categoryIndex: index, categoryLabel: data.categoryLabels[index] ?? '' }
@@ -494,68 +458,17 @@ export const gridCategoryPositionObservable = ({ rootSelection, pluginParams$, z
     })
   )
 
-  // const panelColumnCount$ = gridContainerPosition$.pipe(
-  //   map(gridContainerPosition => {
-  //     const maxColumnIndex = gridContainerPosition.reduce((acc, current) => {
-  //       return current.columnIndex > acc ? current.columnIndex : acc
-  //     }, 0)
-  //     return maxColumnIndex + 1
-  //   }),
-  //   distinctUntilChanged()
-  // )
-
-  // const panelRowCount$ = gridContainerPosition$.pipe(
-  //   map(gridContainerPosition => {
-  //     const maxRowIndex = gridContainerPosition.reduce((acc, current) => {
-  //       return current.rowIndex > acc ? current.rowIndex : acc
-  //     }, 0)
-  //     return maxRowIndex + 1
-  //   }),
-  //   distinctUntilChanged()
-  // )
-
   const axisValue$ = combineLatest({
-    pluginParams: pluginParams$,
-    rootMousemove: rootMousemove$,
-    // containerSize: containerSize$,
-    gridContainerPosition: gridContainerPosition$,
-    // panelColumnCount: panelColumnCount$,
-    // panelRowCount: panelRowCount$,
-    layout: layout$
+    pluginParams: pluginParams$, rootMousemove: rootMousemove$,
+    gridContainerPosition: gridContainerPosition$, layout: layout$
   }).pipe(
-    switchMap(async d => d),
-    map(data => {
-      // // 由於event座標是基於底層的，但是container會有多欄，所以要重新計算
-      // const eventData = {
-      //   offsetX: data.rootMousemove.x * data.panelColumnCount % data.layout.rootWidth,
-      //   offsetY: data.rootMousemove.y * data.panelRowCount % data.layout.rootHeight
-      // }
-      // return data.pluginParams.categoryAxis.position === 'bottom'
-      //     || data.pluginParams.categoryAxis.position === 'top'
-      //       ? eventData.offsetX - data.layout.left
-      //       : eventData.offsetY - data.layout.top
-      
-      if (data.pluginParams.direction === 'bottom-up' || data.pluginParams.direction === 'top-down') {
-        let x = data.rootMousemove.x
-        const rangeArr = data.gridContainerPosition
-          .map((d, i) => [d.translate[0], data.gridContainerPosition[i + 1]?.translate[0] ?? data.layout.rootWidth])
-          .filter(d => d[0] < d[1])
-        const range = rangeArr.find(d => x >= d[0] && x <= d[1])
-        if (range) {
-          x = x - range[0]
-        }
-        return x - data.layout.left
-      } else {
-        let y = data.rootMousemove.y
-        const rangeArr = data.gridContainerPosition
-          .map((d, i) => [d.translate[1], data.gridContainerPosition[i + 1]?.translate[1] ?? data.layout.rootHeight])
-          .filter(d => d[0] < d[1])
-        const range = rangeArr.find(d => y >= d[0] && y <= d[1])
-        if (range) {
-          y = y - range[0]
-        }
-        return y - data.layout.top
-      }
+    map(({ pluginParams, rootMousemove, gridContainerPosition, layout }) => {
+      const horizontal = pluginParams.direction === 'bottom-up' || pluginParams.direction === 'top-down'
+      const point = horizontal ? rootMousemove.x - layout.left : rootMousemove.y - layout.top
+      const dim = horizontal ? 0 : 1
+      const position = panelAxisPosition(point, dim, horizontal ? layout.width : layout.height, gridContainerPosition)
+      // The guide uses panel pixels. Line and area events use unscaled axes.
+      return position * (gridContainerPosition[0]?.scale[dim] ?? 1)
     })
   )
 

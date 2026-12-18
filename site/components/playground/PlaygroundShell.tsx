@@ -42,11 +42,7 @@ function buildReadback(result: SandboxResult): PlaygroundReadback | null {
     const key = counts[p.name] === 1 ? p.name : `${p.name} #${counts[p.name]}`
     let value: unknown = null
     try {
-      const params = p.instance.getParams()
-      if (p.name === 'PartitionPlot' && params && typeof params === 'object' && 'separateSeries' in params && 'separateName' in params) {
-        const { separateSeries, separateName, ...current } = params
-        value = { ...current, ...(separateSeries ? { separateSeries } : {}), ...(separateName ? { separateName } : {}) }
-      } else value = params
+      value = p.instance.getParams()
     } catch {
       value = null
     }
@@ -138,6 +134,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
     lastGeneratedCodeRef.current = initialCode
     setCode(initialCode)
     setConsoleEntries([])
+    const chartEl = chartElRef.current
     run(initialCode)
     return () => {
       try {
@@ -146,7 +143,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
         // ignore
       }
       resultRef.current = null
-      if (chartElRef.current) chartElRef.current.innerHTML = ''
+      if (chartEl) chartEl.innerHTML = ''
     }
   }, [spec, run])
 

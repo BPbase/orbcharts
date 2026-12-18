@@ -9,7 +9,7 @@ interface PanelInput {
   height: number
   xScale: (x: number) => number
   yScale: (y: number) => number
-  points: { x: number, y: number, datum: ModelDatumMultivariate }[]
+  points: { x: number, y: number, datum: ModelDatumMultivariate & { panelBy?: 'series' | 'category' } }[]
 }
 
 export interface HexCell {
@@ -47,10 +47,12 @@ export function buildHexPanels (inputs: PanelInput[], radius: number, theme: The
       const count = members.length
       const first = members[0]
       const sameSeries = members.every(d => d.series === first.series)
+      const byCategory = first.panelBy === 'category'
       const target: ModelDatumMultivariate = {
         modelType: 'multivariate', id: `hexbin-${i}-${x}-${y}`, index,
         series: sameSeries ? first.series : '', seriesIndex: sameSeries ? first.seriesIndex : -1,
-        name: '', category: '', categoryIndex: -1, value: count, color: color(count) ?? first.color,
+        name: '', category: byCategory ? first.category : '', categoryIndex: byCategory ? first.categoryIndex : -1,
+        value: count, color: color(count) ?? first.color,
         multivariate: [{ name: label, index: 0, value: count }], data: { count, members }
       }
       return { x, y, members, target }

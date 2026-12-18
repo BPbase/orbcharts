@@ -80,7 +80,7 @@ export default function GridPlotStackPage () {
   const plotRef = useRef<InstanceType<typeof GridPlot> | null>(null)
   const [exampleId, setExampleId] = useState('22')
   const [renderer, setRenderer] = useState<'svg' | 'canvas'>('canvas')
-  const [separateSeries, setSeparateSeries] = useState(false)
+  const [separateBy, setSeparateBy] = useState<'none' | 'series'>('none')
 
   const example = examples.find(e => e.id === exampleId) ?? examples[0]
 
@@ -92,7 +92,7 @@ export default function GridPlotStackPage () {
       plugins: [gridPlot, new Tooltip(), new Legend()]
     })
     plotRef.current = gridPlot
-    setSeparateSeries(false)
+    setSeparateBy('none')
     return () => chart.destroy()
     // renderer 以 updateParams 在執行期切換，不重建圖表
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -118,8 +118,15 @@ export default function GridPlotStackPage () {
         <button onClick={() => update({ stackNormalize: true })}>true</button>
         <button onClick={() => update({ stackNormalize: false })}>false</button>
         <label>
-          <input type="checkbox" checked={separateSeries} onChange={e => { setSeparateSeries(e.target.checked); update({ separateSeries: e.target.checked, container: { columns: 2, rows: 2 } }) }} />
-          separateSeries
+          separateBy
+          <select value={separateBy} onChange={e => {
+            const mode = e.target.value === 'series' ? 'series' : 'none'
+            setSeparateBy(mode)
+            update({ separateBy: mode, container: { columns: 2, rows: 2 } })
+          }}>
+            <option value="none">none</option>
+            <option value="series">series</option>
+          </select>
         </label>
       </div>
       <div ref={domRef} style={{ width: '100%', height: '80vh' }} />

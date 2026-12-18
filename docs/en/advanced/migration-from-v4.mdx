@@ -13,7 +13,7 @@ Start by passing a complete theme to the constructor, for example `new OrbCharts
 
 - Use `Bar.groupLayout: 'fixed'` to keep the old slots for missing series.
 - Rename axis title parameters from `label`, `labelOffset`, `labelColorType` to `title`, `titleOffset`, `titleColorType`.
-- For PartitionPlot use `separateBy: 'series'` or `'name'` for the old separation flags.
+- In v5, PartitionPlot supports `separateBy: 'series'` and `separateBy: 'name'` alongside `separateSeries` and `separateName`. For the next major release after v5, see [how to migrate panel settings](/docs/guides/multi-chart-layout) for GridPlot, ScatterPlot and PartitionPlot.
 - Rename `RankedPlot` to `RankPlot`. Replace `CategoricalPlot` with GridPlot and its CategoryBubble layer. Keep the data and encoding. Update imports, parameter types, event filters and saved plugin/layer names as well as constructors.
 - Check for a function before calling a formatter returned by getParams(): its default can be `'auto'`. Set `CategoryGuide.labelVisible: true` to retain the guide label when hiding its axis.
 - Bundle ES imports by package name or load the UMD build; copying the ES entry file alone omits its dependencies.

@@ -29,7 +29,6 @@ import type { ValueAxis, ReversibleCategoryAxis, AxisPosition, AxisDirection } f
 import type { Layout, ContainerPosition, ContainerPositionScaled } from '../../types/PluginParams'
 // import { getMinMaxGrid } from '../../utils/orbchartsUtils'
 import { createValueToAxisScale, createLabelToAxisScale, createAxisToLabelIndexScale } from '../../utils/d3Scale'
-import { calcContainerPositionScaled } from '../../utils/orbchartsUtils'
 import { getMinMaxValue } from '../../utils/orbchartsUtils'
 import { calcContainerPosition } from '../../utils/orbchartsUtils'
 import { ContainerSize, TransformData } from '../..'
@@ -65,7 +64,7 @@ export const gridComputedDataObservable = ({ selectedGridData$, pluginParams$ }:
   selectedGridData$: Observable<ModelDataGrid>
   pluginParams$: Observable<GridPlotPluginParams>
 }): Observable<ComputedDatumGrid[][]> => {
-  // 只依賴會影響資料計算的欄位（visibleFilter），避免 styles 之類的樣式更新
+  // 只依賴篩選與分面，避免 styles 之類的樣式更新
   // 也觸發整份資料重新計算，造成不必要的重繪與動畫
   const visibleFilter$ = pluginParams$.pipe(
     map(pluginParams => pluginParams.visibleFilter),
@@ -73,15 +72,18 @@ export const gridComputedDataObservable = ({ selectedGridData$, pluginParams$ }:
   )
   return combineLatest({
     selectedGridData: selectedGridData$,
-    visibleFilter: visibleFilter$
+    visibleFilter: visibleFilter$,
+    separateBy: pluginParams$.pipe(map(p => p.separateBy), distinctUntilChanged())
   }).pipe(
     debounceTime(0),
-    map(({ selectedGridData, visibleFilter }) => {
+    map(({ selectedGridData, visibleFilter, separateBy }) => {
       return selectedGridData
         .map((data) => {
           return data.map((datum, index) => {
             return {
               ...datum,
+              // Keep the emitting panel on the render datum, even with multiple plots on one dataset.
+              ...(separateBy === 'series' ? { panelBy: separateBy } : {}),
               visible: visibleFilter ? Boolean(visibleFilter(datum)) : true,
             }
           })
@@ -258,81 +260,28 @@ export const gridSeriesLabelsObservable = ({ computedData$ }: { computedData$: O
   )
 }
 
-export const gridVisibleComputedDataObservable = ({ computedData$ }: { computedData$: Observable<ComputedData<'grid'>> }) => {
-  return computedData$.pipe(
-    map(data => {
-      const visibleComputedData = data
-        .map(d => {
-          return d.filter(_d => {
-            return _d.visible == true
-          })
-        })
-        .filter(d => d.length)
-      return visibleComputedData
-    })
-  )
+// Hidden series still own their slot in a faceted layout. Compact only in
+// merged mode, where bars share a category and adjust their group width.
+function visibleSeries<T extends { visible: boolean }>(rows$: Observable<T[][]>, split$: Observable<boolean>) {
+  return combineLatest([rows$, split$]).pipe(map(([rows, split]) => {
+    const visible = rows.map(series => series.filter(d => d.visible))
+    return split ? visible : visible.filter(series => series.length)
+  }))
 }
 
-export const gridVisibleComputedAxesDataObservable = ({ computedAxesData$ }: { computedAxesData$: Observable<ComputedAxesDataGrid> }) => {
-  return computedAxesData$.pipe(
-    map(data => {
-      const visibleComputedData = data
-        .map(d => {
-          return d.filter(_d => {
-            return _d.visible == true
-          })
-        })
-        .filter(d => d.length)
-      return visibleComputedData
-    })
-  )
-}
+export const gridVisibleComputedDataObservable = ({ computedData$, split$ = of(false) }: {
+  computedData$: Observable<ComputedData<'grid'>>
+  split$?: Observable<boolean>
+}) => visibleSeries(computedData$, split$)
 
-// 所有container位置（對應series）
-export const gridContainerPositionObservable = ({ selectedGridData$, pluginParams$, layout$ }: {
-  selectedGridData$: Observable<ModelDataGrid>
-  pluginParams$: Observable<GridPlotPluginParams>
-  layout$: Observable<Layout>
-}): Observable<ContainerPositionScaled[]> => {
-
-  const gridContainerPosition$ = combineLatest({
-    selectedGridData: selectedGridData$,
-    pluginParams: pluginParams$,
-    layout: layout$,
-  }).pipe(
-    // Update panel transforms in the same turn as the candidate layout.
-    map(data => {
-      
-      // 無資料時回傳預設container位置
-      if (data.selectedGridData.length === 0) {
-        const defaultPositionArr: ContainerPositionScaled[] = [
-          {
-            "slotIndex": 0,
-            "rowIndex": 0,
-            "columnIndex": 0,
-            "translate": [0, 0],
-            "scale": [1, 1]
-          }
-        ]
-        return defaultPositionArr
-      }
-      if (data.pluginParams.separateSeries) {
-        // -- 依slotIndexes計算 --
-        return calcContainerPositionScaled(data.layout, data.pluginParams.container, data.selectedGridData.length)
-      } else {
-        // -- 無拆分 --
-        const gridContainerPositionArr = calcContainerPositionScaled(data.layout, data.pluginParams.container, 1)
-        return data.selectedGridData.map((d, i) => gridContainerPositionArr[0]) // 每個series相同位置
-      }
-    })
-  )
-
-  return gridContainerPosition$
-}
+export const gridVisibleComputedAxesDataObservable = ({ computedAxesData$, split$ }: {
+  computedAxesData$: Observable<ComputedAxesDataGrid>
+  split$: Observable<boolean>
+}) => visibleSeries(computedAxesData$, split$)
 
 // -- 堆疊（stackNormalize、stackOffset、stackGroups；計算見 utils/stackLayout.ts） --
 
-/** 堆疊計算結果；separateSeries 時不堆疊（起點為 0），mirrorSeries 的 series 以負值堆疊 */
+/** 堆疊計算結果；依系列分面時不堆疊（起點為 0），mirrorSeries 的 series 以負值堆疊 */
 export const stackLayoutObservable = ({ computedData$, isSeriesSeprate$, pluginParams$ }: {
   computedData$: Observable<ComputedData<'grid'>>
   isSeriesSeprate$: Observable<boolean>
@@ -371,7 +320,7 @@ export const stackLayoutObservable = ({ computedData$, isSeriesSeprate$, pluginP
   )
 }
 
-/** 堆疊後的資料：value 為堆疊後的終點（StackedValueAxis 使用）；separateSeries 時為原始資料 */
+/** 堆疊後的資料：value 為堆疊後的終點（StackedValueAxis 使用）；依系列分面時為原始資料 */
 export const computedStackedDataObservables = ({ isSeriesSeprate$, computedData$, stackLayout$ }: {
   isSeriesSeprate$: Observable<boolean>
   computedData$: Observable<ComputedData<'grid'>>
@@ -854,7 +803,7 @@ export const gridGraphicReverseScaleObservable = ({ gridContainerPosition$, grid
 
 /** 是否為百分比堆疊（stackNormalize 或 stackOffset: 'expand'，且未分開 series） */
 export function isStackNormalized (params: GridPlotPluginParams): boolean {
-  return !params.separateSeries && (params.stackNormalize === true || params.stackOffset === 'expand')
+  return params.separateBy === 'none' && (params.stackNormalize === true || params.stackOffset === 'expand')
 }
 
 /**

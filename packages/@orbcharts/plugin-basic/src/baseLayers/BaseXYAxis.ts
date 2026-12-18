@@ -1,11 +1,10 @@
 import { createPanelTitles } from '../utils/axis/panelTitles'
 import * as d3 from 'd3'
-import { combineLatest, debounceTime, type Observable, Subject, takeUntil } from 'rxjs'
+import { combineLatest, debounceTime, filter, type Observable, Subject, takeUntil } from 'rxjs'
 import type { Theme } from '@orbcharts/core'
-import type { ComputedData, ContainerPositionScaled, ContainerSize, Layout, Padding } from '../types'
+import type { ContainerPositionScaled, ContainerSize, Layout, Padding } from '../types'
 import type { BaseXYAxisParams } from './types'
 import { createClassName, getColor } from '../utils/orbchartsUtils'
-import { multivariateContainerSelectionsObservable } from '../utils/multivariateObservables'
 import { fontSizePxObservable } from '../utils/observables'
 import { parseTickFormatValue } from '../utils/d3Utils'
 import { resolveValueTickValues, resolveDeprecatedNull } from '../utils/autoTicks'
@@ -18,13 +17,12 @@ export interface BaseXYAxisContext {
   pluginName: string
   layerName: string
   layerParams$: Observable<BaseXYAxisParams>
-  computedData$: Observable<ComputedData<'multivariate'>>
   isSeriesSeprate$: Observable<boolean>
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>
   theme$: Observable<Theme>
-  onRequiredPaddingChange?: (padding: Padding, layout?: Layout) => void
-  layout$?: Observable<Layout>
+  onRequiredPaddingChange?: (padding: Padding, layout?: Layout, shared?: Padding) => void
+  layout$: Observable<Layout>
 }
 
 export function createBaseXYAxis(context: BaseXYAxisContext, dimension: 'x' | 'y',
@@ -38,33 +36,41 @@ export function createBaseXYAxis(context: BaseXYAxisContext, dimension: 'x' | 'y
   const titleClass = createClassName(pluginName, layerName, dimension + 'Label')
   const owner = selection.node()!
   const titles = createPanelTitles(owner, titleClass, duration => rendered$.next(duration))
-  const containers$ = multivariateContainerSelectionsObservable({ ...context, clipPathID: null })
+  const containerClass = createClassName(pluginName, layerName, 'container')
   let previousSize: ContainerSize | undefined
   let padding: Padding
 
   // Measure the same tick set and title that were drawn for this layout.
   if (onRequiredPaddingChange) {
-    renderedAxisPaddingObservable(layout$, rendered$, () => owner,
-      () => {
-        titles.measure()
-        return selection.selectAll<SVGTextElement, unknown>(`g.${titleClass} text, g.${axisClass} .tick text`).nodes()
-      })
-      .pipe(takeUntil(destroy$))
-      .subscribe(measured => onRequiredPaddingChange(maxPadding([padding, measured.padding]), measured.layout))
+    renderedAxisPaddingObservable(layout$, rendered$, () => owner, ({ panelPadding }) => titles.measure(axisClass, panelPadding))
+      .pipe(filter(({ layout }) => titles.matches(layout)), takeUntil(destroy$))
+      .subscribe(measured => onRequiredPaddingChange(maxPadding([padding, measured.padding]), measured.layout, measured.shared))
   }
 
   combineLatest({
-    positions: context.containerPosition$, containers: containers$, size: context.containerSize$, params: context.layerParams$,
+    layout: layout$, split: context.isSeriesSeprate$,
+    positions: context.containerPosition$, size: context.containerSize$, params: context.layerParams$,
     position: position$, scale: scale$, duration: duration$, theme: theme$, fontSizePx: fontSizePxObservable(theme$)
   }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(data => {
-    const { containers, params, theme, scale, size, position, fontSizePx } = data
+    const { params, theme, scale, size, position, fontSizePx } = data
     const { width, height } = size
+    const axisLength = horizontal ? width : height
+    // Scale construction is debounced. An old range must not consume the
+    // resize, or the next render will animate ticks across a settled panel.
+    if (scale.range()[horizontal ? 1 : 0] !== axisLength) return
+    const slots = data.split ? data.positions : data.positions.slice(0, 1)
+    const previous = selection.selectAll<SVGGElement, ContainerPositionScaled>('g.' + containerClass)
+    // A new slot has no old axis to animate from, even if its size is unchanged.
+    const countChanged = previous.size() !== slots.length
+    const containers = previous.data(slots, d => d.slotIndex)
+      .join('g').attr('class', containerClass)
+      .attr('transform', d => 'translate(' + d.translate.join(',') + ')')
     const resized = previousSize?.width !== width || previousSize?.height !== height
     previousSize = size
     const format = (value: number) => String(parseTickFormatValue(value, params.tickFormat))
     const ticks = resolveValueTickValues({
       domain: scale.domain(), ticks: resolveDeprecatedNull(params.ticks, `${pluginName}.${layerName}`, 'ticks'),
-      axisLength: horizontal ? width : height, format, fontSizePx, rotate: 0, isVerticalAxis: !horizontal
+      axisLength, format, fontSizePx, rotate: 0, isVerticalAxis: !horizontal
     })
     const required = axisRequiredPadding({
       position, texts: ticks.map(format), fontSizePx, rotate: 0, tickPadding: params.tickPadding,
@@ -72,7 +78,7 @@ export function createBaseXYAxis(context: BaseXYAxisContext, dimension: 'x' | 'y
     })
     // Commit a changing layout immediately, before a viewport transition can
     // start a second resize while the user is dragging.
-    const relayout = resized || !padding || !isSamePadding(required, padding) || owner.parentElement?.style.visibility === 'hidden'
+    const relayout = resized || countChanged || !padding || !isSamePadding(required, padding) || owner.parentElement?.style.visibility === 'hidden'
     padding = required
     const duration = relayout || directPanUpdates.has(scale) ? 0 : data.duration
     const groups = containers.selectAll<SVGGElement, string>(`g.${axisClass}G`)
@@ -95,7 +101,8 @@ export function createBaseXYAxis(context: BaseXYAxisContext, dimension: 'x' | 'y
     // Scatter panels already use the individual container size. The outer
     // group translates them but does not apply the GridPlot scale.
     titles.update(params, theme, position, horizontal ? 'left' : 'bottom',
-      [dx, position === 'bottom' ? dy : -dy], axes.nodes(), data.positions, size, duration, false)
+      [dx, position === 'bottom' ? dy : -dy], axes.nodes(), data.positions,
+      data.split ? data.layout : size, duration, { scaled: false, scope: data.split ? 'shared' : 'panel' })
     rendered$.next(duration)
   })
 

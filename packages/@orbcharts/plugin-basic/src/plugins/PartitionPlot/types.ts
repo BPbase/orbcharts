@@ -1,3 +1,4 @@
+import type { PanelLabelParams, SeparateBy } from '../../utils/panel/grouping'
 
 import { Observable } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
@@ -36,11 +37,7 @@ export interface PartitionPlotPluginParams {
   // seriesLabels: string[]
   container: Container
   /** 分圖依據，none 合併繪製；name、category、series 各值各佔一格。 */
-  separateBy: 'none' | 'name' | 'category' | 'series'
-  /** @deprecated 改用 separateBy: "series"。 */
-  separateSeries: boolean
-  /** @deprecated 改用 separateBy: "name"。 */
-  separateName: boolean
+  separateBy: SeparateBy
   // sumSeries: boolean
   datasetIndex: number
 }
@@ -204,7 +201,4 @@ export interface PartitionPlotLiquidFillParams {
   labelVisible: boolean
 }
 
-export interface PartitionPlotPanelLabelParams {
-  /** 面板標題文字顏色。 */
-  labelColorType: ColorType
-}
+export interface PartitionPlotPanelLabelParams extends PanelLabelParams {}

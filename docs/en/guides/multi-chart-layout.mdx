@@ -11,7 +11,7 @@ related:
 
 # Multi-Chart Layout
 
-To compare several series side by side, give each series its own panel within one chart. In GridPlot, `separateSeries: true` splits the selected dataset by series; `container` arranges the resulting panels in a grid.
+To compare several series side by side, give each series its own panel within one chart. In GridPlot, `separateBy: 'series'` splits the selected dataset by series; `container` arranges the resulting panels in a grid.
 
 ## The container parameter
 
@@ -22,7 +22,7 @@ To compare several series side by side, give each series its own panel within on
 | `columnGap` | `number \| 'auto'` | `'auto'` | column gap |
 | `rowGap` | `number \| 'auto'` | `'auto'` | row gap |
 
-The default grid has one column and one row.
+`container` controls layout. Choose a grouping field with [`separateBy`](/docs/api/plugin-api). If the number of panels exceeds the number of slots, the chart recalculates the grid dimensions. Otherwise it preserves the specified grid. Unused slots ignore zoom and pointer input.
 
 ## Laying out two columns
 
@@ -33,30 +33,64 @@ import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
 import { GridPlot } from '@orbcharts/plugin-basic'
 
+const plot = new GridPlot({
+  separateBy: 'series',
+  PanelLabel: {},
+  Bar: {},
+  CategoryAxis: { title: 'Quarter' },
+  ValueAxis: { title: 'Revenue (USD thousands)' },
+  container: {
+    columns: 2,
+    rows: 2,
+    columnGap: 40,
+  },
+})
+
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new GridPlot({
-      separateSeries: true,
-      Bar: {},
-      CategoryAxis: {},
-      ValueAxis: {},
-      container: {
-        columns: 2,
-        rows: 2,
-        columnGap: 40,
-      },
-    }),
+    plot,
   ],
 })
 ```
 
-Each panel shows bars and axes for one series. To switch between bars and lines in place, see [Layer visibility](/docs/guides/layer-visibility). To overlay two measures, see [Mapping data to multiple plugins](/docs/guides/combining-datasets).
+`PanelLabel` shows the series name above each panel. All panels share the value scale and category order. “Quarter” is centered below the grid, and “Revenue (USD thousands)” is centered on its left. Each panel retains its own ticks and tick labels. Call `plot.updateParams({ separateBy: 'none' })` to combine all series into one plot. Switching back to `'series'` restores the grid and title settings.
 
-> **Tip**: Leaving `columnGap` and `rowGap` at the default `'auto'` distributes the gaps automatically; for precise control, set a number (pixels) instead.
+[RangePlot](/docs/plugins/range-plot) supports series panels for range areas, floating bars and candlesticks. Panels share the category order, zoom window and value scale. A month missing from one series keeps its place.
 
-> **Note**: Subcharts split the space within the container evenly, so **the container still needs an explicit width and height** (see [Responsive Sizing](/docs/guides/responsive)). The denser the grid, the smaller each subchart, so keep enough overall size.
+[ScatterPlot](/docs/plugins/scatter-plot) supports series and category panels with shared X and Y scales. If regions are categories and channels are series, set `separateBy: 'category'` to compare channels within each region.
+
+[PartitionPlot](/docs/plugins/partition-plot) additionally groups by `'category'` or `'name'`. For example, compare sales channels by region with one pie per region. Each pie computes shares from its own visible observations.
+
+To switch between bars and lines in place, see [Layer visibility](/docs/guides/layer-visibility). To overlay two measures, see [Mapping data to multiple plugins](/docs/guides/combining-datasets).
+
+## Panel spacing and titles
+
+Set the [container dimensions](/docs/guides/responsive) first. In GridPlot, RangePlot and ScatterPlot, automatic gaps accommodate adjacent ticks and labels plus 8 px. Enabling `PanelLabel` increases the extra row spacing to 16 px. The extra column spacing stays at 8 px. A pixel value replaces the automatic gap in that direction. Each row still reserves its header height.
+
+Shared axis titles are centered around the grid by default. Calling `plot.hide('PanelLabel')` hides panel names while keeping the shared axis titles. If you adjusted title alignment, offsets or spacing manually, check their positions after upgrading.
+
+## Migrating panel settings from v5
+
+These changes apply to the next major release after v5. Update constructor arguments, `updateParams()` calls and saved JSON, then remove the old fields. The library does not convert them automatically.
+
+| v5 setting | Replacement |
+|---|---|
+| Only `separateSeries: true` in GridPlot, ScatterPlot or PartitionPlot | `separateBy: 'series'` |
+| Only `separateName: true` in PartitionPlot | `separateBy: 'name'` |
+| Faceting disabled | `separateBy: 'none'` or omit it at construction. |
+
+PartitionPlot already supported `separateBy` in v5. If you mixed it with the old flags, keep an explicit mode other than `'none'`. If the mode was omitted or set to `'none'`, migrate the grouping produced by the flags.
+
+**The combined series and name mode has no direct replacement.** If two series both contain January, `'name'` puts both January items in the same panel. With `'series'` each panel contains all months of a single series. Use separate charts if each combination needs its own panel.
+
+Check `separateBy === 'series'` for series panels. To detect any faceting mode, check that the result of `plot.getParams()` contains the field and its value differs from `'none'`.
+
+```ts
+const params = plot.getParams()
+const isFaceted = 'separateBy' in params && params.separateBy !== 'none'
+```
 
 ## Related
 

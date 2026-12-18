@@ -3981,7 +3981,6 @@ export default function GridPlotPage() {
       //   columnGap: 'auto',
       //   rowGap: 'auto',
       // },
-      // separateSeries: false,
       // datasetIndex: 0
     //   visibleFilter: (datum) => datum.value <= 5
     })

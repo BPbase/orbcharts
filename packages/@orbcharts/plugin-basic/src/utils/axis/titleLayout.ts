@@ -18,7 +18,7 @@ export function resolveAxisTitle(params: PositionedAxisTitleParams, side: AxisPo
   const rotate = params.titleRotate !== 'auto' ? params.titleRotate
     : !center || horizontal ? 0 : side === 'left' ? -90 : 90
   const anchor = params.titleTextAnchor !== 'auto' ? params.titleTextAnchor
-    : center ? 'middle' : horizontal && position === 'start' ? 'end' : 'start'
+    : center ? 'middle' : horizontal ? position : 'start'
   return { side, horizontal, position, rotate, anchor, padding: params.titlePadding }
 }
 
@@ -46,11 +46,9 @@ export function placeAxisTitle(style: ReturnType<typeof resolveAxisTitle>, box: 
   const start = position === 'start'
   let x: number, y: number
   if (horizontal) {
-    x = center ? width / 2 : start ? -ticks.left - padding : width + ticks.right + padding
-    // Align the outer edge with the tick row. For an end title the gap
-    // belongs along the axis, so changing it should not shift the row.
-    const rowDepth = ticks[side] - (bounds.bottom - bounds.top)
-    const depth = center ? ticks[side] + padding : rowDepth >= 0 ? rowDepth : padding
+    // Keep horizontal titles on their own row, aligned to the physical plot edge.
+    x = center ? width / 2 : start ? 0 : width
+    const depth = ticks[side] + padding
     y = side === 'top' ? -depth - bounds.bottom : height + depth - bounds.top
   } else if (center) {
     x = side === 'left' ? -ticks.left - padding - bounds.right : width + ticks.right + padding - bounds.left

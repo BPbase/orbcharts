@@ -173,8 +173,6 @@ These parameters affect the whole PartitionPlot's behavior, listed alongside Lay
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for Waffle, Funnel, ProgressRing, LiquidFill and GaugeNeedle. Can be switched at runtime. Bubble, Pie and Rose support svg only. |
 | `sort` | `((a, b) => number) \| null` | `null` | Data sort function; `null` means no sorting |
 | `separateBy` | `'none' \| 'series' \| 'category' \| 'name'` | `'none'` | Select the grouping field for each panel. Defaults to one combined panel. |
-| `separateSeries` (deprecated) | `boolean` | `false` | Whether to draw each series separately |
-| `separateName` (deprecated) | `boolean` | `false` | Whether to draw separately by name |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
@@ -237,7 +235,11 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 ### PanelLabel
 
-Shows the grouping value above each panel. `labelColorType` defaults to `'primary'`. Combining the panels also removes the headings and their reserved space.
+Centers the grouping value horizontally and vertically in a header twice the theme font size above each panel. `labelColorType` defaults to `'primary'`. Combining the panels also removes the headings and their reserved space.
+
+In combined mode the plot uses the entire area and retains the `container` settings for later. Long panel titles are truncated with an ellipsis. The SVG `aria-label` retains the full name.
+
+> **Upgrading from v5**　Remove `separateSeries` and `separateName`. Replace each flag used alone with `separateBy: 'series'` or `separateBy: 'name'` respectively. Use `'none'` to combine panels. There is no exact replacement for grouping by both fields. See [Migrating panel settings](/docs/guides/multi-chart-layout).
 
 ### PieLabel
 
@@ -332,8 +334,6 @@ interface PartitionPlotPluginParams {
   container: Container
   sort: ((a: ComputedDatumSeries, b: ComputedDatumSeries) => number) | null
   separateBy: 'none' | 'series' | 'category' | 'name'
-  separateSeries: boolean
-  separateName: boolean
   datasetIndex: number
 }
 
@@ -359,5 +359,5 @@ new PartitionPlot(params?: DeepPartial<PartitionPlotPluginParams & PartitionPlot
 ## Related
 
 - [Data Formats Overview](/docs/data-formats/overview)
-- [Legend](/docs/plugins/legend) — add an interactive legend
+- [Legend](/docs/plugins/legend) — add a shared legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip

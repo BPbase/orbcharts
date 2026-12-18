@@ -1,6 +1,6 @@
 ---
 title: Legend
-description: Legend 是工具型 Plugin，為任何圖表加入可互動的圖例，可點擊切換 series 的顯示。
+description: Legend 為圖表顯示系列、類別或連續色階圖例。
 nav:
   group: Plugins
   order: 10
@@ -12,7 +12,7 @@ related:
 
 # Legend
 
-`Legend` 是一個工具型 Plugin，適用於**所有圖表**。它會自動讀取當前資料的 `series`，產生對應的圖例。圖例可點擊以切換各 series 的顯示，並透過事件通知其他 Plugin 一同更新。
+`Legend` 是所有圖表都能使用的工具型 Plugin。它會依資料與配色設定產生圖例。分面圖共用一份圖例，讓讀者可以對照各格的顏色。
 
 Legend 只有單一 Layer（同名的 `Legend`），預設即會顯示，因此通常 `new Legend()` 就能使用。
 
@@ -33,11 +33,12 @@ const data: RawData = [
   { series: 'B', category: 'category2', value: 80 },
 ]
 
+const plot = new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+    plot,
     new Legend({ Legend: { placement: 'top' } }),
   ],
 })
@@ -54,7 +55,7 @@ new Legend()                                   // 預設置於下方
 new Legend({ Legend: { placement: 'top' } })   // 置於上方
 ```
 
-> **提示**：圖例會自動依當前資料的 `series` 產生項目；點擊某個項目可切換該 series 的顯示，並通知同一張圖中的其他 Plugin。
+若要隱藏某個系列，在繪圖 Plugin 設定 `visibleFilter`，例如 `plot.updateParams({ visibleFilter: d => d.series !== 'B' })`。圖例項目本身沒有內建點擊開關。
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 

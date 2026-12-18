@@ -31,7 +31,7 @@ new GridPlot({ Line: {}, CategoryAxis: {}, ValueAxis: {} })
 2. 若**完全不指定任何 Layer**（例如 `new GridPlot()`），則顯示該 Plugin 的**系統預設 Layer**（每個 Plugin 頁面會標明預設顯示哪些）。
 3. Plugin 層級的參數（如 `direction`、`styles`、`container`）**不算** Layer 名稱，不影響顯示哪些 Layer。
 
-> **提示**：Layer 名稱一律為大寫開頭（`Bar`、`ValueAxis`）；Plugin 層級參數為小寫開頭（`direction`、`separateSeries`）。兩者可同時出現在同一個參數物件中。
+> **提示**：Layer 名稱一律為大寫開頭（`Bar`、`ValueAxis`）；Plugin 層級參數為小寫開頭（`direction`、`separateBy`）。兩者可同時出現在同一個參數物件中。
 
 ### 動態切換 Layer
 
@@ -136,9 +136,21 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 
 刻度文字往軸兩端的溢出（例如旋轉的標籤、位於端點的長標籤）會在刻度動畫結束後依實際繪製結果量測，因此初次繪製後版面可能會再微調一次；使用 CategoryZoom 拖曳時，端點的標籤改變也可能讓兩側留白跟著調整。
 
+### `separateBy`
+
+`datasetIndex` 選擇一份資料集，`separateBy` 決定如何將其中的資料分成面板。下列 Plugin 預設都使用 `'none'`，將資料合併在同一繪圖區。`ScatterPlotWithHexbin` 沿用 ScatterPlot 的選項。
+
+| Plugin | 可用的分面模式 | 每格呈現的資料 |
+|---|---|---|
+| [GridPlot](/docs/plugins/grid-plot)、[RangePlot](/docs/plugins/range-plot) | `'series'` | 一個系列，保留共用的類別順序。 |
+| [ScatterPlot](/docs/plugins/scatter-plot) | `'series'`、`'category'` | 一個系列或類別的觀測值。依類別分面時，每格可含多個系列。 |
+| [PartitionPlot](/docs/plugins/partition-plot) | `'series'`、`'category'`、`'name'` | 所選欄位值相同的資料項目。 |
+
+`PanelLabel` 是獨立的 Layer，預設關閉。加入 `PanelLabel: {}` 可在各格上方顯示分組名稱。呼叫 `plot.updateParams({ separateBy: 'none' })` 會撤回標題佔位，保留 Layer 與欄列設定。範例和舊版設定的轉換方式見[多圖表佈局](/docs/guides/multi-chart-layout)。
+
 ### `container`（Container）
 
-控制多圖表佈局（在同一張圖中以網格排列多個相同類型的圖表）。
+啟用分面時，`container` 按列排列面板。若指定的格數不足，會依面板數自動計算欄列。
 
 | 屬性 | 型別 | 預設值 | 說明 |
 |---|---|---|---|

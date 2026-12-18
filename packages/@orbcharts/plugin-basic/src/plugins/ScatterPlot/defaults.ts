@@ -1,3 +1,4 @@
+import { DEFAULT_SEPARATE_BY } from '../../utils/panel/grouping'
 import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
 import { NUMERIC_AXIS_STYLE } from '../../const/axisDefaults'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
@@ -22,7 +23,7 @@ export const DEFAULT_SCATTER_PLOT_PARAMS: ScatterPlotPluginParams = {
   container: { ...DEFAULT_CONTAINER },
   xScale: { ...DEFAULT_X_Y_AXIS },
   yScale: { ...DEFAULT_X_Y_AXIS },
-  separateSeries: false,
+  separateBy: DEFAULT_SEPARATE_BY,
   datasetIndex: 0,
   graphicRenderer: 'canvas',
   autoplay: true,

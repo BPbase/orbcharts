@@ -127,12 +127,12 @@ export function createGridValueAxis(layerName: 'ValueAxis' | 'StackedValueAxis')
         gridAxesTransform$: gridAxesTransform$,
         gridAxesReverseTransform$: gridAxesReverseTransform$,
         gridAxesSize$: context.measurementAxesSize$,
-        gridContainerPosition$: context.gridContainerPosition$,
+        gridContainerPosition$: context.measurementPositions$,
         isSeriesSeprate$: context.isSeriesSeprate$,
         categoryAxisPosition$: context.categoryAxisPosition$,
         valueAxisPosition$: valueAxisPosition$,
         // 回報刻度與軸標題需要的留白，GridPlot 會據以自動加大 layout 的 padding
-        onRequiredPaddingChange: (padding, layout) => context.updateAxisRequiredPadding(layerName, padding, layout),
+        onRequiredPaddingChange: (padding, layout, shared) => context.updateAxisRequiredPadding(layerName, padding, layout, shared),
         layout$: context.measurementLayout$,
       })
 

@@ -12,7 +12,7 @@ import {
 import type { BaseLayerFn } from '../types/BaseLayer'
 import { createValueToAxisScale } from '../utils/d3Scale'
 import type { CategoryLinkController, PlotArea } from '../utils/categoryLink'
-import { isPointInPlotAreas } from '../utils/categoryLink'
+import { panelAt, rebaseZoomOffset } from '../utils/panel/layout'
 import { registerZoomTarget } from '../utils/zoomDispatcher'
 
 // 類別索引的縮放（GridPlot、RankPlot、RangePlot 的 CategoryZoom 共用）
@@ -87,7 +87,8 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
         minValue: 0,
         axisWidth: data.axisWidth,
         scaleDomain: [categoryScaleDomainMin, categoryScaleDomainMax],
-        scaleRange: [0, 1]
+        scaleRange: [0, 1],
+        reverse: data.initCategoryAxis.reverse
       })
     })
   )
@@ -122,10 +123,31 @@ export const createBaseCategoryZoom: BaseLayerFn<BaseCategoryZoomContext> = ({
     }
   })
 
+  let activeArea: PlotArea | undefined
+  let previousRange: number[] | undefined
   const rootNode = rootSelection.node() as Element | null
   const unregister = rootNode
     ? registerZoomTarget(rootNode, {
-      hitTest: (x, y) => isPointInPlotAreas(x, y, linkedPlotAreas),
+      hitTest: (x, y) => {
+        activeArea = panelAt(linkedPlotAreas, x, y)
+        return !!activeArea
+      },
+      prepareTransform: current => {
+        if (!zoomState || !activeArea) return current
+        const { shadowScale, isHorizontal } = zoomState
+        const start = isHorizontal ? activeArea.x : activeArea.y
+        const end = start + (isHorizontal ? activeArea.width : activeArea.height)
+        const [a, b] = shadowScale.range()
+        const next = a > b ? [end, start] : [start, end]
+        shadowScale.range(next)
+        const prior = previousRange
+        previousRange = next
+        if (!prior || (prior[0] === next[0] && prior[1] === next[1])) return current
+        const axis = isHorizontal ? 'x' : 'y'
+        const offset = rebaseZoomOffset(current[axis], current.k, prior, next)
+        lastTransform[axis] = offset
+        return new d3.ZoomTransform(current.k, isHorizontal ? offset : current.x, isHorizontal ? current.y : offset)
+      },
       onZoom: event => {
         if (!zoomState) return
         const { shadowScale, categoryMaxIndex, isHorizontal } = zoomState

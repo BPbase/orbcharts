@@ -275,7 +275,7 @@ Titles use bold text. The category title sits at the right. The rank title sits 
 |---|---|---|---|
 | `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
 | `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
-| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Text anchor. Centered titles use middle, left ends of horizontal axes use end and others use start. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Centered titles use `middle`. Horizontal titles sit beyond the ticks on a separate row, using `start` on the left and `end` on the right. Both ends of vertical axes use `start`. |
 | `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
 
 For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. Category offsets are `[x, -y]` at the top and `[x, y]` at the bottom. Rank offsets are `[-x, -y]`.

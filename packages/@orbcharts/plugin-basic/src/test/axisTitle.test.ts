@@ -31,7 +31,7 @@ describe('GridPlot axis titles', () => {
   it('chooses the end farthest from the partner, unless explicitly positioned', () => {
     for (const [side, partner, position, anchor] of [
       ['left', 'top', 'end', 'start'], ['right', 'bottom', 'start', 'start'],
-      ['bottom', 'left', 'end', 'start'], ['top', 'right', 'start', 'end']
+      ['bottom', 'left', 'end', 'end'], ['top', 'right', 'start', 'start']
     ] as const) {
       const auto = farTitlePosition(partner)
       expect(resolveAxisTitle(defaults, side, auto)).toMatchObject({ position, anchor, rotate: 0 })
@@ -47,8 +47,8 @@ describe('GridPlot axis titles', () => {
       expect(resolveAxisTitle(defaults, side, 'center')).toMatchObject({ anchor: 'middle', rotate: side === 'left' ? -90 : 90 })
     }
     for (const side of ['top', 'bottom'] as const) {
-      expect(resolveAxisTitle(defaults, side, 'end')).toMatchObject({ position: 'end', anchor: 'start', rotate: 0 })
-      expect(resolveAxisTitle({ ...defaults, titlePosition: 'start' }, side, 'end')).toMatchObject({ anchor: 'end' })
+      expect(resolveAxisTitle(defaults, side, 'end')).toMatchObject({ position: 'end', anchor: 'end', rotate: 0 })
+      expect(resolveAxisTitle({ ...defaults, titlePosition: 'start' }, side, 'end')).toMatchObject({ anchor: 'start' })
     }
     expect(resolveAxisTitle({ ...defaults, titlePosition: 'center', titleRotate: 0, titleTextAnchor: 'end' }, 'left', 'start'))
       .toMatchObject({ position: 'center', rotate: 0, anchor: 'end' })
@@ -68,10 +68,12 @@ describe('GridPlot axis titles', () => {
   it('adds the gap once beyond visible ticks and applies offset after rotation', () => {
     const ticks = { left: 42, top: 9, bottom: 36, right: 4 }
     const box = { x: -40, y: -12, width: 80, height: 16 }
-    // Horizontal end titles align with the outside of the tick row.
+    // The title gap changes the depth of the row, never its right edge.
     const end = resolveAxisTitle(defaults, 'bottom', 'end')
-    expect(placeAxisTitle(end, box, 300, 120, ticks, [0, 0])).toEqual({ x: 312, y: 152 })
-    expect(placeAxisTitle({ ...end, padding: 18 }, box, 300, 120, ticks, [0, 0])).toEqual({ x: 322, y: 152 })
+    expect(placeAxisTitle(end, box, 300, 120, ticks, [0, 0])).toEqual({ x: 300, y: 176 })
+    expect(placeAxisTitle({ ...end, padding: 18 }, box, 300, 120, ticks, [0, 0])).toEqual({ x: 300, y: 186 })
+    expect(placeAxisTitle(resolveAxisTitle(defaults, 'top', 'start'), box, 300, 120, ticks, [0, 0]))
+      .toEqual({ x: 0, y: -9 - 8 - 4 })
     const left = resolveAxisTitle(defaults, 'left', 'center')
     expect(placeAxisTitle(left, box, 300, 120, ticks, [3, 5]).x).toBeCloseTo(-42 - 8 - 4 + 3)
     expect(placeAxisTitle(left, box, 300, 120, ticks, [3, 5]).y).toBe(65)

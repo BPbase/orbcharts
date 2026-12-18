@@ -169,7 +169,7 @@ test.describe('GridPlot panel padding at Retina scale', () => {
       const labels = chart.locator(category + ' .tick text')
       await expect(labels.first()).toBeVisible()
       await expect.poll(() => labels.first().evaluate(n => n.getBoundingClientRect().top)).toBeGreaterThan(500)
-      const positions = await labels.evaluateAll(async nodes => {
+      const positions = () => labels.evaluateAll(async nodes => {
         const frames = new Set<string>()
         for (let i = 0; i < 60; i++) {
           await new Promise(requestAnimationFrame)
@@ -177,7 +177,14 @@ test.describe('GridPlot panel padding at Retina scale', () => {
         }
         return [...frames]
       })
-      expect(positions).toHaveLength(1)
+      const initial = await positions()
+      expect(initial).toHaveLength(1)
+      await page.evaluate(() => window.__visualShowPanelLabel!(false))
+      await expect(chart.locator('.orbcharts-GridPlot-PanelLabel text')).toHaveCount(0)
+      expect(await positions()).toHaveLength(1)
+      await page.evaluate(() => window.__visualShowPanelLabel!(true))
+      await expect(chart.locator('.orbcharts-GridPlot-PanelLabel text')).toHaveCount(3)
+      expect(await positions()).toEqual(initial)
     })
   }
 })

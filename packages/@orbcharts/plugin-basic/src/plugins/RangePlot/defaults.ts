@@ -1,3 +1,5 @@
+import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
+import { DEFAULT_SEPARATE_BY } from '../../utils/panel/grouping'
 import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
 import { CARTESIAN_AXIS_STYLE, NUMERIC_AXIS_STYLE } from '../../const/axisDefaults'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
@@ -13,6 +15,8 @@ import type {
 } from './types'
 
 export const DEFAULT_RANGE_PLOT_PLUGIN_PARAMS: RangePlotPluginParams = {
+  separateBy: DEFAULT_SEPARATE_BY,
+  container: DEFAULT_CONTAINER,
   styles: {
     padding: {
       top: 20,

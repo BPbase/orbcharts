@@ -36,7 +36,7 @@ function barView(index: number, locale: string) {
       CategoryAxis: { ...axes.CategoryAxis, tickPadding: 8 },
       ValueAxis: { ...axes.ValueAxis, titlePosition, tickPadding: 8 },
       container: { columnGap: layout.columnGap },
-      separateSeries: split,
+      separateBy: split ? 'series' as const : 'none' as const,
       direction: split ? 'left-right' as const : 'bottom-up' as const,
     },
   }
@@ -94,7 +94,7 @@ export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
           else legend.show('Legend')
         }
         chart.updateEncoding(view.encoding)
-        if (view.params.separateSeries !== last.params.separateSeries || view.params.ValueAxis.title !== last.params.ValueAxis.title) {
+        if (view.params.separateBy !== last.params.separateBy || view.params.ValueAxis.title !== last.params.ValueAxis.title) {
           plot.updateParams(view.params)
         }
       }

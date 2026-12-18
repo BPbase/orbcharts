@@ -1,3 +1,5 @@
+import type { SeriesPanelMode, PanelLabelParams, PanelHeading } from '../../utils/panel/grouping'
+import type { RangePanel } from '../../baseLayers/rangePanels'
 import type { CartesianAxisStyle, NumericAxisStyle, LegacyAxisParams } from '../../types/AxisParams'
 import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
@@ -11,6 +13,7 @@ import * as d3 from 'd3'
 import { Observable, Subject } from 'rxjs'
 import type { ColorType, EventData } from '@orbcharts/core'
 import type {
+  Container,
   ContainerPositionScaled,
   GraphicStyles,
   Layout,
@@ -35,6 +38,10 @@ export interface RangePlotExtendContext {
   fontSizePx$: Observable<number>
   containerSize$: Observable<ContainerSize>
   gridHighlight$: Observable<ComputedDatumMultivariate[]>
+  panelHeadings$: Observable<PanelHeading[]>
+  measurementPositions$: Observable<ContainerPositionScaled[]>
+  isSeriesSeprate$: Observable<boolean>
+  rangePanels$: Observable<RangePanel[]>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   seriesLabels$: Observable<string[]>
   categoryLabels$: Observable<string[]>  // 類別名稱（依 categoryIndex，所有 series 的類別）
@@ -51,7 +58,7 @@ export interface RangePlotExtendContext {
   gridAxesContainerSize$: Observable<ContainerSize>
   gridAxesTransform$: Observable<TransformData>
   gridAxesReverseTransform$: Observable<TransformData>
-  // value (X axis for horizontal chart)
+  // value → local Y coordinate before panel scaling
   filteredMinMaxValue$: Observable<[number, number]>
   valueScale$: Observable<d3.ScaleLinear<number, number>>
   // 資料圖形 layer 回報使用的維度（索引；傳入 null 表示撤回），數值軸的範圍依顯示中的 layer 使用的維度計算；
@@ -60,7 +67,7 @@ export interface RangePlotExtendContext {
   // 維度名稱（依 encoding.multivariate 的順序）
   dimensionNames$: Observable<string[]>
   // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
-  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout) => void
+  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout, shared?: Padding) => void
   // CategoryAxis 刻度文字的排版（未顯示 CategoryAxis 時為 null），供 CategoryGuide 的 labelRotate: 'auto' 對齊軸上的刻度文字
   categoryAxisTickLabelLayout$: Observable<CategoryAxisTickLabelLayout | null>
   updateCategoryAxisTickLabelLayout: (layout: CategoryAxisTickLabelLayout | null) => void
@@ -76,6 +83,10 @@ export interface RangePlotCategoryAxis {
 // ---- plugin params ----
 
 export interface RangePlotPluginParams {
+  /** 'none'（預設）合併所有系列，'series' 每個系列各一格，共用類別順序、縮放範圍與數值尺度。 */
+  separateBy: SeriesPanelMode
+  /** 分面時的欄列與間距。合併時保留設定，使用整個繪圖區。 */
+  container: Container
   /**
    * 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：
    * - 'auto'（預設）：與同一張圖中其他 'auto' 的類別軸 Plugin 同一組
@@ -101,6 +112,7 @@ export interface RangePlotPluginParams {
 // ---- all layer params ----
 
 export interface RangePlotAllLayerParams {
+  PanelLabel: PanelLabelParams
   RangeBar: RangePlotRangeBarParams
   CategoryAxis: RangePlotCategoryAxisParams
   CategoryZoom: RangePlotCategoryZoomParams

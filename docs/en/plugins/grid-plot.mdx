@@ -24,7 +24,7 @@ For monthly sales by store, choose **GridPlot** to compare amounts or trends alo
 
 **Data format:** `grid`
 
-When splitting by series, automatic row and column gaps reserve room for facing axis labels plus 8 px of spacing. Legend space is reserved at the outer edge. Set numeric container gaps to use fixed spacing.
+When faceting by series, `container.columnGap` and `container.rowGap` set to `'auto'` allow for adjacent ticks and labels plus 8 px. Showing `PanelLabel` increases the extra row spacing to 16 px. Column spacing stays at 8 px. A pixel value replaces the automatic gap in that direction. Each row still reserves its header. Shared axis titles and the legend take space only once around the grid.
 
 ## Supported charts
 
@@ -208,7 +208,7 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `direction` | `'bottom-up' \| 'top-down' \| 'left-right' \| 'right-left'` | `'bottom-up'` | Chart direction (axis origin and growth direction) |
-| `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
+| `separateBy` | `'none' \| 'series'` | `'none'` | Combine all series or draw one panel per series with shared scales. Set the layout with `container`. |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | Which Plugins share the category axis (zoom, guide, plot-area alignment): `'auto'` groups with other `'auto'` category-axis Plugins, `'none'` disables synchronization, any other string is a custom group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)) |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (bars, lines, points, etc.). Canvas makes zooming and updates much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, guides, labels, Legend, and Tooltip always render with svg and are not affected. Switch at runtime with `updateParams({ graphicRenderer })`. Layers that support canvas: `Bar`, `DivergingBar`, `StackedBar`, `TriangleBar`, `Line`, `Area`, `StackedArea`, `Point` |
@@ -262,6 +262,18 @@ Use `ticks: 'all'` for sample times or `'auto'` and `{ every, step }` for calend
 Each Layer has its own parameters. The main parameters and defaults of each Layer are listed below.
 
 > **About `ColorType`**: color-related parameters use `ColorType` (`'data'`, `'primary'`, etc.), mapping to the colors defined in the Theme. See [Theme](/docs/api/theme) for the full explanation.
+
+### PanelLabel
+
+Off by default. With `separateBy: 'series'`, add `PanelLabel: {}` to center the series name above each panel. Each header is twice the theme font size in height. The bold title is centered horizontally and vertically inside it. Long names are truncated with an ellipsis. Use `plot.hide('PanelLabel')` to release the space and `plot.show('PanelLabel')` to restore it.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `labelColorType` | `ColorType` | `'primary'` | Panel title color |
+
+Even a single series gets a title. Switching to `'none'` uses the full plot area and removes titles and their spacing. Series panels show raw values and suspend stacking and percentage normalization across series. Merging restores those settings. See [Multi-chart layout](/docs/guides/multi-chart-layout).
+
+> **Upgrading from v5**　Remove `separateSeries`. Replace `true` with `separateBy: 'series'` and `false` with `separateBy: 'none'` or omit it at construction. Update [saved settings and readback logic](/docs/guides/multi-chart-layout) too.
 
 ### Bar
 
@@ -466,7 +478,7 @@ interface GridPlotPluginParams {
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
   valueScale: ValueAxis
   categoryScale: GridCategoryScale
-  separateSeries: boolean
+  separateBy: 'none' | 'series'
   datasetIndex: number
   categoryLink: 'auto' | 'none' | string
   graphicRenderer: 'svg' | 'canvas'
@@ -477,6 +489,7 @@ interface GridPlotPluginParams {
 }
 
 interface GridPlotAllLayerParams {
+  PanelLabel: { labelColorType: ColorType }
   Bar: GridPlotBarParams
   Line: GridPlotLineParams
   Area: GridPlotAreaParams
@@ -554,14 +567,16 @@ For a 100% stacked area chart use `StackedArea`, `stackNormalize: true` and `Sta
 ## Related
 
 - [Data Formats Overview](/docs/data-formats/overview)
-- [Legend](/docs/plugins/legend) — add an interactive legend
+- [Legend](/docs/plugins/legend) — add a shared legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip
 
 ## Axis titles
 
 Set `title` independently on `CategoryAxis`, `ValueAxis` and `StackedValueAxis`. An empty string hides the title and releases its space. Titles use the theme font size, bold weight and the `primary` color. Hiding tick text keeps the title visible.
 
-With `titlePosition: 'auto'`, each title goes at the end farthest from the intersection of the axes. On a vertical bar chart the category title appears at the right and the value title at the top. On a horizontal bar chart (`direction: 'left-right'`), the value axis runs across the top, so the category title appears at the bottom and the value title at the right. Moving the value axis to the bottom (`opposite: true`) moves the category title to the top. At either end of a vertical axis, titles extend horizontally to the right.
+**When faceting by series**, each axis title appears once. Each panel retains its own ticks and tick labels. Horizontal titles are centered above or below the grid. Vertical titles are centered on the left (−90°) or right (+90°). These rules also apply to a single series in faceted mode. Set `titlePosition: 'end'` to align a shared horizontal title with the right edge of the grid. Toggling `PanelLabel` keeps the axis titles visible.
+
+**In a combined plot**, `titlePosition: 'auto'` places each title at the end farthest from the intersection of the axes. Horizontal titles have their own row beyond the ticks and extend inward from the plot edge. On a vertical bar chart the category title sits below the ticks on the right and the value title at the top. On a horizontal bar chart (`direction: 'left-right'`), the value axis runs across the top, so the category title appears at the bottom and the value title above the ticks on the right. Moving the value axis to the bottom (`opposite: true`) moves the category title to the top. At either end of a vertical axis, titles extend horizontally to the right.
 
 `'start'` fixes the title at the left or top and `'end'` at the right or bottom. To keep a horizontal bar chart’s category title at the top, set `CategoryAxis: { title: 'Quarter', titlePosition: 'start' }`. Reversing the data, changing the locale or resizing the container preserves the selected end.
 

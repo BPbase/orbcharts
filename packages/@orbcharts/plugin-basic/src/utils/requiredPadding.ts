@@ -187,8 +187,8 @@ export function renderedAxisPaddingObservable (
   layout$: Observable<Layout> | undefined,
   rendered$: Observable<number>,
   getGroup: () => SVGGElement | null,
-  getLabels: () => Element[]
-): Observable<{ padding: Padding, layout: Layout | undefined }> {
+  getLabels: (layout: Layout & { panelPadding?: Padding }) => { elements: Element[], shared?: Padding }
+): Observable<{ padding: Padding, shared?: Padding, layout: Layout | undefined }> {
   if (!layout$) return of({ padding: ZERO_PADDING, layout: undefined })
   return layout$.pipe(switchMap(layout => rendered$.pipe(
     switchMap(duration => duration > 0
@@ -196,8 +196,9 @@ export function renderedAxisPaddingObservable (
       : nextAnimationFrame(layout)),
     map(() => {
       const group = getGroup()
-      const padding = group ? measureOverflowPadding(group, getLabels(), layout.width, layout.height) : ZERO_PADDING
-      return { padding, layout }
+      if (!group) return { padding: ZERO_PADDING, layout }
+      const { elements, shared } = getLabels(layout)
+      return { padding: measureOverflowPadding(group, elements, layout.width, layout.height), shared, layout }
     })
   )))
 }

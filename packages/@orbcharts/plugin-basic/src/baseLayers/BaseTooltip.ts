@@ -2,16 +2,14 @@ import * as d3 from 'd3'
 import {
   combineLatest,
   map,
-  merge,
   filter,
-  switchMap,
+  withLatestFrom,
   debounceTime,
   takeUntil,
   Subject, 
   Observable,
-  distinctUntilChanged,
   of } from 'rxjs'
-import type { ColorType, EventData, RenderDatumBase, Theme } from '@orbcharts/core'
+import type { ColorType, EventData, Theme } from '@orbcharts/core'
 import type { BaseLayerFn } from '../types/BaseLayer'
 import type { Layout } from '../types/PluginParams'
 import type { ComputedDatum } from '../types'
@@ -264,20 +262,6 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
   const gClassName = createClassName(pluginName, layerName, 'g')
   const boxClassName = createClassName(pluginName, layerName, 'box')
 
-  // 事件觸發
-  const eventMouseover$: Observable<EventData<any>> = event$.pipe(
-    takeUntil(destroy$),
-    filter(d => d.eventName === 'mouseover' || d.eventName === 'mousemove'),
-    // distinctUntilChanged((prev, current) => prev.eventName === current.eventName)
-    // map(d => d as EventData<typeof chartType>)
-  )
-  const eventMouseout$: Observable<EventData<any>> = event$.pipe(
-    takeUntil(destroy$),
-    filter(d => d.eventName === 'mouseout'),
-    // distinctUntilChanged((prev, current) => prev.eventName === current.eventName)
-    // map(d => d as EventData<typeof chartType>)
-  )
-
   const fontSizePx$ = fontSizePxObservable(theme$)
 
   const tooltipStyle$: Observable<BaseTooltipStyle> = combineLatest({
@@ -323,6 +307,9 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
       //   return textToSvg(textArr, data.tooltipStyle)
       // }
       return (eventData: EventData) => {
+        const target = eventData.target as ComputedDatum<'grid' | 'multivariate'> | null
+        const seriesRows = target?.series ? data.SeriesDataMap.get(target.series) ?? [] : []
+        const categoryRows = target?.category ? data.CategoryDataMap.get(target.category) ?? [] : []
         const renderText: string | string[] = data.baseTooltipParams.renderFn(
           // mouseover事件的資料
           eventData,
@@ -345,8 +332,12 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
               measureTextWidth
             },
             styles: data.tooltipStyle,
-            seriesData: eventData.target?.series ? (data.SeriesDataMap.get(eventData.target.series) ?? []) : [],
-            categoryData: (eventData.target as RenderDatumBase<'grid'>).category ? (data.CategoryDataMap.get((eventData.target as RenderDatumBase<'grid'>).category) ?? []) : []
+            seriesData: target?.panelBy === 'category'
+              ? seriesRows.filter(row => row.category === target.category)
+              : seriesRows,
+            categoryData: target?.panelBy === 'series'
+              ? categoryRows.filter(row => row.series === target.series)
+              : categoryRows
           }
         )
         // string
@@ -370,58 +361,15 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
     })
   )
 
-  const mouseoverTooltipSvg$ = combineLatest({
-    event: eventMouseover$,
-    contentRenderFn: contentRenderFn$
-  }).pipe(
-    takeUntil(destroy$),
+  // Sample content and coordinates from the same event, including the
+  // first move between two panels with identically named observations.
+  event$.pipe(
+    filter(d => d.eventName === 'mouseover' || d.eventName === 'mousemove' || d.eventName === 'mouseout'),
     debounceTime(0),
-    map(d => d.contentRenderFn(d.event))
-  )
-
-  const mouseoutTooltipSvg$ = eventMouseout$.pipe(
-    takeUntil(destroy$),
-    map(d => '')
-  )
-
-  const svgString$ = merge(mouseoverTooltipSvg$, mouseoutTooltipSvg$)
-    .pipe(
-      takeUntil(destroy$),
-      distinctUntilChanged((a, b) => a === b)      
-    )
-
-  const eventTooltip$ = merge(eventMouseover$, eventMouseout$)
-    .pipe(
-      takeUntil(destroy$),
-      // filter(d => {
-      //   return (d.eventName === 'mouseover' || d.eventName === 'mousemove' || d.eventName === 'mouseout')
-      //     && d.event != undefined
-      // }),
-      // map(d => d.event!),
-    )
-
-  combineLatest({
-    svgString: svgString$,
-    layout: layout$,
-    tooltipStyle: tooltipStyle$,
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0),
-    switchMap(data => {
-      // 只當有event時才產生資料流
-      return eventTooltip$.pipe(
-        map(eventTooltip => {
-          return {
-            svgString: data.svgString,
-            layout: data.layout,
-            tooltipStyle: data.tooltipStyle,
-            eventTooltip: eventTooltip
-          }
-        })
-      )
-    })
-  ).subscribe(data => {
-    if (data.eventTooltip.eventName === 'mouseout') {
+    withLatestFrom(contentRenderFn$, layout$, tooltipStyle$),
+    takeUntil(destroy$)
+  ).subscribe(([event, renderContent, layout, tooltipStyle]) => {
+    if (event.eventName === 'mouseout') {
       removeTooltip(gClassName)
       return
     }
@@ -431,27 +379,13 @@ export const createBaseTooltip: BaseLayerFn<BaseTooltipContext> = ({
       layerName,
       gClassName,
       boxClassName,
-      rootWidth: data.layout.rootWidth,
-      rootHeight: data.layout.rootHeight,
-      svgString: data.svgString,
-      tooltipStyle: data.tooltipStyle,
-      event: data.eventTooltip.event as MouseEvent
+      rootWidth: layout.rootWidth,
+      rootHeight: layout.rootHeight,
+      svgString: renderContent(event),
+      tooltipStyle,
+      event: event.event as MouseEvent
     })
   })
-
-
-
-  // const chartType$ = eventMouseover$.pipe(
-  //   takeUntil(destroy$),
-  //   map(d => d.type),
-  //   distinctUntilChanged()
-  // )
-  
-  
-  // eventMouseover$.subscribe(event => {
-    
-  // })
-  
 
   return () => {
     destroy$.next(undefined)

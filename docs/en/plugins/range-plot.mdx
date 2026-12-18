@@ -73,6 +73,29 @@ Drawing a range takes several values, so Layers use `xxxDimensions` parameters t
 
 The value axis range is computed from the dimensions used by the visible Layers, so other dimensions in the data (such as volume) do not affect it.
 
+## Series panels
+
+Use cities as `series` and months as `category` to compare temperature ranges within one dataset. All panels share the category order, zoom window and value scale. Date categories stay evenly spaced.
+
+```ts
+const plot = new RangePlot({
+  separateBy: 'series',
+  container: { columns: 2, rows: 1 },
+  PanelLabel: {},
+  RangeArea: { rangeDimensions: ['low', 'high'] },
+  CategoryAxis: { title: 'Month' },
+  ValueAxis: { title: 'Temperature (°C)' },
+  CategoryGuide: {},
+  CategoryZoom: {}
+})
+```
+
+If only Taichung lacks March, Taipei still shows March and April stays aligned across panels. `RangeArea` leaves a gap for a missing month or bound. `RangeBar` and `Candlestick` center each mark in its panel. Call `plot.updateParams({ separateBy: 'none' })` to restore side-by-side marks and keep the grid settings for later.
+
+Panels share one legend. Hiding a series with `visibleFilter` preserves its slot. Tooltips show only the mark under the pointer. Guides and zoom stay synchronized across panels. Use `categoryLink` to link multiple plugins.
+
+Automatic gaps fit adjacent tick labels plus 8 px of space. With panel headings, rows get 16 px of extra space. Explicit pixel gaps replace automatic spacing along that direction and keep the heading area. See [Multi-chart layout](/docs/guides/multi-chart-layout).
+
 ## Layer visibility
 
 The Layers you list in the parameters are the ones shown. With no Layers (`new RangePlot()`), `RangeBar`, `CategoryAxis`, and `ValueAxis` are shown. See [Plugin API](/docs/api/plugin-api).
@@ -81,6 +104,8 @@ The Layers you list in the parameters are the ones shown. With no Layers (`new R
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `separateBy` | `'none' \| 'series'` | `'none'` | Combine series or show one panel per series. |
+| `container` | `Container` | `{ columns: 1, rows: 1, columnGap: 'auto', rowGap: 'auto' }` | Columns, rows and gaps for panels. The grid adjusts automatically if more cells are needed. |
 | `valueAxisPosition` | `'left' \| 'right'` | `'left'` | Position of the value axis |
 | `categoryScale` | `CategoryAxis` | See below | Category axis settings |
 | `valueScale` | `ValueAxis` | See below | Value axis settings |
@@ -105,6 +130,10 @@ The Layers you list in the parameters are the ones shown. With no Layers (`new R
 | `scaleRange` | `[number, number]` | `[0.05, 0.95]` | Proportion of the plot area used (5% margin at top and bottom) |
 
 ## Layer parameters
+
+### PanelLabel
+
+Off by default. Add `PanelLabel: {}` to center each series name above its panel. Long names are truncated with an ellipsis. `labelColorType` accepts a `ColorType` and defaults to `'primary'`. Combining series or calling `plot.hide('PanelLabel')` frees the heading space.
 
 ### RangeBar
 
@@ -211,6 +240,8 @@ Plugins in the same `categoryLink` group zoom together, and zooming works over a
 
 ```ts
 interface RangePlotPluginParams {
+  separateBy: 'none' | 'series'
+  container: Container
   styles: GraphicStyles
   visibleFilter: VisibleFilter<'multivariate'>
   valueAxisPosition: 'left' | 'right'
@@ -222,6 +253,7 @@ interface RangePlotPluginParams {
 }
 
 interface RangePlotAllLayerParams {
+  PanelLabel: { labelColorType: ColorType }
   RangeBar: RangePlotRangeBarParams
   Candlestick: RangePlotCandlestickParams
   RangeArea: RangePlotRangeAreaParams
@@ -238,13 +270,15 @@ new RangePlot(params?: DeepPartial<RangePlotPluginParams & RangePlotAllLayerPara
 
 `CategoryAxis`, `ValueAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
 
-Titles use bold text. Titles occupy opposite corners. A left value axis puts the category title at the right and the value title at the top left. A right value axis mirrors those positions. Set `titleTextAnchor: 'end'` on a left axis to extend its title to the left.
+In series panels, each axis title appears once, centered outside the entire grid by default. Each panel retains its own ticks, labels and grid lines.
+
+Titles use bold text. With combined series, titles occupy opposite corners. A left value axis puts the category title at the right and the value title at the top left. A right value axis mirrors those positions. Set `titleTextAnchor: 'end'` on a left axis to extend its title to the left.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
 | `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
-| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Text anchor. Centered titles use middle, left ends of horizontal axes use end and others use start. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Centered titles use `middle`. Horizontal titles sit beyond the ticks on a separate row, using `start` on the left and `end` on the right. Both ends of vertical axes use `start`. |
 | `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
 
 For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. Category and value offsets are `[x, y]` and `[x, -y]` for a left value axis, or `[-x, y]` and `[-x, -y]` for a right value axis.

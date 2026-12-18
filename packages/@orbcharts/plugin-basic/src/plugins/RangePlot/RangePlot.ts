@@ -2,11 +2,9 @@ import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
   shareReplay,
   map,
-  of,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
-  Subject,
   switchMap,
   BehaviorSubject
 } from 'rxjs'
@@ -15,10 +13,11 @@ import type { RangePlotExtendContext, RangePlotPluginParams, RangePlotAllLayerPa
 import type { CategoryAxisTickLabelLayout } from '../../baseLayers/BaseCategoryAxis'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { DEFAULT_RANGE_PLOT_PLUGIN_PARAMS } from './defaults'
-import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
+import { createPanelLabel } from '../../baseLayers/BasePanelLabel'
+import { createCartesianPanels } from '../../utils/panel/cartesian'
+import { SERIES_MODES, separateByRule } from '../../utils/panel/grouping'
+import { rangePanels } from '../../baseLayers/rangePanels'
 import {
-  containerSizeObservable,
-  layoutObservable,
   fontSizePxObservable,
   highlightObservable,
   seriesDataMapObservable
@@ -27,11 +26,9 @@ import {
   multivariateComputedDataObservable,
   seriesLabelsObservable,
   seriesVisibleComputedDataObservable,
-  seriesContainerPositionObservable,
   categoryScaleDomainValueObservable,
   ordinalScaleObservable,
   gridAxesSizeObservable,
-  gridAxesContainerSizeObservable,
   gridAxesTransformObservable,
   gridAxesReverseTransformObservable,
   filteredMinMaxValueObservable,
@@ -45,10 +42,11 @@ import { CategoryGuide } from './layers/CategoryGuide'
 import { CategoryAxis } from './layers/CategoryAxis'
 import { CategoryZoom } from './layers/CategoryZoom'
 import { ValueAxis } from './layers/ValueAxis'
-import { createAutoPadding } from '../../utils/autoPadding'
 import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/categoryLink'
 import { categoryListObservable } from '../../utils/categoryList'
 import { getDimensionNames } from '../../utils/dimensions'
+
+const PanelLabel = createPanelLabel<RangePlotExtendContext, RangePlotPluginParams>(context => context.panelHeadings$)
 
 export const RangePlot = definePlotPlugin<
   RangePlotExtendContext,
@@ -60,7 +58,7 @@ export const RangePlot = definePlotPlugin<
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
   dataLayers: ['RangeBar', 'Candlestick', 'RangeArea'],
-  layers: [CategoryAxis, CategoryGuide, CategoryZoom, RangeBar, ValueAxis, Candlestick, RangeArea],
+  layers: [PanelLabel, CategoryAxis, CategoryGuide, CategoryZoom, RangeBar, ValueAxis, Candlestick, RangeArea],
   setup: (props) => {
 
     // ---- chart position ----
@@ -104,22 +102,23 @@ export const RangePlot = definePlotPlugin<
     )
 
     // ---- layout & sizes ----
-    // -- 自動留白 --
     // 避開 Legend 等佔用的邊；軸 layer 透過 updateAxisRequiredPadding 回報需要的留白
-    const autoPadding = createAutoPadding({
-      waitForInitialLegend: true,
+    const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(shareReplay(1))
+    const { autoPadding, layout$, panels$, measurementPositions$, containerSize$, isSeriesSeprate$ } = createCartesianPanels({
       pluginName: 'RangePlot',
+      series$: selectedSeriesData$,
+      pluginParams$: props.pluginParams$,
+      fontSizePx$,
       categoryLink$: categoryLinkParam$.pipe(map(resolveCategoryLinkGroup)),
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles.padding)),
+      padding$: props.pluginParams$.pipe(map(p => p.styles.padding)),
       plugins$: props.context.plugins$,
       updateShared: props.updateShared
     })
-
-    const layout$ = layoutObservable({
-      size$: props.context.size$,
-      padding$: autoPadding.padding$
-    }).pipe(shareReplay(1))
+    const panelSubscription = panels$.subscribe(({ slots }) => {
+      const fullSize = slots.length === 1 && slots[0].scale.every(n => n === 1)
+      props.updateShared({ gridAxisPositions: fullSize ? undefined : slots })
+    })
 
     // 共用類別軸：公開繪圖區與縮放狀態，同組的 Plugin 同步縮放與輔助線
     const categoryLink = createCategoryLink({
@@ -140,23 +139,7 @@ export const RangePlot = definePlotPlugin<
       pluginParams$: props.pluginParams$
     }).pipe(shareReplay(1))
 
-    const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(shareReplay(1))
-
-    const gridContainerPosition$ = seriesContainerPositionObservable({
-      computedData$
-    }).pipe(shareReplay(1))
-
-    const containerSize$ = containerSizeObservable({
-      layout$,
-      containerPosition$: gridContainerPosition$,
-      container$: of(DEFAULT_CONTAINER)
-    }).pipe(shareReplay(1))
-
     const gridAxesSize$ = gridAxesSizeObservable({ layout$ }).pipe(shareReplay(1))
-
-    const gridAxesContainerSize$ = gridAxesContainerSizeObservable({
-      gridAxesSize$
-    }).pipe(shareReplay(1))
 
     const datumList$ = computedData$.pipe(map(d => d.flat()), shareReplay(1))
 
@@ -238,6 +221,13 @@ export const RangePlot = definePlotPlugin<
     const categoryAxisTickLabelLayout$ = new BehaviorSubject<CategoryAxisTickLabelLayout | null>(null)
 
     const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], ValueAxis: ['ValueAxis'] }, props.layerGroups)
+    const gridContainerPosition$ = measurementPositions$.pipe(afterAxes, shareReplay({ bufferSize: 1, refCount: true }))
+    const rangePanels$ = combineLatest([visibleComputedData$, panels$, ordinalScale$, valueScale$]).pipe(
+      debounceTime(0),
+      map(([rows, panels, x, y]) => rangePanels(rows, panels.slots, panels.size, x, y)),
+      afterAxes,
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
     const extendsContext: RangePlotExtendContext = {
       categoryLink,
       axisOwner: autoPadding.owner,
@@ -252,6 +242,10 @@ export const RangePlot = definePlotPlugin<
       containerSize$,
       gridHighlight$,
       gridContainerPosition$,
+      rangePanels$,
+      measurementPositions$,
+      isSeriesSeprate$,
+      panelHeadings$: panels$.pipe(map(p => p.headings)),
       seriesLabels$,
       categoryLabels$,
       categoryList$,
@@ -261,7 +255,7 @@ export const RangePlot = definePlotPlugin<
       categoryScaleDomainValue$,
       zoomedCategoryAxis$,
       gridAxesSize$,
-      gridAxesContainerSize$,
+      gridAxesContainerSize$: containerSize$,
       gridAxesTransform$,
       gridAxesReverseTransform$,
       filteredMinMaxValue$,
@@ -274,6 +268,7 @@ export const RangePlot = definePlotPlugin<
     }
 
     return () => {
+      panelSubscription.unsubscribe()
       autoPadding.destroy()
       categoryLinkZoomSubscription.unsubscribe()
       categoryLink.destroy()
@@ -281,6 +276,8 @@ export const RangePlot = definePlotPlugin<
   },
   validator: (params) => {
     const result = validateObject(params, {
+      separateBy: separateByRule(SERIES_MODES),
+      container: { toBeTypes: ['object'] },
       categoryLink: { toBeTypes: ['string'] },
       styles: { toBeTypes: ['object'] },
       visibleFilter: { toBeTypes: ['Function'] },
@@ -292,6 +289,13 @@ export const RangePlot = definePlotPlugin<
         test: (value: any) => value === 'svg' || value === 'canvas'
       }
     })
+    if (result.status === 'success' && params.container) {
+      const gap = { toBe: 'number | "auto"', test: (value: unknown) => typeof value === 'number' || value === 'auto' }
+      const container = validateObject(params.container, {
+        columns: { toBeTypes: ['number'] }, rows: { toBeTypes: ['number'] }, columnGap: gap, rowGap: gap
+      })
+      if (container.status === 'error') return container
+    }
     if (result.status === 'success' && params.styles) return validateObject(params.styles, MOTION_VALIDATOR_RULES)
     return result
   }

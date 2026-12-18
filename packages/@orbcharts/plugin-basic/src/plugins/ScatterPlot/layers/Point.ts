@@ -7,7 +7,6 @@ import {
   debounceTime,
   takeUntil,
   distinctUntilChanged,
-  Observable,
   Subject
 } from 'rxjs'
 import type { Theme, EventData } from '@orbcharts/core'
@@ -152,22 +151,6 @@ function renderClipPath ({ defsSelection, clipPathData }: {
 
 }
 
-// 每個 category 的 reverseScale（同 SVG 版）
-function graphicReverseScaleObservable (context: ScatterPlotExtendContext, destroy$: Subject<unknown>): Observable<[number, number][]> {
-  return combineLatest({
-    computedData: context.computedData$,
-    graphicReverseScale: context.graphicReverseScale$
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0),
-    map(data => {
-      return data.computedData.map((series, categoryIndex) => {
-        return data.graphicReverseScale[categoryIndex]
-      })
-    })
-  )
-}
-
 export const Point = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotPointParams>({
   name: layerName,
   defaultParams: DEFAULT_SCATTER_PLOT_POINT_PARAMS,
@@ -229,23 +212,10 @@ export const Point = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPara
         pluginName,
         layerName,
         clipPathID,
-        seriesLabels$: context.seriesLabels$,
+        seriesLabels$: context.circleKeys$,
         containerPosition$: context.containerPosition$,
         graphicTransform$: context.graphicTransform$
       })
-
-      const graphicReverseScale$: Observable<[number, number][]> = combineLatest({
-        computedData: context.computedData$,
-        graphicReverseScale: context.graphicReverseScale$
-      }).pipe(
-        takeUntil(destroy$),
-        debounceTime(0),
-        map(data => {
-          return data.computedData.map((series, categoryIndex) => {
-            return data.graphicReverseScale[categoryIndex]
-          })
-        })
-      )
 
       const clipPathSubscription = combineLatest({
         defsSelection: defsSelection$,
@@ -268,9 +238,9 @@ export const Point = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPara
 
       const graphicSelection$ = combineLatest({
         graphicGSelection: graphicGSelection$,
-        visibleComputedXYData: context.visibleComputedXYData$,
+        visibleComputedXYData: context.circleRows$,
         layerParams: layerParams$,
-        graphicReverseScale: graphicReverseScale$,
+        graphicReverseScale: context.graphicReverseScale$,
         styles: pluginParams$.pipe(
           map(params => params.styles)
         ),
@@ -514,13 +484,13 @@ export const Point = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPara
         layerName,
         size$: context.size$,
         layout$: context.layout$,
-        seriesLabels$: context.seriesLabels$,
+        seriesLabels$: context.circleKeys$,
         containerPosition$: context.containerPosition$,
         graphicTransform$: context.graphicTransform$,
-        graphicReverseScale$: graphicReverseScaleObservable(context, destroy$),
+        graphicReverseScale$: context.graphicReverseScale$,
         // 同 SVG 版：半徑為 radius 參數，透明度目標值為 1
         circleData$: combineLatest({
-          visibleComputedXYData: context.visibleComputedXYData$,
+          visibleComputedXYData: context.circleRows$,
           layerParams: layerParams$
         }).pipe(
           map(data => data.visibleComputedXYData.map(category => category.map(d => ({ datum: d, r: data.layerParams.radius, opacity: 1 }))))
