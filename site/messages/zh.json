@@ -244,7 +244,6 @@
     "title": "遊樂場",
     "description": "互動式體驗 OrbCharts：編輯資料與程式碼，即時看到圖表變化。",
     "selectExample": "切換範例",
-    "selectExampleTitle": "選擇範例",
     "reset": "還原範例",
     "rerun": "重新繪圖",
     "resetShort": "還原",
