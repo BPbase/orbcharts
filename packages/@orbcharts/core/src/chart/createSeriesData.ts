@@ -3,7 +3,7 @@ import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getDatumColor } from '../utils/colorUtils'
-import { forEachDataset, resolveGroupKey, applyValueFold, resolveSeriesColorKeys } from '../utils/encodingUtils'
+import { forEachDataset, resolveGroupKey, applyValueFold, resolveSeriesColorKeys, resolveFoldInfo } from '../utils/encodingUtils'
 import type { SeriesColorKeys } from '../utils/encodingUtils'
 import { applyCategoryTime, isTimeCategory, sortNamesByTime } from '../utils/time'
 
@@ -150,6 +150,7 @@ export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encodin
             seriesIndex,
             category: categoryName,
             categoryIndex,
+            ...resolveFoldInfo(d),
           })
         })
 
@@ -201,6 +202,7 @@ export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encodin
                 seriesIndex,
                 category: categoryName,
                 categoryIndex,
+                ...resolveFoldInfo(d),
               }
             })
             
@@ -258,6 +260,7 @@ export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encodin
               seriesIndex,
               category: categoryName,
               categoryIndex,
+              ...resolveFoldInfo(firstItem),
             }
             seriesData.push(modelData)
           }
