@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Globe } from 'lucide-react'
 import { getPathname, usePathname } from '@/lib/i18n/navigation'
 import { routing } from '@/lib/i18n/routing'
+import { saveLocalePreference } from '@/lib/i18n/localePreference'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -18,6 +19,7 @@ export function LocaleSwitcher() {
   const pathname = usePathname()
 
   const switchLocale = (nextLocale: (typeof routing.locales)[number]) => {
+    saveLocalePreference(nextLocale)
     const url = new URL(window.location.href)
     url.pathname = (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + getPathname({ locale: nextLocale, href: pathname })
     window.location.replace(url)

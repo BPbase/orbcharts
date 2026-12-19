@@ -48,7 +48,9 @@ export default async function DemoPage({ params }: Props) {
                     </span>
                   </div>
                   <p className="mt-2 text-sm text-muted-foreground">{t(`Plugins.${plugin}`)}</p>
-                  <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[120.0625rem]:grid-cols-6">
+                  {/* 欄數以約 240–300px 的卡片寬度為準（≥1800px 的 6 欄約 240–259px），
+                      lg 以上卡片區需扣掉右側 12rem 的 Plugin 導覽 */}
+                  <div className="mt-6 grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[112.5rem]:grid-cols-6">
                     {examples.map((spec) => {
                       const title = t(`Examples.${spec.titleKey}`)
                       return (
