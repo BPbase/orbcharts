@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-19
+
+所有套件都依賴 `@orbcharts/core` 的確切版本，因此 `orbcharts`、`@orbcharts/core`、`@orbcharts/theme-basic` 及五個 Plugin 套件一併升至 5.2.0。本版沒有破壞性變更，使用多個套件時請一併升級，避免安裝多份 core。
+
 ### Added
 
 - Core 的 `series` 與 `grid` 資料在使用 `value.fold` 時新增選用欄位 `fold: { name, from, series }`，記錄展開項目的名稱、來源欄位及展開前的 series。Plugin 不必再拆解「原本的 series + 空白 + name」的合併名稱。未使用 `fold` 的資料不變，既有的 `series`、`id`、`value` 與排序維持原樣。
@@ -537,7 +541,8 @@ v4 正式版。詳細說明見 [GitHub Release](https://github.com/BPbase/orbcha
 
 第一個正式版本：6 種資料格式、23 種圖表組合、50 個 Plugins、100 個 Preset 組合。
 
-[Unreleased]: https://github.com/BPbase/orbcharts/compare/v5.1.0...HEAD
+[Unreleased]: https://github.com/BPbase/orbcharts/compare/v5.2.0...HEAD
+[5.2.0]: https://github.com/BPbase/orbcharts/releases/tag/v5.2.0
 [5.1.0]: https://github.com/BPbase/orbcharts/releases/tag/v5.1.0
 [5.0.3]: https://github.com/BPbase/orbcharts/pull/23
 [5.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v5.0.2
