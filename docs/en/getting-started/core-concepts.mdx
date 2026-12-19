@@ -83,15 +83,16 @@ The OrbCharts constructor is:
 new OrbCharts(element, options)
 ```
 
-`options` is a `PartialChartOptions`, with one required field, `theme`.
+`options` is a `ChartOptions`, with one required field, `theme`.
 
 ```ts
-interface PartialChartOptions {
-  size?: SizeConfig        // size (defaults to 'auto')
-  theme: ThemePreset     // theme
-  data?: RawData           // raw data
-  encoding?: Encoding      // field mapping
-  plugins?: Plugin[]       // list of Plugins
+interface ChartOptions {
+  theme: ThemePreset
+  size?: Partial<SizeConfig>
+  data?: RawData
+  encoding?: DeepPartial<Encoding>
+  plugins?: PluginEntity<any, any, any>[]
+  locale?: 'auto' | string
 }
 ```
 

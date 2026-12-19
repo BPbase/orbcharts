@@ -1,12 +1,12 @@
 import { truncateLabel } from '../utils/truncateLabel'
 import { select } from 'd3'
 import { combineLatest, type Observable } from 'rxjs'
-import { defineSVGLayer, validateObject, type ExtendableContext } from '@orbcharts/core'
+import { defineSVGLayer, validateObject, type ContextExtension } from '@orbcharts/core'
 import { LAYER_INDEX_OF_LABEL } from '../const/layerIndex'
 import { getDatumColor } from '../utils/orbchartsUtils'
 import type { PanelHeading, PanelLabelParams } from '../utils/panel/grouping'
 
-export function createPanelLabel<C extends ExtendableContext & { fontSizePx$: Observable<number> }, P extends object>(
+export function createPanelLabel<C extends ContextExtension & { fontSizePx$: Observable<number> }, P extends object>(
   headings: (context: C, params$: Observable<P>) => Observable<PanelHeading[]>
 ) {
   return defineSVGLayer<C, P, PanelLabelParams>({

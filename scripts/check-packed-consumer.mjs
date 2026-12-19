@@ -40,6 +40,38 @@ import { FlowPlot } from '@orbcharts/plugin-flow'
 import { SetPlot } from '@orbcharts/plugin-set'
 import { WordCloudPlot } from '@orbcharts/plugin-wordcloud'
 import { ScatterPlotWithHexbin } from '@orbcharts/plugin-density'
+import type { ChartOptions, RawDatum, RenderDatum, ResolvedChartOptions, ValidatorRules } from 'orbcharts'
+import type * as Core from '@orbcharts/core'
+import type { LayerInfo } from '@orbcharts/core/types/Layer'
+import type { LayerInfo as LegacyLayerInfo } from '@orbcharts/core/types/Layers'
+
+// Check both the new public names and the v5.0 compatibility exports.
+const sale: RawDatum<{ revenue: number }> = { id: 'a', revenue: 12 }
+const oldSale: Core.RawDataColumn<{ revenue: number }> = sale
+const defaultRow: Core.RawDatumBase & Core.DefaultRawFields = { id: 'b', value: 20 }
+const oldFields: Core.DynamicDefaultRawDataFields = defaultRow
+const options: ChartOptions = { theme: pulsar, data: [oldSale], encoding: { value: { from: 'revenue' } } }
+const legacyOptions: Core.PartialChartOptions = options
+new OrbCharts(document.createElement('div'), legacyOptions)
+// @ts-expect-error A resolved configuration must include all required fields.
+const incomplete: ResolvedChartOptions = options
+// @ts-expect-error A theme is still required at construction.
+const missingTheme: ChartOptions = {}
+const numberType: Core.ToBeTypes = 'number' satisfies Core.ValidatorType
+const colorOption: Core.ToBeOption = 'ColorType' satisfies Core.ValidatorOption
+const numeric: Core.ValidatorRuleToBeTypes = { toBeTypes: [numberType] } satisfies Core.ValidatorTypeRule
+const color: Core.ValidatorRuleToBeOption = { toBeOption: colorOption } satisfies Core.ValidatorOptionRule
+const custom: Core.ValidatorRuleToBe = { toBe: 'positive', test: n => n > 0 } satisfies Core.ValidatorCustomRule
+type Params = { revenue: number, color: string, radius: number }
+const rules: ValidatorRules<Params> = { revenue: numeric, color, radius: custom }
+const oldRules: Core.ValidatorRule<Params> = rules
+declare const extension: Core.ExtendableContext
+const contextFields: Core.ContextExtension = extension
+declare const point: Core.RenderDatumBase<'grid', { x: number }>
+const rendered: RenderDatum<'grid', { x: number }> = point
+declare const oldLayer: LegacyLayerInfo
+const layer: LayerInfo = oldLayer
+
 new OrbCharts(document.createElement('div'), { theme: pulsar, plugins: [
   new GridPlot({ Bar: { groupLayout: 'compact' } }), new FlowPlot(), new SetPlot(), new WordCloudPlot(), new ScatterPlotWithHexbin(),
 ] })

@@ -1,4 +1,4 @@
-import type { RawData, RawDataColumn, Encoding, ModelDataGraph, ModelDatumGraphNode, ModelDatumGraphEdge, Theme } from '../types'
+import type { RawData, RawDatum, Encoding, ModelDataGraph, ModelDatumGraphNode, ModelDatumGraphEdge, Theme } from '../types'
 import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
@@ -7,8 +7,8 @@ import { forEachDatasetRow, sortDatasetNames, resolveSeriesColorKeys, type Serie
 
 export const createGraphData = (rawData: RawData, encoding: Encoding, theme: Theme, seriesColorKeys?: SeriesColorKeys): ModelDataGraph[] => {
   const keys = encoding.color.by === 'series' ? seriesColorKeys ?? resolveSeriesColorKeys(rawData, encoding) : undefined
-  const nodesByDataset = new Map<string, RawDataColumn[]>()
-  const edgesByDataset = new Map<string, RawDataColumn[]>()
+  const nodesByDataset = new Map<string, RawDatum[]>()
+  const edgesByDataset = new Map<string, RawDatum[]>()
   forEachDatasetRow(rawData, encoding, (key, row) => {
     const groups = row.source && row.target ? edgesByDataset : nodesByDataset
     if (!groups.has(key)) {
@@ -29,7 +29,7 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
     const nodes: ModelDatumGraphNode[] = []
     
     // 依據 series 欄位將資料分組
-    const seriesMap = new Map<string, RawDataColumn[]>()
+    const seriesMap = new Map<string, RawDatum[]>()
     data.forEach((d) => {
       const seriesKey = resolveGroupKey(d, encoding.series, '')
       if (!seriesMap.has(seriesKey)) {
@@ -62,7 +62,7 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
       const seriesItems = seriesMap.get(seriesName)!
       
       // 依據 category 欄位將 series 內的資料分組
-      const categoryMap = new Map<string, RawDataColumn[]>()
+      const categoryMap = new Map<string, RawDatum[]>()
       seriesItems.forEach((d) => {
         const categoryKey = resolveGroupKey(d, encoding.category, '')
         if (!categoryMap.has(categoryKey)) {
@@ -221,7 +221,7 @@ export const createGraphData = (rawData: RawData, encoding: Encoding, theme: The
     const datasetEdges = edgesByDataset.get(datasetName) ?? []
 
     // 聚合 edges 
-    const edgeGroupMap = new Map<string, RawDataColumn[]>()
+    const edgeGroupMap = new Map<string, RawDatum[]>()
     datasetEdges.forEach((d) => {
       const source = d.source!
       const target = d.target!

@@ -23,17 +23,17 @@ import type { RawData, Encoding, EventData } from '@orbcharts/core'
 你提供給圖表的原始資料。完整格式說明見 [資料格式總覽](/docs/data-formats/overview)。
 
 ```ts
-type RawData = RawDataColumn[] | RawDataColumn[][]
+type RawData = RawDatum[] | RawDatum[][]
 ```
 
-`RawDataColumn` 包含固定欄位與可對應的動態欄位。請參考[欄位型別與省略規則](/docs/data-formats/fields)。一維與二維陣列都支援[多資料集](/docs/data-formats/datasets)。
+`RawDatum` 由固定欄位 `RawDatumBase` 和可對應欄位組成。未指定泛型時，可對應欄位採用 `DefaultRawFields`。請參考[欄位型別與省略規則](/docs/data-formats/fields)。一維與二維陣列都支援[多資料集](/docs/data-formats/datasets)。
 
 可用泛型描述自己的欄位，再用 [Encoding](/docs/data-formats/mapping) 對應它們。
 
 ```ts
-import type { RawDataColumn } from '@orbcharts/core'
+import type { RawDatum } from '@orbcharts/core'
 
-type Sale = RawDataColumn<{ store: string, amount: number }>
+type Sale = RawDatum<{ store: string, amount: number }>
 const rows: Sale[] = [{ id: 's1', store: 'Taipei', amount: 120 }]
 ```
 
@@ -41,7 +41,8 @@ const rows: Sale[] = [{ id: 's1', store: 'Taipei', amount: 120 }]
 
 | 型別 | 說明 | 詳見 |
 |---|---|---|
-| `PartialChartOptions` | 建立圖表的選項(`size`、`theme`、`data`、`encoding`、`plugins`) | [OrbCharts 類別](/docs/api/orbcharts-class) |
+| `ChartOptions` | 建構參數，只有 `theme` 必填 | [OrbCharts 類別](/docs/api/orbcharts-class) |
+| `ResolvedChartOptions` | 具備所有必填欄位的完整設定，對應 v5.0 的 `ChartOptions` | [OrbCharts 類別](/docs/api/orbcharts-class) |
 | `SizeConfig` | 尺寸與 resize 設定 | [OrbCharts 類別](/docs/api/orbcharts-class#尺寸) |
 | `Encoding` | 欄位對應、排序、聚合 | [Encoding](/docs/api/encoding) |
 | `Theme` | 色彩、明暗模式、字級 | [Theme](/docs/api/theme) |
@@ -120,9 +121,31 @@ interface PluginInfo {
 
 串流皆為 RxJS `Observable` 或 `Subject`。事件相關用法見 [事件系統](/docs/api/events)。
 
+## 從 v5.0 遷移型別
+
+**原本使用 `ChartOptions` 讀取完整設定的程式，請改用 `ResolvedChartOptions`。** 例如函式直接讀取 `options.size.width` 時，需要確定 `size` 存在。只負責接收建構參數的函式可改用新版 `ChartOptions`。
+
+下列舊名稱在 v5.1.0 仍可匯入，但已不建議使用。
+
+| 舊名稱 | 建議名稱 |
+|---|---|
+| `PartialChartOptions` | `ChartOptions` |
+| `RawDataColumn` | `RawDatum` |
+| `DynamicDefaultRawDataFields` | `DefaultRawFields` |
+| `RenderDatumBase` | `RenderDatum` |
+| `ExtendableContext` | `ContextExtension` |
+| `ValidatorRule<T>` | `ValidatorRules<T>` |
+| `ValidatorRuleToBeTypes` | `ValidatorTypeRule` |
+| `ValidatorRuleToBe` | `ValidatorCustomRule` |
+| `ValidatorRuleToBeOption` | `ValidatorOptionRule` |
+| `ToBeTypes` | `ValidatorType` |
+| `ToBeOption` | `ValidatorOption` |
+
+`ContextExtension` 描述 Plugin 加入 `ChartContext` 的額外欄位。`ValidatorRules<T>` 定義各欄位的驗證規則，原有的 `toBeTypes`、`toBe`、`test` 和 `toBeOption` 寫法不變。Layer 型別建議從 `@orbcharts/core` 或 `@orbcharts/core/types/Layer` 匯入，舊路徑 `@orbcharts/core/types/Layers` 仍可使用。
+
 ## 相關連結
 
-- [OrbCharts 類別](/docs/api/orbcharts-class) — `PartialChartOptions`、`SizeConfig`、`ChartContext`
+- [OrbCharts 類別](/docs/api/orbcharts-class) — `ChartOptions`、`SizeConfig`、`ChartContext`
 - [Encoding](/docs/api/encoding) — `Encoding` 與 `RawData` 欄位對應
 - [事件系統](/docs/api/events) — `EventType`、`EventData`
 - [Theme](/docs/api/theme) — `Theme`、`Colors`、`ColorType`

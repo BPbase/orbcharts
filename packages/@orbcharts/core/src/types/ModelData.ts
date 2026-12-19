@@ -8,7 +8,7 @@ export interface ModelDatumBase {
   data: any // 原始資料的 data 欄位
   value: number | null // 經過 aggregate 後的數值
   color: string // 經過色彩對應後的顏色（hex）
-  // rawData: RawDataColumn // 原始資料
+  // rawData: RawDatum // 原始資料
 }
 
 export interface ModelDatumSeries extends ModelDatumBase {

@@ -48,4 +48,4 @@ const data = [
 
 [`ModelDatumBase`](/docs/api/typescript-types) 定義 `id`、`name`、`modelType`、`index`、`value`、`color` 和 `data`。`data` 是原始列附帶的自訂資訊。各模型另有分組索引等欄位。請用穩定的 `id` 識別項目，排序或聚合都可能改變位置。
 
-Plugin 可用 `RenderDatumBase` 擴充座標或尺寸。[事件](/docs/api/events)的 `target` 可能是擴充後的資料，也可能為 `null`。實作細節見[自訂 Plugin](/docs/advanced/custom-plugin)與[自訂 Layer](/docs/advanced/custom-layer)。
+Plugin 可用 `RenderDatum` 擴充座標或尺寸。[事件](/docs/api/events)的 `target` 可能是擴充後的資料，也可能為 `null`。實作細節見[自訂 Plugin](/docs/advanced/custom-plugin)與[自訂 Layer](/docs/advanced/custom-layer)。

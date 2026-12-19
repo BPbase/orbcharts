@@ -48,4 +48,4 @@ By default B has one item in `series`. In `grid` it gets a February placeholder 
 
 [`ModelDatumBase`](/docs/api/typescript-types) defines `id`, `name`, `modelType`, `index`, `value`, `color` and `data`. The `data` property holds the row’s custom metadata. Each model adds fields such as group indices. Use stable IDs for identity because sorting and aggregation can change positions.
 
-Plugins can extend model records with positions or sizes using `RenderDatumBase`. An [event](/docs/api/events) may carry an extended record as its `target` or have a `null` target. See [Custom Plugins](/docs/advanced/custom-plugin) and [Custom Layers](/docs/advanced/custom-layer).
+Plugins can extend model records with positions or sizes using `RenderDatum`. An [event](/docs/api/events) may carry an extended record as its `target` or have a `null` target. See [Custom Plugins](/docs/advanced/custom-plugin) and [Custom Layers](/docs/advanced/custom-layer).

@@ -32,7 +32,7 @@ export type ChartPluginKey = Exclude<PluginKey, 'Legend' | 'Tooltip'>
 /** OrbCharts 的五種資料模型 */
 export type DataFormat = 'series' | 'grid' | 'multivariate' | 'graph' | 'tree'
 
-/** 範例資料的單筆物件（RawDataColumn 的子集） */
+/** 範例資料的單筆物件（RawDatum 的子集） */
 export type ExampleDatum = Record<string, string | number | null>
 
 /** 一維（單 dataset）或二維（多 dataset）資料 */

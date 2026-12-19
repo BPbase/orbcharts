@@ -1,34 +1,18 @@
 import type {
   ColorType,
   ValidatorResult,
-  ToBeTypes,
-  ToBeOption,
-  ValidatorRuleToBeTypes,
-  ValidatorRuleToBe,
-  ValidatorRuleToBeOption,
-  ValidatorRule
+  ValidatorType,
+  ValidatorOption,
+  ValidatorTypeRule,
+  ValidatorCustomRule,
+  ValidatorOptionRule,
+  ValidatorRules
 } from '../types'
 import { isFunction, isPlainObject } from './commonUtils'
 
-// function validateObject<T> (data: T, rules: Partial<ValidatorRule<T>>): ValidatorResult {
-//   return { status: 'success', columnName: '', expectToBe: '' }
-// }
-
-// let test: ValidatorRule = {
-//   name: {
-//     toBeTypes: ['string']
-//   },
-//   labels: {
-//     toBe: 'string | "auto"',
-//     test: (value: any) => {
-//       return value === 'auto' || typeof value === 'string'
-//     }
-//   }
-// }
-
-function getInvalidProperty<T> (data: T, rules: Partial<ValidatorRule<T>>) {
+function getInvalidProperty<T> (data: T, rules: Partial<ValidatorRules<T>>) {
   // "toBeTypes" 的測試
-  const testType: {[key in ToBeTypes]: (value: any) => boolean} = {
+  const testType: {[key in ValidatorType]: (value: any) => boolean} = {
     string: (value: any) => typeof value === 'string',
     number: (value: any) => typeof value === 'number',
     boolean: (value: any) => typeof value === 'boolean',
@@ -41,7 +25,7 @@ function getInvalidProperty<T> (data: T, rules: Partial<ValidatorRule<T>>) {
     undefined: (value: any) => value === undefined
   }
   // "toBeOption" 的測試
-  const testOption: {[key in ToBeOption]: (value: any) => boolean} = {
+  const testOption: {[key in ValidatorOption]: (value: any) => boolean} = {
     ColorType: (value: ColorType) => {
       return value === 'none'
         || value === 'data'
@@ -71,24 +55,24 @@ function getInvalidProperty<T> (data: T, rules: Partial<ValidatorRule<T>>) {
         return false
       }
       // 測試 "toBeTypes"
-      if ((rule as ValidatorRuleToBeTypes).toBeTypes) {
-        const toBeTypes = (rule as ValidatorRuleToBeTypes).toBeTypes
+      if ((rule as ValidatorTypeRule).toBeTypes) {
+        const toBeTypes = (rule as ValidatorTypeRule).toBeTypes
         const isCorrect = toBeTypes.some((toBeType) => testType[toBeType](value))
         if (isCorrect === false) {
           return true
         }
       }
       // 測試 "toBe"
-      else if ((rule as ValidatorRuleToBe).toBe) {
-        const { toBe, test } = rule as ValidatorRuleToBe
+      else if ((rule as ValidatorCustomRule).toBe) {
+        const { toBe, test } = rule as ValidatorCustomRule
         const isCorrect = test(value)
         if (isCorrect === false) {
           return true
         }
       }
       // 測試 "toBeOption"
-      else if ((rule as ValidatorRuleToBeOption).toBeOption) {
-        const toBeOption = (rule as ValidatorRuleToBeOption).toBeOption
+      else if ((rule as ValidatorOptionRule).toBeOption) {
+        const toBeOption = (rule as ValidatorOptionRule).toBeOption
         const isCorrect = testOption[toBeOption](value)
         if (isCorrect === false) {
           return true
@@ -101,7 +85,7 @@ function getInvalidProperty<T> (data: T, rules: Partial<ValidatorRule<T>>) {
   return failProperty
 }
 
-export function validateObject<T> (data: T, rules: Partial<ValidatorRule<T>>): ValidatorResult {
+export function validateObject<T> (data: T, rules: Partial<ValidatorRules<T>>): ValidatorResult {
   // if (data === undefined || data === null) {
   //   // orbcharts所有的options都是允許空值的
   //   return {
@@ -113,12 +97,12 @@ export function validateObject<T> (data: T, rules: Partial<ValidatorRule<T>>): V
   const invalidProperty = getInvalidProperty(data, rules)
   if (invalidProperty) {
     const rule = rules[invalidProperty as keyof T]
-    const expectToBe = (rule as ValidatorRuleToBeTypes).toBeTypes
-      ? (rule as ValidatorRuleToBeTypes).toBeTypes.join(' | ')
-      : (rule as ValidatorRuleToBe).toBe
-        ? (rule as ValidatorRuleToBe).toBe
-        : (rule as ValidatorRuleToBeOption).toBeOption
-          ? (rule as ValidatorRuleToBeOption).toBeOption
+    const expectToBe = (rule as ValidatorTypeRule).toBeTypes
+      ? (rule as ValidatorTypeRule).toBeTypes.join(' | ')
+      : (rule as ValidatorCustomRule).toBe
+        ? (rule as ValidatorCustomRule).toBe
+        : (rule as ValidatorOptionRule).toBeOption
+          ? (rule as ValidatorOptionRule).toBeOption
           : ''
 
     return {

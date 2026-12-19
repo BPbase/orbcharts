@@ -83,15 +83,16 @@ OrbCharts 的建構式為：
 new OrbCharts(element, options)
 ```
 
-`options` 為 `PartialChartOptions`，只有 `theme` 必填。
+`options` 為 `ChartOptions`，只有 `theme` 必填。
 
 ```ts
-interface PartialChartOptions {
-  size?: SizeConfig        // 尺寸（預設 'auto'）
-  theme: ThemePreset     // 主題
-  data?: RawData           // 原始資料
-  encoding?: Encoding      // 欄位對應
-  plugins?: Plugin[]       // Plugin 列表
+interface ChartOptions {
+  theme: ThemePreset
+  size?: Partial<SizeConfig>
+  data?: RawData
+  encoding?: DeepPartial<Encoding>
+  plugins?: PluginEntity<any, any, any>[]
+  locale?: 'auto' | string
 }
 ```
 

@@ -1,9 +1,9 @@
 import type { Observable } from 'rxjs'
-import type { DeepPartial, DefinePluginConfig, PluginEntity, PluginStateInfo, ChartContext, ExtendableContext } from './types'
+import type { DeepPartial, DefinePluginConfig, PluginEntity, PluginStateInfo, ChartContext, ContextExtension } from './types'
 import { createPlugin } from './plugin/createPlugin'
 
 export const defineCanvasPlugin = <
-  ExtendContext extends ExtendableContext,
+  ExtendContext extends ContextExtension,
   PluginParams extends Record<string, any>,
   AllLayerParams extends Record<string, any>,
 >(config: DefinePluginConfig<ExtendContext, PluginParams, AllLayerParams>) => {

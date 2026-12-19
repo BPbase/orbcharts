@@ -4,7 +4,7 @@ import type {
   DefineMultiRendererLayerConfig,
   LayerSetups,
   LayerEntity,
-  ExtendableContext,
+  ContextExtension,
   LayerEnableProps,
   CanvasLayerEnableProps,
   SVGLayerEnableProps
@@ -13,7 +13,7 @@ import { initialLayerParams, mergeLayerParams } from "./explicitParams"
 import { createOrbChartsErrorMessage, createValidatorErrorMessage, createValidatorWarningMessage } from "../utils"
 
 export const createLayer = <
-  ExtendContext extends ExtendableContext,
+  ExtendContext extends ContextExtension,
   PluginParams extends Record<string, any>,
   LayerParams extends Record<string, any>
 >(elementType: 'canvas' | 'svg', config: DefineLayerConfig<'svg' | 'canvas', ExtendContext, PluginParams, LayerParams>): LayerEntity<ExtendContext, PluginParams, LayerParams> => {
@@ -27,7 +27,7 @@ export const createLayer = <
  * 建立 layer：setup 依繪圖類型分別提供，enable 時依 plugin 提供的元素（svgG 或 canvas）選擇對應的 setup
  */
 export const createMultiRendererLayer = <
-  ExtendContext extends ExtendableContext,
+  ExtendContext extends ContextExtension,
   PluginParams extends Record<string, any>,
   LayerParams extends Record<string, any>
 >(config: DefineMultiRendererLayerConfig<ExtendContext, PluginParams, LayerParams>): LayerEntity<ExtendContext, PluginParams, LayerParams> => {

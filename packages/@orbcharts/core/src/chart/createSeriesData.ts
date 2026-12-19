@@ -1,4 +1,4 @@
-import type { RawData, RawDataColumn, Encoding, ModelDataSeries, ModelDatumSeries, Theme } from '../types'
+import type { RawData, RawDatum, Encoding, ModelDataSeries, ModelDatumSeries, Theme } from '../types'
 import { applyValueColors } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
@@ -21,7 +21,7 @@ export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encodin
   const result: ModelDataSeries[] = []
   forEachDataset(rawData, encoding, (data, datasetName, datasetIndex) => {
     // 依據 series 欄位將資料分組
-    const seriesMap = new Map<string, RawDataColumn[]>()
+    const seriesMap = new Map<string, RawDatum[]>()
     data.forEach((d) => {
       const seriesKey = resolveGroupKey(d, encoding.series, '')
       if (!seriesMap.has(seriesKey)) {
@@ -108,7 +108,7 @@ export const createSeriesData = (sourceRawData: RawData, sourceEncoding: Encodin
       const seriesItems = seriesMap.get(seriesName)!
       
       // 依據 category 欄位將 series 內的資料分組
-      const categoryMap = new Map<string, RawDataColumn[]>()
+      const categoryMap = new Map<string, RawDatum[]>()
       seriesItems.forEach((d) => {
         const categoryKey = resolveGroupKey(d, encoding.category, '')
         if (!categoryMap.has(categoryKey)) {

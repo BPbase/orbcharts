@@ -4,13 +4,13 @@ import type {
   ModelDatumGraphEdge
 } from './index'
 
-// 基礎型別，其他欄位留給 Plugin 擴充
-// export interface RenderDatumBase<T extends ModelType> {
-//   modelDatum: ModelDatum<T>
-// }
-export type RenderDatumBase<
+/** 模型資料加上 Plugin 計算的繪圖欄位。 */
+export type RenderDatum<
   T extends ModelType,
-  ExtendTypes extends Record<string, any> = {}
-> = ModelDatum<T> & ExtendTypes
+  ExtraFields extends Record<string, any> = {}
+> = ModelDatum<T> & ExtraFields
 
-export type RenderDatumGraphEdge<ExtendTypes extends Record<string, any> = {}> = ModelDatumGraphEdge & ExtendTypes
+export type RenderDatumGraphEdge<ExtraFields extends Record<string, any> = {}> = ModelDatumGraphEdge & ExtraFields
+
+/** @deprecated 請改用 RenderDatum。 */
+export type RenderDatumBase<T extends ModelType, ExtraFields extends Record<string, any> = {}> = RenderDatum<T, ExtraFields>

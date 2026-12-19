@@ -1,6 +1,6 @@
 import { combineLatest, debounceTime, distinctUntilChanged, filter, map, of, pairwise, startWith, Subject, Subscription, withLatestFrom } from 'rxjs'
 import { defineSVGPlugin } from './defineSVGPlugin'
-import type { DefinePluginConfig, EventData, ExtendableContext } from './types'
+import type { DefinePluginConfig, EventData, ContextExtension } from './types'
 
 interface DatasetPlotParams {
   datasetIndex: number
@@ -12,7 +12,7 @@ function highlightsDatum(params: DatasetPlotParams) {
 }
 
 /** Plot opt-in for chart-wide datum hover. Ordinary plugins keep their own interaction policy. */
-export function definePlotPlugin<C extends ExtendableContext, P extends DatasetPlotParams, L extends Record<string, any>>(
+export function definePlotPlugin<C extends ContextExtension, P extends DatasetPlotParams, L extends Record<string, any>>(
   config: DefinePluginConfig<C, P, L>
 ) {
   return defineSVGPlugin<C, P, L>({

@@ -1,5 +1,5 @@
 import { select } from 'd3'
-import type { ColorType, Theme, ValidatorRule } from '@orbcharts/core'
+import type { ColorType, Theme, ValidatorRules } from '@orbcharts/core'
 import { placeAxisTitle, resolveAxisTitle, rotatedTitleBounds } from './axis/titleLayout'
 import type { AxisPosition, Layout, Padding } from '../types/PluginParams'
 import { ceilOverflow } from './requiredPadding'
@@ -18,7 +18,7 @@ export const defaultAxisTitle: AxisTitleParams = {
   title: '', titleOffset: [0, 0], titleColorType: 'primary'
 }
 
-export const axisTitleRules: ValidatorRule<AxisTitleParams> = {
+export const axisTitleRules: ValidatorRules<AxisTitleParams> = {
   title: { toBeTypes: ['string'] },
   titleOffset: { toBe: '[x, y]', test: v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) },
   titleColorType: { toBeOption: 'ColorType' }
@@ -39,7 +39,7 @@ export const defaultPositionedAxisTitle: PositionedAxisTitleParams = {
   ...defaultAxisTitle, titlePosition: 'auto', titleRotate: 'auto', titleTextAnchor: 'auto', titlePadding: 8
 }
 
-export const positionedAxisTitleRules: ValidatorRule<PositionedAxisTitleParams> = {
+export const positionedAxisTitleRules: ValidatorRules<PositionedAxisTitleParams> = {
   ...axisTitleRules,
   titlePosition: { toBe: 'auto | start | center | end', test: v => ['auto', 'start', 'center', 'end'].includes(v) },
   titleRotate: { toBe: 'number | "auto"', test: v => v === 'auto' || Number.isFinite(v) },

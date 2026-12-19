@@ -1,4 +1,4 @@
-import type { RawData, RawDataColumn, Encoding, ModelDataTree, ModelDatumTree, Theme } from '../types'
+import type { RawData, RawDatum, Encoding, ModelDataTree, ModelDatumTree, Theme } from '../types'
 import { applyValueColors, flattenTreeNodes } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
@@ -10,7 +10,7 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
   const result: ModelDataTree[] = []
   forEachDataset(rawData, encoding, (data, datasetName, datasetIndex) => {
     // 建立 dataset 內排序後的 series 名稱陣列（僅作為屬性與色彩來源，不做拆樹）
-    const seriesMap = new Map<string, RawDataColumn[]>()
+    const seriesMap = new Map<string, RawDatum[]>()
     data.forEach((d) => {
       const seriesKey = resolveGroupKey(d, encoding.series, '')
       if (!seriesMap.has(seriesKey)) {
@@ -37,7 +37,7 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
     }
 
     // 建立 dataset 內排序後的 category 名稱陣列（僅作為屬性與色彩來源，不做拆樹）
-    const categoryMap = new Map<string, RawDataColumn[]>()
+    const categoryMap = new Map<string, RawDatum[]>()
     data.forEach((d) => {
       const categoryKey = resolveGroupKey(d, encoding.category, '')
       if (!categoryMap.has(categoryKey)) {
@@ -64,7 +64,7 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
     }
 
     // 收集所有節點並依據 id 進行聚合（同一 dataset 內）
-    const nodeMap = new Map<string, RawDataColumn[]>()
+    const nodeMap = new Map<string, RawDatum[]>()
     data.forEach((d) => {
       const nodeId = d.id || 'unknown'
       if (!nodeMap.has(nodeId)) {

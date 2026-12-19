@@ -7,26 +7,26 @@ import type {
   ModelDatumGraphNode,
   ModelDatumGraphEdge,
   ModelDatumTree,
-  RenderDatumBase,
+  RenderDatum,
 } from '@orbcharts/core'
 
 
-export interface ComputedDatumSeries extends RenderDatumBase<'series'> {
+export interface ComputedDatumSeries extends RenderDatum<'series'> {
   visible: boolean
   seq: number
 }
 
-export interface ComputedDatumGrid extends RenderDatumBase<'grid'> {
+export interface ComputedDatumGrid extends RenderDatum<'grid'> {
   panelBy?: 'series' | 'category'
   visible: boolean
 }
 
-export interface ComputedDatumMultivariate extends RenderDatumBase<'multivariate'> {
+export interface ComputedDatumMultivariate extends RenderDatum<'multivariate'> {
   panelBy?: 'series' | 'category'
   visible: boolean
 }
 
-export interface ComputedDatumGraphNode extends RenderDatumBase<'graph'> {
+export interface ComputedDatumGraphNode extends RenderDatum<'graph'> {
   visible: boolean
 }
 
@@ -34,7 +34,7 @@ export interface ComputedDatumGraphEdge extends RenderDatumGraphEdge {
   visible: boolean
 }
 
-export interface ComputedDatumTree extends RenderDatumBase<'tree'> {
+export interface ComputedDatumTree extends RenderDatum<'tree'> {
   visible: boolean
   children: ComputedDatumTree[]
 }

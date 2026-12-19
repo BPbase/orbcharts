@@ -14,14 +14,9 @@ export interface SizeConfig {
   resizeDebounce: number
 }
 
-// export interface ChartDefaults {
-//   theme: ThemePreset
-//   encoding: Encoding
-// }
-
-export interface ChartOptions {
+/** 各欄位已補齊的完整設定，對應 v5.0 的 ChartOptions。 */
+export interface ResolvedChartOptions {
   size: SizeConfig
-  // defaults: ChartDefaults
   theme: ThemePreset
   data: RawData
   encoding: Encoding
@@ -29,7 +24,8 @@ export interface ChartOptions {
   locale: string
 }
 
-export interface PartialChartOptions {
+/** 建立圖表時傳入的設定，只有 theme 必填。 */
+export interface ChartOptions {
   size?: Partial<SizeConfig>
   theme: ThemePreset
   data?: RawData
@@ -43,7 +39,7 @@ export interface PartialChartOptions {
 }
 
 export interface CreateChart {
-  (element: HTMLElement | Element, options: PartialChartOptions): ChartEntity
+  (element: HTMLElement | Element, options: ChartOptions): ChartEntity
 }
 
 export interface ChartEntity {
@@ -70,3 +66,5 @@ export interface ChartEntity {
   context: ChartContext<{}>
 }
 
+/** @deprecated 請改用 ChartOptions。 */
+export type PartialChartOptions = ChartOptions

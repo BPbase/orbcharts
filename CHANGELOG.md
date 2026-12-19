@@ -15,11 +15,14 @@
 
 > **升級前請注意：本次例外在次版本引入破壞性變更。** 如果專案使用 `^5.0.0` 等允許自動升級的範圍，請在更新前檢查下列設定。
 
+- **TypeScript**　原先以 `ChartOptions` 表示完整設定的程式請改用 `ResolvedChartOptions`。新版 `ChartOptions` 用於建構圖表，只有 `theme` 必填，直接讀取 `options.size.width` 等欄位時可能出現型別錯誤。
 - **分面**　將 `separateSeries: true` 改為 `separateBy: 'series'`，`separateName: true` 改為 `separateBy: 'name'`。關閉分面改用 `'none'`。舊開關不再生效，同時按系列和名稱分面沒有等價替代。詳見[遷移指南](https://bpbase.github.io/orbcharts/zh/docs/guides/multi-chart-layout)。
 - **強調效果**　NetworkPlot 預設選取一階鄰居，若只要單筆請指定 `styles.highlightTarget: 'datum'`。淡化方式與部分預設透明度也已改變，詳見 Changed。
 - **圖軸**　請核對格線、零值線、共用標題與留白，尤其是雙軸圖和手動調整過標題的圖表。舊的圖軸開關仍可使用，替代設定見 Deprecated。
 
 ### Added
+
+- Core 新增 `RawDatumBase` 表示單筆原始資料的固定欄位，可用 `RawDatum<Fields>` 指定來源欄位。繪圖資料以 `RenderDatum<ModelType, ExtraFields>` 擴充模型欄位。
 
 - GridPlot、RankPlot、RacingPlot、PolarPlot、MatrixPlot、PartitionPlot、OrbitPlot、SetPlot 與 WordCloudPlot 新增 `visibleSeries: 'all' | string[]`。預設顯示所有系列，可用完整系列名稱選取一般資料或 `value.fold` 展開的系列，再以 `visibleFilter` 篩選資料列。
 - ScatterPlot 與 ScatterPlotWithHexbin 支援 `separateBy: 'category'`。同一類別的多個系列共用一格，各格共用 X、Y、泡泡大小與分箱筆數色階。預設仍合併顯示。
@@ -48,6 +51,9 @@
 - **GridPlot 預設外觀改變**。等距類別軸只顯示文字，連續時間軸加上格線，數值軸在可見範圍內以 `primary` 強調零點。同面板、同方向多條數值軸預設只保留主要軸的格線，次要軸改用短刻度，各自保留可見零點。需要保留多組格線時可在次要軸設定 `gridLineVisible: true` 和 `tickVisible: false`。一般軸線採用 `secondary`。`tickPadding` 從繪圖區邊界量到文字錨點，移除固定的 6 px 刻度留白，既有圖表的繪圖區及文字位置可能改變。
 
 ### Deprecated
+
+- Core 保留舊型別別名。`RawDataColumn`、`DynamicDefaultRawDataFields`、`RenderDatumBase`、`ExtendableContext` 與 `PartialChartOptions` 依序改用 `RawDatum`、`DefaultRawFields`、`RenderDatum`、`ContextExtension` 與 `ChartOptions`。Layer 型別建議從 `@orbcharts/core` 或 `@orbcharts/core/types/Layer` 匯入，舊路徑 `types/Layers` 仍可使用。
+- `ValidatorRule<T>` 改用 `ValidatorRules<T>`，單一規則與驗證選項的型別改名詳見[型別遷移表](https://bpbase.github.io/orbcharts/zh/docs/api/typescript-types)。驗證規則物件的欄位與行為不變。
 
 - RacingPlot.ValueAxis 與 TimelinePlot.TimeAxis 的 `tickLineVisible`、`tickFullLine`、`tickLineDashArray` 替代方式同 GridPlot。PolarAxis 的 `tickVisible`、`tickColorType` 仍控制徑向文字，建議改用 `tickTextVisible`、`tickTextColorType`。
 - RangePlot 的 CategoryAxis、ValueAxis，RankPlot 的 CategoryAxis 和 ScatterPlot 的 XYAxes 保留舊開關及虛線設定，替代方式同 GridPlot。RankAxis 的 `seriesLabelPadding`、`seriesLabelColorType` 改用 `tickPadding`、`tickTextColorType`。

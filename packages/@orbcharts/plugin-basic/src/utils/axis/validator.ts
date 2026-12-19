@@ -1,4 +1,4 @@
-import type { ValidatorRule } from '@orbcharts/core'
+import type { ValidatorRules } from '@orbcharts/core'
 import type { CartesianAxisStyle, AxisZeroLineParams, LegacyAxisParams } from '../../types/AxisParams'
 
 const visibility = {
@@ -6,7 +6,7 @@ const visibility = {
   test: (value: unknown) => typeof value === 'boolean' || value === 'auto'
 }
 
-export const axisStyleRules: ValidatorRule<CartesianAxisStyle> = {
+export const axisStyleRules: ValidatorRules<CartesianAxisStyle> = {
   axisLineVisible: { toBeTypes: ['boolean'] },
   axisLineColorType: { toBeOption: 'ColorType' },
   tickVisible: visibility,
@@ -21,12 +21,12 @@ export const axisStyleRules: ValidatorRule<CartesianAxisStyle> = {
   gridLineDashArray: { toBeTypes: ['string'] }
 }
 
-export const zeroLineRules: ValidatorRule<AxisZeroLineParams> = {
+export const zeroLineRules: ValidatorRules<AxisZeroLineParams> = {
   zeroLineVisible: { toBeTypes: ['boolean'] },
   zeroLineColorType: { toBeOption: 'ColorType' }
 }
 
-export const legacyAxisRules: ValidatorRule<LegacyAxisParams> = {
+export const legacyAxisRules: ValidatorRules<LegacyAxisParams> = {
   tickLineVisible: { toBeTypes: ['boolean'] },
   tickFullLine: { toBeTypes: ['boolean'] },
   tickLineDashArray: { toBeTypes: ['string'] }
