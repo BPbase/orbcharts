@@ -1,12 +1,12 @@
 ---
 title: MatrixPlot
-description: Draw heatmaps and punch cards from grid data or an adjacency matrix from graph data.
+description: Compare cells by color or bubble size, arrange dates on a calendar or inspect connections between nodes.
 nav:
   group: Plugins
   order: 11
 related:
-  - /docs/data-formats/graph
-  - /docs/data-formats/grid
+  - /docs/data-formats/relationships
+  - /docs/data-formats/fields
   - /docs/api/encoding
   - /docs/plugins/legend
   - /docs/plugins/tooltip
@@ -14,7 +14,17 @@ related:
 
 # MatrixPlot
 
-`MatrixPlot` positions each grid datum by `series` and `category`. Its `value` controls the color or bubble size. This example switches a heatmap to a calendar using the same observations and encoding.
+Compare cells by color or bubble size, arrange dates on a calendar or inspect connections between nodes.
+
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `series`, `category` | Rows and columns in a regular matrix. Calendar layout requires time categories that can be parsed. |
+| `value` | Sizes `MatrixBubble` or sets `HeatCell` color when coloring by value. |
+| `id`, `source`, `target` | Adjacency layout uses node IDs and link endpoints. An optional `name` labels each node. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `grid` (regular and calendar), `graph` (adjacency)
 
 For monthly sales by store, choose **GridPlot** to compare amounts or trends along a category axis. Choose **MatrixPlot** to locate a store–month pair by row and column and read its value from cell color or bubble size. [GridPlot](/docs/plugins/grid-plot)
 
@@ -42,7 +52,7 @@ plot.updateParams({ layout: 'calendar' })
 | #43 Heatmap | `HeatCell` fills each series and category intersection with the datum color. |
 | #57 Punch card | Use `MatrixBubble` with weekdays as series and hours as categories. Bubble size represents the absolute value. |
 | #58 Calendar heatmap | Set `layout: 'calendar'` and `encoding.category.type: 'time'`. Each column runs from Monday to Sunday in local time. Each series occupies seven rows. |
-| #88 Adjacency matrix | Use graph data with `layout: 'adjacency'`. The left axis lists sources and the bottom axis lists targets. |
+| #88 Adjacency matrix | Use nodes and links with `layout: 'adjacency'`. The left axis lists sources and the bottom axis lists targets. |
 
 Both graphic layers use the color supplied by the encoding. With `encoding.color.by: 'value'`, `Legend` displays a continuous color bar and the palette follows the theme. Missing values and unobserved days leave gaps. Zero is a valid heatmap value. Multiple observations in one cell appear side by side and retain individual tooltips. Set `encoding.value.aggregate` to combine observations per series and category.
 
@@ -64,7 +74,7 @@ With the default `styles.highlightTarget: 'datum'`, `HeatCell` and `MatrixBubble
 | `graphicRenderer` | `'canvas'` | Switch between `'svg'` and `'canvas'` with `updateParams`. |
 | `datasetIndex` | `0` | Select a dataset by index. |
 | `visibleSeries` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. Adjacency matrices filter edges and keep all node ticks. |
-| `visibleFilter` | All observations | Filter grid data. Hiding a whole series removes its row. In adjacency mode the filter applies to edges and both axes retain every node. |
+| `visibleFilter` | All observations | Filter matrix observations. Hiding a whole series removes its row. In adjacency mode the filter applies to edges and both axes retain every node. |
 | `categoryLink` | `'auto'` | In grid mode, follow zoom and align padding with other category axes in the group. Accepts a group name or `'none'`. |
 | `styles` | 20 px padding | Configure padding, highlighting and transitions. The axes and legend reserve the space they need. |
 

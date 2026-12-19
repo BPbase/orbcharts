@@ -1,6 +1,6 @@
 ---
 title: RacingPlot
-description: RacingPlot 是 grid 資料格式的核心 Plugin，依時間幀逐幀播放，呈現動態排名競賽長條圖與競賽泡泡圖。
+description: 依類別順序播放長條、泡泡或折線的變化，追蹤各參賽者的表現。
 nav:
   group: Plugins
   order: 6
@@ -14,9 +14,17 @@ related:
 
 # RacingPlot
 
-`RacingPlot` 是處理 `grid` 資料格式的核心 Plugin。它將資料中的 `category` 視為「動畫時間幀」，`series` 視為競賽中的項目，依 `category` 順序逐幀播放，呈現項目排名隨時間變化的動態競賽長條圖（bar chart race）。
+依類別順序播放長條、泡泡或折線的變化，追蹤各參賽者的表現。
 
-**資料格式：** `grid`
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `category` | 播放多幀時每幀一個類別，例如月份。 |
+| `series` | 以相同系列名稱追蹤跨幀的同一參賽者。 |
+| `value` | 每幀的數值，決定長條長度、泡泡大小或折線高度。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `grid`
 
 ## 支援的圖表
 
@@ -88,7 +96,7 @@ new RacingPlot({ RacingBubble: {}, FrameLabel: {}, autoplay: true, loop: true })
 
 ## 競賽折線圖
 
-`RacingLine` 使用與競賽長條相同的 grid 資料，保留已揭露的歷史，依影格進度延伸線尾。橫軸是有序類別，縱軸是原始數值，使用全期可見資料範圍。缺值會斷線，零值照常繪製。以 `RacingAxes` 顯示對應座標軸，搭配 `FrameLabel` 可暫停、續播、重播。支援 SVG 與 Canvas。可設 `RacingLine.strokeWidth`（預設 2）及 `labelVisible`（預設 true）。
+`RacingLine` 使用與競賽長條相同的類別與數值欄位，保留已揭露的歷史，依影格進度延伸線尾。橫軸是有序類別，縱軸是原始數值，使用全期可見資料範圍。缺值會斷線，零值照常繪製。以 `RacingAxes` 顯示對應座標軸，搭配 `FrameLabel` 可暫停、續播、重播。支援 SVG 與 Canvas。可設 `RacingLine.strokeWidth`（預設 2）及 `labelVisible`（預設 true）。
 
 `RacingAxes.xAxis` 預設只顯示類別文字，`RacingAxes.yAxis` 預設顯示數值格線及可見的零值線。`RacingAxes.tickPadding` 仍可設定兩軸共用間距，各軸明確指定的 `tickPadding` 優先。
 
@@ -243,7 +251,7 @@ new RacingPlot(params?: DeepPartial<RacingPlotPluginParams & RacingPlotAllLayerP
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
 

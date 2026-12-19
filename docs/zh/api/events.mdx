@@ -44,6 +44,8 @@ type EventType =
 
 ## EventData
 
+圖形事件的 `target` 可包含[模型欄位](/docs/advanced/data-models)與 Plugin 計算的繪圖資訊。讀取前先確認目標存在。
+
 每次事件都會傳遞一個 `EventData` 物件:
 
 ```ts

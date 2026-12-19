@@ -1,6 +1,6 @@
 ---
 title: FlowPlot
-description: FlowPlot 是獨立套件 @orbcharts/plugin-flow 提供的流向型 Plugin，支援桑基圖（Sankey）與沖積圖（Alluvial）。
+description: 獨立套件 @orbcharts/plugin-flow 使用 d3-sankey 繪製桑基圖與沖積圖，呈現各階段的流量。
 nav:
   group: Plugins
   order: 10
@@ -16,15 +16,23 @@ related:
 
 # FlowPlot
 
-`FlowPlot` 由獨立擴充套件 `@orbcharts/plugin-flow` 提供，基於 `d3-sankey` 處理 `graph` 資料格式，用來呈現資源、流量、轉換路徑與階段分佈。
+獨立套件 `@orbcharts/plugin-flow` 使用 `d3-sankey` 繪製桑基圖與沖積圖，呈現各階段的流量。
+
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `id`、`name` | 提供節點 ID，選填顯示名稱。 |
+| `source`、`target`、`value` | 連線列指定起點、終點 ID 與正流量，流量決定帶寬。 |
+| `series` | 選用，可用於節點分組、配色與排序。 |
+
+[關係與階層](/docs/data-formats/relationships) · [資料模型](/docs/advanced/data-models) `graph`
 
 **安裝：**
 
 ```bash
 pnpm add @orbcharts/core @orbcharts/plugin-flow
 ```
-
-**資料格式：** `graph`（節點包含 `id`、`name`、`series`、`value`；邊包含 `source`、`target`、`value`）
 
 ## 支援的圖表
 
@@ -166,7 +174,7 @@ new FlowPlot(params?: DeepPartial<FlowPlotPluginParams & FlowPlotAllLayerParams>
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
-- [NetworkPlot](/docs/plugins/network-plot) — 同為 `graph` 資料格式的網路關係圖 Plugin
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
+- [NetworkPlot](/docs/plugins/network-plot) — 使用相同欄位的網路關係圖 Plugin
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框

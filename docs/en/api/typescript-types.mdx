@@ -20,31 +20,22 @@ import type { RawData, Encoding, EventData } from '@orbcharts/core'
 
 ## Data input
 
-The raw data you provide to a chart. For the full format, see [Data formats overview](/docs/data-formats/overview).
+The raw data you provide to a chart. For the full format, see [One data format for every chart](/docs/data-formats/overview).
 
 ```ts
 type RawData = RawDataColumn[] | RawDataColumn[][]
 ```
 
-- `RawDataColumn[]` is a single dataset; `RawDataColumn[][]` is multi-dataset (2D).
+`RawDataColumn` combines fixed fields with mappable columns. See [field types and defaults](/docs/data-formats/fields). Both flat and nested arrays support [multiple datasets](/docs/data-formats/datasets).
 
-The fields of `RawDataColumn`:
+Use a generic to describe source columns and [Encoding](/docs/data-formats/mapping) to map them.
 
-| Field | Type | Description |
-|---|---|---|
-| `id` | `string` | Unique identifier |
-| `name` | `string` | Display name |
-| `source` | `string` | Source node (for graphs) |
-| `target` | `string` | Target node (for graphs) |
-| `parent` | `string` | Parent node (for trees) |
-| `data` | `any` | Attached custom data |
-| `value` | `number \| null` | Numeric value |
-| `x` / `y` / `z` | `number \| null` | Multivariate coordinate values |
-| `dataset` | — | Dataset grouping (renamable via [Encoding](/docs/api/encoding)) |
-| `series` | — | Series grouping (renamable via Encoding) |
-| `category` | — | Category grouping (renamable via Encoding) |
+```ts
+import type { RawDataColumn } from '@orbcharts/core'
 
-> **Tip**: The first six fields (`id`, `name`, `source`, `target`, `parent`, `data`) are fixed; `dataset`, `series`, `category`, and the like can be mapped to other field names via [Encoding](/docs/api/encoding).
+type Sale = RawDataColumn<{ store: string, amount: number }>
+const rows: Sale[] = [{ id: 's1', store: 'Taipei', amount: 120 }]
+```
 
 ## Configuration types
 
@@ -61,6 +52,8 @@ The fields of `RawDataColumn`:
 | `DeepPartial<T>` | A deeply optional version of a type, used for `updateXxx` patches | — |
 
 ## Data models
+
+See [Data models](/docs/advanced/data-models) for grouping and output shapes.
 
 The data nodes the chart produces after transforming `RawData`. The `modelType` marks which model a datum belongs to:
 
@@ -133,4 +126,4 @@ The streams are RxJS `Observable`s or `Subject`s. For event usage, see [Events](
 - [Encoding](/docs/api/encoding) — `Encoding` and `RawData` field mapping
 - [Events](/docs/api/events) — `EventType`, `EventData`
 - [Theme](/docs/api/theme) — `Theme`, `Colors`, `ColorType`
-- [Data formats overview](/docs/data-formats/overview) — the full `RawData` format
+- [One data format for every chart](/docs/data-formats/overview) — the full `RawData` format

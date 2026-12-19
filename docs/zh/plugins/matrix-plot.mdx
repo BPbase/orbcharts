@@ -1,12 +1,12 @@
 ---
 title: MatrixPlot
-description: 從 grid 資料繪製熱力圖、打卡圖或日曆，從 graph 資料繪製鄰接矩陣。
+description: 用熱力圖或泡泡比較交叉格中的數值，也能將日期排成日曆，或查看節點間的連線。
 nav:
   group: Plugins
   order: 11
 related:
-  - /docs/data-formats/graph
-  - /docs/data-formats/grid
+  - /docs/data-formats/relationships
+  - /docs/data-formats/fields
   - /docs/api/encoding
   - /docs/plugins/legend
   - /docs/plugins/tooltip
@@ -14,7 +14,17 @@ related:
 
 # MatrixPlot
 
-`MatrixPlot` 讀取 grid 資料，每筆觀測以 `series`、`category` 決定位置，`value` 決定色彩或泡泡大小。下例先畫一般熱力圖，再將相同資料切換成日曆。
+用熱力圖或泡泡比較交叉格中的數值，也能將日期排成日曆，或查看節點間的連線。
+
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `series`、`category` | 一般矩陣的列與欄。日曆模式需要能解析為時間的類別。 |
+| `value` | `MatrixBubble` 的大小或依數值上色的 `HeatCell` 色階。 |
+| `id`、`source`、`target` | 鄰接矩陣使用節點 ID 和連線兩端。`name` 可提供節點標籤。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `grid`（一般與日曆）、`graph`（鄰接矩陣）
 
 以各門市的每月銷售額為例：要沿月份比較金額或趨勢，選 **GridPlot**；要從門市與月份的交叉格找數值，並用顏色或泡泡大小表示金額，選 **MatrixPlot**。 [GridPlot](/docs/plugins/grid-plot)
 
@@ -42,7 +52,7 @@ plot.updateParams({ layout: 'calendar' })
 | #43 熱力圖 | `HeatCell` 以資料顏色填滿系列與類別交叉的格子。 |
 | #57 打卡圖 | 使用 `MatrixBubble`，以星期作為系列、時段作為類別。泡泡大小依數值的絕對值計算。 |
 | #58 日曆熱力圖 | 指定 `layout: 'calendar'`、`encoding.category.type: 'time'`，以當地日期排列。每欄從週一至週日，多系列各占七列。 |
-| #88 鄰接矩陣 | 使用 graph 資料與 `layout: 'adjacency'`。來源節點在左軸，目標節點在底軸。 |
+| #88 鄰接矩陣 | 使用節點與連線與 `layout: 'adjacency'`。來源節點在左軸，目標節點在底軸。 |
 
 兩個資料圖層都使用 Encoding 提供的顏色。設定 `encoding.color.by: 'value'` 時，`Legend` 自動顯示連續色條，切換深淺主題時色階隨之更新。缺值與缺少觀測的日期留白，零是有效的熱力圖數值。同一格內有多筆觀測時會並排，各自保留 Tooltip。若要合成一格，可依資料需求設定 `encoding.value.aggregate`。
 
@@ -64,7 +74,7 @@ plot.updateParams({ layout: 'calendar' })
 | `graphicRenderer` | `'canvas'` | `'svg'` 或 `'canvas'`，可用 `updateParams` 切換。 |
 | `datasetIndex` | `0` | 使用的資料集索引。 |
 | `visibleSeries` | `'all'` | 依[系列名稱](/docs/api/plugin-api#visibleseries)選取，再套用 `visibleFilter`。鄰接矩陣篩選連線，保留兩軸節點。 |
-| `visibleFilter` | 全部顯示 | 依 grid 資料點篩選，隱藏整個系列會移除該列。鄰接矩陣篩選連線，保留兩軸的所有節點。 |
+| `visibleFilter` | 全部顯示 | 依矩陣資料點篩選，隱藏整個系列會移除該列。鄰接矩陣篩選連線，保留兩軸的所有節點。 |
 | `categoryLink` | `'auto'` | grid 模式跟隨同組類別軸的縮放與留白。可指定群組名稱或 `'none'`。 |
 | `styles` | 四邊留白 20 px | 可設定留白、反白對象及轉場。軸與圖例會自動保留空間。 |
 

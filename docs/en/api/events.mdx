@@ -44,6 +44,8 @@ type EventType =
 
 ## EventData
 
+A mark’s `target` can include [model fields](/docs/advanced/data-models) and geometry computed by the Plugin. Check for a target before reading it.
+
 Each event carries an `EventData` object:
 
 ```ts

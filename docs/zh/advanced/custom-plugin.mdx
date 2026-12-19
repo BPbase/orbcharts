@@ -3,14 +3,17 @@ title: 自訂 Plugin
 description: 使用 defineSVGPlugin / defineCanvasPlugin 建立自己的 Plugin，組合 Layer、注入共用 Observable（ExtendContext），並控制初始化與清理。
 nav:
   group: 進階
-  order: 1
+  order: 3
 related:
+  - /docs/advanced/data-models
   - /docs/advanced/custom-layer
   - /docs/advanced/architecture
   - /docs/api/plugin-api
 ---
 
 # 自訂 Plugin
+
+選擇要訂閱的資料流時，請參考[資料模型與輸出結構](/docs/advanced/data-models)。
 
 內建的繪圖 Plugin 使用 `definePlotPlugin`，沿用 `defineSVGPlugin` 的設定與生命週期。自訂繪圖 Plugin 如需參與跨資料集的高亮，可使用此工廠，提供 `datasetIndex` 與 `styles.unhighlightedOpacity`。它以 Plugin 的 `shared.hoveredDataset` 公開來源，僅對宣告的資料圖層與標籤層（layerIndex 7）套用跨資料集淡出。
 

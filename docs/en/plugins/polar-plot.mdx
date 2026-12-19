@@ -1,11 +1,11 @@
 ---
 title: PolarPlot
-description: Render polar charts from grid data, including radar charts, radial bar charts, and radial stacked bar charts.
+description: Arrange categories around a circle and encode values by radial distance. Switch between radar, radial bar and stacked radial bar charts.
 nav:
   group: Plugins
   order: 13
 related:
-  - /docs/data-formats/grid
+  - /docs/data-formats/fields
   - /docs/plugins/grid-plot
   - /docs/plugins/legend
   - /docs/plugins/tooltip
@@ -13,7 +13,17 @@ related:
 
 # PolarPlot
 
-`PolarPlot` consumes the same `grid` data format as `GridPlot`, mapping categories (`category`) around the angle axis, values (`value`) along the radius, and grouping by `series`. Switch between Radar, Radial Bar, and Radial Stacked Bar charts at runtime without reshaping your data.
+Arrange categories around a circle and encode values by radial distance. Switch between radar, radial bar and stacked radial bar charts.
+
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `category` | Provide names for the spokes or sectors in category order. |
+| `value` | Required radial measure for each category. |
+| `series` | Optional series for separate radar shapes, grouped bars or stacks. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `grid`
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'

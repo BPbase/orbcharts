@@ -1,6 +1,6 @@
 ---
 title: RangePlot
-description: RangePlot shows value ranges of multivariate data on a category axis and a value axis, such as floating bars (low to high).
+description: Show a range such as monthly low and high temperatures at each category. Categories can be dates.
 nav:
   group: Plugins
   order: 9
@@ -10,7 +10,7 @@ charts:
   - range-candlestick-volume
   - range-area
 related:
-  - /docs/data-formats/multivariate
+  - /docs/data-formats/dimensions
   - /docs/api/encoding
   - /docs/plugins/legend
   - /docs/plugins/tooltip
@@ -18,9 +18,19 @@ related:
 
 # RangePlot
 
-`RangePlot` shows `multivariate` data with a category axis and a value axis: each datum has several values (dimensions), and a Layer picks some of them to draw a range, such as the monthly low and high temperatures. Categories can be dates (see [Time categories](/docs/api/encoding#time-categories)).
+Show a range such as monthly low and high temperatures at each category. Categories can be [dates](/docs/api/encoding#time-categories).
 
-**Data format:** `multivariate`
+## Fields used
+
+Map the source columns with `encoding.multivariate`. The dimension settings below select from those columns and can be left at their defaults.
+
+| Field or dimension setting | Usage |
+|---|---|
+| `category`, `series` | Supply categories for distinct positions. Optional series separate observations at the same position. |
+| `rangeDimensions` | `RangeBar` and `RangeArea` need two endpoints, the first two dimensions by default. |
+| `ohlcDimensions` | `Candlestick` needs open, high, low and close in that order. |
+
+[Multiple dimensions](/docs/data-formats/dimensions) · [Data model](/docs/advanced/data-models) `multivariate`
 
 ## Supported charts
 

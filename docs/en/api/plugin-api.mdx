@@ -178,6 +178,8 @@ plot.updateParams({ visibleSeries: 'all' })
 
 ### `visibleFilter`
 
+The callback receives fields from the Plugin’s [data model](/docs/advanced/data-models). For example, after mapping `revenue` to `value`, read `datum.value` in a GridPlot filter.
+
 Filters which data to show; data points that return `false` are not drawn.
 
 ```ts
@@ -190,7 +192,7 @@ Defaults to `(datum) => true` (show everything).
 
 ### `datasetIndex`
 
-When the data is multi-dataset (2D `RawData`), specifies which dataset to use. Defaults to `0`.
+Select a [dataset after grouping and sorting](/docs/data-formats/datasets). The default index `0` selects the first group. Use a `dataset` field in a flat array or pass nested arrays.
 
 ## Multiple panels and shared category axes (categoryLink)
 

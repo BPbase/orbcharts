@@ -1,6 +1,6 @@
 ---
 title: GridPlot
-description: GridPlot is the core Plugin for the grid data format, drawing bar, line, area, stacked bar, stacked area, population pyramid, and triangle bar charts.
+description: Compare amounts and follow trends by category. Combine bars, lines and areas in one plot.
 nav:
   group: Plugins
   order: 1
@@ -18,11 +18,20 @@ related:
 
 # GridPlot
 
-`GridPlot` is the core Plugin for the `grid` data format. It has a "category axis" and a "value axis", and can draw several common chart types by switching its internal Layers.
+Compare amounts and follow trends by category. Combine bars, lines and areas in one plot.
+
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `value` | Required measure for bar height, point position or area boundary. |
+| `category` | Supply for distinct positions. Lines and waterfalls follow category order. |
+| `series` | Optional grouping for bars, lines and stacks. `Dumbbell` pairs the first two visible series. |
+| `name` | Optional name for a single observation. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `grid`
 
 For monthly sales by store, choose **GridPlot** to compare amounts or trends along a category axis. Choose **MatrixPlot** to locate a store–month pair by row and column and read its value from cell color or bubble size. [MatrixPlot](/docs/plugins/matrix-plot)
-
-**Data format:** `grid`
 
 When faceting by series, `container.columnGap` and `container.rowGap` set to `'auto'` allow for adjacent ticks and labels plus 8 px. Showing `PanelLabel` increases the extra row spacing to 16 px. Column spacing stays at 8 px. A pixel value replaces the automatic gap in that direction. Each row still reserves its header. Shared axis titles and the legend take space only once around the grid.
 
@@ -561,7 +570,7 @@ new GridPlot({
 
 ## Special bars and cumulative lines
 
-All four layers accept grid data and support SVG, Canvas, highlighting and tooltips.
+All four layers use the same category and value fields and support SVG, Canvas, highlighting and tooltips.
 
 | Layer | Geometry and options |
 |---|---|
@@ -585,7 +594,7 @@ For a 100% stacked area chart use `StackedArea`, `stackNormalize: true` and `Sta
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview)
+- [One data format for every chart](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — add a shared legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip
 

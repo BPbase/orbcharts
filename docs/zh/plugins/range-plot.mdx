@@ -1,6 +1,6 @@
 ---
 title: RangePlot
-description: RangePlot 以類別軸與數值軸呈現 multivariate 資料的數值範圍，例如浮動長條（最低～最高）。
+description: 將區間兩端畫在同一類別位置，例如每月最低與最高溫。類別也可以是日期。
 nav:
   group: Plugins
   order: 9
@@ -10,7 +10,7 @@ charts:
   - range-candlestick-volume
   - range-area
 related:
-  - /docs/data-formats/multivariate
+  - /docs/data-formats/dimensions
   - /docs/api/encoding
   - /docs/plugins/legend
   - /docs/plugins/tooltip
@@ -18,9 +18,19 @@ related:
 
 # RangePlot
 
-`RangePlot` 以一條「類別軸」與一條「數值軸」呈現 `multivariate` 資料：每筆資料有多個數值（維度），Layer 依參數取其中幾個維度畫出一段範圍，例如每月的最低～最高氣溫。類別可以是日期（見 [時間類別](/docs/api/encoding#時間類別)）。
+將區間兩端畫在同一類別位置，例如每月最低與最高溫。類別也可以是[日期](/docs/api/encoding#時間類別)。
 
-**資料格式：** `multivariate`
+## 使用欄位
+
+用 `encoding.multivariate` 對應原始欄位。下表的維度設定讓你選取這些欄位，可沿用預設值。
+
+| 欄位或維度設定 | 使用方式 |
+|---|---|
+| `category`、`series` | 比較多個類別時提供類別。選填系列可區分同一類別內的觀測。 |
+| `rangeDimensions` | `RangeBar` 與 `RangeArea` 需要兩個端點，預設使用前兩維。 |
+| `ohlcDimensions` | `Candlestick` 需要依序指定開盤、最高、最低、收盤四維。 |
+
+[多維數值](/docs/data-formats/dimensions) · [資料模型](/docs/advanced/data-models) `multivariate`
 
 ## 支援的圖表
 

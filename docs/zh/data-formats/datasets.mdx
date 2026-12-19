@@ -1,0 +1,56 @@
+---
+title: 多資料集
+description: 用 dataset 和 datasetIndex 選取獨立資料，區分系列、分面與多份來源。
+nav:
+  group: 資料格式
+  order: 6
+---
+
+# 多資料集
+
+若季度營收和訂單數來自兩張表，可以一起傳給圖表。每個繪圖 Plugin 用 `datasetIndex` 選擇要讀取的資料集，預設讀第 0 組。
+
+## 已有兩份陣列
+
+```ts
+const revenue = [{ category: 'Q1', value: 120 }, { category: 'Q2', value: 150 }]
+const orders = [{ category: 'Q1', value: 32 }, { category: 'Q2', value: 46 }]
+const data = [revenue, orders]
+const plugins = [
+  new GridPlot({ datasetIndex: 0, Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+  new GridPlot({ datasetIndex: 1, Line: {}, ValueAxis: { opposite: true } }),
+]
+```
+
+省略 `dataset` 時，二維陣列依子陣列的原始位置取得預設名稱 `dataset-0`、`dataset-1` 等。空陣列沒有資料列，不會占用輸出索引。
+
+## 一張表也能區分資料集
+
+```ts
+const rows = [
+  { dataset: 'Revenue', category: 'Q1', value: 120 },
+  { dataset: 'Orders', category: 'Q1', value: 32 },
+  { dataset: 'Revenue', category: 'Q2', value: 150 },
+  { dataset: 'Orders', category: 'Q2', value: 46 },
+]
+```
+
+把 `rows` 傳給 `data`，沿用上面的 `plugins`，結果相同。單一陣列中未指定名稱的列共用一組。兩種寫法都優先使用每列明確提供的名稱，同名資料會合併成一組。若欄名為 `table`，可設定 `dataset: { from: 'table' }`。
+
+## 順序與選取
+
+`datasetIndex` 從零開始，依**排序後**的位置選取。上述例子預設按首次出現順序，0 是 Revenue。設定 `encoding.dataset.sort` 為 `'alphabetical'` 或 `['Orders', 'Revenue']` 後，0 會改為 Orders。設定 `ignore: true` 則所有列都歸入同一組。
+
+[關係圖](/docs/data-formats/relationships) 由節點決定有哪些資料集與首次出現順序。請將節點與連線放在同一組。
+
+## 何時需要拆成多份資料？
+
+| 需求 | 做法 |
+|---|---|
+| 比較不同門市 | `series` 區分門市 |
+| 依月份排列或播放競賽圖 | `category` 表示月份或動畫幀 |
+| 疊加兩份獨立來源 | `dataset` 與 `datasetIndex` |
+| 將同一列的指標分別畫成長條與折線 | `value.fold` 展開，再用 `visibleSeries` 選取 |
+| 將同一份資料按系列分面 | 支援分面的 Plugin 設 `separateBy: 'series'` |
+
+參考[多個 Plugin 如何對應資料](/docs/guides/combining-datasets)比較兩種雙軸圖。

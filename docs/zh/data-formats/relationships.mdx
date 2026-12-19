@@ -1,0 +1,48 @@
+---
+title: 關係與階層
+description: 用 id 連結資料列，用 source、target 描述投資關係，或用 parent 建立階層。
+nav:
+  group: 資料格式
+  order: 5
+---
+
+# 關係與階層
+
+為每家公司提供穩定的 `id`。即使公司改名，其他資料仍可用這個識別碼指向它。
+
+```ts
+const companies = [
+  { id: 'aurora', name: 'Aurora Games', value: 90 },
+  { id: 'pixel', name: 'Pixel Works', value: 36 },
+]
+```
+
+## 誰投資了誰？
+
+在同一個陣列中增加連線。以下兩家公司的 `value` 代表年營收，連線的 `value` 代表直接持股百分比。
+
+```ts
+const investments = [
+  ...companies,
+  { source: 'aurora', target: 'pixel', value: 30 },
+]
+```
+
+[NetworkPlot](/docs/plugins/network-plot) 會把同時有 `source` 與 `target` 的列視為連線，其他列視為節點。兩端都必須能在**同一資料集**找到節點，否則該連線不會出現。方向從 `source` 指向 `target`。
+
+同樣的欄位也可供 [MatrixPlot](/docs/plugins/matrix-plot) 畫鄰接矩陣。若要用 [FlowPlot](/docs/plugins/flow-plot) 畫桑基圖，連線數值應代表流量。
+
+## 公司屬於哪個產業？
+
+每家公司只需指向一個上層產業時，在公司記錄上加 `parent`。
+
+```ts
+const byIndustry = [
+  { id: 'games', name: 'Games', value: null },
+  ...companies.map(company => ({ ...company, parent: 'games' })),
+]
+```
+
+[HierarchyPlot](/docs/plugins/hierarchy-plot) 會把未指定 `parent` 的產業當作根節點。矩形樹圖可用葉節點的營收決定面積。請讓每個子節點的 `parent` 指向同一資料集內存在的 `id`，避免重複 ID、指向自己或形成循環。
+
+持股和產業歸屬回答不同問題。一家公司可以有多位投資者，但在這棵產業樹中只會有一個父節點。

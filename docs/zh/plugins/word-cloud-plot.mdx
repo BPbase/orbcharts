@@ -1,19 +1,28 @@
 ---
 title: WordCloudPlot
-description: 使用 series 資料與 d3-cloud，依詞頻繪製文字雲。
+description: 獨立套件 @orbcharts/plugin-wordcloud 的 Words 圖層將每筆有效資料畫成一個詞，可搭配 Tooltip 查看內容。
 nav:
   group: Plugins
   order: 12
 charts:
   - word-cloud
 related:
-  - /docs/data-formats/series
+  - /docs/data-formats/fields
   - /docs/plugins/tooltip
 ---
 
 # WordCloudPlot
 
-獨立套件 `@orbcharts/plugin-wordcloud` 的 `Words` 圖層將每筆 `series` 資料畫成一個詞。文字使用 `name`，空白時使用 `series`；`value` 決定字級，顏色沿用圖表的 Encoding。可與 `Tooltip` 組合，懸停或點擊會送出該筆原始模型資料。
+獨立套件 `@orbcharts/plugin-wordcloud` 的 `Words` 圖層將每筆有效資料畫成一個詞，可搭配 Tooltip 查看內容。
+
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `name`、`series` | 優先使用名稱，空白時改用系列。至少提供一個作為文字。 |
+| `value` | 使用有限正值決定字級。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `series`
 
 搭配 `Legend` 時，文字雲會先扣除可見圖例佔用的空間，再於剩餘範圍排字。若空間不足，部分詞可能放不下。
 

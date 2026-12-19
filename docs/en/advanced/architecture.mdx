@@ -3,7 +3,7 @@ title: Architecture Overview
 description: A high-level look at OrbCharts—data-driven one-way data flow, a ChartContext that manages state with RxJS, the Plugin / Layer system, and D3.js rendering.
 nav:
   group: Advanced
-  order: 3
+  order: 1
 related:
   - /docs/advanced/custom-plugin
   - /docs/advanced/custom-layer
@@ -19,31 +19,31 @@ This page explains how OrbCharts works at a high level, to help you understand h
 OrbCharts is a **data-driven** charting library. You provide data and configuration, and the library transforms and renders them into a chart. The whole process is a **one-way data flow**:
 
 ```
-RawData ──(Encoding)──▶ ModelData ──(Plugin/Layer compute)──▶ ComputedData ──▶ SVG / Canvas
+RawData ──(Encoding)──▶ ModelData ──(Plugin/Layer compute)──▶ RenderData ──▶ SVG / Canvas
 ```
 
 | Stage | Content | Handled by |
 |---|---|---|
 | **RawData** | The raw data you provide (array of objects) | You |
 | **ModelData** | Model data normalized by Encoding | OrbCharts core |
-| **ComputedData** | Data with visual coordinates added | Plugin / Layer |
+| **RenderData** | Data with visual coordinates added | Plugin / Layer |
 | **SVG / Canvas** | The elements actually drawn on screen | Layer (via D3.js) |
 
-- **RawData → ModelData**: the core maps raw fields to dimensions such as `series`, `category`, `value` per the [Encoding](/docs/api/encoding), and normalizes by data format ([ModelType](/docs/data-formats/overview)).
-- **ModelData → ComputedData**: Plugins/Layers take over and compute each datum's on-screen coordinates.
-- **ComputedData → SVG / Canvas**: each layer draws its computed marks using its renderer.
+- **RawData → ModelData**: the core maps raw fields to dimensions such as `series`, `category`, `value` per the [Encoding](/docs/api/encoding), and normalizes by [data model](/docs/advanced/data-models).
+- **ModelData → RenderData**: Plugins/Layers take over and compute each datum's on-screen coordinates.
+- **RenderData → SVG / Canvas**: each layer draws its computed marks using its renderer.
 
 > **Tip**: Because the flow is one-way, you only update the "sources" (data, Encoding, Theme, params) and the downstream compute and rendering update automatically—exactly what the RxJS mechanism below provides.
 
 ## State with RxJS: ChartContext
 
-All state flows through **RxJS Observables**, centered on a shared **ChartContext**. When you call `chart.setData(...)`, `chart.setTheme(...)`, or adjust a Plugin's params, the corresponding Observable emits a new value, and every Plugin and Layer subscribed to it recomputes and re-renders automatically.
+All state flows through **RxJS Observables**, centered on a shared **ChartContext**. When you call `chart.setData(...)`, `chart.updateTheme(...)`, or adjust a Plugin's params, the corresponding Observable emits a new value, and every Plugin and Layer subscribed to it recomputes and re-renders automatically.
 
 The main streams ChartContext provides include:
 
 | Stream | Content |
 |---|---|
-| `gridData$`, `seriesData$`, `multivariateData$`, `graphData$`, `treeData$` | Normalized ModelData per data format |
+| `gridData$`, `seriesData$`, `multivariateData$`, `graphData$`, `treeData$` | Normalized ModelData per model |
 | `encoding$` | The current Encoding configuration |
 | `theme$` | The current theme (colors, light/dark, font size) |
 | `size$` | Chart size |
@@ -98,6 +98,6 @@ OrbCharts is deliberately layered in its dependencies:
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview) — RawData, ModelType, and Encoding
+- [Data models](/docs/advanced/data-models) — how Core processes RawData
 - [Custom Plugin](/docs/advanced/custom-plugin)
 - [Custom Layer](/docs/advanced/custom-layer)

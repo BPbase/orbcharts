@@ -1,18 +1,31 @@
 ---
 title: DistributionPlot
-description: 比較不同系列的樣本頻數、四分位距與個別觀測值。
+description: 比較樣本的頻數、分布與個別觀測值。以下範例用同一批樣本切換直方圖、盒鬚圖與散點。
 nav:
   group: Plugins
   order: 10
 related:
-  - /docs/data-formats/multivariate
+  - /docs/data-formats/dimensions
   - /docs/api/encoding
   - /docs/plugins/tooltip
 ---
 
 # DistributionPlot
 
-每列是一筆樣本，`series` 決定組別。各組占一列，共用水平數值軸。以下三個圖可以使用同一份資料與 Encoding。
+比較樣本的頻數、分布與個別觀測值。以下範例用同一批樣本切換直方圖、盒鬚圖與散點。
+
+## 使用欄位
+
+用 `encoding.multivariate` 對應原始欄位。下表的維度設定讓你選取這些欄位，可沿用預設值。
+
+| 欄位或維度設定 | 使用方式 |
+|---|---|
+| `sampleDimensions` | 原始樣本每列提供一個有限數值，預設取第一維。直方圖自動計算頻數。 |
+| `series` | 選用，每個系列各占一列，共用數值軸。 |
+| `boxDimensions` | `BoxPlot` 可改讀預先計算的下鬚、Q1、中位數、Q3、上鬚。 |
+| `sizeDimension` | `SwarmBubble` 可另選一維決定泡泡大小。 |
+
+[多維數值](/docs/data-formats/dimensions) · [資料模型](/docs/advanced/data-models) `multivariate`
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'

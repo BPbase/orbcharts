@@ -1,0 +1,61 @@
+---
+title: Multiple dimensions
+description: Combine measures or timestamps in a single point, interval or task.
+nav:
+  group: Data format
+  order: 4
+---
+
+# Multiple dimensions
+
+Do companies with higher revenue also have higher operating margins? Record both measures on each row. Add capital as a third measure to compare company size.
+
+```ts
+const data = [
+  { name: 'Aurora Games', x: 90, y: 20, z: 18 },
+  { name: 'Pixel Works', x: 36, y: 25, z: 4 },
+]
+```
+
+In [ScatterPlot](/docs/plugins/scatter-plot), `Point` uses the first two dimensions for position. `Bubble` can use a third for size. The default column names are `x`, `y` and `z`. You can define more than three dimensions.
+
+## Keep the original columns
+
+```ts
+const companies = [
+  { name: 'Aurora Games', revenue: 90, margin: 20, capital: 18 },
+  { name: 'Pixel Works', revenue: 36, margin: 25, capital: 4 },
+]
+const encoding = {
+  multivariate: [
+    { from: 'revenue', name: 'Revenue' },
+    { from: 'margin', name: 'Margin' },
+    { from: 'capital', name: 'Capital' },
+  ],
+}
+```
+
+Pass `companies` as `data` with this `encoding`. Each `from` selects a column. Each `name` labels a dimension independently of the company’s `name`. Array order defines dimension order. Some Layers also accept dimension names or zero-based indices.
+
+| Chart | Dimensions on one row |
+|---|---|
+| [Histogram](/docs/plugins/distribution-plot) | One sample value. The chart computes frequencies. |
+| [Range bar](/docs/plugins/range-plot) | Two endpoints |
+| [Candlestick](/docs/plugins/range-plot) | Open, high, low and close |
+| [Gantt chart](/docs/plugins/timeline-plot) | Start and end times |
+
+## Time as a dimension
+
+Each Gantt row represents a task. The `category` selects a lane. The two time dimensions position the ends of the bar.
+
+```ts
+const tasks = [{ category: 'Design', start: '2026-11-02', end: '2026-11-06' }]
+const taskEncoding = {
+  multivariate: [
+    { from: 'start', name: 'start', type: 'time' as const },
+    { from: 'end', name: 'end', type: 'time' as const },
+  ],
+}
+```
+
+Time dimensions accept `Date`, epoch milliseconds or ISO 8601 strings. Invalid times become `null`. To split measures into separate series, see `fold` in [Mapping fields](/docs/data-formats/mapping).

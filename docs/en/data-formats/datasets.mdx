@@ -1,0 +1,56 @@
+---
+title: Multiple datasets
+description: Group independent sources with dataset and select them with datasetIndex.
+nav:
+  group: Data format
+  order: 6
+---
+
+# Multiple datasets
+
+Quarterly revenue and order counts may come from separate tables. Pass both to one chart. Each plot selects a dataset with `datasetIndex`, which defaults to 0.
+
+## Two existing arrays
+
+```ts
+const revenue = [{ category: 'Q1', value: 120 }, { category: 'Q2', value: 150 }]
+const orders = [{ category: 'Q1', value: 32 }, { category: 'Q2', value: 46 }]
+const data = [revenue, orders]
+const plugins = [
+  new GridPlot({ datasetIndex: 0, Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+  new GridPlot({ datasetIndex: 1, Line: {}, ValueAxis: { opposite: true } }),
+]
+```
+
+Without a `dataset` field, nested rows inherit names such as `dataset-0` and `dataset-1` from the original positions of their inner arrays. Empty arrays create no output group.
+
+## Multiple datasets in one table
+
+```ts
+const rows = [
+  { dataset: 'Revenue', category: 'Q1', value: 120 },
+  { dataset: 'Orders', category: 'Q1', value: 32 },
+  { dataset: 'Revenue', category: 'Q2', value: 150 },
+  { dataset: 'Orders', category: 'Q2', value: 46 },
+]
+```
+
+Use `rows` as `data` with the same `plugins` for the same chart. Unnamed rows in a flat array share one group. In either layout, explicit names take precedence and matching names group together. For a column named `table`, set `dataset: { from: 'table' }`.
+
+## Order and selection
+
+The zero-based `datasetIndex` selects a position **after sorting**. In the flat example, Revenue comes first by default. With `encoding.dataset.sort` set to `'alphabetical'` or `['Orders', 'Revenue']`, index 0 selects Orders. Set `ignore: true` to group all rows together.
+
+In [network charts](/docs/data-formats/relationships), node rows determine which datasets exist and their order of first appearance. Keep links with their nodes.
+
+## When to split data
+
+| Goal | Use |
+|---|---|
+| Compare stores | A `series` per store |
+| Order months or animate a race | `category` for the month or frame |
+| Overlay independent tables | `dataset` and `datasetIndex` |
+| Show columns as bars and lines | `value.fold` followed by `visibleSeries` |
+| Give each series a panel | `separateBy: 'series'` on plots that support faceting |
+
+Compare two dual-axis examples in [Mapping data to multiple plugins](/docs/guides/combining-datasets).

@@ -1,0 +1,62 @@
+---
+title: 資料欄位
+description: 查詢 RawData 欄位的語意、型別、預設行為與使用情境。
+nav:
+  group: 資料格式
+  order: 2
+---
+
+# 資料欄位
+
+先想清楚一列代表什麼，再依 Plugin 的「使用欄位」選擇要提供的資訊。欄位在 `RawData` 型別中都是選用的，能否畫出圖形取決於該 Layer 所需的資訊。
+
+## 欄位一覽
+
+以下欄位可透過 [Encoding](/docs/data-formats/mapping) 指定來源。
+
+| 預設名稱 | 常用型別 | 用途與省略時的行為 |
+|---|---|---|
+| `dataset` | `string` | 區分獨立資料集。省略時，單一陣列共用一組，二維陣列依子陣列分組。 |
+| `series` | `string` | 區分系列，預設也決定色彩。省略的列歸入同一個未命名系列。 |
+| `category` | `string` | 比較的類別，例如月份。省略的列共用未命名類別。也可設為[時間類別](/docs/api/encoding)。 |
+| `value` | `number \| null` | 主要數值，例如營收。未提供時為缺值。 |
+| `x`、`y`、`z` | `number \| null` | 預設的[數值維度](/docs/data-formats/dimensions)。各維度獨立處理缺值。 |
+
+以下欄位使用固定名稱。
+
+| 名稱 | 型別 | 用途與省略時的行為 |
+|---|---|---|
+| `id` | `string` | 識別單筆資料。一般圖表可自動產生，跨更新追蹤或被其他列引用時請提供穩定且唯一的值。 |
+| `name` | `string` | 顯示名稱，可重複。省略時標籤內容依 Layer 而定。 |
+| `source`、`target` | `string` | 連線兩端的節點 ID。關係圖中兩者都提供才代表連線。 |
+| `parent` | `string` | 父節點 ID。階層中省略代表根節點。 |
+| `data` | `any` | 附加資訊，例如原始訂單編號，沒有就省略。 |
+
+## 系列和類別怎麼分？
+
+以下每列代表一家門市在一個月的營收。
+
+```ts
+const data = [
+  { series: 'Taipei', category: 'Jan', value: 120 },
+  { series: 'Taipei', category: 'Feb', value: 150 },
+  { series: 'Taichung', category: 'Jan', value: 90 },
+  { series: 'Taichung', category: 'Feb', value: 110 },
+]
+```
+
+| 圖表 | `series` 門市 | `category` 月份 | `value` 營收 |
+|---|---|---|---|
+| [多組長條圖](/docs/plugins/grid-plot) | 組內的各根長條 | 每組的位置 | 長條高度 |
+| [折線圖](/docs/plugins/grid-plot) | 每條線 | 點的水平位置 | 點的高度 |
+| [熱力圖](/docs/plugins/matrix-plot) | 列 | 欄 | 色彩 |
+| [競賽長條圖](/docs/plugins/racing-plot) | 參賽者 | 動畫時間幀 | 長條長度 |
+| [雷達圖](/docs/plugins/polar-plot) | 輪廓 | 放射軸 | 徑向距離 |
+
+`series` 讓不同月份的台北門市連成一條線。`name` 可以標記單筆「一月特賣」，不會改變分組。若另有一份訂單數資料，才需要考慮用 [`dataset`](/docs/data-formats/datasets) 分開選取。
+
+## 零、缺值與缺列
+
+`value: 0` 表示有觀測且結果為零。`value: null` 或省略 `value` 表示這列沒有主要數值。字串 `'120'` 不會自動轉為數字。折線如何處理缺值取決於 Layer。
+
+若完全沒有台中二月的記錄，GridPlot 仍會對齊其他門市的月份，該位置為缺值。請只在確定營收為零時填入 `0`。

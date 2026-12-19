@@ -3,14 +3,17 @@ title: Custom Plugin
 description: Build your own Plugin with defineSVGPlugin / defineCanvasPlugin—compose Layers, inject shared Observables (ExtendContext), and control setup and cleanup.
 nav:
   group: Advanced
-  order: 1
+  order: 3
 related:
+  - /docs/advanced/data-models
   - /docs/advanced/custom-layer
   - /docs/advanced/architecture
   - /docs/api/plugin-api
 ---
 
 # Custom Plugin
+
+See [Data models and output structures](/docs/advanced/data-models) when choosing a data stream to subscribe to.
 
 Built-in plot plugins use `definePlotPlugin`, which follows the `defineSVGPlugin` configuration and lifecycle. To participate in cross-dataset highlight, use this factory and supply `datasetIndex` and `styles.unhighlightedOpacity`. The source plot publishes `shared.hoveredDataset`; other plots dim their declared data layers and labels (layer index 7).
 

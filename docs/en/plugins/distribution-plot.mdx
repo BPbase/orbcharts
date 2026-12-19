@@ -1,18 +1,31 @@
 ---
 title: DistributionPlot
-description: Compare sample frequencies, interquartile ranges and individual observations across series.
+description: Compare frequencies, distributions and individual observations. The example switches between a histogram, box plot and strip using the same samples.
 nav:
   group: Plugins
   order: 10
 related:
-  - /docs/data-formats/multivariate
+  - /docs/data-formats/dimensions
   - /docs/api/encoding
   - /docs/plugins/tooltip
 ---
 
 # DistributionPlot
 
-Each row is a sample and its series determines the group. Groups occupy separate rows and share a horizontal numeric scale. Use the same data and encoding for all three charts.
+Compare frequencies, distributions and individual observations. The example switches between a histogram, box plot and strip using the same samples.
+
+## Fields used
+
+Map the source columns with `encoding.multivariate`. The dimension settings below select from those columns and can be left at their defaults.
+
+| Field or dimension setting | Usage |
+|---|---|
+| `sampleDimensions` | For raw observations, supply one finite sample per row, by default in the first dimension. Histograms compute frequencies. |
+| `series` | Optional grouping into rows with a shared numeric axis. |
+| `boxDimensions` | `BoxPlot` can instead read precomputed lower whisker, Q1, median, Q3 and upper whisker. |
+| `sizeDimension` | `SwarmBubble` can use another dimension for size. |
+
+[Multiple dimensions](/docs/data-formats/dimensions) · [Data model](/docs/advanced/data-models) `multivariate`
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'

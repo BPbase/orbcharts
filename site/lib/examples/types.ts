@@ -29,7 +29,7 @@ export type PluginKey =
 /** 圖表類 Plugin（範例分組用，不含工具類） */
 export type ChartPluginKey = Exclude<PluginKey, 'Legend' | 'Tooltip'>
 
-/** OrbCharts 的五種資料格式 */
+/** OrbCharts 的五種資料模型 */
 export type DataFormat = 'series' | 'grid' | 'multivariate' | 'graph' | 'tree'
 
 /** 範例資料的單筆物件（RawDataColumn 的子集） */
@@ -54,7 +54,7 @@ export interface ExampleSpec {
   titleKey: string
   /** 指向 data/ 下的共用資料 */
   dataKey: ExampleDataKey
-  /** 此範例使用的模型，預設沿用 Plugin 的主要資料格式。 */
+  /** 此範例使用的模型，預設沿用 Plugin 的主要資料模型。 */
   dataFormat?: DataFormat
   chart: {
     plugins: PluginSpec[]

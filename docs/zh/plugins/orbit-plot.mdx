@@ -1,6 +1,6 @@
 ---
 title: OrbitPlot
-description: OrbitPlot 把 series 資料的泡泡排在同心軌道上，可依系列分圈（軌道泡泡圖），或讓數值越大越靠近中心（中心輻射泡泡圖）。
+description: 泡泡面積呈現數值。以 radiusBy 選擇按系列分圈，或將較大的數值排在靠近中心的軌道。
 nav:
   group: Plugins
   order: 13
@@ -12,9 +12,17 @@ related:
 
 # OrbitPlot
 
-`OrbitPlot` 以 `series` 資料繪製泡泡，泡泡大小依數值（面積），並以力導向（`forceRadial`）拉向所在的同心軌道、以碰撞避免重疊。`radiusBy` 決定泡泡排在哪個軌道。
+泡泡面積呈現數值。以 `radiusBy` 選擇按系列分圈，或將較大的數值排在靠近中心的軌道。
 
-**資料格式：** `series`
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `value` | 提供泡泡大小。`radiusBy: 'value'` 也用它決定軌道。 |
+| `series` | 分系列排軌道時提供，否則可省略。 |
+| `name` | 選用的泡泡名稱。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `series`
 
 ## 支援的圖表
 
@@ -136,6 +144,6 @@ new OrbitPlot(params?: DeepPartial<OrbitPlotPluginParams & OrbitPlotAllLayerPara
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
-- [PartitionPlot](/docs/plugins/partition-plot) — 同樣使用 series 資料的泡泡圖、分群泡泡圖
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
+- [PartitionPlot](/docs/plugins/partition-plot) — 使用相同欄位的泡泡圖、分群泡泡圖
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框

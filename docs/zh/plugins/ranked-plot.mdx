@@ -1,6 +1,6 @@
 ---
 title: RankPlot
-description: RankPlot 是 grid 資料格式的排名型 Plugin，可繪製依數值排序的排名泡泡圖與呈現排名變化的凹凸圖。
+description: 比較不同項目的排名，或用凹凸圖追蹤名次的變化。
 nav:
   group: Plugins
   order: 7
@@ -16,9 +16,17 @@ related:
 
 # RankPlot
 
-`RankPlot` 是處理 `grid` 資料格式的排名型 Plugin。它會依資料的 `value` 大小排序，以泡泡（圓形）呈現排名，並搭配排名軸與類別軸。
+比較不同項目的排名，或用凹凸圖追蹤名次的變化。
 
-**資料格式：** `grid`
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `series` | 以系列區分參與排名的項目。 |
+| `value` | 提供計算名次的數值。`rankBy` 決定依總和或各類別分別排名。 |
+| `category` | 比較多個時點時提供。`RankLine` 連接同一系列的各期名次。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `grid`
 
 ## 支援的圖表
 
@@ -266,8 +274,8 @@ new RankPlot(params?: DeepPartial<RankPlotPluginParams & RankPlotAllLayerParams>
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
-- [GridPlot](/docs/plugins/grid-plot) — 同為 `grid` 資料格式的核心 Plugin
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
+- [GridPlot](/docs/plugins/grid-plot) — 使用相同欄位的核心 Plugin
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
 

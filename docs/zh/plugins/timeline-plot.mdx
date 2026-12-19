@@ -1,11 +1,11 @@
 ---
 title: TimelinePlot
-description: 在連續時間軸上比較任務工期與里程碑。
+description: 在連續時間軸上比較任務工期、里程碑與事件。橫向距離依實際經過的時間計算。
 nav:
   group: Plugins
   order: 18
 related:
-  - /docs/data-formats/multivariate
+  - /docs/data-formats/dimensions
   - /docs/api/encoding
   - /docs/api/format
   - /docs/plugins/tooltip
@@ -13,7 +13,20 @@ related:
 
 # TimelinePlot
 
-甘特圖（#70）以橫條顯示每項任務的開始和結束。里程碑時間軸（#71）可以直接在同一份資料上標示交付時間。每個 `category` 占一列，列順序遵循類別 Encoding，時間距離依經過的毫秒數換算。
+在連續時間軸上比較任務工期、里程碑與事件。橫向距離依實際經過的時間計算。
+
+## 使用欄位
+
+用 `encoding.multivariate` 對應原始欄位。下表的維度設定讓你選取這些欄位，可沿用預設值。
+
+| 欄位或維度設定 | 使用方式 |
+|---|---|
+| `category`、`series` | 每個類別占一列，可用系列區分群組。 |
+| `intervalDimensions` | `TaskBar` 預設讀取名為 `start` 和 `end` 的時間維度。 |
+| `timeDimension` | `Milestone` 需要一個時間，可選填 `name` 作為標籤。 |
+| `bubbleDimensions` | `TimeBubble` 需要時間與大小兩維。 |
+
+[多維數值](/docs/data-formats/dimensions) · [資料模型](/docs/advanced/data-models) `multivariate`
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'

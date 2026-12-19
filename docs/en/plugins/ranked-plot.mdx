@@ -1,6 +1,6 @@
 ---
 title: RankPlot
-description: RankPlot is the ranking Plugin for the grid data format, drawing ranked bubble charts and bump charts that track rank changes across categories.
+description: Compare ranks or follow changes in position with a bump chart.
 nav:
   group: Plugins
   order: 7
@@ -16,9 +16,17 @@ related:
 
 # RankPlot
 
-`RankPlot` is the ranking Plugin for the `grid` data format. It sorts data by `value` and renders the ranking as bubbles (circles), paired with a rank axis and a category axis.
+Compare ranks or follow changes in position with a bump chart.
 
-**Data format:** `grid`
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `series` | Identify each ranked item with a series. |
+| `value` | Supply the measure to rank. `rankBy` selects totals or separate rankings per category. |
+| `category` | Supply for multiple periods. `RankLine` connects ranks within a series. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `grid`
 
 ## Supported charts
 
@@ -266,8 +274,8 @@ new RankPlot(params?: DeepPartial<RankPlotPluginParams & RankPlotAllLayerParams>
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview)
-- [GridPlot](/docs/plugins/grid-plot) — the core Plugin for the same `grid` data format
+- [One data format for every chart](/docs/data-formats/overview)
+- [GridPlot](/docs/plugins/grid-plot) — the core Plugin for the same fields
 - [Legend](/docs/plugins/legend) — add an interactive legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip
 

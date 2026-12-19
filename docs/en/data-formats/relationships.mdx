@@ -1,0 +1,48 @@
+---
+title: Relationships and hierarchies
+description: Connect records by ID using source and target for links or parent for a hierarchy.
+nav:
+  group: Data format
+  order: 5
+---
+
+# Relationships and hierarchies
+
+Give each company a stable `id`. Other rows can then refer to it even if the company changes its name.
+
+```ts
+const companies = [
+  { id: 'aurora', name: 'Aurora Games', value: 90 },
+  { id: 'pixel', name: 'Pixel Works', value: 36 },
+]
+```
+
+## Who invested in whom?
+
+Add links to the same array. Here `value` on a company records annual revenue. On a link it records the percentage of shares held directly.
+
+```ts
+const investments = [
+  ...companies,
+  { source: 'aurora', target: 'pixel', value: 30 },
+]
+```
+
+[NetworkPlot](/docs/plugins/network-plot) treats rows with both `source` and `target` as links and other rows as nodes. Both endpoints must resolve to nodes **in the same dataset** for the link to appear. Direction runs from `source` to `target`.
+
+[MatrixPlot](/docs/plugins/matrix-plot) can use these fields for an adjacency matrix. For a Sankey diagram in [FlowPlot](/docs/plugins/flow-plot), use link values that represent flow volumes.
+
+## Which industry does each company belong to?
+
+When each company belongs under one industry, add `parent` to the company row.
+
+```ts
+const byIndustry = [
+  { id: 'games', name: 'Games', value: null },
+  ...companies.map(company => ({ ...company, parent: 'games' })),
+]
+```
+
+[HierarchyPlot](/docs/plugins/hierarchy-plot) treats the industry without a `parent` as the root. A treemap can size leaves by revenue. Point each `parent` to an existing `id` in the same dataset. Avoid duplicate IDs, self references and cycles.
+
+Ownership and industry classification answer different questions. A company can have several investors but only one parent in this industry tree.

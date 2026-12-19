@@ -1,6 +1,6 @@
 ---
 title: ScatterPlot
-description: ScatterPlot is the core Plugin for the multivariate data format, drawing scatter plots and XY bubble charts.
+description: Compare observations on two numeric axes and show a third measure with bubble size.
 nav:
   group: Plugins
   order: 3
@@ -15,9 +15,17 @@ related:
 
 # ScatterPlot
 
-`ScatterPlot` is the core Plugin for the `multivariate` data format. It has both an X axis and a Y axis as value axes, and can draw scatter plots and XY bubble charts by switching its internal Layers.
+Compare observations on two numeric axes and show a third measure with bubble size.
 
-**Data format:** `multivariate`
+## Fields used
+
+| Field or dimension setting | Usage |
+|---|---|
+| `x`, `y` | The first two dimensions position points for `Point`, `ConnectedLine`, trends, contours and the `Hexbin` extension. |
+| `z` | Supply the third dimension for `Bubble` size. |
+| `series`, `name` | Optional line grouping and point labels. For `FramePlayer` select a frame dimension with `frameDimension`. |
+
+[Multiple dimensions](/docs/data-formats/dimensions) · [Data model](/docs/advanced/data-models) `multivariate`
 
 ## Supported charts
 
@@ -328,7 +336,7 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview)
+- [One data format for every chart](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — add a shared legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip
 
@@ -336,7 +344,7 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 
 Add `new Legend()` to show the count scale of the visible bins.
 
-The `Hexbin` layer from `@orbcharts/plugin-density` uses the same multivariate data and X and Y axes as ScatterPlot. Each visible observation with valid coordinates counts once, including observations at identical positions. When faceting by series or category, each panel has its own bins and equal counts have the same color across panels.
+The `Hexbin` layer from `@orbcharts/plugin-density` uses the same coordinates and X and Y axes as ScatterPlot. Each visible observation with valid coordinates counts once, including observations at identical positions. When faceting by series or category, each panel has its own bins and equal counts have the same color across panels.
 
 | Parameter | Default | Purpose |
 |---|---|---|

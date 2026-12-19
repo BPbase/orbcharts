@@ -1,11 +1,11 @@
 ---
 title: PolarPlot
-description: 以 grid 資料繪製極座標圖表，包含雷達圖、放射長條圖與放射堆疊長條圖。
+description: 將類別沿圓周排列，以徑向距離表示數值。同一批觀測可切換雷達圖、放射長條與放射堆疊長條。
 nav:
   group: Plugins
   order: 13
 related:
-  - /docs/data-formats/grid
+  - /docs/data-formats/fields
   - /docs/plugins/grid-plot
   - /docs/plugins/legend
   - /docs/plugins/tooltip
@@ -13,7 +13,17 @@ related:
 
 # PolarPlot
 
-`PolarPlot` 使用與 `GridPlot` 相同的 `grid` 資料格式，將「類別（`category`）」對應到圓周角度、「數值（`value`）」對應到徑向半徑，並以 `series` 區分多個系列。同一份資料不需轉換格式，即可在雷達圖、放射長條圖與放射堆疊長條圖之間自由切換。
+將類別沿圓周排列，以徑向距離表示數值。同一批觀測可切換雷達圖、放射長條與放射堆疊長條。
+
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `category` | 提供各放射軸或扇區的名稱與順序。 |
+| `value` | 各類別的徑向數值。 |
+| `series` | 選用，區分雷達輪廓、並排或堆疊的長條。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `grid`
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'

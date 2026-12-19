@@ -3,14 +3,17 @@ title: 自訂 Layer
 description: 使用 defineSVGLayer / defineCanvasLayer 建立 Layer，在所屬的 SVG g 元素上以 D3.js 繪製，並透過 layerParams$ 與 context 串接資料。
 nav:
   group: 進階
-  order: 2
+  order: 4
 related:
+  - /docs/advanced/data-models
   - /docs/advanced/custom-plugin
   - /docs/advanced/architecture
   - /docs/api/plugin-api
 ---
 
 # 自訂 Layer
+
+選擇要訂閱的資料流時，請參考[資料模型與輸出結構](/docs/advanced/data-models)。
 
 每個 **Layer** 負責一種視覺元素。以 GridPlot 為例，長條和折線可用 SVG 或 Canvas 繪製，座標軸使用 SVG。自訂資料圖層可用 `defineLayer` 同時提供兩種 setup；只繪製 SVG 或 Canvas 時，可分別使用 `defineSVGLayer` 或 `defineCanvasLayer`。
 

@@ -178,6 +178,8 @@ plot.updateParams({ visibleSeries: 'all' })
 
 ### `visibleFilter`
 
+回呼收到的欄位依 Plugin 的[資料模型](/docs/advanced/data-models)而定。例如把 `revenue` 對應到 `value` 後，可在 GridPlot 的回呼讀取 `datum.value`。
+
 過濾要顯示的資料；回傳 `false` 的資料點不繪製。
 
 ```ts
@@ -190,7 +192,7 @@ new GridPlot({
 
 ### `datasetIndex`
 
-當資料為多資料集（二維 `RawData`）時，指定使用第幾個資料集，預設 `0`。
+選擇[分組排序後的資料集](/docs/data-formats/datasets)，索引從 `0` 開始，預設選第一組。可以在一維陣列中指定 `dataset`，或傳入二維陣列。
 
 ## 多面板與共用類別軸（categoryLink）
 

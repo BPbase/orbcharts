@@ -1,6 +1,6 @@
 ---
 title: RacingPlot
-description: RacingPlot is the core Plugin for the grid data format, playing frame by frame to render an animated bar chart race and racing bubble chart.
+description: Animate bars, bubbles or lines in category order to follow each competitor over time.
 nav:
   group: Plugins
   order: 6
@@ -14,9 +14,17 @@ related:
 
 # RacingPlot
 
-`RacingPlot` is the core Plugin for the `grid` data format. It treats the `category` in the data as "animation frames" and `series` as the items in the race, playing frame by frame in `category` order to render an animated bar chart race where item rankings change over time.
+Animate bars, bubbles or lines in category order to follow each competitor over time.
 
-**Data format:** `grid`
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `category` | Use one category per animation frame, such as a month. |
+| `series` | Use a consistent series name to track a competitor across frames. |
+| `value` | Provide the measure at each frame for bar length, bubble size or line height. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `grid`
 
 ## Supported charts
 
@@ -243,7 +251,7 @@ new RacingPlot(params?: DeepPartial<RacingPlotPluginParams & RacingPlotAllLayerP
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview)
+- [One data format for every chart](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — add an interactive legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip
 

@@ -71,17 +71,17 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 分面時每條共用軸的標題預設在整組外側置中。用 `plot.hide('PanelLabel')` 隱藏面板名稱，仍會保留共用的軸標題。若舊設定曾手動調整標題對齊、位移或間距，升級後請核對其位置。
 
-## 從 v5 升級分面設定
+## 從 v5.0 升級分面設定
 
-以下變更適用於 v5 之後的下一個 major 版本。請同步更新建構參數、`updateParams()` 和儲存的 JSON，移除舊欄位。函式庫不會自動轉換。
+v5.1.0 已移除舊分面開關。請同步更新建構參數、`updateParams()` 和儲存的 JSON，移除舊欄位。函式庫不會自動轉換。
 
-| v5 設定 | 新設定 |
+| v5.0 設定 | 新設定 |
 |---|---|
 | GridPlot、ScatterPlot 或 PartitionPlot 單獨啟用 `separateSeries: true` | `separateBy: 'series'` |
 | PartitionPlot 單獨啟用 `separateName: true` | `separateBy: 'name'` |
 | 關閉分面 | `separateBy: 'none'`，建構時也可省略。 |
 
-PartitionPlot 在 v5 已支援 `separateBy`。若與舊開關混用，保留已指定的非 `'none'` 模式。若省略或設為 `'none'`，則依舊開關實際生效的分組方式轉換。
+PartitionPlot 在 v5.0 已支援 `separateBy`。若與舊開關混用，保留已指定的非 `'none'` 模式。若省略或設為 `'none'`，則依舊開關實際生效的分組方式轉換。
 
 **同時按系列和名稱分面沒有等價選項。** 例如兩個系列都有「一月」，改為 `'name'` 會把兩者合在一格，改為 `'series'` 會把同一系列的各月份合在一格。需要每個組合各佔一格時，請分別建立圖表。
 

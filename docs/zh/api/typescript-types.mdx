@@ -26,25 +26,16 @@ import type { RawData, Encoding, EventData } from '@orbcharts/core'
 type RawData = RawDataColumn[] | RawDataColumn[][]
 ```
 
-- `RawDataColumn[]` 為單一資料集;`RawDataColumn[][]` 為多資料集(二維)。
+`RawDataColumn` 包含固定欄位與可對應的動態欄位。請參考[欄位型別與省略規則](/docs/data-formats/fields)。一維與二維陣列都支援[多資料集](/docs/data-formats/datasets)。
 
-`RawDataColumn` 的欄位:
+可用泛型描述自己的欄位，再用 [Encoding](/docs/data-formats/mapping) 對應它們。
 
-| 欄位 | 型別 | 說明 |
-|---|---|---|
-| `id` | `string` | 唯一識別碼 |
-| `name` | `string` | 顯示名稱 |
-| `source` | `string` | 來源節點(關係圖用) |
-| `target` | `string` | 目標節點(關係圖用) |
-| `parent` | `string` | 父節點(樹狀圖用) |
-| `data` | `any` | 附帶的自訂資料 |
-| `value` | `number \| null` | 數值 |
-| `x` / `y` / `z` | `number \| null` | 多變量座標值 |
-| `dataset` | — | 資料集分組(可經 [Encoding](/docs/api/encoding) 改名) |
-| `series` | — | 系列分組(可經 Encoding 改名) |
-| `category` | — | 類別分組(可經 Encoding 改名) |
+```ts
+import type { RawDataColumn } from '@orbcharts/core'
 
-> **提示**:前六個欄位(`id`、`name`、`source`、`target`、`parent`、`data`)為固定欄位;`dataset`、`series`、`category` 等則可透過 [Encoding](/docs/api/encoding) 對應到其他欄位名。
+type Sale = RawDataColumn<{ store: string, amount: number }>
+const rows: Sale[] = [{ id: 's1', store: 'Taipei', amount: 120 }]
+```
 
 ## 設定型別
 
@@ -60,7 +51,9 @@ type RawData = RawDataColumn[] | RawDataColumn[][]
 | `PluginEntity` | Plugin 實例的型別 | [Plugin 通用 API](/docs/api/plugin-api) |
 | `DeepPartial<T>` | 深層選用版型別,用於 `updateXxx` 的 patch | — |
 
-## 資料模型(Model)
+## 資料模型
+
+分組方式與輸出結構見[資料模型](/docs/advanced/data-models)。
 
 圖表內部把 `RawData` 轉換後的資料節點。`modelType` 標示資料屬於哪種模型:
 

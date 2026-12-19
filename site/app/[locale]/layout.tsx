@@ -47,8 +47,8 @@ export async function generateMetadata({
       template: '%s | OrbCharts',
     },
     description: isZh
-      ? '資料驅動的 JavaScript 圖表函式庫 — 五種資料格式、模組化 Plugins，以 D3.js 及 RxJS 為基礎。'
-      : 'Data-driven JavaScript chart library — five data formats, modular plugins, built on D3.js and RxJS.',
+      ? '一種資料格式，畫所有的圖。OrbCharts 是以 D3.js 與 RxJS 為基礎的模組化 JavaScript 圖表函式庫。'
+      : 'One data format for every chart. OrbCharts is a modular JavaScript chart library built on D3.js and RxJS.',
     keywords: ['d3', 'rxjs', 'svg', 'chart', 'visualization', 'javascript', 'orbcharts'],
     metadataBase: new URL(siteUrl),
   }

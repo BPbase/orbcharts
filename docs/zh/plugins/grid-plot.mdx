@@ -1,6 +1,6 @@
 ---
 title: GridPlot
-description: GridPlot 是 grid 資料格式的核心 Plugin，可繪製長條圖、折線圖、區域圖、堆疊長條圖、堆疊區域圖、人口金字塔與三角長條圖。
+description: 用類別定位，以數值比較大小或追蹤趨勢。可疊加長條、折線與區域。
 nav:
   group: Plugins
   order: 1
@@ -18,11 +18,20 @@ related:
 
 # GridPlot
 
-`GridPlot` 是處理 `grid` 資料格式的核心 Plugin。它具備「類別軸」與「數值軸」，可透過切換內部的 Layer 繪製多種常見圖表。
+用類別定位，以數值比較大小或追蹤趨勢。可疊加長條、折線與區域。
+
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `value` | 長條高度、點的位置或區域邊界所需的數值。 |
+| `category` | 比較多個位置時提供。折線與瀑布圖依類別順序繪製。 |
+| `series` | 選用，區分長條、折線與堆疊項目。`Dumbbell` 配對前兩個可見系列。 |
+| `name` | 選用，為個別資料點命名。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `grid`
 
 以各門市的每月銷售額為例：要沿月份比較金額或趨勢，選 **GridPlot**；要從門市與月份的交叉格找數值，並用顏色或泡泡大小表示金額，選 **MatrixPlot**。 [MatrixPlot](/docs/plugins/matrix-plot)
-
-**資料格式：** `grid`
 
 依系列分面時，`container.columnGap` 和 `container.rowGap` 的 `'auto'` 會先容納相鄰軸的刻度與文字，再留 8 px。顯示 `PanelLabel` 時，列間留白改為 16 px，欄間仍為 8 px。指定像素值會取代該方向的自動間距，面板標題區仍保留。共用軸標題與圖例只在整組外側佔位一次。
 
@@ -563,7 +572,7 @@ new GridPlot({
 
 ## 特殊長條與累計折線
 
-以下圖層都使用相同的 grid 資料，支援 SVG、Canvas、反白與 Tooltip。
+以下圖層都使用相同的類別與數值欄位，支援 SVG、Canvas、反白與 Tooltip。
 
 | 圖層 | 用途與參數 |
 |---|---|
@@ -587,7 +596,7 @@ const cumulative = new GridPlot({
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — 加入共用圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
 

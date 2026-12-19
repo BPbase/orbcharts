@@ -1,6 +1,6 @@
 ---
 title: 核心概念
-description: 理解 OrbCharts 的資料流、5 種資料格式、Plugin 與 Layer、Theme，以及尺寸與容器機制。
+description: 理解 OrbCharts 的資料流、共用欄位、Plugin 與 Layer、Theme，以及尺寸與容器機制。
 nav:
   group: 快速開始
   order: 3
@@ -15,32 +15,14 @@ related:
 
 本頁說明 OrbCharts 的設計理念。理解這些概念後，你就能自由組合資料、Plugin 與 Theme，畫出各種圖表。
 
-## 資料流
+## 從資料到圖表
 
-OrbCharts 是**資料驅動**的：你提供原始資料，函式庫負責一連串轉換，最終渲染為 SVG 或 Canvas。整個流程如下：
+1. 用 `RawData` 提供記錄，例如 `{ category: 'Jan', series: 'Taipei', value: 120 }`。
+2. 欄名與預設名稱不同時，用 [Encoding](/docs/data-formats/mapping) 指定來源。
+3. 選擇 Plugin 與 Layer。長條圖和折線圖都能用月份定位、用營收決定高度，並以系列區分門市。
+4. 選擇 Theme，設定配色與明暗模式。
 
-```text
-RawData ──(Encoding 欄位對應)──▶ ModelData ──(Plugin 計算座標 + Theme 上色)──▶ SVG / Canvas
-```
-
-1. **RawData**：你提供的原始資料陣列。
-2. **Encoding**：把原始欄位對應到 OrbCharts 內部使用的欄位（例如指定哪個欄位作為 `value`、是否聚合）。
-3. **ModelData**：經過對應與計算後的標準化資料，這也是你在事件（如點擊、Tooltip）中拿到的結構。
-4. **Plugin + Theme**：Plugin 計算每筆資料的座標與形狀，Theme 決定顏色，最終渲染成 SVG 或 Canvas。
-
-## 5 種資料格式
-
-OrbCharts 用 `ModelType` 區分資料的「形狀」。不同的資料格式對應不同的 Plugin：
-
-| ModelType | 說明 | 對應 Plugin |
-|---|---|---|
-| `'series'` | 分類數值（每筆一個數值） | PartitionPlot、OrbitPlot、WordCloudPlot、SetPlot |
-| `'grid'` | 類別軸 × 數值軸 | GridPlot、RacingPlot、RankPlot、MatrixPlot、PolarPlot |
-| `'multivariate'` | 多維數值（如 XY 散佈） | ScatterPlot、RangePlot、DistributionPlot、TimelinePlot、ScatterPlotWithHexbin |
-| `'graph'` | 節點與連線 | NetworkPlot、FlowPlot、MatrixPlot（鄰接矩陣） |
-| `'tree'` | 層級結構 | HierarchyPlot |
-
-> **提示**：先想清楚「我的資料是什麼形狀」，再選對應的格式與 Plugin。完整說明請見 [資料格式概述](/docs/data-formats/overview)。
+從 [資料欄位](/docs/data-formats/fields) 查詢欄位的職責，或從[圖表索引](/docs)選擇想呈現的圖形。
 
 ## Plugin 與 Layer
 
@@ -127,6 +109,6 @@ interface PartialChartOptions {
 ## 相關連結
 
 - [第一個圖表](/docs/getting-started/first-chart) — 把這些概念實際組合成一張圖
-- [資料格式概述](/docs/data-formats/overview) — 5 種資料格式詳解
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview) — 用同一份資料切換圖表
 - [Plugin 通用 API](/docs/api/plugin-api) — Layer 顯示與參數操作
 - [Theme](/docs/api/theme) — 色彩與主題

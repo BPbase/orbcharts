@@ -13,6 +13,9 @@
 2. **資料與繪圖解耦，換圖不動資料**——換 Plugin/Layer 不需改資料或 Encoding。
 3. **為儀表板而生的彈性**——Plugin/Layer 可組合、可在執行期動態開關與更新參數。
 
+## 文件用語
+- 「資料格式」指使用者提供的 `RawData`，「資料模型」指 Core 產生的 `ModelData`。入門文件從每列資料的意義與共用欄位出發。繪圖 Plugin 文件先列出使用欄位，區分必要、選用與特定 Layer 的需求，再標註 `ModelType` 並連到[資料模型](docs/zh/advanced/data-models.mdx)。
+
 ## 變更原則
 - **維持資料欄位的語意。** 設計參數前，先依[資料格式](docs/zh/data-formats/overview.mdx)與 [Encoding](docs/zh/api/encoding.mdx) 核對每個欄位的職責。Plugin 與 Layer 可以用不同方式呈現同一欄位，但不得為了控制版面或互動，要求使用者改變欄位的資料含義。例如 `dataset` 區分資料集、`series` 區分系列、`category` 表示類別、`name` 是資料項目的名稱、`value` 是數值。若新需求需要獨立的資料維度，先討論它與既有欄位的關係，避免讓一個欄位同時承擔兩種彼此獨立的職責。
 - **core 變更門檻高**：修改 `@orbcharts/core` 須有充分理由，且必須是**通用能力**，不得為單一 Plugin 的例外情況而存在。

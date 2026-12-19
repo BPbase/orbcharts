@@ -1,6 +1,6 @@
 ---
 title: PartitionPlot
-description: PartitionPlot is the core Plugin for the series data format, drawing pie, rose, bubble, grouped bubble, bubble tag cloud, and liquid fill charts.
+description: Compare shares and magnitudes with pies, roses and bubbles, or show progress toward a target.
 nav:
   group: Plugins
   order: 2
@@ -16,9 +16,17 @@ related:
 
 # PartitionPlot
 
-`PartitionPlot` is the core Plugin for the `series` data format. It treats each series record as a "proportion" and can draw pie, rose, and bubble charts by switching its internal Layers.
+Compare shares and magnitudes with pies, roses and bubbles, or show progress toward a target.
 
-**Data format:** `series`
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `value` | Supply each item’s magnitude. `ProgressRing` and `LiquidFill` compare the sum of visible positive values with `targetValue`. |
+| `series` | Optional series for grouping and default colors. |
+| `name`, `category` | Optional item name and category. Either can define panels, as can `series`. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `series`
 
 ## Supported charts
 
@@ -366,6 +374,6 @@ new PartitionPlot(params?: DeepPartial<PartitionPlotPluginParams & PartitionPlot
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview)
+- [One data format for every chart](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — add a shared legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip

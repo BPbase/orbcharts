@@ -1,6 +1,6 @@
 ---
 title: ScatterPlot
-description: ScatterPlot 是 multivariate 資料格式的核心 Plugin，可繪製散佈圖與 XY 氣泡圖。
+description: 以兩個數值軸比較觀測值，並可用泡泡大小呈現第三個數值。
 nav:
   group: Plugins
   order: 3
@@ -15,9 +15,17 @@ related:
 
 # ScatterPlot
 
-`ScatterPlot` 是處理 `multivariate` 資料格式的核心 Plugin。它具備 X 軸與 Y 軸兩個數值軸，可透過切換內部的 Layer 繪製散佈圖與 XY 氣泡圖。
+以兩個數值軸比較觀測值，並可用泡泡大小呈現第三個數值。
 
-**資料格式：** `multivariate`
+## 使用欄位
+
+| 欄位或維度設定 | 使用方式 |
+|---|---|
+| `x`、`y` | 前兩維決定點的位置。`Point`、`ConnectedLine`、趨勢線、密度等高線和擴充套件的 `Hexbin` 都使用這對座標。 |
+| `z` | `Bubble` 的大小使用第三維。 |
+| `series`、`name` | 選用，分組連線及標示資料點。`FramePlayer` 另以 `frameDimension` 指定分幀維度。 |
+
+[多維數值](/docs/data-formats/dimensions) · [資料模型](/docs/advanced/data-models) `multivariate`
 
 ## 支援的圖表
 
@@ -328,7 +336,7 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — 加入共用圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
 
@@ -336,7 +344,7 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 
 搭配 `new Legend()` 可顯示目前可見六角箱的筆數色階。
 
-`@orbcharts/plugin-density` 的 `Hexbin` 圖層使用 ScatterPlot 原有的 multivariate 資料與 X、Y 軸。每筆可見且座標有效的資料計入一格，同座標的多筆觀測會分別計數。依系列或類別分面時，各面板獨立分箱，箱內筆數相同的格子在各面板顯示同一顏色。
+`@orbcharts/plugin-density` 的 `Hexbin` 圖層使用 ScatterPlot 原有的座標資料與 X、Y 軸。每筆可見且座標有效的資料計入一格，同座標的多筆觀測會分別計數。依系列或類別分面時，各面板獨立分箱，箱內筆數相同的格子在各面板顯示同一顏色。
 
 | 參數 | 預設值 | 用途 |
 |---|---|---|

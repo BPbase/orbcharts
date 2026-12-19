@@ -11,9 +11,9 @@ related:
 
 # Encoding
 
-`Encoding` 是 OrbCharts 的「欄位對應層」:它決定 `RawData` 中的哪個欄位對應到圖表的哪個**資料維度**(dataset、series、category、value 等),並可在過程中改欄位名、排序、做聚合。換句話說,你不必為了符合圖表而改寫資料,而是用 Encoding 把現有資料**對映**進來。
+`encoding` 決定圖表如何讀取原始欄位、排列資料、聚合數值與指定顏色。初次設定時，可從[欄位對應教學](/docs/data-formats/mapping)開始。
 
-Encoding 在建立圖表時透過 `encoding` 選項傳入,也可之後用 `chart.updateEncoding()` 動態調整。資料本身的格式請見 [資料格式總覽](/docs/data-formats/overview)。
+建立圖表時傳入 `encoding`，之後可用 `chart.updateEncoding()` 更新部分設定。
 
 ## Encoding 結構
 
@@ -42,7 +42,7 @@ interface Encoding {
 
 | 維度 | 用途 | `from` 預設 | `sort` 預設 |
 |---|---|---|---|
-| `dataset` | 資料集分組(二維 `RawData`) | `'dataset'` | `'original'` |
+| `dataset` | [資料集分組](/docs/data-formats/datasets) | `'dataset'` | `'original'` |
 | `series` | 系列分組(常用於上色、圖例) | `'series'` | `'original'` |
 | `category` | 類別分組(常用於座標軸) | `'category'` | `'original'` |
 | `value` | 數值欄位 | `'value'` | `'original'` |
@@ -161,7 +161,7 @@ const chart = new OrbCharts(el, {
 
 - 每一列依 `fold` 的順序展開成多筆，series 為 `name`、value 為 `from` 欄位的值（非數字為 `null`）；此時忽略 `value.from`。顏色、[Legend](/docs/plugins/legend)、[Tooltip](/docs/plugins/tooltip) 都依數值的種類區分。
 - 搭配 `visibleSeries` 讓不同 Plugin 畫不同的數值；GridPlot 的數值軸只依顯示中的資料計算，所以能做成雙軸圖（第二個 ValueAxis 設 `opposite: true`）。
-- 只影響 series、grid 資料（GridPlot、PartitionPlot、RacingPlot、RankPlot 等）；multivariate（ScatterPlot、RangePlot）、graph、tree 資料不受影響。例如股票圖可以同時用 `multivariate` 宣告開高低收給 K 線，用 `fold` 展開成交量與均線。
+- `fold` 適用於 GridPlot、PartitionPlot、RacingPlot、RankPlot 等讀取 `series` 與 `grid` [模型](/docs/advanced/data-models)的圖表。其他模型保留原始欄位。例如股票圖可用 `multivariate` 讀取開高低收，同時用 `fold` 展開成交量與均線。
 - 資料本身也有 series 欄位時（例如同一張表有多檔股票），series 名稱為「原本的 series + 空白 + name」，例如 `'2330 MA20'`；`series.ignore: true` 時只用 `name`。
 - `series.sort` 為 `'original'` 時依 `fold` 的順序；指定陣列時以展開後的名稱指定。`value.aggregate`、`value.sort` 照常在各 series 中計算。
 - 原始資料有 `id` 時，展開後的 id 為 `` `${id}-${name}` ``。跨 Plugin 依 id 的 highlight（`highlightTarget: 'datum'`）因此不會與 multivariate 的資料互相對應，股票圖建議用 `'category'`。
@@ -174,9 +174,8 @@ const chart = new OrbCharts(el, {
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
-import type { RawData } from '@orbcharts/core'
 
-const data: RawData = [
+const data = [
   { series: 'A', amount: 30 },
   { series: 'B', amount: 70 },
 ]
@@ -265,7 +264,7 @@ chart.updateEncoding({
 
 `dataset`／`series`／`category` 都可以設定 `ignore: true`,代表計算時完全不讀取該維度對應的原始欄位,所有資料在這個維度上會被視為同一組。
 
-> **注意**:單獨設定 `ignore: true` **不會**合併資料——它只是讓原本不同組的資料變成同一組,每一筆資料仍然各自輸出一筆 ModelData。真正把同一組資料合併成一筆的是 `value.aggregate`。也就是說,`ignore` 決定「什麼算同一組」,`aggregate` 決定「同一組要不要合併、怎麼合併」,**兩者要一起設定**才能達到「忽略某個維度、把資料合併」的效果。
+> `ignore` 決定哪些列屬於同一組。若還要合併組內的數值，請在支援聚合的圖表設定 `value.aggregate`。
 
 一個常見情境:同一份 series × category 的資料,想在長條圖裡讓每個 series × category 各自獨立顯示,但切換成圓餅圖時想依 series 把所有 category 加總成一筆:
 
@@ -280,7 +279,7 @@ chart.updateEncoding({
 })
 ```
 
-被 `ignore` 的維度,輸出的 ModelData 中對應欄位(例如 `category`／`categoryIndex`)會是空字串／`0`,代表「此維度不適用」。
+在上例的[模型資料](/docs/advanced/data-models)中，忽略類別後 `category` 為空字串，`categoryIndex` 為 `0`。
 
 ## 動態調整
 
@@ -294,5 +293,5 @@ chart.forceReplaceEncoding(fullEncoding)              // 完整取代
 
 ## 相關連結
 
-- [資料格式總覽](/docs/data-formats/overview) — `RawData` 的欄位與各維度格式
+- [資料欄位](/docs/data-formats/fields) — `RawData` 欄位的用途與型別
 - [OrbCharts 類別](/docs/api/orbcharts-class) — `updateEncoding` 等方法

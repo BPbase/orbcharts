@@ -1,0 +1,58 @@
+---
+title: Mapping fields
+description: Use Encoding to map columns, unfold measures, sort dates and aggregate rows.
+nav:
+  group: Data format
+  order: 3
+---
+
+# Mapping fields
+
+Pass rows with `series`, `category` and `value` directly. If your API returns stores, months and revenue under different names, use `encoding` to select the columns.
+
+```ts
+const data = [
+  { id: '1', store: 'Taipei', month: '2026-02', revenue: 150 },
+  { id: '2', store: 'Taipei', month: '2026-01', revenue: 120 },
+  { id: '3', store: 'Taichung', month: '2026-01', revenue: 90 },
+]
+const encoding = {
+  series: { from: 'store' },
+  category: { from: 'month', type: 'time', sort: 'time' },
+  value: { from: 'revenue' },
+} as const
+```
+
+Pass both to `new OrbCharts(element, { theme, data, encoding, plugins })`. Each `from` selects a source column. The `time` type interprets months as dates. Sorting by time places January before February. Without sorting, categories follow first appearance.
+
+## When should I sum rows?
+
+If each row represents a transaction, a store may have several rows in one month. Update the chart to show the monthly total.
+
+```ts
+chart.updateEncoding({ value: { aggregate: 'sum' } })
+```
+
+For a total per store across months, also call `chart.updateEncoding({ category: { ignore: true } })`. This removes month from the grouping and keeps the sum from the previous step. Ignoring a field alone does not add values.
+
+## Working with wide tables
+
+If each month has a revenue column for each store, use `value.fold` to turn those columns into two series for a line chart.
+
+```ts
+const wide = [
+  { id: '1', month: 'Jan', taipei: 120, taichung: 90 },
+  { id: '2', month: 'Feb', taipei: 150, taichung: 110 },
+]
+const wideEncoding = {
+  category: { from: 'month' },
+  value: { fold: [
+    { from: 'taipei', name: 'Taipei' },
+    { from: 'taichung', name: 'Taichung' },
+  ] },
+}
+```
+
+January yields two values, 120 for Taipei and 90 for Taichung. If the columns should position **one point** together, see [Multiple dimensions](/docs/data-formats/dimensions).
+
+The [Encoding API](/docs/api/encoding) covers support for `fold`, sorting, aggregation, colors and defaults.

@@ -1,19 +1,28 @@
 ---
 title: WordCloudPlot
-description: Display weighted series data as a word cloud with d3-cloud.
+description: The Words Layer in @orbcharts/plugin-wordcloud draws a word per valid record. Add Tooltip to inspect a word.
 nav:
   group: Plugins
   order: 12
 charts:
   - word-cloud
 related:
-  - /docs/data-formats/series
+  - /docs/data-formats/fields
   - /docs/plugins/tooltip
 ---
 
 # WordCloudPlot
 
-The standalone `@orbcharts/plugin-wordcloud` package provides the `Words` layer. Each `series` record supplies one word. Its label comes from `name`, falling back to `series` for blank names. Its `value` determines font size, and its color follows the chart encoding. Add `Tooltip` to inspect a word. Hover and click events carry the original model datum.
+The `Words` Layer in `@orbcharts/plugin-wordcloud` draws a word per valid record. Add Tooltip to inspect a word.
+
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `name`, `series` | Supply text in at least one field. A blank name falls back to the series. |
+| `value` | Supply a finite positive weight to determine font size. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `series`
 
 With `Legend`, the cloud reserves space for visible legends before placing words. Some words may not fit in the remaining area.
 

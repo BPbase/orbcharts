@@ -1,0 +1,61 @@
+---
+title: 多維數值
+description: 讓多個數值或時間欄位共同描述一筆資料，設定散佈圖、區間圖與時間軸。
+nav:
+  group: 資料格式
+  order: 4
+---
+
+# 多維數值
+
+想看營收較高的公司是否也有較高的營業利益率，可以在一筆資料中同時記錄兩個數值。再加上資本額，就能用泡泡大小比較公司規模。
+
+```ts
+const data = [
+  { name: 'Aurora Games', x: 90, y: 20, z: 18 },
+  { name: 'Pixel Works', x: 36, y: 25, z: 4 },
+]
+```
+
+[ScatterPlot](/docs/plugins/scatter-plot) 的 `Point` 使用前兩維定位。`Bubble` 可用第三維決定大小。`x`、`y`、`z` 是預設欄名，維度可以超過三個。
+
+## 沿用原始欄名
+
+```ts
+const companies = [
+  { name: 'Aurora Games', revenue: 90, margin: 20, capital: 18 },
+  { name: 'Pixel Works', revenue: 36, margin: 25, capital: 4 },
+]
+const encoding = {
+  multivariate: [
+    { from: 'revenue', name: 'Revenue' },
+    { from: 'margin', name: 'Margin' },
+    { from: 'capital', name: 'Capital' },
+  ],
+}
+```
+
+將 `companies` 傳給 `data`，並使用上面的 `encoding`。`from` 指向資料欄位，`name` 命名這個維度，與公司的 `name` 無關。順序依陣列排列，部分 Layer 也可以指定維度名稱或從零開始的索引。
+
+| 圖表 | 同一筆資料提供的維度 |
+|---|---|
+| [直方圖](/docs/plugins/distribution-plot) | 樣本值，頻數由圖表計算 |
+| [浮動長條圖](/docs/plugins/range-plot) | 區間兩端 |
+| [K 線圖](/docs/plugins/range-plot) | 開盤、最高、最低、收盤 |
+| [甘特圖](/docs/plugins/timeline-plot) | 開始與結束時間 |
+
+## 時間也是一個維度
+
+甘特圖的一列代表一項任務。下面的 `category` 決定任務所在的列，兩個時間維度決定橫條的兩端。
+
+```ts
+const tasks = [{ category: 'Design', start: '2026-11-02', end: '2026-11-06' }]
+const taskEncoding = {
+  multivariate: [
+    { from: 'start', name: 'start', type: 'time' as const },
+    { from: 'end', name: 'end', type: 'time' as const },
+  ],
+}
+```
+
+時間維度接受 `Date`、epoch 毫秒或 ISO 8601 字串。解析失敗會得到 `null`。若每列的數值需要拆成不同系列，請看[欄位對應](/docs/data-formats/mapping)中的 `fold`。

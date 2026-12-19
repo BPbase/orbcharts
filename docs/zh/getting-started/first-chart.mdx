@@ -28,7 +28,7 @@ OrbCharts 預設會自動填滿容器，因此容器必須有明確的寬高，�
 
 ## 步驟 2：準備資料
 
-OrbCharts 接受的原始資料稱為 `RawData`。最簡單的格式是 `series`——每筆資料有一個 `value`，並以 `series` 欄位分組與上色。
+所有圖表共用 `RawData`。這張圓餅圖每列代表一個項目，`value` 決定扇形占比，`series` 區分系列與預設顏色。
 
 ```ts
 import type { RawData } from 'orbcharts'
@@ -41,7 +41,7 @@ const data: RawData = [
 ]
 ```
 
-每一筆 `{ series, value }` 都會成為圓餅圖中的一個扇形。`series` 相同的資料預設會用同一個顏色。資料格式的完整說明請見 [Series 格式](/docs/data-formats/series)。
+同一系列可以有多筆資料，預設每筆各畫一個扇形。其他圖表也能使用這些[資料欄位](/docs/data-formats/fields)。
 
 ## 步驟 3：選擇 Plugin
 
@@ -108,5 +108,5 @@ chart.destroy()
 ## 相關連結
 
 - [核心概念](/docs/getting-started/core-concepts) — 資料流、Plugin、Layer 與尺寸機制
-- [Series 格式](/docs/data-formats/series) — 本範例使用的資料格式
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview) — 用同一份資料切換圖表
 - [PartitionPlot](/docs/plugins/partition-plot) — 圓餅圖、玫瑰圖、泡泡圖的完整參數

@@ -3,14 +3,17 @@ title: Custom Layer
 description: Build a Layer with defineSVGLayer / defineCanvasLayer, draw with D3.js inside its own SVG g element, and wire up data via layerParams$ and context.
 nav:
   group: Advanced
-  order: 2
+  order: 4
 related:
+  - /docs/advanced/data-models
   - /docs/advanced/custom-plugin
   - /docs/advanced/architecture
   - /docs/api/plugin-api
 ---
 
 # Custom Layer
+
+See [Data models and output structures](/docs/advanced/data-models) when choosing a data stream to subscribe to.
 
 Each **Layer** draws one visual element. In GridPlot, bars and lines support SVG and Canvas, while axes use SVG. Use `defineLayer` to supply both renderers for a custom data layer, or use `defineSVGLayer` or `defineCanvasLayer` for a single renderer.
 

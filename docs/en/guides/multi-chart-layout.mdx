@@ -71,11 +71,11 @@ Set the [container dimensions](/docs/guides/responsive) first. In GridPlot, Rang
 
 Shared axis titles are centered around the grid by default. Calling `plot.hide('PanelLabel')` hides panel names while keeping the shared axis titles. If you adjusted title alignment, offsets or spacing manually, check their positions after upgrading.
 
-## Migrating panel settings from v5
+## Migrating panel settings from v5.0
 
-These changes apply to the next major release after v5. Update constructor arguments, `updateParams()` calls and saved JSON, then remove the old fields. The library does not convert them automatically.
+Version 5.1.0 removes the old faceting flags. Update constructor arguments, `updateParams()` calls and saved JSON, then remove the old fields. The library does not convert them automatically.
 
-| v5 setting | Replacement |
+| v5.0 setting | Replacement |
 |---|---|
 | Only `separateSeries: true` in GridPlot, ScatterPlot or PartitionPlot | `separateBy: 'series'` |
 | Only `separateName: true` in PartitionPlot | `separateBy: 'name'` |
