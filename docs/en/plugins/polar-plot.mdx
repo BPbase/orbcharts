@@ -1,11 +1,11 @@
 ---
 title: PolarPlot
-description: Render polar charts from grid data, including radar charts, radial bar charts, and radial stacked bar charts.
+description: Arrange categories around a circle and encode values by radial distance. Switch between radar, radial bar and stacked radial bar charts.
 nav:
   group: Plugins
   order: 13
 related:
-  - /docs/data-formats/grid
+  - /docs/data-formats/fields
   - /docs/plugins/grid-plot
   - /docs/plugins/legend
   - /docs/plugins/tooltip
@@ -13,7 +13,17 @@ related:
 
 # PolarPlot
 
-`PolarPlot` consumes the same `grid` data format as `GridPlot`, mapping categories (`category`) around the angle axis, values (`value`) along the radius, and grouping by `series`. Switch between Radar, Radial Bar, and Radial Stacked Bar charts at runtime without reshaping your data.
+Arrange categories around a circle and encode values by radial distance. Switch between radar, radial bar and stacked radial bar charts.
+
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `category` | Provide names for the spokes or sectors in category order. |
+| `value` | Required radial measure for each category. |
+| `series` | Optional series for separate radar shapes, grouped bars or stacks. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `grid`
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -52,12 +62,17 @@ polar.showOnly(['RadialStackedBar', 'PolarAxis'])
 | Radial Bar Chart (#69) | `RadialBar` + `PolarAxis` | Allocates an angular sector per category and arranges series side-by-side as radial arcs; `innerRadius: 'auto'` opens a clean center hole. |
 | Radial Stacked Bar Chart (#95) | `RadialStackedBar` + `PolarAxis` | Stacks series radially per category; supports `stackNormalize` (100% stacked), `stackOffset`, and `stackGroups` matching `GridPlot`. |
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, `Radar` thickens the outline and increases fill opacity for the polygon containing the observation. Only the directly targeted vertex grows. Other vertices dim according to the selection. `RadialBar` and `RadialStackedBar` keep their dimensions and existing strokes.
+
 ## Plugin Params
 
 | Param | Type | Default | Description |
 |---|---|---|---|
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for graphic layers (`Radar`, `RadialBar`, `RadialStackedBar`). `PolarAxis` is always SVG. |
 | `datasetIndex` | `number` | `0` | Index of the `grid` dataset to render. |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. |
 | `visibleFilter` | `(datum) => boolean` | all visible | Filter function for grid datums. |
 | `startAngle` | `number` | `0` | Start angle in radians (`0` points to 12 o'clock, increasing clockwise). |
 | `endAngle` | `number` | `Math.PI * 2` | End angle in radians (full circle by default). |
@@ -83,9 +98,11 @@ Draws concentric grid rings/polygons, radial spokes, value tick labels, and peri
 | `gridLineColorType` | `ColorType` | `'secondary'` | Color type for grid rings and spokes. |
 | `gridLineDashArray` | `string` | `'none'` | SVG dash array (e.g. `'3, 3'`); `'none'` draws solid lines. |
 | `ticks` | `number \| 'auto'` | `5` | Target number of radial value ticks. |
-| `tickVisible` | `boolean` | `true` | Show radial tick value labels. |
+| `tickTextVisible` | `boolean` | `true` | Show radial tick value labels. |
+| `tickVisible` | `boolean` | `true` | Deprecated. Still controls radial labels. Use `tickTextVisible`. |
 | `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (`'auto'` switches to percentages when normalized stacking is active). |
-| `tickColorType` | `ColorType` | `'primary'` | Color type for radial tick labels. |
+| `tickTextColorType` | `ColorType` | `'primary'` | Color type for radial tick labels. |
+| `tickColorType` | `ColorType` | `'primary'` | Deprecated. Still controls radial labels. Use `tickTextColorType`. |
 | `tickAngle` | `number` | `0` | Angle (radians) along which radial tick labels are placed. |
 | `categoryLabelVisible` | `boolean` | `true` | Show perimeter category labels. |
 | `categoryLabelColorType` | `ColorType` | `'primary'` | Color type for category labels. |
@@ -124,4 +141,15 @@ Draws concentric grid rings/polygons, radial spokes, value tick labels, and peri
 
 ## Axis titles
 
-`PolarAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+`PolarAxis` accepts `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+
+Titles use bold text. The title is centered above the radial scale with room for the outer category labels. `start` and `end` refer to the left and right ends of the top edge regardless of the starting angle.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Centered titles use `middle`. Horizontal titles sit beyond the ticks on a separate row, using `start` on the left and `end` on the right. Both ends of vertical axes use `start`. |
+| `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
+
+For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. Both components use screen coordinates.

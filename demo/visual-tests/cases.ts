@@ -53,6 +53,22 @@ const BOTH: Renderer[] = ['svg', 'canvas']
 
 // ---- 資料 ----
 
+const channelObservations = [
+  { category: 'North', series: 'Online', points: [[15, 25], [30, 48], [58, 65]] },
+  { category: 'North', series: 'Retail', points: [[25, 18], [54, 38], [85, 58]] },
+  { category: 'South', series: 'Online', points: [[20, 68], [46, 52]] },
+  { category: 'South', series: 'Retail', points: [[35, 80], [75, 45]] }
+].flatMap(({ category, series, points }) => points.map(([x, y], i) => ({
+  category, series, x, y, size: 10 + 5 * i, year: 2022 + i, name: ['A', 'B', 'C'][i]
+})))
+const channelEncoding = {
+  multivariate: ['x', 'y', 'size', 'year'].map(from => ({ from, name: from }))
+}
+const channelPanels = {
+  separateBy: 'category' as const, container: { columns: 2, rows: 1 }, PanelLabel: {},
+  XYAxes: { xAxis: { title: 'Advertising' }, yAxis: { title: 'Sales' } }
+}
+
 const series = ['A', 'B', 'C']
 const categories = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']
 
@@ -259,7 +275,7 @@ export const visualCases: VisualCase[] = [
     id: 'grid-line',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, Point: {}, CategoryAxis: {}, ValueAxis: {} })]
+    createPlugins: r => [new GridPlot({ ...noAnimation, ...withRenderer(r), Line: {}, Point: {}, CategoryAxis: {}, ValueAxis: {} }), new Tooltip()]
   },
   {
     id: 'grid-curved-line',
@@ -298,7 +314,7 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new GridPlot({
       ...noAnimation,
       ...withRenderer(r),
-      separateSeries: true,
+      separateBy: 'series', PanelLabel: {},
       container: { columns: 2, rows: 2 },
       Line: {},
       Point: {},
@@ -371,6 +387,17 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new ScatterPlot({ ...noAnimation, ...withRenderer(r), Point: {}, XYAxes: {} } as any)]
   },
   {
+    id: 'scatter-cross-zero',
+    data: Array.from({ length: 30 }, (_, i) => ({
+      series: series[i % 3], name: `p${i}`, x: (i * 37) % 100 - 50, y: (i * 53) % 100 - 50
+    })),
+    renderers: BOTH,
+    createPlugins: r => [new ScatterPlot({
+      ...noAnimation, ...withRenderer(r), xScale: { scaleRange: [0.05, 0.95] }, yScale: { scaleRange: [0.05, 0.95] },
+      Point: {}, XYAxes: {}, XZoom: {}
+    })]
+  },
+  {
     id: 'scatter-bubble',
     data: multivariateData,
     renderers: BOTH,
@@ -413,7 +440,7 @@ export const visualCases: VisualCase[] = [
     id: 'ranked-bubble',
     data: gridData,
     renderers: BOTH,
-    createPlugins: r => [new RankPlot({ ...noAnimation, ...withRenderer(r), RankBubble: {}, CategoryAxis: {}, RankAxis: {} } as any)]
+    createPlugins: r => [new RankPlot({ ...noAnimation, ...withRenderer(r), RankBubble: {}, CategoryAxis: {}, RankAxis: { gridLineVisible: true } } as any)]
   },
   {
     id: 'categorical-bubble',
@@ -573,6 +600,44 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new RangePlot({ ...noAnimation, ...withRenderer(r), RangeBar: { rangeDimensions: ['low', 'high'] }, CategoryAxis: {}, ValueAxis: {} } as any)]
   },
   {
+    id: 'range-panels',
+    data: rangeData,
+    renderers: BOTH,
+    encoding: { ...rangeEncoding, category: { type: 'time' } },
+    createPlugins: r => [
+      new RangePlot({ ...noAnimation, ...withRenderer(r), separateBy: 'series', container: { columns: 2, rows: 1 },
+        valueScale: temperatureScale, PanelLabel: {}, RangeBar: {}, CategoryAxis: { title: 'Month' },
+        ValueAxis: { title: 'Temperature (°C)' }, CategoryGuide: {}, CategoryZoom: {} }),
+      new Legend({ ...noAnimation }), new Tooltip()
+    ]
+  },
+  {
+    id: 'range-panels-area',
+    data: rangeData.filter(d => d.series !== 'Taichung' || d.category !== '2025-03')
+      .map(d => d.series === 'Taichung' && d.category === '2025-09' ? { ...d, high: null } : d),
+    renderers: BOTH,
+    encoding: rangeEncoding,
+    createPlugins: r => [
+      new RangePlot({ ...noAnimation, ...withRenderer(r), separateBy: 'series', container: { columns: 1, rows: 2 },
+        valueScale: temperatureScale, PanelLabel: {}, RangeArea: {}, CategoryAxis: { title: 'Month' },
+        ValueAxis: { title: 'Temperature (°C)' }, CategoryGuide: {}, CategoryZoom: {} }),
+      new Tooltip()
+    ]
+  },
+  {
+    id: 'range-panels-candle',
+    data: ['A', 'B'].flatMap((series, i) => stockData.slice(0, 12).map((row, j) =>
+      ({ ...row, series, ...(i && j % 2 ? { open: row.close, close: row.open } : {}) }))),
+    renderers: BOTH,
+    encoding: stockEncoding,
+    createPlugins: r => [
+      new RangePlot({ ...noAnimation, ...withRenderer(r), separateBy: 'series', container: { columns: 2, rows: 1 },
+        PanelLabel: {}, Candlestick: {}, CategoryAxis: { title: 'Date' }, ValueAxis: { title: 'Price' },
+        CategoryGuide: {}, CategoryZoom: {} }),
+      new Tooltip()
+    ]
+  },
+  {
     id: 'range-bar-time-zh-tw',
     data: rangeData,
     renderers: ['canvas'],
@@ -581,15 +646,15 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [new RangePlot({ ...noAnimation, ...withRenderer(r), RangeBar: { rangeDimensions: ['low', 'high'], barRadius: true }, CategoryAxis: {}, ValueAxis: {} } as any)]
   },
   // ---- 寬表格 fold 與依名稱上色（INF-7）----
-  // 同一份寬表格的雙軸圖：兩個 GridPlot 以 visibleFilter 各顯示一個數值；assign 指定 Growth 用第 3 個色票
+  // 同一份寬表格的雙軸圖：兩個 GridPlot 以 visibleSeries 各顯示一個數值；assign 指定 Growth 用第 3 個色票
   {
     id: 'grid-fold-dual-axis',
     data: wideData,
     renderers: BOTH,
     encoding: wideFoldEncoding,
     createPlugins: r => [
-      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: any) => d.series === 'Revenue', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
-      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: any) => d.series === 'Growth', Line: {}, Point: {}, ValueAxis: { opposite: true } }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleSeries: ['Revenue'], Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleSeries: ['Growth'], Line: {}, Point: {}, ValueAxis: { opposite: true } }),
       new Legend({ ...noAnimation } as any)
     ]
   },
@@ -1134,7 +1199,7 @@ export const visualCases: VisualCase[] = [
         ...noAnimation,
         ...withRenderer(r),
         valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
-        visibleFilter: (d: { series: string, value: number | null }) => d.series === 'Actual' && d.value != null,
+        visibleSeries: ['Actual'], visibleFilter: (d: { value: number | null }) => d.value != null,
         Line: {},
         Point: {},
         CategoryAxis: {},
@@ -1146,7 +1211,7 @@ export const visualCases: VisualCase[] = [
         ...noAnimation,
         ...withRenderer(r),
         valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
-        visibleFilter: (d: { series: string }) => d.series === 'Ideal',
+        visibleSeries: ['Ideal'],
         Line: { lineDashArray: '6, 4' },
       }),
       new Tooltip(), new Legend()
@@ -1161,7 +1226,7 @@ export const visualCases: VisualCase[] = [
         ...withRenderer(r),
         direction: 'left-right',
         valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
-        visibleFilter: (d: { series: string }) => d.series === 'Value',
+        visibleSeries: ['Value'],
         Bar: { barWidth: 20 },
         ReferenceArea: { from: 70, to: 90 },
         CategoryAxis: {},
@@ -1172,7 +1237,7 @@ export const visualCases: VisualCase[] = [
         ...withRenderer(r),
         direction: 'left-right',
         valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
-        visibleFilter: (d: { series: string }) => d.series === 'Target',
+        visibleSeries: ['Target'],
         ReferenceLine: { value: 'data', lineWidth: 3, lineDashArray: 'none' },
       }),
       new Tooltip()
@@ -1394,8 +1459,8 @@ export const visualCases: VisualCase[] = [
     id: 'grid-pareto', data: defectCounts, renderers: BOTH,
     encoding: { value: { fold: [{ from: 'value', name: 'Cases' }, { from: 'value', name: 'Cumulative' }] } },
     createPlugins: r => [
-      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: { series: string }) => d.series === 'Cases', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
-      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleFilter: (d: { series: string }) => d.series === 'Cumulative', Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', tickFullLine: false } }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleSeries: ['Cases'], Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new GridPlot({ ...noAnimation, ...withRenderer(r), visibleSeries: ['Cumulative'], Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', zeroLineVisible: false } }),
       new Tooltip()
     ]
   },
@@ -1463,6 +1528,46 @@ export const visualCases: VisualCase[] = [
     ]
   },
   {
+    id: 'scatter-category-panels', renderers: BOTH, encoding: channelEncoding,
+    data: [...channelObservations, { category: 'South', series: 'Online', name: 'C', x: null, y: 10 }],
+    createPlugins: r => [
+      new ScatterPlot({
+        ...noAnimation, ...withRenderer(r), ...channelPanels, Point: { radius: 5 },
+        ConnectedLine: { orderDimension: 'year' }, TrendLine: {}, PointLabel: {}, XYGuide: {}, XZoom: {}
+      }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    id: 'scatter-category-frames', data: channelObservations, renderers: BOTH, encoding: channelEncoding,
+    createPlugins: r => [
+      new ScatterPlot({
+        ...noAnimation, ...withRenderer(r), ...channelPanels,
+        autoplay: false, frameDimension: 'year', FramePlayer: {}, Bubble: {}
+      }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    id: 'scatter-category-hexbin', renderers: BOTH, encoding: channelEncoding,
+    data: channelObservations.flatMap((d, i) => Array.from({ length: i % 3 + 1 }, () => ({ ...d }))),
+    createPlugins: r => [
+      new ScatterPlotWithHexbin({ ...noAnimation, ...withRenderer(r), ...channelPanels, Hexbin: { radius: 16 } }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
+    id: 'scatter-panels', data: regionalHistory, encoding: regionalEncoding, renderers: BOTH,
+    createPlugins: r => [
+      new ScatterPlot({
+        ...noAnimation, ...withRenderer(r), separateBy: 'series', container: { columns: 2, rows: 2 },
+        PanelLabel: {}, ConnectedLine: { orderDimension: 'year' }, Point: {}, XYGuide: {}, XZoom: {},
+        XYAxes: { xAxis: { title: 'Income' }, yAxis: { title: 'Health' } }
+      }),
+      new Tooltip(), new Legend()
+    ]
+  },
+  {
     id: 'scatter-connected-line', data: regionalHistory, encoding: regionalEncoding, renderers: BOTH,
     createPlugins: r => [
       new ScatterPlot({ ...noAnimation, ...withRenderer(r), ConnectedLine: { orderDimension: 'year' }, Point: {}, XYAxes: {}, XZoom: {} }),
@@ -1486,7 +1591,7 @@ export const visualCases: VisualCase[] = [
   },
   {
     id: 'timeline-milestones', data: timelineCaseData(), renderers: BOTH, encoding: timelineEncoding(),
-    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickLineDashArray: '3 3' } }), new Tooltip()]
+    createPlugins: r => [new TimelinePlot({ ...noAnimation, ...withRenderer(r), Milestone: { timeDimension: 'end' }, TimeAxis: { gridLineVisible: true, gridLineDashArray: '3 3' } }), new Tooltip()]
   },
   {
     // #90 泡泡大小表示使用人數，同一天的事件沿垂直方向避讓。
@@ -1515,7 +1620,7 @@ export const visualCases: VisualCase[] = [
     createPlugins: r => [
       new GridPlot({
         ...noAnimation, ...withRenderer(r),
-        separateSeries: true, container: { columns: 2, rows: 2 },
+        separateBy: 'series', PanelLabel: {}, container: { columns: 2, rows: 2 },
         Bar: {}, CategoryAxis: {}, ValueAxis: {}
       }),
       new Tooltip(), new Legend()

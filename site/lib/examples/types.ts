@@ -2,7 +2,6 @@ import type { ThemePreset } from '@orbcharts/core'
 
 /**
  * 範例設定檔型別 — 展示頁與遊樂場共用的單一事實來源。
- * 設計原則見 docs-ai/demo-playground-plan.md。
  */
 
 /** 所有可用的 Plugin 名稱（與 @orbcharts/plugin-basic exports 一致） */
@@ -30,10 +29,10 @@ export type PluginKey =
 /** 圖表類 Plugin（範例分組用，不含工具類） */
 export type ChartPluginKey = Exclude<PluginKey, 'Legend' | 'Tooltip'>
 
-/** OrbCharts 的五種資料格式 */
+/** OrbCharts 的五種資料模型 */
 export type DataFormat = 'series' | 'grid' | 'multivariate' | 'graph' | 'tree'
 
-/** 範例資料的單筆物件（RawDataColumn 的子集） */
+/** 範例資料的單筆物件（RawDatum 的子集） */
 export type ExampleDatum = Record<string, string | number | null>
 
 /** 一維（單 dataset）或二維（多 dataset）資料 */
@@ -55,7 +54,7 @@ export interface ExampleSpec {
   titleKey: string
   /** 指向 data/ 下的共用資料 */
   dataKey: ExampleDataKey
-  /** 此範例使用的模型，預設沿用 Plugin 的主要資料格式。 */
+  /** 此範例使用的模型，預設沿用 Plugin 的主要資料模型。 */
   dataFormat?: DataFormat
   chart: {
     plugins: PluginSpec[]

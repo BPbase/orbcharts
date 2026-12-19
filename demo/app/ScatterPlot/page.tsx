@@ -7,14 +7,14 @@ import { OrbCharts } from '@orbcharts/core'
 import { ScatterPlot, Tooltip, Legend } from '@orbcharts/plugin-basic'
 
 const rawData: RawData = [
-  { series: 'A', x: 30, y: 10, z: 10, name: 'a' },
-  { series: 'A', x: 50, y: 20, z: 20, name: 'b' },
-  { series: 'B', x: 70, y: 30, z: 30, name: 'c' },
-  { series: 'A', x: 20, y: 40, z: 40, name: 'd' },
-  { series: 'C', x: 45, y: 50, z: 50, name: 'e' },
-  { series: 'D', x: 85, y: 60, z: 60, name: 'f' },
-  { series: 'C', x: 45, y: 50, z: 50, name: 'g' },
-  { series: 'D', x: 85, y: 60, z: 60, name: 'h' },
+  { series: 'A', x: 30, y: 10, z: 10, category: 'North', name: 'a' },
+  { series: 'A', x: 50, y: 20, z: 20, category: 'South', name: 'b' },
+  { series: 'B', x: 70, y: 30, z: 30, category: 'North', name: 'c' },
+  { series: 'A', x: 20, y: 40, z: 40, category: 'North', name: 'd' },
+  { series: 'C', x: 45, y: 50, z: 50, category: 'North', name: 'e' },
+  { series: 'D', x: 85, y: 60, z: 60, category: 'North', name: 'f' },
+  { series: 'C', x: 45, y: 50, z: 50, category: 'South', name: 'g' },
+  { series: 'D', x: 85, y: 60, z: 60, category: 'South', name: 'h' },
 ]
 
 export default function ScatterPlotPage() {
@@ -27,8 +27,14 @@ export default function ScatterPlotPage() {
     // console.log(domRef.current)
 
     const scatterPlugin = new ScatterPlot({
+      separateBy: 'category',
+      container: { columns: 2, rows: 1 },
+      PanelLabel: {},
       Bubble: {},
-      XYAxes: {},
+      XYAxes: {
+        xAxis: { title: 'X' },
+        yAxis: { title: 'Y', titlePosition: 'center' }
+      },
       XYGuide: {},
       XZoom: {}
       // styles: {
@@ -53,8 +59,6 @@ export default function ScatterPlotPage() {
       //   columnGap: 'auto',
       //   rowGap: 'auto',
       // },
-      // separateSeries: false,
-      // separateName: false,
       // // sumSeries: false,
       // datasetIndex: 0
     })

@@ -3,7 +3,7 @@ import type {
   DeepPartial,
   LayerEntity,
   ChartContext,
-  ExtendableContext
+  ContextExtension
 } from './index'
 import { ValidatorResult } from '../types/Validator'
 
@@ -30,33 +30,36 @@ export interface PluginInfo extends PluginStateInfo {
   elementType: 'svg' | 'canvas'
 }
 
-// export interface PluginSetupProps<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>> {
+// export interface PluginSetupProps<ExtendContext extends ContextExtension, PluginParams extends Record<string, any>> {
 //   context: ChartContext<ExtendContext>
 //   svg: SVGElement
 //   canvas: HTMLCanvasElement
 //   pluginParams$: Observable<PluginParams>
 // }
 
-// export interface SVGPluginSetupProps<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>> {
+// export interface SVGPluginSetupProps<ExtendContext extends ContextExtension, PluginParams extends Record<string, any>> {
 //   context: ChartContext<ExtendContext>
 //   svgG: SVGGElement
 //   pluginParams$: Observable<PluginParams>
 // }
 
-// export interface CanvasPluginSetupProps<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>> {
+// export interface CanvasPluginSetupProps<ExtendContext extends ContextExtension, PluginParams extends Record<string, any>> {
 //   context: ChartContext<ExtendContext>
 //   canvas: HTMLCanvasElement
 //   pluginParams$: Observable<PluginParams>
 // }
 
-// export type PluginSetupProps<ElementType extends 'svg' | 'canvas', ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>> =
+// export type PluginSetupProps<ElementType extends 'svg' | 'canvas', ExtendContext extends ContextExtension, PluginParams extends Record<string, any>> =
 //   ElementType extends 'svg' ? SVGPluginSetupProps<ExtendContext, PluginParams> :
 //   ElementType extends 'canvas' ? CanvasPluginSetupProps<ExtendContext, PluginParams> :
 //   never
 
-export interface PluginSetupProps<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>> {
+export interface PluginSetupProps<ExtendContext extends ContextExtension, PluginParams extends Record<string, any>> {
   context: ChartContext<ExtendContext>
   pluginParams$: Observable<PluginParams>
+  /** Plot setup can report whether the current selection matches any visible mark.
+   * definePlotPlugin tracks the live hover separately from this local result. */
+  highlightMatches$?: Observable<boolean>
   /** SVG group containing each enabled layer, including Canvas layers. */
   layerGroups?: ReadonlyArray<{ element: SVGElement; layerIndex: number; layerName: string }>
   /**
@@ -67,7 +70,7 @@ export interface PluginSetupProps<ExtendContext extends ExtendableContext, Plugi
   updateShared: (patch: Record<string, unknown>) => void
 }
 
-export interface DefinePluginConfig<ExtendContext extends ExtendableContext, PluginParams extends Record<string, any>, AllLayerParams extends Record<string, any>>{
+export interface DefinePluginConfig<ExtendContext extends ContextExtension, PluginParams extends Record<string, any>, AllLayerParams extends Record<string, any>>{
   name: string
   defaultParams?: PluginParams
   validator?: (params: DeepPartial<PluginParams> & DeepPartial<AllLayerParams>) => ValidatorResult

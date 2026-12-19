@@ -1,3 +1,4 @@
+import { vennHighlight } from '../vennHighlight'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -13,7 +14,7 @@ import type {
   SetPlotPluginParams,
   SetPlotVennParams
 } from '../types'
-import { DEFAULT_SET_PLOT_VENN_PARAMS } from '../defaults'
+import { DEFAULT_SET_PLOT_PLUGIN_PARAMS, DEFAULT_SET_PLOT_VENN_PARAMS } from '../defaults'
 import type { VennIntersectionDatum, VennSetCircleDatum } from '../vennLayout'
 import { computeVennLayout, formatVennValue } from '../vennLayout'
 import { getD3Ease, getDatumColor, getThemeColor } from '../../../utils/setUtils'
@@ -25,6 +26,7 @@ const LAYER_INDEX_OF_GRAPHIC = 4
 
 export const Venn = defineLayer<SetPlotExtendContext, SetPlotPluginParams, SetPlotVennParams>({
   name: layerName,
+  reuseSetupOnParamsChange: true,
   defaultParams: DEFAULT_SET_PLOT_VENN_PARAMS,
   layerIndex: LAYER_INDEX_OF_GRAPHIC,
   initShow: true,
@@ -67,29 +69,15 @@ export const Venn = defineLayer<SetPlotExtendContext, SetPlotPluginParams, SetPl
       let currentParams: SetPlotVennParams | null = null
       let currentTheme: Theme | null = null
       let highlightIds = new Set<string>()
-      let unhighlightedOpacity = 0.25
+      let unhighlightedOpacity = DEFAULT_SET_PLOT_PLUGIN_PARAMS.styles.unhighlightedOpacity
 
       const applyHighlight = (duration: number) => {
         if (!currentParams || !currentTheme) return
-        const hasHl = highlightIds.size > 0
-        const activeSetNames = new Set<string>()
-        const activeIntersectionIds = new Set<string>()
-
-        if (hasHl) {
-          for (const c of currentCircles) {
-            if (highlightIds.has(c.id)) activeSetNames.add(c.setName)
-          }
-          for (const inter of currentIntersections) {
-            if (highlightIds.has(inter.id)) {
-              activeIntersectionIds.add(inter.id)
-              for (const s of inter.sets) activeSetNames.add(s)
-            }
-          }
-        }
+        const focus = vennHighlight(currentCircles, currentIntersections, highlightIds, unhighlightedOpacity)
 
         const circleEls = circlesG.selectAll<SVGCircleElement, VennSetCircleDatum>('circle.venn-circle')
         const interEls = intersectionsG.selectAll<SVGPathElement, VennIntersectionDatum>('path.venn-intersection')
-        const circleLabels = labelsG.selectAll<SVGGElement, VennSetCircleDatum>('g.venn-set-label')
+        const circleLabels = labelsG.selectAll<SVGTextElement, { setName: string, opacity: number }>('g.venn-set-label text')
         const interLabels = labelsG.selectAll<SVGTextElement, VennIntersectionDatum>('text.venn-intersection-label')
 
         circleEls.interrupt('highlight')
@@ -100,47 +88,22 @@ export const Venn = defineLayer<SetPlotExtendContext, SetPlotPluginParams, SetPl
         const baseFillOpacity = currentParams.fillOpacity
         const hlColor = getThemeColor('primary', currentTheme)
 
-        if (!hasHl) {
-          if (duration) {
-            circleEls.transition('highlight').duration(duration)
-              .attr('fill-opacity', baseFillOpacity)
-              .attr('stroke-opacity', 1)
-            interEls.transition('highlight').duration(duration)
-              .attr('fill-opacity', 0)
-              .attr('stroke-opacity', 0)
-            circleLabels.transition('highlight').duration(duration).style('opacity', 1)
-            interLabels.transition('highlight').duration(duration).style('opacity', 0.9)
-          } else {
-            circleEls.attr('fill-opacity', baseFillOpacity).attr('stroke-opacity', 1)
-            interEls.attr('fill-opacity', 0).attr('stroke-opacity', 0)
-            circleLabels.style('opacity', 1)
-            interLabels.style('opacity', 0.9)
-          }
-          return
-        }
-
         const circleElsMotion = duration ? circleEls.transition('highlight').duration(duration) : circleEls
-        circleElsMotion
-          .attr('fill-opacity', d => {
-            if (!activeSetNames.has(d.setName)) return baseFillOpacity * unhighlightedOpacity
-            return highlightIds.has(d.id) ? Math.min(0.85, baseFillOpacity + 0.15) : baseFillOpacity
-          })
-        circleElsMotion.attr('stroke-opacity', d => activeSetNames.has(d.setName) ? 1 : unhighlightedOpacity)
+        circleElsMotion.attr('fill-opacity', d => focus.fill(d, baseFillOpacity))
+        circleElsMotion.attr('stroke-opacity', d => focus.opacity(d.setName))
 
         const interElsMotion = duration ? interEls.transition('highlight').duration(duration) : interEls
         interEls
           .attr('fill', hlColor)
           .attr('stroke', hlColor)
           .attr('stroke-width', currentParams.intersectionHighlightStrokeWidth)
-        interElsMotion.attr('fill-opacity', d => activeIntersectionIds.has(d.id) ? 0.2 : 0)
-        interElsMotion.attr('stroke-opacity', d => activeIntersectionIds.has(d.id) ? 0.9 : 0)
+        interElsMotion.attr('fill-opacity', d => highlightIds.has(d.id) ? 0.2 : 0)
+        interElsMotion.attr('stroke-opacity', d => highlightIds.has(d.id) ? 0.9 : 0)
 
         const circleLabelsMotion = duration ? circleLabels.transition('highlight').duration(duration) : circleLabels
-        circleLabelsMotion.style('opacity', d => activeSetNames.has(d.setName) ? 1 : unhighlightedOpacity)
+        circleLabelsMotion.attr('fill-opacity', d => focus.opacity(d.setName, d.opacity))
         const interLabelsMotion = duration ? interLabels.transition('highlight').duration(duration) : interLabels
-        interLabelsMotion.style('opacity', d =>
-          activeIntersectionIds.has(d.id) || d.sets.every(s => activeSetNames.has(s)) ? 0.9 : unhighlightedOpacity
-        )
+        interLabelsMotion.style('opacity', focus.label)
       }
 
       context.layout$
@@ -243,6 +206,7 @@ export const Venn = defineLayer<SetPlotExtendContext, SetPlotPluginParams, SetPl
             enter => enter
               .append('path')
               .classed('venn-intersection', true)
+              .attr('pointer-events', 'fill')
               .style('cursor', 'pointer')
               .attr('fill', 'transparent')
               .attr('fill-opacity', 0)
@@ -298,7 +262,7 @@ export const Venn = defineLayer<SetPlotExtendContext, SetPlotPluginParams, SetPl
           }
 
           g.selectAll<SVGTextElement, typeof lines[number]>('text')
-            .data(lines)
+            .data(lines.map(line => ({ ...line, setName: d.setName })))
             .join('text')
             .attr('text-anchor', 'middle')
             .attr('dominant-baseline', 'middle')

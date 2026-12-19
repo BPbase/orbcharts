@@ -1,3 +1,4 @@
+import { dimOpacity } from '../../../../../../shared/highlight'
 import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
@@ -69,7 +70,7 @@ function renderDots ({ graphicGSelection, circleGClassName, circleClassName, bub
     .each((categoryData, categoryIndex, g) => {
       d3.select(g[categoryIndex])
         .selectAll<SVGGElement, ComputedDatumMultivariate>('g')
-        .data(bubbleData[categoryIndex], d => d.id)
+        .data(bubbleData[categoryIndex] ?? [], d => d.id)
         .join(
           enter => {
             // enterDuration
@@ -141,7 +142,7 @@ function highlightBubbles ({ selection, ids, styles }: {
 }) {
   const active = new Set(ids)
   highlightOpacity(selection, active.size > 0, styles, d =>
-    !active.size ? d.opacity : active.has(d.id) ? d.opacity : styles.unhighlightedOpacity)
+    !active.size ? d.opacity : active.has(d.id) ? d.opacity : dimOpacity(d.opacity, styles.unhighlightedOpacity))
 }
 
 function renderClipPath ({ defsSelection, clipPathData }: {
@@ -266,7 +267,7 @@ function bubbleDataObservable ({ context, layerParams$, destroy$ }: {
   )
 
   const bubbleData$ = combineLatest({
-    visibleComputedXYData: context.visibleComputedXYData$,
+    visibleComputedXYData: context.circleRows$,
     opacityScale: opacityScale$,
     radiusScale: radiusScale$,
     scaleFactor: scaleFactor$,
@@ -276,33 +277,15 @@ function bubbleDataObservable ({ context, layerParams$, destroy$ }: {
     debounceTime(0),
     map(data => {
       return data.visibleComputedXYData.map(category => {
-        return category.map(_d => {
-          const d: BubbleDatum = _d as BubbleDatum
-          d.r = data.radiusScale(d.multivariate[2].value ?? 0) * data.scaleFactor * adjustmentFactor
-          d.opacity = data.opacityScale(d.multivariate[2].value ?? 0)
-          return d
+        return category.map(d => {
+          const value = d.multivariate[2]?.value ?? 0
+          return { ...d, r: data.radiusScale(value) * data.scaleFactor * adjustmentFactor, opacity: data.opacityScale(value) }
         })
       })
     })
   )
 
   return bubbleData$
-}
-
-// 每個 category 的 reverseScale（同 SVG 版）
-function graphicReverseScaleObservable (context: ScatterPlotExtendContext, destroy$: Subject<unknown>): Observable<[number, number][]> {
-  return combineLatest({
-    computedData: context.computedData$,
-    graphicReverseScale: context.graphicReverseScale$
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0),
-    map(data => {
-      return data.computedData.map((series, categoryIndex) => {
-        return data.graphicReverseScale[categoryIndex]
-      })
-    })
-  )
 }
 
 export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotBubbleParams>({
@@ -378,7 +361,7 @@ export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPar
         pluginName,
         layerName,
         clipPathID,
-        seriesLabels$: context.seriesLabels$,
+        seriesLabels$: context.circleKeys$,
         containerPosition$: context.containerPosition$,
         graphicTransform$: context.graphicTransform$,
         screenSpaceRadius: true
@@ -680,10 +663,10 @@ export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPar
         layerName,
         size$: context.size$,
         layout$: context.layout$,
-        seriesLabels$: context.seriesLabels$,
+        seriesLabels$: context.circleKeys$,
         containerPosition$: context.containerPosition$,
         graphicTransform$: context.graphicTransform$,
-        graphicReverseScale$: graphicReverseScaleObservable(context, destroy$),
+        graphicReverseScale$: context.graphicReverseScale$,
         circleData$: bubbleData$.pipe(
           map(data => data.map(category => category.map(d => ({ datum: d, r: d.r, opacity: d.opacity }))))
         ),
@@ -692,7 +675,7 @@ export const Bubble = defineLayer<ScatterPlotExtendContext, ScatterPlotPluginPar
         styles$: pluginParams$.pipe(
           map(params => params.styles)
         ),
-        highlight$: context.highlight$,
+        highlightState$: context.highlightState$,
         eventTrigger$: context.eventTrigger$
       })
       return () => {

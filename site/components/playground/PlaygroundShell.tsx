@@ -42,11 +42,7 @@ function buildReadback(result: SandboxResult): PlaygroundReadback | null {
     const key = counts[p.name] === 1 ? p.name : `${p.name} #${counts[p.name]}`
     let value: unknown = null
     try {
-      const params = p.instance.getParams()
-      if (p.name === 'PartitionPlot' && params && typeof params === 'object' && 'separateSeries' in params && 'separateName' in params) {
-        const { separateSeries, separateName, ...current } = params
-        value = { ...current, ...(separateSeries ? { separateSeries } : {}), ...(separateName ? { separateName } : {}) }
-      } else value = params
+      value = p.instance.getParams()
     } catch {
       value = null
     }
@@ -61,7 +57,6 @@ function buildReadback(result: SandboxResult): PlaygroundReadback | null {
 
 /**
  * 遊樂場主體（Client）。
- * 狀態模型見 docs-ai/demo-playground-plan.md §6.1：
  * - 設定檔（spec）為還原基準
  * - 表格編輯 → setData + codegen 重產程式碼
  * - 程式碼執行 → 沙盒重建圖表 → 自實例讀回 encoding/theme/params 刷新面板
@@ -139,6 +134,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
     lastGeneratedCodeRef.current = initialCode
     setCode(initialCode)
     setConsoleEntries([])
+    const chartEl = chartElRef.current
     run(initialCode)
     return () => {
       try {
@@ -147,7 +143,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
         // ignore
       }
       resultRef.current = null
-      if (chartElRef.current) chartElRef.current.innerHTML = ''
+      if (chartEl) chartEl.innerHTML = ''
     }
   }, [spec, run])
 

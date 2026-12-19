@@ -1,6 +1,6 @@
 ---
 title: Legend
-description: Legend 是工具型 Plugin，為任何圖表加入可互動的圖例，可點擊切換 series 的顯示。
+description: 沿用繪圖 Plugin 的配色顯示圖例，分面圖共用一份圖例。
 nav:
   group: Plugins
   order: 10
@@ -12,7 +12,18 @@ related:
 
 # Legend
 
-`Legend` 是一個工具型 Plugin，適用於**所有圖表**。它會自動讀取當前資料的 `series`，產生對應的圖例。圖例可點擊以切換各 series 的顯示，並透過事件通知其他 Plugin 一同更新。
+沿用繪圖 Plugin 的配色顯示圖例，分面圖共用一份圖例。
+
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `series`、`category` | `encoding.color.by` 為 `'category'` 時按類別列出圖例，其他離散配色按系列列出。 |
+| `value` | 依數值配色時顯示連續色階。 |
+
+[資料欄位](/docs/data-formats/fields) · [配色設定](/docs/api/encoding)
+
+內建圖例用來對照顏色。移到圖例項目上不會選取資料，點擊也不會切換系列。
 
 Legend 只有單一 Layer（同名的 `Legend`），預設即會顯示，因此通常 `new Legend()` 就能使用。
 
@@ -33,11 +44,12 @@ const data: RawData = [
   { series: 'B', category: 'category2', value: 80 },
 ]
 
+const plot = new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })
 const chart = new OrbCharts(document.querySelector('#chart')!, {
   theme: orionSpur,
   data,
   plugins: [
-    new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+    plot,
     new Legend({ Legend: { placement: 'top' } }),
   ],
 })
@@ -54,7 +66,7 @@ new Legend()                                   // 預設置於下方
 new Legend({ Legend: { placement: 'top' } })   // 置於上方
 ```
 
-> **提示**：圖例會自動依當前資料的 `series` 產生項目；點擊某個項目可切換該 series 的顯示，並通知同一張圖中的其他 Plugin。
+若只想顯示系列 A，可在支援的繪圖 Plugin 使用 `plot.updateParams({ visibleSeries: ['A'] })`。圖例項目本身沒有內建點擊開關。
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 
@@ -71,7 +83,7 @@ new Legend({ Legend: { placement: 'top' } })   // 置於上方
 
 > **提示**：`styles`、`visibleFilter` 為所有 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 Legend 的預設值差異（`styles.padding` 預設為 `{ top: 60, right: 60, bottom: 60, left: 60 }`）。
 
-> **圖例項目來自 series 資料**：使用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 時，圖例列出展開後的數值種類（如「營收」「成長率」）；讀 multivariate 資料的 Plugin（如 RangePlot 的 K 線）沿用原本的 series，不會列入圖例。
+> **圖例項目來自系列**：使用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 時，圖例列出展開後的數值種類（如「營收」「成長率」）；讀 multivariate 資料的 Plugin（如 RangePlot 的 K 線）沿用原本的 series，不會列入圖例。
 
 ## Layer 參數
 

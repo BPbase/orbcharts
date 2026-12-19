@@ -68,6 +68,7 @@ export default function RacingPlotPage() {
         valueFormat: (n: number) => Math.round(n).toLocaleString()
       },
       SeriesLabel: {
+        title: '品牌',
         // label: 'Brand Value (百萬美元)',
         // seriesLabelPosition: 'inside-right',
         // seriesLabelPadding: 16,
@@ -85,6 +86,7 @@ export default function RacingPlotPage() {
         paddingBottom: 8,
       },
       ValueAxis: {
+        title: '品牌價值',
         tickFormat: (n: number) => `${Math.round(n / 1000)}K`,
       },
       // ---- plugin 設定 ----

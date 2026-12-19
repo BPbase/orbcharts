@@ -2,7 +2,7 @@ import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { BehaviorSubject, combineLatest, distinctUntilChanged, map, shareReplay } from 'rxjs'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
-import { layoutObservable, highlightObservable } from '../../utils/observables'
+import { layoutObservable, plotHighlightState } from '../../utils/observables'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import { timelineData, type TimelineDimensions } from './layout'
 import { DEFAULT_TIMELINE_PLOT_PARAMS } from './defaults'
@@ -43,8 +43,9 @@ export const TimelinePlot = definePlotPlugin<TimelinePlotExtendContext, Timeline
     const timeline$ = combineLatest([rows$, dimensions$, pluginParams$]).pipe(
       map(([rows, dimensions, p]) => timelineData(rows, dimensions, p.visibleFilter)),
       shareReplay({ bufferSize: 1, refCount: true }))
-    const highlight$ = highlightObservable({ datumList$: rows$.pipe(map(rows => rows.flat())),
-      styles$: pluginParams$.pipe(map(p => p.styles)), event$: context.event$ })
+    const highlight$ = plotHighlightState(props, timeline$.pipe(map(({ bars, bubbles, points }) =>
+      [...new Map([...bars, ...bubbles, ...points].map(m => [m.datum.id, m.datum])).values()]
+    ))).pipe(map(state => state.rows))
     const graphicLayout$ = layout$.pipe(padding.afterInitialAxes(layout$, {
       TimeAxis: ['TimeAxis']
     }, props.layerGroups))

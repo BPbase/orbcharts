@@ -1,5 +1,5 @@
 import type { ModelType } from './ModelData'
-import type { RenderDatumBase } from './RenderData'
+import type { RenderDatum } from './RenderData'
 
 export type EventType = 'click'
   | 'mouseover'
@@ -19,7 +19,7 @@ export interface EventData<T extends ModelType = ModelType, ExtendTypes extends 
   /** Dataset of the emitting plot, when provided by the plot factory. */
   datasetIndex?: number
   layerName: string
-  target: RenderDatumBase<T, ExtendTypes> | null
+  target: RenderDatum<T, ExtendTypes> | null
   data?: any
   tween?: number
   event?: Event

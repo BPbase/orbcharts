@@ -1,12 +1,12 @@
 ---
 title: MatrixPlot
-description: Draw heatmaps and punch cards from grid data or an adjacency matrix from graph data.
+description: Compare cells by color or bubble size, arrange dates on a calendar or inspect connections between nodes.
 nav:
   group: Plugins
   order: 11
 related:
-  - /docs/data-formats/graph
-  - /docs/data-formats/grid
+  - /docs/data-formats/relationships
+  - /docs/data-formats/fields
   - /docs/api/encoding
   - /docs/plugins/legend
   - /docs/plugins/tooltip
@@ -14,7 +14,17 @@ related:
 
 # MatrixPlot
 
-`MatrixPlot` positions each grid datum by `series` and `category`. Its `value` controls the color or bubble size. This example switches a heatmap to a calendar using the same observations and encoding.
+Compare cells by color or bubble size, arrange dates on a calendar or inspect connections between nodes.
+
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `series`, `category` | Rows and columns in a regular matrix. Calendar layout requires time categories that can be parsed. |
+| `value` | Sizes `MatrixBubble` or sets `HeatCell` color when coloring by value. |
+| `id`, `source`, `target` | Adjacency layout uses node IDs and link endpoints. An optional `name` labels each node. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `grid` (regular and calendar), `graph` (adjacency)
 
 For monthly sales by store, choose **GridPlot** to compare amounts or trends along a category axis. Choose **MatrixPlot** to locate a store–month pair by row and column and read its value from cell color or bubble size. [GridPlot](/docs/plugins/grid-plot)
 
@@ -42,7 +52,7 @@ plot.updateParams({ layout: 'calendar' })
 | #43 Heatmap | `HeatCell` fills each series and category intersection with the datum color. |
 | #57 Punch card | Use `MatrixBubble` with weekdays as series and hours as categories. Bubble size represents the absolute value. |
 | #58 Calendar heatmap | Set `layout: 'calendar'` and `encoding.category.type: 'time'`. Each column runs from Monday to Sunday in local time. Each series occupies seven rows. |
-| #88 Adjacency matrix | Use graph data with `layout: 'adjacency'`. The left axis lists sources and the bottom axis lists targets. |
+| #88 Adjacency matrix | Use nodes and links with `layout: 'adjacency'`. The left axis lists sources and the bottom axis lists targets. |
 
 Both graphic layers use the color supplied by the encoding. With `encoding.color.by: 'value'`, `Legend` displays a continuous color bar and the palette follows the theme. Missing values and unobserved days leave gaps. Zero is a valid heatmap value. Multiple observations in one cell appear side by side and retain individual tooltips. Set `encoding.value.aggregate` to combine observations per series and category.
 
@@ -52,6 +62,10 @@ Pass the same nodes and edges used by NetworkPlot to `new MatrixPlot({ layout: '
 
 `HeatCell` draws one mark per edge, including unweighted edges. Parallel edges in the same direction appear side by side in their cell. Each mark retains its original edge for tooltips and events. Set `encoding.color.by: 'value'` to color by weight. When adding a continuous legend, set `encoding.color.domain` to the desired edge-weight range so the cells and legend use the same scale.
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, `HeatCell` and `MatrixBubble` select a visible observation by ID. Bubbles retain their radius and original opacity. `styles.unhighlightedOpacity` caps the opacity of other marks, so faint bubbles never get brighter.
+
 ## Parameters
 
 | Plugin parameter | Default | Purpose |
@@ -59,7 +73,8 @@ Pass the same nodes and edges used by NetworkPlot to `new MatrixPlot({ layout: '
 | `layout` | `'grid'` | Arrange cells by series and category or use `'calendar'` for dated observations. Calendar mode skips unparseable dates. Use `'adjacency'` to arrange edges by source and target. |
 | `graphicRenderer` | `'canvas'` | Switch between `'svg'` and `'canvas'` with `updateParams`. |
 | `datasetIndex` | `0` | Select a dataset by index. |
-| `visibleFilter` | All observations | Filter grid data. Hiding a whole series removes its row. In adjacency mode the filter applies to edges and both axes retain every node. |
+| `visibleSeries` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. Adjacency matrices filter edges and keep all node ticks. |
+| `visibleFilter` | All observations | Filter matrix observations. Hiding a whole series removes its row. In adjacency mode the filter applies to edges and both axes retain every node. |
 | `categoryLink` | `'auto'` | In grid mode, follow zoom and align padding with other category axes in the group. Accepts a group name or `'none'`. |
 | `styles` | 20 px padding | Configure padding, highlighting and transitions. The axes and legend reserve the space they need. |
 
@@ -72,6 +87,29 @@ Pass the same nodes and edges used by NetworkPlot to `new MatrixPlot({ layout: '
 
 The default view shows `HeatCell` and both axes. Call `plot.showOnly(['MatrixBubble', 'SeriesAxis', 'CategoryAxis'])` to switch to bubbles. Both axes render in SVG.
 
+## Matrix axes
+
+`SeriesAxis` and `CategoryAxis` are discrete axes. Only labels appear by default. Optional ticks and grid lines follow the sampled labels at cell centers.
+
+| Parameters | Defaults and behavior |
+|---|---|
+| `axisLineVisible`, `axisLineColorType` | The baseline is hidden by default and uses `'secondary'`. |
+| `tickVisible`, `gridLineVisible` | Both default to `'auto'`. Use `true` or `false` to override each independently. Set it back to `'auto'` to follow the axis role again. |
+| `tickSize`, `tickColorType`, `tickDashArray` | Short ticks are 6 px long and use `'secondary'` with dash pattern `'none'`. |
+| `gridLineColorType`, `gridLineDashArray` | Grid lines use `'secondary'` with dash pattern `'none'`. |
+| `tickTextVisible`, `tickTextColorType`, `tickPadding` | Labels are visible in `'primary'`. Their anchors sit 20 px from the plot edge regardless of tick length. |
+
 ## Axis titles
 
 `SeriesAxis`, `CategoryAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+
+Titles use bold text. The column title is centered below the matrix. The row title is centered on the left and rotated by −90°. Use `SeriesAxis: { title: 'Channel', titleRotate: 0 }` for horizontal text.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Centered titles use `middle`. Horizontal titles sit beyond the ticks on a separate row, using `start` on the left and `end` on the right. Both ends of vertical axes use `start`. |
+| `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
+
+For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. Both components use screen coordinates.

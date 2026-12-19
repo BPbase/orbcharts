@@ -1,6 +1,6 @@
 ---
 title: SetPlot
-description: SetPlot 是獨立套件 @orbcharts/plugin-set 提供的集合型 Plugin，支援依面積比例繪製的文氏圖（Venn Diagram）。
+description: 獨立套件 @orbcharts/plugin-set 使用 @upsetjs/venn.js 繪製文氏圖，呈現集合與交集。
 nav:
   group: Plugins
   order: 11
@@ -15,15 +15,22 @@ related:
 
 # SetPlot
 
-`SetPlot` 由獨立擴充套件 `@orbcharts/plugin-set` 提供，基於 `@upsetjs/venn.js` 處理 `series` 資料格式，依數值面積比例呈現多個集合與交集的重疊關係。
+獨立套件 `@orbcharts/plugin-set` 使用 `@upsetjs/venn.js` 繪製文氏圖，呈現集合與交集。
+
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `series` | 提供集合名稱，省略時依序取 `name`、`id`。交集用 `intersectionSeparator` 連接名稱，預設如 `'Web & Mobile'`。 |
+| `value` | 以正數表示集合或交集的大小。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `series`
 
 **安裝：**
 
 ```bash
 pnpm add @orbcharts/core @orbcharts/plugin-set
 ```
-
-**資料格式：** `series`（單一集合以 `series` 名稱表示；交集以 `intersectionSeparator`（預設 `'&'`）串接多個集合名稱，例如 `'Web & Mobile'`）
 
 ## 支援的圖表
 
@@ -67,8 +74,19 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | 資料圖形的繪製方式（`Venn` 同時支援 `svg` 與 `canvas`，可在執行期切換） |
-| `styles` | `GraphicStyles` | `padding: 24`、`unhighlightedOpacity: 0.25`、`transitionDuration: 500` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `styles` | `GraphicStyles` | `padding: 24`、`unhighlightedOpacity: 0.3`、`transitionDuration: 500` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | 依[系列名稱](/docs/api/plugin-api#visibleseries)選取，再套用 `visibleFilter`。 |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的集合或交集資料 |
+
+### 滑鼠高亮
+
+預設 `styles.highlightTarget: 'datum'` 依 ID 選取。移到單一集合時會加深填色。移到交集時，組成交集的集合維持原色，並以 `intersectionHighlightStrokeWidth` 標示交集範圍。設為 `0` 可隱藏交集外框。
+
+`'series'` 依系列選取。舊選項 `'category'` 與 `'group'` 都沿用 ID 比對，即使資料有類別欄位也一樣。
+
+`styles.highlightDefault` 預設為 `null`。指定 ID 或系列名稱後，滑鼠移出時會回到符合任一條件的可見資料。`'none'` 會關閉高亮，包括預設目標，Tooltip 仍可使用。
+
+`styles.unhighlightedOpacity` 是未選取圖形的不透明度上限，預設由 `0.25` 調整為 `0.3`。例如原始不透明度為 `0.45` 和 `0.15` 的圖形，淡化後分別為 `0.3` 和 `0.15`。明寫 `0.25` 可沿用舊參數值，無法完全重現舊版的乘法效果。
 
 ## Layer 參數
 
@@ -93,6 +111,7 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 ```ts
 interface SetPlotPluginParams {
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   datasetIndex: number
   graphicRenderer: 'svg' | 'canvas'
@@ -107,7 +126,7 @@ new SetPlot(params?: DeepPartial<SetPlotPluginParams & SetPlotAllLayerParams>)
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
-- [PartitionPlot](/docs/plugins/partition-plot) — 同為 `series` 資料格式的占比型 Plugin
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
+- [PartitionPlot](/docs/plugins/partition-plot) — 使用相同欄位的占比型 Plugin
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框

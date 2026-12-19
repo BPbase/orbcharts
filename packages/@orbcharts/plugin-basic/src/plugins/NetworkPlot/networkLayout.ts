@@ -6,7 +6,7 @@ import type {
   NetworkPlotChordParams,
   NetworkPlotArcDiagramParams
 } from './types'
-import { getEdgeNodeId } from './layers/forceNetworkCanvas'
+import { getEdgeNodeId } from './edgeNodeId'
 import { computeSeriesClusterCenters } from './hullLayout'
 
 /**
@@ -34,6 +34,7 @@ export interface ChordRibbonDatum {
   targetNode: ComputedDatumGraphNode
   value: number
   edgeDatum: ComputedDatumGraphEdge | null
+  members: ComputedDatumGraphEdge[]
 }
 
 export interface ChordLayoutResult {
@@ -465,7 +466,7 @@ export function computeChordLayout ({
   activeNodes.forEach((node, idx) => indexMap.set(node.id, idx))
 
   const matrix: number[][] = Array.from({ length: n }, () => Array(n).fill(0))
-  const edgePairMap = new Map<string, ComputedDatumGraphEdge>()
+  const edgePairMap = new Map<string, ComputedDatumGraphEdge[]>()
 
   for (const edge of allEdges) {
     const si = indexMap.get(getEdgeNodeId(edge.source))
@@ -477,9 +478,9 @@ export function computeChordLayout ({
       matrix[ti][si] += weight
     }
     const pairKey = si <= ti ? `${si}:${ti}` : `${ti}:${si}`
-    if (!edgePairMap.has(pairKey)) {
-      edgePairMap.set(pairKey, edge)
-    }
+    const members = edgePairMap.get(pairKey)
+    if (members) members.push(edge)
+    else edgePairMap.set(pairKey, [edge])
   }
 
   const chordGen = d3.chord()
@@ -501,7 +502,7 @@ export function computeChordLayout ({
     const si = chord.source.index
     const ti = chord.target.index
     const pairKey = si <= ti ? `${si}:${ti}` : `${ti}:${si}`
-    const edgeDatum = edgePairMap.get(pairKey) ?? null
+    const members = edgePairMap.get(pairKey) ?? []
     return {
       id: `${activeNodes[si].id}-${activeNodes[ti].id}`,
       sourceIndex: si,
@@ -510,7 +511,8 @@ export function computeChordLayout ({
       sourceNode: activeNodes[si],
       targetNode: activeNodes[ti],
       value: chord.source.value,
-      edgeDatum
+      members,
+      edgeDatum: members[0] ?? null
     }
   })
 

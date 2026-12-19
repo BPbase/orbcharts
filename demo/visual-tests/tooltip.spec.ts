@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 for (const example of [
-  { id: 'scatter-trend-line', marks: '.orbcharts-ScatterPlot-Point circle', text: 'New sample' },
+  // The hit ellipse stays at the original radius as the visible point grows.
+  { id: 'scatter-trend-line', marks: '.orbcharts-ScatterPlot-Point ellipse', text: 'New sample' },
   { id: 'scatter-hexbin', marks: '.orbcharts-ScatterPlot-Hexbin path', text: /Count\s*3/ }
 ]) {
   test(`${example.id} 的 Tooltip 在清空後可讀取新資料`, async ({ page }) => {
@@ -23,7 +24,6 @@ for (const example of [
     }))))
     const mark = marks.last()
     await expect(mark).toBeVisible()
-    // Tooltip 會在懸停後訂閱游標位置；連續移動模擬實際進入圖形。
     await expect(async () => {
       await mark.hover()
       await expect(tooltip).toContainText(example.text, { timeout: 300 })

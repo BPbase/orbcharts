@@ -1,3 +1,4 @@
+import type { HighlightSelection } from '../types/PluginParams'
 import * as d3 from 'd3'
 import { map, Observable, Subject } from 'rxjs'
 import type { EventData, Size } from '@orbcharts/core'
@@ -35,7 +36,7 @@ interface BaseLineCanvasContext {
   gridAxesTransform$: Observable<TransformData>
   gridGraphicTransform$: Observable<TransformData>
   gridAxesSize$: Observable<{ width: number, height: number }>
-  gridHighlight$: Observable<ComputedDatumGrid[]>
+  gridHighlightState$: Observable<HighlightSelection>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   allContainerPosition$: Observable<ContainerPositionScaled[]>
   eventTrigger$: Subject<EventData<'grid'>>
@@ -72,11 +73,12 @@ export function createBaseLineCanvas ({ baseLineParams$, ...context }: BaseLineC
       linePath.context(ctx)(segment.data)
       linePath.context(null)
     },
-    paint: (ctx, segment) => {
+    paint: (ctx, segment, highlight) => {
       if (!params || !segment.data[0]) return
+      ctx.globalAlpha = highlight.opacity(segment.data)
       ctx.strokeStyle = segment.data[0].color
       setLineStyle(ctx)
-      strokeNonScaling(ctx, params.lineWidth)
+      strokeNonScaling(ctx, highlight.width(segment.data, params.lineWidth))
     },
     isPointInPath: (ctx, segment, x, y) => {
       if (!params) return false

@@ -1,0 +1,51 @@
+---
+title: Data models
+description: How Core derives five internal models from RawData and how Plugins extend them for rendering.
+nav:
+  group: Advanced
+  order: 2
+---
+
+# Data models
+
+For built-in plots, start with [RawData](/docs/data-formats/overview). Refer to the model when writing a `visibleFilter`, reading an event target or developing a Plugin or Layer.
+
+```text
+RawData → Encoding → ModelData → Plugin → RenderData → Layer → SVG / Canvas
+```
+
+`ModelType` identifies a structure produced by Core. Plugins subscribe to the streams they need on `chart.context`. One input can supply several models at once.
+
+## Output per dataset
+
+| Model and stream | Contents of one dataset | Consumers |
+|---|---|---|
+| `series` · `seriesData$` | `ModelDatumSeries[][]`, actual items by series | PartitionPlot, OrbitPlot, WordCloudPlot, SetPlot |
+| `grid` · `gridData$` | `ModelDatumGrid[][]`, series aligned by category | GridPlot, PolarPlot, RacingPlot, RankPlot, MatrixPlot |
+| `multivariate` · `multivariateData$` | `ModelDatumMultivariate[][]`, multiple dimensions on each observation | ScatterPlot, ScatterPlotWithHexbin, RangePlot, DistributionPlot, TimelinePlot |
+| `graph` · `graphData$` | `ModelDataGraph` with `nodes` and `edges` | NetworkPlot, FlowPlot, MatrixPlot adjacency layout |
+| `tree` · `treeData$` | `ModelDatumTree`, a root with recursive children | HierarchyPlot |
+
+Each stream wraps these results in an outer array of datasets. `datasetIndex` selects one entry after [grouping and sorting](/docs/data-formats/datasets).
+
+## Why derive different models?
+
+```ts
+const data = [
+  { series: 'A', category: 'Jan', value: 10 },
+  { series: 'A', category: 'Feb', value: 20 },
+  { series: 'B', category: 'Jan', value: 30 },
+]
+```
+
+By default B has one item in `series`. In `grid` it gets a February placeholder with a `null` value so both series share category indices. Both models support [`value.fold` and aggregation](/docs/api/encoding). Aggregation combines values within each dataset, series and category.
+
+- `multivariate` preserves individual rows. Each entry in `multivariate` has an `index`, `name` and `value`. The top-level `value` is `null`. Missing categories stay absent and `value.aggregate` does not apply.
+- `graph` derives datasets from nodes and resolves links within each group. Alongside endpoint identifiers, `ModelDatumGraphEdge` has `sourceIndex` and `targetIndex` pointing into `nodes`.
+- `tree` uses `parent` to build `children` and records `depth` and `seq`. Core adds a virtual root for multiple roots in one dataset.
+
+## From models to events
+
+[`ModelDatumBase`](/docs/api/typescript-types) defines `id`, `name`, `modelType`, `index`, `value`, `color` and `data`. The `data` property holds the row’s custom metadata. Each model adds fields such as group indices. Use stable IDs for identity because sorting and aggregation can change positions.
+
+Plugins can extend model records with positions or sizes using `RenderDatum`. An [event](/docs/api/events) may carry an extended record as its `target` or have a `null` target. See [Custom Plugins](/docs/advanced/custom-plugin) and [Custom Layers](/docs/advanced/custom-layer).

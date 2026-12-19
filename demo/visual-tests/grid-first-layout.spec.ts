@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 const cases = [
   ['grid-bar', 'GridPlot-CategoryAxis'],
+  ['grid-multiple-bar', 'GridPlot-CategoryAxis'],
   ['range-candlestick', 'RangePlot-CategoryAxis'],
   ['scatter-bubble', 'ScatterPlot-XYAxes'],
   ['categorical-bubble', 'GridPlot-CategoryAxis'],
@@ -117,4 +118,24 @@ test('堆疊圖的長標題與刻度在首次顯示前完成試排', async ({ pa
   const origin = await axis.getAttribute('transform')
   expect(origin).toBeTruthy()
   expect(await page.evaluate(() => [...Reflect.get(window, '__visibleAxisOrigins')])).toEqual([origin])
+})
+
+test('GridPlot SVG 分面不從試排的座標系進場', async ({ page }) => {
+  await page.addInitScript(() => {
+    function sample() {
+      const bar = document.querySelector<SVGRectElement>('.orbcharts-GridPlot-Bar rect[cursor]')
+      if (!bar || getComputedStyle(bar).visibility !== 'visible') return requestAnimationFrame(sample)
+      const m = (bar.parentNode as SVGGElement).getCTM()!
+      bar.setAttribute('data-first-matrix', JSON.stringify([m.a, m.d, m.e, m.f]))
+    }
+    requestAnimationFrame(sample)
+  })
+  await page.goto('/visual?case=grid-multiple-bar&renderer=svg')
+  await page.waitForFunction(() => Reflect.get(window, '__visualReady'))
+  const bar = page.locator('.orbcharts-GridPlot-Bar rect[data-first-matrix]')
+  const { first, last } = await bar.evaluate(el => {
+    const m = (el.parentNode as SVGGElement).getCTM()!
+    return { first: JSON.parse(el.getAttribute('data-first-matrix')!), last: [m.a, m.d, m.e, m.f] }
+  })
+  last.forEach((value, i) => expect(value).toBeCloseTo(first[i], 3))
 })

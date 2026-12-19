@@ -1,6 +1,6 @@
 ---
 title: GridPlot
-description: GridPlot is the core Plugin for the grid data format, drawing bar, line, area, stacked bar, stacked area, population pyramid, and triangle bar charts.
+description: Compare amounts and follow trends by category. Combine bars, lines and areas in one plot.
 nav:
   group: Plugins
   order: 1
@@ -18,13 +18,22 @@ related:
 
 # GridPlot
 
-`GridPlot` is the core Plugin for the `grid` data format. It has a "category axis" and a "value axis", and can draw several common chart types by switching its internal Layers.
+Compare amounts and follow trends by category. Combine bars, lines and areas in one plot.
+
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `value` | Required measure for bar height, point position or area boundary. |
+| `category` | Supply for distinct positions. Lines and waterfalls follow category order. |
+| `series` | Optional grouping for bars, lines and stacks. `Dumbbell` pairs the first two visible series. |
+| `name` | Optional name for a single observation. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `grid`
 
 For monthly sales by store, choose **GridPlot** to compare amounts or trends along a category axis. Choose **MatrixPlot** to locate a store–month pair by row and column and read its value from cell color or bubble size. [MatrixPlot](/docs/plugins/matrix-plot)
 
-**Data format:** `grid`
-
-When splitting by series, automatic row and column gaps reserve room for facing axis labels plus 8 px of spacing. Legend space is reserved at the outer edge. Set numeric container gaps to use fixed spacing.
+When faceting by series, `container.columnGap` and `container.rowGap` set to `'auto'` allow for adjacent ticks and labels plus 8 px. Showing `PanelLabel` increases the extra row spacing to 16 px. Column spacing stays at 8 px. A pixel value replaces the automatic gap in that direction. Each row still reserves its header. Shared axis titles and the legend take space only once around the grid.
 
 ## Supported charts
 
@@ -208,7 +217,7 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `direction` | `'bottom-up' \| 'top-down' \| 'left-right' \| 'right-left'` | `'bottom-up'` | Chart direction (axis origin and growth direction) |
-| `separateSeries` | `boolean` | `false` | Whether to draw each series separately |
+| `separateBy` | `'none' \| 'series'` | `'none'` | Combine all series or draw one panel per series with shared scales. Set the layout with `container`. |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | Which Plugins share the category axis (zoom, guide, plot-area alignment): `'auto'` groups with other `'auto'` category-axis Plugins, `'none'` disables synchronization, any other string is a custom group (see [Multiple panels and shared category axes](/docs/api/plugin-api#multiple-panels-and-shared-category-axes-categorylink)) |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (bars, lines, points, etc.). Canvas makes zooming and updates much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Axes, guides, labels, Legend, and Tooltip always render with svg and are not affected. Switch at runtime with `updateParams({ graphicRenderer })`. Layers that support canvas: `Bar`, `DivergingBar`, `StackedBar`, `TriangleBar`, `Line`, `Area`, `StackedArea`, `Point` |
@@ -216,6 +225,7 @@ These parameters affect the whole GridPlot's behavior, listed alongside Layer na
 | `categoryScale` | `GridCategoryScale` | see below | Category axis settings |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 | `stackNormalize` | `boolean` | `false` | Whether the stacked Layers (`StackedBar`, `StackedArea`) and `StackedValueAxis` normalize each category to sum to 100% (100% stack). Negative values count by absolute value; `StackedValueAxis` shows percentages when `tickFormat` is `'auto'` |
 | `stackOffset` | `'none' \| 'expand' \| 'wiggle' \| 'silhouette'` | `'none'` | Stack baseline: `'none'` stacks from 0 (positive values up, negative values down); `'expand'` is `'none'` normalized to 100% (same as `stackNormalize: true`); `'wiggle'` is a streamgraph that minimizes the movement of the layers; `'silhouette'` centers the stack around 0. `'wiggle'` and `'silhouette'` suit non-negative values |
@@ -257,11 +267,40 @@ The initial `scaleDomain` selects original category indices and uses their valid
 
 Use `ticks: 'all'` for sample times or `'auto'` and `{ every, step }` for calendar ticks across gaps. Zoom and guide positions follow elapsed time. Panels in the same link group synchronize with others using the same scale type. Time zoom events carry `categoryUnit: 'time'` and a domain in epoch milliseconds.
 
+### Hover highlighting
+
+`styles.highlightTarget` controls which data the plot selects. In a monthly sales chart with Line and Point, hover over the North region's March point or the part of its line nearest March.
+
+| Setting | Points that stay clear | Lines that thicken |
+|---|---|---|
+| `'datum'` (default) | North in March | The North segment containing that point |
+| `'series'` | All months for North | All North segments |
+| `'category'` | March in every region | Each segment containing March |
+| `'none'` | All points stay unchanged | None |
+
+As you move along a line, the nearest point gains 2 px in radius. Its existing stroke and the related lines each gain 1 px in width. Points with `strokeWidth: 0` or `strokeColorType: 'none'` stay borderless. Area and StackedArea increase the fill opacity of related regions. Each panel and each segment separated by missing values is evaluated independently. ValueLabel follows individual items and EndLabel follows the series in its panel.
+
+`styles.unhighlightedOpacity` caps the opacity of dimmed marks at 0.3 by default. For example, a CategoryBubble with an original opacity of 0.15 stays at 0.15. Bars and bubbles keep their size. Moving away restores `styles.highlightDefault`, which clears the highlight by default.
+
+Earlier versions highlighted lines and areas only in `'series'` mode. Set `'series'` explicitly to keep all points in a series clear. Setting `'none'` turns off highlighting for the whole GridPlot. There is no separate switch for the line.
+
 ## Layer parameters
 
 Each Layer has its own parameters. The main parameters and defaults of each Layer are listed below.
 
 > **About `ColorType`**: color-related parameters use `ColorType` (`'data'`, `'primary'`, etc.), mapping to the colors defined in the Theme. See [Theme](/docs/api/theme) for the full explanation.
+
+### PanelLabel
+
+Off by default. With `separateBy: 'series'`, add `PanelLabel: {}` to center the series name above each panel. Each header is twice the theme font size in height. The bold title is centered horizontally and vertically inside it. Long names are truncated with an ellipsis. Use `plot.hide('PanelLabel')` to release the space and `plot.show('PanelLabel')` to restore it.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `labelColorType` | `ColorType` | `'primary'` | Panel title color |
+
+Even a single series gets a title. Switching to `'none'` uses the full plot area and removes titles and their spacing. Series panels show raw values and suspend stacking and percentage normalization across series. Merging restores those settings. See [Multi-chart layout](/docs/guides/multi-chart-layout).
+
+> **Upgrading from v5**　Remove `separateSeries`. Replace `true` with `separateBy: 'series'` and `false` with `separateBy: 'none'` or omit it at construction. Update [saved settings and readback logic](/docs/guides/multi-chart-layout) too.
 
 ### Bar
 
@@ -345,22 +384,50 @@ The stacking is controlled by the Plugin parameters `stackNormalize` and `stackO
 | `barGroupPadding` | `number \| 'auto'` | `'auto'` | Spacing between groups: `'auto'` is 30% of the category width, capped at 20px (it shrinks together with the bars when there are many categories, so bars are not squeezed to 1px); a number is fixed pixels (set `20` to keep the look from before 4.1) |
 | `linearGradientOpacity` | `[number, number]` | `[1, 0]` | Gradient opacity (start to end) |
 
+### Axis styles and migration
+
+Both `tickVisible` and `gridLineVisible` default to `'auto'`. Set either field to `true` or `false` to fix its visibility. `getParams()` preserves the configured values. Restore automatic behavior with `plot.updateParams({ ValueAxis: { tickVisible: 'auto', gridLineVisible: 'auto' } })`.
+
+| Effective scale and role | Automatic short marks | Automatic gridlines |
+|---|---|---|
+| Band, including dates and fallback from continuous time | Off | Off |
+| Continuous time | Off | On |
+| Single or primary numeric axis | Off | On |
+| Secondary numeric axis | On | Off |
+
+Each panel selects a primary axis among visible numeric axes of the same orientation. Preference goes to the default side, then the lower `datasetIndex`, then plugin declaration order. Within one GridPlot, `ValueAxis` wins a tie with `StackedValueAxis`. The only remaining axis is primary even on the opposite side. Showing or hiding axes updates their roles. Changing gridline visibility alone leaves roles unchanged.
+
+Each numeric axis shows its zero line when 0 is in view, even if tick sampling skips it. Different zero positions produce separate lines. Coincident segments are drawn once, with priority given to the zero line, then the axis boundary, then the grid. With `zeroLineVisible: false`, an ordinary gridline still appears at 0 when gridlines are enabled and the ticks include 0.
+
+The following legacy options are **deprecated**. Each new field explicitly supplied at construction or through `updateParams()`, including an explicit `'auto'`, takes precedence over its legacy equivalent. Defaults apply to the remaining fields.
+
+- `tickLineVisible: false` hides marks and gridlines. When enabled, `tickFullLine: true` draws only gridlines and `false` draws only short marks. If only one legacy switch is supplied, the other keeps its old default (`tickLineVisible` on, `tickFullLine` off for categories and on for numeric axes). Either legacy switch disables the new zero line unless you explicitly set `zeroLineVisible: true`.
+- Replace `tickLineDashArray` with `gridLineDashArray` for full lines or `tickDashArray` for short marks. In legacy full-line mode, an explicit `tickColorType` also sets the grid color unless you supply `gridLineColorType`.
+
 ### CategoryAxis
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `title` | `string` | `''` | Axis title |
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Position along the axis, left to right or top to bottom |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise rotation in degrees. Centered vertical titles rotate automatically. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Align the start, middle or end of the text to its position |
+| `titlePadding` | `number` | `8` | Gap from ticks or the axis end in non-negative pixels |
 | `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
 | `titleColorType` | `ColorType` | `'primary'` | Axis title color |
-| `axisLineVisible` | `boolean` | `true` | Whether to show the axis line |
-| `axisLineColorType` | `ColorType` | `'primary'` | Axis line color |
+| `axisLineVisible` | `boolean` | `false` | Draw the axis boundary |
+| `axisLineColorType` | `ColorType` | `'secondary'` | Boundary color |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | Ticks: `'all'` shows every category, `'auto'` reduces the number when space is short, a number sets the count (see [Automatic tick overlap avoidance](/docs/api/plugin-api)). For time categories, `'auto'` picks ticks by time unit and `{ every: 'month', step?: number }` sets the interval (see [Date formats](/docs/api/format#date-formats)) |
 | `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | Tick text format: `'auto'` shows the text as-is (dates by tick unit and locale for time categories); text categories accept a d3-format string or function; time categories accept a `DateFormat` (see [Date formats](/docs/api/format#date-formats)) |
-| `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
-| `tickPadding` | `number` | `20` | Spacing between tick and text |
-| `tickFullLine` | `boolean` | `false` | Whether to draw full gridlines |
-| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
-| `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode hides short marks |
+| `tickSize` | `number` | `6` | Tick length in px |
+| `tickColorType` | `ColorType` | `'secondary'` | Tick mark color |
+| `tickDashArray` | `string` | `'none'` | SVG dash pattern for tick marks |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode shows gridlines for continuous time and hides them for bands |
+| `gridLineColorType` | `ColorType` | `'secondary'` | Gridline color |
+| `gridLineDashArray` | `string` | `'none'` | SVG gridline dash pattern, e.g. `'4 2'` |
+| `tickTextVisible` | `boolean` | `true` | Show tick labels |
+| `tickPadding` | `number` | `20` | Distance from the plot edge to the label anchor in px, independent of tick length |
 | `tickTextRotate` | `number \| 'auto'` | `'auto'` | Tick text rotation angle; `'auto'` rotates when space is short (when `ticks` is `'auto'`, the number is reduced instead of rotating) |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 
@@ -369,22 +436,34 @@ The stacking is controlled by the Plugin parameters `stackNormalize` and `stackO
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `title` | `string` | `''` | Axis title |
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Position along the axis, left to right or top to bottom |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise rotation in degrees. Centered vertical titles rotate automatically. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Align the start, middle or end of the text to its position |
+| `titlePadding` | `number` | `8` | Gap from ticks or the axis end in non-negative pixels |
 | `titleOffset` | `[number, number]` | `[0, 0]` | Axis title offset |
 | `titleColorType` | `ColorType` | `'primary'` | Axis title color |
-| `axisLineVisible` | `boolean` | `false` | Whether to show the axis line |
+| `axisLineVisible` | `boolean` | `false` | Draw the axis boundary |
+| `axisLineColorType` | `ColorType` | `'secondary'` | Boundary color |
 | `ticks` | `number \| 'auto'` | `'auto'` | Number of ticks; `'auto'` decides based on available space to avoid overlapping text |
 | `tickFormat` | `NumberFormat` | `'auto'` | Tick number format (see [Locale and Number Formats](/docs/api/format)) |
-| `tickLineVisible` | `boolean` | `true` | Whether to show tick lines |
-| `tickPadding` | `number` | `20` | Spacing between tick and text |
-| `tickFullLine` | `boolean` | `true` | Whether to draw full gridlines |
-| `tickLineDashArray` | `string` | `'none'` | SVG dash pattern for tick lines, for example `'4, 2'`. |
-| `tickColorType` | `ColorType` | `'secondary'` | Tick line color |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode shows short marks only on secondary axes |
+| `tickSize` | `number` | `6` | Tick length in px |
+| `tickColorType` | `ColorType` | `'secondary'` | Tick mark color |
+| `tickDashArray` | `string` | `'none'` | SVG dash pattern for tick marks |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | Automatic mode shows gridlines only on single or primary axes |
+| `gridLineColorType` | `ColorType` | `'secondary'` | Gridline color |
+| `gridLineDashArray` | `string` | `'none'` | SVG gridline dash pattern, e.g. `'4 2'` |
+| `zeroLineVisible` | `boolean` | `true` | Draw the zero line when 0 is in view |
+| `zeroLineColorType` | `ColorType` | `'primary'` | Zero line color |
+| `tickTextRotate` | `number` | `0` | Tick label rotation in degrees |
+| `tickTextVisible` | `boolean` | `true` | Show tick labels |
+| `tickPadding` | `number` | `20` | Distance from the plot edge to the label anchor in px, independent of tick length |
 | `tickTextColorType` | `ColorType` | `'primary'` | Tick text color |
 | `opposite` | `boolean \| 'auto'` | `'auto'` | Whether to place the axis on the opposite side; see `'auto'` below |
 
 > **Dual value axes**: when a chart contains multiple GridPlots (each using a different dataset via `datasetIndex`), `opposite: 'auto'` places the value axis of the GridPlot with the largest `datasetIndex` (among GridPlots that show a value axis) on the opposite side, and the others on the default side. With a single GridPlot, or when all GridPlots share the same `datasetIndex`, every value axis stays on the default side. With more than two GridPlots only the largest `datasetIndex` moves to the opposite side and the rest still overlap; set `true` / `false` explicitly when needed.
 
-> **Dual axes from one wide table**: when each row has several values (such as `month, revenue, growthRate`), unpivot them into series with the Encoding's [`value.fold`](/docs/api/encoding#wide-tables-unpivoting-values-into-series), have each of two GridPlots show one of them with `visibleFilter`, and set `opposite: true` on the second ValueAxis (both share the same `datasetIndex`, so `'auto'` won't move it). The value axis is computed only from the visible data, so the two axes have independent ranges.
+> **Dual axes from one wide table**: when each row has several values (such as `month, revenue, growthRate`), unpivot them into series with the Encoding's [`value.fold`](/docs/api/encoding#wide-tables-unpivoting-values-into-series), have each of two GridPlots show one of them with `visibleSeries`, and set `opposite: true` on the second ValueAxis (both share the same `datasetIndex`, so `'auto'` won't move it). The value axis is computed only from the visible data, so the two axes have independent ranges.
 
 ### StackedValueAxis
 
@@ -421,12 +500,13 @@ Plugins in the same `categoryLink` group zoom together, and zooming works over a
 ```ts
 interface GridPlotPluginParams {
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   container: Container
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
   valueScale: ValueAxis
   categoryScale: GridCategoryScale
-  separateSeries: boolean
+  separateBy: 'none' | 'series'
   datasetIndex: number
   categoryLink: 'auto' | 'none' | string
   graphicRenderer: 'svg' | 'canvas'
@@ -437,6 +517,7 @@ interface GridPlotPluginParams {
 }
 
 interface GridPlotAllLayerParams {
+  PanelLabel: { labelColorType: ColorType }
   Bar: GridPlotBarParams
   Line: GridPlotLineParams
   Area: GridPlotAreaParams
@@ -484,12 +565,12 @@ new GridPlot({
 
 - **#29 and #30** add formatted values or a fixed target to a bar chart.
 - **#34** draws a sparkline with only `Line` and zero padding. **#35** uses two categories with `Line`, `Point` and `EndLabel` for a slope chart.
-- **#44** uses the date as the category and folds the wide-table columns `actual` and `ideal` with `encoding.value.fold`. Each GridPlot filters one series with `visibleFilter`. The ideal line is dashed, and a category reference marks the reporting date.
+- **#44** uses the date as the category and folds the wide-table columns `actual` and `ideal` with `encoding.value.fold`. Each GridPlot filters one series with `visibleSeries`. The ideal line is dashed, and a category reference marks the reporting date.
 - **#45** uses `item` as the category and folds `value` and `target`. Two GridPlot instances with the same value domain draw the actual bars and per-item ticks (`ReferenceLine: { value: 'data' }`). A `ReferenceArea` marks the threshold band.
 
 ## Special bars and cumulative lines
 
-All four layers accept grid data and support SVG, Canvas, highlighting and tooltips.
+All four layers use the same category and value fields and support SVG, Canvas, highlighting and tooltips.
 
 | Layer | Geometry and options |
 |---|---|
@@ -513,10 +594,39 @@ For a 100% stacked area chart use `StackedArea`, `stackNormalize: true` and `Sta
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview)
-- [Legend](/docs/plugins/legend) — add an interactive legend
+- [One data format for every chart](/docs/data-formats/overview)
+- [Legend](/docs/plugins/legend) — add a shared legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip
 
 ## Axis titles
 
-`CategoryAxis`, `ValueAxis`, `StackedValueAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+Set `title` independently on `CategoryAxis`, `ValueAxis` and `StackedValueAxis`. An empty string hides the title and releases its space. Titles use the theme font size, bold weight and the `primary` color. Hiding tick text keeps the title visible.
+
+**When faceting by series**, each axis title appears once. Each panel retains its own ticks and tick labels. Horizontal titles are centered above or below the grid. Vertical titles are centered on the left (−90°) or right (+90°). These rules also apply to a single series in faceted mode. Set `titlePosition: 'end'` to align a shared horizontal title with the right edge of the grid. Toggling `PanelLabel` keeps the axis titles visible.
+
+**In a combined plot**, `titlePosition: 'auto'` places each title at the end farthest from the intersection of the axes. Horizontal titles have their own row beyond the ticks and extend inward from the plot edge. On a vertical bar chart the category title sits below the ticks on the right and the value title at the top. On a horizontal bar chart (`direction: 'left-right'`), the value axis runs across the top, so the category title appears at the bottom and the value title above the ticks on the right. Moving the value axis to the bottom (`opposite: true`) moves the category title to the top. At either end of a vertical axis, titles extend horizontally to the right.
+
+`'start'` fixes the title at the left or top and `'end'` at the right or bottom. To keep a horizontal bar chart’s category title at the top, set `CategoryAxis: { title: 'Quarter', titlePosition: 'start' }`. Reversing the data, changing the locale or resizing the container preserves the selected end.
+
+On a dual-axis chart the category title follows the value axis in the same GridPlot. If the regular and stacked axes are on opposite sides, or both are hidden, the default side applies. Grid line priority does not affect title placement.
+
+Use `titlePosition: 'center'` to center a long title beyond the ticks. Left and right titles rotate by −90° and +90° respectively. Set `titleRotate: 0` to keep a centered title horizontal. Each automatic setting can be reset to `'auto'` independently.
+
+```ts
+new GridPlot({
+  Bar: {},
+  CategoryAxis: { title: 'Quarter' },
+  ValueAxis: { title: 'Average quarterly revenue (USD thousands)', titlePosition: 'center' }
+})
+```
+
+**Upgrading**. Set `titleTextAnchor: 'end'` to extend a left axis title to the left as before. Use `titlePadding` for the title gap independently of `tickPadding`. Automatic margins include the rotated and offset text bounds.
+
+For compatibility, `titleOffset` retains the original direction mapping. The table shows the screen movement for `[x, y]`, with positive values pointing right and down. Vertical category axes apply only the first component.
+
+| `direction` | Category axis | Default value axis | Opposite value axis |
+|---|---|---|---|
+| `bottom-up` | `[x, y]` | `[x, -y]` | `[-x, -y]` |
+| `top-down` | `[x, -y]` | `[x, y]` | `[-x, y]` |
+| `left-right` | `[-x, 0]` | `[-x, -y]` | `[-x, y]` |
+| `right-left` | `[x, 0]` | `[x, -y]` | `[x, y]` |

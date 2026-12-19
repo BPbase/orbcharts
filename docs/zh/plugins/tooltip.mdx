@@ -1,6 +1,6 @@
 ---
 title: Tooltip
-description: Tooltip 是工具型 Plugin，為任何圖表加入滑鼠提示框，並可透過 renderFn 自訂提示內容。
+description: 游標移過圖形時，在附近顯示提示框。所有圖表都能使用。
 nav:
   group: Plugins
   order: 11
@@ -12,7 +12,18 @@ related:
 
 # Tooltip
 
-`Tooltip` 是一個工具型 Plugin，適用於**所有圖表**。它會自動監聽圖形的 `mouseover`、`mousemove`、`mouseout` 事件，在游標附近顯示提示框，並依資料類型自動渲染內容。
+游標移過圖形時，在附近顯示提示框。所有圖表都能使用。
+
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `name`、`series`、`category` | 沿用事件目標上的名稱與分組資訊，無須另備資料。 |
+| `value`、`data` | 可用 `renderFn` 顯示數值或自訂附加資訊。 |
+
+[資料欄位](/docs/data-formats/fields) · [事件資料](/docs/api/events)
+
+將繪圖 Plugin 的 `styles.highlightTarget` 設為 `'none'` 仍會收到滑鼠事件。例如沿著 GridPlot 的折線移動，提示框會跟著最近的資料點更新。
 
 Tooltip 只有單一 Layer（同名的 `Tooltip`），預設即會顯示，因此通常 `new Tooltip()` 就能使用。
 

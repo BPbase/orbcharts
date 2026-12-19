@@ -7,7 +7,7 @@ import { DEFAULT_DATA_ENCODING } from '../chart/defaults'
 import { applyValueFold, resolveSeriesColorKeys } from '../utils/encodingUtils'
 import { resolveNamedColor } from '../utils/colorUtils'
 import { createEncoding, testTheme } from './fixtures'
-import type { Encoding, RawDataColumn } from '../types'
+import type { Encoding, RawDatum } from '../types'
 
 const C = testTheme.colors.light.data
 
@@ -18,7 +18,7 @@ const wideData = [
   { category: '2026-03', revenue: 128, growthRate: 'n/a' }
 ]
 
-type FinancialRow = RawDataColumn<{ revenue: number, growthRate: number }>
+type FinancialRow = RawDatum<{ revenue: number, growthRate: number }>
 
 const foldEncoding = (patch: Partial<Encoding> = {}) => createEncoding({
   value: {

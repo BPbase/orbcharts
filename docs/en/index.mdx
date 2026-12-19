@@ -11,7 +11,7 @@ related:
 
 # OrbCharts Documentation
 
-OrbCharts is a **data-driven** JavaScript chart library built on D3.js and RxJS. Its core idea: prepare a **data format** first, then choose a **Plugin** to render it. Each Plugin is composed of composable **Layers**, and the same data can map to several different visualizations.
+OrbCharts is a JavaScript chart library built on D3.js and RxJS. All charts share [one data format](/docs/data-formats/overview). Choose Plugins and Layers to explore the same records from different angles.
 
 > **First time here?** We recommend starting with [Installation](/docs/getting-started/installation) and [Your First Chart](/docs/getting-started/first-chart), then reading [Core Concepts](/docs/getting-started/core-concepts).
 
@@ -25,67 +25,88 @@ OrbCharts is a **data-driven** JavaScript chart library built on D3.js and RxJS.
 
 Find the right Plugin by "what chart do I want to draw". Each Plugin page has full examples and parameter references.
 
-### Grid (category axis × value axis)
+### Comparisons and trends
 
 | Chart | Layer | Plugin |
 |---|---|---|
 | Bar chart | `Bar` | [GridPlot](/docs/plugins/grid-plot) |
 | Line chart | `Line` | [GridPlot](/docs/plugins/grid-plot) |
 | Area chart | `Area` | [GridPlot](/docs/plugins/grid-plot) |
-| Stacked bar | `StackedBar` | [GridPlot](/docs/plugins/grid-plot) |
 | Triangle bar | `TriangleBar` | [GridPlot](/docs/plugins/grid-plot) |
-| Racing chart | `RacingBar` | [RacingPlot](/docs/plugins/racing-plot) |
-| Ranked bubble | `RankBubble` | [RankPlot](/docs/plugins/ranked-plot) |
 | Categorical bubble | `CategoryBubble` | [GridPlot](/docs/plugins/grid-plot) |
 | Heatmap | `HeatCell` | [MatrixPlot](/docs/plugins/matrix-plot) |
 | Radar chart | `Radar` | [PolarPlot](/docs/plugins/polar-plot) |
+| Word cloud | `Words` | [WordCloudPlot](/docs/plugins/word-cloud-plot) |
 
-### Series (categorical values)
+### Composition and proportions
 
 | Chart | Layer | Plugin |
 |---|---|---|
+| Stacked bar | `StackedBar` | [GridPlot](/docs/plugins/grid-plot) |
 | Pie chart | `Pie` | [PartitionPlot](/docs/plugins/partition-plot) |
 | Rose chart | `Rose` | [PartitionPlot](/docs/plugins/partition-plot) |
 | Bubble chart | `Bubble` | [PartitionPlot](/docs/plugins/partition-plot) |
 | Orbit bubble chart | `OrbitBubble` | [OrbitPlot](/docs/plugins/orbit-plot) |
-| Word cloud | `Words` | [WordCloudPlot](/docs/plugins/word-cloud-plot) |
-| Venn diagram | `Venn` | [SetPlot](/docs/plugins/set-plot) |
 
-### Multivariate (multi-dimensional values)
+### Distributions and statistics
+
+| Chart | Layer | Plugin |
+|---|---|---|
+| Histogram | `Histogram` | [DistributionPlot](/docs/plugins/distribution-plot) |
+| Box plot | `BoxPlot` | [DistributionPlot](/docs/plugins/distribution-plot) |
+| Hexbin plot | `Hexbin` | [ScatterPlotWithHexbin](/docs/plugins/scatter-plot) |
+
+### Dimensions and correlations
 
 | Chart | Layer | Plugin |
 |---|---|---|
 | Scatter plot | `Point` | [ScatterPlot](/docs/plugins/scatter-plot) |
 | Bubble chart (XY) | `Bubble` | [ScatterPlot](/docs/plugins/scatter-plot) |
-| Range bar | `RangeBar` | [RangePlot](/docs/plugins/range-plot) |
-| Histogram | `Histogram` | [DistributionPlot](/docs/plugins/distribution-plot) |
-| Gantt chart | `TaskBar` | [TimelinePlot](/docs/plugins/timeline-plot) |
-| Hexbin plot | `Hexbin` | [ScatterPlotWithHexbin](/docs/plugins/scatter-plot) |
 
-### Graph (nodes and edges)
+### Time and intervals
+
+| Chart | Layer | Plugin |
+|---|---|---|
+| Range bar | `RangeBar` | [RangePlot](/docs/plugins/range-plot) |
+| Gantt chart | `TaskBar` | [TimelinePlot](/docs/plugins/timeline-plot) |
+| Candlestick | `Candlestick` | [RangePlot](/docs/plugins/range-plot) |
+
+### Ranks and animation
+
+| Chart | Layer | Plugin |
+|---|---|---|
+| Ranked bubble | `RankBubble` | [RankPlot](/docs/plugins/ranked-plot) |
+| Bump chart | `RankLine` | [RankPlot](/docs/plugins/ranked-plot) |
+| Racing chart | `RacingBar` | [RacingPlot](/docs/plugins/racing-plot) |
+| Line race | `RacingLine` | [RacingPlot](/docs/plugins/racing-plot) |
+
+### Relationships and flows
 
 | Chart | Layer | Plugin |
 |---|---|---|
 | Force-directed graph | `ForceDirected` | [NetworkPlot](/docs/plugins/network-plot) |
 | Force-directed bubble | `ForceDirectedBubble` | [NetworkPlot](/docs/plugins/network-plot) |
 | Sankey diagram | `Sankey` | [FlowPlot](/docs/plugins/flow-plot) |
+| Venn diagram | `Venn` | [SetPlot](/docs/plugins/set-plot) |
 
-### Tree (hierarchy)
+### Hierarchies
 
 | Chart | Layer | Plugin |
 |---|---|---|
+| Tree | `Tree` | [HierarchyPlot](/docs/plugins/hierarchy-plot) |
 | Treemap | `Treemap` | [HierarchyPlot](/docs/plugins/hierarchy-plot) |
+| Sunburst | `Sunburst` | [HierarchyPlot](/docs/plugins/hierarchy-plot) |
 
 ## Utility Plugins
 
 | Plugin | Purpose |
 |---|---|
-| [Legend](/docs/plugins/legend) | Interactive legend |
+| [Legend](/docs/plugins/legend) | Color key |
 | [Tooltip](/docs/plugins/tooltip) | Hover tooltip |
 
 ## More topics
 
-- [Data Formats](/docs/data-formats/overview) — the 5 data formats explained
+- [Data fields](/docs/data-formats/fields) — choose the fields for your chart
 - [Plugin API](/docs/api/plugin-api) — layer visibility, parameter operations
 - [Theme](/docs/api/theme) — colors and theming
 - [OrbCharts Class](/docs/api/orbcharts-class) — the chart instance API

@@ -21,7 +21,7 @@ import {
 import type {
   DeepPartial,
   CreateChart,
-  PartialChartOptions,
+  ChartOptions,
   ChartContext,
   RawData,
   Encoding,
@@ -256,7 +256,7 @@ function dataValidator (data: RawData): ValidatorResult {
   // 先檢查 data 的基本格式
   const result = validateObject({ data }, {
     data: {
-      toBe: 'RawDataColumn[] | RawDataColumn[][]',
+      toBe: 'RawDatum[] | RawDatum[][]',
       // 畢免資料量過大檢查不完，不深度檢查
       test: (value) => Array.isArray(value) && value.every((d) => Array.isArray(d) || isPlainObject(d))
     }
@@ -279,7 +279,7 @@ function pluginsValidator (plugins: PluginEntity<any, any, any>[]): ValidatorRes
   return result
 }
 
-function chartOptionsValidator (chartOptionsPartial: PartialChartOptions): ValidatorResult {
+function chartOptionsValidator (chartOptionsPartial: ChartOptions): ValidatorResult {
   const result = validateObject(chartOptionsPartial, {
     size: {
       toBeTypes: ['object']
@@ -288,7 +288,7 @@ function chartOptionsValidator (chartOptionsPartial: PartialChartOptions): Valid
       toBeTypes: ['object']
     },
     data: {
-      toBe: 'RawDataColumn[] | RawDataColumn[][]',
+      toBe: 'RawDatum[] | RawDatum[][]',
       // 畢免資料量過大檢查不完，不深度檢查
       test: (value) => Array.isArray(value)
     },

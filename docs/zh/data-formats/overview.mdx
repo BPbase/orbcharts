@@ -1,144 +1,66 @@
 ---
-title: 資料格式概述
-description: 認識 OrbCharts 的核心設計——資料格式（ModelType），以及 RawData 如何透過 Encoding 轉換為圖表。
+title: 一種資料格式，畫所有的圖
+description: 用同一份公司營收資料切換長條圖、泡泡圖與雷達圖，認識 RawData。
 nav:
   group: 資料格式
   order: 1
-related:
-  - /docs/data-formats/series
-  - /docs/getting-started/core-concepts
 ---
 
-# 資料格式概述
+# 一種資料格式，畫所有的圖
 
-OrbCharts 是一個**資料驅動**的圖表函式庫。你不會直接「畫一張長條圖」，而是先**準備資料**，再選擇要套用的 Plugin。同一份資料格式可以對應多種視覺呈現。
+OrbCharts 的所有圖表都接受同一種原始資料 `RawData`。先用物件陣列記錄資料，每個物件代表一筆觀測。選好要畫的圖，再看它會讀取哪些欄位。
 
-理解「資料格式」是使用 OrbCharts 的第一步。
+## 一筆資料代表什麼？
 
-## 什麼是資料格式（ModelType）
+沿用首頁的七家公司，每筆記錄一家公司一年的營收，單位是新台幣億元。`category` 是公司，`series` 是產業，`value` 是年營收。
 
-OrbCharts 把所有資料歸納成 **5 種資料格式**，稱為 `ModelType`。每一種格式對應一類資料結構，也決定了它能搭配哪些 Plugin。
-
-| 資料格式 | 資料特性 | 對應 Plugin |
-|---|---|---|
-| `series` | 單純的分類數值，無 X 軸概念 | PartitionPlot、OrbitPlot、WordCloudPlot、SetPlot |
-| `grid` | 具有「類別軸」與「數值軸」的二維資料 | GridPlot、RacingPlot、RankPlot、MatrixPlot、PolarPlot |
-| `multivariate` | 多維度數值（X / Y / Z…） | ScatterPlot、RangePlot、DistributionPlot、TimelinePlot、ScatterPlotWithHexbin |
-| `graph` | 節點（nodes）與連線（edges） | NetworkPlot、FlowPlot、MatrixPlot（鄰接矩陣） |
-| `tree` | 父子層級關係 | HierarchyPlot |
-
-> **提示**：你不需要在程式中手動指定 ModelType。當你選擇某個 Plugin（例如 `GridPlot`），OrbCharts 會自動以對應的資料格式（`grid`）來解讀你的資料。
-
-## 資料流：從 RawData 到圖表
-
-OrbCharts 的資料處理是一條單向管線：
-
-```
-RawData（你提供的原始資料）
-   ↓ 透過 Encoding 對應欄位
-ModelData（標準化後的模型資料）
-   ↓ Plugin 計算座標 + Theme 上色
-SVG / Canvas（畫面輸出）
-```
-
-你只需要負責**最上層的 RawData**，其餘轉換由 OrbCharts 完成。
-
-## RawData 的基本結構
-
-`RawData` 是一個物件陣列，每個物件代表一筆資料：
+先準備一個有寬度和高度的容器，例如 `<div id="chart" style="height: 400px"></div>`。
 
 ```ts
-import type { RawData } from '@orbcharts/core'
+import { OrbCharts, GridPlot, PartitionPlot, PolarPlot, pulsar } from 'orbcharts'
 
-const data: RawData = [
-  { series: 'A', category: 'category1', value: 30 },
-  { series: 'A', category: 'category2', value: 20 },
-  { series: 'B', category: 'category1', value: 70 },
-]
-```
-
-每一筆資料可使用以下欄位：
-
-| 欄位 | 型別 | 用途 |
-|---|---|---|
-| `value` | `number \| null` | 數值 |
-| `series` | `string` | PartitionPlot、OrbitPlot、WordCloudPlot、SetPlot |
-| `category` | `string` | 類別（常用於軸標籤） |
-| `x` / `y` / `z` | `number \| null` | 多維度數值（multivariate 用） |
-| `dataset` | `string` | 資料集名稱 |
-| `id` | `string` | 唯一識別（graph / tree 必填） |
-| `name` | `string` | 顯示名稱 |
-| `source` / `target` | `string` | 連線的來源 / 目標節點（graph 用） |
-| `parent` | `string` | 父節點 id（tree 用） |
-| `data` | `any` | 自訂附加資料 |
-
-> **注意**：`id`、`name`、`source`、`target`、`parent`、`data` 為固定欄位名稱；而 `value`、`series`、`category`、`x`、`y`、`z`、`dataset` 的欄位名稱**可透過 Encoding 自訂**（見下節）。
-
-### 單一資料集與多資料集
-
-`RawData` 可以是一維或二維陣列：
-
-```ts
-// 一維：單一資料集
-const data: RawData = [
-  { series: 'A', value: 30 },
-  { series: 'B', value: 70 },
+const data = [
+  { series: '遊戲', category: '極光遊戲', value: 90 },
+  { series: '遊戲', category: '像素工房', value: 36 },
+  { series: '遊戲', category: '星港互動', value: 54 },
+  { series: '平台', category: '星橋平台', value: 108 },
+  { series: '平台', category: '雲帆服務', value: 48 },
+  { series: '硬體', category: '光盒科技', value: 120 },
+  { series: '硬體', category: '稜鏡晶片', value: 40 },
 ]
 
-// 二維：多個資料集（外層每個陣列是一個 dataset）
-const data: RawData = [
-  [{ series: 'A', value: 30 }, { series: 'B', value: 70 }],
-  [{ series: 'A', value: 40 }, { series: 'B', value: 60 }],
-]
-```
-
-多資料集常用於需要「多個時間點 / 多份資料切換」的情境，例如競速圖（RacingPlot）。
-
-## Encoding：欄位對應
-
-`Encoding` 決定 OrbCharts 要用 RawData 的「哪個欄位」來解讀「哪個資料維度」。預設情況下，欄位名稱與資料維度同名，因此**多數情況你不需要設定 Encoding**。
-
-以下是預設值：
-
-```ts
-const defaultEncoding = {
-  dataset:  { from: 'dataset',  sort: 'original' },
-  series:   { from: 'series',   sort: 'original' },
-  category: { from: 'category', sort: 'original' },
-  value:    { from: 'value',    sort: 'original', aggregate: 'none' },
-  multivariate: [
-    { from: 'x', name: 'x' },
-    { from: 'y', name: 'y' },
-    { from: 'z', name: 'z' },
-  ],
-  color: { by: 'series' },
-}
-```
-
-如果你的資料欄位名稱不同（例如用 `amount` 而非 `value`），可以透過 Encoding 對應：
-
-```ts
-import { orionSpur } from '@orbcharts/theme-basic'
-
-const chart = new OrbCharts(element, {
-  theme: orionSpur,
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: pulsar,
   data,
-  encoding: {
-    value: { from: 'amount' },   // 改用 amount 欄位作為數值
-  },
+  plugins: [new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })],
 })
 ```
 
-> **提示**：`aggregate` 預設為 `'none'`，代表**每一筆 RawData 都會獨立成為一個資料點**，不會自動加總。若要把相同分組的數值加總，可設定 `value: { aggregate: 'sum' }`。
+長條的高度代表營收，同一產業的公司預設使用相同顏色。
 
-> **寬表格**：一筆資料有多個數值欄位（例如 `month, revenue, growthRate`）時，不需要轉成一列一個數值，可用 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 把這些欄位展開成 series。
+## 換個角度看營收
 
-## 接下來
+要比較各家公司的相對規模，只要換掉 Plugin。泡泡面積呈現營收，顏色仍區分產業。這次切換沿用原本的資料和欄位對應。
 
-每一種資料格式都有獨立的說明頁，包含完整欄位、範例與對應 Plugin：
+```ts
+chart.setPlugins([new PartitionPlot({ Bubble: {} })])
+```
 
-- [Series 格式](/docs/data-formats/series) — 最簡單的分類數值
-- [Grid 格式](/docs/data-formats/grid) — 類別軸 × 數值軸
-- [Multivariate 格式](/docs/data-formats/multivariate) — 多維數值
-- [Graph 格式](/docs/data-formats/graph) — 節點與連線
-- [Tree 格式](/docs/data-formats/tree) — 層級結構
+如果想在雷達圖上把七家公司連成一個輪廓，讓每家公司占一條放射軸，這時可以忽略產業分組。
+
+```ts
+chart.updateEncoding({ series: { ignore: true } })
+chart.setPlugins([new PolarPlot({ Radar: {}, PolarAxis: {} })])
+```
+
+三張圖都讀取同一份資料。若想知道「誰投資了誰」，營收無法回答這個問題，還需要提供投資方和被投資公司的關係。
+
+## 從你的資料出發
+
+| 我想知道… | 接著讀 |
+|---|---|
+| 如何區分系列、類別與名稱？ | [資料欄位](/docs/data-formats/fields) |
+| 可以保留 API 回傳的欄位名稱嗎？ | [欄位對應](/docs/data-formats/mapping) |
+| 怎麼同時比較營收、利潤率與資本額？ | [多維數值](/docs/data-formats/dimensions) |
+| 怎麼描述投資關係或母子公司？ | [關係與階層](/docs/data-formats/relationships) |
+| 不同圖形如何各讀一份資料？ | [多資料集](/docs/data-formats/datasets) |

@@ -1,6 +1,6 @@
 ---
 title: SetPlot
-description: SetPlot is provided by the standalone @orbcharts/plugin-set package for drawing area-proportional Venn diagrams from series data.
+description: The standalone @orbcharts/plugin-set package uses @upsetjs/venn.js to draw sets and intersections.
 nav:
   group: Plugins
   order: 11
@@ -15,15 +15,22 @@ related:
 
 # SetPlot
 
-`SetPlot` is provided by the standalone extension package `@orbcharts/plugin-set` powered by `@upsetjs/venn.js`. It consumes OrbCharts' standard `series` data format to render area-proportional Venn and Euler diagrams.
+The standalone `@orbcharts/plugin-set` package uses `@upsetjs/venn.js` to draw sets and intersections.
+
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `series` | Supply set names. A missing series falls back to `name` and then `id`. Join them with `intersectionSeparator` for intersections, for example `'Web & Mobile'` by default. |
+| `value` | Supply a positive size for each set or intersection. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `series`
 
 **Installation:**
 
 ```bash
 pnpm add @orbcharts/core @orbcharts/plugin-set
 ```
-
-**Data format:** `series` (single sets use a set name in `series`; intersections combine set names with `intersectionSeparator`, defaulting to `'&'`, e.g. `'Web & Mobile'`)
 
 ## Supported charts
 
@@ -67,8 +74,19 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | Dataset index when using multi-dataset input |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering mode (`Venn` supports both `'svg'` and `'canvas'`, switchable at runtime) |
-| `styles` | `GraphicStyles` | `padding: 24`, `unhighlightedOpacity: 0.25`, `transitionDuration: 500` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `styles` | `GraphicStyles` | `padding: 24`, `unhighlightedOpacity: 0.3`, `transitionDuration: 500` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter visible set or intersection records |
+
+### Hover highlighting
+
+The default `styles.highlightTarget: 'datum'` matches by ID. Hovering a single set strengthens its fill. Hovering an intersection keeps the participating sets at their original opacity and outlines the overlap using `intersectionHighlightStrokeWidth`. Set the width to `0` to hide this outline.
+
+`'series'` matches by series. The legacy `'category'` and `'group'` options both match by ID, even on rows with a category.
+
+`styles.highlightDefault` defaults to `null`. Supply an ID or series name to restore all visible matches when the pointer leaves. `'none'` disables highlighting, including the default selection. Tooltips still work.
+
+`styles.unhighlightedOpacity` now caps unrelated marks at `0.3` by default, up from `0.25`. For example, fills with original opacities of `0.45` and `0.15` render at `0.3` and `0.15`. Explicitly setting `0.25` preserves the old parameter value but cannot fully reproduce the previous multiplication rule.
 
 ## Layer parameters
 
@@ -93,6 +111,7 @@ Shown by default.
 ```ts
 interface SetPlotPluginParams {
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   datasetIndex: number
   graphicRenderer: 'svg' | 'canvas'
@@ -107,7 +126,7 @@ new SetPlot(params?: DeepPartial<SetPlotPluginParams & SetPlotAllLayerParams>)
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview)
-- [PartitionPlot](/docs/plugins/partition-plot) — Proportional charts for the same `series` data format
+- [One data format for every chart](/docs/data-formats/overview)
+- [PartitionPlot](/docs/plugins/partition-plot) — Proportional charts for the same fields
 - [Legend](/docs/plugins/legend) — Add an interactive legend
 - [Tooltip](/docs/plugins/tooltip) — Add a hover tooltip

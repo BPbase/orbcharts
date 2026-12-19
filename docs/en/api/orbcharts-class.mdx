@@ -24,24 +24,24 @@ const chart = new OrbCharts(element, { theme: orionSpur })
 ## Constructor
 
 ```ts
-new OrbCharts(element: HTMLElement | Element, options: PartialChartOptions)
+new OrbCharts(element: HTMLElement | Element, options: ChartOptions)
 ```
 
 | Parameter | Type | Description |
 |---|---|---|
 | `element` | `HTMLElement \| Element` | The chart's container DOM. Must have an explicit width and height, or the chart won't render. |
-| `options` | `PartialChartOptions` | Initial configuration with a required theme. |
+| `options` | `ChartOptions` | Initial configuration with a required theme. |
 
-Only `theme` is required in `PartialChartOptions`.
+Only `theme` is required in `ChartOptions`.
 
 ```ts
-interface PartialChartOptions {
-  size?:     SizeConfig
-  theme:     ThemePreset
-  data?:     RawData
+interface ChartOptions {
+  theme: ThemePreset
+  size?: Partial<SizeConfig>
+  data?: RawData
   encoding?: DeepPartial<Encoding>
-  plugins?:  PluginEntity[]
-  locale?:   'auto' | string
+  plugins?: PluginEntity<any, any, any>[]
+  locale?: 'auto' | string
 }
 ```
 
@@ -82,7 +82,7 @@ Use `updateTheme(patch)` to change individual fields or `forceReplaceTheme(prese
 setData(data: RawData): void
 ```
 
-Fully replaces the chart's raw data and re-renders. For the structure of `RawData` and each dimension's format, see [Data formats overview](/docs/data-formats/overview).
+Fully replaces the chart's raw data and re-renders. See [Data fields](/docs/data-formats/fields) for the structure of each row.
 
 ```ts
 chart.setData([

@@ -1,6 +1,7 @@
+import { POINT_RADIUS_INCREASE, highlightStrokeWidth } from '../../../../../shared/highlight'
 import { createHighlightMotion } from '../../../../../shared/highlightMotion'
 import * as d3 from 'd3'
-import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
+import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil } from 'rxjs'
 import { defineLayer, prepareCanvasContext } from '@orbcharts/core'
 import type { DefineMultiRendererLayerConfig, LayerSetupProps, ModelDatumMultivariate } from '@orbcharts/core'
 import { bindCanvasHoverEvents, type CanvasHoverEventName } from '../../utils/canvasHoverEvents'
@@ -169,6 +170,8 @@ export function swarmDistributionLayer<P extends object> (
     let currentLayout = { left: 0, top: 0, width: 0, height: 0 }
     let currentSize = { width: 0, height: 0 }
     const motion = createHighlightMotion(() => draw())
+    const direct = config.name === 'Beeswarm' ? createHighlightMotion(() => draw()) : undefined
+    const emphasis = (n: SwarmNode) => direct?.getEmphasis(n.id) ?? 0
     let currentStrokeColor = '#ffffff'
     let renderedRadii = new Map<string, number>()
 
@@ -184,22 +187,26 @@ export function swarmDistributionLayer<P extends object> (
 
     const draw = () => {
       const getOpacity = (n: SwarmNode) => motion.getOpacity(n.id)
-      const getR = (n: SwarmNode) => renderedRadii.get(n.id) ?? n.radius
+      const baseRadius = (n: SwarmNode) => renderedRadii.get(n.id) ?? n.radius
+      const getR = (n: SwarmNode) => baseRadius(n) + POINT_RADIUS_INCREASE * emphasis(n)
+      const width = (n: SwarmNode) => highlightStrokeWidth(1, emphasis(n))
 
       if (svg) {
         svg.attr('transform', `translate(${currentLayout.left},${currentLayout.top})`)
         const circles = svg
           .selectAll<SVGCircleElement, SwarmNode>('circle')
           .data(currentNodes, d => d.id)
-          .join(enter =>
-            enter
-              .append('circle')
-              .style('cursor', 'pointer')
-              .on('mouseover mousemove mouseout click', (e: MouseEvent, d) => {
-                e.stopPropagation()
-                emit(e.type as CanvasHoverEventName, d, e)
-              })
-          )
+          .join('circle').attr('pointer-events', 'none')
+        svg.selectAll<SVGEllipseElement, SwarmNode>('ellipse')
+          .data(currentNodes, d => d.id)
+          .join(enter => enter.append('ellipse').attr('fill', 'transparent').style('cursor', 'pointer')
+            .on('mouseover mousemove mouseout click', (e: MouseEvent, d) => {
+              e.stopPropagation()
+              emit(e.type as CanvasHoverEventName, d, e)
+            }))
+          .attr('cx', d => d.x).attr('cy', d => d.y)
+          .attr('rx', baseRadius).attr('ry', baseRadius)
+          .attr('stroke', 'transparent').attr('stroke-width', 1)
         circles
           .attr('cx', d => d.x)
           .attr('cy', d => d.y)
@@ -207,7 +214,7 @@ export function swarmDistributionLayer<P extends object> (
           .attr('fill', d => d.color)
           .attr('fill-opacity', d => getOpacity(d))
           .attr('stroke', currentStrokeColor)
-          .attr('stroke-width', 1)
+          .attr('stroke-width', width)
           .attr('stroke-opacity', d => getOpacity(d))
       } else if (canvas) {
         const ctx = prepareCanvasContext(canvas, currentSize)
@@ -223,7 +230,7 @@ export function swarmDistributionLayer<P extends object> (
           ctx.fillStyle = n.color
           ctx.fill()
           ctx.strokeStyle = currentStrokeColor
-          ctx.lineWidth = 1
+          ctx.lineWidth = width(n)
           ctx.stroke()
         }
         ctx.globalAlpha = 1
@@ -257,13 +264,13 @@ export function swarmDistributionLayer<P extends object> (
       data: context.distribution$,
       layout: context.graphicLayout$,
       layerParams: props.layerParams$,
-      pluginParams: props.pluginParams$,
+      duration: props.pluginParams$.pipe(map(p => p.styles.transitionDuration), distinctUntilChanged()),
       theme: context.theme$,
       size: context.size$
     }).pipe(
       debounceTime(0),
       takeUntil(destroy$)
-    ).subscribe(({ data, layout, layerParams, pluginParams, theme, size }) => {
+    ).subscribe(({ data, layout, layerParams, duration, theme, size }) => {
       currentLayout = layout
       currentSize = size
       currentStrokeColor = getColor('background', theme)
@@ -274,18 +281,15 @@ export function swarmDistributionLayer<P extends object> (
       currentNodes = nodes
 
       if (!nodes.length) {
-        motion.stop()
-      bubbles.destroy()
+        bubbles.destroy()
         renderedRadii.clear()
         draw()
         return
       }
 
-      const duration = pluginParams.styles.transitionDuration
 
       if (duration <= 0) {
-        motion.stop()
-      bubbles.destroy()
+        bubbles.destroy()
         settleSwarmNodes(nodes, layout.width, spacing)
         renderedRadii = new Map(nodes.map(n => [n.id, n.radius]))
         draw()
@@ -312,18 +316,20 @@ export function swarmDistributionLayer<P extends object> (
 
     // Highlight 變更時只重繪不重啟物理模擬
     combineLatest({
-      highlight: context.highlight$,
+      highlight: context.highlightState$,
       pluginParams: props.pluginParams$
     }).pipe(
       debounceTime(0),
       takeUntil(destroy$)
     ).subscribe(({ highlight, pluginParams }) => {
-      motion.update(highlight.map(d => d.id), pluginParams.styles)
+      motion.update([...highlight.ids], pluginParams.styles)
+      direct?.update(highlight.directId == null ? [] : [highlight.directId], pluginParams.styles, highlight.ids.size > 0)
     })
 
     return () => {
       destroy$.next()
       motion.stop()
+      direct?.stop()
       bubbles.destroy()
       pointer?.destroy()
       svg?.remove()

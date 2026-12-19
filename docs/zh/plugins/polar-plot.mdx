@@ -1,11 +1,11 @@
 ---
 title: PolarPlot
-description: 以 grid 資料繪製極座標圖表，包含雷達圖、放射長條圖與放射堆疊長條圖。
+description: 將類別沿圓周排列，以徑向距離表示數值。同一批觀測可切換雷達圖、放射長條與放射堆疊長條。
 nav:
   group: Plugins
   order: 13
 related:
-  - /docs/data-formats/grid
+  - /docs/data-formats/fields
   - /docs/plugins/grid-plot
   - /docs/plugins/legend
   - /docs/plugins/tooltip
@@ -13,7 +13,17 @@ related:
 
 # PolarPlot
 
-`PolarPlot` 使用與 `GridPlot` 相同的 `grid` 資料格式，將「類別（`category`）」對應到圓周角度、「數值（`value`）」對應到徑向半徑，並以 `series` 區分多個系列。同一份資料不需轉換格式，即可在雷達圖、放射長條圖與放射堆疊長條圖之間自由切換。
+將類別沿圓周排列，以徑向距離表示數值。同一批觀測可切換雷達圖、放射長條與放射堆疊長條。
+
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `category` | 提供各放射軸或扇區的名稱與順序。 |
+| `value` | 各類別的徑向數值。 |
+| `series` | 選用，區分雷達輪廓、並排或堆疊的長條。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `grid`
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -52,12 +62,17 @@ polar.showOnly(['RadialStackedBar', 'PolarAxis'])
 | 放射長條圖（#69） | `RadialBar` + `PolarAxis` | 各類別占據一個扇區，同類別內的多個系列並排成弧形長條；`innerRadius: 'auto'` 會自動留出中心空間。 |
 | 放射堆疊長條圖（#95） | `RadialStackedBar` + `PolarAxis` | 將同類別的各系列依半徑向外堆疊；支援 `stackNormalize`（100% 百分比堆疊）、`stackOffset` 與 `stackGroups`（分組堆疊），語意與 `GridPlot` 一致。 |
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。`Radar` 會加粗包含該筆資料的多邊形輪廓並提高填色不透明度。只有直接命中的頂點放大，其他頂點依選取範圍淡化。`RadialBar` 和 `RadialStackedBar` 保留原尺寸與既有描邊。
+
 ## Plugin 參數
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | 資料圖形圖層（`Radar`、`RadialBar`、`RadialStackedBar`）的繪製方式；`PolarAxis` 一律為 SVG。 |
 | `datasetIndex` | `number` | `0` | 使用第幾份 `grid` 資料集。 |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | 依[系列名稱](/docs/api/plugin-api#visibleseries)選取，再套用 `visibleFilter`。 |
 | `visibleFilter` | `(datum) => boolean` | 全部顯示 | 篩選要繪製的資料點。 |
 | `startAngle` | `number` | `0` | 起始角度（弧度），`0` 朝正上方（12 點鐘方向），順時針增加。 |
 | `endAngle` | `number` | `Math.PI * 2` | 結束角度（弧度），預設為完整一圈。 |
@@ -83,9 +98,11 @@ polar.showOnly(['RadialStackedBar', 'PolarAxis'])
 | `gridLineColorType` | `ColorType` | `'secondary'` | 網格線與放射軸線顏色。 |
 | `gridLineDashArray` | `string` | `'none'` | 網格線虛線樣式（例如 `'3, 3'`），`'none'` 為實線。 |
 | `ticks` | `number \| 'auto'` | `5` | 徑向刻度數量。 |
-| `tickVisible` | `boolean` | `true` | 是否顯示徑向刻度文字。 |
+| `tickTextVisible` | `boolean` | `true` | 是否顯示徑向刻度文字。 |
+| `tickVisible` | `boolean` | `true` | 不建議使用。仍控制徑向文字，改用 `tickTextVisible`。 |
 | `tickFormat` | `NumberFormat` | `'auto'` | 刻度數值格式（百分比堆疊時 `'auto'` 會顯示百分比）。 |
-| `tickColorType` | `ColorType` | `'primary'` | 刻度文字顏色。 |
+| `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色。 |
+| `tickColorType` | `ColorType` | `'primary'` | 不建議使用。仍控制徑向文字，改用 `tickTextColorType`。 |
 | `tickAngle` | `number` | `0` | 刻度文字擺放角度（弧度）。 |
 | `categoryLabelVisible` | `boolean` | `true` | 是否顯示外圍類別標籤。 |
 | `categoryLabelColorType` | `ColorType` | `'primary'` | 外圍類別標籤文字顏色。 |
@@ -125,3 +142,14 @@ polar.showOnly(['RadialStackedBar', 'PolarAxis'])
 ## 圖軸標題
 
 `PolarAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。
+
+標題採用粗體。標題在整組徑向尺度的上方置中，留白計入外圍類別標籤。`start` 和 `end` 分別指上方的左端與右端，不隨起始角度旋轉。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 自動定位，或指定左／上端、外側置中、右／下端。反轉資料順序不交換端點。 |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針角度。左、右軸置中時分別為 −90°、90°，其他為 0°。 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 置中時用 `middle`。水平標題在刻度外側另起一行，左端用 `start`，右端用 `end`。垂直軸兩端用 `start`。 |
+| `titlePadding` | `number` | `8` | 標題與刻度或端點的間距（非負 px），獨立於 tickPadding。 |
+
+為相容舊設定，`titleOffset: [x, y]` 在定位後套用。以下以向右、向下為正。兩個分量均沿畫面正方向套用。

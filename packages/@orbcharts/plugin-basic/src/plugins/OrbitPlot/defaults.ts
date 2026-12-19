@@ -1,3 +1,4 @@
+import { DEFAULT_VISIBLE_SERIES } from '../../../../../shared/visibleSeries'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { ModelDatumSeries } from '@orbcharts/core'
 import type { OrbitPlotPluginParams, OrbitPlotOrbitBubbleParams, OrbitPlotOrbitRingParams } from './types'
@@ -18,6 +19,7 @@ export const DEFAULT_ORBIT_PLOT_PARAMS: OrbitPlotPluginParams = {
     ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
+  visibleSeries: DEFAULT_VISIBLE_SERIES,
   visibleFilter: (datum: ModelDatumSeries) => true,
   datasetIndex: 0
 }

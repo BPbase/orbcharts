@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  createTickRotationFit,
   resolveValueTickValues,
   resolveCategoryTicks,
   tickLabelFootprint,
@@ -14,6 +15,12 @@ vi.mock('../utils/commonUtils', async importOriginal => ({
 }))
 
 
+
+it('keeps a fitted rotation when the endpoint title releases space, then resets for a new layout', () => {
+  const fit = createTickRotationFit()
+  expect([0, -45, -90, -45, -90].map(fit)).toEqual([0, -45, -90, -90, -90])
+  expect(createTickRotationFit()(-45)).toBe(-45)
+})
 
 describe('tickLabelFootprint', () => {
   it('水平軸不旋轉時為最長文字寬度加間距', () => {

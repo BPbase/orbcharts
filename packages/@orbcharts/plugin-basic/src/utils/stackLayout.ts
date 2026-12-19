@@ -79,7 +79,7 @@ function isValidDatum (datum: StackSourceDatum | undefined): datum is StackSourc
   return !!datum && datum.visible !== false && datum.value != null && Number.isFinite(datum.value)
 }
 
-/** 不堆疊（例如 separateSeries）：起點為 0、終點為數值 */
+/** 不堆疊（例如依系列分面）：起點為 0、終點為數值 */
 export function calcUnstackedLayout<T extends StackSourceDatum> (data: T[][], getValue?: (datum: T) => number): StackLayout {
   return {
     data: data.map(series => series.map(datum => ({

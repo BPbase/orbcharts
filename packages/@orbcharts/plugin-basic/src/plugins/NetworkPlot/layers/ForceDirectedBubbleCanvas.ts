@@ -216,21 +216,21 @@ export function createForceDirectedBubbleCanvas ({ canvas, pluginParams$, layerP
           const paint = nodePaints.get(node.id)
           return node.r + (paint && isPaintColor(paint.stroke) ? paint.strokeWidth / 2 : 0)
         },
-        drawNode: (ctx, node) => {
+        drawNode: (ctx, node, _k, _emphasis, alpha) => {
           const paint = nodePaints.get(node.id)
           if (!paint) return
-          const baseAlpha = ctx.globalAlpha
+          const baseAlpha = alpha(node.id, paint.opacity)
           const x = node.x!
           const y = node.y!
           ctx.beginPath()
           ctx.arc(x, y, node.r, 0, Math.PI * 2)
           if (isPaintColor(paint.fill)) {
-            ctx.globalAlpha = baseAlpha * paint.opacity * paint.fillOpacity
+            ctx.globalAlpha = baseAlpha * paint.fillOpacity
             ctx.fillStyle = paint.fill
             ctx.fill()
           }
           if (isPaintColor(paint.stroke) && paint.strokeWidth > 0) {
-            ctx.globalAlpha = baseAlpha * paint.opacity * paint.strokeOpacity
+            ctx.globalAlpha = baseAlpha * paint.strokeOpacity
             ctx.strokeStyle = paint.stroke
             ctx.lineWidth = paint.strokeWidth
             ctx.stroke()
@@ -239,7 +239,7 @@ export function createForceDirectedBubbleCanvas ({ canvas, pluginParams$, layerP
           const layout = paint.textLayout
           if (label && layout && isPaintColor(label.color)) {
             // 同 svg：text 以 scale(radius / textRadius) 縮放，每行 y = (i - n / 2 + 0.8) * lineHeight
-            ctx.globalAlpha = baseAlpha * label.opacity
+            ctx.globalAlpha = alpha(node.id, label.opacity, true)
             ctx.fillStyle = label.color
             ctx.font = label.font
             ctx.save()
@@ -251,7 +251,7 @@ export function createForceDirectedBubbleCanvas ({ canvas, pluginParams$, layerP
             }
             ctx.restore()
           }
-          ctx.globalAlpha = baseAlpha
+          ctx.globalAlpha = 1
         }
       }
     }

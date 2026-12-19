@@ -126,9 +126,9 @@ describe('rankedLayout', () => {
     const d1 = makeDatum('A', 0, 1, 20)
     const d2 = makeDatum('A', 0, 2, 30)
     const pts = [
-      { x: 0, y: 20, rank: 0, categoryIndex: 0, datum: d0 },
-      { x: 100, y: 60, rank: 1, categoryIndex: 1, datum: d1 },
-      { x: 200, y: 20, rank: 0, categoryIndex: 2, datum: d2 }
+      { x: 0, y: 20, rank: 0, categoryIndex: 0, datum: d0, id: d0.id },
+      { x: 100, y: 60, rank: 1, categoryIndex: 1, datum: d1, id: d1.id },
+      { x: 200, y: 20, rank: 0, categoryIndex: 2, datum: d2, id: d2.id }
     ]
 
     expect(findNearestRankLinePoint(pts, 12)?.datum.id).toBe(d0.id)

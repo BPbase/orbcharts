@@ -3,6 +3,11 @@ import { Link } from '@/lib/i18n/navigation'
 
 // MDX 自訂元件對應：主要處理站內連結的語系前綴與外部連結
 export const mdxComponents: MDXComponents = {
+  table: (props) => (
+    <div className="overflow-x-auto">
+      <table {...props} />
+    </div>
+  ),
   a: ({ href = '', children, ...props }) => {
     const isInternal = href.startsWith('/')
     if (isInternal) {

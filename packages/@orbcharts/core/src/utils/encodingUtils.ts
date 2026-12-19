@@ -1,4 +1,4 @@
-import type { RawData, RawDataColumn, Encoding, EncodingValueFoldItem } from '../types'
+import type { RawData, RawDatum, Encoding, EncodingValueFoldItem } from '../types'
 import { formatTimeKey, parseTimeValue } from './time'
 import { sortNamesBySpecifiedOrder } from './commonUtils'
 
@@ -10,7 +10,7 @@ import { sortNamesBySpecifiedOrder } from './commonUtils'
  * 讓相同時間的資料歸為同一組。
  */
 export function resolveGroupKey(
-  datum: RawDataColumn,
+  datum: RawDatum,
   dim: { from: string; ignore?: boolean; type?: string },
   fallback: string = ''
 ): string {
@@ -48,8 +48,8 @@ export function applyValueFold (rawData: RawData, encoding: Encoding): { rawData
   if (!items) {
     return { rawData, encoding }
   }
-  const foldRows = (rows: RawDataColumn[]): RawDataColumn[] => {
-    const result: RawDataColumn[] = []
+  const foldRows = (rows: RawDatum[]): RawDatum[] => {
+    const result: RawDatum[] = []
     rows.forEach(d => {
       const baseSeries = resolveGroupKey(d, encoding.series, '')
       items.forEach(item => {
@@ -68,8 +68,8 @@ export function applyValueFold (rawData: RawData, encoding: Encoding): { rawData
   }
   const is2DArray = Array.isArray(rawData[0])
   const foldedData: RawData = is2DArray
-    ? (rawData as RawDataColumn[][]).map(rows => foldRows(rows))
-    : foldRows(rawData as RawDataColumn[])
+    ? (rawData as RawDatum[][]).map(rows => foldRows(rows))
+    : foldRows(rawData as RawDatum[])
   return {
     rawData: foldedData,
     encoding: {
@@ -80,27 +80,57 @@ export function applyValueFold (rawData: RawData, encoding: Encoding): { rawData
   }
 }
 
-/** 依 encoding.dataset 把原始資料分組（保留出現的順序，與各資料模型的分組規則相同） */
-function groupRowsByDataset (rawData: RawData, encoding: Encoding): Map<string, RawDataColumn[]> {
-  const datasetMap = new Map<string, RawDataColumn[]>()
-  const push = (key: string, d: RawDataColumn) => {
+/** 逐列解析 dataset，二維陣列以排序前的子陣列索引作為預設分組。 */
+export function forEachDatasetRow (
+  rawData: RawData,
+  encoding: Encoding,
+  visit: (key: string, row: RawDatum) => void
+): void {
+  const visitRows = (rows: RawDatum[], fallback: string) => {
+    rows.forEach(row => visit(resolveGroupKey(row, encoding.dataset, fallback), row))
+  }
+  if (Array.isArray(rawData[0])) {
+    (rawData as RawDatum[][]).forEach((rows, index) => visitRows(rows, `dataset-${index}`))
+  } else {
+    visitRows(rawData as RawDatum[], '')
+  }
+}
+
+/** 依 encoding.dataset 把原始資料分組，保留出現的順序。 */
+function groupRowsByDataset (rawData: RawData, encoding: Encoding): Map<string, RawDatum[]> {
+  const datasetMap = new Map<string, RawDatum[]>()
+  forEachDatasetRow(rawData, encoding, (key, row) => {
     if (!datasetMap.has(key)) {
       datasetMap.set(key, [])
     }
-    datasetMap.get(key)!.push(d)
-  }
-  if (Array.isArray(rawData[0])) {
-    (rawData as RawDataColumn[][]).forEach((rows, datasetIndex) => {
-      rows.forEach(d => push(resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`), d))
-    })
-  } else {
-    (rawData as RawDataColumn[]).forEach(d => push(resolveGroupKey(d, encoding.dataset, ''), d))
-  }
+    datasetMap.get(key)!.push(row)
+  })
   return datasetMap
 }
 
+/** Map 的鍵已按首次出現順序排列。排序只影響輸出索引，不改變原始分組。 */
+export function sortDatasetNames (keys: Iterable<string>, sort: Encoding['dataset']['sort']): string[] {
+  const names = Array.from(keys)
+  if (Array.isArray(sort)) return sortNamesBySpecifiedOrder(sort, names)
+  if (sort === 'alphabetical') {
+    names.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  }
+  return names
+}
+
+/** 逐組提供原始資料列、組名和排序後的 datasetIndex。 */
+export function forEachDataset (
+  rawData: RawData,
+  encoding: Encoding,
+  visit: (rows: RawDatum[], name: string, index: number) => void
+): void {
+  const groups = groupRowsByDataset(rawData, encoding)
+  const names = sortDatasetNames(groups.keys(), encoding.dataset.sort)
+  names.forEach((name, index) => visit(groups.get(name)!, name, index))
+}
+
 /** 依 encoding.series.sort 排出 series 名稱的順序（與各資料模型的排序規則相同） */
-function sortSeriesNames (rows: RawDataColumn[], encoding: Encoding): string[] {
+function sortSeriesNames (rows: RawDatum[], encoding: Encoding): string[] {
   const names: string[] = []
   const seen = new Set<string>()
   rows.forEach(d => {
@@ -149,9 +179,6 @@ export function resolveSeriesColorKeys (rawData: RawData, encoding: Encoding): S
       result.set(datasetName, keys)
     })
   }
-  const names = Array.from(result.keys())
-  const order = encoding.dataset.sort
-  const datasets = Array.isArray(order) ? sortNamesBySpecifiedOrder(order, names)
-    : order === 'alphabetical' ? names.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) : names
+  const datasets = sortDatasetNames(result.keys(), encoding.dataset.sort)
   return Array.from(new Set(datasets.flatMap(name => result.get(name) ?? [])))
 }

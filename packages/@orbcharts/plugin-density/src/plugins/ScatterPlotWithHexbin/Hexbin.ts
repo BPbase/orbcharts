@@ -1,3 +1,4 @@
+import { hasHighlightMember } from '../../../../../shared/highlight'
 import { createHighlightMotion } from '../../../../../shared/highlightMotion'
 import { createMarkEnter } from '../../../../../shared/markEnter'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
@@ -32,16 +33,14 @@ function setup (props: Props) {
     const active: string[] = []
     const binHover = hover && styles.highlightTarget === 'datum'
     for (const [cell, key] of keys) {
-      if (binHover ? hover!.cell === cell : cell.members.some(d => highlighted.has(d.id))) active.push(key)
+      if (binHover ? hover!.cell === cell : hasHighlightMember(cell.members, highlighted)) active.push(key)
     }
-    // A highlight outside this dataset dims every visible cell.
-    if (!active.length && highlighted.size) active.push('outside-dataset')
-    motion.update(active, styles)
+    motion.update(active, styles, !!binHover || highlighted.size > 0)
   }
   function emit (eventName: EventType, cell: HexCell, event: MouseEvent) {
     if (eventName === 'mouseover') hover = { cell, event }
     if (eventName === 'mouseout') hover = undefined
-    context.eventTrigger$.next({ pluginName: 'ScatterPlot', layerName: 'Hexbin', eventName, target: cell.target, event })
+    context.eventTrigger$.next({ pluginName: 'ScatterPlot', layerName: 'Hexbin', eventName, target: cell.target, data: { highlightMembers: cell.members }, event })
     if (eventName === 'mouseover' || eventName === 'mouseout') updateHighlight()
   }
   function clearHover () {

@@ -72,3 +72,62 @@ it('即使留白數值相同，仍等待兩個可見軸針對目前版面回報�
     padding.destroy()
   }
 })
+
+it('外圍留白足夠時，仍等分面間距符合圖軸量測後才首次繪製', () => {
+  const user = { ...ZERO_PADDING, bottom: 50 }
+  const measured = { ...ZERO_PADDING, bottom: 37 }
+  const first = { ...user, rootWidth: 400, rootHeight: 300, width: 400, height: 250, panelPadding: ZERO_PADDING }
+  const current = { ...first, panelPadding: measured }
+  const layout$ = new BehaviorSubject(first)
+  const plugins$ = new BehaviorSubject<PluginInfo[]>([])
+  const padding = createAutoPadding({
+    pluginName: 'GridPlot', size$: layout$, padding$: of(user), plugins$,
+    updateShared: shared => plugins$.next([{ ...legend('grid', true), name: 'GridPlot', shownLayers: ['X'], shared }])
+  })
+  const onDraw = vi.fn()
+  const sub = layout$.pipe(padding.afterInitialAxes(layout$, { X: ['x'] })).subscribe(onDraw)
+  try {
+    padding.updateRequiredPadding('x', measured, first)
+    expect(onDraw).not.toHaveBeenCalled()
+    layout$.next(current)
+    expect(onDraw).not.toHaveBeenCalled()
+    padding.updateRequiredPadding('x', measured, current)
+    expect(onDraw).toHaveBeenCalledExactlyOnceWith(current)
+  } finally {
+    sub.unsubscribe()
+  }
+})
+
+it('共用標題只增加外圍需求，首幀等待每格的刻度及標題區，清空後收回外圍佔位', async () => {
+  vi.useFakeTimers()
+  const plugins$ = new BehaviorSubject<PluginInfo[]>([])
+  const auto = createAutoPadding({
+    pluginName: 'GridPlot', size$: of({ width: 400, height: 300 }), padding$: of(ZERO_PADDING),
+    plugins$, panelHeader$: of(28),
+    updateShared: shared => plugins$.next([{ ...legend('grid', true), name: 'GridPlot', shownLayers: ['X'], shared }])
+  })
+  const ticks = { ...ZERO_PADDING, top: 24 }
+  const local = { ...ticks, top: 52 }
+  const outer = { ...ticks, top: 76 }
+  const layout = { ...outer, rootWidth: 400, rootHeight: 300, width: 400, height: 224, panelPadding: local }
+  const drawn = vi.fn()
+  const outerSizes: Padding[] = [], localSizes: Padding[] = []
+  const sub = auto.padding$.subscribe(p => outerSizes.push(p))
+  sub.add(auto.panelRequiredPadding$.subscribe(p => localSizes.push(p)))
+  sub.add(of(layout).pipe(auto.afterInitialAxes(of(layout), { X: ['axis'] })).subscribe(drawn))
+  try {
+    auto.updateRequiredPadding('axis', ticks, layout, outer)
+    await vi.runAllTimersAsync()
+    expect(drawn).toHaveBeenCalledExactlyOnceWith(layout)
+    expect(outerSizes.at(-1)).toEqual(outer)
+    expect(localSizes).toEqual([local])
+    auto.updateRequiredPadding('axis', ticks, layout)
+    await vi.runAllTimersAsync()
+    expect(outerSizes.at(-1)).toEqual(local)
+    expect(localSizes).toEqual([local])
+  } finally {
+    sub.unsubscribe()
+    auto.destroy()
+    vi.useRealTimers()
+  }
+})

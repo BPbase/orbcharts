@@ -87,7 +87,6 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Racing
   }
 
   const motion = createHighlightMotion(() => draw())
-  let bySeries = false
   function draw () {
     if (svg) {
       const groups = svg.selectAll<SVGGElement, RacingNode>(`g.${bubbleClassName}`)
@@ -100,7 +99,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Racing
           return g
         })
         .attr('transform', d => `translate(${d.x ?? 0},${d.y ?? 0})`)
-        .attr('opacity', d => motion.getOpacity(bySeries ? d.id : d.datum.id))
+        .attr('opacity', d => motion.getOpacity(d.datum.id))
       groups.select('circle').attr('r', d => radii.get(d.id) ?? 0).attr('fill', d => d.color)
       groups.select('text')
         .text(d => d.fontSize ? d.label : '')
@@ -114,7 +113,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Racing
         const radius = radii.get(d.id) ?? 0
         if (radius <= 0) continue
         ctx.save()
-        ctx.globalAlpha = motion.getOpacity(bySeries ? d.id : d.datum.id)
+        ctx.globalAlpha = motion.getOpacity(d.datum.id)
         ctx.translate(d.x ?? 0, d.y ?? 0)
         ctx.beginPath()
         ctx.arc(0, 0, radius, 0, Math.PI * 2)
@@ -199,7 +198,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Racing
     bubbles.update(nodes, draw, isFirst ? 1 : FRAME_ALPHA)
   })
 
-  // highlight：未 highlight 的泡泡降低透明度（同一個 series 的泡泡跨幀都算）
+  // 動畫沿用系列節點，選取使用目前影格的資料 ID。
   combineLatest({
     highlight: context.gridHighlight$,
     plugin: props.pluginParams$
@@ -207,8 +206,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Racing
     debounceTime(0),
     takeUntil(destroy$)
   ).subscribe(({ highlight, plugin }) => {
-    bySeries = plugin.styles.highlightTarget === 'series'
-    motion.update(highlight.map(d => bySeries ? d.series : d.id), plugin.styles)
+    motion.update(highlight.map(d => d.id), plugin.styles)
   })
 
   return () => {

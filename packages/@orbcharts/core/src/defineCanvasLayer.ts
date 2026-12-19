@@ -1,8 +1,8 @@
-import type { ChartContext, DefineLayerConfig, LayerEntity, ExtendableContext, LayerEnableProps } from "./types"
+import type { ChartContext, DefineLayerConfig, LayerEntity, ContextExtension, LayerEnableProps } from "./types"
 import { createLayer } from "./layer/createLayer"
 
 export const defineCanvasLayer = <
-  ExtendContext extends ExtendableContext,
+  ExtendContext extends ContextExtension,
   PluginParams extends Record<string, any>,
   LayerParams extends Record<string, any>,
 >(config: DefineLayerConfig<'canvas', ExtendContext, PluginParams, LayerParams>) => {

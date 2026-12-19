@@ -4,6 +4,7 @@ import {
   map,
   debounceTime,
   takeUntil,
+  shareReplay,
   Subject
 } from 'rxjs'
 import { defineLayer, validateObject } from '@orbcharts/core'
@@ -16,7 +17,9 @@ import { DEFAULT_NETWORK_PLOT_ARC_DIAGRAM_PARAMS } from '../defaults'
 import { getDatumColor, createClassName } from '../../../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../../../utils/d3Utils'
 import type { ComputedDatumGraphEdge } from '../../../types/ComputedData'
-import type { GraphicStyles } from '../../../types/PluginParams'
+import { highlightOpacity } from '../../../utils/highlightOpacity'
+import { nodeOpacity, edgeOpacity } from '../networkHighlight'
+import { highlightPointSize } from './networkHighlightSvg'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import {
   computeArcDiagramLayout,
@@ -62,76 +65,6 @@ export function createArcEdgeEventTarget (edge: ArcDiagramEdgeDatum): ComputedDa
     name: displayName,
     color: edge.source.datum.color
   }
-}
-
-function highlightArcDiagram ({
-  nodeSelection,
-  arcSelection,
-  labelSelection,
-  edges,
-  highlightNodeIds,
-  highlightEdgeIds,
-  arcOpacity,
-  styles
-}: {
-  nodeSelection: d3.Selection<SVGCircleElement, ArcDiagramNodeDatum, any, any>
-  arcSelection: d3.Selection<SVGPathElement, ArcDiagramEdgeDatum, any, any>
-  labelSelection: d3.Selection<SVGTextElement, ArcDiagramNodeDatum, any, any>
-  edges: ArcDiagramEdgeDatum[]
-  highlightNodeIds: string[]
-  highlightEdgeIds: string[]
-  arcOpacity: number
-  styles: GraphicStyles
-}) {
-  nodeSelection.interrupt('highlight')
-  arcSelection.interrupt('highlight')
-  labelSelection.interrupt('highlight')
-
-  const hasNodeHl = highlightNodeIds.length > 0
-  const hasEdgeHl = highlightEdgeIds.length > 0
-
-  if (!hasNodeHl && !hasEdgeHl) {
-    nodeSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', 1)
-    arcSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', arcOpacity)
-    labelSelection.transition('highlight').duration(styles.highlightLeaveDuration).style('opacity', 1)
-    return
-  }
-
-  const nodeIdSet = new Set(highlightNodeIds)
-  const edgeIdSet = new Set(highlightEdgeIds)
-  const activeNodeIds = new Set<string>(highlightNodeIds)
-
-  if (hasEdgeHl) {
-    for (const e of edges) {
-      if (edgeIdSet.has(e.id)) {
-        activeNodeIds.add(e.source.id)
-        activeNodeIds.add(e.target.id)
-      }
-    }
-  } else if (hasNodeHl) {
-    for (const e of edges) {
-      if (nodeIdSet.has(e.source.id) || nodeIdSet.has(e.target.id)) {
-        activeNodeIds.add(e.source.id)
-        activeNodeIds.add(e.target.id)
-      }
-    }
-  }
-
-  nodeSelection.each((d, i, nodes) => {
-    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
-  })
-  labelSelection.each((d, i, nodes) => {
-    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style('opacity', activeNodeIds.has(d.id) ? 1 : styles.unhighlightedOpacity)
-  })
-  arcSelection.each((d, i, nodes) => {
-    const connected = hasEdgeHl
-      ? edgeIdSet.has(d.id)
-      : (nodeIdSet.has(d.source.id) || nodeIdSet.has(d.target.id))
-    d3.select(nodes[i]).transition('highlight').duration(styles.highlightEnterDuration).style(
-      'opacity',
-      connected ? Math.min(1, arcOpacity + 0.4) : arcOpacity * styles.unhighlightedOpacity
-    )
-  })
 }
 
 export const ArcDiagram = defineLayer<NetworkPlotExtendContext, NetworkPlotPluginParams, NetworkPlotArcDiagramParams>({
@@ -184,8 +117,8 @@ export const ArcDiagram = defineLayer<NetworkPlotExtendContext, NetworkPlotPlugi
         fontSizePx: context.fontSizePx$,
         styles: pluginParams$.pipe(map(p => p.styles))
       }).pipe(
-        takeUntil(destroy$),
         debounceTime(0),
+        takeUntil(destroy$),
         map(({ layout, visibleComputedData, layerParams, theme, fontSizePx, styles }) => {
           const diagram = computeArcDiagramLayout({
             layout,
@@ -208,13 +141,14 @@ export const ArcDiagram = defineLayer<NetworkPlotExtendContext, NetworkPlotPlugi
                   .attr('class', arcClassName)
                   .attr('fill', 'none')
                   .style('cursor', 'pointer')
-                  .style('opacity', duration > 0 ? 0 : layerParams.arcOpacity)
+                  .style('opacity', layerParams.arcOpacity)
                 if (duration > 0) {
-                  path.transition().duration(duration).ease(ease).style('opacity', layerParams.arcOpacity)
+                  path.attr('stroke-opacity', 0).attr('fill-opacity', 0)
+                    .transition().duration(duration).ease(ease).attr('stroke-opacity', 1).attr('fill-opacity', 1)
                 }
                 return path
               },
-              update => update.style('opacity', layerParams.arcOpacity),
+              update => update,
               exit => exit.remove()
             )
             .attr('d', d => makeArcDiagramPath(d, diagram.direction, diagram.baseline))
@@ -227,23 +161,30 @@ export const ArcDiagram = defineLayer<NetworkPlotExtendContext, NetworkPlotPlugi
             .data(diagram.nodes, d => d.id)
             .join('circle')
             .attr('class', nodeClassName)
-            .style('cursor', 'pointer')
+            .style('pointer-events', 'none')
             .attr('r', layerParams.nodeRadius)
             .attr('fill', d => d.datum.color)
             .attr('stroke', d => getDatumColor({ colorType: layerParams.nodeStrokeColorType, datum: d.datum, theme }))
             .attr('stroke-width', layerParams.nodeStrokeWidth)
 
-          if (duration > 0) {
-            nodeSelection
-              .transition()
-              .duration(duration)
-              .ease(ease)
-              .attr('cx', d => d.x)
-              .attr('cy', d => d.y)
-          } else {
-            nodeSelection
-              .attr('cx', d => d.x)
-              .attr('cy', d => d.y)
+          // 固定命中面積，放大時不搶走相鄰弧線的事件。
+          const hitSelection = nodesG
+            .selectAll<SVGCircleElement, ArcDiagramNodeDatum>('circle.hit')
+            .data(diagram.nodes, d => d.id)
+            .join('circle')
+            .attr('class', 'hit')
+            .attr('fill', 'transparent')
+            .attr('r', layerParams.nodeRadius)
+            .attr('stroke', d => getDatumColor({ colorType: layerParams.nodeStrokeColorType, datum: d.datum, theme }) === 'none' ? 'none' : 'transparent')
+            .attr('stroke-width', layerParams.nodeStrokeWidth)
+            .style('cursor', 'pointer')
+
+          for (const circles of [nodeSelection, hitSelection]) {
+            if (duration > 0) {
+              circles.transition().duration(duration).ease(ease).attr('cx', d => d.x).attr('cy', d => d.y)
+            } else {
+              circles.attr('cx', d => d.x).attr('cy', d => d.y)
+            }
           }
 
           // 3. 標籤
@@ -276,14 +217,15 @@ export const ArcDiagram = defineLayer<NetworkPlotExtendContext, NetworkPlotPlugi
             nodeSelection,
             arcSelection,
             labelSelection,
-            edges: diagram.edges,
-            arcOpacity: layerParams.arcOpacity
+            hitSelection,
+            layerParams
           }
-        })
+        }),
+        shareReplay({ bufferSize: 1, refCount: true })
       )
 
-      rendered$.subscribe(({ nodeSelection, arcSelection }) => {
-        nodeSelection
+      rendered$.subscribe(({ hitSelection, arcSelection }) => {
+        hitSelection
           .on('mouseover', (event, d) => {
             event.stopPropagation()
             context.eventTrigger$.next({
@@ -370,27 +312,24 @@ export const ArcDiagram = defineLayer<NetworkPlotExtendContext, NetworkPlotPlugi
 
       combineLatest({
         rendered: rendered$,
-        highlightNodes: context.graphHighlightNodes$.pipe(map(data => data.map(d => d.id))),
-        highlightEdges: context.graphHighlightEdges$.pipe(map(data => data.map(d => d.id))),
-        styles: pluginParams$.pipe(map(p => p.styles))
+        state: context.graphHighlight$
       }).pipe(
-        takeUntil(destroy$),
-        debounceTime(0)
-      ).subscribe(data => {
-        highlightArcDiagram({
-          nodeSelection: data.rendered.nodeSelection,
-          arcSelection: data.rendered.arcSelection,
-          labelSelection: data.rendered.labelSelection,
-          edges: data.rendered.edges,
-          highlightNodeIds: data.highlightNodes,
-          highlightEdgeIds: data.highlightEdges,
-          arcOpacity: data.rendered.arcOpacity,
-          styles: data.styles
-        })
+        debounceTime(0),
+        takeUntil(destroy$)
+      ).subscribe(({ rendered, state }) => {
+        const { active, styles } = state
+        highlightOpacity(rendered.labelSelection, active, styles, d => nodeOpacity(state, d.id))
+        const { nodeRadius, nodeStrokeWidth, arcOpacity } = rendered.layerParams
+        highlightOpacity(rendered.nodeSelection, active, styles, d => nodeOpacity(state, d.id))
+        highlightPointSize(rendered.nodeSelection, state, nodeRadius, nodeStrokeWidth)
+        highlightOpacity(rendered.arcSelection, active, styles, d => edgeOpacity(state, d.id, arcOpacity))
       })
 
       return () => {
         destroy$.next(undefined)
+        arcsG.remove()
+        nodesG.remove()
+        labelsG.remove()
       }
     },
     canvas: ({ canvas, pluginParams$, layerParams$, context }) => {
@@ -404,8 +343,7 @@ export const ArcDiagram = defineLayer<NetworkPlotExtendContext, NetworkPlotPlugi
         layerParams$,
         theme$: context.theme$,
         fontSizePx$: context.fontSizePx$,
-        graphHighlightNodes$: context.graphHighlightNodes$,
-        graphHighlightEdges$: context.graphHighlightEdges$,
+        graphHighlight$: context.graphHighlight$,
         styles$: pluginParams$.pipe(map(p => p.styles)),
         eventTrigger$: context.eventTrigger$
       })

@@ -11,7 +11,7 @@ related:
 
 # OrbCharts 文件
 
-OrbCharts 是一個**資料驅動**的 JavaScript 圖表函式庫，以 D3.js 與 RxJS 為基礎。它的核心概念是：先準備**資料格式**，再選擇 **Plugin** 來呈現；每個 Plugin 由可組合的 **Layer** 構成，同一份資料能對應多種視覺呈現。
+OrbCharts 是以 D3.js 與 RxJS 為基礎的 JavaScript 圖表函式庫。所有圖表共用[一種資料格式](/docs/data-formats/overview)。準備資料後，選擇 Plugin 和 Layer，就能從不同角度呈現同一份資料。
 
 > **第一次使用？** 建議從 [安裝](/docs/getting-started/installation) 與 [第一個圖表](/docs/getting-started/first-chart) 開始，再閱讀 [核心概念](/docs/getting-started/core-concepts)。
 
@@ -25,67 +25,88 @@ OrbCharts 是一個**資料驅動**的 JavaScript 圖表函式庫，以 D3.js �
 
 依「我想畫什麼圖」找到對應的 Plugin。每個 Plugin 頁面都有完整的範例與參數說明。
 
-### Grid（類別軸 × 數值軸）
+### 比較與趨勢
 
 | 圖表 | Layer | Plugin |
 |---|---|---|
 | 長條圖 | `Bar` | [GridPlot](/docs/plugins/grid-plot) |
 | 折線圖 | `Line` | [GridPlot](/docs/plugins/grid-plot) |
 | 區域圖 | `Area` | [GridPlot](/docs/plugins/grid-plot) |
-| 堆疊長條圖 | `StackedBar` | [GridPlot](/docs/plugins/grid-plot) |
 | 三角長條圖 | `TriangleBar` | [GridPlot](/docs/plugins/grid-plot) |
-| 競速圖 | `RacingBar` | [RacingPlot](/docs/plugins/racing-plot) |
-| 排名泡泡圖 | `RankBubble` | [RankPlot](/docs/plugins/ranked-plot) |
 | 分類泡泡圖 | `CategoryBubble` | [GridPlot](/docs/plugins/grid-plot) |
 | 熱力圖 | `HeatCell` | [MatrixPlot](/docs/plugins/matrix-plot) |
 | 雷達圖 | `Radar` | [PolarPlot](/docs/plugins/polar-plot) |
+| 文字雲 | `Words` | [WordCloudPlot](/docs/plugins/word-cloud-plot) |
 
-### Series（分類數值）
+### 組成與占比
 
 | 圖表 | Layer | Plugin |
 |---|---|---|
+| 堆疊長條圖 | `StackedBar` | [GridPlot](/docs/plugins/grid-plot) |
 | 圓餅圖 | `Pie` | [PartitionPlot](/docs/plugins/partition-plot) |
 | 玫瑰圖 | `Rose` | [PartitionPlot](/docs/plugins/partition-plot) |
 | 泡泡圖 | `Bubble` | [PartitionPlot](/docs/plugins/partition-plot) |
 | 軌道泡泡圖 | `OrbitBubble` | [OrbitPlot](/docs/plugins/orbit-plot) |
-| 文字雲 | `Words` | [WordCloudPlot](/docs/plugins/word-cloud-plot) |
-| 文氏圖 | `Venn` | [SetPlot](/docs/plugins/set-plot) |
 
-### Multivariate（多維數值）
+### 分布與統計
+
+| 圖表 | Layer | Plugin |
+|---|---|---|
+| 直方圖 | `Histogram` | [DistributionPlot](/docs/plugins/distribution-plot) |
+| 盒鬚圖 | `BoxPlot` | [DistributionPlot](/docs/plugins/distribution-plot) |
+| 六角密度圖 | `Hexbin` | [ScatterPlotWithHexbin](/docs/plugins/scatter-plot) |
+
+### 多維度與相關性
 
 | 圖表 | Layer | Plugin |
 |---|---|---|
 | 散佈圖 | `Point` | [ScatterPlot](/docs/plugins/scatter-plot) |
 | 泡泡圖（XY） | `Bubble` | [ScatterPlot](/docs/plugins/scatter-plot) |
-| 浮動長條圖 | `RangeBar` | [RangePlot](/docs/plugins/range-plot) |
-| 直方圖 | `Histogram` | [DistributionPlot](/docs/plugins/distribution-plot) |
-| 甘特圖 | `TaskBar` | [TimelinePlot](/docs/plugins/timeline-plot) |
-| 六角密度圖 | `Hexbin` | [ScatterPlotWithHexbin](/docs/plugins/scatter-plot) |
 
-### Graph（節點與連線）
+### 時間與區間
+
+| 圖表 | Layer | Plugin |
+|---|---|---|
+| 浮動長條圖 | `RangeBar` | [RangePlot](/docs/plugins/range-plot) |
+| 甘特圖 | `TaskBar` | [TimelinePlot](/docs/plugins/timeline-plot) |
+| K 線圖 | `Candlestick` | [RangePlot](/docs/plugins/range-plot) |
+
+### 排名與動態變化
+
+| 圖表 | Layer | Plugin |
+|---|---|---|
+| 排名泡泡圖 | `RankBubble` | [RankPlot](/docs/plugins/ranked-plot) |
+| 凹凸圖 | `RankLine` | [RankPlot](/docs/plugins/ranked-plot) |
+| 競速圖 | `RacingBar` | [RacingPlot](/docs/plugins/racing-plot) |
+| 競賽折線圖 | `RacingLine` | [RacingPlot](/docs/plugins/racing-plot) |
+
+### 關係與流向
 
 | 圖表 | Layer | Plugin |
 |---|---|---|
 | 力導向圖 | `ForceDirected` | [NetworkPlot](/docs/plugins/network-plot) |
 | 力導向泡泡圖 | `ForceDirectedBubble` | [NetworkPlot](/docs/plugins/network-plot) |
 | 桑基圖 | `Sankey` | [FlowPlot](/docs/plugins/flow-plot) |
+| 文氏圖 | `Venn` | [SetPlot](/docs/plugins/set-plot) |
 
-### Tree（層級結構）
+### 階層與結構
 
 | 圖表 | Layer | Plugin |
 |---|---|---|
+| 樹狀圖 | `Tree` | [HierarchyPlot](/docs/plugins/hierarchy-plot) |
 | 矩形樹狀圖 | `Treemap` | [HierarchyPlot](/docs/plugins/hierarchy-plot) |
+| 旭日圖 | `Sunburst` | [HierarchyPlot](/docs/plugins/hierarchy-plot) |
 
 ## 工具型 Plugin
 
 | Plugin | 用途 |
 |---|---|
-| [Legend](/docs/plugins/legend) | 可互動的圖例 |
+| [Legend](/docs/plugins/legend) | 對照資料與顏色 |
 | [Tooltip](/docs/plugins/tooltip) | 滑鼠懸停提示框 |
 
 ## 其他主題
 
-- [資料格式](/docs/data-formats/overview) — 5 種資料格式詳解
+- [資料欄位](/docs/data-formats/fields) — 選擇圖表需要的欄位
 - [Plugin 通用 API](/docs/api/plugin-api) — Layer 顯示、參數操作
 - [Theme](/docs/api/theme) — 色彩與主題
 - [OrbCharts 類別](/docs/api/orbcharts-class) — 圖表實例 API

@@ -20,37 +20,29 @@ import type { RawData, Encoding, EventData } from '@orbcharts/core'
 
 ## Data input
 
-The raw data you provide to a chart. For the full format, see [Data formats overview](/docs/data-formats/overview).
+The raw data you provide to a chart. For the full format, see [One data format for every chart](/docs/data-formats/overview).
 
 ```ts
-type RawData = RawDataColumn[] | RawDataColumn[][]
+type RawData = RawDatum[] | RawDatum[][]
 ```
 
-- `RawDataColumn[]` is a single dataset; `RawDataColumn[][]` is multi-dataset (2D).
+`RawDatum` combines the fixed fields in `RawDatumBase` with mappable columns that default to `DefaultRawFields`. See [field types and defaults](/docs/data-formats/fields). Both flat and nested arrays support [multiple datasets](/docs/data-formats/datasets).
 
-The fields of `RawDataColumn`:
+Use a generic to describe source columns and [Encoding](/docs/data-formats/mapping) to map them.
 
-| Field | Type | Description |
-|---|---|---|
-| `id` | `string` | Unique identifier |
-| `name` | `string` | Display name |
-| `source` | `string` | Source node (for graphs) |
-| `target` | `string` | Target node (for graphs) |
-| `parent` | `string` | Parent node (for trees) |
-| `data` | `any` | Attached custom data |
-| `value` | `number \| null` | Numeric value |
-| `x` / `y` / `z` | `number \| null` | Multivariate coordinate values |
-| `dataset` | — | Dataset grouping (renamable via [Encoding](/docs/api/encoding)) |
-| `series` | — | Series grouping (renamable via Encoding) |
-| `category` | — | Category grouping (renamable via Encoding) |
+```ts
+import type { RawDatum } from '@orbcharts/core'
 
-> **Tip**: The first six fields (`id`, `name`, `source`, `target`, `parent`, `data`) are fixed; `dataset`, `series`, `category`, and the like can be mapped to other field names via [Encoding](/docs/api/encoding).
+type Sale = RawDatum<{ store: string, amount: number }>
+const rows: Sale[] = [{ id: 's1', store: 'Taipei', amount: 120 }]
+```
 
 ## Configuration types
 
 | Type | Description | See |
 |---|---|---|
-| `PartialChartOptions` | Options for creating a chart (`size`, `theme`, `data`, `encoding`, `plugins`) | [OrbCharts Class](/docs/api/orbcharts-class) |
+| `ChartOptions` | Constructor input. Only `theme` is required. | [OrbCharts class](/docs/api/orbcharts-class) |
+| `ResolvedChartOptions` | Complete configuration with all fields required, previously called `ChartOptions` in v5.0 | [OrbCharts class](/docs/api/orbcharts-class) |
 | `SizeConfig` | Size and resize settings | [OrbCharts Class](/docs/api/orbcharts-class#sizing) |
 | `Encoding` | Field mapping, sorting, aggregation | [Encoding](/docs/api/encoding) |
 | `Theme` | Colors, light/dark mode, font size | [Theme](/docs/api/theme) |
@@ -61,6 +53,8 @@ The fields of `RawDataColumn`:
 | `DeepPartial<T>` | A deeply optional version of a type, used for `updateXxx` patches | — |
 
 ## Data models
+
+See [Data models](/docs/advanced/data-models) for grouping and output shapes.
 
 The data nodes the chart produces after transforming `RawData`. The `modelType` marks which model a datum belongs to:
 
@@ -127,10 +121,32 @@ interface PluginInfo {
 
 The streams are RxJS `Observable`s or `Subject`s. For event usage, see [Events](/docs/api/events).
 
+## Migrating types from v5.0
+
+**Use `ResolvedChartOptions` wherever code relied on all fields of the old `ChartOptions` being present.** A function reading `options.size.width` directly needs a guaranteed size. Use the new `ChartOptions` for functions that accept constructor input.
+
+The following names are deprecated but remain available in v5.1.0.
+
+| Previous name | Preferred name |
+|---|---|
+| `PartialChartOptions` | `ChartOptions` |
+| `RawDataColumn` | `RawDatum` |
+| `DynamicDefaultRawDataFields` | `DefaultRawFields` |
+| `RenderDatumBase` | `RenderDatum` |
+| `ExtendableContext` | `ContextExtension` |
+| `ValidatorRule<T>` | `ValidatorRules<T>` |
+| `ValidatorRuleToBeTypes` | `ValidatorTypeRule` |
+| `ValidatorRuleToBe` | `ValidatorCustomRule` |
+| `ValidatorRuleToBeOption` | `ValidatorOptionRule` |
+| `ToBeTypes` | `ValidatorType` |
+| `ToBeOption` | `ValidatorOption` |
+
+`ContextExtension` describes the fields a Plugin adds to `ChartContext`. `ValidatorRules<T>` defines the rules for each field. Keep using the same `toBeTypes`, `toBe`, `test` and `toBeOption` keys. Import Layer types from `@orbcharts/core` or `@orbcharts/core/types/Layer`. The legacy path `@orbcharts/core/types/Layers` still works.
+
 ## Related
 
-- [OrbCharts Class](/docs/api/orbcharts-class) — `PartialChartOptions`, `SizeConfig`, `ChartContext`
+- [OrbCharts Class](/docs/api/orbcharts-class) — `ChartOptions`, `SizeConfig`, `ChartContext`
 - [Encoding](/docs/api/encoding) — `Encoding` and `RawData` field mapping
 - [Events](/docs/api/events) — `EventType`, `EventData`
 - [Theme](/docs/api/theme) — `Theme`, `Colors`, `ColorType`
-- [Data formats overview](/docs/data-formats/overview) — the full `RawData` format
+- [One data format for every chart](/docs/data-formats/overview) — the full `RawData` format

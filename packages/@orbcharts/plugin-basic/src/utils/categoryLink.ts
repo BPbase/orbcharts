@@ -16,7 +16,8 @@ import {
   EMPTY
 } from 'rxjs'
 import type { EventData, PluginInfo } from '@orbcharts/core'
-import type { Layout } from '../types/PluginParams'
+import { panelAreas } from './panel/layout'
+import type { ContainerPositionScaled, Layout } from '../types/PluginParams'
 
 /**
  * 共用類別軸（categoryLink）：同一個群組的類別軸 Plugin（GridPlot、RankPlot、RangePlot）
@@ -53,6 +54,7 @@ export interface CategoryLinkShared {
   /** 解析後的群組名稱（'none' 時為 null） */
   categoryLink: string | null
   plotArea: PlotArea
+  gridAxisPositions?: ContainerPositionScaled[]
   /** 由此 Plugin 的縮放手勢產生的縮放狀態 */
   categoryZoom?: CategoryZoomState
 }
@@ -176,13 +178,13 @@ export function createCategoryLink ({ pluginName, categoryLink$, unit$ = of('ban
     plotArea: plotArea$
   }).pipe(
     map(({ group, list, plotArea, unit }) => {
-      if (group === null) {
-        return [plotArea]
-      }
+      const self = list.find(d => d.shared.categoryLinkId === linkId)
+      const own = panelAreas(plotArea, self?.shared.gridAxisPositions)
+      if (group === null) return own
       const areas = list
         .filter(d => (d.shared.categoryUnit ?? 'band') === unit && d.shared.categoryLink === group && d.shared.categoryLinkId !== linkId && d.shared.plotArea)
-        .map(d => d.shared.plotArea as PlotArea)
-      return [plotArea, ...areas]
+        .flatMap(d => panelAreas(d.shared.plotArea as PlotArea, d.shared.gridAxisPositions))
+      return [...own, ...areas]
     }),
     distinctUntilChanged((a, b) => a.length === b.length && a.every((area, i) => isSamePlotArea(area, b[i]))),
     shareReplay(1)

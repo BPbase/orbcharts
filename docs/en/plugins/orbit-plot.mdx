@@ -1,6 +1,6 @@
 ---
 title: OrbitPlot
-description: OrbitPlot places the bubbles of series data on concentric orbits, one orbit per series (orbit bubble chart) or with larger values closer to the center (radial bubble chart).
+description: Bubble area shows magnitude. Use radiusBy to give each series an orbit or place larger values closer to the center.
 nav:
   group: Plugins
   order: 13
@@ -12,9 +12,17 @@ related:
 
 # OrbitPlot
 
-`OrbitPlot` draws bubbles from `series` data. Bubble size follows the value (by area), and a force layout (`forceRadial`) pulls each bubble to its concentric orbit while collision keeps them from overlapping. `radiusBy` decides which orbit each bubble sits on.
+Bubble area shows magnitude. Use `radiusBy` to give each series an orbit or place larger values closer to the center.
 
-**Data format:** `series`
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `value` | Supply bubble size. With `radiusBy: 'value'` it also selects the orbit. |
+| `series` | Supply for separate series orbits. Optional otherwise. |
+| `name` | Optional bubble label. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `series`
 
 ## Supported charts
 
@@ -70,6 +78,10 @@ Larger values sit closer to the center: the largest value at the center, the sma
 
 When `radiusBy` is switched at runtime with `updateParams({ radiusBy })`, the bubbles animate from their current positions to the new orbits.
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, a bubble and its label respond together. The radius and orbital layout stay unchanged. `OrbitRing` tracks and ticks remain visible. `'series'` selects by data series even with `radiusBy: 'value'`.
+
 ## Plugin parameters
 
 | Parameter | Type | Default | Description |
@@ -77,6 +89,7 @@ When `radiusBy` is switched at runtime with `updateParams({ radiusBy })`, the bu
 | `radiusBy` | `'series' \| 'value'` | `'series'` | Which orbit the bubbles sit on: `'series'` gives one concentric orbit per series (the first innermost); `'value'` puts larger values closer to the center |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for `OrbitBubble`, switchable at runtime; `OrbitRing` always renders with svg |
 | `datasetIndex` | `number` | `0` | Which dataset to use when the data has multiple datasets |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. |
 | `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)); data without a positive value is not shown |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)); avoids the sides taken by Legend |
 
@@ -116,6 +129,7 @@ interface OrbitPlotPluginParams {
   graphicRenderer: 'svg' | 'canvas'
   radiusBy: 'series' | 'value'
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   datasetIndex: number
 }
@@ -130,6 +144,6 @@ new OrbitPlot(params?: DeepPartial<OrbitPlotPluginParams & OrbitPlotAllLayerPara
 
 ## Related
 
-- [Data formats overview](/docs/data-formats/overview)
-- [PartitionPlot](/docs/plugins/partition-plot) — bubble and grouped bubble charts from the same series data
+- [One data format for every chart](/docs/data-formats/overview)
+- [PartitionPlot](/docs/plugins/partition-plot) — bubble and grouped bubble charts from the same fields
 - [Tooltip](/docs/plugins/tooltip) — add a mouse tooltip

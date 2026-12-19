@@ -1,3 +1,4 @@
+import { sameVisibility, seriesFilter } from '../../../../../shared/visibleSeries'
 import {
   combineLatest,
   debounceTime,
@@ -16,10 +17,9 @@ export const setComputedDataObservable = ({
   pluginParams$: Observable<SetPlotPluginParams>
 }): Observable<ComputedDatumSeries[][]> => {
   const visibleFilter$ = pluginParams$.pipe(
-    map(p => p.visibleFilter),
-    distinctUntilChanged()
+    distinctUntilChanged((a, b) => sameVisibility(a, b)),
+    map(p => seriesFilter(p))
   )
-
   return combineLatest({
     selectedSeriesData: selectedSeriesData$,
     visibleFilter: visibleFilter$

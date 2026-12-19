@@ -1,6 +1,6 @@
 ---
 title: OrbitPlot
-description: OrbitPlot 把 series 資料的泡泡排在同心軌道上，可依系列分圈（軌道泡泡圖），或讓數值越大越靠近中心（中心輻射泡泡圖）。
+description: 泡泡面積呈現數值。以 radiusBy 選擇按系列分圈，或將較大的數值排在靠近中心的軌道。
 nav:
   group: Plugins
   order: 13
@@ -12,9 +12,17 @@ related:
 
 # OrbitPlot
 
-`OrbitPlot` 以 `series` 資料繪製泡泡，泡泡大小依數值（面積），並以力導向（`forceRadial`）拉向所在的同心軌道、以碰撞避免重疊。`radiusBy` 決定泡泡排在哪個軌道。
+泡泡面積呈現數值。以 `radiusBy` 選擇按系列分圈，或將較大的數值排在靠近中心的軌道。
 
-**資料格式：** `series`
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `value` | 提供泡泡大小。`radiusBy: 'value'` 也用它決定軌道。 |
+| `series` | 分系列排軌道時提供，否則可省略。 |
+| `name` | 選用的泡泡名稱。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `series`
 
 ## 支援的圖表
 
@@ -70,6 +78,10 @@ new OrbitPlot({ OrbitRing: {}, OrbitBubble: {}, radiusBy: 'value' })
 
 在執行期以 `updateParams({ radiusBy })` 切換時，泡泡從目前的位置以動畫移動到新的軌道。
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。氣泡和所屬文字一起回應，保留原始半徑與軌道配置。`OrbitRing` 的背景軌道與刻度不參與淡化。`'series'` 依資料系列選取，即使 `radiusBy` 設為 `'value'` 也一樣。
+
 ## Plugin 參數
 
 | 參數 | 型別 | 預設值 | 說明 |
@@ -77,6 +89,7 @@ new OrbitPlot({ OrbitRing: {}, OrbitBubble: {}, radiusBy: 'value' })
 | `radiusBy` | `'series' \| 'value'` | `'series'` | 泡泡排在哪個軌道：`'series'` 每個系列一個同心軌道（第一個在最內圈）；`'value'` 數值越大越靠近中心 |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | `OrbitBubble` 的繪製方式，可在執行期切換；`OrbitRing` 一律以 svg 繪製 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | 依[系列名稱](/docs/api/plugin-api#visibleseries)選取，再套用 `visibleFilter`。 |
 | `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)）；沒有正值的資料不顯示 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)）；會避開 Legend 佔用的邊 |
 
@@ -116,6 +129,7 @@ interface OrbitPlotPluginParams {
   graphicRenderer: 'svg' | 'canvas'
   radiusBy: 'series' | 'value'
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   datasetIndex: number
 }
@@ -130,6 +144,6 @@ new OrbitPlot(params?: DeepPartial<OrbitPlotPluginParams & OrbitPlotAllLayerPara
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
-- [PartitionPlot](/docs/plugins/partition-plot) — 同樣使用 series 資料的泡泡圖、分群泡泡圖
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
+- [PartitionPlot](/docs/plugins/partition-plot) — 使用相同欄位的泡泡圖、分群泡泡圖
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框

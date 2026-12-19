@@ -1,3 +1,7 @@
+import { DEFAULT_VISIBLE_SERIES } from '../../../../../shared/visibleSeries'
+import { DEFAULT_SEPARATE_BY } from '../../utils/panel/grouping'
+import { CARTESIAN_AXIS_STYLE, NUMERIC_AXIS_STYLE } from '../../const/axisDefaults'
+import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type { GridPlotCategoryBubbleParams } from './types'
 import type { GridPlotDivergingBarParams, GridPlotWaterfallBarParams, GridPlotLollipopParams, GridPlotMarimekkoParams, GridPlotStackedAreaParams, GridPlotReferenceLineParams, GridPlotReferenceAreaParams, GridPlotValueLabelParams, GridPlotEndLabelParams, GridPlotBarParams, GridPlotTriangleBarParams, GridPlotPointParams, GridPlotPluginParams, GridPlotCategoryGuideParams, GridPlotCategoryAxisParams, GridPlotCategoryZoomParams, GridPlotAreaParams, GridPlotLineParams, GridPlotStackedBarParams, GridPlotStackedValueAxisParams, GridPlotValueAxisParams } from './types'
@@ -17,12 +21,13 @@ export const DEFAULT_SERIES_PLOT_PARAMS: GridPlotPluginParams = {
     ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },
+  visibleSeries: DEFAULT_VISIBLE_SERIES,
   visibleFilter: (datum) => true,
   container: { ...DEFAULT_CONTAINER },
   direction: 'bottom-up',
   valueScale: { ...DEFAULT_VALUE_AXIS },
   categoryScale: { ...DEFAULT_CATEGORY_AXIS, scaleType: 'band' },
-  separateSeries: false,
+  separateBy: DEFAULT_SEPARATE_BY,
   datasetIndex: 0,
   categoryLink: 'auto',
   graphicRenderer: 'canvas',
@@ -93,24 +98,17 @@ export const DEFAULT_BARS_TRIANGLE_PARAMS: GridPlotTriangleBarParams = {
   linearGradientOpacity: [1, 0]
 }
 
-export const DEFAULT_CATEGORY_AXIS_PARAMS: GridPlotCategoryAxisParams = { ...DEFAULT_CATEGORY_AXIS_STYLE }
+export const DEFAULT_CATEGORY_AXIS_PARAMS: GridPlotCategoryAxisParams = { ...DEFAULT_CATEGORY_AXIS_STYLE, ...defaultPositionedAxisTitle, ...CARTESIAN_AXIS_STYLE }
 
 export const DEFAULT_VALUE_AXIS_PARAMS: GridPlotValueAxisParams = {
-  title: '',
-  // labelAnchor: 'end',
-  titleOffset: [0, 0],
-  titleColorType: 'primary',
-  axisLineVisible: false,
-  axisLineColorType: 'primary',
+  ...defaultPositionedAxisTitle,
+  ...NUMERIC_AXIS_STYLE,
   ticks: 'auto',
   tickFormat: 'auto',
   tickLineVisible: true,
-  tickPadding: 20,
   tickFullLine: true,
   tickLineDashArray: 'none',
-  tickColorType: 'secondary',
   tickTextRotate: 0,
-  tickTextColorType: 'primary',
   opposite: 'auto'
 }
 

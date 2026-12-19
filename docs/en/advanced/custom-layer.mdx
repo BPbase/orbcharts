@@ -3,14 +3,17 @@ title: Custom Layer
 description: Build a Layer with defineSVGLayer / defineCanvasLayer, draw with D3.js inside its own SVG g element, and wire up data via layerParams$ and context.
 nav:
   group: Advanced
-  order: 2
+  order: 4
 related:
+  - /docs/advanced/data-models
   - /docs/advanced/custom-plugin
   - /docs/advanced/architecture
   - /docs/api/plugin-api
 ---
 
 # Custom Layer
+
+See [Data models and output structures](/docs/advanced/data-models) when choosing a data stream to subscribe to.
 
 Each **Layer** draws one visual element. In GridPlot, bars and lines support SVG and Canvas, while axes use SVG. Use `defineLayer` to supply both renderers for a custom data layer, or use `defineSVGLayer` or `defineCanvasLayer` for a single renderer.
 
@@ -56,6 +59,8 @@ const MyLayer = defineSVGLayer<ExtendContext, PluginParams, LayerParams>(config)
 | `context` | `ChartContext<ExtendContext>` | The shared context, with base and owning-Plugin-injected Observables |
 | `pluginParams$` | `Observable<PluginParams>` | The owning Plugin's Plugin-level params stream |
 | `layerParams$` | `Observable<LayerParams>` | **This Layer's own** params stream (merged with defaults) |
+
+Import `getExplicitLayerParams` from `@orbcharts/core`. Call `getExplicitLayerParams(params)` on the original object emitted by `layerParams$` or a single Layer object in `plugin.getParams()`. It returns the fields explicitly supplied at construction and through updates, including `false` and `0` equal to defaults. Extract these fields before copying or saving to JSON. Plain objects are treated as fully explicit. `forceReplaceParams()` replaces the previous settings for the supplied Layer.
 
 How to draw: select `svgG` with **D3.js** (`d3.select(svgG)`), subscribe to data Observables on `context` (such as `computedData$`, `layout$`) and to `layerParams$`, and update SVG elements with a data join whenever the data changes.
 

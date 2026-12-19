@@ -1,6 +1,6 @@
 ---
 title: HierarchyPlot
-description: HierarchyPlot 是 tree 資料格式的核心 Plugin，支援矩形樹狀圖（Treemap）、旭日圖（Sunburst）、冰柱圖（Icicle）、樹狀圖（Tree）、圓形打包圖（CirclePack）與力導向樹（ForceTree）。
+description: 同一棵樹可畫成矩形樹圖、旭日圖、冰柱圖、樹狀圖或圓形打包圖，並支援下鑽與縮放。
 nav:
   group: Plugins
   order: 5
@@ -19,9 +19,17 @@ related:
 
 # HierarchyPlot
 
-`HierarchyPlot` 是處理 `tree` 資料格式的核心 Plugin。同一份階層資料可以自由切換矩形樹狀圖（Treemap）、旭日圖（Sunburst）、冰柱圖（Icicle）、樹狀圖（Tree / Radial Tree）與圓形打包圖（CirclePack），並支援下鑽與縮放互動。
+同一棵樹可畫成矩形樹圖、旭日圖、冰柱圖、樹狀圖或圓形打包圖，並支援下鑽與縮放。
 
-**資料格式：** `tree`
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `id`、`parent` | 每個節點使用唯一 ID。根節點省略父節點，其餘列指向上層 ID。 |
+| `value` | 比較面積或分區大小時提供葉節點數值。若父節點只是小計，請省略該值以免重複計算。 |
+| `name`、`series` | 選用，提供標籤與配色分組。 |
+
+[關係與階層](/docs/data-formats/relationships) · [資料模型](/docs/advanced/data-models) `tree`
 
 ## 支援的圖表
 
@@ -147,6 +155,12 @@ new HierarchyPlot({ ForceTree: { expandDepth: 1 } })
 HierarchyPlot 由多個 Layer 組成，**你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer**。預設僅 `Treemap` 顯示，因此 `new HierarchyPlot()` 會繪製矩形樹狀圖；傳入 `{ Sunburst: {} }` 則只顯示旭日圖。建立後也可用 `show`/`hide`/`showOnly` 動態切換。
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
+
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。在 `Tree` 和 `ForceTree` 上直接命中節點時，半徑增加 2 px，既有描邊加粗 1 px。與節點直接相接的線提高不透明度，父節點和子節點不會因此被選取。`linkOpacity: 0` 仍隱藏連線。
+
+`Treemap`、`Icicle`、`Sunburst` 與 `CirclePack` 依各節點的 ID 選取，保留區塊尺寸與文字位置。`CirclePack` 分別限制填色和描邊的不透明度。
 
 ## Plugin 參數
 
@@ -276,6 +290,6 @@ new HierarchyPlot(params?: DeepPartial<HierarchyPlotPluginParams & HierarchyPlot
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框

@@ -1,3 +1,5 @@
+import type { ResolvedNumericAxisStyle } from '../types/AxisParams'
+import type { PositionedAxisTitleParams } from '../utils/axisTitle'
 import type { LineCurve, AreaCurve } from '../utils/d3Registry'
 import type { NumberFormat, DateFormat } from '../types/PluginParams'
 import type { ColorType, EventData } from '@orbcharts/core'
@@ -158,35 +160,12 @@ export interface BaseValueAxisParams {
     tickTextRotate: number;
     tickTextColorType: ColorType;
 }
-export interface BaseXAxisParams {
-    title: string;
-    titleOffset: [number, number];
-    titleColorType: ColorType;
-    axisLineVisible: boolean;
-    axisLineColorType: ColorType;
-    /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
-    ticks: number | 'auto' | null;
-    tickFormat: NumberFormat;
-    tickLineVisible: boolean;
-    tickPadding: number;
-    tickFullLine: boolean;
-    tickLineDashArray: string;
-    tickColorType: ColorType;
-    tickTextColorType: ColorType;
+export interface BaseXYAxisParams extends PositionedAxisTitleParams {
+    ticks: number | 'auto' | null
+    tickFormat: NumberFormat
+    tickPadding: number
+    tickTextColorType: ColorType
+    lineStyles: ResolvedNumericAxisStyle[]
 }
-export interface BaseYAxisParams {
-    title: string;
-    titleOffset: [number, number];
-    titleColorType: ColorType;
-    axisLineVisible: boolean;
-    axisLineColorType: ColorType;
-    /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
-    ticks: number | 'auto' | null;
-    tickFormat: NumberFormat;
-    tickLineVisible: boolean;
-    tickPadding: number;
-    tickFullLine: boolean;
-    tickLineDashArray: string;
-    tickColorType: ColorType;
-    tickTextColorType: ColorType;
-}
+export type BaseXAxisParams = BaseXYAxisParams
+export type BaseYAxisParams = BaseXYAxisParams

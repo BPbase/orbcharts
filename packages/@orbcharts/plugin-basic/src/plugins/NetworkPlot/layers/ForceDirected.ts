@@ -1,5 +1,5 @@
 import { createForceZoom } from './forceZoom'
-import { highlightOpacity } from '../../../utils/highlightOpacity'
+import { highlightForce, rememberOpacity, highlightPointSize } from './networkHighlightSvg'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -25,10 +25,10 @@ import { multivariateSelectionsObservable } from "../../../utils/multivariateObs
 import { getColor, getDatumColor } from '../../../utils/orbchartsUtils'
 import { createClassName, createUniID } from '../../../utils/orbchartsUtils'
 import type { ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../../../types/ComputedData'
-import type { ContainerPosition, GraphicStyles, Layout } from '../../../types/PluginParams'
+import type { ContainerPosition, Layout } from '../../../types/PluginParams'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import { createForceDirectedCanvas } from './ForceDirectedCanvas'
-import { getEdgeNodeId } from './forceNetworkCanvas'
+import { getEdgeNodeId } from '../edgeNodeId'
 import { applyForceLayoutForces, seedNetworkPositions } from '../networkLayout'
 
 // interface BubblesDatum extends ComputedDatumGraphNode {
@@ -305,7 +305,7 @@ function renderNodeCircle ({ nodeGSelection, layerParams, theme }: {
 }) {
   nodeGSelection.each((data,i,g) => {
     const gSelection = d3.select(g[i])
-    gSelection.selectAll<SVGCircleElement, ComputedDatumGraphEdge>('circle')
+    const point = gSelection.selectAll<SVGCircleElement, RenderNode>('circle:not(.hit)')
       .data([data])
       .join(
         enter => {
@@ -327,9 +327,23 @@ function renderNodeCircle ({ nodeGSelection, layerParams, theme }: {
       .attr('stroke', d => getDatumColor({ datum: d, colorType: layerParams.point.strokeColorType, theme }))
       .attr('stroke-width', layerParams.point.strokeWidth)
       .attr('style', d => layerParams.point.styleFn(d))
+      .each(rememberOpacity)
+      .style('pointer-events', 'none')
+
+    const width = parseFloat(point.node()!.style.strokeWidth || String(layerParams.point.strokeWidth))
+    point.attr('data-stroke-width', width).style('stroke-width', null).attr('stroke-width', width)
+    gSelection.selectAll<SVGCircleElement, RenderNode>('circle.hit')
+      .data([data])
+      .join('circle')
+      .attr('class', 'hit')
+      .attr('cursor', 'pointer')
+      .attr('fill', 'transparent')
+      .attr('stroke', (point.node()!.style.stroke || point.attr('stroke')) === 'none' ? 'none' : 'transparent')
+      .attr('stroke-width', width)
+      .attr('r', layerParams.point.radius)
   })
 
-  return nodeGSelection.select<SVGCircleElement>(`circle.${nodeCircleClassName}`)
+  return nodeGSelection.select<SVGCircleElement>('circle.hit')
 }
 
 function renderNodeLabelG ({ nodeGSelection, layerParams }: {
@@ -391,6 +405,7 @@ function renderNodeLabel ({ nodeLabelGSelection, layerParams, theme }: {
       .attr('fill', d => getDatumColor({ datum: d, colorType: layerParams.pointLabel.colorType, theme }))
       .attr('font-size', theme.fontSize)
       .attr('style', d => layerParams.pointLabel.styleFn(d))
+      .each(rememberOpacity)
   })
 
   return nodeLabelGSelection.select<SVGTextElement>(`text.${nodeLabelClassName}`)
@@ -445,6 +460,7 @@ function renderEdgeArrowPath ({ edgeGSelection, layerParams, theme }: {
       .attr('stroke', d => getDatumColor({ datum: d.data, colorType: layerParams.arrow.colorType, theme }))
       .attr('stroke-width', layerParams.arrow.strokeWidth)
       .attr('style', d => layerParams.arrow.styleFn(d))
+      .each(rememberOpacity)
   })
 
   return edgeGSelection.select<SVGPathElement>(`path.${edgeArrowPathClassName}`)
@@ -507,20 +523,10 @@ function renderEdgeLabel ({ edgeLabelGSelection, layerParams, theme }: {
       .attr('fill', d => getDatumColor({ datum: d, colorType: layerParams.arrowLabel.colorType, theme }))
       .attr('font-size', theme.fontSize)
       .attr('style', d => layerParams.arrowLabel.styleFn(d))
+      .each(rememberOpacity)
   })
 
   return edgeLabelGSelection.select<SVGTextElement>(`text.${edgeLabelClassName}`)
-}
-
-function highlightNodes ({ nodeGSelection, edgeGSelection, highlightIds, styles }: {
-  nodeGSelection: d3.Selection<SVGGElement, RenderNode, SVGGElement, any>
-  edgeGSelection: d3.Selection<SVGGElement, RenderEdge, SVGGElement, any>
-  styles: GraphicStyles
-  highlightIds: string[]
-}) {
-  const ids = new Set(highlightIds)
-  highlightOpacity(nodeGSelection, ids.size > 0, styles, d => !ids.size || ids.has(d.id) ? 1 : styles.unhighlightedOpacity)
-  highlightOpacity(edgeGSelection, ids.size > 0, styles, () => ids.size ? styles.unhighlightedOpacity : 1)
 }
 
 // svg 與 canvas 版共用的資料轉換：edge 加上起訖節點的參照
@@ -741,6 +747,7 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
     let edgeLabelSelection: d3.Selection<SVGTextElement, RenderEdge, SVGGElement, any> | undefined
 
     const dragStatus$ = new BehaviorSubject<DragStatus>('end') // start, drag, end
+    const rendered$ = new Subject<void>()
     const mouseEvent$ = new Subject<EventData>()
     let currentNodes: RenderNode[] = []
     let currentNodeRadius = 10
@@ -937,6 +944,7 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
       const initAlpha = data.layerParams.layout !== 'force' || data.layerParams.focusNode || data.clusterStrength > 0 ? 0.8 : 0.3
       data.simulation.alpha(initAlpha).restart()
 
+      rendered$.next()
       nodeCircleSelection
         .on('mouseover', (event, datum) => {
           event.stopPropagation()
@@ -1034,36 +1042,14 @@ export const ForceDirected = defineLayer<NetworkPlotExtendContext, NetworkPlotPl
     })
 
     combineLatest({
-      renderData: renderData$,
-      highlightNodes: context.graphHighlightNodes$.pipe(
-        map(data => data.map(d => d.id))
-      ),
-      // highlightEdges: context.graphHighlightEdges$.pipe(
-      //   map(data => data.map(d => d.id))
-      // ),
-      styles: pluginParams$.pipe(
-        map(d => d.styles)
-      ),
-      // layerParams: layerParams$,
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0)
-    ).subscribe(data => {
-      if (!nodeGSelection || !edgeGSelection) {
-        return 
-      }
-      
-      highlightNodes({
-        nodeGSelection,
-        edgeGSelection,
-        styles: data.styles,
-        highlightIds: data.highlightNodes,
-      })
-      // highlightEdges({
-      //   edgeGSelection,
-      //   highlightIds: data.highlightEdges,
-      //   fullChartParams: data.fullChartParams
-      // })
+      rendered: rendered$,
+      state: context.graphHighlight$,
+      params: layerParams$
+    }).pipe(takeUntil(destroy$)).subscribe(({ state, params }) => {
+      if (!nodeGSelection || !edgeGSelection) return
+      highlightForce(nodeGSelection, edgeGSelection, state)
+      const circles = nodeGSelection.select<SVGCircleElement>(`circle.${nodeCircleClassName}`)
+      highlightPointSize(circles, state, params.point.radius, params.point.strokeWidth)
     })
 
     return () => {

@@ -1,3 +1,4 @@
+import { seriesFilter } from '../../../../../shared/visibleSeries'
 import { extent, timeMonday, timeMonth } from 'd3'
 import type { ModelDataGraph, ModelDatumGraphEdge, ModelDatumGrid } from '@orbcharts/core'
 import type { Layout } from '../../types/PluginParams'
@@ -56,7 +57,8 @@ export function matrixLayout(data: ModelDatumGrid[][], params: MatrixPlotPluginP
     matrix.xTicks = visible.map((c, index) => ({ index, label: c.label }))
     if (visible.some(c => c.time != null)) matrix.categoryTimes = visible.map(c => c.time)
   }
-  const series = data.map(items => items.filter(d => d.value != null && Number.isFinite(d.value) && params.visibleFilter(d)
+  const visible = seriesFilter(params)
+  const series = data.map(items => items.filter(d => d.value != null && Number.isFinite(d.value) && visible(d)
     && (calendar ? d.categoryTime != null && Number.isFinite(d.categoryTime) : d.categoryIndex >= first && d.categoryIndex <= last)))
     .filter(items => items.length > 0)
   for (const items of series) {

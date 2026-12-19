@@ -2,7 +2,7 @@ import type {
   DeepPartial,
   Size,
   ChartEntity,
-  PartialChartOptions,
+  ChartOptions,
   Encoding,
   PluginEntity,
   RawData,
@@ -31,7 +31,7 @@ export class OrbCharts implements ChartEntity {
   declare destroy: () => void;
   declare context: ChartEntity['context']
 
-  constructor(element: HTMLElement | Element, options: PartialChartOptions) {
+  constructor(element: HTMLElement | Element, options: ChartOptions) {
     return createChart(element, options)
   }
 }

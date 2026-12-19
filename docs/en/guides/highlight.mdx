@@ -11,60 +11,58 @@ related:
 
 # Highlight Interaction
 
-Highlight makes the data a user points at **stand out while everything else dims**. It's a built-in interaction of chart Plugins—you only set a few fields in `styles`. For the full `styles` structure, see [Plugin API](/docs/api/plugin-api).
+To thicken a line while enlarging only the point nearest the pointer, enable `Line` and `Point` together in [GridPlot](/docs/plugins/grid-plot). This is the default behavior.
 
-## The three key fields
+## Selection scope
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | by Plugin | the unit that triggers highlight |
-| `unhighlightedOpacity` | `number` | `0.3` | opacity of non-highlighted items |
-| `highlightDefault` | `string \| null` | `null` | the id to highlight by default |
+All Layers in a Plugin share `styles.highlightTarget`. Each Layer responds according to which selected observations its marks contain. Consider a monthly revenue chart for North and South with the pointer nearest North’s March observation.
 
-- `highlightTarget` decides "how much gets emphasized at once": `'datum'` emphasizes a single data point, `'series'` the whole series, `'category'` the whole category, and `'none'` disables highlight.
-- `unhighlightedOpacity` is the dimmed opacity of the rest—the lower the value, the stronger the contrast.
+| `highlightTarget` | Points that stay clear | Lines that thicken |
+|---|---|---|
+| `'datum'` (usual default) | North in March | The North segment containing that point |
+| `'series'` | All months for North | All North segments |
+| `'category'` | March in each region | Each region’s segment containing March |
+| `'none'` | All points keep their original appearance | None |
 
-## Setting up highlight
+As the pointer moves along a line, the nearest fixed-size point grows and its existing stroke thickens. Other points in the same series keep their radius even when selected. Bubbles sized by value retain their size. Pointer events and [Tooltip](/docs/plugins/tooltip) updates continue in `'none'` mode.
 
-`styles` sits alongside the Layer names. Moving the mouse over data **highlights automatically**; you only set the trigger unit and dimming level:
+`'datum'` matches by ID. Points with the same name and different IDs stay distinct. Lines and areas respond as a whole when a segment contains a selected observation. Gaps and separate panels divide segments. Matching IDs in different datasets do not select one another. When comparing series by category, make sure the data distinguishes categories. Otherwise several rows may share a single empty category.
+
+## Linked plots
+
+In a [dual-axis chart](/docs/guides/combining-datasets), bars and lines can use separate datasets or select different series from one wide table with `visibleSeries`. In `'datum'` mode, hovering a bar dims unrelated lines and points. Hovering the line dims unrelated bars. If both plots draw the same record in the same dataset, both highlight it. To compare values for the same month, set `highlightTarget` to `'category'` on both plots.
+
+On pointer exit, each plot restores its own default selection. A filtered-out default leaves the plot undimmed. A plot set to `'none'` always keeps its normal appearance.
+
+## Default selection and dimming
+
+This chart highlights North on load. Hover over South to highlight it, then move away to restore North.
 
 ```ts
 import { GridPlot } from '@orbcharts/plugin-basic'
 
 const plugin = new GridPlot({
-  Bar: {},
-  CategoryAxis: {},
-  ValueAxis: {},
-  styles: {
-    highlightTarget: 'series',     // emphasize the whole series on hover
-    unhighlightedOpacity: 0.2,     // dim the rest to 0.2
-  },
-})
-```
-
-## Presetting a highlight
-
-`highlightDefault` lets you emphasize an id at startup or when there's no mouse interaction:
-
-```ts
-const plugin = new GridPlot({
-  Bar: {},
+  Line: {},
+  Point: {},
   CategoryAxis: {},
   ValueAxis: {},
   styles: {
     highlightTarget: 'series',
-    highlightDefault: 'A',   // emphasize series A on load
+    highlightDefault: 'North',
+    unhighlightedOpacity: 0.2,
   },
 })
 ```
 
-> **Tip**: The `highlightDefault` id must match the unit of `highlightTarget`—a series id for `'series'`, a category id for `'category'`, a datum id for `'datum'`.
+- `highlightDefault` defaults to `null`, clearing the selection on pointer exit. Most plots in `'datum'` mode select every visible match by ID or name. `'series'` and `'category'` match the respective dimension name. `'none'` also disables the default selection.
+- `unhighlightedOpacity` caps the opacity of unrelated marks. The default is `0.3`. With the example’s cap of `0.2`, an opacity of `0.5` drops to `0.2`, while `0.15` stays unchanged.
+- Entering or switching targets is immediate by default. Clearing a highlight takes 200 ms. See [Animation](/docs/guides/animation) for timing options.
 
-## Going further
+## Special cases and upgrade notes
 
-To do more than highlight (e.g. update external UI on click, or programmatically control which item is highlighted), use the event system to listen on `event$` or trigger `eventTrigger$` from the outside. See [Events](/docs/api/events).
+- Lines and areas in [GridPlot](/docs/plugins/grid-plot) now respond to `'datum'`. Use `'series'` to keep all points in the series clear. `'none'` disables highlighting for the entire Plugin. There is no separate switch for lines.
+- [NetworkPlot](/docs/plugins/network-plot) alone defaults to `'adjacent'`. A node selects itself, its immediate neighbors and its incident edges. An edge selects itself and both endpoints. Specify `'datum'` to keep single-item selection on force-directed charts. For Chord and ArcDiagram, replace explicit `'datum'` with `'adjacent'` to retain neighbor highlighting.
+- [FlowPlot](/docs/plugins/flow-plot) and [SetPlot](/docs/plugins/set-plot) match `highlightDefault` by ID or series name. The legacy `'group'` option matches by ID, as does `'category'` in SetPlot. Both plots changed the default opacity cap from `0.25` to `0.3`. Setting `0.25` preserves the old parameter value but cannot fully reproduce the former multiplication rule.
+- [WordCloudPlot](/docs/plugins/word-cloud-plot) selects a single word and dims the others. It supports `unhighlightedOpacity` and has no `highlightTarget` or `highlightDefault`.
 
-## Related
-
-- [Plugin API](/docs/api/plugin-api) — the highlight fields in `styles` (GraphicStyles)
-- [Events](/docs/api/events) — listening for and programmatically triggering interaction
+See [Plugin API](/docs/api/plugin-api) for the full settings and [Events](/docs/api/events) for programmatic interaction.

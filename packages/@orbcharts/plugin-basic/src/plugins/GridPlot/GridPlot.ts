@@ -1,9 +1,13 @@
+import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
+import { createPanelLabel } from '../../baseLayers/BasePanelLabel'
+import { SERIES_MODES, separateByRule } from '../../utils/panel/grouping'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
   shareReplay,
   of,
   map,
   combineLatest,
+  filter,
   debounceTime,
   distinctUntilChanged,
   Subject,
@@ -18,13 +22,11 @@ import { validateObject } from '@orbcharts/core'
 import { DEFAULT_SERIES_PLOT_PARAMS } from './defaults'
 import {
   categoryDataMapObservable,
-  containerSizeObservable,
-  layoutObservable,
   fontSizePxObservable,
-  highlightObservable,
+  plotHighlightState,
   seriesDataMapObservable
 } from '../../utils/observables'
-import { createAutoPadding } from '../../utils/autoPadding'
+import { createCartesianPanels } from '../../utils/panel/cartesian'
 import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/categoryLink'
 import {
   gridComputedDataObservable,
@@ -34,8 +36,6 @@ import {
   gridSeriesLabelsObservable,
   gridVisibleComputedDataObservable,
   gridVisibleComputedAxesDataObservable,
-  // isSeriesSeprateObservable,
-  gridContainerPositionObservable,
   computedStackedDataObservables,
   signedComputedDataObservable,
   stackLayoutObservable,
@@ -74,7 +74,8 @@ import { DivergingBar } from './layers/DivergingBar'
 import { StackedArea } from './layers/StackedArea'
 
 let scaleOwnerId = 0
-const timeLayers = new Set(['Line', 'Area', 'Point', 'CategoryAxis', 'CategoryGuide', 'CategoryZoom', 'ValueAxis'])
+const PanelLabel = createPanelLabel<GridPlotExtendContext, GridPlotPluginParams>(context => context.panelHeadings$)
+const timeLayers = new Set(['PanelLabel', 'Line', 'Area', 'Point', 'CategoryAxis', 'CategoryGuide', 'CategoryZoom', 'ValueAxis'])
 
 // layers 傳入「建構子」，由 createPlugin 在每個 plugin 實例建立時各自實例化
 //（不可在 module 層級共用 layer 單例，否則同頁多個 plugin 實例會互搶 layer）
@@ -88,7 +89,7 @@ export const GridPlot = definePlotPlugin<
   // 同時支援 svg 與 canvas 的資料圖形 Layer（如 Bar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
   dataLayers: ['Bar', 'TriangleBar', 'Point', 'CategoryBubble', 'Area', 'Line', 'StackedBar', 'DivergingBar', 'StackedArea', 'WaterfallBar', 'Lollipop', 'Dumbbell', 'Marimekko'],
-  layers: [Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, CategoryBubble, Area, Line, StackedBar, StackedValueAxis, ValueAxis, DivergingBar, StackedArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel, WaterfallBar, Lollipop, Dumbbell, Marimekko],
+  layers: [PanelLabel, Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, CategoryBubble, Area, Line, StackedBar, StackedValueAxis, ValueAxis, DivergingBar, StackedArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel, WaterfallBar, Lollipop, Dumbbell, Marimekko],
   setup: (props) => {
     
     // 縮放範圍：由 categoryLink 同步（同組任一 Plugin 的縮放手勢），見 utils/categoryLink.ts
@@ -180,20 +181,15 @@ export const GridPlot = definePlotPlugin<
 
     // -- 自動留白 --
     // 軸 layer 透過 updateAxisRequiredPadding 回報需要的留白；同名 GridPlot 對齊、避開 Legend 等佔用的邊
-    const panelGap = 8
-    const splitPanels$ = combineLatest([selectedGridData$, props.pluginParams$]).pipe(
-      map(([series, params]) => params.separateSeries && series.length > 1),
-      distinctUntilChanged()
-    )
-    const autoPadding = createAutoPadding({
+    const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(shareReplay(1))
+    const { autoPadding, layout$, panels$, measurementPositions$, containerSize$, isSeriesSeprate$ } = createCartesianPanels({
       pluginName: 'GridPlot',
-      waitForInitialLegend: true,
-      occupiedGap$: splitPanels$.pipe(map(split => split ? panelGap : 0)),
+      series$: selectedGridData$,
+      pluginParams$: props.pluginParams$,
+      fontSizePx$,
       categoryLink$: categoryLinkParam$.pipe(map(resolveCategoryLinkGroup)),
       size$: props.context.size$,
-      padding$: props.pluginParams$.pipe(
-        map(pluginParams => pluginParams.styles.padding)
-      ),
+      padding$: props.pluginParams$.pipe(map(params => params.styles.padding)),
       plugins$: props.context.plugins$,
       updateShared: props.updateShared
     })
@@ -204,14 +200,6 @@ export const GridPlot = definePlotPlugin<
     const updateCategoryAxisTickLabelLayout = (layout: CategoryAxisTickLabelLayout | null) => {
       categoryAxisTickLabelLayout$.next(layout)
     }
-    const padding$ = autoPadding.padding$
-
-    const layout$ = layoutObservable({
-      size$: props.context.size$,
-      padding$
-    }).pipe(
-      shareReplay(1)
-    )
 
     // 共用類別軸：公開繪圖區與縮放狀態，同組的 Plugin 同步縮放與輔助線
     const categoryLink = createCategoryLink({
@@ -257,45 +245,10 @@ export const GridPlot = definePlotPlugin<
       shareReplay({ bufferSize: 1, refCount: true })
     )
 
-    const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(
-      shareReplay(1)
-    )
-
-    const isSeriesSeprate$ = props.pluginParams$.pipe(
-      map(d => d.separateSeries),
-      distinctUntilChanged(),
-      shareReplay(1)
-    )
-    
-    // Only facing axes need room inside the grid. Legend and outer padding stay at the perimeter.
-    const panelParams$ = combineLatest([props.pluginParams$, splitPanels$, autoPadding.ownRequiredPadding$]).pipe(
-      map(([params, split, axes]) => split ? {
-        ...params,
-        container: {
-          ...params.container,
-          columnGap: params.container.columnGap === 'auto' ? axes.left + axes.right + panelGap : params.container.columnGap,
-          rowGap: params.container.rowGap === 'auto' ? axes.top + axes.bottom + panelGap : params.container.rowGap,
-        }
-      } : params),
-      shareReplay(1)
-    )
-    const gridContainerPosition$ = gridContainerPositionObservable({
-      selectedGridData$: selectedGridData$,
-      pluginParams$: panelParams$,
-      layout$: layout$,
-    }).pipe(
-      shareReplay(1)
-    )
-
-    const containerSize$ = containerSizeObservable({
-      layout$: layout$,
-      containerPosition$: gridContainerPosition$,
-      container$: panelParams$.pipe(
-        map(d => d.container)
-      )
-    }).pipe(
-      shareReplay(1)
-    )
+    const panelSubscription = panels$.subscribe(({ slots }) => {
+      const fullSize = slots.length === 1 && slots[0].scale.every(n => n === 1)
+      props.updateShared({ gridAxisPositions: fullSize ? undefined : slots })
+    })
 
     const gridAxesSize$ = gridAxesSizeObservable({
       direction$,
@@ -309,6 +262,9 @@ export const GridPlot = definePlotPlugin<
     }, props.layerGroups)
     // 軸用候選版面試排；所有資料座標都從同一份已確認的版面開始。
     const graphicLayout$ = layout$.pipe(afterAxes, shareReplay({ bufferSize: 1, refCount: true }))
+    // SVG positionSeries animates from the first transform it receives.
+    // Keep tentative panel transforms confined to the measuring axes.
+    const gridContainerPosition$ = measurementPositions$.pipe(afterAxes, shareReplay({ bufferSize: 1, refCount: true }))
 
     const graphicAxesSize$ = gridAxesSizeObservable({
       direction$,
@@ -327,16 +283,6 @@ export const GridPlot = definePlotPlugin<
     const datumList$ = computedData$.pipe(
       map(d => d.flat())
     ).pipe(
-      shareReplay(1)
-    )
-
-    const gridHighlight$ = highlightObservable({
-      datumList$,
-      styles$: props.pluginParams$.pipe(
-        map(params => params.styles)
-      ),
-      event$: props.context.event$
-    }).pipe(
       shareReplay(1)
     )
 
@@ -386,13 +332,13 @@ export const GridPlot = definePlotPlugin<
     )
 
     const visibleComputedData$ = gridVisibleComputedDataObservable({
-      computedData$: computedData$,
+      computedData$, split$: isSeriesSeprate$,
     }).pipe(
       shareReplay(1)
     )
 
     const visibleComputedAxesData$ = gridVisibleComputedAxesDataObservable({
-      computedAxesData$: computedAxesData$,
+      computedAxesData$, split$: isSeriesSeprate$,
     }).pipe(
       shareReplay(1)
     )
@@ -419,6 +365,15 @@ export const GridPlot = definePlotPlugin<
     }).pipe(
       shareReplay(1)
     )
+
+    const gridHighlightState$ = plotHighlightState(props,
+      combineLatest([datumList$, categoryScaleDomainValue$, mode$]).pipe(
+        map(([rows, [lo, hi], mode]) => rows.filter(d => {
+          const x = mode === 'time' ? d.categoryTime : d.categoryIndex
+          return d.visible && d.value != null && x != null && x >= lo && x <= hi
+        }))
+      ))
+    const gridHighlight$ = gridHighlightState$.pipe(map(state => state.rows))
 
     const activeBarParams$ = new BehaviorSubject<GridPlotBarParams | null>(null)
     const lineMode$ = new BehaviorSubject<NonNullable<GridPlotLineParams['accumulate']>>('none')
@@ -547,7 +502,7 @@ export const GridPlot = definePlotPlugin<
     )
 
     const lineAxesData$ = lineMode$.pipe(switchMap(mode => mode === 'none' ? visibleComputedAxesData$ :
-      gridVisibleComputedAxesDataObservable({ computedAxesData$: gridComputedAxesDataObservable({
+      gridVisibleComputedAxesDataObservable({ split$: isSeriesSeprate$, computedAxesData$: gridComputedAxesDataObservable({
         computedData$: lineValues$, categoryAxis$: initialCategoryAxis$, valueAxis$, direction$, layout$: graphicLayout$
       }) })))
     const lineGraphicTransform$ = lineMode$.pipe(switchMap(mode => mode === 'none' ? gridGraphicTransform$ :
@@ -555,6 +510,7 @@ export const GridPlot = definePlotPlugin<
         originCategoryAxis$: initialCategoryAxis$, computedData$: lineValues$, categoryScaleDomainValue$, filteredMinMaxValue$,
         categoryAxis$: zoomedCategoryAxis$, valueAxis$, direction$, layout$: graphicLayout$ })))
     const extendsContext: GridPlotExtendContext = {
+      gridScaleOwner: owner,
       categoryLink,
       lineAxesData$, lineGraphicTransform$,
       lineCategoryDataMap$: lineMode$.pipe(switchMap(mode => mode === 'none' ? CategoryDataMap$ :
@@ -567,6 +523,8 @@ export const GridPlot = definePlotPlugin<
       setActiveBarParams: params => activeBarParams$.next(params),
       layout$: graphicLayout$,
       measurementLayout$: layout$,
+      measurementPositions$,
+      panelHeadings$: panels$.pipe(map(panels => panels.headings)),
       computedData$,
       fontSizePx$,
       isSeriesSeprate$,
@@ -576,6 +534,7 @@ export const GridPlot = definePlotPlugin<
       gridAxesSize$: graphicAxesSize$,
       gridAxesContainerSize$,
       gridHighlight$,
+      gridHighlightState$,
       seriesLabels$,
       SeriesDataMap$,
       CategoryDataMap$,
@@ -611,6 +570,7 @@ export const GridPlot = definePlotPlugin<
     }
     
     return () => {
+      panelSubscription.unsubscribe()
       autoPadding.destroy()
       categoryLinkZoomSubscription.unsubscribe()
       categoryLink.destroy()
@@ -622,6 +582,7 @@ export const GridPlot = definePlotPlugin<
       styles: {
         toBeTypes: ['object'],
       },
+      visibleSeries: VISIBLE_SERIES_RULE,
       visibleFilter: {
         toBeTypes: ['Function']
       },
@@ -647,9 +608,7 @@ export const GridPlot = definePlotPlugin<
       categoryScale: {
         toBeTypes: ['object']
       },
-      separateSeries: {
-        toBeTypes: ['boolean']
-      },
+      separateBy: separateByRule(SERIES_MODES),
       datasetIndex: {
         toBeTypes: ['number']
       },

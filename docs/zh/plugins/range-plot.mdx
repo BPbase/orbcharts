@@ -1,6 +1,6 @@
 ---
 title: RangePlot
-description: RangePlot 以類別軸與數值軸呈現 multivariate 資料的數值範圍，例如浮動長條（最低～最高）。
+description: 將區間兩端畫在同一類別位置，例如每月最低與最高溫。類別也可以是日期。
 nav:
   group: Plugins
   order: 9
@@ -10,7 +10,7 @@ charts:
   - range-candlestick-volume
   - range-area
 related:
-  - /docs/data-formats/multivariate
+  - /docs/data-formats/dimensions
   - /docs/api/encoding
   - /docs/plugins/legend
   - /docs/plugins/tooltip
@@ -18,9 +18,19 @@ related:
 
 # RangePlot
 
-`RangePlot` 以一條「類別軸」與一條「數值軸」呈現 `multivariate` 資料：每筆資料有多個數值（維度），Layer 依參數取其中幾個維度畫出一段範圍，例如每月的最低～最高氣溫。類別可以是日期（見 [時間類別](/docs/api/encoding#時間類別)）。
+將區間兩端畫在同一類別位置，例如每月最低與最高溫。類別也可以是[日期](/docs/api/encoding#時間類別)。
 
-**資料格式：** `multivariate`
+## 使用欄位
+
+用 `encoding.multivariate` 對應原始欄位。下表的維度設定讓你選取這些欄位，可沿用預設值。
+
+| 欄位或維度設定 | 使用方式 |
+|---|---|
+| `category`、`series` | 比較多個類別時提供類別。選填系列可區分同一類別內的觀測。 |
+| `rangeDimensions` | `RangeBar` 與 `RangeArea` 需要兩個端點，預設使用前兩維。 |
+| `ohlcDimensions` | `Candlestick` 需要依序指定開盤、最高、最低、收盤四維。 |
+
+[多維數值](/docs/data-formats/dimensions) · [資料模型](/docs/advanced/data-models) `multivariate`
 
 ## 支援的圖表
 
@@ -73,14 +83,43 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 數值軸的範圍依「顯示中的 Layer 使用的維度」計算，資料中其他的維度（例如成交量）不影響數值軸。
 
+## 依系列分面
+
+以城市為 `series`、月份為 `category`，就能在同一個資料集內比較兩個城市的氣溫範圍。每格共用月份順序、縮放範圍及溫度尺度。日期仍按類別等距排列。
+
+```ts
+const plot = new RangePlot({
+  separateBy: 'series',
+  container: { columns: 2, rows: 1 },
+  PanelLabel: {},
+  RangeArea: { rangeDimensions: ['low', 'high'] },
+  CategoryAxis: { title: 'Month' },
+  ValueAxis: { title: 'Temperature (°C)' },
+  CategoryGuide: {},
+  CategoryZoom: {}
+})
+```
+
+若只有台中缺三月，台北仍會顯示三月，兩格的四月仍在相同位置。`RangeArea` 在缺月或缺少任一上下界時斷開。`RangeBar` 和 `Candlestick` 在各格置中，切回 `plot.updateParams({ separateBy: 'none' })` 後恢復並排，並保留欄列設定。
+
+圖例由各格共用。用 `visibleFilter` 隱藏系列時，該格保留原位。提示框只顯示命中的資料。移到任一格或在格內縮放時，輔助線和類別範圍會同步。跨 Plugin 連動由 `categoryLink` 控制。
+
+自動間距會容納相鄰刻度與文字，再留 8 px。顯示面板標題時列間改留 16 px。指定像素間距會取代該方向的自動間距，標題區仍保留。詳見[多圖表佈局](/docs/guides/multi-chart-layout)。
+
 ## Layer 顯示機制
 
 你在參數中列出哪些 Layer 名稱，就會顯示那些 Layer。若不指定任何 Layer（`new RangePlot()`），預設顯示 `RangeBar`、`CategoryAxis`、`ValueAxis`。完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
+
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。移到 `RangeArea` 時，包含該筆觀測的整段色帶提高填色不透明度，遇到缺值就中斷。提示框仍跟隨最近的觀測值。`Candlestick` 的實體和影線一起淡化，`RangeBar` 維持原尺寸。
 
 ## Plugin 參數
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
+| `separateBy` | `'none' \| 'series'` | `'none'` | 合併系列或每個系列一格。 |
+| `container` | `Container` | `{ columns: 1, rows: 1, columnGap: 'auto', rowGap: 'auto' }` | 分面時的欄列與間距。格數不足時自動排列。 |
 | `valueAxisPosition` | `'left' \| 'right'` | `'left'` | 數值軸所在位置 |
 | `categoryScale` | `CategoryAxis` | 見下表 | 類別軸設定 |
 | `valueScale` | `ValueAxis` | 見下表 | 數值軸設定 |
@@ -105,6 +144,10 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 | `scaleRange` | `[number, number]` | `[0.05, 0.95]` | 對應到繪圖區的比例範圍（上下各保留 5%） |
 
 ## Layer 參數
+
+### PanelLabel（面板標題）
+
+預設關閉。加入 `PanelLabel: {}` 會在每格上方置中顯示系列名稱，過長時以省略號截短。`labelColorType` 的型別為 `ColorType`，預設為 `'primary'`。合併系列或呼叫 `plot.hide('PanelLabel')` 時釋放標題區。
 
 ### RangeBar（浮動長條）
 
@@ -142,15 +185,19 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 | `title` | `string` | `''` | 軸標題 |
 | `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
 | `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
-| `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
-| `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
+| `axisLineVisible` | `boolean` | `false` | 顯示繪圖區邊界的軸線 |
+| `axisLineColorType` | `ColorType` | `'secondary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)）。類別為時間時 `'auto'` 依時間單位選擇刻度，`{ every: 'month', step?: number }` 指定時間間隔（見 [日期格式](/docs/api/format#日期格式)） |
 | `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | 刻度文字格式：`'auto'` 原樣顯示（類別為時間時依刻度單位與語系顯示日期）；文字類別可用 d3-format 字串或函式；時間類別可用 `DateFormat`（見 [日期格式](/docs/api/format#日期格式)） |
-| `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
-| `tickPadding` | `number` | `20` | 刻度與文字間距 |
-| `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
-| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
-| `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | 自動時隱藏短刻度 |
+| `tickSize` | `number` | `6` | 短刻度長度（px） |
+| `tickColorType` | `ColorType` | `'secondary'` | 短刻度顏色 |
+| `tickDashArray` | `string` | `'none'` | 短刻度的 SVG 虛線樣式 |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | 自動時隱藏格線 |
+| `gridLineColorType` | `ColorType` | `'secondary'` | 格線顏色 |
+| `gridLineDashArray` | `string` | `'none'` | 格線的 SVG 虛線樣式，例如 `'4 2'` |
+| `tickTextVisible` | `boolean` | `true` | 顯示刻度文字 |
+| `tickPadding` | `number` | `20` | 繪圖區邊界到文字錨點的距離（px），不累加短刻度長度 |
 | `tickTextRotate` | `number \| 'auto'` | `'auto'` | 刻度文字旋轉角度；`'auto'` 為空間不足時自動旋轉（`ticks` 為 `'auto'` 時改以減少數量處理，不旋轉） |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 
@@ -161,15 +208,27 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 | `title` | `string` | `''` | 軸標題 |
 | `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
 | `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
-| `axisLineVisible` | `boolean` | `false` | 是否顯示軸線 |
+| `axisLineVisible` | `boolean` | `false` | 顯示繪圖區邊界的軸線 |
+| `axisLineColorType` | `ColorType` | `'secondary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `NumberFormat` | `'auto'` | 刻度數字格式（見[語系與數字格式](/docs/api/format)） |
-| `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
-| `tickPadding` | `number` | `20` | 刻度與文字間距 |
-| `tickFullLine` | `boolean` | `true` | 是否畫滿格線 |
-| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
-| `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | 自動時僅次要軸顯示短刻度 |
+| `tickSize` | `number` | `6` | 短刻度長度（px） |
+| `tickColorType` | `ColorType` | `'secondary'` | 短刻度顏色 |
+| `tickDashArray` | `string` | `'none'` | 短刻度的 SVG 虛線樣式 |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | 自動時僅單一或主要軸顯示格線 |
+| `gridLineColorType` | `ColorType` | `'secondary'` | 格線顏色 |
+| `gridLineDashArray` | `string` | `'none'` | 格線的 SVG 虛線樣式，例如 `'4 2'` |
+| `zeroLineVisible` | `boolean` | `true` | 0 在可見範圍內時顯示零值線 |
+| `zeroLineColorType` | `ColorType` | `'primary'` | 零值線顏色 |
+| `tickTextRotate` | `number` | `0` | 刻度文字旋轉角度（度） |
+| `tickTextVisible` | `boolean` | `true` | 顯示刻度文字 |
+| `tickPadding` | `number` | `20` | 繪圖區邊界到文字錨點的距離（px），不累加短刻度長度 |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
+
+同面板、同方向的數值軸共用一組主要格線，次要軸自動改用短刻度。例如 RangePlot 左軸和 GridPlot 右軸疊圖時，右軸預設只顯示短刻度、文字和可見的零值線。
+
+`CategoryAxis`、`ValueAxis` 的 `tickLineVisible`、`tickFullLine`、`tickLineDashArray` 已不建議使用。改用 `tickVisible`、`gridLineVisible`、`tickDashArray` 和 `gridLineDashArray`。新參數逐欄優先，明確指定 `'auto'` 也適用。明確使用舊開關時，該數值軸需另設 `zeroLineVisible: true` 才會顯示零值線。
 
 ### CategoryGuide（類別輔助線）
 
@@ -195,6 +254,8 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 
 ```ts
 interface RangePlotPluginParams {
+  separateBy: 'none' | 'series'
+  container: Container
   styles: GraphicStyles
   visibleFilter: VisibleFilter<'multivariate'>
   valueAxisPosition: 'left' | 'right'
@@ -206,6 +267,7 @@ interface RangePlotPluginParams {
 }
 
 interface RangePlotAllLayerParams {
+  PanelLabel: { labelColorType: ColorType }
   RangeBar: RangePlotRangeBarParams
   Candlestick: RangePlotCandlestickParams
   RangeArea: RangePlotRangeAreaParams
@@ -221,3 +283,16 @@ new RangePlot(params?: DeepPartial<RangePlotPluginParams & RangePlotAllLayerPara
 ## 圖軸標題
 
 `CategoryAxis`、`ValueAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。
+
+分面時，兩條軸的標題各顯示一次，預設在整組外側置中。各格保留刻度、文字和格線。
+
+標題採用粗體。合併時，類別標題與數值標題分居對角。數值軸在左時，類別標題在右、數值標題在左上。設為右軸時，類別標題移到左端，數值標題在右上。左軸標題若要往左延伸，可設 `titleTextAnchor: 'end'`。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 自動定位，或指定左／上端、外側置中、右／下端。反轉資料順序不交換端點。 |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針角度。左、右軸置中時分別為 −90°、90°，其他為 0°。 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 置中時用 `middle`。水平標題在刻度外側另起一行，左端用 `start`，右端用 `end`。垂直軸兩端用 `start`。 |
+| `titlePadding` | `number` | `8` | 標題與刻度或端點的間距（非負 px），獨立於 tickPadding。 |
+
+為相容舊設定，`titleOffset: [x, y]` 在定位後套用。以下以向右、向下為正。類別軸在下方，數值軸在左時兩者分別為 `[x, y]` 和 `[x, -y]`，數值軸在右時為 `[-x, y]` 和 `[-x, -y]`。

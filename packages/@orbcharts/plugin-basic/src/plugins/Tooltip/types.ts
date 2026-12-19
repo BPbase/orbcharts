@@ -19,8 +19,6 @@ export interface TooltipPluginParams {
   visibleFilter: VisibleFilter<'series'>
   sort: ((a: ModelDatumSeries, b: ModelDatumSeries) => number) | null
   // container: Container
-  // separateSeries: boolean
-  // separateName: boolean
   datasetIndex: number
 }
 

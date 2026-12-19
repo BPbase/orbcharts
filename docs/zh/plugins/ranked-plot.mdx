@@ -1,6 +1,6 @@
 ---
 title: RankPlot
-description: RankPlot 是 grid 資料格式的排名型 Plugin，可繪製依數值排序的排名泡泡圖與呈現排名變化的凹凸圖。
+description: 比較不同項目的排名，或用凹凸圖追蹤名次的變化。
 nav:
   group: Plugins
   order: 7
@@ -16,9 +16,17 @@ related:
 
 # RankPlot
 
-`RankPlot` 是處理 `grid` 資料格式的排名型 Plugin。它會依資料的 `value` 大小排序，以泡泡（圓形）呈現排名，並搭配排名軸與類別軸。
+比較不同項目的排名，或用凹凸圖追蹤名次的變化。
 
-**資料格式：** `grid`
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `series` | 以系列區分參與排名的項目。 |
+| `value` | 提供計算名次的數值。`rankBy` 決定依總和或各類別分別排名。 |
+| `category` | 比較多個時點時提供。`RankLine` 連接同一系列的各期名次。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `grid`
 
 ## 支援的圖表
 
@@ -94,6 +102,10 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 
 > **提示**：Layer 顯示機制與 `show`/`hide`/`showOnly`/`toggle` 等方法為所有 Plugin 共通，完整說明見 [Plugin 通用 API](/docs/api/plugin-api)。
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。移到 `RankPoint` 或沿 `RankLine` 移動時，最近的資料點半徑增加 2 px，既有描邊加粗 1 px，包含該筆資料的連續線段加粗 1 px。`RankBubble` 保留原尺寸。上方凹凸圖範例明寫 `'series'`，因此同系列的其他點也保持清楚，大小不變。
+
 ## Plugin 參數
 
 這些參數影響整個 RankPlot 的行為，與 Layer 名稱並列在同一個參數物件中：
@@ -106,6 +118,7 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：`'auto'` 與其他 `'auto'` 的類別軸 Plugin 同一組、`'none'` 不同步、其他字串為自訂群組（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)） |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**的繪製方式（支援 canvas 的 Layer：`RankPoint`、`RankBubble`、`RankLine`）。canvas 在資料量大時明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、標籤、Legend、Tooltip 一律以 svg 繪製。可在執行期以 `updateParams({ graphicRenderer })` 切換 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | 依[系列名稱](/docs/api/plugin-api#visibleseries)選取，再套用 `visibleFilter`。 |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
 > **提示**：`styles`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 RankPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`）。
@@ -163,8 +176,22 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 | `title` | `string` | `''` | 軸標題 |
 | `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
 | `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
-| `seriesLabelPadding` | `number` | `20` | 系列標籤內距 |
-| `seriesLabelColorType` | `ColorType` | `'primary'` | 系列標籤顏色 |
+| `axisLineVisible` | `boolean` | `false` | 顯示繪圖區邊界的軸線 |
+| `axisLineColorType` | `ColorType` | `'secondary'` | 軸線顏色 |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | 自動時隱藏短刻度 |
+| `tickSize` | `number` | `6` | 短刻度長度（px） |
+| `tickColorType` | `ColorType` | `'secondary'` | 短刻度顏色 |
+| `tickDashArray` | `string` | `'none'` | 短刻度的 SVG 虛線樣式 |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | 自動時隱藏格線 |
+| `gridLineColorType` | `ColorType` | `'secondary'` | 格線顏色 |
+| `gridLineDashArray` | `string` | `'none'` | 格線的 SVG 虛線樣式，例如 `'4 2'` |
+| `tickTextVisible` | `boolean` | `true` | 顯示刻度文字 |
+| `tickPadding` | `number` | `20` | 繪圖區邊界到文字錨點的距離（px），不累加短刻度長度 |
+| `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
+
+排名軸與類別軸預設只顯示文字。排名泡泡圖範例設定 `RankAxis: { gridLineVisible: true }`，方便跨欄比對。切換 `RankBubble` 和 `RankLine` 時，格線設定維持不變。
+
+`seriesLabelPadding` 和 `seriesLabelColorType` 仍可使用，但已不建議使用。請分別改用 `tickPadding` 和 `tickTextColorType`，同時指定時各欄以新參數為準。
 
 ### CategoryAxis（類別軸）
 
@@ -173,18 +200,24 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })                  // 額外啟
 | `title` | `string` | `''` | 軸標題 |
 | `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
 | `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
-| `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
-| `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
+| `axisLineVisible` | `boolean` | `false` | 顯示繪圖區邊界的軸線 |
+| `axisLineColorType` | `ColorType` | `'secondary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)）。類別為時間時 `'auto'` 依時間單位選擇刻度，`{ every: 'month', step?: number }` 指定時間間隔（見 [日期格式](/docs/api/format#日期格式)） |
 | `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | 刻度文字格式：`'auto'` 原樣顯示（類別為時間時依刻度單位與語系顯示日期）；文字類別可用 d3-format 字串或函式；時間類別可用 `DateFormat`（見 [日期格式](/docs/api/format#日期格式)） |
-| `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
-| `tickPadding` | `number` | `20` | 刻度與文字間距 |
-| `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
-| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
-| `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | 自動時隱藏短刻度 |
+| `tickSize` | `number` | `6` | 短刻度長度（px） |
+| `tickColorType` | `ColorType` | `'secondary'` | 短刻度顏色 |
+| `tickDashArray` | `string` | `'none'` | 短刻度的 SVG 虛線樣式 |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | 自動時隱藏格線 |
+| `gridLineColorType` | `ColorType` | `'secondary'` | 格線顏色 |
+| `gridLineDashArray` | `string` | `'none'` | 格線的 SVG 虛線樣式，例如 `'4 2'` |
+| `tickTextVisible` | `boolean` | `true` | 顯示刻度文字 |
+| `tickPadding` | `number` | `20` | 繪圖區邊界到文字錨點的距離（px），不累加短刻度長度 |
 | `tickTextRotate` | `number \| 'auto'` | `'auto'` | 刻度文字旋轉角度；`'auto'` 為空間不足時自動旋轉（`ticks` 為 `'auto'` 時改以減少數量處理，不旋轉） |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 | `placement` | `'top' \| 'bottom'` | `'top'` | 類別軸位置 |
+
+`CategoryAxis` 的 `tickLineVisible`、`tickFullLine`、`tickLineDashArray` 已不建議使用。改用 `tickVisible`、`gridLineVisible`、`tickDashArray` 和 `gridLineDashArray`。新參數逐欄優先，明確指定 `'auto'` 也適用。
 
 ### CategoryGuide（類別輔助線）
 
@@ -216,6 +249,7 @@ new RankPlot({ RankBubble: {}, CategoryZoom: {} })
 ```ts
 interface RankPlotPluginParams {
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   categoryScale: CategoryAxis
   rankedScale: { limit: number | 'auto'; rankBy: 'auto' | 'total' | 'category' }
@@ -240,11 +274,22 @@ new RankPlot(params?: DeepPartial<RankPlotPluginParams & RankPlotAllLayerParams>
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
-- [GridPlot](/docs/plugins/grid-plot) — 同為 `grid` 資料格式的核心 Plugin
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
+- [GridPlot](/docs/plugins/grid-plot) — 使用相同欄位的核心 Plugin
 - [Legend](/docs/plugins/legend) — 加入可互動的圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
 
 ## 圖軸標題
 
 `CategoryAxis`、`RankAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。
+
+標題採用粗體。類別標題在右端。類別軸在上方時，排名標題在左下角。類別軸移到下方時，排名標題移到左上角。排名文字移動時標題不跟著移動。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 自動定位，或指定左／上端、外側置中、右／下端。反轉資料順序不交換端點。 |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針角度。左、右軸置中時分別為 −90°、90°，其他為 0°。 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 置中時用 `middle`。水平標題在刻度外側另起一行，左端用 `start`，右端用 `end`。垂直軸兩端用 `start`。 |
+| `titlePadding` | `number` | `8` | 標題與刻度或端點的間距（非負 px），獨立於 tickPadding。 |
+
+為相容舊設定，`titleOffset: [x, y]` 在定位後套用。以下以向右、向下為正。類別軸在上方時為 `[x, -y]`，下方為 `[x, y]`。排名軸為 `[-x, -y]`。

@@ -14,9 +14,25 @@ interface Props {
   params: Promise<{ locale: string; slug?: string[] }>
 }
 
+// GitHub Pages 需要靜態輸出舊網址。導覽與 sitemap 仍只收錄目前的文件。
+const legacyDocs = new Map([
+  ['data-formats/series', 'data-formats/fields'],
+  ['data-formats/grid', 'data-formats/fields'],
+  ['data-formats/multivariate', 'data-formats/dimensions'],
+  ['data-formats/graph', 'data-formats/relationships'],
+  ['data-formats/tree', 'data-formats/relationships'],
+])
+
+function canonicalSlug(slug: string[]) {
+  return legacyDocs.get(slug.join('/'))?.split('/') ?? slug
+}
+
 export function generateStaticParams() {
   const params: { locale: string; slug: string[] }[] = []
   for (const locale of routing.locales) {
+    for (const path of legacyDocs.keys()) {
+      params.push({ locale, slug: path.split('/') })
+    }
     for (const slug of getDocSlugs(locale)) {
       params.push({ locale, slug })
     }
@@ -25,14 +41,16 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, slug = [] } = await params
+  const { locale, slug: requested = [] } = await params
+  const slug = canonicalSlug(requested)
   const doc = getDoc(locale as Locale, slug)
   if (!doc) return {}
   return pageMetadata(locale, '/' + ['docs', ...slug].join('/'), doc.frontmatter.title, doc.frontmatter.description)
 }
 
 export default async function DocPage({ params }: Props) {
-  const { locale, slug = [] } = await params
+  const { locale, slug: requested = [] } = await params
+  const slug = canonicalSlug(requested)
   if (!routing.locales.includes(locale as Locale)) notFound()
   setRequestLocale(locale)
 

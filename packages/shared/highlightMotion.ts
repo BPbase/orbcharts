@@ -1,3 +1,4 @@
+import { dimOpacity } from './highlight'
 import { createMotionClock } from './motion'
 
 export interface HighlightStyles {
@@ -12,18 +13,19 @@ export function createHighlightMotion(redraw: () => void) {
   let from = new Map<string, number>()
   let fromOther = 0
   let progress = 1
-  let dimOpacity = 1
+  let limit = 1
+  let active = false
   const clock = createMotionClock()
   const weight = (id?: string) => {
     const previous = id === undefined ? fromOther : from.get(id) ?? fromOther
-    const next = ids.size && (id === undefined || !ids.has(id)) ? 1 : 0
+    const next = active && (id === undefined || !ids.has(id)) ? 1 : 0
     return previous + (next - previous) * progress
   }
   return {
-    update(keys: readonly string[], styles: HighlightStyles) {
+    update(keys: readonly string[], styles: HighlightStyles, enabled = keys.length > 0) {
       const next = new Set(keys)
-      dimOpacity = styles.unhighlightedOpacity
-      if (next.size === ids.size && keys.every(key => ids.has(key))) {
+      limit = styles.unhighlightedOpacity
+      if (enabled === active && next.size === ids.size && keys.every(key => ids.has(key))) {
         redraw()
         return
       }
@@ -32,7 +34,8 @@ export function createHighlightMotion(redraw: () => void) {
       fromOther = weight()
       from = previous
       ids = next
-      const duration = ids.size ? styles.highlightEnterDuration : styles.highlightLeaveDuration
+      active = enabled
+      const duration = active ? styles.highlightEnterDuration : styles.highlightLeaveDuration
       clock.start(duration, t => {
         progress = t
         if (t === 1) from.clear()
@@ -40,9 +43,14 @@ export function createHighlightMotion(redraw: () => void) {
       })
     },
     getOpacity(id?: string, base = 1) {
-      return base + (dimOpacity - base) * weight(id)
+      return base + (dimOpacity(base, limit) - base) * weight(id)
     },
-    isOpacityUniform: () => !ids.size && progress === 1,
+    // An inactive and a selected mark are both undimmed. Subtract the
+    // mark's dimming weight from the background's to isolate emphasis.
+    getEmphasis(id: string | undefined) {
+      return weight() - weight(id)
+    },
+    isOpacityUniform: () => !active && progress === 1,
     stop: clock.stop
   }
 }

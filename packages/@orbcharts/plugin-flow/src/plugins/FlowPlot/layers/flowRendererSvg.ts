@@ -1,3 +1,6 @@
+import { dimOpacity } from '../../../../../../shared/highlight'
+import { DEFAULT_FLOW_PLOT_PLUGIN_PARAMS } from '../defaults'
+import { flowHighlight } from '../flowHighlight'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -62,6 +65,7 @@ export function createFlowSvg ({
   const selection = d3.select(svgG)
   const defs = selection.selectAll<SVGDefsElement, null>('defs').data([null]).join('defs')
   const linksG = selection.selectAll<SVGGElement, null>('g.flow-links').data([null]).join('g').classed('flow-links', true)
+  const hitsG = selection.selectAll<SVGGElement, null>('g.flow-link-hits').data([null]).join('g').classed('flow-link-hits', true)
   const nodesG = selection.selectAll<SVGGElement, null>('g.flow-nodes').data([null]).join('g').classed('flow-nodes', true)
   const labelsG = selection.selectAll<SVGGElement, null>('g.flow-labels').data([null]).join('g').classed('flow-labels', true)
 
@@ -72,30 +76,18 @@ export function createFlowSvg ({
   let currentParams: FlowLayerParams | null = null
   let highlightNodeIds = new Set<string>()
   let highlightEdgeIds = new Set<string>()
-  let unhighlightedOpacity = 0.25
+  let unhighlightedOpacity = DEFAULT_FLOW_PLOT_PLUGIN_PARAMS.styles.unhighlightedOpacity
 
   const applyHighlight = (duration: number) => {
     if (!currentParams) return
-    const hasHl = highlightNodeIds.size > 0 || highlightEdgeIds.size > 0
+    const { hasHl, activeNodeIds, activeLinkIds } = flowHighlight(currentNodes, currentLinks, highlightNodeIds, highlightEdgeIds)
 
-    const activeNodeIds = new Set<string>(highlightNodeIds)
-    const activeLinkIds = new Set<string>(highlightEdgeIds)
-
-    if (hasHl) {
-      for (const link of currentLinks) {
-        if (highlightNodeIds.has(link.sourceId) || highlightNodeIds.has(link.targetId)) {
-          activeLinkIds.add(link.id)
-          activeNodeIds.add(link.sourceId)
-          activeNodeIds.add(link.targetId)
-        }
-        if (highlightEdgeIds.has(link.id)) {
-          activeNodeIds.add(link.sourceId)
-          activeNodeIds.add(link.targetId)
-        }
-      }
-    }
-
+    // Match Canvas paint order while keeping the hit paths in layout order.
+    const ordered = hasHl
+      ? [...currentLinks.filter(d => !activeLinkIds.has(d.id)), ...currentLinks.filter(d => activeLinkIds.has(d.id))]
+      : currentLinks
     const linkPaths = linksG.selectAll<SVGPathElement, FlowLinkDatum>('path.flow-link')
+      .data(ordered, d => d.id).order()
     const nodeRects = nodesG.selectAll<SVGRectElement, FlowNodeDatum>('rect.flow-node')
     const labelTexts = labelsG.selectAll<SVGTextElement, FlowNodeDatum>('text.flow-label')
 
@@ -121,8 +113,7 @@ export function createFlowSvg ({
 
     const linkPathsMotion = duration ? linkPaths.transition('highlight').duration(duration) : linkPaths
     linkPathsMotion
-      .attr('stroke-opacity', d => activeLinkIds.has(d.id) ? hlLinkOpacity : unhighlightedOpacity * baseLinkOpacity)
-    linkPaths.each(function (d) { if (activeLinkIds.has(d.id)) d3.select(this).raise() })
+      .attr('stroke-opacity', d => activeLinkIds.has(d.id) ? hlLinkOpacity : dimOpacity(baseLinkOpacity, unhighlightedOpacity))
     const nodeRectsMotion = duration ? nodeRects.transition('highlight').duration(duration) : nodeRects
     nodeRectsMotion.attr('fill-opacity', d => activeNodeIds.has(d.id) ? 1 : unhighlightedOpacity)
     const labelTextsMotion = duration ? labelTexts.transition('highlight').duration(duration) : labelTexts
@@ -199,7 +190,7 @@ export function createFlowSvg ({
     }
 
     // 2. 流量帶（links）
-    const linkPaths = linksG
+    linksG
       .selectAll<SVGPathElement, FlowLinkDatum>('path.flow-link')
       .data(flow.links, d => d.id)
       .join(
@@ -208,12 +199,12 @@ export function createFlowSvg ({
             .append('path')
             .classed('flow-link', true)
             .attr('fill', 'none')
-            .style('cursor', 'pointer')
+            .attr('pointer-events', 'none')
             .attr('d', d => d.path)
             .attr('stroke-width', d => d.width)
-            .attr('stroke-opacity', duration > 0 ? 0 : data.layerParams.linkOpacity)
+            .attr('opacity', duration > 0 ? 0 : 1)
           if (duration > 0) {
-            el.transition().duration(duration).ease(ease).attr('stroke-opacity', data.layerParams.linkOpacity)
+            el.transition('enter').duration(duration).ease(ease).attr('opacity', 1)
           }
           return el
         },
@@ -222,20 +213,25 @@ export function createFlowSvg ({
       )
       .attr('stroke', (d, i) => linkStroke(d, i))
 
-    if (duration > 0) {
-      linkPaths
-        .transition()
-        .duration(duration)
-        .ease(ease)
+    // Reordering a hovered SVG path can lose its mouseout. Keep hit testing
+    // independent from paint order, including while a band is raised.
+    const hits = hitsG.selectAll<SVGPathElement, FlowLinkDatum>('path')
+      .data(flow.links, d => d.id)
+      .join(enter => enter.append('path')
+        .attr('fill', 'none')
+        .attr('stroke', 'transparent')
+        .style('cursor', 'pointer')
         .attr('d', d => d.path)
-        .attr('stroke-width', d => d.width)
-    } else {
-      linkPaths
-        .attr('d', d => d.path)
-        .attr('stroke-width', d => d.width)
+        .attr('stroke-width', d => Math.max(4, d.width)))
+
+    for (const group of [linksG, hitsG]) {
+      const paths = group.selectAll<SVGPathElement, FlowLinkDatum>('path')
+      const geometry = duration > 0 ? paths.transition().duration(duration).ease(ease) : paths
+      geometry.attr('d', d => d.path)
+      geometry.attr('stroke-width', d => group === hitsG ? Math.max(4, d.width) : d.width)
     }
 
-    linkPaths
+    hits
       .on('mouseover', (event: MouseEvent, d) => {
         eventTrigger$.next({ eventName: 'mouseover', pluginName, layerName, target: createFlowLinkEventTarget(d), event })
       })
@@ -265,9 +261,9 @@ export function createFlowSvg ({
             .attr('height', d => Math.max(1, d.y1 - d.y0))
             .attr('rx', data.layerParams.nodeBorderRadius)
             .attr('ry', data.layerParams.nodeBorderRadius)
-            .attr('fill-opacity', duration > 0 ? 0 : 1)
+            .attr('opacity', duration > 0 ? 0 : 1)
           if (duration > 0) {
-            el.transition().duration(duration).ease(ease).attr('fill-opacity', 1)
+            el.transition('enter').duration(duration).ease(ease).attr('opacity', 1)
           }
           return el
         },

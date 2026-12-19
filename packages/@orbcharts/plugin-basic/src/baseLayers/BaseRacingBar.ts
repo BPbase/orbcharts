@@ -316,6 +316,7 @@ export function createBaseRacingBar ({
   // ---- highlight ----
   combineLatest({
     barGSelection: barGSelection$,
+    frame: currentFrameIndex$,
     highlight: gridHighlight$.pipe(map(data => data.map(d => d.id))),
     styles: styles$
   }).pipe(
@@ -323,7 +324,7 @@ export function createBaseRacingBar ({
     switchMap(async d => d)
   ).subscribe(data => {
     const ids = new Set(data.highlight)
-    const opacity = (series: ComputedDatumGrid[]) => !ids.size || series.some(d => ids.has(d.id)) ? 1 : data.styles.unhighlightedOpacity
+    const opacity = (series: ComputedDatumGrid[]) => !ids.size || ids.has(series[data.frame]?.id) ? 1 : data.styles.unhighlightedOpacity
     highlightOpacity(data.barGSelection, ids.size > 0, data.styles, opacity)
   })
 

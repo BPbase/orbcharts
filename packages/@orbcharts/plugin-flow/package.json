@@ -1,6 +1,6 @@
 {
   "name": "@orbcharts/plugin-flow",
-  "version": "5.0.2",
+  "version": "5.1.0",
   "description": "Flow diagram plugins (Sankey, Alluvial) for OrbCharts",
   "author": "Blue Planet Inc.",
   "license": "Apache-2.0",

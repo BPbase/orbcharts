@@ -1,3 +1,7 @@
+import { axisStyleRules, legacyAxisRules } from '../../../utils/axis/validator'
+import { positionedAxisTitleRules, renderAxisTitle } from '../../../utils/axisTitle'
+import { resolveAxisStyle } from '../../../utils/axis/resolveParams'
+import { clearAxisLines, renderPositionedTicks } from '../../../utils/axis/renderLines'
 import { continuousTimeTicks, TIME_UNITS } from '../../../utils/timeTicks'
 import { AUTO_ROTATE_CANDIDATES, tickLabelFootprint } from '../../../utils/autoTicks'
 import { select } from 'd3'
@@ -21,18 +25,14 @@ export const TimeAxis = defineSVGLayer<Context, Plugin, TimelinePlotTimeAxisPara
       toBe: 'auto | all | count | { every, step? }', test: v => v === 'auto' || v === 'all' || Number.isSafeInteger(v) && v >= 0 ||
         v && TIME_UNITS.includes(v.every) && (v.step === undefined || Number.isSafeInteger(v.step) && v.step > 0)
     },
-    title: { toBeTypes: ['string'] }, titleOffset: { toBe: '[x, y]', test: v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) },
-    titleColorType: { toBeOption: 'ColorType' }, axisLineVisible: { toBeTypes: ['boolean'] }, axisLineColorType: { toBeOption: 'ColorType' },
-    tickLineVisible: { toBeTypes: ['boolean'] }, tickFullLine: { toBeTypes: ['boolean'] }, tickLineDashArray: { toBeTypes: ['string'] },
+    ...positionedAxisTitleRules, ...axisStyleRules, ...legacyAxisRules,
     tickPadding: { toBe: 'non-negative number', test: v => Number.isFinite(v) && v >= 0 },
     tickTextRotate: { toBe: 'auto | number', test: v => v === 'auto' || Number.isFinite(v) },
-    tickColorType: { toBeOption: 'ColorType' }, tickTextColorType: { toBeOption: 'ColorType' } }),
+  }),
   setup: ({ context, svgG, layerParams$ }) => {
     const destroy$ = new Subject<void>()
     const root = select(svgG).append('g').attr('pointer-events', 'none').attr('dominant-baseline', 'central')
-    const grid = root.append('g')
-    const baseline = root.append('line').attr('class', 'domain').attr('shape-rendering', 'crispEdges')
-    const title = root.append('text').attr('text-anchor', 'end')
+    const grid = root.append('g').attr('class', 'time-axis')
     const time = root.append('g').attr('text-anchor', 'middle')
     const tasks = root.append('g').attr('text-anchor', 'end')
     combineLatest([context.timeline$, context.layout$, context.theme$, context.locale$, fontSizePxObservable(context.theme$), layerParams$])
@@ -63,9 +63,9 @@ export const TimeAxis = defineSVGLayer<Context, Plugin, TimelinePlotTimeAxisPara
             t.x - labels[i - 1].x >= (footprint([texts[i]], a) + footprint([texts[i - 1]], a)) / 2 + 4)) ?? -90
         const height = Math.max(fontSize, footprint(texts, angle, true))
         const y = layout.top + layout.height
-        const textY = y + p.tickPadding + height / 2
-        baseline.attr('x1', layout.left).attr('x2', layout.left + layout.width).attr('y1', y).attr('y2', y)
-          .attr('stroke', data.domain && p.axisLineVisible ? getColor(p.axisLineColorType, theme) : 'none')
+        const style = resolveAxisStyle(p, 'time')
+        const textY = y + p.tickPadding
+        const centerY = textY + height / 2
         let lastEnd = -Infinity
         const visible = labels.filter(t => {
           if (p.ticks !== 'auto') return true
@@ -76,27 +76,31 @@ export const TimeAxis = defineSVGLayer<Context, Plugin, TimelinePlotTimeAxisPara
         })
         const categories = data.categories.map((label, row) => ({ label, y: bounds.y(row) }))
         const widest = categories.reduce((w, c) => Math.max(w, measureTextWidth(c.label, fontSize)), 0)
-        const margin = footprint(texts, angle) / 2
-        context.updateAxisRequiredPadding('TimeAxis', { left: Math.ceil(Math.max(widest + 8, margin)), right: Math.ceil(Math.max(margin, p.title ? p.titleOffset[0] : 0)),
-          top: 0, bottom: Math.ceil(p.tickPadding + height + (p.title ? fontSize + Math.max(0, p.titleOffset[1]) + 4 : 0)) }, layout)
+        const margin = style.tickTextVisible ? footprint(texts, angle) / 2 : 0
+        const depth = Math.max(style.tickTextVisible && visible.length ? p.tickPadding + height : 0,
+          style.tickVisible && visible.length ? style.tickSize : 0)
         root.attr('font-size', fontSize).attr('fill', getColor(p.tickTextColorType, theme))
-        grid.selectAll('line').data(p.tickLineVisible ? visible : []).join('line')
-          .attr('x1', t => t.x).attr('x2', t => t.x).attr('y1', y).attr('y2', p.tickFullLine ? layout.top : y + 6)
-          .attr('stroke', getColor(p.tickColorType, theme)).attr('stroke-dasharray', p.tickLineDashArray)
-        title.attr('x', layout.left + layout.width + p.titleOffset[0]).attr('y', textY + height / 2 + fontSize / 2 + 4 + p.titleOffset[1])
-          .attr('fill', getColor(p.titleColorType, theme)).text(data.domain ? p.title : '')
-        time.selectAll('text').data(visible).join('text').attr('x', t => t.x)
-          .attr('y', textY).attr('transform', t => angle ? `rotate(${angle},${t.x},${textY})` : null)
+        grid.attr('transform', `translate(${layout.left},${y})`)
+        renderPositionedTicks(grid.node()!, visible.map(t => t.x - layout.left), {
+          style: data.domain ? style : { ...style, axisLineVisible: false }, theme,
+          horizontal: true, width: layout.width, height: layout.height
+        })
+        time.selectAll('text').data(style.tickTextVisible ? visible : []).join('text').attr('x', t => t.x)
+          .attr('y', textY).attr('transform', t => angle ? `rotate(${angle},${t.x},${centerY})` : null)
           .each(function (tick) {
             const lines = tick.label.split('\n')
             select(this).selectAll('tspan').data(lines).join('tspan').attr('x', tick.x)
-              .attr('y', (_, i) => textY + (i - (lines.length - 1) / 2) * fontSize).text(line => line)
+              .attr('y', (_, i) => centerY + (i - (lines.length - 1) / 2) * fontSize).text(line => line)
           })
+        const ticks = { left: Math.ceil(Math.max(widest + 8, margin)), right: Math.ceil(margin),
+          top: 0, bottom: Math.ceil(depth) }
+        context.updateAxisRequiredPadding('TimeAxis', renderAxisTitle(root.node()!,
+          data.domain ? p : { ...p, title: '' }, theme, layout, ticks, 'bottom'), layout)
         const step = Math.max(1, Math.ceil((fontSize + 2) / Math.max(1, bounds.rowHeight)))
         tasks.selectAll('text').data(categories.filter((_, i) => i % step === 0)).join('text')
           .attr('x', layout.left - 8).attr('y', c => c.y).text(c => c.label)
       })
-    return () => { destroy$.next(); root.remove(); context.updateAxisRequiredPadding('TimeAxis', null) }
+    return () => { destroy$.next(); clearAxisLines(grid.node()!); root.remove(); context.updateAxisRequiredPadding('TimeAxis', null) }
   }
 })
 

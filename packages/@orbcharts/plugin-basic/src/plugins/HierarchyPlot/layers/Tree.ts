@@ -1,9 +1,10 @@
-import { highlightOpacity } from '../../../utils/highlightOpacity'
+import { createTreeHighlight } from '../treeHighlight'
 import * as d3 from 'd3'
 import {
   combineLatest,
   map,
   debounceTime,
+  shareReplay,
   takeUntil,
   Subject
 } from 'rxjs'
@@ -16,7 +17,6 @@ import type {
 import { DEFAULT_HIERARCHY_PLOT_TREE_PARAMS } from '../defaults'
 import { getColor, getDatumColor, createClassName } from '../../../utils/orbchartsUtils'
 import { getD3TransitionEase } from '../../../utils/d3Utils'
-import type { GraphicStyles } from '../../../types/PluginParams'
 import { LAYER_INDEX_OF_GRAPHIC } from '../../../const/layerIndex'
 import {
   computeTreeLayout,
@@ -55,25 +55,6 @@ export function makeTreeLinkPath (
     .x(d => d.x)
     .y(d => d.y)
   return gen(link) ?? ''
-}
-
-function highlight ({
-  nodeSelection,
-  linkSelection,
-  ids,
-  styles,
-  linkOpacity
-}: {
-  nodeSelection: d3.Selection<SVGGElement, TreeNodeDatum, any, any>
-  linkSelection: d3.Selection<SVGPathElement, TreeLinkDatum, any, any>
-  ids: string[]
-  styles: GraphicStyles
-  linkOpacity: number
-}) {
-  const active = new Set(ids)
-  highlightOpacity(nodeSelection, active.size > 0, styles, d => !active.size || active.has(d.id) ? 1 : styles.unhighlightedOpacity)
-  highlightOpacity(linkSelection, active.size > 0, styles, d =>
-    !active.size || active.has(d.source.id) || active.has(d.target.id) ? linkOpacity : linkOpacity * styles.unhighlightedOpacity)
 }
 
 export const Tree = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginParams, HierarchyPlotTreeParams>({
@@ -130,8 +111,8 @@ export const Tree = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginP
         fontSizePx: context.fontSizePx$,
         styles: pluginParams$.pipe(map(p => p.styles))
       }).pipe(
-        takeUntil(destroy$),
         debounceTime(0),
+        takeUntil(destroy$),
         map(({ layout, visibleComputedData, layerParams, theme, fontSizePx, styles }) => {
           const tree = computeTreeLayout({
             layout,
@@ -160,14 +141,14 @@ export const Tree = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginP
                   .attr('fill', 'none')
                   .attr('stroke', linkStroke)
                   .attr('stroke-width', layerParams.linkWidth)
-                  .style('opacity', duration > 0 ? 0 : layerParams.linkOpacity)
+                  .style('opacity', duration > 0 ? 0 : 1)
                   .attr('d', d => makeTreeLinkPath(tree.layout, d))
                 if (duration > 0) {
                   path
                     .transition()
                     .duration(duration)
                     .ease(ease)
-                    .style('opacity', layerParams.linkOpacity)
+                    .style('opacity', 1)
                 }
                 return path
               },
@@ -180,11 +161,11 @@ export const Tree = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginP
                     .transition()
                     .duration(duration)
                     .ease(ease)
-                    .style('opacity', layerParams.linkOpacity)
+                    .style('opacity', 1)
                     .attr('d', d => makeTreeLinkPath(tree.layout, d))
                 } else {
                   update
-                    .style('opacity', layerParams.linkOpacity)
+                    .style('opacity', 1)
                     .attr('d', d => makeTreeLinkPath(tree.layout, d))
                 }
                 return update
@@ -240,9 +221,15 @@ export const Tree = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginP
               .data([d], item => item.id)
               .join('circle')
               .attr('class', circleClassName)
+              .attr('pointer-events', 'none')
               .attr('r', layerParams.nodeRadius)
               .attr('fill', item => item.datum.color)
               .attr('stroke', strokeColor)
+              .attr('stroke-width', layerParams.nodeStrokeWidth)
+
+            g.selectAll<SVGEllipseElement, TreeNodeDatum>('ellipse').data([d]).join('ellipse')
+              .attr('rx', layerParams.nodeRadius).attr('ry', layerParams.nodeRadius)
+              .attr('fill', 'transparent').attr('stroke', strokeColor === 'none' ? 'none' : 'transparent')
               .attr('stroke-width', layerParams.nodeStrokeWidth)
 
             const labelFill = getDatumColor({
@@ -269,9 +256,10 @@ export const Tree = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginP
           return {
             nodeSelection,
             linkSelection,
-            linkOpacity: layerParams.linkOpacity
+            layerParams
           }
-        })
+        }),
+        shareReplay({ bufferSize: 1, refCount: true })
       )
 
       rendered$.subscribe(({ nodeSelection }) => {
@@ -318,24 +306,24 @@ export const Tree = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginP
           })
       })
 
-      combineLatest({
-        rendered: rendered$,
-        highlight: context.treeHighlight$.pipe(map(data => data.map(d => d.id))),
-        styles: pluginParams$.pipe(map(p => p.styles))
-      }).pipe(
-        takeUntil(destroy$),
-        debounceTime(0)
-      ).subscribe(data => {
-        highlight({
-          nodeSelection: data.rendered.nodeSelection,
-          linkSelection: data.rendered.linkSelection,
-          ids: data.highlight,
-          styles: data.styles,
-          linkOpacity: data.rendered.linkOpacity
+      let redraw = () => {}
+      const motion = createTreeHighlight(() => redraw())
+      combineLatest([rendered$, context.treeHighlightState$, pluginParams$])
+        .pipe(takeUntil(destroy$)).subscribe(([{ nodeSelection, linkSelection, layerParams }, state, { styles }]) => {
+          redraw = () => {
+            // Keep highlight independent of the group's entry transition.
+            nodeSelection.select('circle')
+              .attr('opacity', d => motion.nodeOpacity(d.id))
+              .attr('r', d => motion.radius(d.id, layerParams.nodeRadius))
+              .attr('stroke-width', d => motion.strokeWidth(d.id, layerParams.nodeStrokeWidth))
+            nodeSelection.select('text').attr('opacity', d => motion.nodeOpacity(d.id))
+            linkSelection.attr('stroke-opacity', d => motion.linkOpacity(d.source.id, d.target.id, layerParams.linkOpacity))
+          }
+          motion.update(state, styles)
         })
-      })
 
       return () => {
+        motion.stop()
         destroy$.next(undefined)
       }
     },
@@ -350,7 +338,7 @@ export const Tree = defineLayer<HierarchyPlotExtendContext, HierarchyPlotPluginP
         layerParams$,
         theme$: context.theme$,
         fontSizePx$: context.fontSizePx$,
-        treeHighlight$: context.treeHighlight$,
+        treeHighlightState$: context.treeHighlightState$,
         styles$: pluginParams$.pipe(map(p => p.styles)),
         eventTrigger$: context.eventTrigger$
       })

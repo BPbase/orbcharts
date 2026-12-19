@@ -44,6 +44,8 @@ type EventType =
 
 ## EventData
 
+A mark’s `target` can include [model fields](/docs/advanced/data-models) and geometry computed by the Plugin. Check for a target before reading it.
+
 Each event carries an `EventData` object:
 
 ```ts
@@ -51,7 +53,7 @@ interface EventData<T = ModelType> {
   eventName:  EventType
   pluginName: string
   layerName:  string
-  target:     RenderDatumBase<T> | null
+  target:     RenderDatum<T> | null
   data?:      any
   tween?:     number   // 0–1 animation progress
   event?:     Event    // DOM event
@@ -63,7 +65,7 @@ interface EventData<T = ModelType> {
 | `eventName` | `EventType` | The kind of event |
 | `pluginName` | `string` | Name of the Plugin that fired the event |
 | `layerName` | `string` | Name of the Layer that fired the event |
-| `target` | `RenderDatumBase<T> \| null` | The data element for the event; `null` when there is none |
+| `target` | `RenderDatum<T> \| null` | The data element for the event; `null` when there is none |
 | `data` | `any` | Additional payload (depends on the event) |
 | `tween` | `number` | Animation progress, range 0–1 (only animation events such as `transitionMove`) |
 | `event` | `Event` | The original DOM event (if any) |

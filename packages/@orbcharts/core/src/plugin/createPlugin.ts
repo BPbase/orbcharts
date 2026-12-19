@@ -1,4 +1,4 @@
-import type { ChartContext, DeepPartial, DefinePluginConfig, ExtendableContext, PluginEntity } from '../types'
+import type { ChartContext, DeepPartial, DefinePluginConfig, ContextExtension, PluginEntity } from '../types'
 import {
   BehaviorSubject,
   combineLatest,
@@ -21,7 +21,7 @@ import { createOrbChartsErrorMessage, createValidatorErrorMessage, createValidat
 
 export const createPlugin = <
   ElementType extends 'svg' | 'canvas',
-  ExtendContext extends ExtendableContext,
+  ExtendContext extends ContextExtension,
   PluginParams extends Record<string, any>,
   AllLayerParams extends Record<string, any>
 >(elementType: ElementType, config: DefinePluginConfig<ExtendContext, PluginParams, AllLayerParams>, initPluginParams?: DeepPartial<PluginParams | AllLayerParams>): PluginEntity<ElementType, PluginParams, AllLayerParams> => {

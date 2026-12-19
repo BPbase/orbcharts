@@ -1,8 +1,14 @@
-import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
-import { axisTitleRules, renderAxisTitle } from '../../../utils/axisTitle'
+import { axisStyleRules, zeroLineRules } from '../../../utils/axis/validator'
+import { farTitlePosition } from '../../../utils/axis/titleLayout'
+import { axisPlacementObservable } from '../../../utils/axis/placement'
+import { resolveVisibility } from '../../../utils/axis/resolveParams'
+import { clearAxisLines, renderAxisLines } from '../../../utils/axis/renderLines'
+import { createHighlightValues } from '../../../../../../shared/highlightValues'
+import { hasHighlightMember, highlightStrokeWidth, POINT_RADIUS_INCREASE } from '../../../../../../shared/highlight'
+import { positionedAxisTitleRules, renderAxisTitle } from '../../../utils/axisTitle'
 import { axisBottom, axisLeft, extent, scaleLinear, select } from 'd3'
-import { combineLatest } from 'rxjs'
-import { defineLayer, defineSVGLayer, prepareCanvasContext, validateObject } from '@orbcharts/core'
+import { combineLatest, debounceTime } from 'rxjs'
+import { defineLayer, defineSVGLayer, getExplicitLayerParams, prepareCanvasContext, validateObject } from '@orbcharts/core'
 import type { LayerSetupProps } from '@orbcharts/core'
 import type { ComputedDatumGrid as Datum } from '../../../types/ComputedData'
 import type { Layout } from '../../../types/PluginParams'
@@ -33,7 +39,7 @@ export const RacingAxes = defineSVGLayer<Context, Plugin, RacingPlotRacingAxesPa
     if (result.status === 'error') return result
     for (const axis of [p.xAxis, p.yAxis]) {
       if (axis !== undefined) {
-        const result = validateObject(axis, axisTitleRules)
+        const result = validateObject(axis, { ...positionedAxisTitleRules, ...axisStyleRules, ...(axis === p.yAxis ? zeroLineRules : {}) })
         if (result.status === 'error') return result
       }
     }
@@ -42,36 +48,57 @@ export const RacingAxes = defineSVGLayer<Context, Plugin, RacingPlotRacingAxesPa
   setup: ({ svgG, context, layerParams$ }) => {
     const root = select(svgG)
     const xTitle = root.append('g'), yTitle = root.append('g')
-    const vertical = root.append('g')
-    const horizontal = root.append('g')
-    const sub = combineLatest([context.computedData$, context.layout$, context.theme$, layerParams$]).subscribe(([data, layout, theme, params]) => {
-      const { x, y } = scales(data, layout)
-      const labels = data[0] ?? []
-      const stride = Math.max(1, Math.ceil(labels.length / Math.max(1, Math.floor(layout.width / 76))))
-      const bottom = layout.top + layout.height
-      const right = layout.left + layout.width
-      horizontal.attr('transform', `translate(0,${bottom})`)
-        .call(axisBottom(x).tickSizeOuter(0).tickSizeInner(6).tickPadding(params.tickPadding - 6)
-          .tickValues(labels.map((_, i) => i).filter(i => i % stride === 0)).tickFormat(i => labels[Number(i)].category))
-      vertical.attr('transform', `translate(${layout.left},0)`)
-        .call(axisLeft(y).ticks(5).tickSizeInner(-layout.width).tickSizeOuter(0).tickPadding(params.tickPadding))
-      root.selectAll('.domain').attr('stroke', getColor('primary', theme)).attr('shape-rendering', 'crispEdges')
-      root.selectAll('.tick line').attr('stroke', getColor('secondary', theme)).attr('pointer-events', 'none')
-      root.selectAll('.tick text').attr('font-size', theme.fontSize).attr('fill', getColor('primary', theme))
-      const h = horizontal.node()!.getBBox()
-      const v = vertical.node()!.getBBox()
-      const outerGap = 6
-      const ticks = {
-        top: outerGap + Math.ceil(Math.max(0, layout.top - v.y)),
-        right: outerGap + Math.ceil(Math.max(0, h.x + h.width - right)),
-        left: outerGap + Math.ceil(Math.max(0, -v.x, layout.left - h.x)),
-        bottom: outerGap + Math.ceil(Math.max(0, h.y + h.height, v.y + v.height - bottom))
-      }
-      const xPadding = renderAxisTitle(xTitle.node()!, params.xAxis, theme, layout, ticks, 'bottom')
-      const yPadding = renderAxisTitle(yTitle.node()!, params.yAxis, theme, layout, xPadding, 'left')
-      context.updateAxisRequiredPadding('RacingAxes', yPadding)
-    })
-    return () => { sub.unsubscribe(); xTitle.remove(); yTitle.remove(); horizontal.remove(); vertical.remove(); context.updateAxisRequiredPadding('RacingAxes', null) }
+    const vertical = root.append('g').attr('class', 'y-axis')
+    const horizontal = root.append('g').attr('class', 'x-axis')
+    const placement$ = axisPlacementObservable(context.plugins$, context.axisOwner, 'RacingY')
+    const sub = combineLatest([context.computedData$, context.layout$, context.theme$, layerParams$, placement$])
+      .pipe(debounceTime(0)).subscribe(([data, layout, theme, params, placement]) => {
+        const { width, height, left, top } = layout
+        const { x, y } = scales(data, { ...layout, left: 0, top: 0 })
+        const explicit = getExplicitLayerParams(params)
+        const xStyle = { ...params.xAxis, ...resolveVisibility(params.xAxis, 'discrete'),
+          tickPadding: explicit.xAxis?.tickPadding ?? params.tickPadding }
+        const yStyle = { ...params.yAxis, ...resolveVisibility(params.yAxis, placement.roles[0]),
+          tickPadding: explicit.yAxis?.tickPadding ?? params.tickPadding }
+        const labels = data[0] ?? []
+        const stride = Math.max(1, Math.ceil(labels.length / Math.max(1, Math.floor(width / 76))))
+        horizontal.attr('transform', `translate(${left},${top + height})`)
+          .call(axisBottom(x).offset(0).tickSize(0).tickPadding(xStyle.tickPadding)
+            .tickValues(labels.map((_, i) => i).filter(i => i % stride === 0)).tickFormat(i => labels[Number(i)].category))
+          .attr('color', getColor(xStyle.tickTextColorType, theme)).attr('font-size', theme.fontSize)
+        vertical.attr('transform', `translate(${left},${top})`)
+          .call(axisLeft(y).offset(0).ticks(5).tickSize(0).tickPadding(yStyle.tickPadding))
+          .attr('color', getColor(yStyle.tickTextColorType, theme)).attr('font-size', theme.fontSize)
+        const common = { width, height, theme, duration: 0, tickScale: 1 }
+        renderAxisLines(horizontal.node()!, [horizontal.node()!], {
+          ...common, style: xStyle, horizontal: true, bottom: true, scale: x
+        })
+        renderAxisLines(vertical.node()!, [vertical.node()!], {
+          ...common, style: yStyle, horizontal: false, scale: y
+        })
+        const h = horizontal.node()!.getBBox()
+        const v = vertical.node()!.getBBox()
+        const outerGap = 6
+        const ticks = {
+          top: outerGap + Math.ceil(Math.max(0, -v.y)),
+          right: outerGap + Math.ceil(Math.max(0, h.x + h.width - width)),
+          left: outerGap + Math.ceil(Math.max(0, -v.x, -h.x)),
+          bottom: outerGap + Math.ceil(Math.max(0, h.y + h.height, v.y + v.height - height))
+        }
+        const xPadding = renderAxisTitle(xTitle.node()!, params.xAxis, theme, layout, ticks, 'bottom', farTitlePosition('left'))
+        const yPadding = renderAxisTitle(yTitle.node()!, params.yAxis, theme, layout, xPadding, 'left', farTitlePosition('bottom'))
+        context.updateAxisRequiredPadding('RacingAxes', yPadding, layout)
+      })
+    return () => {
+      sub.unsubscribe()
+      clearAxisLines(horizontal.node()!)
+      clearAxisLines(vertical.node()!)
+      xTitle.remove()
+      yTitle.remove()
+      horizontal.remove()
+      vertical.remove()
+      context.updateAxisRequiredPadding('RacingAxes', null)
+    }
   }
 })
 
@@ -106,18 +133,18 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
     isSameTarget: (a, b) => a.datum.id === b.datum.id, emit: (name, p, e) => emit(name, p.datum, e)
   })
   let redraw = () => {}
-  const motion = createHighlightMotion(() => redraw())
+  const motion = createHighlightValues(() => redraw())
+  let previousIds: ReadonlySet<string> = new Set()
+  let previousDirect: string | null = null
   let raf = 0
-  const sub = combineLatest({
-    data: context.computedData$, layout: context.layout$, frame: context.currentFrameIndex$,
-    playing: context.playing$, params: props.layerParams$, size: context.size$, font: context.fontSizePx$,
-    theme: context.theme$, plugin: props.pluginParams$, highlight: context.gridHighlight$
-  }).subscribe(({ data, layout, frame, playing, params, size, font, theme, plugin, highlight }) => {
-    cancelAnimationFrame(raf)
-    const { x, y } = scales(data, layout)
-    const active = new Set(highlight.map(d => d.series))
-    motion.update([...active], plugin.styles)
-    const labelOffset = params.pointVisible ? Math.max(6, params.pointRadius + params.pointStrokeWidth / 2 + 2) : 6
+  const tipLabelOffset = (params: Params) => params.pointVisible
+    ? Math.max(6, params.pointRadius + params.pointStrokeWidth / 2 + 2) : 6
+  // Reserve the widest tip before releasing the first frame. Measuring on the
+  // drawing stream would resize the plot immediately after playback starts.
+  const measure = combineLatest({
+    data: context.computedData$, params: props.layerParams$, font: context.fontSizePx$
+  }).subscribe(({ data, params, font }) => {
+    const labelOffset = tipLabelOffset(params)
     let right = 0
     if (params.labelVisible) {
       for (const row of data) {
@@ -127,41 +154,75 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
       }
     }
     context.updateAxisRequiredPadding('RacingLine', { top: font, left: 0, bottom: font, right: Math.ceil(right) })
-    const series = data.filter(row => row.some(d => d.visible && d.value != null))
+  })
+  const sub = combineLatest({
+    data: context.computedData$, layout: context.graphicLayout$, frame: context.currentFrameIndex$,
+    playing: context.playing$, params: props.layerParams$, size: context.size$, font: context.fontSizePx$,
+    theme: context.theme$, plugin: props.pluginParams$, highlight: context.gridHighlightState$
+  }).subscribe(({ data, layout, frame, playing, params, size, font, theme, plugin, highlight }) => {
+    cancelAnimationFrame(raf)
+    const { x, y } = scales(data, layout)
+    const { ids, directId } = highlight
+    const opacity = (id: string, selected: boolean) => motion.value('alpha:' + id,
+      !ids.size || selected ? 1 : plugin.styles.unhighlightedOpacity)
+    const labelOffset = tipLabelOffset(params)
+    const series = data.map(row => {
+      const segments: Datum[][] = []
+      for (let i = 0; i < row.length && i <= frame; i++) {
+        const d = row[i]
+        if (!d.visible || d.value == null) continue
+        if (!i || !row[i - 1].visible || row[i - 1].value == null) segments.push([])
+        segments[segments.length - 1].push(d)
+      }
+      // The label and tip identify the series, even when a historical sample is hit.
+      const selected = segments.some(segment => hasHighlightMember(segment, ids))
+      return { row, segments, selected }
+    }).filter(s => s.segments.length)
     function draw() {
       cancelAnimationFrame(raf)
+      motion.beginFrame()
       const fraction = context.frameProgress()
       hits = []
-      const lines = series.map(row => {
-        let path = '', connected = false
+      const lines = series.map(({ row, segments, selected: seriesSelected }) => {
         let tip: Point | undefined
-        for (let i = 0; i <= frame && i < row.length; i++) {
-          const d = row[i]
-          if (!d.visible || d.value == null) { connected = false; tip = undefined; continue }
-          tip = { x: x(i), y: y(d.value), datum: d }
-          path += `${connected ? 'L' : 'M'}${tip.x},${tip.y}`
-          hits.push({ ...tip, key: `history:${d.id}`, radius: 6 })
-          connected = true
-        }
-        const next = row[frame + 1]
-        let value = tip?.datum.value ?? 0
-        if (tip && next?.visible && next.value != null && fraction > 0) {
-          value += fraction * (next.value - value)
-          tip = { ...tip, x: x(frame + fraction), y: y(value) }
-          path += `L${tip.x},${tip.y}`
-        }
+        let value = 0
+        const paths = segments.map(segment => {
+          const id = segment[0].id
+          const selected = hasHighlightMember(segment, ids)
+          let path = ''
+          for (const d of segment) {
+            const point = { x: x(d.categoryIndex), y: y(d.value!), datum: d }
+            path += `${path ? 'L' : 'M'}${point.x},${point.y}`
+            hits.push({ ...point, key: `history:${d.id}`, radius: 6 })
+            if (d === row[frame]) {
+              tip = point
+              value = d.value!
+              const next = row[frame + 1]
+              if (next?.visible && next.value != null && fraction > 0) {
+                value += fraction * (next.value - value)
+                tip = { ...point, x: x(frame + fraction), y: y(value) }
+                path += `L${tip.x},${tip.y}`
+              }
+            }
+          }
+          return { id, path, opacity: opacity('path:' + id, selected),
+            width: motion.value('width:' + id, highlightStrokeWidth(params.strokeWidth, Number(selected))) }
+        })
         const datum = tip?.datum ?? row[0]
         const showPoint = !!tip && params.pointVisible && params.pointRadius > 0 &&
-          (!params.pointOnlyShowHighlighted || active.has(datum.series))
+          (!params.pointOnlyShowHighlighted || seriesSelected)
         if (showPoint && tip) {
           hits.push({ ...tip, key: `tip:${datum.series}`, radius: Math.max(6, params.pointRadius + params.pointStrokeWidth / 2) })
         }
-        return { id: row[0].series, path, tip, showPoint,
+        const emphasis = motion.value('tip:' + datum.id, Number(datum.id === directId))
+        return { id: row[0].series, paths, tip, showPoint,
+          radius: params.pointRadius + POINT_RADIUS_INCREASE * emphasis,
+          strokeWidth: highlightStrokeWidth(params.pointStrokeWidth, emphasis),
           fill: getDatumColor({ datum, colorType: params.pointFillColorType, theme }),
           stroke: getDatumColor({ datum, colorType: params.pointStrokeColorType, theme }),
           labelY: tip?.y ?? 0,
           label: row[0].series + ' ' + Number(value.toFixed(1)), color: row[0].color,
-          opacity: motion.getOpacity(row[0].series) }
+          opacity: opacity('tip:' + datum.series, seriesSelected) }
       })
       const labels = lines.filter(d => d.tip).sort((a, b) => a.labelY - b.labelY)
       const step = Math.min(font, layout.height / Math.max(1, labels.length))
@@ -174,16 +235,20 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
         const groups = svg.selectAll<SVGGElement, typeof lines[number]>('g.series').data(lines, d => d.id)
           .join(enter => {
             const g = enter.append('g').attr('class', 'series')
-            g.append('path').attr('fill', 'none')
+            g.append('g').attr('class', 'segments')
             g.append('circle')
             g.append('text').attr('dominant-baseline', 'middle')
             return g
-          }).attr('opacity', d => d.opacity)
-        groups.select('path').attr('d', d => d.path).attr('stroke', d => d.color).attr('stroke-width', params.strokeWidth)
-        groups.select('circle').attr('display', d => d.showPoint ? null : 'none').attr('r', params.pointRadius).attr('cx', d => d.tip?.x ?? 0)
+          }).attr('pointer-events', 'none')
+        groups.select('g.segments').each(function (line) {
+          select(this).selectAll<SVGPathElement, typeof line.paths[number]>('path').data(line.paths, d => d.id)
+            .join('path').attr('d', d => d.path).attr('stroke', line.color).attr('fill', 'none')
+            .attr('stroke-width', d => d.width).attr('opacity', d => d.opacity)
+        })
+        groups.select('circle').attr('display', d => d.showPoint ? null : 'none').attr('r', d => d.radius).attr('opacity', d => d.opacity).attr('cx', d => d.tip?.x ?? 0)
           .attr('cy', d => d.tip?.y ?? 0).attr('fill', d => d.fill)
-          .attr('stroke', d => d.stroke).attr('stroke-width', params.pointStrokeWidth)
-        groups.select('text').attr('x', d => (d.tip?.x ?? 0) + labelOffset).attr('y', d => d.labelY)
+          .attr('stroke', d => d.stroke).attr('stroke-width', d => d.strokeWidth)
+        groups.select('text').attr('opacity', d => d.opacity).attr('x', d => (d.tip?.x ?? 0) + labelOffset).attr('y', d => d.labelY)
           .attr('font-size', font).attr('fill', getColor('primary', theme)).text(d => params.labelVisible && d.tip ? d.label : '')
         svg.selectAll<SVGCircleElement, Hit>('circle.hit').data(hits, p => p.key).join('circle')
           .attr('class', 'hit').attr('r', p => p.radius).attr('fill', 'transparent').attr('cx', p => p.x).attr('cy', p => p.y)
@@ -192,21 +257,24 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
         const ctx = prepareCanvasContext(canvas, size)
         if (ctx) for (const d of lines) {
           ctx.save()
-          ctx.globalAlpha = d.opacity
           ctx.strokeStyle = ctx.fillStyle = d.color
-          ctx.lineWidth = params.strokeWidth
-          ctx.stroke(new Path2D(d.path))
+          for (const path of d.paths) {
+            ctx.globalAlpha = path.opacity
+            ctx.lineWidth = path.width
+            ctx.stroke(new Path2D(path.path))
+          }
+          ctx.globalAlpha = d.opacity
           if (d.tip) {
             if (d.showPoint) {
               ctx.beginPath()
-              ctx.arc(d.tip.x, d.tip.y, params.pointRadius, 0, 2 * Math.PI)
+              ctx.arc(d.tip.x, d.tip.y, d.radius, 0, 2 * Math.PI)
               if (d.fill !== 'none') {
                 ctx.fillStyle = d.fill
                 ctx.fill()
               }
               if (params.pointStrokeWidth > 0 && d.stroke !== 'none') {
                 ctx.strokeStyle = d.stroke
-                ctx.lineWidth = params.pointStrokeWidth
+                ctx.lineWidth = d.strokeWidth
                 ctx.stroke()
               }
             }
@@ -223,7 +291,14 @@ function setup(props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Params>
       if (playing && frame < (data[0]?.length ?? 0) - 1) raf = requestAnimationFrame(draw)
     }
     redraw = draw
-    draw()
+    // Playback and layout updates must not restart an in-progress highlight.
+    if (directId === previousDirect && ids.size === previousIds.size && [...ids].every(id => previousIds.has(id))) {
+      draw()
+    } else {
+      previousIds = ids
+      previousDirect = directId
+      motion.update(ids.size ? plugin.styles.highlightEnterDuration : plugin.styles.highlightLeaveDuration)
+    }
   })
-  return () => { motion.stop(); cancelAnimationFrame(raf); sub.unsubscribe(); svg?.remove(); hover?.destroy(); context.updateAxisRequiredPadding('RacingLine', null) }
+  return () => { motion.stop(); cancelAnimationFrame(raf); measure.unsubscribe(); sub.unsubscribe(); svg?.remove(); hover?.destroy(); context.updateAxisRequiredPadding('RacingLine', null) }
 }

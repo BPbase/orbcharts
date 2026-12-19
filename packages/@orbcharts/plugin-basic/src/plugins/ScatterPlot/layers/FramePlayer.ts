@@ -69,6 +69,7 @@ export const FramePlayer = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotP
       player.destroy()
       destroy$.next()
       context.setFrame(null)
+      label.remove()
       button.remove()
     }
   }

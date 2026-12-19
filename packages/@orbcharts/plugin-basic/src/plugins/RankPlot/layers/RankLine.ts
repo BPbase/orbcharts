@@ -1,3 +1,5 @@
+import { createSegmentHighlight } from '../../../baseLayers/segmentHighlight'
+import { hasHighlightMember } from '../../../../../../shared/highlight'
 import { createProjectionDuration } from '../../../utils/projectionDuration'
 import * as d3 from 'd3'
 import {
@@ -123,37 +125,13 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
             .attr('height', d => d.height)
         })
 
-      let currentOpacity = DEFAULT_RANK_PLOT_RANK_LINE_PARAMS.opacity
-      let currentHighlightedSeries = new Set<string>()
-      let currentUnhighlightedOpacity = 0.3
-
-      const applyHighlight = (duration: number) => {
-        const seriesGroups = containerG.selectAll<SVGGElement, RankLineSeriesDatum>(`g.${seriesGClassName}`)
-        seriesGroups.interrupt('highlight')
-
-        if (currentHighlightedSeries.size === 0) {
-          if (duration) {
-            seriesGroups
-              .transition('highlight')
-              .duration(duration)
-              .style('opacity', currentOpacity)
-          } else {
-            seriesGroups.style('opacity', currentOpacity)
-          }
-          return
-        }
-
-        seriesGroups.each(function (d) {
-          const isHighlighted = currentHighlightedSeries.has(d.series)
-          const sel = d3.select(this)
-          const target = isHighlighted ? 1 : currentUnhighlightedOpacity
-          if (duration) sel.transition('highlight').duration(duration).style('opacity', target)
-          else sel.style('opacity', target)
-          if (isHighlighted) {
-            sel.raise()
-          }
-        })
-      }
+      const rendered$ = new Subject<RankLineSeriesDatum[]>()
+      let params = DEFAULT_RANK_PLOT_RANK_LINE_PARAMS
+      const motion = createSegmentHighlight(() => {
+        containerG.selectAll<SVGPathElement, RankLinePoint[]>(`path.${pathClassName}`)
+          .style('opacity', seg => motion.opacity(seg, params.opacity, params.opacity > 0 ? 1 : 0))
+          .attr('stroke-width', seg => motion.width(seg, params.lineWidth))
+      })
 
       const styles$ = pluginParams$.pipe(map(p => p.styles))
 
@@ -172,7 +150,7 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
         takeUntil(destroy$),
         debounceTime(0)
       ).subscribe(data => {
-        currentOpacity = data.layerParams.opacity
+        params = data.layerParams
         const seriesList = computeRankLineSeries({
           rankedSeriesData: data.rankedSeriesData,
           rankMode: data.rankMode,
@@ -192,8 +170,7 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
           .join(
             enter => enter
               .append('g')
-              .classed(seriesGClassName, true)
-              .style('opacity', currentOpacity),
+              .classed(seriesGClassName, true),
             update => update,
             exit => exit.remove()
           )
@@ -210,7 +187,7 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
                 .attr('fill', 'none')
                 .attr('stroke-linecap', 'round')
                 .attr('stroke-linejoin', 'round')
-                .attr('pointer-events', 'visibleStroke')
+                .attr('pointer-events', 'none')
                 .style('cursor', 'pointer')
                 .attr('d', seg => lineGen(seg) ?? ''),
               update => update,
@@ -219,14 +196,15 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
             .attr('stroke', seriesDatum.color)
             .attr('stroke-width', data.layerParams.lineWidth)
 
-          if (duration > 0) {
-            paths
-              .transition()
-              .duration(duration)
-              .ease(ease)
-              .attr('d', seg => lineGen(seg) ?? '')
-          } else {
-            paths.attr('d', seg => lineGen(seg) ?? '')
+          const hits = d3.select(this).selectAll<SVGPathElement, RankLinePoint[]>('path.hit')
+            .data(validSegments).join(enter => enter.append('path').attr('class', 'hit')
+              .attr('d', seg => lineGen(seg) ?? ''))
+            .attr('stroke', 'transparent').attr('fill', 'none').style('cursor', 'pointer')
+            .attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
+            .attr('stroke-width', Math.max(data.layerParams.lineWidth, 6))
+          for (const lines of [paths, hits]) {
+            if (duration > 0) lines.transition().duration(duration).ease(ease).attr('d', seg => lineGen(seg) ?? '')
+            else lines.attr('d', seg => lineGen(seg) ?? '')
           }
 
           const emitPointer = (eventName: 'mouseover' | 'mousemove' | 'mouseout' | 'click', event: MouseEvent, seg: RankLinePoint[]) => {
@@ -243,30 +221,26 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
             })
           }
 
-          paths
+          hits
             .on('mouseover', (event: MouseEvent, seg) => emitPointer('mouseover', event, seg))
             .on('mousemove', (event: MouseEvent, seg) => emitPointer('mousemove', event, seg))
             .on('mouseout', (event: MouseEvent, seg) => emitPointer('mouseout', event, seg))
             .on('click', (event: MouseEvent, seg) => emitPointer('click', event, seg))
         })
 
-        applyHighlight(0)
+        rendered$.next(seriesList)
       })
 
-      combineLatest({
-        highlightSeries: context.gridHighlight$.pipe(map(list => Array.from(new Set(list.map(d => d.series))))),
-        styles: styles$
-      }).pipe(
-        takeUntil(destroy$),
-        debounceTime(0)
-      ).subscribe(data => {
-        const hadHighlight = currentHighlightedSeries.size > 0
-        currentHighlightedSeries = new Set(data.highlightSeries)
-        currentUnhighlightedOpacity = data.styles.unhighlightedOpacity
-        applyHighlight(currentHighlightedSeries.size ? data.styles.highlightEnterDuration : hadHighlight ? data.styles.highlightLeaveDuration : 0)
-      })
+      combineLatest([rendered$, context.gridHighlightState$, styles$]).pipe(takeUntil(destroy$))
+        .subscribe(([series, state, styles]) => {
+          containerG.selectAll<SVGGElement, RankLineSeriesDatum>(`g.${seriesGClassName}`)
+            .data(series, s => s.series).order()
+            .filter(s => s.segments.some(seg => hasHighlightMember(seg, state.ids))).raise()
+          motion.update(series.flatMap(s => s.segments), state, styles)
+        })
 
       return () => {
+        motion.stop()
         destroy$.next()
         destroy$.complete()
       }
@@ -288,7 +262,7 @@ export const RankLine = defineLayer<RankPlotExtendContext, RankPlotPluginParams,
         ordinalScale$: context.ordinalScale$,
         layerParams$,
         styles$: pluginParams$.pipe(map(params => params.styles)),
-        gridHighlight$: context.gridHighlight$,
+        gridHighlightState$: context.gridHighlightState$,
         eventTrigger$: context.eventTrigger$
       })
     }

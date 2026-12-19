@@ -11,9 +11,9 @@ related:
 
 # Encoding
 
-`Encoding` is OrbCharts' "field-mapping layer": it determines which field in `RawData` maps to which of the chart's **data dimensions** (dataset, series, category, value, etc.), and lets you rename fields, sort, and aggregate along the way. In other words, instead of rewriting your data to fit the chart, you use Encoding to **map** your existing data in.
+Use `encoding` to select source columns, sort rows, aggregate measures and assign colors. Start with [Mapping fields](/docs/data-formats/mapping) for a worked example.
 
-Encoding is passed through the `encoding` option when creating a chart, and can also be adjusted later with `chart.updateEncoding()`. For the data's own format, see [Data formats overview](/docs/data-formats/overview).
+Pass `encoding` when creating the chart and use `chart.updateEncoding()` for partial updates.
 
 ## Encoding structure
 
@@ -42,7 +42,7 @@ interface Encoding {
 
 | Dimension | Purpose | `from` default | `sort` default |
 |---|---|---|---|
-| `dataset` | Dataset grouping (2D `RawData`) | `'dataset'` | `'original'` |
+| `dataset` | [Dataset grouping](/docs/data-formats/datasets) | `'dataset'` | `'original'` |
 | `series` | Series grouping (often used for color, legend) | `'series'` | `'original'` |
 | `category` | Category grouping (often used for axes) | `'category'` | `'original'` |
 | `value` | The numeric field | `'value'` | `'original'` |
@@ -142,9 +142,9 @@ const chart = new OrbCharts(el, {
   },
   plugins: [
     // Left axis: revenue bars
-    new GridPlot({ visibleFilter: d => d.series === 'Revenue', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+    new GridPlot({ visibleSeries: ['Revenue'], Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
     // Right axis: growth-rate line
-    new GridPlot({ visibleFilter: d => d.series === 'Growth rate', Line: {}, ValueAxis: { opposite: true } }),
+    new GridPlot({ visibleSeries: ['Growth rate'], Line: {}, ValueAxis: { opposite: true } }),
     new Legend()
   ]
 })
@@ -160,8 +160,8 @@ The data Plugins receive after unpivoting:
 | 2026-02 | Growth rate | 0.12 |
 
 - Each row expands into one record per `fold` item, in order: the series is the `name` and the value is the `from` field's value (`null` if not a number). `value.from` is ignored. Colors, [Legend](/docs/plugins/legend), and [Tooltip](/docs/plugins/tooltip) all distinguish the kinds of values.
-- Use `visibleFilter` to have different Plugins draw different values. GridPlot's value axis is computed only from the visible data, so this makes a dual-axis chart (set `opposite: true` on the second ValueAxis).
-- Only series and grid data are affected (GridPlot, PartitionPlot, RacingPlot, RankPlot, etc.); multivariate (ScatterPlot, RangePlot), graph, and tree data are not. For example, a stock chart can declare open/high/low/close in `multivariate` for the candlesticks and unpivot volume and moving averages with `fold`.
+- Use `visibleSeries` to have different Plugins draw different values. GridPlot's value axis is computed only from the visible data, so this makes a dual-axis chart (set `opposite: true` on the second ValueAxis).
+- `fold` applies to charts such as GridPlot, PartitionPlot, RacingPlot and RankPlot that read the `series` or `grid` [models](/docs/advanced/data-models). Other models keep the original columns. A stock chart can read OHLC with `multivariate` while unfolding volume and moving averages with `fold`.
 - When the data also has a series field (for example several stocks in one table), the series name is "original series + space + name", such as `'2330 MA20'`. With `series.ignore: true`, only `name` is used.
 - With `series.sort: 'original'`, series follow the `fold` order; to specify an order, use the unpivoted names. `value.aggregate` and `value.sort` apply within each series as usual.
 - When the raw data has an `id`, the unpivoted id is `` `${id}-${name}` ``. As a result, id-based highlighting across Plugins (`highlightTarget: 'datum'`) doesn't match multivariate data; use `'category'` for stock charts.
@@ -174,9 +174,8 @@ When your data's field names differ from the defaults, point `from` at the actua
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
 import { OrbCharts } from '@orbcharts/core'
-import type { RawData } from '@orbcharts/core'
 
-const data: RawData = [
+const data = [
   { series: 'A', amount: 30 },
   { series: 'B', amount: 70 },
 ]
@@ -265,7 +264,7 @@ Available aggregations:
 
 `dataset`, `series`, and `category` can each be set to `ignore: true`, meaning the corresponding raw field is never read during processing — every row is treated as belonging to the same group on that dimension.
 
-> **Note**: Setting `ignore: true` on its own does **not** merge any data — it only makes rows that used to be in different groups fall into the same group; each row still produces its own ModelData entry. It's `value.aggregate` that actually merges rows within a group into one. In other words, `ignore` decides "what counts as the same group," and `aggregate` decides "whether — and how — to merge rows within that group." You need **both** set together to get the "ignore a dimension, merge the data" effect.
+> `ignore` determines group membership. To combine the values in a group, set `value.aggregate` on plots that support aggregation.
 
 A common scenario: the same series × category data should show every series × category combination separately in a bar chart, but sum across categories per series when switched to a pie chart:
 
@@ -280,7 +279,7 @@ chart.updateEncoding({
 })
 ```
 
-For an ignored dimension, the corresponding field in the output ModelData (e.g. `category`/`categoryIndex`) will be an empty string / `0`, meaning "not applicable."
+In the resulting [model](/docs/advanced/data-models), ignoring category sets `category` to an empty string and `categoryIndex` to `0`.
 
 ## Adjusting at runtime
 
@@ -294,5 +293,5 @@ See `updateEncoding` / `forceReplaceEncoding` / `getEncoding` on the [OrbCharts 
 
 ## Related
 
-- [Data formats overview](/docs/data-formats/overview) — `RawData` fields and each dimension's format
+- [Data fields](/docs/data-formats/fields) — uses and types of `RawData` fields
 - [OrbCharts Class](/docs/api/orbcharts-class) — `updateEncoding` and related methods

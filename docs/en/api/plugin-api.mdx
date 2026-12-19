@@ -31,7 +31,7 @@ The rules:
 2. If you specify **no Layers at all** (e.g. `new GridPlot()`), the Plugin's **system default Layers** are shown (each Plugin page states its defaults).
 3. Plugin-level params (such as `direction`, `styles`, `container`) are **not** Layer names and don't affect which Layers are shown.
 
-> **Tip**: Layer names are always capitalized (`Bar`, `ValueAxis`); Plugin-level params are lowercase (`direction`, `separateSeries`). Both can appear in the same params object.
+> **Tip**: Layer names are always capitalized (`Bar`, `ValueAxis`); Plugin-level params are lowercase (`direction`, `separateBy`). Both can appear in the same params object.
 
 ### Switching Layers dynamically
 
@@ -92,19 +92,21 @@ The following parameter types appear in most chart Plugins. Each Plugin may have
 
 ### `styles` (GraphicStyles)
 
-Controls padding, highlight behavior, and animation—the shared visual styles across all chart Plugins.
+Controls padding, [highlighting and dimming](/docs/guides/highlight), and animation. Available fields vary by Plugin.
 
 | Property | Type | Description |
 |---|---|---|
 | `padding` | `{ top, right, bottom, left }` | Plotting-area padding: pixels, or a percentage string relative to the chart width (left/right) or height (top/bottom), such as `'30%'` (useful for arranging panels, see [Multiple panels and shared category axes](#multiple-panels-and-shared-category-axes-categorylink)); a minimum that is enlarged automatically when needed (see "Automatic padding" below) |
-| `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | The unit that triggers highlight |
-| `highlightDefault` | `string \| null` | The default highlighted target id |
-| `unhighlightedOpacity` | `number` | Opacity of non-highlighted items |
+| `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | Selection scope. [NetworkPlot](/docs/plugins/network-plot) also supports and defaults to `'adjacent'`. |
+| `highlightDefault` | `string \| null` | Selection restored on pointer exit. Defaults to `null`. Matching varies by Plugin. FlowPlot and SetPlot accept an ID or series name. |
+| `unhighlightedOpacity` | `number` | Opacity cap for unrelated marks, default `0.3`. Lower opacities stay unchanged. |
 | `transitionDuration` | `number` | Mark entry and geometry changes when updating data or parameters (500 ms) |
 | `viewportTransitionDuration` | `number` | Marks and axes moving to a new viewport during zoom or pan (100 ms) |
 | `highlightEnterDuration` | `number` | Entering or switching highlight targets (0 ms) |
 | `highlightLeaveDuration` | `number` | Restoring the original appearance when clearing a highlight (200 ms) |
 | `transitionEase` | `string` | Animation easing (D3 ease name, e.g. `'easeCubic'`) |
+
+Most plots default to `highlightTarget: 'datum'`. Pointer events and Tooltip updates continue in `'none'` mode. [FlowPlot](/docs/plugins/flow-plot) and [SetPlot](/docs/plugins/set-plot) retain the ID-based `'group'` option. SetPlot also matches `'category'` by ID. [WordCloudPlot](/docs/plugins/word-cloud-plot) always selects individual words and has no `highlightTarget` or `highlightDefault`.
 
 > [Animation settings](/docs/guides/animation)
 
@@ -136,9 +138,21 @@ Axis tick params use `'auto'` to let the library decide based on available space
 
 Tick text that extends past the ends of an axis (for example rotated labels, or long labels at the end positions) is measured from the actual rendering after the tick animation ends, so the layout may adjust once more after the first render; when dragging with CategoryZoom, the labels at the ends can change and the side padding may adjust accordingly.
 
+### `separateBy`
+
+`datasetIndex` selects one dataset. `separateBy` groups its observations into panels. The plugins below default to `'none'`, which combines all observations in one plot. `ScatterPlotWithHexbin` supports the same modes as ScatterPlot.
+
+| Plugin | Faceting modes | Contents of each panel |
+|---|---|---|
+| [GridPlot](/docs/plugins/grid-plot), [RangePlot](/docs/plugins/range-plot) | `'series'` | One series with a shared category order. |
+| [ScatterPlot](/docs/plugins/scatter-plot) | `'series'`, `'category'` | Observations for one series or category. A category can contain multiple series. |
+| [PartitionPlot](/docs/plugins/partition-plot) | `'series'`, `'category'`, `'name'` | Items with the same value in the selected field. |
+
+`PanelLabel` is a separate Layer, off by default. Add `PanelLabel: {}` to show the group name above each panel. Calling `plot.updateParams({ separateBy: 'none' })` releases the header space and preserves the Layer and grid settings. See [Multi-Chart Layout](/docs/guides/multi-chart-layout) for examples and migration instructions.
+
 ### `container` (Container)
 
-Controls multi-chart layout (arranging several charts of the same type in a grid within one chart).
+When faceting is enabled, `container` lays out panels in row order. If there are too few slots, the chart calculates the grid dimensions from the panel count.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -147,7 +161,24 @@ Controls multi-chart layout (arranging several charts of the same type in a grid
 | `columnGap` | `number \| 'auto'` | `'auto'` | Column gap |
 | `rowGap` | `number \| 'auto'` | `'auto'` | Row gap |
 
+### `visibleSeries`
+
+Use `visibleSeries: 'all' | string[]` to select the series drawn by GridPlot, RankPlot, RacingPlot, PolarPlot, MatrixPlot, PartitionPlot, OrbitPlot, SetPlot or WordCloudPlot.
+
+- The default `'all'` selects every series. `['all']` selects only the series named `all`.
+- Match the complete model `series` name. If the input already has series, use the combined name produced by [`value.fold`](/docs/api/encoding), such as `['2330 MA20']`.
+- An empty array or no matching names shows no data. The list does not reorder or recolor series.
+- `datasetIndex` selects the dataset, `visibleSeries` selects series within it, and `visibleFilter` applies any additional row predicate. Omit the function if you only need to select series.
+
+```ts
+const plot = new GridPlot({ visibleSeries: ['Revenue', 'Cost'], Bar: {} })
+plot.updateParams({ visibleSeries: ['Revenue'] })
+plot.updateParams({ visibleSeries: 'all' })
+```
+
 ### `visibleFilter`
+
+The callback receives fields from the Plugin’s [data model](/docs/advanced/data-models). For example, after mapping `revenue` to `value`, read `datum.value` in a GridPlot filter.
 
 Filters which data to show; data points that return `false` are not drawn.
 
@@ -161,7 +192,7 @@ Defaults to `(datum) => true` (show everything).
 
 ### `datasetIndex`
 
-When the data is multi-dataset (2D `RawData`), specifies which dataset to use. Defaults to `0`.
+Select a [dataset after grouping and sorting](/docs/data-formats/datasets). The default index `0` selects the first group. Use a `dataset` field in a flat array or pass nested arrays.
 
 ## Multiple panels and shared category axes (categoryLink)
 
@@ -203,7 +234,8 @@ The `categoryLink` parameter decides which Plugins share a category axis:
 
 Plugins in the same group:
 
-- **Synchronized zoom**: scrolling or dragging over **any panel** in the group zooms (at least one Plugin in the group must show `CategoryZoom`), and all panels zoom together. A Plugin added or shown later applies the current zoom. Different groups zoom independently.
+- **Zoom and pan together** by enabling `CategoryZoom` on at least one Plugin in the group. Scroll over any panel to zoom or drag to pan. Plugins added or shown later adopt the current range. Different groups operate independently.
+- **Panning preserves the number of visible categories** on equally spaced axes, even at the ends of the data. For example, A, B, C shifts to B, C, D. `CategoryAxis.ticks` still determines which ticks appear. Continuous time axes preserve the time span.
 - **Synchronized guide**: when the pointer is inside any plot area in the group, every panel's `CategoryGuide` shows the guide at the same category; outside the plot areas (padding, Legend) it is hidden. `CategoryGuide`'s `labelVisible` defaults to `'auto'`, showing the label only in panels that show a `CategoryAxis`.
 - **Aligned plot areas**: the padding each axis needs is maximized per side (Plugins with the same name were already aligned), so categories line up across panels.
 

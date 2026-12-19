@@ -4,8 +4,8 @@ import type { GraphicStyles } from '../types'
 export function highlightOpacity<E extends BaseType, D>(
   selection: Selection<E, D, any, any>,
   active: boolean,
-  styles: GraphicStyles,
-  opacity: (datum: D) => number
+  styles: Pick<GraphicStyles, 'highlightEnterDuration' | 'highlightLeaveDuration'>,
+  opacity: (this: E, datum: D) => number
 ) {
   const duration = active ? styles.highlightEnterDuration : styles.highlightLeaveDuration
   selection.interrupt('highlight')

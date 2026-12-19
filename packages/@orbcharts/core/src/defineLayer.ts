@@ -1,4 +1,4 @@
-import type { DefineMultiRendererLayerConfig, LayerEntity, ExtendableContext, LayerEnableProps } from "./types"
+import type { DefineMultiRendererLayerConfig, LayerEntity, ContextExtension, LayerEnableProps } from "./types"
 import { createMultiRendererLayer } from "./layer/createLayer"
 
 /**
@@ -7,7 +7,7 @@ import { createMultiRendererLayer } from "./layer/createLayer"
  * 只提供其中一種時，等同 defineSVGLayer / defineCanvasLayer。
  */
 export const defineLayer = <
-  ExtendContext extends ExtendableContext,
+  ExtendContext extends ContextExtension,
   PluginParams extends Record<string, any>,
   LayerParams extends Record<string, any>,
 >(config: DefineMultiRendererLayerConfig<ExtendContext, PluginParams, LayerParams>) => {

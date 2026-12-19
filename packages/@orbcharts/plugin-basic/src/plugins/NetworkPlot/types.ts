@@ -1,7 +1,7 @@
 
 import { Observable } from 'rxjs'
 import type { ColorType } from '@orbcharts/core'
-import type { GraphicStyles, Layout, VisibleFilter } from '../../types/PluginParams'
+import type { GraphicStyles, HighlightTarget, Layout, VisibleFilter } from '../../types/PluginParams'
 import type { ComputedData, ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../../types'
 
 export interface ForceNodeSnapshot {
@@ -18,7 +18,26 @@ export interface ForceSceneState {
   transform: { x: number; y: number; k: number }
 }
 
+export interface NetworkPlotStyles extends Omit<GraphicStyles, 'highlightTarget'> {
+  /** adjacent（預設）選取節點與一階鄰居及直接連線，或一條邊與兩端節點。datum 只選單筆，series 選同系列，category 選同類別，none 關閉強調。 */
+  highlightTarget: HighlightTarget | 'adjacent'
+  /** 移出後依 ID 或名稱選取節點與邊，series 或 category 模式則依該維度名稱選取。null 表示清除。 */
+  highlightDefault: string | null
+}
+
+export interface NetworkHighlight {
+  nodes: ComputedDatumGraphNode[]
+  edges: ComputedDatumGraphEdge[]
+  nodeIds: ReadonlySet<string>
+  edgeIds: ReadonlySet<string>
+  directNode: ComputedDatumGraphNode | null
+  directEdge: ComputedDatumGraphEdge | null
+  active: boolean
+  styles: NetworkPlotStyles
+}
+
 export interface NetworkPlotExtendContext {
+  graphHighlight$: Observable<NetworkHighlight>
   layout$: Observable<Layout>
   computedData$: Observable<ComputedData<'graph'>>
   fontSizePx$: Observable<number>
@@ -40,7 +59,7 @@ export interface NetworkPlotExtendContext {
 
 // plugin params
 export interface NetworkPlotPluginParams {
-  styles: GraphicStyles
+  styles: NetworkPlotStyles
   visibleFilter: VisibleFilter<'grid'>
   datasetIndex: number
   /**

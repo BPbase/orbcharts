@@ -115,13 +115,13 @@ export function createCirclePackCanvas ({
       ctx.beginPath()
       ctx.arc(node.screenX, node.screenY, node.screenR, 0, Math.PI * 2)
       ctx.fillStyle = node.datum.color
-      ctx.globalAlpha = opacity * getCirclePackFillOpacity(node)
+      ctx.globalAlpha = highlight.getOpacity(node.id, getCirclePackFillOpacity(node))
       ctx.fill()
 
       if (currentParams.strokeWidth > 0 && strokeColor !== 'none') {
         ctx.strokeStyle = strokeColor
         ctx.lineWidth = currentParams.strokeWidth
-        ctx.globalAlpha = opacity * getCirclePackStrokeOpacity(node)
+        ctx.globalAlpha = highlight.getOpacity(node.id, getCirclePackStrokeOpacity(node))
         ctx.stroke()
       }
     }

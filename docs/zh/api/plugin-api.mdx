@@ -31,7 +31,7 @@ new GridPlot({ Line: {}, CategoryAxis: {}, ValueAxis: {} })
 2. 若**完全不指定任何 Layer**（例如 `new GridPlot()`），則顯示該 Plugin 的**系統預設 Layer**（每個 Plugin 頁面會標明預設顯示哪些）。
 3. Plugin 層級的參數（如 `direction`、`styles`、`container`）**不算** Layer 名稱，不影響顯示哪些 Layer。
 
-> **提示**：Layer 名稱一律為大寫開頭（`Bar`、`ValueAxis`）；Plugin 層級參數為小寫開頭（`direction`、`separateSeries`）。兩者可同時出現在同一個參數物件中。
+> **提示**：Layer 名稱一律為大寫開頭（`Bar`、`ValueAxis`）；Plugin 層級參數為小寫開頭（`direction`、`separateBy`）。兩者可同時出現在同一個參數物件中。
 
 ### 動態切換 Layer
 
@@ -92,19 +92,21 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 
 ### `styles`（GraphicStyles）
 
-控制內距、highlight 行為與動畫，是所有圖表 Plugin 共用的視覺樣式。
+控制內距、[強調與淡化](/docs/guides/highlight)和動畫。可用欄位依圖表 Plugin 而定。
 
 | 屬性 | 型別 | 說明 |
 |---|---|---|
 | `padding` | `{ top, right, bottom, left }` | 繪圖區內距：像素，或相對於圖表寬（左右）、高（上下）的百分比字串（如 `'30%'`，可用來排列多個面板，見[多面板與共用類別軸](#多面板與共用類別軸categorylink)）；為最小值，不足時會自動加大（見下方「自動留白」） |
-| `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | highlight 的觸發單位 |
-| `highlightDefault` | `string \| null` | 預設 highlight 的目標 id |
-| `unhighlightedOpacity` | `number` | 未被 highlight 時的透明度 |
+| `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | 選取範圍。[NetworkPlot](/docs/plugins/network-plot) 另支援並預設使用 `'adjacent'` |
+| `highlightDefault` | `string \| null` | 移出時還原的目標，預設 `null`。比對方式依 Plugin 而定，FlowPlot 和 SetPlot 依 ID 或系列名稱比對 |
+| `unhighlightedOpacity` | `number` | 無關圖形的不透明度上限，預設 `0.3`。原本較淡的圖形維持原值 |
 | `transitionDuration` | `number` | 圖形進場、資料或參數改變造成的圖形變化 (500 ms) |
 | `viewportTransitionDuration` | `number` | 縮放或平移時，圖形與座標軸移到新位置 (100 ms) |
 | `highlightEnterDuration` | `number` | 移入資料或切換高亮目標 (0 ms) |
 | `highlightLeaveDuration` | `number` | 清除高亮後恢復原本的透明度 (200 ms) |
 | `transitionEase` | `string` | 動畫緩動函式（D3 ease 名稱，如 `'easeCubic'`） |
+
+一般圖表的 `highlightTarget` 預設為 `'datum'`。`'none'` 關閉高亮後，滑鼠事件與 Tooltip 仍會更新。[FlowPlot](/docs/plugins/flow-plot) 和 [SetPlot](/docs/plugins/set-plot) 保留依 ID 比對的 `'group'`，SetPlot 的 `'category'` 也依 ID 比對。[WordCloudPlot](/docs/plugins/word-cloud-plot) 固定以單字為單位，沒有 `highlightTarget` 和 `highlightDefault`。
 
 > [動畫設定](/docs/guides/animation)
 
@@ -136,9 +138,21 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 
 刻度文字往軸兩端的溢出（例如旋轉的標籤、位於端點的長標籤）會在刻度動畫結束後依實際繪製結果量測，因此初次繪製後版面可能會再微調一次；使用 CategoryZoom 拖曳時，端點的標籤改變也可能讓兩側留白跟著調整。
 
+### `separateBy`
+
+`datasetIndex` 選擇一份資料集，`separateBy` 決定如何將其中的資料分成面板。下列 Plugin 預設都使用 `'none'`，將資料合併在同一繪圖區。`ScatterPlotWithHexbin` 沿用 ScatterPlot 的選項。
+
+| Plugin | 可用的分面模式 | 每格呈現的資料 |
+|---|---|---|
+| [GridPlot](/docs/plugins/grid-plot)、[RangePlot](/docs/plugins/range-plot) | `'series'` | 一個系列，保留共用的類別順序。 |
+| [ScatterPlot](/docs/plugins/scatter-plot) | `'series'`、`'category'` | 一個系列或類別的觀測值。依類別分面時，每格可含多個系列。 |
+| [PartitionPlot](/docs/plugins/partition-plot) | `'series'`、`'category'`、`'name'` | 所選欄位值相同的資料項目。 |
+
+`PanelLabel` 是獨立的 Layer，預設關閉。加入 `PanelLabel: {}` 可在各格上方顯示分組名稱。呼叫 `plot.updateParams({ separateBy: 'none' })` 會撤回標題佔位，保留 Layer 與欄列設定。範例和舊版設定的轉換方式見[多圖表佈局](/docs/guides/multi-chart-layout)。
+
 ### `container`（Container）
 
-控制多圖表佈局（在同一張圖中以網格排列多個相同類型的圖表）。
+啟用分面時，`container` 按列排列面板。若指定的格數不足，會依面板數自動計算欄列。
 
 | 屬性 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
@@ -147,7 +161,24 @@ plugin.destroy()  // 釋放資源、移除事件監聽
 | `columnGap` | `number \| 'auto'` | `'auto'` | 欄間距 |
 | `rowGap` | `number \| 'auto'` | `'auto'` | 列間距 |
 
+### `visibleSeries`
+
+用 `visibleSeries: 'all' | string[]` 指定這個 Plugin 要繪製的系列。支援 GridPlot、RankPlot、RacingPlot、PolarPlot、MatrixPlot、PartitionPlot、OrbitPlot、SetPlot 和 WordCloudPlot。
+
+- 預設 `'all'` 選取全部系列。`['all']` 只選取名稱為 `all` 的系列。
+- 名稱依模型中的 `series` 完整比對。使用 [`value.fold`](/docs/api/encoding) 時，若原始資料已有系列，請使用展開後的名稱，例如 `['2330 MA20']`。
+- 空陣列或沒有符合的名稱都不顯示資料。陣列順序不會改變系列順序或配色。
+- 先用 `datasetIndex` 選取資料集，再用 `visibleSeries` 選系列，最後對選中的資料套用 `visibleFilter`。只需要選系列時可省略函式。
+
+```ts
+const plot = new GridPlot({ visibleSeries: ['Revenue', 'Cost'], Bar: {} })
+plot.updateParams({ visibleSeries: ['Revenue'] })
+plot.updateParams({ visibleSeries: 'all' })
+```
+
 ### `visibleFilter`
+
+回呼收到的欄位依 Plugin 的[資料模型](/docs/advanced/data-models)而定。例如把 `revenue` 對應到 `value` 後，可在 GridPlot 的回呼讀取 `datum.value`。
 
 過濾要顯示的資料；回傳 `false` 的資料點不繪製。
 
@@ -161,7 +192,7 @@ new GridPlot({
 
 ### `datasetIndex`
 
-當資料為多資料集（二維 `RawData`）時，指定使用第幾個資料集，預設 `0`。
+選擇[分組排序後的資料集](/docs/data-formats/datasets)，索引從 `0` 開始，預設選第一組。可以在一維陣列中指定 `dataset`，或傳入二維陣列。
 
 ## 多面板與共用類別軸（categoryLink）
 
@@ -203,7 +234,8 @@ const chart = new OrbCharts(el, {
 
 同一組的 Plugin：
 
-- **縮放同步**：在同組**任一面板**上滾輪或拖曳都能縮放（同組中需要至少一個 Plugin 顯示 `CategoryZoom`），所有面板一起縮放。之後才加入或重新顯示的 Plugin 會套用目前的縮放。不同組各自縮放。
+- **縮放與平移同步**。同組至少一個 Plugin 顯示 `CategoryZoom` 時，在任一面板滾動滾輪可縮放，拖曳可平移。之後才加入或重新顯示的 Plugin 會套用目前的範圍。不同組各自操作。
+- **平移範圍**。等距類別軸會保留目前的類別數量，例如從 A、B、C 移到 B、C、D，拖到資料邊界也會保留三個類別。`CategoryAxis.ticks` 仍決定顯示哪些刻度。連續時間軸則保留時間跨度。
 - **輔助線同步**：滑鼠在同組任一面板的繪圖區內時，所有面板的 `CategoryGuide` 在同一個類別顯示輔助線；滑鼠在繪圖區外（留白、Legend 上）時不顯示。`CategoryGuide` 的 `labelVisible` 預設 `'auto'`，只在有顯示 `CategoryAxis` 的面板顯示標籤。
 - **繪圖區對齊**：軸需要的留白取各邊最大值（同名 Plugin 原本就會對齊），類別位置在各面板一致。
 

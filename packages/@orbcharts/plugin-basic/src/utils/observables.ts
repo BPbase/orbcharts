@@ -1,37 +1,35 @@
+import { nextHighlightHover, plotHighlightStyles, sameHighlightHover, selectHighlight } from '../../../../shared/highlight'
 import * as d3 from 'd3'
 // import { Observable, merge, distinctUntilChanged, fromEvent } from 'rxjs'
 import {
   combineLatest,
   distinctUntilChanged,
-  filter,
   fromEvent,
   map,
   merge,
-  takeUntil,
+  scan,
+  startWith,
+  of,
   shareReplay,
-  switchMap,
-  Subject,
   Observable,
   debounceTime
 } from 'rxjs'
 import type {
-  ModelType,
-  Theme,
-  ModelDatum
+  Theme
 } from '@orbcharts/core'
 import type {
   ComputedDatum
 } from '../types/ComputedData'
 import type {
-  EventData
+  EventData, PluginInfo
 } from '@orbcharts/core'
 import type {
   Layout,
   Padding,
   PaddingParam,
   GraphicStyles,
+  HighlightSelection,
   ContainerPositionScaled,
-  HighlightTarget,
   Container
 } from '../types/PluginParams'
 import { panelTrack } from './orbchartsUtils'
@@ -101,144 +99,74 @@ export function layoutObservable({size$, padding$}: {size$: Observable<{ width: 
   )
 }
 
-interface HighlightTargetValue {
-  id: string | null
-  label: string | null
-  series: string | null
-  // group: string | null
-  category: string | null
-  // highlightDefault: string | null
-}
+type HighlightDatum = Pick<ComputedDatum<'grid'>, 'id' | 'name' | 'series' | 'category'>
 
-// 通用 highlight Observable
-export const highlightObservable = <T extends ModelType, D>({ datumList$, styles$, event$ }: {
+interface HighlightSources<D> {
   datumList$: Observable<D[]>
   styles$: Observable<GraphicStyles>
-  event$: Observable<EventData<T>>
-}): Observable<D[]> => {
-  const destroy$ = new Subject()
+  event$: Observable<EventData>
+  datasetIndex$?: Observable<number | undefined>
+}
 
-  // 預設的highlight
-  const highlightDefault$: Observable<HighlightTargetValue> = styles$.pipe(
-    takeUntil(destroy$),
-    map(d => d.highlightDefault || null),
-    distinctUntilChanged(),
-    map(highlightDefault => {
-      return {
-        id: highlightDefault,
-        label: highlightDefault,
-        series: highlightDefault,
-        category: highlightDefault,
-        // highlightDefault
-      } as HighlightTargetValue
-    }),
-    shareReplay(1)
+export function highlightHoverObservable(
+  event$: Observable<EventData>,
+  kind?: (target: EventData['target']) => unknown
+) {
+  return event$.pipe(
+    scan(nextHighlightHover<EventData>, null),
+    startWith(null),
+    distinctUntilChanged((a, b) => sameHighlightHover(a, b) &&
+      kind?.(a?.target ?? null) === kind?.(b?.target ?? null))
   )
+}
 
-  const highlightTarget$: Observable<HighlightTarget> = styles$.pipe(
-    takeUntil(destroy$),
-    map(d => d.highlightTarget),
-    distinctUntilChanged(),
-    shareReplay(1)
-  )
-
-  // 事件觸發的highlight
-  const highlightMouseover$: Observable<HighlightTargetValue> = highlightTarget$.pipe(
-    switchMap(highlightTarget => {
-      return event$.pipe(
-        takeUntil(destroy$),
-        // filter(d => d.eventName === 'mouseover' || d.eventName === 'mousemove'),
-        filter(d => d.eventName === 'mouseover'),
-        // distinctUntilChanged((prev, current) => prev.eventName === current.eventName)
-        map(d => {
-          
-          // const d = _d as any
-          // console.log('mouseover event', d)
-          return d.target
-            ? {
-              id: d.target.id,
-              label: null, // label有可能重覆所以不做判斷
-              series: highlightTarget === 'series' ? d.target.series : null,
-              category: highlightTarget === 'category' ? (d.target as ModelDatum<'grid' | 'multivariate' | 'graph' | 'tree'>).category : null,
-              // highlightDefault: null
-            } as HighlightTargetValue
-            : {
-              id: null,
-              label: null,
-              series: null,
-              // group: null,
-              category: null,
-              // highlightDefault: null
-            } as HighlightTargetValue
-        })
-      )
-    })
-  )
-
-  const highlightMouseout$ = event$.pipe(
-    takeUntil(destroy$),
-    filter(d => d.eventName === 'mouseout'),
-    // distinctUntilChanged((prev, current) => prev.eventName === current.eventName)
-    // map(d => {
-    //   return { id: '', label: '' }
-    // })
-    switchMap(d => highlightDefault$)
-  )
-
-  // function getDatumIds (datumList: ComputedDatum<T>[], id: string | null) {
-  //   const datum = datumList.find(d => (d as ComputedDatumBase).id === id)
-  //   return datum ? [datum] : []
-  // }
-  function getDatumIds (datumList: ComputedDatum<T>[], id: string | null, label: string | null) {
-    return id == null && label == null
-      ? []
-      : datumList.filter(d => d.id === id || d.name === label)
-  }
-
-  function getSeriesIds (datumList: ComputedDatum<T>[], seriesLabel: string | null) {
-    return seriesLabel == null
-      ? []
-      : datumList.filter(d => (d as ComputedDatum<"series">).series === seriesLabel)
-  }
-
-  // function getGroupIds (datumList: ComputedDatum<T>[], groupLabel: string | null) {
-  //   return groupLabel == null
-  //     ? []
-  //     : datumList.filter(d => (d as ComputedDatum<"grid">).category === groupLabel)
-  // }
-
-  function getCategoryIds (datumList: ComputedDatum<T>[], category: string | null) {
-    return category == null
-      ? []
-      : datumList.filter(d => (d as ComputedDatum<"multivariate" | "graph" | "tree">).category === category)
-  }
-
-  return new Observable<D[]>(subscriber => {
-    combineLatest({
-      target: merge(highlightMouseover$, highlightMouseout$, highlightDefault$),
-      datumList: datumList$,
-      styles: styles$,
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-    ).subscribe(data => {
-      let datumList: ComputedDatum<T>[] = []
-      if (data.styles.highlightTarget === 'datum') {
-        datumList = getDatumIds(data.datumList as ComputedDatum<T>[], data.target.id, data.target.label)
-      } else if (data.styles.highlightTarget === 'series') {
-        datumList = getSeriesIds(data.datumList as ComputedDatum<T>[], data.target.series)
-      // } else if (data.styles.highlightTarget === 'group') {
-      //   datumList = getGroupIds(data.datumList as ComputedDatum<T>[], data.target.group)
-      } else if (data.styles.highlightTarget === 'category') {
-        datumList = getCategoryIds(data.datumList as ComputedDatum<T>[], data.target.category)
+export function highlightStateObservable<D extends HighlightDatum>({
+  datumList$, styles$, event$, datasetIndex$ = of(undefined)
+}: HighlightSources<D>): Observable<HighlightSelection & { rows: D[] }> {
+  const hover$ = highlightHoverObservable(event$)
+  return combineLatest({ rows: datumList$, styles: styles$, hover: hover$, dataset: datasetIndex$ }).pipe(
+    debounceTime(0),
+    map(({ rows, styles, hover, dataset }) => {
+      const local = dataset == null || hover?.datasetIndex == null || dataset === hover.datasetIndex
+      const target = local || styles.highlightTarget !== 'datum' ? hover?.target : null
+      // An aggregate can identify multiple rows without directly hitting a point.
+      const members: readonly { id: string }[] | undefined = hover?.data?.highlightMembers
+      if (local && target && styles.highlightTarget === 'datum' && Array.isArray(members)) {
+        const keys = new Set(members.map(d => d.id))
+        const selected = rows.filter(d => keys.has(d.id))
+        return { rows: selected, ids: new Set(selected.map(d => d.id)), directId: null }
       }
-      subscriber.next(datumList as D[])
+      return selectHighlight(rows, styles.highlightTarget, target ?? null, styles.highlightDefault,
+        local && hover?.pluginName !== 'Legend' && !Array.isArray(members))
     })
+  )
+}
 
-    return function unsubscribe () {
-      destroy$.next(undefined)
-    }
-  })
+export function plotHighlightState<D extends HighlightDatum>(
+  props: {
+    context: { plugins$: Observable<readonly PluginInfo[]>, event$: Observable<EventData> }
+    pluginParams$: Observable<{ styles: GraphicStyles, datasetIndex: number }>
+    highlightMatches$?: Observable<boolean>
+  },
+  datumList$: Observable<D[]>
+) {
+  const { context, pluginParams$ } = props
+  const state$ = highlightStateObservable({
+    datumList$,
+    styles$: combineLatest([pluginParams$, context.plugins$]).pipe(
+      map(pair => plotHighlightStyles(pair)),
+      distinctUntilChanged()
+    ),
+    datasetIndex$: pluginParams$.pipe(map(params => params.datasetIndex), distinctUntilChanged()),
+    event$: context.event$
+  }).pipe(shareReplay({ bufferSize: 1, refCount: true }))
+  props.highlightMatches$ = state$.pipe(map(state => state.ids.size > 0))
+  return state$
+}
+
+// Existing layers and custom plugins consume the selected rows.
+export function highlightObservable<D extends HighlightDatum>(sources: HighlightSources<D>): Observable<D[]> {
+  return highlightStateObservable(sources).pipe(map(selection => selection.rows))
 }
 
 export const seriesDataMapObservable = <DatumType extends ComputedDatum<'series' | 'grid'>>({ datumList$ }: { datumList$: Observable<DatumType[]> }) => {

@@ -1,7 +1,7 @@
-import { axisTitleRules, renderAxisTitle } from '../../../utils/axisTitle'
+import { positionedAxisTitleRules, renderAxisTitle } from '../../../utils/axisTitle'
 import * as d3 from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
-import { defineSVGLayer, validateObject } from '@orbcharts/core'
+import { defineSVGLayer, getExplicitLayerParams, validateObject } from '@orbcharts/core'
 import { LAYER_INDEX_OF_AUX } from '../../../const/layerIndex'
 import { createNumberFormatter } from '../../../utils/format'
 import { createClassName, getColor } from '../../../utils/orbchartsUtils'
@@ -46,7 +46,7 @@ export const PolarAxis = defineSVGLayer<
         toBe: '"auto" | "circle" | "polygon"',
         test: v => v === 'auto' || v === 'circle' || v === 'polygon'
       },
-      ...axisTitleRules,
+      ...positionedAxisTitleRules,
       gridLineVisible: { toBeTypes: ['boolean'] },
       spokeLineVisible: { toBeTypes: ['boolean'] },
       gridLineColorType: { toBeTypes: ['string'] },
@@ -55,6 +55,8 @@ export const PolarAxis = defineSVGLayer<
         toBe: 'number | "auto"',
         test: v => v === 'auto' || (typeof v === 'number' && Number.isFinite(v) && v >= 2)
       },
+      tickTextVisible: { toBeTypes: ['boolean'] },
+      tickTextColorType: { toBeOption: 'ColorType' },
       tickVisible: { toBeTypes: ['boolean'] },
       tickFormat: { toBeTypes: ['string', 'object', 'Function'] },
       tickColorType: { toBeTypes: ['string'] },
@@ -75,7 +77,9 @@ export const PolarAxis = defineSVGLayer<
     const tickG = rootG.append('g').classed(createClassName(pluginName, layerName, 'ticks'), true)
     const labelG = rootG.append('g').classed(createClassName(pluginName, layerName, 'labels'), true)
 
-    // 依類別標籤與字級回報外圍所需留白（不依賴 layout$，避免回饋迴圈）
+    // The radial geometry waits for the first padding report. Measure labels
+    // in the mounted SVG independently of the radius to avoid a feedback loop.
+    const probe = rootG.append('g').attr('visibility', 'hidden')
     combineLatest({
       categoryLabels: context.categoryLabels$,
       fontSizePx: context.fontSizePx$,
@@ -90,8 +94,16 @@ export const PolarAxis = defineSVGLayer<
       )
       const pad = Math.max(0, layerParams.categoryLabelPadding)
       const showLabels = layerParams.categoryLabelVisible && categoryLabels.length > 0
-      const vPad = showLabels ? Math.ceil(pad + fontSizePx * 1.25) : 0
-      const hPad = showLabels ? Math.ceil(pad + Math.min(maxLabelW, 96) * 0.72) : 0
+      let vPad = showLabels ? Math.ceil(pad + fontSizePx * 1.25) : 0
+      let hPad = showLabels ? Math.ceil(pad + Math.min(maxLabelW, 96) * 0.72) : 0
+      if (layerParams.title && showLabels) {
+        const labels = probe.selectAll<SVGTextElement, string>('text').data(categoryLabels).join('text')
+          .attr('font-size', Math.max(11, Math.round(fontSizePx * 0.92))).text(d => d)
+        const box = probe.node()!.getBBox()
+        vPad = Math.max(vPad, Math.ceil(pad + box.height))
+        hPad = Math.max(hPad, Math.ceil(pad + box.width))
+        labels.remove()
+      }
       context.updateAxisRequiredPadding(layerName, renderAxisTitle(rootG.node()!, layerParams, theme, layout, {
         top: vPad,
         bottom: vPad,
@@ -145,7 +157,8 @@ export const PolarAxis = defineSVGLayer<
       const rScale = createRadialScale(valueDomain, geometry)
 
       const gridColor = getColor(layerParams.gridLineColorType, theme)
-      const tickColor = getColor(layerParams.tickColorType, theme)
+      const explicit = getExplicitLayerParams(layerParams)
+      const tickColor = getColor(explicit.tickTextColorType ?? explicit.tickColorType ?? layerParams.tickTextColorType, theme)
       const categoryColor = getColor(layerParams.categoryLabelColorType, theme)
       const bgColor = getColor('background', theme)
       const dashArray = layerParams.gridLineDashArray === 'none' ? null : layerParams.gridLineDashArray
@@ -231,7 +244,7 @@ export const PolarAxis = defineSVGLayer<
 
       // 3. 徑向刻度數值標籤
       tickG.selectAll('*').remove()
-      if (layerParams.tickVisible) {
+      if (explicit.tickTextVisible ?? explicit.tickVisible ?? layerParams.tickTextVisible) {
         const tickFontSize = Math.max(10, Math.round(fontSizePx * 0.82))
         // Radar 頂點在軸線上，文字略偏右避開圓點；長條圖扇區留白在軸線上，置中對齊軸線
         const tickOffsetX = isRadarMode ? 6 : 0

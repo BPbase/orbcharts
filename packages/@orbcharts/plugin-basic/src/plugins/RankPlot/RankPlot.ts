@@ -1,3 +1,4 @@
+import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
   shareReplay,
@@ -20,7 +21,7 @@ import {
   containerSizeObservable,
   layoutObservable,
   fontSizePxObservable,
-  highlightObservable,
+  plotHighlightState,
   seriesDataMapObservable
 } from '../../utils/observables'
 import {
@@ -176,12 +177,6 @@ export const RankPlot = definePlotPlugin<
 
     const datumList$ = computedData$.pipe(map(d => d.flat()), shareReplay(1))
 
-    const gridHighlight$ = highlightObservable({
-      datumList$,
-      styles$: props.pluginParams$.pipe(map(p => p.styles)),
-      event$: props.context.event$
-    }).pipe(shareReplay(1))
-
     const seriesLabels$ = gridSeriesLabelsObservable({ computedData$ })
 
     const SeriesDataMap$ = seriesDataMapObservable({ datumList$ }).pipe(shareReplay(1))
@@ -236,13 +231,18 @@ export const RankPlot = definePlotPlugin<
     }).pipe(shareReplay(1))
 
     const afterAxes = autoPadding.afterInitialAxes(layout$, { CategoryAxis: ['CategoryAxis'], RankAxis: ['RankAxis'] }, props.layerGroups)
+    const gridHighlightState$ = plotHighlightState(props, rankedSeriesData$.pipe(map(groups => groups.flat().filter(d => d.value != null))))
+    const gridHighlight$ = gridHighlightState$.pipe(map(state => state.rows))
+
     const extendsContext: RankPlotExtendContext = {
       categoryLink,
+      axisOwner: autoPadding.owner,
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
       fontSizePx$,
       containerSize$,
+      gridHighlightState$,
       gridHighlight$,
       gridContainerPosition$,
       seriesLabels$,
@@ -279,6 +279,7 @@ export const RankPlot = definePlotPlugin<
     const result = validateObject(params, {
       categoryLink: { toBeTypes: ['string'] },
       styles: { toBeTypes: ['object'] },
+      visibleSeries: VISIBLE_SERIES_RULE,
       visibleFilter: { toBeTypes: ['Function'] },
       rankedScale: { toBeTypes: ['object'] },
       graphicRenderer: {

@@ -1,5 +1,7 @@
 import { createForceZoom } from './forceZoom'
-import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
+import { createHighlightValues } from '../../../../../../shared/highlightValues'
+import { nodeOpacity, edgeOpacity, highlightDuration } from '../networkHighlight'
+import type { NetworkHighlight } from '../types'
 import * as d3 from 'd3'
 import { createForceBubbles } from '../../../utils/createForceBubbles'
 import { bindCanvasHoverEvents } from '../../../utils/canvasHoverEvents'
@@ -20,7 +22,7 @@ import {
 import type { Theme, EventData, Size } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
 import type { ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../../../types/ComputedData'
-import type { GraphicStyles, Layout } from '../../../types/PluginParams'
+import type { Layout } from '../../../types/PluginParams'
 import type { NetworkPlotExtendContext, NetworkPlotPluginParams, NetworkForceLayout } from '../types'
 import type { ChartContext } from '@orbcharts/core'
 import { applyForceLayoutForces, seedNetworkPositions } from '../networkLayout'
@@ -74,7 +76,10 @@ export interface ForceNetworkPainter<N extends ForceNetworkNode, E extends Force
   edgePaint: (edge: E) => CanvasEdgePaint
   arrowLabelSizeFixed: boolean
   // 繪製單一節點（ctx 已套用縮放與節點透明度）；k 為目前縮放比例
-  drawNode: (ctx: CanvasRenderingContext2D, node: N, k: number) => void
+  drawNode: (
+    ctx: CanvasRenderingContext2D, node: N, k: number, emphasis: number,
+    alpha: (id: string, base: number, label?: boolean) => number
+  ) => void
   // 命中判斷的半徑（同 svg circle 含 stroke 一半的範圍）
   hitRadius: (node: N) => number
 }
@@ -163,11 +168,6 @@ export function makeTextPaint ({ text, color, fontSize, fontFamily, styleText }:
   }
 }
 
-// 取得 edge 起訖節點的 id（d3.forceLink 會把 source/target 由 id 改為節點物件，切換繪圖類型後可能已被改寫）
-export function getEdgeNodeId (value: unknown): string {
-  return value != null && typeof value === 'object' ? (value as { id: string }).id : value as string
-}
-
 // -- 引擎 --
 
 export function createForceNetworkCanvas<
@@ -221,9 +221,10 @@ export function createForceNetworkCanvas<
 
   // -- highlight（同 svg 版：依 styles 補間） --
 
-  const motion = createHighlightMotion(() => scheduleDraw())
-  const getNodeOpacity = motion.getOpacity
-  const getEdgeOpacity = () => motion.getOpacity()
+  let state: NetworkHighlight | undefined
+  const motion = createHighlightValues(() => scheduleDraw())
+  const nodeAlpha = (id: string, base: number, label = false) =>
+    motion.value((label ? 'label:' : 'node:') + id, nodeOpacity(state, id, base))
 
   // -- 座標轉換 --
 
@@ -271,23 +272,27 @@ export function createForceNetworkCanvas<
     ctx.textAlign = 'center' // 同 svg 的 text-anchor: middle
     ctx.textBaseline = 'alphabetic'
 
-    const edgeOpacity = getEdgeOpacity()
+    motion.beginFrame()
     const edges = renderData.edges.filter(edge => edge._source && edge._target
       && edge._source.x != null && edge._target.x != null)
     const paints = edges.map(edge => painter!.edgePaint(edge))
+    const opacity = paints.map((paint, i) => {
+      const id = edges[i].id
+      return motion.value('edge:' + id, edgeOpacity(state, id, paint.opacity))
+    })
 
     // 連線：依顏色、線寬、虛線、透明度分批
     const lineBatches = new Map<string, number[]>()
     paints.forEach((paint, i) => {
       if (!isPaintColor(paint.color) || paint.width <= 0) return
-      const key = `${paint.color}|${paint.width}|${paint.dash ? paint.dash.join(',') : ''}|${paint.opacity}`
+      const key = `${paint.color}|${paint.width}|${paint.dash ? paint.dash.join(',') : ''}|${opacity[i]}`
       const list = lineBatches.get(key)
       list ? list.push(i) : lineBatches.set(key, [i])
     })
     ctx.lineCap = 'butt'
     lineBatches.forEach(list => {
       const paint = paints[list[0]]
-      ctx.globalAlpha = edgeOpacity * paint.opacity
+      ctx.globalAlpha = opacity[list[0]]
       ctx.strokeStyle = paint.color
       ctx.lineWidth = paint.width
       ctx.setLineDash(paint.dash ?? [])
@@ -305,13 +310,13 @@ export function createForceNetworkCanvas<
     const arrowBatches = new Map<string, number[]>()
     paints.forEach((paint, i) => {
       if (!isPaintColor(paint.arrowColor) || paint.arrowWidth <= 0 || paint.arrowHeight <= 0) return
-      const key = `${paint.arrowColor}|${paint.opacity}`
+      const key = `${paint.arrowColor}|${opacity[i]}`
       const list = arrowBatches.get(key)
       list ? list.push(i) : arrowBatches.set(key, [i])
     })
     arrowBatches.forEach(list => {
       const first = paints[list[0]]
-      ctx.globalAlpha = edgeOpacity * first.opacity
+      ctx.globalAlpha = opacity[list[0]]
       ctx.fillStyle = first.arrowColor
       ctx.beginPath()
       for (const i of list) {
@@ -345,7 +350,7 @@ export function createForceNetworkCanvas<
       const edge = edges[i]
       const x = edge._source.x! + (edge._target.x! - edge._source.x!) / 2
       const y = edge._source.y! + (edge._target.y! - edge._source.y!) / 2
-      ctx.globalAlpha = edgeOpacity * label.opacity
+      ctx.globalAlpha = motion.value('edge-label:' + edge.id, edgeOpacity(state, edge.id, label.opacity, 0))
       ctx.fillStyle = label.color
       ctx.font = label.font
       if (labelScale !== 1) {
@@ -362,8 +367,8 @@ export function createForceNetworkCanvas<
     // 節點（依資料順序逐一繪製圓與文字，重疊順序同 svg）
     for (const node of renderData.nodes) {
       if (node.x == null || node.y == null) continue
-      ctx.globalAlpha = getNodeOpacity(node.id)
-      painter.drawNode(ctx, node, k)
+      const emphasis = motion.value('point:' + node.id, Number(state?.directNode?.id === node.id))
+      painter.drawNode(ctx, node, k, emphasis, nodeAlpha)
     }
     ctx.globalAlpha = 1
   }
@@ -581,18 +586,9 @@ export function createForceNetworkCanvas<
 
   // -- highlight --
 
-  combineLatest({
-    highlightNodes: context.graphHighlightNodes$.pipe(
-      map(data => data.map(d => d.id))
-    ),
-    styles: pluginParams$.pipe(
-      map(d => d.styles)
-    ) as Observable<GraphicStyles>,
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
-  ).subscribe(data => {
-    motion.update(data.highlightNodes, data.styles)
+  context.graphHighlight$.pipe(takeUntil(destroy$)).subscribe(next => {
+    state = next
+    motion.update(highlightDuration(next))
   })
 
   return () => {

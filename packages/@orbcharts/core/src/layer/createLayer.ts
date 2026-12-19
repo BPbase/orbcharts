@@ -4,16 +4,16 @@ import type {
   DefineMultiRendererLayerConfig,
   LayerSetups,
   LayerEntity,
-  ExtendableContext,
+  ContextExtension,
   LayerEnableProps,
   CanvasLayerEnableProps,
   SVGLayerEnableProps
 } from "../types"
-import { deepOverwrite } from "../utils/commonUtils"
+import { initialLayerParams, mergeLayerParams } from "./explicitParams"
 import { createOrbChartsErrorMessage, createValidatorErrorMessage, createValidatorWarningMessage } from "../utils"
 
 export const createLayer = <
-  ExtendContext extends ExtendableContext,
+  ExtendContext extends ContextExtension,
   PluginParams extends Record<string, any>,
   LayerParams extends Record<string, any>
 >(elementType: 'canvas' | 'svg', config: DefineLayerConfig<'svg' | 'canvas', ExtendContext, PluginParams, LayerParams>): LayerEntity<ExtendContext, PluginParams, LayerParams> => {
@@ -27,7 +27,7 @@ export const createLayer = <
  * 建立 layer：setup 依繪圖類型分別提供，enable 時依 plugin 提供的元素（svgG 或 canvas）選擇對應的 setup
  */
 export const createMultiRendererLayer = <
-  ExtendContext extends ExtendableContext,
+  ExtendContext extends ContextExtension,
   PluginParams extends Record<string, any>,
   LayerParams extends Record<string, any>
 >(config: DefineMultiRendererLayerConfig<ExtendContext, PluginParams, LayerParams>): LayerEntity<ExtendContext, PluginParams, LayerParams> => {
@@ -36,7 +36,7 @@ export const createMultiRendererLayer = <
   // let svgElement: SVGSVGElement | null = null
   // let canvasElement: HTMLCanvasElement | null = null
 
-  const layerParams$ = new BehaviorSubject<LayerParams>(Object.assign({}, config.defaultParams))
+  const layerParams$ = new BehaviorSubject<LayerParams>(initialLayerParams(config.defaultParams))
 
   // let _context: ChartContext<ExtendContext> = {} as ChartContext<ExtendContext>
   let destroySetup = () => {}
@@ -113,7 +113,7 @@ export const createMultiRendererLayer = <
         // 驗證失敗仍繼續執行，才不會把 Observable 資料流給中斷掉
         console.error(createOrbChartsErrorMessage(e))
       }
-      const layerParams = deepOverwrite(layerParams$.getValue(), patch)
+      const layerParams = mergeLayerParams(layerParams$.getValue(), patch)
       layerParams$.next(layerParams)
     },
     _forceReplaceParams: (full) => {

@@ -9,6 +9,83 @@
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-19
+
+`orbcharts`、`@orbcharts/core`、`@orbcharts/theme-basic` 及五個 Plugin 套件統一升至 5.1.0。使用多個套件時，請一併升級。
+
+> **升級前請注意：本次例外在次版本引入破壞性變更。** 如果專案使用 `^5.0.0` 等允許自動升級的範圍，請在更新前檢查下列設定。
+
+- **TypeScript**　原先以 `ChartOptions` 表示完整設定的程式請改用 `ResolvedChartOptions`。新版 `ChartOptions` 用於建構圖表，只有 `theme` 必填，直接讀取 `options.size.width` 等欄位時可能出現型別錯誤。
+- **分面**　將 `separateSeries: true` 改為 `separateBy: 'series'`，`separateName: true` 改為 `separateBy: 'name'`。關閉分面改用 `'none'`。舊開關不再生效，同時按系列和名稱分面沒有等價替代。詳見[遷移指南](https://bpbase.github.io/orbcharts/zh/docs/guides/multi-chart-layout)。
+- **強調效果**　NetworkPlot 預設選取一階鄰居，若只要單筆請指定 `styles.highlightTarget: 'datum'`。淡化方式與部分預設透明度也已改變，詳見 Changed。
+- **圖軸**　請核對格線、零值線、共用標題與留白，尤其是雙軸圖和手動調整過標題的圖表。舊的圖軸開關仍可使用，替代設定見 Deprecated。
+
+### Added
+
+- Core 新增 `RawDatumBase` 表示單筆原始資料的固定欄位，可用 `RawDatum<Fields>` 指定來源欄位。繪圖資料以 `RenderDatum<ModelType, ExtraFields>` 擴充模型欄位。
+
+- GridPlot、RankPlot、RacingPlot、PolarPlot、MatrixPlot、PartitionPlot、OrbitPlot、SetPlot 與 WordCloudPlot 新增 `visibleSeries: 'all' | string[]`。預設顯示所有系列，可用完整系列名稱選取一般資料或 `value.fold` 展開的系列，再以 `visibleFilter` 篩選資料列。
+- ScatterPlot 與 ScatterPlotWithHexbin 支援 `separateBy: 'category'`。同一類別的多個系列共用一格，各格共用 X、Y、泡泡大小與分箱筆數色階。預設仍合併顯示。
+- GridPlot、ScatterPlot 與 RangePlot 新增 `separateBy: 'none' | 'series'`，可在同一資料集內依系列分面。用 `PanelLabel: {}` 顯示各系列標題，預設關閉。合併時保留分面設定並釋放標題空間。
+- GridPlot、RangePlot、RankPlot、ScatterPlot、RacingPlot、DistributionPlot、MatrixPlot、TimelinePlot 與 PolarPlot 的圖軸標題新增 `titlePosition`、`titleRotate`、`titleTextAnchor`、`titlePadding`。設為側邊置中時，左、右軸標題分別自動旋轉 −90° 與 +90°。
+- RacingPlot、TimelinePlot、DistributionPlot 和 MatrixPlot 的直角座標軸可分開設定短刻度、格線與文字。RacingAxes 的 X、Y 軸可獨立覆寫共用的 `tickPadding`。PolarAxis 新增 `tickTextVisible` 與 `tickTextColorType`。
+- RangePlot、RankPlot 和 ScatterPlot 的圖軸可獨立設定短刻度、格線與刻度文字，短刻度和格線預設為 `'auto'`。RangePlot 數值軸及 ScatterPlot 的 X、Y 軸各自支援零值線。
+- GridPlot 的 CategoryAxis、ValueAxis、StackedValueAxis 可獨立設定短刻度、格線和刻度文字。`tickVisible`、`gridLineVisible` 支援 `true`、`false` 和預設值 `'auto'`。數值軸新增 `zeroLineVisible` 與 `zeroLineColorType`，即使刻度略過 0 仍可標示零點。
+- core 新增 `getExplicitLayerParams`，供自訂 Layer 從原始參數快照取得使用者明確設定的欄位。
+
+### Changed
+
+- 官網以共用的 RawData 欄位介紹資料格式，補齊各 Plugin 的欄位需求。五種資料模型的說明移到進階章節，舊文件網址仍可開啟。
+
+- **Breaking change**　FlowPlot 和 SetPlot 的 `styles.unhighlightedOpacity` 預設由 `0.25` 改為 `0.3`。無關流量帶與集合填色改用不透明度上限，原始不透明度比上限低時維持原值。明寫 `0.25` 可保留舊參數值，無法完全還原舊版乘法效果。兩者仍預設以 `'datum'` 選取，保留 `'group'` 和 `'category'` 的既有比對方式。
+- **Breaking change**　NetworkPlot 的 `styles.highlightTarget` 預設改為 `'adjacent'`。節點會連同一階鄰居與直接連線一起強調，弧線與弦帶會連同兩端節點一起強調。力導向圖若只要單筆選取，請明寫 `'datum'`。Chord、ArcDiagram 明寫 `'datum'` 時不再展開鄰居，若要保留原本的相鄰效果，請改用 `'adjacent'` 或省略設定。其他繪圖 Plugin 的 `highlightTarget` 預設仍為 `'datum'`。
+- **DistributionPlot、MatrixPlot、TimelinePlot、OrbitPlot、PartitionPlot 與 HierarchyPlot 的強調效果更新**。`styles.highlightTarget` 預設仍為 `'datum'`。固定大小的點與樹節點在直接命中時放大，既有描邊同步加粗。分箱和統計圖形與所屬樣本聯動，Tree 與 ForceTree 強調直接相接的線。玫瑰圖可從標籤選取扇形。淡化不透明度改用上限，原本較淡的圖形不會變亮。設為 `'none'` 可關閉整個 Plugin 的強調，無法逐一關閉放大或連線效果。
+- **ScatterPlot、ScatterPlotWithHexbin、RankPlot、RacingPlot、RangePlot 與 PolarPlot 的預設強調效果改變**。`styles.highlightTarget` 仍為 `'datum'`。相關線段加粗、色帶與雷達圖填色加深，直接命中的固定大小圓點放大，既有描邊同步加粗。六角箱會聯動箱內資料，競賽長條與氣泡依目前影格選取。無關圖形的不透明度以 `unhighlightedOpacity` 為上限。需要整系列聯動時可用 `'series'`，關閉強調可用 `'none'`。
+- **GridPlot 的預設強調效果改變**。`styles.highlightTarget` 仍為 `'datum'`，Line、Area、StackedArea 會強調包含該筆資料的整段圖形，資料標籤同步淡化。只有直接命中的固定大小資料點半徑增加 2 px、既有描邊加粗 1 px，長條與氣泡維持原尺寸。`unhighlightedOpacity` 改為淡化後的不透明度上限。使用 `'series'` 可讓同系列的點全部保持清楚，`'none'` 可關閉整個 Plugin 的強調效果。
+- **GridPlot 與 ScatterPlot 分面共用軸標題**。每條軸的標題預設在整組外側置中，垂直軸在左側旋轉 −90°、右側旋轉 +90°。既有分面不再逐格重複標題，刻度仍逐格顯示。顯示 `PanelLabel` 時，自動列間額外留白由 8 px 增為 16 px。指定的列距與欄距保持原值。三種分面圖的面板標題在標題區內垂直置中，過長時以省略號截短。
+- **水平軸端點標題改在刻度外側另起一行**，預設沿繪圖區邊緣向內對齊。原本為標題預留的側邊空間可能縮小，上下留白可能增加。曾手動指定 `titleTextAnchor` 或 `titleOffset` 的圖表請核對對齊位置。
+- **圖軸標題的預設位置、字重與留白改變**。一般軸標題放在遠離兩軸交會處的端點，垂直軸標題水平向右延伸。GridPlot 橫向長條圖的數值軸在上方時，類別標題移到底端。可用 `titlePosition: 'start'` 固定在頂端，左軸可用 `titleTextAnchor: 'end'` 恢復向左延伸。標題間距預設為 8 px，可能改變可用繪圖區，既有 `titleOffset` 的位移方向保留。
+- 排名軸及時間軸標題改用粗體。共用尺度標題置中，矩陣列標題改為左側置中並旋轉 −90°，時間軸標題改為下方置中。競賽折線的水平標題移到右端，競賽長條的系列標題隨數值軸換側。
+- **競賽圖、時間軸、分布圖與矩陣圖預設外觀改變**。競賽類別軸只顯示文字，數值軸以零值線標示 0。連續時間軸預設顯示格線。分布圖啟用直方圖時 X 軸改用短刻度，每列頻數軸自動選取整數刻度並顯示水平格線與柱底零值線。停用直方圖後 X 軸改用格線。矩陣圖與分布圖的刻度文字間距改為 20 px，可用繪圖空間可能縮小。
+- **RangePlot、RankPlot 和 ScatterPlot 預設外觀改變**。等距類別軸與排名軸只顯示文字，數值軸以 `primary` 標示可見零點。同面板、同方向的數值軸跨 Plugin 也只保留主要格線，例如 RangePlot 左軸與 GridPlot 右軸疊圖時，右軸改用短刻度。軸線改用 `secondary`。`tickPadding` 從繪圖區邊界量到文字錨點，原先包含短刻度長度的留白會縮小，圖形位置可能改變。
+- **GridPlot 預設外觀改變**。等距類別軸只顯示文字，連續時間軸加上格線，數值軸在可見範圍內以 `primary` 強調零點。同面板、同方向多條數值軸預設只保留主要軸的格線，次要軸改用短刻度，各自保留可見零點。需要保留多組格線時可在次要軸設定 `gridLineVisible: true` 和 `tickVisible: false`。一般軸線採用 `secondary`。`tickPadding` 從繪圖區邊界量到文字錨點，移除固定的 6 px 刻度留白，既有圖表的繪圖區及文字位置可能改變。
+
+### Deprecated
+
+- Core 保留舊型別別名。`RawDataColumn`、`DynamicDefaultRawDataFields`、`RenderDatumBase`、`ExtendableContext` 與 `PartialChartOptions` 依序改用 `RawDatum`、`DefaultRawFields`、`RenderDatum`、`ContextExtension` 與 `ChartOptions`。Layer 型別建議從 `@orbcharts/core` 或 `@orbcharts/core/types/Layer` 匯入，舊路徑 `types/Layers` 仍可使用。
+- `ValidatorRule<T>` 改用 `ValidatorRules<T>`，單一規則與驗證選項的型別改名詳見[型別遷移表](https://bpbase.github.io/orbcharts/zh/docs/api/typescript-types)。驗證規則物件的欄位與行為不變。
+
+- RacingPlot.ValueAxis 與 TimelinePlot.TimeAxis 的 `tickLineVisible`、`tickFullLine`、`tickLineDashArray` 替代方式同 GridPlot。PolarAxis 的 `tickVisible`、`tickColorType` 仍控制徑向文字，建議改用 `tickTextVisible`、`tickTextColorType`。
+- RangePlot 的 CategoryAxis、ValueAxis，RankPlot 的 CategoryAxis 和 ScatterPlot 的 XYAxes 保留舊開關及虛線設定，替代方式同 GridPlot。RankAxis 的 `seriesLabelPadding`、`seriesLabelColorType` 改用 `tickPadding`、`tickTextColorType`。
+- GridPlot 的 `tickLineVisible`、`tickFullLine`、`tickLineDashArray` 保留相容性，改用 `tickVisible`、`gridLineVisible`、`tickDashArray`、`gridLineDashArray`。明確使用舊開關時不自動加上零值線，新參數逐欄優先。
+
+### Removed
+
+- **Breaking change** GridPlot、ScatterPlot 與 PartitionPlot 移除 `separateSeries`，不再讀取舊欄位。請將 `true` 改為 `separateBy: 'series'`，`false` 改為 `separateBy: 'none'`。建構時預設合併，切回合併時會使用完整繪圖區。請同步更新儲存的設定、`updateParams()` 及 `getParams()` 的讀取邏輯。
+- PartitionPlot 同時移除 `separateName`。單獨啟用時改用 `separateBy: 'name'`。舊版同時開啟系列與名稱的組合分面沒有等價選項，需選擇單一分組欄位或使用獨立圖表。
+
+### Fixed
+
+- 修正同一資料集由多個 Plugin 分別繪製時，滑鼠移入一個圖形，其他沒有符合資料的 Plugin 仍全部保持清楚的問題。使用 `visibleSeries`、`visibleFilter` 或 `value.fold` 的組合圖會同步淡化無關圖形。`highlightTarget: 'none'` 保持原樣。
+- 修正 core 處理二維陣列的 `graph` 資料時，省略 `dataset` 會遺失連線的問題。NetworkPlot、FlowPlot 與 MatrixPlot 的鄰接矩陣現在會將節點和連線依相同規則分組，並在各自的資料集內配對端點。
+- 修正 NetworkPlot 明寫 `highlightTarget: 'datum'` 且有 `highlightDefault` 時，移入另一個 dataset 會讓未選取節點重複淡化的問題。移出後恢復原本的預設選取。
+- 修正 NetworkPlot 指定的 dataset 尚未載入或被清空時，因讀取不存在的節點而中斷資料更新的問題。
+- 修正 FlowPlot 與 SetPlot 在點擊圖形、移動滑鼠或更新 Layer 參數時遺失高亮，以及 SVG 流量帶置頂後移出未還原的問題。過濾掉的預設目標不再讓整張圖變淡。WordCloudPlot 會在更新排版後重新核對可見單字，避免留下無效的淡化狀態。
+- 修正 NetworkPlot 在 SVG 模式更新 ArcDiagram 或 Chord 的 Layer 參數後，舊圖形與滑鼠命中區域重複保留的問題。
+- 沿同一條折線或區域移動時，強調的資料點會跟隨最近的類別。GridPlot 的 Point 不再將缺值畫成零點，SVG 的 `onlyShowHighlighted` 在首次移入前也會隱藏未選取的點。
+- 修正 GridPlot、RangePlot 與 RankPlot 的 `CategoryZoom` 在縮放後拖曳時，可見類別數量忽多忽少的問題。等距類別軸平移到資料邊界時也會保留原本的類別數量。
+- 修正 ScatterPlot 同時更新資料與分面排列時，新面板刻度短暫沿用前一份資料的數值範圍，造成刻度與資料點、命中位置不一致的問題。
+- ScatterPlot 忽略 X 或 Y 缺值或無效的觀測，避免在零點產生圖形或命中區。篩選掉整個系列後，後續系列仍留在原本的格位。
+- 修正 Tooltip 第一次移入資料點時可能沒有顯示，以及移至其他資料點時可能短暫沿用上一筆內容的問題。
+- RangePlot 的數值軸設在右側時，類別輔助線與縮放中心跟隨反向的類別順序。指標從背景移入圖形時，輔助線保持顯示。
+- ScatterPlot 的 XYGuide 和 XZoom 依實際面板邊界定位，排除面板間距與空格。XYAxes 在尺寸改變時等候符合新尺寸的比例尺，避免刻度與資料點不同步。切換圖層時，FramePlayer 會清除原有年份文字，避免重疊。
+- GridPlot 依系列分面時，隱藏系列會保留原格位，提示框只列出該面板的資料。折線與區域圖的指標位置、類別輔助線及縮放中心依實際面板位置及間距計算。修正 SVG 長條在首次顯示時從試排位置移動的問題。
+- 修正類別軸標題靠近端點時，部分寬度下刻度自動旋轉與可用寬度互相影響，讓日期刻度角度反覆改變並裁切標題的問題。
+- 修正多組長條圖在部分視窗尺寸下，分面縮放後的 SVG 刻度量測誤差造成自動留白反覆增減 1 px、圖表上下抖動的問題。分面圖首次顯示前會等刻度與面板間距完成試排，避免窄容器中的圖軸在載入後移動。
+- 競賽折線圖在首幀繪製前為線尾標籤預留空間。官網快速捲出尚在試排的圖表時，不再保存只有圖軸的縮圖。
+- 修正 ScatterPlot 在縮放後因刻度文字寬度改變而再次移動資料點，導致拖曳起點與圖軸短暫錯位。
+- 修正 GridPlot 的格線覆蓋軸線。重合線段依零值線、軸線、格線的順序保留一條，不受 Layer 開關順序影響。
+
 ## [5.0.3] - 2026-12-09
 
 所有套件都依賴 `@orbcharts/core` 的確切版本，因此一併發布：`@orbcharts/core` 5.0.2、`@orbcharts/theme-basic` 5.0.2、`@orbcharts/plugin-basic` 5.0.3、`@orbcharts/plugin-density` 5.0.3、`@orbcharts/plugin-flow` 5.0.2、`@orbcharts/plugin-set` 5.0.2、`@orbcharts/plugin-wordcloud` 5.0.2 與 `orbcharts` 5.0.3。
@@ -456,7 +533,11 @@ v4 正式版。詳細說明見 [GitHub Release](https://github.com/BPbase/orbcha
 
 第一個正式版本：6 種資料格式、23 種圖表組合、50 個 Plugins、100 個 Preset 組合。
 
-[Unreleased]: https://github.com/BPbase/orbcharts/compare/v5.0.0...HEAD
+[Unreleased]: https://github.com/BPbase/orbcharts/compare/v5.1.0...HEAD
+[5.1.0]: https://github.com/BPbase/orbcharts/releases/tag/v5.1.0
+[5.0.3]: https://github.com/BPbase/orbcharts/pull/23
+[5.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v5.0.2
+[5.0.1]: https://github.com/BPbase/orbcharts/releases/tag/v5.0.1
 [5.0.0]: https://github.com/BPbase/orbcharts/releases/tag/v5.0.0
 [4.1.1]: https://github.com/BPbase/orbcharts/releases/tag/v4.1.1
 [4.1.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.1.0

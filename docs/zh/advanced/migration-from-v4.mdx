@@ -2,7 +2,7 @@
 title: 從 v4 遷移
 nav:
   group: 進階
-  order: 4
+  order: 5
 ---
 
 # 從 v4 遷移
@@ -11,8 +11,7 @@ nav:
 
 - 需要保留 4.x 並排長條的固定系列位置時，請設定 `Bar: { groupLayout: 'fixed' }`。
 - 圖軸標題的 `label`、`labelOffset`、`labelColorType` 改為 `title`、`titleOffset`、`titleColorType`。例如 `CategoryAxis: { title: "季度" }`；雙軸分別設在 `xAxis` 和 `yAxis`。標題預設留空。競賽長條的 `SeriesLabel.title` 控制排名軸標題；每列系列名稱仍由 `seriesLabel…` 參數控制。
-
-- PartitionPlot 的 `separateSeries: true`、`separateName: true` 分別改用 `separateBy: 'series'`、`separateBy: 'name'`。舊參數仍相容。
+- 在 v5.0，PartitionPlot 已支援 `separateBy: 'series'` 與 `separateBy: 'name'`，原本的 `separateSeries` 和 `separateName` 仍可使用。自 v5.1.0 起，舊開關已移除，請一併檢查 GridPlot、ScatterPlot 與 PartitionPlot 的[分面設定遷移方式](/docs/guides/multi-chart-layout)。
 - **建立圖表時必須指定主題**：使用整合套件時加入 `import { classic } from 'orbcharts'`；分開安裝時則從 `@orbcharts/theme-basic` 匯入，再用 `new OrbCharts(el, { theme: classic, data, plugins })` 沿用 4.x 的前 10 個類別色。原本只傳局部主題時，可在建立後用 `chart.updateTheme(原設定)` 套用；只改明暗模式也可直接傳 `theme: { ...classic, colorScheme: 'dark' }`。
 - **自行呼叫格式函式**：類別軸的 `tickFormat` 與輔助線的 `labelTextFormat` 預設為 `'auto'`。若從 `getParams()` 取出 formatter，請先用 `typeof formatter === 'function'` 判斷再呼叫；若只需顯示圖表標籤，可直接交由圖層格式化。
 - **隱藏類別軸但保留游標標籤**：在該 Plugin 明確設定 `CategoryGuide: { labelVisible: true }`。預設的 `'auto'` 會跟隨 CategoryAxis 的顯示狀態。
@@ -23,7 +22,7 @@ nav:
 | 適用範圍 | 舊名稱 | v5 名稱 |
 | --- | --- | --- |
 | CategoryGuide、XYGuide | `showLabel`、`showLine` | `labelVisible`、`lineVisible` |
-| 座標軸刻度線 | `tickFullLineDasharray` | `tickLineDashArray` |
+| 座標軸刻度線 | `tickFullLineDasharray` | 格線用 `gridLineDashArray`，短刻度用 `tickDashArray`。過渡名稱 `tickLineDashArray` 已不建議使用。 |
 | 泡泡的數值透明度範圍 | `valueLinearOpacity` | `opacityRange` |
 | 分面容器 | `container.columnAmount`、`container.rowAmount` | `container.columns`、`container.rows` |
 | 泡泡與玫瑰圖的大小映射 | `arcScaleType` | `sizeScaleType` |

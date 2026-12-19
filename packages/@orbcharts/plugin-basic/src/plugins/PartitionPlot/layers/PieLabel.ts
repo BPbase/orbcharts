@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../../../utils/highlightOpacity'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -348,63 +349,19 @@ function highlight ({ textSelection, lineSelection, ids, pluginParams }: {
   ids: string[]
   pluginParams: PartitionPlotPluginParams
 }) {
-  const duration = ids.length ? pluginParams.styles.highlightEnterDuration : pluginParams.styles.highlightLeaveDuration
+  const active = new Set(ids)
+  const styles = pluginParams.styles
+  const opacity = (d: RenderDatum) => !active.size || active.has(d.pieDatum.data.id) ? 1 : styles.unhighlightedOpacity
+  highlightOpacity(lineSelection, active.size > 0, styles, opacity)
+  // Follow the configured slice radius unless collision avoidance has placed the label.
+  const position = (d: RenderDatum) => active.has(d.pieDatum.data.id) && !d.collisionShiftX && !d.collisionShiftY
+    ? `translate(${d.mouseoverX},${d.mouseoverY})`
+    : `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
+  const duration = active.size ? styles.highlightEnterDuration : styles.highlightLeaveDuration
   textSelection.interrupt('highlight')
-  lineSelection.interrupt('highlight')
-  
-  if (!ids.length) {
-    textSelection
-      .transition('highlight')
-      .duration(duration)
-      .attr('transform', (d) => {
-        return `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
-      })
-      .style('opacity', 1)
-    lineSelection
-      .transition('highlight')
-      .duration(duration)
-      .style('opacity', 1)
-    return
-  }
-  
-  textSelection.each((d, i, n) => {
-    const segment = d3.select<SVGTextElement, RenderDatum>(n[i])
-
-    if (ids.includes(d.pieDatum.id)) {
-      segment
-        .transition('highlight').duration(duration)
-        .style('opacity', 1)
-        .attr('transform', (d) => {
-          // 如果已經有偏移過，則使用偏移後的位置（如果再改變的話很容易造成文字重疊）
-          if (d.collisionShiftX || d.collisionShiftY) {
-            return `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
-          }
-          return `translate(${d.mouseoverX + d.collisionShiftX},${d.mouseoverY + d.collisionShiftY})`
-        })
-    } else {
-      segment
-        .transition('highlight').duration(duration)
-        .style('opacity', pluginParams.styles.unhighlightedOpacity)
-        .attr('transform', (d) => {
-          return `translate(${d.x + d.collisionShiftX},${d.y + d.collisionShiftY})`
-        })
-    }
-  })
-  lineSelection.each((d, i, n) => {
-    const segment = d3.select<SVGPolylineElement, RenderDatum>(n[i])
-
-    if (ids.includes(d.pieDatum.data.id)) {
-      segment
-        .transition('highlight').duration(duration)
-        .style('opacity', 1)
-    } else {
-      segment
-        .transition('highlight').duration(duration)
-        .style('opacity', pluginParams.styles.unhighlightedOpacity)
-    }
-  })
+  if (duration) textSelection.transition('highlight').duration(duration).attr('transform', position).style('opacity', opacity)
+  else textSelection.attr('transform', position).style('opacity', opacity)
 }
-
 
 function createEachPieLabel (context: {
   containerSelection: d3.Selection<SVGGElement, any, any, unknown>
@@ -429,6 +386,7 @@ function createEachPieLabel (context: {
   labelGSelection.classed(labelGClassName, true)
 
   // const graphicSelection: d3.Selection<SVGGElement, any, any, any> = selection.append('g')
+  let collisionTimer: ReturnType<typeof setTimeout>
   const textSelection$: Subject<d3.Selection<SVGTextElement, RenderDatum, any, any>> = new Subject()
   const lineSelection$: Subject<d3.Selection<SVGPolylineElement, RenderDatum, any, any>> = new Subject()
   let renderData: RenderDatum[] = []
@@ -513,7 +471,8 @@ function createEachPieLabel (context: {
     }
 
     // 等 label 本身的 transition 結束後再進行碰撞檢測
-    setTimeout(() => {
+    clearTimeout(collisionTimer)
+    collisionTimer = setTimeout(() => {
       // resolveCollisions(labelSelection, renderData)
       // 偏移 label
       resolveCollisions(textSelection, renderData, data.fontSizePx)
@@ -524,6 +483,7 @@ function createEachPieLabel (context: {
 
     }, 1000)
 
+    lineSelection$.next(lineGSelection.selectAll<SVGPolylineElement, RenderDatum>('polyline'))
     textSelection$.next(textSelection)
 
   })
@@ -548,6 +508,7 @@ function createEachPieLabel (context: {
   })
 
   return () => {
+    clearTimeout(collisionTimer)
     destroy$.next(undefined)
   }
 }

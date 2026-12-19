@@ -1,10 +1,12 @@
-import type { AxisTitleParams } from '../../utils/axisTitle'
+import type { SeriesPanelMode, PanelLabelParams, PanelHeading } from '../../utils/panel/grouping'
+import type { CartesianAxisStyle, NumericAxisStyle, LegacyAxisParams } from '../../types/AxisParams'
+import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { LineCurve, AreaCurve } from '../../utils/d3Registry'
 import type { ReferenceValue } from '../../utils/referenceValues'
 import type { CategoryLinkParam, CategoryLinkController } from '../../utils/categoryLink'
 import type { BaseCategoryGuideParams } from '../../baseLayers/BaseCategoryGuide'
 import type { BaseCategoryAxisParams } from '../../baseLayers/BaseCategoryAxis'
-import type { NumberFormat } from '../../types/PluginParams'
+import type { NumberFormat, HighlightSelection } from '../../types/PluginParams'
 
 import { Observable, Subject } from 'rxjs'
 import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
@@ -46,6 +48,7 @@ export interface ComputedStackedLayoutDatumGrid extends ComputedLayoutDatumGrid 
 export type ComputedStackedAxesDataGrid = ComputedStackedLayoutDatumGrid[][]
 
 export interface GridPlotExtendContext {
+  gridScaleOwner: number
   // 共用類別軸（縮放、輔助線、繪圖區對齊），見 utils/categoryLink.ts
   categoryLink: CategoryLinkController
   measurementLayout$: Observable<Layout>
@@ -54,9 +57,12 @@ export interface GridPlotExtendContext {
   fontSizePx$: Observable<number>
   containerSize$: Observable<ContainerSize>
   gridHighlight$: Observable<ComputedDatumGrid[]>
+  gridHighlightState$: Observable<HighlightSelection>
   
+  panelHeadings$: Observable<PanelHeading[]>
   isSeriesSeprate$: Observable<boolean>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
+  measurementPositions$: Observable<ContainerPositionScaled[]>
   measurementAxesSize$: Observable<ContainerSize>
   gridAxesSize$: Observable<ContainerSize> // 軸轉後的尺寸
   gridAxesContainerSize$: Observable<ContainerSize> // 軸轉後的container尺寸
@@ -66,7 +72,7 @@ export interface GridPlotExtendContext {
   computedAxesData$: Observable<ComputedAxesDataGrid> // 有座標的資料
   visibleComputedData$: Observable<ComputedDatumGrid[][]> // filter掉visible=false的資料
   visibleComputedAxesData$: Observable<ComputedAxesDataGrid>
-  computedStackedData$: Observable<ComputedDatumGrid[][]> // value 為堆疊後的終點（separateSeries 時為原始資料）
+  computedStackedData$: Observable<ComputedDatumGrid[][]> // value 為堆疊後的終點（依系列分面時為原始資料）
   categoryScaleDomainValue$: Observable<[number, number]>
   filteredMinMaxValue$: Observable<[number, number]>
   filteredStackedMinMaxValue$: Observable<[number, number]> // 類別範圍內堆疊後的數值範圍（含起點與終點）
@@ -79,7 +85,7 @@ export interface GridPlotExtendContext {
   zoomedCategoryAxis$: Observable<GridCategoryScale>
   categoryAxisPosition$: Observable<AxisPosition>
   // 軸 layer 回報自己需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
-  updateAxisRequiredPadding: (layerName: string, padding: Padding | null, measuredLayout?: Layout) => void
+  updateAxisRequiredPadding: (layerName: string, padding: Padding | null, measuredLayout?: Layout, shared?: Padding) => void
   // CategoryAxis 刻度文字的排版（未顯示 CategoryAxis 時為 null），供 CategoryGuide 的 labelRotate: 'auto' 對齊軸上的刻度文字
   categoryAxisTickLabelLayout$: Observable<CategoryAxisTickLabelLayout | null>
   updateCategoryAxisTickLabelLayout: (layout: CategoryAxisTickLabelLayout | null) => void
@@ -132,14 +138,18 @@ export interface GridPlotPluginParams {
    * 同一組的 Plugin 應有相同的類別（縮放範圍以類別索引同步）
    */
   categoryLink: CategoryLinkParam
+  /** 預設依單筆資料強調。折線與區域只要包含選取的資料就會整段強調，只有直接命中的固定大小資料點會放大。unhighlightedOpacity 是淡化後的不透明度上限。 */
   styles: GraphicStyles
+  /** 依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。 */
+  visibleSeries: 'all' | string[]
   visibleFilter: VisibleFilter<'grid'>
   container: Container
   // direction: 'vertical' | 'horizontal'
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
   valueScale: ValueAxis
   categoryScale: GridCategoryScale
-  separateSeries: boolean
+  /** 分面方式。'none' 合併所有系列，'series' 依系列分面並共用尺度。 */
+  separateBy: SeriesPanelMode
   datasetIndex: number
   /**
    * 資料圖形（長條、線、點等）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
@@ -176,6 +186,7 @@ export interface GridPlotPluginParams {
 
 // all layer params
 export interface GridPlotAllLayerParams {
+  PanelLabel: PanelLabelParams
   Line: GridPlotLineParams
   Area: GridPlotAreaParams
   CategoryBubble: GridPlotCategoryBubbleParams
@@ -308,9 +319,7 @@ export interface GridPlotTriangleBarParams {
   linearGradientOpacity: [number, number]
 }
 
-export interface GridPlotCategoryAxisParams extends AxisTitleParams {
-  axisLineVisible: boolean
-  axisLineColorType: ColorType
+export interface GridPlotCategoryAxisParams extends PositionedAxisTitleParams, CartesianAxisStyle, LegacyAxisParams {
   /**
    * 刻度：'all' 顯示全部、'auto' 空間不足時減少數量、number 指定數量。null 已不建議使用（視同 'auto'）。
    * 類別為時間時，'auto' 依時間單位選擇刻度，也可以用 { every: 'month', step?: number } 指定時間間隔
@@ -318,36 +327,16 @@ export interface GridPlotCategoryAxisParams extends AxisTitleParams {
   ticks: BaseCategoryAxisParams['ticks']
   /** 刻度文字格式：'auto' 文字類別原樣顯示、時間類別依刻度單位與語系顯示日期；時間類別可用 DateFormat */
   tickFormat: BaseCategoryAxisParams['tickFormat']
-  tickLineVisible: boolean
-  tickPadding: number
-  tickFullLine: boolean
-  /** 刻度線的 SVG 虛線樣式。 */
-  tickLineDashArray: string
-  tickColorType: ColorType
-  // axisLineColor: string
-  // axisLabelColor: string
   /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉（ticks 為 'auto' 時改以減少數量處理，視為 0） */
   tickTextRotate: number | 'auto'
-  tickTextColorType: ColorType
 }
 
-export interface GridPlotValueAxisParams extends AxisTitleParams {
-  axisLineVisible: boolean
-  axisLineColorType: ColorType
+export interface GridPlotValueAxisParams extends PositionedAxisTitleParams, NumericAxisStyle, LegacyAxisParams {
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
   ticks: number | 'auto' | null
   tickFormat: NumberFormat
-  tickLineVisible: boolean
-  tickPadding: number
-  tickFullLine: boolean
-  /** 刻度線的 SVG 虛線樣式。 */
-  tickLineDashArray: string
-  tickColorType: ColorType
-  // axisLineColor: string
-  // axisLabelColor: string
   tickTextRotate: number
-  tickTextColorType: ColorType
-  // 數值軸是否置於對側；'auto' 時同一張圖中 datasetIndex 最大的 GridPlot 會自動置於對側
+  /** 數值軸是否置於對側；'auto' 時同一張圖中 datasetIndex 最大的 GridPlot 會自動置於對側。 */
   opposite: boolean | 'auto'
 }
 

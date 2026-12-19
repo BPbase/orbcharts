@@ -23,7 +23,7 @@ import {
   containerSizeObservable,
   layoutObservable,
   fontSizePxObservable,
-  highlightObservable,
+  plotHighlightState,
   seriesDataMapObservable
 } from '../../utils/observables'
 import {
@@ -100,15 +100,10 @@ export const HierarchyPlot = definePlotPlugin<
       shareReplay(1)
     )
 
-    const treeHighlight$ = highlightObservable({
-      datumList$: nodeList$,
-      styles$: props.pluginParams$.pipe(
-        map(pluginParams => pluginParams.styles)
-      ),
-      event$: props.context.event$
-    }).pipe(
-      shareReplay(1)
-    )
+    const treeHighlightState$ = plotHighlightState(props, nodeList$.pipe(
+      map(nodes => nodes.filter(node => node.visible))
+    ))
+    const treeHighlight$ = treeHighlightState$.pipe(map(state => state.rows))
 
     const CategoryDataMap$ = categoryDataMapObservable({
       datumList$: nodeList$
@@ -130,6 +125,7 @@ export const HierarchyPlot = definePlotPlugin<
       layout$,
       computedData$,
       fontSizePx$,
+      treeHighlightState$,
       treeHighlight$,
       categoryLabels$,
       CategoryDataMap$,

@@ -1,14 +1,20 @@
+import { sameVisibility, seriesFilter } from '../../../../../../shared/visibleSeries'
+import { nextHighlightHover } from '../../../../../../shared/highlight'
 import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
-import { combineLatest, debounceTime, distinctUntilChanged, filter, map, skipWhile, Subject, switchMap, takeUntil } from 'rxjs'
+import { combineLatest, debounceTime, distinctUntilChanged, map, scan, skipWhile, Subject, switchMap, takeUntil } from 'rxjs'
 import { defineLayer, validateObject } from '@orbcharts/core'
-import type { EventType, LayerSetupProps } from '@orbcharts/core'
+import type { EventData, EventType, LayerSetupProps } from '@orbcharts/core'
 import { DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS, DEFAULT_WORD_CLOUD_PLOT_WORDS_PARAMS } from '../defaults'
 import { layoutWords, type CloudWord } from '../wordLayout'
 import type { WordCloudPlotPluginParams, WordCloudPlotWordsParams } from '../types'
 import { canvasRenderer, svgRenderer } from './wordRenderer'
 
-type Props = LayerSetupProps<'svg' | 'canvas', {}, WordCloudPlotPluginParams, WordCloudPlotWordsParams>
+export interface WordCloudContext {
+  reportWordMatch: (matches: boolean) => void
+}
+
+type Props = LayerSetupProps<'svg' | 'canvas', WordCloudContext, WordCloudPlotPluginParams, WordCloudPlotWordsParams>
 
 function setup (props: Props) {
   const { context, layerParams$, pluginParams$ } = props
@@ -29,22 +35,29 @@ function setup (props: Props) {
   const highlight = createHighlightMotion(draw)
   const enter = createMarkEnter(draw)
   function draw () {
-    renderer.draw(w => enter.alpha(w.enterKey) * highlight.getOpacity(w.datum.id))
+    renderer.draw(w => enter.alpha(w.enterKey) * highlight.getOpacity(w.datum.id, 1))
+  }
+  function updateHighlight () {
+    const ids = highlightId && words.some(w => w.datum.id === highlightId) ? [highlightId] : []
+    context.reportWordMatch(ids.length > 0)
+    highlight.update(ids, styles)
   }
   pluginParams$.pipe(takeUntil(destroy$)).subscribe(params => {
     styles = params.styles
-    highlight.update(highlightId && words.some(w => w.datum.id === highlightId) ? [highlightId] : [], styles)
+    updateHighlight()
   })
   context.event$.pipe(
-    filter(e => e.eventName === 'mouseover' || e.eventName === 'mouseout'),
+    scan(nextHighlightHover<EventData>, null),
+    map(hover => hover?.target?.id),
+    distinctUntilChanged(),
     takeUntil(destroy$)
-  ).subscribe(e => {
-    highlightId = e.eventName === 'mouseover' ? e.target?.id : undefined
-    highlight.update(highlightId && words.some(w => w.datum.id === highlightId) ? [highlightId] : [], styles)
+  ).subscribe(id => {
+    highlightId = id
+    updateHighlight()
   })
 
   const dataset$ = pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())
-  const visible$ = pluginParams$.pipe(map(p => p.visibleFilter), distinctUntilChanged())
+  const visible$ = pluginParams$.pipe(distinctUntilChanged((a, b) => sameVisibility(a, b)), map(p => seriesFilter(p)))
   const rows$ = combineLatest([context.seriesData$, dataset$, visible$]).pipe(
     map(([datasets, index, visible]) => (datasets[index] ?? []).flat().filter(visible))
   )
@@ -84,6 +97,7 @@ function setup (props: Props) {
     clearHover()
     words = placed
     renderer.setWords(placed, size, family)
+    updateHighlight()
     enter.update(placed.map(word => word.enterKey), styles.transitionDuration, t => t)
   })
   return () => {
@@ -95,7 +109,7 @@ function setup (props: Props) {
   }
 }
 
-export const Words = defineLayer<{}, WordCloudPlotPluginParams, WordCloudPlotWordsParams>({
+export const Words = defineLayer<WordCloudContext, WordCloudPlotPluginParams, WordCloudPlotWordsParams>({
   name: 'Words',
   layerIndex: 4,
   initShow: true,

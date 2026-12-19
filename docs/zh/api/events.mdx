@@ -44,6 +44,8 @@ type EventType =
 
 ## EventData
 
+圖形事件的 `target` 可包含[模型欄位](/docs/advanced/data-models)與 Plugin 計算的繪圖資訊。讀取前先確認目標存在。
+
 每次事件都會傳遞一個 `EventData` 物件:
 
 ```ts
@@ -51,7 +53,7 @@ interface EventData<T = ModelType> {
   eventName:  EventType
   pluginName: string
   layerName:  string
-  target:     RenderDatumBase<T> | null
+  target:     RenderDatum<T> | null
   data?:      any
   tween?:     number   // 0–1 動畫進度
   event?:     Event    // DOM 事件
@@ -63,7 +65,7 @@ interface EventData<T = ModelType> {
 | `eventName` | `EventType` | 事件種類 |
 | `pluginName` | `string` | 觸發事件的 Plugin 名稱 |
 | `layerName` | `string` | 觸發事件的 Layer 名稱 |
-| `target` | `RenderDatumBase<T> \| null` | 事件對應的資料元素;無對應時為 `null` |
+| `target` | `RenderDatum<T> \| null` | 事件對應的資料元素;無對應時為 `null` |
 | `data` | `any` | 附帶資料(視事件而定) |
 | `tween` | `number` | 動畫進度,範圍 0–1(僅 `transitionMove` 等動畫事件) |
 | `event` | `Event` | 原始 DOM 事件(若有) |

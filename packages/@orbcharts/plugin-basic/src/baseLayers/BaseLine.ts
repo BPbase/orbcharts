@@ -1,13 +1,12 @@
-import { highlightOpacity } from '../utils/highlightOpacity'
+import type { HighlightSelection } from '../types/PluginParams'
+import { bindSegmentSvg, type SegmentGroup } from './seriesSegmentSvg'
 import type { LineCurve } from '../utils/d3Registry'
 import * as d3 from 'd3'
 import { getD3Curve } from '../utils/d3Registry'
 import {
   combineLatest,
   map,
-  filter,
   switchMap,
-  debounceTime,
   takeUntil,
   distinctUntilChanged,
   Observable,
@@ -42,7 +41,6 @@ interface BaseLineContext {
   // visibleComputedData$: Observable<ComputedDatumGrid[][]>
   visibleComputedAxesData$: Observable<ComputedAxesDataGrid>
   seriesLabels$: Observable<string[]>
-  SeriesDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   CategoryDataMap$: Observable<Map<string, ComputedDatumGrid[]>>
   pluginParams$: Observable<GridPlotPluginParams>
   baseLineParams$: Observable<BaseLineParams>
@@ -53,7 +51,7 @@ interface BaseLineContext {
     width: number;
     height: number;
   }>
-  gridHighlight$: Observable<ComputedDatumGrid[]>
+  gridHighlightState$: Observable<HighlightSelection>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   allContainerPosition$: Observable<ContainerPositionScaled[]>
   layout$: Observable<Layout>
@@ -100,52 +98,6 @@ export function makeSegmentData (data: ComputedLayoutDatumGrid[]): ComputedLayou
   return segmentData
 }
 
-
-function renderLine ({ selection, pathClassName, segmentData, linePath, params }: {
-  selection: d3.Selection<SVGGElement, unknown, any, unknown>
-  pathClassName: string
-  segmentData: ComputedLayoutDatumGrid[][]
-  linePath: d3.Line<ComputedLayoutDatumGrid>
-  params: BaseLineParams
-}): d3.Selection<SVGPathElement, ComputedLayoutDatumGrid[], any, any> {
-  // if (!data[0]) {
-  //   return undefined
-  // }
-
-  const lines = selection
-    .selectAll<SVGPathElement, ComputedLayoutDatumGrid[]>('path')
-    .data(segmentData, (d, i) => d.length ? `${d[0].id}_${d[d.length - 1].id}` : i) // 以線段起迄id結合為線段id
-    .join(
-      enter => {
-        return enter
-          .append<SVGPathElement>('path')
-          .classed(pathClassName, true)
-          .attr("fill","none")
-          .attr('pointer-events', 'visibleStroke') // 只對線條產生事件
-          .style('vector-effect', 'non-scaling-stroke')
-          .style('cursor', 'pointer')
-      },
-      update => update,
-      exit => exit.remove()
-    )
-    .attr("stroke-width", params.lineWidth)
-    .attr("stroke-dasharray", params.lineDashArray ?? 'none')
-    .attr("stroke", (d, i) => d[0] && d[0].color)
-    .attr("d", (d) => {
-      return linePath(d)
-    })
-
-  return lines
-}
-
-function highlightLine ({ selection, seriesLabel, styles }: {
-  selection: d3.Selection<any, string, any, any>
-  seriesLabel: string | null
-  styles: GraphicStyles
-}) {
-  highlightOpacity(selection, !!seriesLabel, styles, label =>
-    !seriesLabel || label === seriesLabel ? 1 : styles.unhighlightedOpacity)
-}
 
 function renderClipPath ({ defsSelection, clipPathData, transitionDuration, transitionEase }: {
   defsSelection: d3.Selection<SVGDefsElement, any, any, any>
@@ -211,7 +163,6 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
   computedData$,
   visibleComputedAxesData$,
   seriesLabels$,
-  SeriesDataMap$,
   CategoryDataMap$,
   pluginParams$,
   baseLineParams$,
@@ -219,7 +170,7 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
   gridAxesTransform$,
   gridGraphicTransform$,
   gridAxesSize$,
-  gridHighlight$,
+  gridHighlightState$,
   gridContainerPosition$,
   allContainerPosition$,
   layout$,
@@ -230,143 +181,7 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
 
   const clipPathID = createUniID(pluginName, layerName, 'clipPath-box')
   const pathClassName = createClassName(pluginName, layerName, 'path')
-  // const clipPathSeriesID = createUniID(pluginName, 'clipPath')
-
-  // const axisSelection: d3.Selection<SVGGElement, any, any, any> = selection
-  //   .append('g')
-  //   .attr('clip-path', `url(#${clipPathID})`)
-  // const defsSelection: d3.Selection<SVGDefsElement, any, any, any> = axisSelection.append('defs')
-  // const graphicGSelection: d3.Selection<SVGGElement, any, any, any> = axisSelection.append('g')
-  // const graphicSelection$: Subject<d3.Selection<SVGGElement, string, any, any>> = new Subject()
-
-
-  // gridAxesTransform$
-  //   .pipe(
-  //     takeUntil(destroy$),
-  //     map(d => d.value),
-  //     distinctUntilChanged()
-  //   ).subscribe(d => {
-  //     axisSelection
-  //       .style('transform', d)
-  //   })
-
-  // gridGraphicTransform$
-  //   .pipe(
-  //     takeUntil(destroy$),
-  //     map(d => d.value),
-  //     distinctUntilChanged()
-  //   ).subscribe(d => {
-  //     graphicGSelection
-  //       .transition()
-  //       .duration(50)
-  //       .style('transform', d)
-  //   })
-  
-  // const seriesSelection$ = computedData$.pipe(
-  //   takeUntil(destroy$),
-  //   distinctUntilChanged((a, b) => {
-  //     // 只有當series的數量改變時，才重新計算
-  //     return a.length === b.length
-  //   }),
-  //   map((computedData, i) => {
-  //     return selection
-  //       .selectAll<SVGGElement, ComputedDatumGrid[]>(`g.${seriesClassName}`)
-  //       .data(computedData, d => d[0] ? d[0].seriesIndex : i)
-  //       .join(
-  //         enter => {
-  //           return enter
-  //             .append('g')
-  //             .classed(seriesClassName, true)
-  //             .each((d, i, g) => {
-  //               const axesSelection = d3.select(g[i])
-  //                 .selectAll<SVGGElement, ComputedDatumGrid[]>(`g.${axesClassName}`)
-  //                 .data([i])
-  //                 .join(
-  //                   enter => {
-  //                     return enter
-  //                       .append('g')
-  //                       .classed(axesClassName, true)
-  //                       .attr('clip-path', `url(#${clipPathID})`)
-  //                       .each((d, i, g) => {
-  //                         const defsSelection = d3.select(g[i])
-  //                           .selectAll<SVGDefsElement, any>('defs')
-  //                           .data([i])
-  //                           .join('defs')
-            
-  //                         const graphicGSelection = d3.select(g[i])
-  //                           .selectAll<SVGGElement, any>('g')
-  //                           .data([i])
-  //                           .join('g')
-  //                           .classed(graphicClassName, true)
-  //                       })
-  //                   },
-  //                   update => update,
-  //                   exit => exit.remove()
-  //                 )
-  //             })
-  //         },
-  //         update => update,
-  //         exit => exit.remove()
-  //       )
-  //   })
-  // )
-
-  // combineLatest({
-  //   seriesSelection: seriesSelection$,
-  //   gridContainerPosition: gridContainerPosition$                                                                                                                                                                                       
-  // }).pipe(
-  //   takeUntil(destroy$),
-  //   debounceTime(0)
-  // ).subscribe(data => {
-  //   data.seriesSelection
-  //     .transition()
-  //     .attr('transform', (d, i) => {
-  //       const translate = data.gridContainerPosition[i].translate
-  //       const scale = data.gridContainerPosition[i].scale
-  //       return `translate(${translate[0]}, ${translate[1]}) scale(${scale[0]}, ${scale[1]})`
-  //     })
-  // })
-
-
-  // const axesSelection$ = combineLatest({
-  //   seriesSelection: seriesSelection$,
-  //   gridAxesTransform: gridAxesTransform$
-  // }).pipe(
-  //   takeUntil(destroy$),
-  //   debounceTime(0),
-  //   map(data => {
-  //     return data.seriesSelection
-  //       .select<SVGGElement>(`g.${axesClassName}`)
-  //       .style('transform', data.gridAxesTransform.value)
-  //   })
-  // )
-  // const defsSelection$ = axesSelection$.pipe(
-  //   takeUntil(destroy$),
-  //   map(axesSelection => {
-  //     return axesSelection.select<SVGDefsElement>('defs')
-  //   })
-  // )
-  // const graphicGSelection$ = combineLatest({
-  //   axesSelection: axesSelection$,
-  //   gridGraphicTransform: gridGraphicTransform$
-  // }).pipe(
-  //   takeUntil(destroy$),
-  //   debounceTime(0),
-  //   map(data => {
-  //     const graphicGSelection = data.axesSelection
-  //       .select<SVGGElement>(`g.${graphicClassName}`)
-  //       .attr('clip-path', (d) => `url(#${clipPathSeriesID}-${d[0] ? d[0].seriesLabel : ''})`)
-  //     graphicGSelection
-  //       .transition()
-  //       .duration(50)
-  //       .style('transform', data.gridGraphicTransform.value)
-  //     return graphicGSelection
-  //   })
-  // )
-
   const { 
-    seriesSelection$,
-    axesSelection$,
     defsSelection$,
     graphicGSelection$
   } = gridSelectionsObservable({
@@ -397,24 +212,6 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
     }
   })
 
-  // // 顯示範圍內的series labels
-  // const seriesLabels$: Observable<string[]> = new Observable(subscriber => {
-  //   computedData$.pipe(
-  //     takeUntil(destroy$),
-  //     switchMap(async (d) => d),
-  //   ).subscribe(data => {
-  //     const labels = data[0] && data[0][0]
-  //       ? data.map(d => d[0].seriesLabel)
-  //       : []
-  //     subscriber.next(labels)
-  //   })
-  // })
-
-  // const axisSize$ = gridAxisSizeObservable({
-  //   fullDataFormatter$,
-  //   computedLayout$
-  // })
-
   const transitionDuration$ = styles$
     .pipe(
       map(d => d.transitionDuration),
@@ -427,7 +224,7 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
       distinctUntilChanged()
     )
 
-  const clipPathSubscription = combineLatest({
+  combineLatest({
     defsSelection: defsSelection$,
     seriesLabels: seriesLabels$,
     axisSize: gridAxesSize$,
@@ -461,250 +258,49 @@ export const createBaseLine: BaseLayerFn<BaseLineContext> = ({
     })
   })
 
-  // const SeriesDataMap$ = computedData$.pipe(
-  //   map(d => makeGridSeriesDataMap(d))
-  // )
-
-  // const CategoryDataMap$ = computedData$.pipe(
-  //   map(d => makeGridCategoryDataMap(d))
-  // )
-
-  const DataMap$ = computedData$.pipe(
-    map(d => {
-      const DataMap: Map<string, ComputedDatumGrid> = new Map()
-      d.flat().forEach(_d => DataMap.set(_d.id, _d))
-      return DataMap
-    })
-  )
-
-  // 取得事件座標的group資料
-  const gridGroupPositionFn$ = gridCategoryPositionFnObservable({
-    // fullDataFormatter$,
-    pluginParams$,
-    gridAxesSize$: gridAxesSize$,
-    computedData$: computedData$,
-    // fullChartParams$: fullChartParams$,
-    gridContainerPosition$: allContainerPosition$,
-    layout$: layout$
-  })
-
-  const highlightTarget$ = styles$.pipe(
-    takeUntil(destroy$),
-    map(d => d.highlightTarget),
-    distinctUntilChanged()
-  )
-  
-  const pathSelectionArr$ = combineLatest({
-    graphicGSelection: graphicGSelection$,
-    visibleComputedAxesData: visibleComputedAxesData$,
-    linePath: linePath$,
-    params: baseLineParams$,
+  const groups$ = combineLatest({
+    graphic: graphicGSelection$,
+    visible: visibleComputedAxesData$,
+    path: linePath$,
+    params: baseLineParams$
   }).pipe(
-    takeUntil(destroy$),
-    switchMap(async (d) => d),
-    map(data => {
-      // const updateGraphic = data.graphicGSelection
-      //   .selectAll<SVGGElement, number>('g')
-      //   .data(data.seriesLabels, (d, i) => d)
-      // const enterGraphic = updateGraphic.enter()
-      //   .append('g')
-      //   .classed(graphicClassName, true)
-      // updateGraphic.exit().remove()
-      // const graphicSelection = updateGraphic.merge(enterGraphic)
-      //   .attr('clip-path', (d, i) => `url(#orbcharts__clipPath_${d})`)
-      let pathSelectionArr: d3.Selection<SVGPathElement, ComputedLayoutDatumGrid[], any, any>[] = []
-
-      // 繪圖
-      data.graphicGSelection.each((d, i, all) => {
-        // 將資料分段
-        const segmentData = makeSegmentData(data.visibleComputedAxesData[i] ?? [])
-
-        pathSelectionArr[i] = renderLine({
-          selection: d3.select(all[i]),
-          pathClassName,
-          linePath: data.linePath,
-          segmentData: segmentData,
-          params: data.params
-        })
+    map(({ graphic, visible, path, params }) => {
+      const groups: SegmentGroup[] = []
+      graphic.each((_, i, nodes) => {
+        const root = d3.select(nodes[i])
+        const segments = makeSegmentData(visible[i] ?? []).filter(s => s.length)
+        const paths = root.selectAll<SVGPathElement, ComputedLayoutDatumGrid[]>(`path.${pathClassName}`)
+          .data(segments, s => s[0].id).join('path').classed(pathClassName, true)
+          .attr('d', s => path(s))
+          .attr('fill', 'none').attr('stroke', s => s[0].color)
+          .attr('stroke-dasharray', params.lineDashArray ?? 'none')
+          .attr('pointer-events', 'none').style('vector-effect', 'non-scaling-stroke')
+        // Keep hit testing on the original stroke even as the visible line grows.
+        const geometry = paths.nodes()
+        const hits = root.selectAll<SVGPathElement, ComputedLayoutDatumGrid[]>('path.hit')
+          .data(segments, s => s[0].id).join('path').classed('hit', true)
+          .attr('d', (_, j) => geometry[j].getAttribute('d'))
+          .attr('fill', 'none').attr('stroke', 'transparent').attr('stroke-width', params.lineWidth)
+          .attr('stroke-dasharray', params.lineDashArray ?? 'none')
+          .attr('pointer-events', 'visibleStroke').style('vector-effect', 'non-scaling-stroke')
+          .style('cursor', 'pointer')
+        groups.push({ hits, paint: highlight => {
+          paths.style('opacity', s => highlight.opacity(s)).attr('stroke-width', s => highlight.width(s, params.lineWidth))
+        } })
       })
-
-      return pathSelectionArr
+      return groups
     })
   )
 
-  combineLatest({
-    pathSelectionArr: pathSelectionArr$,
-    pointerEnabled: gridSeriesPointerEnabledObservable(pluginParams$, computedData$),
-    computedData: computedData$,
-    SeriesDataMap: SeriesDataMap$,
-    CategoryDataMap: CategoryDataMap$,
-    highlightTarget: highlightTarget$,
-    gridGroupPositionFn: gridGroupPositionFn$,
-  }).pipe(
-    takeUntil(destroy$),
-    switchMap(async (d) => d)
-  ).subscribe(data => {
-    data.pathSelectionArr.forEach(pathSelection => {
-      pathSelection
-        .style('pointer-events', () => data.pointerEnabled ? null : 'none')
-        .on('mouseover', (event, datum) => {
-          // event.stopPropagation()
-
-          const seriesLabel = datum[0] ? datum[0].series : ''
-          const { categoryIndex, categoryLabel } = data.gridGroupPositionFn(event)
-          // console.log('categoryIndex', categoryIndex)
-          const groupData = data.CategoryDataMap.get(categoryLabel)
-          const targetDatum = groupData?.find(d => d.series === seriesLabel)
-          const _datum = targetDatum ?? datum[0]
-    
-          eventTrigger$.next({
-            // type: 'grid',
-            // eventName: 'mouseover',
-            // pluginName,
-            // highlightTarget: data.highlightTarget,
-            // datum: _datum,
-            // gridIndex: _datum.gridIndex,
-            // series: data.SeriesDataMap.get(_datum.series)!,
-            // seriesIndex: _datum.seriesIndex,
-            // seriesLabel: _datum.series,
-            // group: data.CategoryDataMap.get(_datum.series)!,
-            // categoryIndex: _datum.categoryIndex,
-            // categoryLabel: _datum.categoryLabel,
-            // event,
-            // data: data.computedData
-            eventName: 'mouseover',
-            pluginName,
-            layerName,
-            target: _datum,
-            event
-          })
-        })
-        .on('mousemove', (event, datum) => {
-          // event.stopPropagation()
-
-          const seriesLabel = datum[0] ? datum[0].series : ''
-          const { categoryIndex, categoryLabel } = data.gridGroupPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)
-          const targetDatum = groupData?.find(d => d.series === seriesLabel)
-          const _datum = targetDatum ?? datum[0]
-    
-          eventTrigger$.next({
-            // type: 'grid',
-            // eventName: 'mousemove',
-            // pluginName,
-            // highlightTarget: data.highlightTarget,
-            // datum: _datum,
-            // gridIndex: _datum.gridIndex,
-            // series: data.SeriesDataMap.get(_datum.seriesLabel)!,
-            // seriesIndex: _datum.seriesIndex,
-            // seriesLabel: _datum.seriesLabel,
-            // group: data.CategoryDataMap.get(_datum.categoryLabel)!,
-            // categoryIndex: _datum.categoryIndex,
-            // categoryLabel: _datum.categoryLabel,
-            // event,
-            // data: data.computedData
-            eventName: 'mousemove',
-            pluginName,
-            layerName,
-            target: _datum,
-            event
-          })
-        })
-        .on('mouseout', (event, datum) => {
-          // event.stopPropagation()
-
-          const seriesLabel = datum[0] ? datum[0].series : ''
-          const { categoryIndex, categoryLabel } = data.gridGroupPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)
-          const targetDatum = groupData?.find(d => d.series === seriesLabel)
-          const _datum = targetDatum ?? datum[0]
-    
-          eventTrigger$.next({
-            // type: 'grid',
-            // eventName: 'mouseout',
-            // pluginName,
-            // highlightTarget: data.highlightTarget,
-            // datum: _datum,
-            // gridIndex: _datum.gridIndex,
-            // series: data.SeriesDataMap.get(_datum.seriesLabel)!,
-            // seriesIndex: _datum.seriesIndex,
-            // seriesLabel: _datum.seriesLabel,
-            // group: data.CategoryDataMap.get(_datum.categoryLabel)!,
-            // categoryIndex: _datum.categoryIndex,
-            // categoryLabel: _datum.categoryLabel,
-            // event,
-            // data: data.computedData
-            eventName: 'mouseout',
-            pluginName,
-            layerName,
-            target: _datum,
-            event
-          })
-        })
-        .on('click', (event, datum) => {
-          // event.stopPropagation()
-
-          const seriesLabel = datum[0] ? datum[0].series : ''
-          const { categoryIndex, categoryLabel } = data.gridGroupPositionFn(event)
-          const groupData = data.CategoryDataMap.get(categoryLabel)
-          const targetDatum = groupData?.find(d => d.series === seriesLabel)
-          const _datum = targetDatum ?? datum[0]
-    
-          eventTrigger$.next({
-            // type: 'grid',
-            // eventName: 'click',
-            // pluginName,
-            // highlightTarget: data.highlightTarget,
-            // datum: _datum,
-            // gridIndex: _datum.gridIndex,
-            // series: data.SeriesDataMap.get(_datum.seriesLabel)!,
-            // seriesIndex: _datum.seriesIndex,
-            // seriesLabel: _datum.seriesLabel,
-            // group: data.CategoryDataMap.get(_datum.categoryLabel)!,
-            // categoryIndex: _datum.categoryIndex,
-            // categoryLabel: _datum.categoryLabel,
-            // event,
-            // data: data.computedData
-            eventName: 'click',
-            pluginName,
-            layerName,
-            target: _datum,
-            event
-          })
-        })
+  const stop = bindSegmentSvg({
+    pluginName, layerName, groups$, gridHighlightState$, styles$, eventTrigger$, destroy$, CategoryDataMap$,
+    pointerEnabled$: gridSeriesPointerEnabledObservable(pluginParams$, computedData$),
+    position$: gridCategoryPositionFnObservable({
+      pluginParams$, gridAxesSize$, computedData$, gridContainerPosition$: allContainerPosition$, layout$
     })
   })
-
-  // const datumList$ = computedData$.pipe(
-  //   takeUntil(destroy$),
-  //   map(d => d.flat())
-  // )
-  // const highlight$ = highlightObservable({ datumList$, fullChartParams$, eventTrigger$: store.eventTrigger$ })
-  // const highlightSubscription = gridHighlight$.subscribe()
-  
-  styles$.pipe(
-    takeUntil(destroy$),
-    filter(d => d.highlightTarget === 'series'),
-    switchMap(d => combineLatest({
-      graphicGSelection: graphicGSelection$,
-      gridHighlight: gridHighlight$,
-      DataMap: DataMap$,
-      styles: styles$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0)
-    ))
-  ).subscribe(data => {
-    const seriesLabel = data.gridHighlight[0] ? data.gridHighlight[0].series : null
-    highlightLine({
-      selection: data.graphicGSelection,
-      seriesLabel,
-      styles: data.styles
-    })
-  })
-
   return () => {
     destroy$.next(undefined)
-    // highlightSubscription.unsubscribe()
+    stop()
   }
 }

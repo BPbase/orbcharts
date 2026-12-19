@@ -1,6 +1,6 @@
 ---
 title: ScatterPlot
-description: ScatterPlot 是 multivariate 資料格式的核心 Plugin，可繪製散佈圖與 XY 氣泡圖。
+description: 以兩個數值軸比較觀測值，並可用泡泡大小呈現第三個數值。
 nav:
   group: Plugins
   order: 3
@@ -15,9 +15,17 @@ related:
 
 # ScatterPlot
 
-`ScatterPlot` 是處理 `multivariate` 資料格式的核心 Plugin。它具備 X 軸與 Y 軸兩個數值軸，可透過切換內部的 Layer 繪製散佈圖與 XY 氣泡圖。
+以兩個數值軸比較觀測值，並可用泡泡大小呈現第三個數值。
 
-**資料格式：** `multivariate`
+## 使用欄位
+
+| 欄位或維度設定 | 使用方式 |
+|---|---|
+| `x`、`y` | 前兩維決定點的位置。`Point`、`ConnectedLine`、趨勢線、密度等高線和擴充套件的 `Hexbin` 都使用這對座標。 |
+| `z` | `Bubble` 的大小使用第三維。 |
+| `series`、`name` | 選用，分組連線及標示資料點。`FramePlayer` 另以 `frameDimension` 指定分幀維度。 |
+
+[多維數值](/docs/data-formats/dimensions) · [資料模型](/docs/advanced/data-models) `multivariate`
 
 ## 支援的圖表
 
@@ -92,6 +100,42 @@ new ScatterPlot({ Bubble: {}, XYAxes: {}, XYGuide: {}, XZoom: {} })
 
 > **提示**：可搭配 [Legend](/docs/plugins/legend) 與 [Tooltip](/docs/plugins/tooltip) 增加互動，加入方式與 [GridPlot](/docs/plugins/grid-plot) 相同。
 
+### 依系列或類別分面
+
+`separateBy: 'series'` 將同一資料集的系列分開繪製。所有面板共用 X、Y 尺度與泡泡大小比例，各自計算連線與趨勢線。使用 `visibleFilter` 隱藏系列或播放到缺少該系列的影格時，原格位仍保留。
+
+各格保留刻度、文字及格線。下例的 Income 只在整組下方顯示一次，Health 在左側旋轉 −90°，兩者預設都置中。切回 `'none'` 後恢復單圖的軸標題位置，保留分面的欄列設定。
+
+```ts
+const plot = new ScatterPlot({
+  separateBy: 'series',
+  container: { columns: 2, rows: 2 },
+  PanelLabel: {},
+  Point: {},
+  XYAxes: { xAxis: { title: 'Income' }, yAxis: { title: 'Health' } }
+})
+// plot.updateParams({ separateBy: 'none' })
+```
+
+當 `category` 表示地區、`series` 表示通路時，用 `separateBy: 'category'` 讓北區、南區各佔一格。兩格都能比較線上與門市，同一通路沿用相同顏色。也可以在[散佈圖遊樂場](/playground/scatter-plot-scatter)試用，範例以銷售通路為類別、產品類型為系列。
+
+```ts
+plot.updateParams({
+  separateBy: 'category',
+  container: { columns: 2, rows: 1 }
+})
+```
+
+格位依所選資料集的類別順序排列，可用 `encoding.category.sort` 指定。整張圖共用圖例和 `FramePlayer`。用 `visibleFilter` 篩選通路會同時影響所有地區，空格仍保留標題與座標軸。缺少有效 X 或 Y 的觀測不會產生點或命中區。`ConnectedLine` 在格內按系列連線，`TrendLine` 用該格所有可見的有效觀測擬合一條線。標籤避讓、象限和密度估計也在各格內進行。
+
+分面時，`container.columnGap` 和 `container.rowGap` 的 `'auto'` 會先容納相鄰軸的刻度與文字，再留 8 px。顯示 `PanelLabel` 時，列間留白改為 16 px，欄間仍為 8 px。指定像素值會取代該方向的自動間距，面板標題區仍保留。共用軸標題與圖例只在整組外側佔位一次。
+
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。移到 `Point` 時，半徑增加 2 px，既有描邊加粗 1 px。包含該點的 `ConnectedLine` 在所屬面板內加粗 1 px。`PointLabel` 跟隨資料淡化。`Bubble` 保留大小，趨勢線與等高線維持原樣。
+
+`ScatterPlotWithHexbin` 在此模式下會選取命中的六角箱及箱內所有可見成員，個別點維持原尺寸。提示框仍顯示分箱資料。
+
 ## Plugin 參數
 
 這些參數影響整個 ScatterPlot 的行為，與 Layer 名稱並列在同一個參數物件中：
@@ -100,7 +144,7 @@ new ScatterPlot({ Bubble: {}, XYAxes: {}, XYGuide: {}, XZoom: {} })
 |---|---|---|---|
 | `xScale` | `XYAxis` | 見下表 | X 軸設定 |
 | `yScale` | `XYAxis` | 見下表 | Y 軸設定 |
-| `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
+| `separateBy` | `'none' \| 'series' \| 'category'` | `'none'` | 合併顯示，或依系列、類別分面並共用尺度。排列由 `container` 控制。 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `loop` | `boolean` | `false` | 播放至最後一幀後循環播放。 |
 | `autoplay` | `boolean` | `true` | 啟用 FramePlayer 後自動播放。 |
@@ -126,6 +170,18 @@ X 軸與 Y 軸各使用一組 `XYAxis` 設定，結構相同：
 每個 Layer 都有獨立的參數。以下列出各 Layer 的主要參數與預設值。
 
 > **關於 `ColorType`**：顏色相關參數使用 `ColorType`（`'data'`、`'primary'` 等），對應 Theme 中定義的色彩。完整說明見 [Theme](/docs/api/theme)。
+
+### PanelLabel（面板標題）
+
+預設關閉。加入 `PanelLabel: {}` 可在每格頂部置中顯示分面欄位的名稱。依系列分面顯示系列名，依類別分面顯示類別名。標題使用主題字級與粗體，在兩倍字級高的標題區內水平及垂直置中。名稱過長時以省略號截短。可用 `plot.hide('PanelLabel')` 或 `plot.show('PanelLabel')` 切換，隱藏時會釋放空間。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `labelColorType` | `ColorType` | `'primary'` | 面板標題文字顏色 |
+
+即使只有一個系列也會顯示標題。切回 `'none'` 時，所有系列共用完整繪圖區，標題與佔位一起撤回。見[多圖表佈局](/docs/guides/multi-chart-layout)。
+
+> **從 v5 升級**　移除 `separateSeries`。將 `true` 改成 `separateBy: 'series'`，`false` 改成 `separateBy: 'none'` 或在建構時省略。請一併更新[儲存的設定及讀回邏輯](/docs/guides/multi-chart-layout)。
 
 ### Point（資料點）
 
@@ -156,15 +212,28 @@ X 軸與 Y 軸各使用一組 `XYAxis` 設定，結構相同：
 | `title` | `string` | `''` | 軸標題 |
 | `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
 | `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
-| `axisLineVisible` | `boolean` | `false` | 是否顯示軸線 |
+| `axisLineVisible` | `boolean` | `false` | 顯示繪圖區邊界的軸線 |
+| `axisLineColorType` | `ColorType` | `'secondary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `NumberFormat` | `'auto'` | 刻度數字格式（見[語系與數字格式](/docs/api/format)） |
-| `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
-| `tickPadding` | `number` | `20` | 刻度與文字間距 |
-| `tickFullLine` | `boolean` | `true` | 是否畫滿格線 |
-| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
-| `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | 自動時僅次要軸顯示短刻度 |
+| `tickSize` | `number` | `6` | 短刻度長度（px） |
+| `tickColorType` | `ColorType` | `'secondary'` | 短刻度顏色 |
+| `tickDashArray` | `string` | `'none'` | 短刻度的 SVG 虛線樣式 |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | 自動時僅單一或主要軸顯示格線 |
+| `gridLineColorType` | `ColorType` | `'secondary'` | 格線顏色 |
+| `gridLineDashArray` | `string` | `'none'` | 格線的 SVG 虛線樣式，例如 `'4 2'` |
+| `zeroLineVisible` | `boolean` | `true` | 0 在可見範圍內時顯示零值線 |
+| `zeroLineColorType` | `ColorType` | `'primary'` | 零值線顏色 |
+| `tickTextVisible` | `boolean` | `true` | 顯示刻度文字 |
+| `tickPadding` | `number` | `20` | 繪圖區邊界到文字錨點的距離（px），不累加短刻度長度 |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
+
+同面板、同方向的數值軸共用一組主要格線，次要軸自動改用短刻度。X、Y 軸方向不同，所以單一散佈圖的兩軸預設都有格線。
+
+X、Y 軸各自控制格線和零值線。兩軸的可見範圍都包含 0 時，兩條零值線會相交。設定 `XYAxes: { xAxis: { gridLineVisible: false } }` 只關閉垂直格線，仍保留 X 軸的零值線及 Y 軸的設定。
+
+`xAxis`、`yAxis` 的 `tickLineVisible`、`tickFullLine`、`tickLineDashArray` 已不建議使用。改用 `tickVisible`、`gridLineVisible`、`tickDashArray` 和 `gridLineDashArray`。新參數逐欄優先，明確指定 `'auto'` 也適用。明確使用舊開關時，該數值軸需另設 `zeroLineVisible: true` 才會顯示零值線。
 
 ### XYGuide（XY 輔助線）
 
@@ -240,13 +309,14 @@ interface ScatterPlotPluginParams {
   container: Container
   xScale: XYAxis
   yScale: XYAxis
-  separateSeries: boolean
+  separateBy: 'none' | 'series' | 'category'
   datasetIndex: number
   graphicRenderer: 'svg' | 'canvas'
   frameDimension: string | number
 }
 
 interface ScatterPlotAllLayerParams {
+  PanelLabel: { labelColorType: ColorType }
   Point: ScatterPlotPointParams
   Bubble: ScatterPlotBubbleParams
   XYGuide: ScatterPlotXYGuideParams
@@ -266,15 +336,15 @@ new ScatterPlot(params?: DeepPartial<ScatterPlotPluginParams & ScatterPlotAllLay
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
-- [Legend](/docs/plugins/legend) — 加入可互動的圖例
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
+- [Legend](/docs/plugins/legend) — 加入共用圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
 
 ## 獨立圖層 Hexbin（六角箱密度圖）
 
 搭配 `new Legend()` 可顯示目前可見六角箱的筆數色階。
 
-`@orbcharts/plugin-density` 的 `Hexbin` 圖層使用 ScatterPlot 原有的 multivariate 資料與 X、Y 軸。每筆可見且座標有效的資料計入一格，同座標的多筆觀測會分別計數。開啟 `separateSeries` 時，各面板獨立分箱，箱內筆數相同的格子在各面板顯示同一顏色。
+`@orbcharts/plugin-density` 的 `Hexbin` 圖層使用 ScatterPlot 原有的座標資料與 X、Y 軸。每筆可見且座標有效的資料計入一格，同座標的多筆觀測會分別計數。依系列或類別分面時，各面板獨立分箱，箱內筆數相同的格子在各面板顯示同一顏色。
 
 | 參數 | 預設值 | 用途 |
 |---|---|---|
@@ -292,7 +362,7 @@ const chart = new OrbCharts(el, { theme: orionSpur, data, plugins: [plot, new To
 plot.updateParams({ Hexbin: { radius: 16, countLabel: '觀測數' } })
 ```
 
-自訂圖層可從 `@orbcharts/plugin-basic` 匯入 `scatterPlotConfig` 與 `scatterPlotPanels(context)`。複製設定與 `layers` 陣列後加入圖層，即可沿用座標軸、各面板的位置與比例尺。
+自訂圖層可從 `@orbcharts/plugin-basic` 匯入 `scatterPlotConfig` 與 `scatterPlotPanels(context)`。複製設定與 `layers` 陣列後加入圖層，即可沿用座標軸、各面板的位置與比例尺。`context.isSeparated$` 表示是否分面。既有的 `context.isSeriesSeprate$` 只有依系列分面時才是 `true`。
 
 ### 篩選 Hexbin 事件
 
@@ -312,3 +382,14 @@ subscription.unsubscribe()
 ## 圖軸標題
 
 `XYAxes.xAxis`、`XYAxes.yAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。
+
+標題採用粗體。X 軸標題在右端，Y 軸標題從左上角向右延伸。可在 `XYAxes.yAxis` 設 `titlePosition: 'center'`，讓長標題置於左側並旋轉 −90°。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 自動定位，或指定左／上端、外側置中、右／下端。反轉資料順序不交換端點。 |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針角度。左、右軸置中時分別為 −90°、90°，其他為 0°。 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 置中時用 `middle`。水平標題在刻度外側另起一行，左端用 `start`，右端用 `end`。垂直軸兩端用 `start`。 |
+| `titlePadding` | `number` | `8` | 標題與刻度或端點的間距（非負 px），獨立於 tickPadding。 |
+
+為相容舊設定，`titleOffset: [x, y]` 在定位後套用。以下以向右、向下為正。X 軸為 `[x, y]`，Y 軸為 `[x, -y]`。

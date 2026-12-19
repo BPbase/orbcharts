@@ -1,6 +1,6 @@
 ---
 title: Highlight 互動
-description: 用 styles.highlightTarget、unhighlightedOpacity 與 highlightDefault 控制資料的強調與淡化,以及如何預設 highlight。
+description: 設定滑鼠移入與移出時的選取範圍、預設目標和淡化程度，了解折線、資料點與網路圖如何聯動。
 nav:
   group: 指南
   order: 6
@@ -11,60 +11,58 @@ related:
 
 # Highlight 互動
 
-Highlight 讓使用者把滑鼠移到圖表上時,**被指向的資料變得醒目、其餘淡化**。這是圖表 Plugin 內建的互動,只需設定 `styles` 中幾個欄位即可。`styles` 的完整結構見 [Plugin 通用 API](/docs/api/plugin-api)。
+滑鼠移到資料點時，如何讓整條折線加粗，卻只放大最靠近游標的點？在 [GridPlot](/docs/plugins/grid-plot) 同時開啟 `Line` 和 `Point` 就能使用這個預設效果。
 
-## 三個關鍵欄位
+## 選取範圍
 
-| 欄位 | 型別 | 預設值 | 說明 |
-|---|---|---|---|
-| `highlightTarget` | `'datum' \| 'series' \| 'category' \| 'none'` | 依 Plugin | highlight 的觸發單位 |
-| `unhighlightedOpacity` | `number` | `0.3` | 未被 highlight 項目的透明度 |
-| `highlightDefault` | `string \| null` | `null` | 預設要 highlight 的目標 id |
+同一個 Plugin 的所有 Layer 共用 `styles.highlightTarget`。先決定選取哪些資料，各 Layer 再依圖形包含的資料回應。以北區與南區的月營收折線圖為例，游標最接近北區 3 月的資料點時，會看到以下效果。
 
-- `highlightTarget` 決定「一次強調多少」:`'datum'` 只強調單一資料點,`'series'` 強調整個系列,`'category'` 強調整個類別,`'none'` 則關閉 highlight。
-- `unhighlightedOpacity` 是其餘項目淡化後的透明度,值越小對比越強。
+| `highlightTarget` | 保持清楚的點 | 加粗的折線 |
+|---|---|---|
+| `'datum'`（一般預設） | 北區 3 月 | 包含該點的北區線段 |
+| `'series'` | 北區所有月份 | 北區所有線段 |
+| `'category'` | 各區 3 月 | 各區包含 3 月的線段 |
+| `'none'` | 所有點維持原樣 | 無 |
 
-## 設定 highlight
+沿線移動時，最近的固定大小資料點會放大，既有描邊同步加粗。與它同系列的其他點即使保持清楚，半徑也不變。代表數值大小的氣泡維持原尺寸。設為 `'none'` 後，滑鼠事件與 [Tooltip](/docs/plugins/tooltip) 仍會更新。
 
-`styles` 與 Layer 名稱並列。滑鼠移入時會**自動 highlight**,你只需設定觸發單位與淡化程度:
+`'datum'` 依 ID 比對，同名但不同 ID 的點不會一起被選取。折線和區域只要包含選取的資料就會強調整段，缺值造成的斷點與不同分面分開判斷。不同資料集中的相同 ID 不會互相命中。若要跨系列比較，請確認資料包含可區分的類別，否則多筆資料可能落在同一個空白類別。
+
+## 多個 Plugin 的聯動
+
+以[雙軸組合圖](/docs/guides/combining-datasets)為例，長條和折線可以讀不同的資料集，也可以用 `visibleSeries` 從同一份寬表格選不同系列。使用 `'datum'` 時，移入長條會淡化無關的折線與圓點，移入折線也會淡化無關的長條。若兩個 Plugin 都畫出同一資料集中的同一筆資料，兩邊都會強調它。要比較同月份的數值，可將兩邊的 `highlightTarget` 都設為 `'category'`。
+
+滑鼠移出後，各 Plugin 恢復自己的預設選取。預選資料被篩掉時，圖形維持正常。設為 `'none'` 的 Plugin 不會被其他圖形淡化。
+
+## 預設目標與淡化程度
+
+以下設定會在載入時強調北區。移到南區時改為強調南區，移出後再回到北區。
 
 ```ts
 import { GridPlot } from '@orbcharts/plugin-basic'
 
 const plugin = new GridPlot({
-  Bar: {},
-  CategoryAxis: {},
-  ValueAxis: {},
-  styles: {
-    highlightTarget: 'series',     // 移入時強調整個系列
-    unhighlightedOpacity: 0.2,     // 其餘淡到 0.2
-  },
-})
-```
-
-## 預設 highlight 某筆資料
-
-`highlightDefault` 可在初始或無滑鼠互動時,預先強調某個 id:
-
-```ts
-const plugin = new GridPlot({
-  Bar: {},
+  Line: {},
+  Point: {},
   CategoryAxis: {},
   ValueAxis: {},
   styles: {
     highlightTarget: 'series',
-    highlightDefault: 'A',   // 一載入就強調系列 A
+    highlightDefault: '北區',
+    unhighlightedOpacity: 0.2,
   },
 })
 ```
 
-> **提示**:`highlightDefault` 的 id 需對應 `highlightTarget` 的單位——`'series'` 用系列 id、`'category'` 用類別 id、`'datum'` 用資料點 id。
+- `highlightDefault` 預設為 `null`，移出後清除強調。一般圖表在 `'datum'` 下比對 ID 或名稱，所有符合的可見資料都會被選取。`'series'` 和 `'category'` 則分別比對系列和類別名稱。`'none'` 也會關閉預設強調。
+- `unhighlightedOpacity` 是無關圖形的不透明度上限，預設 `0.3`。以上例的 `0.2` 為限，原始不透明度 `0.5` 會降到 `0.2`，原本只有 `0.15` 則維持原值。
+- 移入或切換目標預設立即完成，移出後預設以 200 毫秒還原。調整方式見[動畫設定](/docs/guides/animation)。
 
-## 進一步的互動
+## 特殊圖表與升級注意事項
 
-若想在 highlight 之外做更多事(例如點擊資料後更新外部 UI、用程式控制要 highlight 哪一筆),可透過事件系統監聽 `event$` 或從外部觸發 `eventTrigger$`。詳見 [事件系統](/docs/api/events)。
+- [GridPlot](/docs/plugins/grid-plot) 的折線與區域現在也回應 `'datum'`。要讓整系列的點一起保持清楚，請指定 `'series'`。`'none'` 會關閉整個 Plugin 的強調，無法只關閉折線反應。
+- [NetworkPlot](/docs/plugins/network-plot) 專用的預設值 `'adjacent'` 會選取節點、一階鄰居和直接相連的邊。移到邊時只選取該邊和兩端節點。力導向圖要沿用單筆選取，請明寫 `'datum'`。Chord 和 ArcDiagram 若要保留相鄰效果，請將原先明寫的 `'datum'` 改成 `'adjacent'`。
+- [FlowPlot](/docs/plugins/flow-plot) 和 [SetPlot](/docs/plugins/set-plot) 的 `highlightDefault` 比對 ID 或系列名稱。舊選項 `'group'` 沿用 ID 比對，SetPlot 的 `'category'` 也一樣。兩者的不透明度上限預設由 `0.25` 改成 `0.3`。指定 `0.25` 可保留舊參數值，但無法完全重現以往相乘的效果。
+- [WordCloudPlot](/docs/plugins/word-cloud-plot) 固定以單字為單位，只淡化其他文字。它提供 `unhighlightedOpacity`，沒有 `highlightTarget` 或 `highlightDefault`。
 
-## 相關連結
-
-- [Plugin 通用 API](/docs/api/plugin-api) — `styles`(GraphicStyles)中的 highlight 欄位
-- [事件系統](/docs/api/events) — 監聽與程式化觸發互動
+完整參數見 [Plugin 通用 API](/docs/api/plugin-api)。如需從外部控制互動，請參閱[事件系統](/docs/api/events)。

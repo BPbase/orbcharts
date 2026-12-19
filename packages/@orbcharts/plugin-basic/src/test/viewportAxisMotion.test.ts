@@ -29,3 +29,17 @@ it('retargets from the current frame and supports zero duration', () => {
   expect(axis.sample(100)).toBe(true)
   expect([axis.scale, axis.translation]).toEqual([1, 10])
 })
+
+it('projects a running zoom into the resized plot without restarting it', () => {
+  const axis = createViewportAxisMotion()
+  axis.target(2, -0.5, 1000, 0, 736)
+  axis.target(2, -0.5, 1000, 500, 739)
+  expect(axis.sample(500)).toBe(false)
+  expect(axis.translation).toBe(-0.25 * 739)
+  expect(axis.sample(1000)).toBe(true)
+  expect(axis.translation).toBe(-0.5 * 739)
+  axis.target(2, -0.5, 1000, 1100, 0)
+  expect(Math.abs(axis.translation)).toBe(0)
+  axis.target(2, -0.5, 1000, 1200, 736)
+  expect(axis.translation).toBe(-368)
+})

@@ -28,7 +28,7 @@ OrbCharts fills its container by default, so the container must have an explicit
 
 ## Step 2: Prepare data
 
-The raw data OrbCharts accepts is called `RawData`. The simplest format is `series`—each record has a `value` and is grouped and colored by its `series` field.
+All charts accept `RawData`. Each row in this pie chart describes one item. Its `value` determines the slice proportion and `series` groups items and sets their default color.
 
 ```ts
 import type { RawData } from 'orbcharts'
@@ -41,7 +41,7 @@ const data: RawData = [
 ]
 ```
 
-Each `{ series, value }` becomes one slice in the pie chart. Records sharing the same `series` use the same color by default. For the full data format reference, see [Series Format](/docs/data-formats/series).
+A series can contain several records. By default, each gets its own slice. Other charts use the same [data fields](/docs/data-formats/fields).
 
 ## Step 3: Choose a Plugin
 
@@ -108,5 +108,5 @@ chart.destroy()
 ## Related
 
 - [Core Concepts](/docs/getting-started/core-concepts) — data flow, Plugin, Layer, and the sizing mechanism
-- [Series Format](/docs/data-formats/series) — the data format used in this example
+- [One data format for every chart](/docs/data-formats/overview) — switch charts with the same data
 - [PartitionPlot](/docs/plugins/partition-plot) — full parameters for pie, rose, and bubble charts

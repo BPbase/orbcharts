@@ -23,10 +23,6 @@ function createSeriesSelection ({ selection, pluginName, layerName, visibleCompu
   selection: d3.Selection<any, unknown, any, unknown>
   pluginName: string
   layerName: string
-  // separateSeries$: Observable<boolean>
-  // separateLabel$: Observable<boolean>
-  // seriesLabels$: Observable<string[]>
-  // datumLabels$: Observable<string[]>
   visibleComputedSortedData$: Observable<ComputedDatumSeries[][]>
 }) {
   const seriesClassName = createClassName(pluginName, layerName, 'series')
@@ -50,30 +46,6 @@ function createSeriesSelection ({ selection, pluginName, layerName, visibleCompu
     }),
     shareReplay(1)
   )
-
-
-  // return combineLatest({
-  //   seriesLabels: seriesLabels$,
-  //   separateSeries: separateSeries$
-  // }).pipe(
-  //   switchMap(async d => d),
-  //   map((data, i) => {
-  //     const selectionData = data.separateSeries ? data.seriesLabels : [data.seriesLabels.join('')]
-  //     return selection
-  //       .selectAll<SVGGElement, string>(`g.${seriesClassName}`)
-  //       .data(selectionData, d => d)
-  //       .join(
-  //         enter => {
-  //           return enter
-  //             .append('g')
-  //             .classed(seriesClassName, true)
-  //         },
-  //         update => update,
-  //         exit => exit.remove()
-  //       )
-  //   }),
-  //   shareReplay(1)
-  // )
 }
 
 // series選取器，以起始座標位置為基準

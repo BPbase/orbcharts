@@ -1,0 +1,62 @@
+---
+title: Data fields
+description: Look up the meaning, type and default behavior of each RawData field.
+nav:
+  group: Data format
+  order: 2
+---
+
+# Data fields
+
+Decide what one row represents. Then check **Fields used** on the Plugin page. All fields are optional in the `RawData` type. Each Layer still needs specific information to draw a mark.
+
+## Field reference
+
+You can map these fields from other columns with [Encoding](/docs/data-formats/mapping).
+
+| Default name | Usual type | Purpose and behavior when omitted |
+|---|---|---|
+| `dataset` | `string` | Identifies a dataset. Defaults to one group in a flat array or a group per inner array. |
+| `series` | `string` | Groups rows into series and sets the default color. Rows without a series share an unnamed series. |
+| `category` | `string` | A category such as a month. Rows without one share an unnamed category. See [time categories](/docs/api/encoding). |
+| `value` | `number \| null` | Main measure, such as revenue. Omitted values are missing. |
+| `x`, `y`, `z` | `number \| null` | Default [dimensions](/docs/data-formats/dimensions). Each can be missing independently. |
+
+These fields have fixed names.
+
+| Name | Type | Purpose and behavior when omitted |
+|---|---|---|
+| `id` | `string` | Identifies a row. Often generated automatically. Supply a stable, unique ID for references or tracking across updates. |
+| `name` | `string` | Display name. Duplicates are fine. Label fallback depends on the Layer. |
+| `source`, `target` | `string` | IDs of the two endpoints. A link row needs both. |
+| `parent` | `string` | Parent ID. Omit on a root node. |
+| `data` | `any` | Optional metadata such as an order reference. |
+
+## Series or category?
+
+Each row records one store’s revenue for one month.
+
+```ts
+const data = [
+  { series: 'Taipei', category: 'Jan', value: 120 },
+  { series: 'Taipei', category: 'Feb', value: 150 },
+  { series: 'Taichung', category: 'Jan', value: 90 },
+  { series: 'Taichung', category: 'Feb', value: 110 },
+]
+```
+
+| Chart | `series` Store | `category` Month | `value` Revenue |
+|---|---|---|---|
+| [Grouped bars](/docs/plugins/grid-plot) | Bar within a group | Group position | Height |
+| [Line chart](/docs/plugins/grid-plot) | Line | Horizontal position | Point height |
+| [Heatmap](/docs/plugins/matrix-plot) | Row | Column | Color |
+| [Bar race](/docs/plugins/racing-plot) | Competitor | Frame | Length |
+| [Radar](/docs/plugins/polar-plot) | Polygon | Spoke | Distance from center |
+
+The `series` field connects Taipei’s monthly points. A `name` such as “January sale” labels one point without regrouping it. Use a [`dataset`](/docs/data-formats/datasets) to select an independent table such as order counts.
+
+## Zero, missing values and missing rows
+
+Use `value: 0` for an observed zero. Use `value: null` or omit `value` for a missing measure. The string `'120'` is not converted to a number. How a line handles gaps depends on its Layer.
+
+If Taichung has no February row, GridPlot aligns the months across stores and leaves that position missing. Only enter `0` when revenue was zero.

@@ -104,6 +104,20 @@ function LeafEditor({
   // 字串常數的輸入建議（例如 'auto'、'bottom-up'）；仍可自由輸入
   const options = hint?.options ?? []
 
+  // Keep all three choices accessible after readback changes the value's type.
+  const types = (hint?.expanded ?? hint?.type ?? '').split('|').map(part => part.trim())
+  if (types.length === 2 && types.includes('boolean') && options.includes('auto')) {
+    return (
+      <select aria-label={dataPath} data-path={dataPath} value={String(value)}
+        className="w-40 max-w-full rounded border bg-background px-1.5 py-0.5 font-mono text-xs"
+        onChange={e => onEdit(path, e.target.value === 'auto' ? 'auto' : e.target.value === 'true')}>
+        <option>auto</option>
+        <option>true</option>
+        <option>false</option>
+      </select>
+    )
+  }
+
   if (typeof value === 'boolean') {
     return (
       <input
@@ -126,8 +140,7 @@ function LeafEditor({
 
   // string / number / null：文字輸入（key 綁定值，readback 刷新後自動重新同步）
   const display = value === null || value === undefined ? '' : String(value)
-  const literalsOnly = options.length > 0 && (hint?.expanded ?? hint?.type ?? '')
-    .split('|').every(part => /^(['"]).*\1$/.test(part.trim()))
+  const literalsOnly = options.length > 0 && types.every(part => /^(['"]).*\1$/.test(part.trim()))
   if (literalsOnly && options.includes(display)) {
     return (
       <select aria-label={dataPath} data-path={dataPath} value={display}

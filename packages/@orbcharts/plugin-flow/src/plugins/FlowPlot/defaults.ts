@@ -15,7 +15,7 @@ export const DEFAULT_FLOW_PLOT_PLUGIN_PARAMS: FlowPlotPluginParams = {
     },
     highlightTarget: 'datum',
     highlightDefault: null,
-    unhighlightedOpacity: 0.25,
+    unhighlightedOpacity: 0.3,
     ...DEFAULT_MOTION_DURATIONS,
     transitionEase: 'easeCubic'
   },

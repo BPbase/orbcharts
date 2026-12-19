@@ -33,11 +33,11 @@ export interface Layout {
 export interface GraphicStyles {
   /** 繪圖區四周留白（像素或百分比字串） */
   padding: PaddingParam
-  /** 互動高亮目標：`'none'` | `'datum'` | `'series'` | `'category'` | `'group'` */
+  /** 預設 `'datum'` 依 ID，`'series'` 依系列，`'none'` 關閉高亮。`'category'` 與 `'group'` 沿用 ID。 */
   highlightTarget: HighlightTarget
   /** 預設高亮項目的 id 或 series 名稱，`null` 表示無預設高亮 */
   highlightDefault: string | null
-  /** 未被高亮項目的透明度（0–1） */
+  /** 未被高亮項目的不透明度上限（0–1），預設 0.3。 */
   unhighlightedOpacity: number
   /** 圖形進場與資料變化的動畫時間（毫秒），預設 500。 */
   transitionDuration: number
@@ -70,6 +70,8 @@ export interface SetPlotExtendContext {
 export interface SetPlotPluginParams {
   /** 共用視覺樣式（留白、高亮目標、動畫時間與緩動） */
   styles: GraphicStyles
+  /** 依模型的完整系列名稱選取資料。'all' 顯示所有系列，空陣列不顯示任何系列，再套用 visibleFilter。 */
+  visibleSeries: 'all' | string[]
   /** 過濾要顯示的集合或交集資料 */
   visibleFilter: SetVisibleFilter
   /** 當資料為多資料集時，使用第幾個 */

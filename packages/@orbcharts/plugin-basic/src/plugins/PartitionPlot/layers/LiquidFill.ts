@@ -37,7 +37,7 @@ interface Ball {
   labelInnerColor: string
   label: string
   fontSize: number
-  memberIds: string[]
+  members: ComputedDatumSeries[]
 }
 
 /**
@@ -77,7 +77,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
   let timer: d3.Timer | null = null
 
   const emit = (eventName: CanvasHoverEventName, ball: Ball, event: MouseEvent) => {
-    context.eventTrigger$.next({ eventName, pluginName, layerName, target: ball.datum, event })
+    context.eventTrigger$.next({ eventName, pluginName, layerName, target: ball.datum, data: { highlightMembers: ball.members }, event })
   }
 
   // 目前時間的水位與波浪位移
@@ -98,7 +98,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
   }
 
   function ballOpacity(ball: Ball) {
-    return ball.memberIds.reduce((alpha, id) => Math.max(alpha, motion.getOpacity(id)), 0)
+    return ball.members.reduce((alpha, d) => Math.max(alpha, motion.getOpacity(d.id)), 0)
   }
 
   function drawSvg (t: number, phase: number) {
@@ -244,7 +244,7 @@ function setup (props: LayerSetupProps<'svg' | 'canvas', Context, Plugin, Partit
         labelInnerColor: getDatumColor({ datum, colorType: 'background', theme: state.theme as Theme }),
         label: percent(ratio),
         fontSize: radius * 0.4,
-        memberIds: data.map(d => d.id)
+        members: data
       }]
     })
     levelStart = now

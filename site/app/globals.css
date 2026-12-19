@@ -119,6 +119,9 @@
   border-radius: var(--radius-sm);
   font-weight: 500;
   font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+.prose table code {
   white-space: nowrap;
 }
 .prose :not(pre) > code::before,

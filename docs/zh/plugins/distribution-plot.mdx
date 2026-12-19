@@ -1,18 +1,31 @@
 ---
 title: DistributionPlot
-description: 比較不同系列的樣本頻數、四分位距與個別觀測值。
+description: 比較樣本的頻數、分布與個別觀測值。以下範例用同一批樣本切換直方圖、盒鬚圖與散點。
 nav:
   group: Plugins
   order: 10
 related:
-  - /docs/data-formats/multivariate
+  - /docs/data-formats/dimensions
   - /docs/api/encoding
   - /docs/plugins/tooltip
 ---
 
 # DistributionPlot
 
-每列是一筆樣本，`series` 決定組別。各組占一列，共用水平數值軸。以下三個圖可以使用同一份資料與 Encoding。
+比較樣本的頻數、分布與個別觀測值。以下範例用同一批樣本切換直方圖、盒鬚圖與散點。
+
+## 使用欄位
+
+用 `encoding.multivariate` 對應原始欄位。下表的維度設定讓你選取這些欄位，可沿用預設值。
+
+| 欄位或維度設定 | 使用方式 |
+|---|---|
+| `sampleDimensions` | 原始樣本每列提供一個有限數值，預設取第一維。直方圖自動計算頻數。 |
+| `series` | 選用，每個系列各占一列，共用數值軸。 |
+| `boxDimensions` | `BoxPlot` 可改讀預先計算的下鬚、Q1、中位數、Q3、上鬚。 |
+| `sizeDimension` | `SwarmBubble` 可另選一維決定泡泡大小。 |
+
+[多維數值](/docs/data-formats/dimensions) · [資料模型](/docs/advanced/data-models) `multivariate`
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -41,6 +54,12 @@ plot.showOnly(['BoxPlot', 'Strip', 'ValueAxis'])
 | `graphicRenderer` | `'canvas'` | 可於執行期間切換至 `'svg'`。 |
 | `styles` | 四邊留白 20、轉場 300 ms | 共用留白與反白設定，數值軸回報文字所需空間，並避開 Legend。 |
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。直接指到 `Strip`、`Beeswarm` 或盒鬚圖的離群點時，半徑增加 2 px，既有描邊加粗 1 px。`SwarmBubble` 的半徑表示數值，移入時維持原大小。蜂群的碰撞與排版不受影響。
+
+移到樣本上，包含該樣本的分箱、盒鬚圖或密度區域也會保持清楚。直接指到統計圖形時，會選取它所包含的樣本，沒有任何單一樣本放大。半透明區域的填色會加深。提示框仍顯示該圖形的統計值。若樣本跨多個類別，提示框的類別文字沿用代表樣本的類別。若使用預先計算的五數摘要，則依該筆摘要選取。
+
 ## Histogram
 
 預設顯示 `Histogram` 與 `ValueAxis`。`binCount` 可設為正整數或預設的 `'auto'`。自動模式以 Sturges 法則決定箱數提示，再由 d3.bin 決定實際邊界。所有系列共用分箱邊界及頻數比例。滑鼠移至長條會顯示區間與筆數。
@@ -57,7 +76,20 @@ plot.showOnly(['BoxPlot', 'Strip', 'ValueAxis'])
 
 ## ValueAxis
 
-水平軸顯示樣本數值，每列標示系列名稱。開啟 Histogram 時，左側的小刻度標示頻數。此輔助層使用 SVG。`tickFormat` 採用共用的 `NumberFormat`，預設 `'auto'` 依圖表語系格式化。
+`ValueAxis` 使用 SVG 繪製水平樣本軸、各列的系列名稱，以及啟用 `Histogram` 時每列左側的頻數軸。水平軸的 `tickFormat` 採用共用的 `NumberFormat`，預設 `'auto'` 依圖表語系格式化。
+
+`ValueAxis` 的下列參數控制水平樣本軸。啟用 `Histogram` 時，即使疊加箱型圖，預設顯示短刻度、隱藏垂直格線，避免將刻度誤認為分箱邊界。停用後，預設改為格線、不顯示短刻度。只有 `'auto'` 欄位會隨之切換。
+
+直方圖每列左側的頻數軸共用相同的最大頻數，依列高與字級自動選取整數刻度。水平格線方便比較柱高，柱底以零值線標示頻數 0。預設隱藏軸線與短刻度。關閉直方圖會移除頻數軸，保留系列名稱。X 軸的 `zeroLineVisible` 只控制垂直零值線。
+
+| 參數 | 預設值與用途 |
+|---|---|
+| `axisLineVisible`、`axisLineColorType` | 預設隱藏軸線，顏色為 `'secondary'`。 |
+| `tickVisible`、`gridLineVisible` | 各自預設 `'auto'`。可用 `true` 或 `false` 固定單一開關，設回 `'auto'` 恢復依角色判斷。 |
+| `tickSize`、`tickColorType`、`tickDashArray` | 短刻度長度 6 px，顏色 `'secondary'`，虛線設定 `'none'`。 |
+| `gridLineColorType`、`gridLineDashArray` | 格線顏色 `'secondary'`，虛線設定 `'none'`。 |
+| `tickTextVisible`、`tickTextColorType`、`tickPadding` | 預設顯示文字，顏色為 `'primary'`，文字錨點距繪圖區邊界 20 px，與短刻度長度無關。 |
+| `zeroLineVisible`、`zeroLineColorType` | 數值軸預設在可見範圍含 0 時用 `'primary'` 標示零點，取代重合的格線。 |
 
 ## SwarmBubble
 
@@ -112,3 +144,14 @@ plot.showOnly(['BoxPlot', 'Strip', 'ValueAxis'])
 ## 圖軸標題
 
 `ValueAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。
+
+標題採用粗體。水平標題在所有列的下方置中。啟用或停用直方圖不改變標題位置，各列頻數軸不另設標題。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 自動定位，或指定左／上端、外側置中、右／下端。反轉資料順序不交換端點。 |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針角度。左、右軸置中時分別為 −90°、90°，其他為 0°。 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 置中時用 `middle`。水平標題在刻度外側另起一行，左端用 `start`，右端用 `end`。垂直軸兩端用 `start`。 |
+| `titlePadding` | `number` | `8` | 標題與刻度或端點的間距（非負 px），獨立於 tickPadding。 |
+
+為相容舊設定，`titleOffset: [x, y]` 在定位後套用。以下以向右、向下為正。兩個分量均沿畫面正方向套用。

@@ -1,78 +1,16 @@
-import type { RawData, RawDataColumn, Encoding, ModelDataTree, ModelDatumTree, Theme } from '../types'
+import type { RawData, RawDatum, Encoding, ModelDataTree, ModelDatumTree, Theme } from '../types'
 import { applyValueColors, flattenTreeNodes } from '../utils/colorScale'
 import { sortNamesBySpecifiedOrder } from '../utils/commonUtils'
 import { aggregate } from '../utils/aggregateUtils'
 import { getDatumColor } from '../utils/colorUtils'
-import { resolveSeriesColorKeys, type SeriesColorKeys, resolveGroupKey } from '../utils/encodingUtils'
+import { forEachDataset, resolveSeriesColorKeys, type SeriesColorKeys, resolveGroupKey } from '../utils/encodingUtils'
 
 export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Theme, seriesColorKeys?: SeriesColorKeys): ModelDataTree[] => {
   const keys = encoding.color.by === 'series' ? seriesColorKeys ?? resolveSeriesColorKeys(rawData, encoding) : undefined
-  // 依據 dataset 欄位將資料分組
-  const datasetMap = new Map<string, RawDataColumn[]>()
-  
-  // 判斷是一維陣列還是二維陣列
-  const is2DArray = Array.isArray(rawData[0])
-  
-  if (is2DArray) {
-    // 二維陣列：每個子陣列代表一個 dataset
-    (rawData as RawDataColumn[][]).forEach((datasetArray, datasetIndex) => {
-      datasetArray.forEach((d) => {
-        const datasetKey = resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`)
-        if (!datasetMap.has(datasetKey)) {
-          datasetMap.set(datasetKey, [])
-        }
-        datasetMap.get(datasetKey)!.push(d)
-      })
-    })
-  } else {
-    // 一維陣列：依據 dataset 欄位分組
-    (rawData as RawDataColumn[]).forEach((d) => {
-      const datasetKey = resolveGroupKey(d, encoding.dataset, '')
-      if (!datasetMap.has(datasetKey)) {
-        datasetMap.set(datasetKey, [])
-      }
-      datasetMap.get(datasetKey)!.push(d)
-    })
-  }
-
-  // 建立排序後的 dataset 名稱陣列
-  let sortedDatasetNames: string[] = Array.from(datasetMap.keys())
-  if (Array.isArray(encoding.dataset.sort)) {
-    sortedDatasetNames = sortNamesBySpecifiedOrder(encoding.dataset.sort as string[], sortedDatasetNames)
-  } else if (encoding.dataset.sort === 'original') {
-    const datasetOrder: string[] = []
-    const datasetOrderSeen = new Set<string>()
-    if (is2DArray) {
-      (rawData as RawDataColumn[][]).forEach((datasetArray, datasetIndex) => {
-        datasetArray.forEach((d) => {
-          const datasetKey = resolveGroupKey(d, encoding.dataset, `dataset-${datasetIndex}`)
-          if (!datasetOrderSeen.has(datasetKey)) {
-            datasetOrderSeen.add(datasetKey)
-            datasetOrder.push(datasetKey)
-          }
-        })
-      })
-    } else {
-      (rawData as RawDataColumn[]).forEach((d) => {
-        const datasetKey = resolveGroupKey(d, encoding.dataset, '')
-        if (!datasetOrderSeen.has(datasetKey)) {
-          datasetOrderSeen.add(datasetKey)
-          datasetOrder.push(datasetKey)
-        }
-      })
-    }
-    sortedDatasetNames = datasetOrder
-  } else if (encoding.dataset.sort === 'alphabetical') {
-    sortedDatasetNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-  }
-
-  // 對每個 dataset 進行 tree 資料的處理
   const result: ModelDataTree[] = []
-  sortedDatasetNames.forEach((datasetName, datasetIndex) => {
-    const data = datasetMap.get(datasetName)!
-    
+  forEachDataset(rawData, encoding, (data, datasetName, datasetIndex) => {
     // 建立 dataset 內排序後的 series 名稱陣列（僅作為屬性與色彩來源，不做拆樹）
-    const seriesMap = new Map<string, RawDataColumn[]>()
+    const seriesMap = new Map<string, RawDatum[]>()
     data.forEach((d) => {
       const seriesKey = resolveGroupKey(d, encoding.series, '')
       if (!seriesMap.has(seriesKey)) {
@@ -99,7 +37,7 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
     }
 
     // 建立 dataset 內排序後的 category 名稱陣列（僅作為屬性與色彩來源，不做拆樹）
-    const categoryMap = new Map<string, RawDataColumn[]>()
+    const categoryMap = new Map<string, RawDatum[]>()
     data.forEach((d) => {
       const categoryKey = resolveGroupKey(d, encoding.category, '')
       if (!categoryMap.has(categoryKey)) {
@@ -126,7 +64,7 @@ export const createTreeData = (rawData: RawData, encoding: Encoding, theme: Them
     }
 
     // 收集所有節點並依據 id 進行聚合（同一 dataset 內）
-    const nodeMap = new Map<string, RawDataColumn[]>()
+    const nodeMap = new Map<string, RawDatum[]>()
     data.forEach((d) => {
       const nodeId = d.id || 'unknown'
       if (!nodeMap.has(nodeId)) {

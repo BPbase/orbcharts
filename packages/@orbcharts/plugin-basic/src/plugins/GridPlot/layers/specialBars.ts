@@ -49,7 +49,7 @@ function sticks(panel: Panel, params: GridPlotLollipopParams, paired: boolean) {
   const signed = (d: ComputedDatumGrid) => panel.mirror.has(d.series) ? -d.value! : d.value!
   const endpoints = paired ? rows.map(row => new Map(row
     .filter(d => d.value != null && Number.isFinite(d.value))
-    .map(d => [d.categoryIndex, signed(d)]))) : []
+    .map(d => [d.categoryIndex, d]))) : []
   rows.forEach((row, i) => {
     for (const datum of row) {
       if (datum.value == null || !Number.isFinite(datum.value) || !panel.visible(datum.categoryIndex)) continue
@@ -59,12 +59,12 @@ function sticks(panel: Panel, params: GridPlotLollipopParams, paired: boolean) {
       const end = panel.project(category, panel.value(value))
       const other = endpoints[1 - i]?.get(datum.categoryIndex)
       if (!paired || other != null) {
-        const base = other == null ? 0 : (value + other) / 2
+        const base = other == null ? 0 : (value + signed(other)) / 2
         const start = panel.project(category, panel.value(base))
         const rect = rectangle(start, end)
         const horizontal = rect.width > rect.height
         const width = params.lineWidth
-        lines.push({ datum, part: 'stem', color: datum.color, shape: 'rect',
+        lines.push({ datum, otherId: other?.id, part: 'stem', color: datum.color, shape: 'rect',
           x: rect.x - (horizontal ? 0 : width / 2), y: rect.y - (horizontal ? width / 2 : 0),
           width: horizontal ? rect.width : width, height: horizontal ? width : rect.height })
       }

@@ -1,16 +1,12 @@
+import { plotHighlightStyles } from '../../../../../shared/highlight'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
-import * as d3 from 'd3'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
   shareReplay,
   map,
-  filter,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
-  Subject,
-  switchMap,
-  Observable,
   BehaviorSubject
 } from 'rxjs'
 
@@ -20,11 +16,9 @@ import { validateObject } from '@orbcharts/core'
 import { DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS } from './defaults'
 import {
   categoryDataMapObservable,
-  containerSizeObservable,
   layoutObservable,
   fontSizePxObservable,
-  highlightObservable,
-  seriesDataMapObservable
+  highlightHoverObservable
 } from '../../utils/observables'
 import {
   multivariateComputedDataObservable,
@@ -33,6 +27,7 @@ import {
   EdgeMapObservable,
   graphVisibleComputedDataObservable
 } from './contextObservables'
+import { indexNetwork, isGraphEdge, selectNetwork } from './networkHighlight'
 import { ForceDirected } from './layers/ForceDirected'
 import { ForceDirectedBubble } from './layers/ForceDirectedBubble'
 import { Chord } from './layers/Chord'
@@ -63,6 +58,8 @@ export const NetworkPlot = definePlotPlugin<
       debounceTime(0),
       map(({ graphData, datasetIndex }) => graphData[datasetIndex]),
       distinctUntilChanged(),
+      // A dataset may arrive later or disappear while this plot stays mounted.
+      map(data => data ?? { nodes: [], edges: [] }),
       shareReplay(1)
     )
 
@@ -84,22 +81,6 @@ export const NetworkPlot = definePlotPlugin<
       shareReplay(1)
     )
 
-    // combineLatest({
-    //   layout: layout$,
-    //   plugins: props.context.plugins$
-    // }).pipe(
-    //   debounceTime(0)
-    // ).subscribe(data => {
-    //   d3
-    //     .select(props.context.svg)
-    //     .selectAll(':scope > g') // 所有 layer
-    //     .attr('transform', `translate(${data.layout.left}, ${data.layout.top})`)
-    // })
-
-    // const layoutSubscription = layout$.subscribe(layout => {
-    //   props.svg.setAttribute('transform', `translate(${layout.left}, ${layout.top})`)
-    // })
-
     const computedData$ = multivariateComputedDataObservable({
       selectedGraphData$: selectedGraphData$,
       pluginParams$: props.pluginParams$
@@ -108,22 +89,6 @@ export const NetworkPlot = definePlotPlugin<
     )
 
     const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(
-      shareReplay(1)
-    )
-
-    const graphHighlightNodes$ = highlightObservable({
-      datumList$: computedData$.pipe(map(data => data.nodes)),
-      styles$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles)),
-      event$: props.context.event$
-    }).pipe(
-      shareReplay(1)
-    )
-
-    const graphHighlightEdges$ = highlightObservable({
-      datumList$: computedData$.pipe(map(data => data.edges)),
-      styles$: props.pluginParams$.pipe(map(pluginParams => pluginParams.styles)),
-      event$: props.context.event$
-    }).pipe(
       shareReplay(1)
     )
 
@@ -158,6 +123,25 @@ export const NetworkPlot = definePlotPlugin<
       shareReplay(1)
     )
 
+    const graphHighlight$ = combineLatest({
+      index: visibleComputedData$.pipe(map(indexNetwork)),
+      params: combineLatest([props.pluginParams$, props.context.plugins$]).pipe(
+        map(([params, plugins]) => {
+          const styles = plotHighlightStyles([params, plugins])
+          return styles === params.styles ? params : { ...params, styles }
+        }),
+        distinctUntilChanged()
+      ),
+      hover: highlightHoverObservable(props.context.event$, isGraphEdge)
+    }).pipe(
+      debounceTime(0),
+      map(({ index, params, hover }) => selectNetwork(index, params, hover)),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+
+    // Adjacent mode already dims unrelated networks at the mark level.
+    props.highlightMatches$ = graphHighlight$.pipe(map(state => state.active))
+
     const forceSceneSubject$ = new BehaviorSubject<ForceSceneState>({
       nodes: [],
       transform: { x: 0, y: 0, k: 1 }
@@ -168,8 +152,9 @@ export const NetworkPlot = definePlotPlugin<
       layout$,
       computedData$,
       fontSizePx$,
-      graphHighlightNodes$,
-      graphHighlightEdges$,
+      graphHighlight$,
+      graphHighlightNodes$: graphHighlight$.pipe(map(state => state.nodes)),
+      graphHighlightEdges$: graphHighlight$.pipe(map(state => state.edges)),
       categoryLabels$,
       CategoryNodeMap$,
       CategoryEdgeMap$,
@@ -193,7 +178,6 @@ export const NetworkPlot = definePlotPlugin<
     
     return () => {
       autoPadding.destroy()
-      // layoutSubscription.unsubscribe()
     }
   },
   validator: (params) => {
@@ -221,7 +205,8 @@ export const NetworkPlot = definePlotPlugin<
           toBeTypes: ['object']
         },
         highlightTarget: {
-          toBeTypes: ['string']
+          toBe: '"adjacent" | "datum" | "series" | "category" | "none"',
+          test: value => ['adjacent', 'datum', 'series', 'category', 'none'].includes(value)
         },
         highlightDefault: {
           toBeTypes: ['string', 'null']

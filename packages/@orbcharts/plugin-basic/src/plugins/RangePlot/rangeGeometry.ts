@@ -8,6 +8,7 @@ import { DEFAULT_RANGE_PLOT_RANGE_BAR_PARAMS } from './defaults'
 type Point = [number, number]
 export interface RangeMark {
   datum: ComputedDatumMultivariate
+  band?: ComputedDatumMultivariate[]
   points: Point[]
   color: string
   opacity: number
@@ -65,16 +66,20 @@ export function bandMarks({ rows, indexes, x, y }: Projection, opacity: number):
       samples.push({ datum, x: x(datum.categoryIndex), top: y(Math.max(a, b)), bottom: y(Math.min(a, b)) })
     }
     samples.sort((a, b) => a.datum.categoryIndex - b.datum.categoryIndex)
+    // 每個連續區帶共用一份成員清單，仍保留每筆觀測自己的命中範圍。
+    let band: ComputedDatumMultivariate[] = []
     return samples.map((sample, i) => {
       const prev = samples[i - 1], next = samples[i + 1]
       const left = prev?.datum.categoryIndex === sample.datum.categoryIndex - 1 ? prev : sample
+      if (left === sample) band = []
+      band.push(sample.datum)
       const right = next?.datum.categoryIndex === sample.datum.categoryIndex + 1 ? next : sample
       // 孤立觀測畫一條窄帶，並保留跨缺值或缺類別的空隙。
       const half = left === sample && right === sample ? 0.5 : 0
       const x1 = (left.x + sample.x) / 2 - half, x2 = (right.x + sample.x) / 2 + half
       const points: Point[] = [[x1, (left.top + sample.top) / 2], [sample.x, sample.top], [x2, (right.top + sample.top) / 2],
         [x2, (right.bottom + sample.bottom) / 2], [sample.x, sample.bottom], [x1, (left.bottom + sample.bottom) / 2]]
-      return { datum: sample.datum, points, color: sample.datum.color, opacity }
+      return { datum: sample.datum, band, points, color: sample.datum.color, opacity }
     })
   })
 }

@@ -1,6 +1,6 @@
 ---
 title: Core Concepts
-description: Understand the OrbCharts data flow, the 5 data formats, Plugins and Layers, Theme, and the sizing and container mechanism.
+description: Understand the OrbCharts data flow, shared fields, Plugins and Layers, Theme, and the sizing and container mechanism.
 nav:
   group: Getting Started
   order: 3
@@ -15,32 +15,14 @@ related:
 
 This page explains the design ideas behind OrbCharts. Once you understand these concepts, you can freely combine data, Plugins, and Theme to draw any chart.
 
-## Data flow
+## From records to a chart
 
-OrbCharts is **data-driven**: you provide raw data, and the library runs a series of transformations that produce SVG or Canvas graphics. The flow is as follows:
+1. Supply `RawData` rows such as `{ category: 'Jan', series: 'Taipei', value: 120 }`.
+2. When your column names differ from the defaults, map them with [Encoding](/docs/data-formats/mapping).
+3. Choose Plugins and Layers. Bars and lines can both use month for position, revenue for height and series to distinguish stores.
+4. Choose a Theme for colors and light or dark mode.
 
-```text
-RawData ──(Encoding field mapping)──▶ ModelData ──(Plugin computes coordinates + Theme applies colors)──▶ SVG / Canvas
-```
-
-1. **RawData**: the raw data array you provide.
-2. **Encoding**: maps your raw fields to the fields OrbCharts uses internally (for example which field is the `value`, and whether to aggregate).
-3. **ModelData**: the standardized data after mapping and computation. This is also the structure you receive in events (such as click or Tooltip).
-4. **Plugin + Theme**: the Plugin computes the coordinates and shapes for each record, the Theme determines colors, and the result is rendered as SVG or Canvas.
-
-## The 5 data formats
-
-OrbCharts uses `ModelType` to distinguish the "shape" of your data. Each data format corresponds to different Plugins:
-
-| ModelType | Description | Corresponding Plugins |
-|---|---|---|
-| `'series'` | Categorical values (one value per record) | PartitionPlot, OrbitPlot, WordCloudPlot, SetPlot |
-| `'grid'` | Category axis × value axis | GridPlot, RacingPlot, RankPlot, MatrixPlot, PolarPlot |
-| `'multivariate'` | Multivariate values (e.g. XY scatter) | ScatterPlot, RangePlot, DistributionPlot, TimelinePlot, ScatterPlotWithHexbin |
-| `'graph'` | Nodes and links | NetworkPlot, FlowPlot, MatrixPlot (adjacency matrix) |
-| `'tree'` | Hierarchical structure | HierarchyPlot |
-
-> **Tip**: First figure out "what shape is my data", then pick the matching format and Plugin. See [Data Formats Overview](/docs/data-formats/overview) for the full reference.
+Look up [data fields](/docs/data-formats/fields) or choose a visualization in the [chart index](/docs).
 
 ## Plugin and Layer
 
@@ -101,15 +83,16 @@ The OrbCharts constructor is:
 new OrbCharts(element, options)
 ```
 
-`options` is a `PartialChartOptions`, with one required field, `theme`.
+`options` is a `ChartOptions`, with one required field, `theme`.
 
 ```ts
-interface PartialChartOptions {
-  size?: SizeConfig        // size (defaults to 'auto')
-  theme: ThemePreset     // theme
-  data?: RawData           // raw data
-  encoding?: Encoding      // field mapping
-  plugins?: Plugin[]       // list of Plugins
+interface ChartOptions {
+  theme: ThemePreset
+  size?: Partial<SizeConfig>
+  data?: RawData
+  encoding?: DeepPartial<Encoding>
+  plugins?: PluginEntity<any, any, any>[]
+  locale?: 'auto' | string
 }
 ```
 
@@ -127,6 +110,6 @@ After creation, you can update the chart dynamically without recreating it:
 ## Related
 
 - [Your First Chart](/docs/getting-started/first-chart) — combine these concepts into an actual chart
-- [Data Formats Overview](/docs/data-formats/overview) — the 5 data formats explained
+- [One data format for every chart](/docs/data-formats/overview) — switch charts with the same data
 - [Plugin API](/docs/api/plugin-api) — Layer display and parameter operations
 - [Theme](/docs/api/theme) — colors and theming

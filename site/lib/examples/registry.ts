@@ -122,7 +122,7 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [
         {
           type: 'GridPlot',
-          params: { StackedBar: {}, CategoryAxis: {}, StackedValueAxis: { title: 'Total revenue (USD thousands)' }, CategoryZoom: {} },
+          params: { StackedBar: {}, CategoryAxis: {}, StackedValueAxis: { title: 'Total revenue (USD thousands)', titlePosition: 'center' }, CategoryZoom: {} },
         },
         { type: 'Tooltip' },
         { type: 'Legend' },
@@ -167,7 +167,7 @@ export const exampleRegistry: ExampleSpec[] = [
 
   {
     // 寬表格雙軸圖：encoding.value.fold 把 revenue、growthRate 展開成 series，
-    // 兩個 GridPlot 以 visibleFilter 各畫一個數值；color.assign 指定成長率的顏色
+    // 兩個 GridPlot 以 visibleSeries 各畫一個數值；color.assign 指定成長率的顏色
     id: 'grid-plot-fold-dual-axis',
     plugin: 'GridPlot',
     titleKey: 'gridFoldDualAxis',
@@ -177,7 +177,7 @@ export const exampleRegistry: ExampleSpec[] = [
         {
           type: 'GridPlot',
           params: {
-            visibleFilter: (d: { series: string }) => d.series === 'Revenue',
+            visibleSeries: ['Revenue'],
             Bar: {},
             CategoryAxis: {},
             ValueAxis: {},
@@ -187,7 +187,7 @@ export const exampleRegistry: ExampleSpec[] = [
         {
           type: 'GridPlot',
           params: {
-            visibleFilter: (d: { series: string }) => d.series === 'Growth rate',
+            visibleSeries: ['Growth rate'],
             Line: {},
             Point: {},
             ValueAxis: { opposite: true },
@@ -218,7 +218,7 @@ export const exampleRegistry: ExampleSpec[] = [
       plugins: [
         {
           type: 'GridPlot',
-          params: { Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {}, direction: 'left-right' },
+          params: { Bar: {}, CategoryAxis: { title: 'Quarter' }, ValueAxis: { title: 'Revenue (USD thousands)' }, CategoryZoom: {}, direction: 'left-right' },
         },
         { type: 'Tooltip' },
         { type: 'Legend' },
@@ -226,7 +226,7 @@ export const exampleRegistry: ExampleSpec[] = [
     },
   },
   {
-    // 多組長條圖：separateSeries 讓每個系列各自一張圖，container 排成 2 × 2
+    // 多組長條圖：separateBy 讓每個系列各自一張圖，container 排成 2 × 2
     id: 'grid-plot-multiple-bar',
     plugin: 'GridPlot',
     titleKey: 'gridMultipleBar',
@@ -239,7 +239,8 @@ export const exampleRegistry: ExampleSpec[] = [
             Bar: {},
             CategoryAxis: {},
             ValueAxis: {},
-            separateSeries: true,
+            separateBy: 'series',
+            PanelLabel: {},
             container: { columns: 2, rows: 2 },
           },
         },
@@ -264,7 +265,8 @@ export const exampleRegistry: ExampleSpec[] = [
             CategoryAxis: {},
             ValueAxis: {},
             CategoryGuide: {},
-            separateSeries: true,
+            separateBy: 'series',
+            PanelLabel: {},
             container: { columns: 2, rows: 2 },
           },
         },
@@ -511,7 +513,7 @@ export const exampleRegistry: ExampleSpec[] = [
           type: 'GridPlot',
           params: {
             valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
-            visibleFilter: (d: { series: string, value: number | null }) => d.series === 'Actual' && d.value != null,
+            visibleSeries: ['Actual'], visibleFilter: (d: { value: number | null }) => d.value != null,
             Line: {},
             Point: {},
             CategoryAxis: {},
@@ -524,7 +526,7 @@ export const exampleRegistry: ExampleSpec[] = [
           type: 'GridPlot',
           params: {
             valueScale: { scaleDomain: [0, 40], scaleRange: [0, 0.92] },
-            visibleFilter: (d: { series: string }) => d.series === 'Ideal',
+            visibleSeries: ['Ideal'],
             Line: { lineDashArray: '6, 4' },
           },
         },
@@ -546,7 +548,7 @@ export const exampleRegistry: ExampleSpec[] = [
           params: {
             direction: 'left-right',
             valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
-            visibleFilter: (d: { series: string }) => d.series === 'Value',
+            visibleSeries: ['Value'],
             Bar: { barWidth: 20 },
             ReferenceArea: { from: 70, to: 90 },
             CategoryAxis: {},
@@ -558,7 +560,7 @@ export const exampleRegistry: ExampleSpec[] = [
           params: {
             direction: 'left-right',
             valueScale: { scaleDomain: [0, 100], scaleRange: [0, 1] },
-            visibleFilter: (d: { series: string }) => d.series === 'Target',
+            visibleSeries: ['Target'],
             ReferenceLine: { value: 'data', lineWidth: 3, lineDashArray: 'none' },
           },
         },
@@ -578,8 +580,8 @@ export const exampleRegistry: ExampleSpec[] = [
     // #32 柏拉圖
     id: 'grid-plot-pareto', plugin: 'GridPlot', titleKey: 'gridPareto', dataKey: 'defectCounts',
     chart: { encoding: { value: { fold: [{ from: 'value', name: 'Cases' }, { from: 'value', name: 'Cumulative' }] } }, plugins: [
-      { type: 'GridPlot', params: { visibleFilter: (d: { series: string }) => d.series === 'Cases', Bar: {}, CategoryAxis: {}, ValueAxis: {} } },
-      { type: 'GridPlot', params: { visibleFilter: (d: { series: string }) => d.series === 'Cumulative', Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', tickFullLine: false } } },
+      { type: 'GridPlot', params: { visibleSeries: ['Cases'], Bar: {}, CategoryAxis: {}, ValueAxis: {} } },
+      { type: 'GridPlot', params: { visibleSeries: ['Cumulative'], Line: { accumulate: 'percent', lineWidth: 3 }, valueScale: { scaleDomain: [0, 1], scaleRange: [0, 1] }, ValueAxis: { opposite: true, tickFormat: 'percent', zeroLineVisible: false } } },
       { type: 'Tooltip' }, { type: 'Legend' },
     ] }
   },
@@ -894,7 +896,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'scatterData',
     chart: {
       plugins: [
-        { type: 'ScatterPlot', params: { Point: {}, XYAxes: {}, XYGuide: {}, XZoom: {} } },
+        { type: 'ScatterPlot', params: { PanelLabel: {}, Point: {}, XYAxes: {}, XYGuide: {}, XZoom: {} } },
         { type: 'Tooltip' },
         { type: 'Legend' },
       ],
@@ -960,7 +962,7 @@ export const exampleRegistry: ExampleSpec[] = [
     dataKey: 'densityData',
     chart: {
       plugins: [
-        { type: 'ScatterPlotWithHexbin', params: { Hexbin: { radius: 12 }, XYAxes: { xAxis: { title: 'X measurement' }, yAxis: { title: 'Y measurement' } }, XZoom: {} } },
+        { type: 'ScatterPlotWithHexbin', params: { Hexbin: { radius: 12 }, XYAxes: { xAxis: { title: 'X measurement' }, yAxis: { title: 'Y measurement', titlePosition: 'center' } }, XZoom: {} } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },
@@ -1229,7 +1231,7 @@ export const exampleRegistry: ExampleSpec[] = [
           type: 'RankPlot',
           params: {
             RankBubble: {},
-            RankAxis: { title: 'Destination rank' },
+            RankAxis: { title: 'Destination rank', gridLineVisible: true },
             CategoryAxis: { title: 'Month' },
             CategoryZoom: {},
           },
@@ -1249,6 +1251,7 @@ export const exampleRegistry: ExampleSpec[] = [
         {
           type: 'RangePlot',
           params: {
+            PanelLabel: {},
             RangeBar: { rangeDimensions: ['low', 'high'], barRadius: true },
             CategoryAxis: { title: 'Month' },
             ValueAxis: { title: 'Temperature (°C)' },
@@ -1712,7 +1715,7 @@ export const exampleRegistry: ExampleSpec[] = [
     chart: {
       encoding: timelineEncoding,
       plugins: [
-        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: { tickFullLine: true, tickLineDashArray: '3 3' } } },
+        { type: 'TimelinePlot', params: { Milestone: { timeDimension: 'end' }, TimeAxis: { gridLineVisible: true, gridLineDashArray: '3 3' } } },
         { type: 'Tooltip' }, { type: 'Legend' },
       ],
     },

@@ -76,15 +76,13 @@ export const RangeBar = defineLayer<RangePlotExtendContext, RangePlotPluginParam
         selection: d3.select(svgG),
         pluginName,
         layerName,
-        visibleComputedData$: context.visibleComputedData$,
+        rangePanels$: context.rangePanels$,
         params$: layerParams$,
         styles$: pluginParams$.pipe(map(params => params.styles)),
         gridHighlight$: context.gridHighlight$,
-        containerPosition$: context.gridContainerPosition$,
         containerSize$: context.containerSize$,
         layout$: context.layout$,
         ordinalScale$: context.ordinalScale$,
-        valueScale$: context.valueScale$,
         eventTrigger$: context.eventTrigger$
       })
 
@@ -104,15 +102,13 @@ export const RangeBar = defineLayer<RangePlotExtendContext, RangePlotPluginParam
         pluginName,
         layerName,
         size$: context.size$,
-        visibleComputedData$: context.visibleComputedData$,
+        rangePanels$: context.rangePanels$,
         params$: layerParams$,
         styles$: pluginParams$.pipe(map(params => params.styles)),
         gridHighlight$: context.gridHighlight$,
-        containerPosition$: context.gridContainerPosition$,
         containerSize$: context.containerSize$,
         layout$: context.layout$,
         ordinalScale$: context.ordinalScale$,
-        valueScale$: context.valueScale$,
         eventTrigger$: context.eventTrigger$
       })
 

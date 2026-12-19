@@ -1,13 +1,8 @@
+/** 圖表原始資料。二維陣列預設依子陣列分組。 */
+export type RawData = RawDatum[] | RawDatum[][]
 
-
-// RawData -> ModelData (DataEndoding & ModelType) -> RenderData (Plugin)
-
-
-
-export type RawData = RawDataColumn[] | RawDataColumn[][] // 二維陣列會轉化為多個dataset
-
-// 可透過 DataEncoding 更改欄位名稱的預設欄位
-export type DynamicDefaultRawDataFields = {
+/** 可透過 Encoding 對應其他來源欄位的預設欄位。 */
+export type DefaultRawFields = {
   value?: number | null
   x?: number | null // multivariate
   y?: number | null // multivariate
@@ -17,51 +12,21 @@ export type DynamicDefaultRawDataFields = {
   category?: string
 }
 
-export type RawDataColumn<DynamicFields extends Record<string, any> = DynamicDefaultRawDataFields> = {
-  // 不可變更的基本欄位
+/** 固定名稱的識別、關係及附加資訊欄位。 */
+export type RawDatumBase = {
   id?: string
   name?: string
   source?: string
   target?: string
   parent?: string
   data?: any
-} & DynamicFields // 可變更的欄位
+}
 
+/** 一筆原始資料。Fields 可替換為自訂來源欄位。 */
+export type RawDatum<Fields extends Record<string, any> = DefaultRawFields> = RawDatumBase & Fields
 
+/** @deprecated 請改用 DefaultRawFields。 */
+export type DynamicDefaultRawDataFields = DefaultRawFields
 
-// export type DynamicRawDataColumn<
-//   ValueField extends string = 'value',
-//   DatasetField extends string = 'dataset', 
-//   SeriesField extends string = 'series',
-//   CategoryField extends string = 'category'
-// > = {
-//   id?: string
-//   name?: string
-//   source?: string
-//   target?: string
-//   parent?: string
-//   data?: any
-// } & {
-//   [K in ValueField]: number | null
-// } & {
-//   [K in DatasetField]?: string
-// } & {
-//   [K in SeriesField]?: string
-// } & {
-//   [K in CategoryField]?: string
-// }
-
-// export type FlexibleRawDataColumn<T extends Record<string, any> = {}> = {
-//   id?: string
-//   value?: number | null
-//   name?: string
-//   dataset?: string
-//   series?: string
-//   category?: string
-//   source?: string
-//   target?: string
-//   parent?: string
-//   data?: any
-// } & T
-
-
+/** @deprecated 請改用 RawDatum。 */
+export type RawDataColumn<Fields extends Record<string, any> = DefaultRawFields> = RawDatum<Fields>

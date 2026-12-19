@@ -1,8 +1,9 @@
+import { VISIBLE_SERIES_RULE, sameVisibility, seriesFilter } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { combineLatest, debounceTime, distinctUntilChanged, map, shareReplay } from 'rxjs'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
-import { layoutObservable, highlightObservable } from '../../utils/observables'
+import { layoutObservable, plotHighlightState } from '../../utils/observables'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import type { ComputedDatumSeries } from '../../types/ComputedData'
 import { DEFAULT_ORBIT_PLOT_PARAMS } from './defaults'
@@ -29,6 +30,7 @@ export const OrbitPlot = definePlotPlugin<OrbitPlotExtendContext, OrbitPlotPlugi
       radiusBy: { toBe: '"series" | "value"', test: (v: any) => v === 'series' || v === 'value' },
       datasetIndex: { toBe: 'non-negative integer', test: (v: any) => Number.isInteger(v) && v >= 0 },
       styles: { toBeTypes: ['object'] },
+      visibleSeries: VISIBLE_SERIES_RULE,
       visibleFilter: { toBeTypes: ['Function'] }
     })
     if (result.status === 'error' || !params.styles) return result
@@ -67,10 +69,10 @@ export const OrbitPlot = definePlotPlugin<OrbitPlotExtendContext, OrbitPlotPlugi
       shareReplay(1)
     )
 
-    // 只依賴 visibleFilter，避免樣式參數更新時重新計算資料（重新啟動力導向模擬）
+    // 只依賴系列選取與篩選，避免樣式參數更新時重新計算資料（重新啟動力導向模擬）
     const computedData$ = combineLatest({
       selectedSeriesData: selectedSeriesData$,
-      visibleFilter: props.pluginParams$.pipe(map(params => params.visibleFilter), distinctUntilChanged())
+      visibleFilter: props.pluginParams$.pipe(distinctUntilChanged((a, b) => sameVisibility(a, b)), map(p => seriesFilter(p)))
     }).pipe(
       debounceTime(0),
       map(({ selectedSeriesData, visibleFilter }) => selectedSeriesData.flat().map((datum, seq) => ({
@@ -87,12 +89,8 @@ export const OrbitPlot = definePlotPlugin<OrbitPlotExtendContext, OrbitPlotPlugi
       shareReplay(1)
     )
 
-    const seriesHighlight$ = highlightObservable({
-      datumList$: computedData$,
-      styles$: props.pluginParams$.pipe(map(params => params.styles)),
-      event$: props.context.event$
-    }).pipe(
-      shareReplay(1)
+    const seriesHighlight$ = plotHighlightState(props, computedData$.pipe(map(rows => rows.filter(d => d.visible)))).pipe(
+      map(state => state.rows)
     )
 
     const orbitLayout$ = combineLatest({

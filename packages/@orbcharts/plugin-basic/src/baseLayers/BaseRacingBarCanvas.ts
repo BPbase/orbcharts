@@ -316,6 +316,7 @@ export function createBaseRacingBarCanvas ({
   // ---- highlight（同 SVG 版：以群組為單位；SVG 版的 style opacity 以 data-opacity 表示） ----
   combineLatest({
     barGSelection: barGSelection$,
+    frame: currentFrameIndex$,
     highlight: gridHighlight$.pipe(map(data => data.map(d => d.id))),
     styles: styles$
   }).pipe(
@@ -323,7 +324,7 @@ export function createBaseRacingBarCanvas ({
     switchMap(async d => d)
   ).subscribe(data => {
     const ids = new Set(data.highlight)
-    const opacity = (series: ComputedDatumGrid[]) => !ids.size || series.some(d => ids.has(d.id)) ? 1 : data.styles.unhighlightedOpacity
+    const opacity = (series: ComputedDatumGrid[]) => !ids.size || ids.has(series[data.frame]?.id) ? 1 : data.styles.unhighlightedOpacity
     const duration = ids.size ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration
     const selection = data.barGSelection.interrupt('highlight')
     if (duration) selection.transition('highlight').duration(duration).attr('data-opacity', opacity).tween('draw', drawTween)

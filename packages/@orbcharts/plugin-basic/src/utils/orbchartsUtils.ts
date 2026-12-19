@@ -13,7 +13,7 @@ import type {
   // ComputedDatumBaseSeries,
   // ComputedDatumBaseCategory
 } from '@orbcharts/core'
-import { Layout, Container, ContainerPosition, ContainerPositionScaled } from '../types/PluginParams'
+export { calcContainerPosition, calcContainerPositionScaled, panelTrack } from './panel/layout'
 import { getMinMax } from './commonUtils'
 import { isLightColor } from './d3Utils'
 import { createLayerClassName, resolveColorScheme, resolveThemeColors } from '@orbcharts/core'
@@ -244,96 +244,3 @@ export function calcAxesSize ({ xAxisPosition, yAxisPosition, width, height }: {
 //     return defaultTicks
 //   }
 // }
-
-
-
-// 計算預設欄列數量
-// 格數須容納所有項目，並盡量減少空格。
-// 欄數至少等於列數。
-function calcGridDimensions (amount: number): { rows: number; columns: number } {
-  let rows = Math.floor(Math.sqrt(amount))
-  let columns = Math.ceil(amount / rows)
-  while (rows * columns < amount) {
-    columns++
-  }
-  return { rows, columns }
-}
-
-export function calcContainerPosition (layout: Layout, container: Container, amount: number): ContainerPosition[] {
-  // const { gap } = container
-  const columnGap = container.columnGap === 'auto'
-    ? layout.left + layout.right
-    : container.columnGap
-  const rowGap = container.rowGap === 'auto'
-    ? layout.top + layout.bottom
-    : container.rowGap
-  const { rows, columns } = (container.rows * container.columns) >= amount
-    // 格數足夠時使用指定的列數與欄數。
-    ? container
-    // 否則計算一個合適的預設值
-    : calcGridDimensions(amount)
-
-  return new Array(amount).fill(null).map((_, index) => {
-    const columnIndex = index % columns
-    const rowIndex = Math.floor(index / columns)
-
-    const width = (layout.width - (columnGap * (columns - 1))) / columns
-    const height = (layout.height - (rowGap * (rows - 1))) / rows
-    const x = columnIndex * width + (columnIndex * columnGap)
-    const y = rowIndex * height + (rowIndex * rowGap)
-    // const translate: [number, number] = [x, y]
-    
-    return {
-      slotIndex: index,
-      rowIndex,
-      columnIndex,
-      // translate,
-      startX: x,
-      startY: y,
-      centerX: x + width / 2,
-      centerY: y + height / 2,
-      width,
-      height
-    }
-  })
-}
-
-// 過大的間隔會吃掉整個面板；保留最多一個像素的最小面板寬度，讓縮放可逆。
-export function panelTrack(length: number, count: number, requestedGap: number) {
-  const gap = count > 1 ? Math.min(requestedGap, Math.max(0, length - count) / (count - 1)) : 0
-  const size = (length - gap * (count - 1)) / count
-  return { gap, size, scale: length > 0 ? size / length : 1 / count }
-}
-
-export function calcContainerPositionScaled (layout: Layout, container: Container, amount: number): ContainerPositionScaled[] {
-  // const { gap } = container
-  const columnGap = container.columnGap === 'auto'
-    ? layout.left + layout.right
-    : container.columnGap
-  const rowGap = container.rowGap === 'auto'
-    ? layout.top + layout.bottom
-    : container.rowGap
-  const { rows, columns } = (container.rows * container.columns) >= amount
-    // 格數足夠時使用指定的列數與欄數。
-    ? container
-    // 否則計算一個合適的預設值
-    : calcGridDimensions(amount)
-  
-  const column = panelTrack(layout.width, columns, columnGap)
-  const row = panelTrack(layout.height, rows, rowGap)
-  return new Array(amount).fill(null).map((_, index) => {
-    const columnIndex = index % columns
-    const rowIndex = Math.floor(index / columns)
-    
-    const translate: [number, number] = [columnIndex * (column.size + column.gap), rowIndex * (row.size + row.gap)]
-    const scale: [number, number] = [column.scale, row.scale]
-
-    return {                      
-      slotIndex: index,
-      rowIndex,
-      columnIndex,
-      translate,
-      scale
-    }
-  })
-}

@@ -1,14 +1,6 @@
-import * as d3 from 'd3'
-import {
-  combineLatest,
-  map,
-  filter,
-  switchMap,
-  debounceTime,
-  takeUntil,
-  distinctUntilChanged,
-  Observable,
-  Subject } from 'rxjs'
+import type { HighlightSelection } from '../types/PluginParams'
+import { createSegmentHighlight } from './segmentHighlight'
+import { combineLatest, debounceTime, map, takeUntil, Observable, Subject } from 'rxjs'
 import type { EventData, Size } from '@orbcharts/core'
 import { prepareCanvasContext } from '@orbcharts/core'
 import type {
@@ -31,7 +23,7 @@ import type { GridCanvasTransform } from '../utils/gridCanvasLineUtils'
  * Line、Area canvas 版共用：每個 series 依無值資料分段，每段一條路徑（同 SVG 版每段一個 <path>）
  * - 路徑立即套用（SVG 版的 d 屬性沒有補間）
  * - 進場動畫：同 SVG 版 clipPath 的 rect，裁切寬度從 0 補間到軸寬（transitionDuration / transitionEase），只在 layer 建立時播放一次
- * - highlight（highlightTarget 為 'series' 時）：整個 series 的透明度，套用時立即改變，清除時依 highlightLeaveDuration 補間回 1
+ * - highlight：依各段的實際成員決定線寬及漸層不透明度
  * - 事件：命中路徑時依滑鼠位置取得類別，發出與 SVG 版相同 payload 的事件（SVG 版不 stopPropagation）
  */
 export interface SeriesSegment {
@@ -56,7 +48,7 @@ export interface SeriesSegmentCanvasContext {
   gridAxesTransform$: Observable<TransformData>
   gridGraphicTransform$: Observable<TransformData>
   gridAxesSize$: Observable<{ width: number, height: number }>
-  gridHighlight$: Observable<ComputedDatumGrid[]>
+  gridHighlightState$: Observable<HighlightSelection>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   allContainerPosition$: Observable<ContainerPositionScaled[]>
   eventTrigger$: Subject<EventData<'grid'>>
@@ -67,12 +59,11 @@ export interface SeriesSegmentCanvasContext {
   // 在目前的變形（圖形群組座標）下建立路徑
   buildPath: (ctx: CanvasRenderingContext2D, segment: SeriesSegment, transform: GridCanvasTransform) => void
   // 繪製已建立的路徑（ctx 的變形為圖形群組座標）
-  paint: (ctx: CanvasRenderingContext2D, segment: SeriesSegment, transform: GridCanvasTransform) => void
+  paint: (ctx: CanvasRenderingContext2D, segment: SeriesSegment, highlight: ReturnType<typeof createSegmentHighlight>) => void
   // 命中判斷（路徑已建立；x、y 為 canvas 像素座標，ctx 的變形為單位矩陣）
   isPointInPath: (ctx: CanvasRenderingContext2D, segment: SeriesSegment, x: number, y: number) => boolean
 }
 
-// highlight 清除時的補間時間（同 SVG 版）
 
 export function createSeriesSegmentCanvas ({
   canvas,
@@ -89,7 +80,7 @@ export function createSeriesSegmentCanvas ({
   gridAxesTransform$,
   gridGraphicTransform$,
   gridAxesSize$,
-  gridHighlight$,
+  gridHighlightState$,
   gridContainerPosition$,
   allContainerPosition$,
   eventTrigger$,
@@ -102,9 +93,6 @@ export function createSeriesSegmentCanvas ({
   const destroy$ = new Subject<void>()
 
   let segments: SeriesSegment[] = []
-  let seriesLabels: string[] = []
-  // series label → 透明度（同 SVG 版 graphic <g> 的 style opacity）
-  let seriesOpacityMap = new Map<string, number>()
   // 進場的裁切寬度比例（同 SVG 版 clipPath rect 的 width 補間）
   let introProgress = 0
   let isIntroStarted = false
@@ -131,23 +119,23 @@ export function createSeriesSegmentCanvas ({
     for (const segment of segments) {
       const seriesMatrix = transform.seriesMatrices[segment.seriesIndex] ?? transform.seriesMatrices[0]
       if (!seriesMatrix) continue
-      const opacity = seriesOpacityMap.get(segment.seriesLabel) ?? 1
-      if (opacity <= 0) continue
+      if (!segment.data.length) continue
       ctx.save()
       ctx.setTransform(pixelMatrix.multiply(seriesMatrix))
       ctx.beginPath()
       ctx.rect(0, 0, clipRect.width, clipRect.height)
       ctx.clip()
-      ctx.globalAlpha = opacity
+
       ctx.setTransform(pixelMatrix.multiply(seriesMatrix).multiply(transform.graphicMatrix))
       ctx.beginPath()
       buildPath(ctx, segment, transform)
-      paint(ctx, segment, transform)
+      paint(ctx, segment, highlight)
       ctx.restore()
     }
   }
 
   const animator = createCanvasAnimator(draw)
+  const highlight = createSegmentHighlight(() => animator.draw())
 
   const transform = observeGridCanvasTransform({
     styles$,
@@ -185,64 +173,19 @@ export function createSeriesSegmentCanvas ({
     })
   })
 
-  // 路徑資料
-  combineLatest({
-    visibleComputedAxesData: visibleComputedAxesData$,
-    seriesLabels: seriesLabels$,
-    renderTrigger: renderTrigger$
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
-  ).subscribe(data => {
-    seriesLabels = data.seriesLabels
-    const nextSegments: SeriesSegment[] = []
-    // 同 SVG 版：每個 series <g>（依 seriesLabels）對應 visibleComputedAxesData 的同一索引
-    data.seriesLabels.forEach((seriesLabel, seriesIndex) => {
-      const segmentData = makeSegmentData(data.visibleComputedAxesData[seriesIndex] ?? [])
-      segmentData.forEach((seg, i) => {
-        nextSegments.push({
-          key: `${seriesIndex}|${seg.length ? `${seg[0].id}_${seg[seg.length - 1].id}` : i}`,
-          seriesIndex,
-          seriesLabel,
-          data: seg
-        })
-      })
-    })
-    segments = nextSegments
-    animator.draw()
-  })
-
-  // highlight：同 SVG 版只在 highlightTarget 為 'series' 時處理
-  const applyHighlight = (seriesLabel: string | null, styles: GraphicStyles) => {
-    animator.cancel('highlight')
-    const from = new Map(seriesLabels.map(label => [label, seriesOpacityMap.get(label) ?? 1]))
-    animator.animate('highlight', {
-      duration: seriesLabel ? styles.highlightEnterDuration : styles.highlightLeaveDuration,
-      step: t => {
-        for (const [label, opacity] of from) {
-          const target = !seriesLabel || label === seriesLabel ? 1 : styles.unhighlightedOpacity
-          seriesOpacityMap.set(label, opacity + (target - opacity) * t)
-        }
-      }
-    })
-    animator.draw()
-  }
-
-  styles$.pipe(
-    takeUntil(destroy$),
-    filter(d => d.highlightTarget === 'series'),
-    switchMap(d => combineLatest({
-      seriesLabels: seriesLabels$,
-      gridHighlight: gridHighlight$,
-      styles: styles$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0)
-    ))
-  ).subscribe(data => {
-    seriesLabels = data.seriesLabels
-    const seriesLabel = data.gridHighlight[0] ? data.gridHighlight[0].series : null
-    applyHighlight(seriesLabel, data.styles)
+  const segments$ = combineLatest({
+    visible: visibleComputedAxesData$, labels: seriesLabels$, render: renderTrigger$
+  }).pipe(map(({ visible, labels }) => labels.flatMap((seriesLabel, seriesIndex) =>
+    makeSegmentData(visible[seriesIndex] ?? []).filter(s => s.length).map(data => ({
+      key: `${seriesIndex}|${data[0].id}_${data[data.length - 1].id}`,
+      seriesIndex, seriesLabel, data
+    }))
+  )))
+  combineLatest([segments$, gridHighlightState$, styles$]).pipe(
+    debounceTime(0), takeUntil(destroy$)
+  ).subscribe(([next, state, styles]) => {
+    segments = next
+    highlight.update(segments.map(s => s.data), state, styles)
   })
 
   // -- 事件 --
@@ -345,6 +288,7 @@ export function createSeriesSegmentCanvas ({
 
   return () => {
     destroy$.next()
+    highlight.stop()
     animator.stop()
     unregisterPointer()
   }

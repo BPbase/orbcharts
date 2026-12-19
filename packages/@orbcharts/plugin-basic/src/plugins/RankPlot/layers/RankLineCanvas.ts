@@ -1,5 +1,7 @@
 import { createProjectionDuration } from '../../../utils/projectionDuration'
-import { createHighlightValues } from '../../../../../../shared/highlightValues'
+import { createSegmentHighlight } from '../../../baseLayers/segmentHighlight'
+import { hasHighlightMember } from '../../../../../../shared/highlight'
+import type { HighlightSelection } from '../../../types/PluginParams'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -40,7 +42,7 @@ export interface RankLineCanvasContext {
   ordinalScale$: import('rxjs').Observable<d3.ScaleLinear<number, number>>
   layerParams$: import('rxjs').Observable<RankPlotRankLineParams>
   styles$: import('rxjs').Observable<GraphicStyles>
-  gridHighlight$: import('rxjs').Observable<ComputedDatumGrid[]>
+  gridHighlightState$: import('rxjs').Observable<HighlightSelection>
   eventTrigger$: Subject<EventData<'grid'>>
 }
 
@@ -109,7 +111,7 @@ export function createRankLineCanvas ({
   ordinalScale$,
   layerParams$,
   styles$,
-  gridHighlight$,
+  gridHighlightState$,
   eventTrigger$
 }: RankLineCanvasContext) {
   const destroy$ = new Subject<void>()
@@ -129,11 +131,10 @@ export function createRankLineCanvas ({
   let lineTimer: d3.Timer | null = null
 
   // highlight 狀態（含清除淡回，與 SVG 版一致）
-  let highlightedSeries = new Set<string>()
-  let unhighlightedOpacity = 0.3
-  const motion = createHighlightValues(() => draw())
-  const getSeriesOpacity = (series: string) => motion.value(series,
-    !highlightedSeries.size ? currentParams.opacity : highlightedSeries.has(series) ? 1 : unhighlightedOpacity)
+  const rendered$ = new Subject<RankLineSeriesDatum[]>()
+  let ids: ReadonlySet<string> = new Set()
+  const motion = createSegmentHighlight(() => draw())
+  const selected = (segment: BuiltSegment) => hasHighlightMember(segment.points, ids)
 
   const rebuildPaths = (seriesList: RankLineSeriesDatum[]) => {
     const lineGen = createRankLineGenerator(currentParams.lineCurve)
@@ -155,7 +156,6 @@ export function createRankLineCanvas ({
   }
 
   const draw = () => {
-    motion.beginFrame()
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx) return
 
@@ -167,13 +167,12 @@ export function createRankLineCanvas ({
 
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    ctx.lineWidth = currentParams.lineWidth
 
     // 未高亮的線段先畫，高亮的線段後畫（置頂，同 SVG .raise()）
     const normalSegments: BuiltSegment[] = []
     const topSegments: BuiltSegment[] = []
     for (const seg of builtSegments) {
-      if (highlightedSeries.size > 0 && highlightedSeries.has(seg.series)) {
+      if (selected(seg)) {
         topSegments.push(seg)
       } else {
         normalSegments.push(seg)
@@ -181,7 +180,9 @@ export function createRankLineCanvas ({
     }
 
     for (const seg of [...normalSegments, ...topSegments]) {
-      ctx.globalAlpha = getSeriesOpacity(seg.series)
+      if (currentParams.lineWidth <= 0) continue
+      ctx.lineWidth = motion.width(seg.points, currentParams.lineWidth)
+      ctx.globalAlpha = motion.opacity(seg.points, currentParams.opacity, currentParams.opacity > 0 ? 1 : 0)
       ctx.strokeStyle = seg.color
       ctx.stroke(seg.path)
     }
@@ -221,6 +222,7 @@ export function createRankLineCanvas ({
       showZeroValue: data.layerParams.showZeroValue
     })
 
+    rendered$.next(targetSeries)
     const duration = projectionDuration(data.styles, [...data.ordinalScale.domain(), ...data.ordinalScale.range()])
     if (duration > 0 && renderedSeries.length > 0) {
       const fromSnapshot = renderedSeries
@@ -267,17 +269,11 @@ export function createRankLineCanvas ({
   })
 
   // highlight
-  combineLatest({
-    highlightSeries: gridHighlight$.pipe(map(list => Array.from(new Set(list.map(d => d.series))))),
-    styles: styles$
-  }).pipe(
-    takeUntil(destroy$),
-    debounceTime(0)
-  ).subscribe(data => {
-    highlightedSeries = new Set(data.highlightSeries)
-    unhighlightedOpacity = data.styles.unhighlightedOpacity
-    motion.update(highlightedSeries.size ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration)
-  })
+  combineLatest([rendered$, gridHighlightState$, styles$]).pipe(takeUntil(destroy$))
+    .subscribe(([series, state, styles]) => {
+      ids = state.ids
+      motion.update(series.flatMap(s => s.segments), state, styles)
+    })
 
   // 滑鼠事件（透過 core registerCanvasPointerTarget 分派）
   const hitTestCtx = document.createElement('canvas').getContext('2d')
@@ -298,12 +294,12 @@ export function createRankLineCanvas ({
       // 依視覺層級由上往下命中（高亮線優先，其餘由後往前）
       const checkOrder: BuiltSegment[] = []
       for (let i = builtSegments.length - 1; i >= 0; i--) {
-        if (highlightedSeries.size > 0 && highlightedSeries.has(builtSegments[i].series)) {
+        if (selected(builtSegments[i])) {
           checkOrder.push(builtSegments[i])
         }
       }
       for (let i = builtSegments.length - 1; i >= 0; i--) {
-        if (!(highlightedSeries.size > 0 && highlightedSeries.has(builtSegments[i].series))) {
+        if (!(selected(builtSegments[i]))) {
           checkOrder.push(builtSegments[i])
         }
       }

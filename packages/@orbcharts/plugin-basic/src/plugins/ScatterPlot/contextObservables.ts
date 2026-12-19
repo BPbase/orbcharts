@@ -1,5 +1,7 @@
+import type { ViewportTransform } from '../../utils/viewportMotion'
 import { trackPanDomain } from '../../utils/directPan'
 import {
+  asapScheduler,
   combineLatest,
   distinctUntilChanged,
   iif,
@@ -24,7 +26,6 @@ import type { ContainerPositionScaled } from '../../types/PluginParams'
 import type { ComputedXYDatumMultivariate, ComputedXYDataMultivariate, ScatterPlotPluginParams } from './types'
 import { getMinMax } from '../../utils/commonUtils'
 import { createValueToAxisScale, createLabelToAxisScale, createAxisToLabelIndexScale } from '../../utils/d3Scale'
-import { calcContainerPositionScaled } from '../../utils/orbchartsUtils'
 import { Encoding, ModelDataMultivariate } from '@orbcharts/core'
 
 interface ComputedDatumWithSumMultivariate extends ComputedDatumMultivariate {
@@ -38,7 +39,7 @@ export const multivariateComputedDataObservable = ({ selectedMultivariateData$, 
   selectedMultivariateData$: Observable<ModelDataMultivariate>
   pluginParams$: Observable<ScatterPlotPluginParams>
 }): Observable<ComputedDatumMultivariate[][]> => {
-  // 只依賴會影響資料計算的欄位（visibleFilter），避免 styles 之類的樣式更新
+  // 只依賴會影響資料計算的欄位，避免 styles 之類的樣式更新
   // 也觸發整份資料重新計算，造成不必要的重繪與動畫
   const visibleFilter$ = pluginParams$.pipe(
     map(pluginParams => pluginParams.visibleFilter),
@@ -46,15 +47,18 @@ export const multivariateComputedDataObservable = ({ selectedMultivariateData$, 
   )
   return combineLatest({
     selectedMultivariateData: selectedMultivariateData$,
-    visibleFilter: visibleFilter$
+    visibleFilter: visibleFilter$,
+    mode: pluginParams$.pipe(map(p => p.separateBy), distinctUntilChanged())
   }).pipe(
-    debounceTime(0),
-    map(({ selectedMultivariateData, visibleFilter }) => {
+    // A timer here would pair the new panel layout with the previous dataset’s extent.
+    debounceTime(0, asapScheduler),
+    map(({ selectedMultivariateData, visibleFilter, mode }) => {
       return selectedMultivariateData
         .map((data) => {
           return data.map((datum, index) => {
             return {
               ...datum,
+              ...(mode === 'none' ? {} : { panelBy: mode }),
               visible: visibleFilter ? Boolean(visibleFilter(datum)) : true,
             }
           })
@@ -90,6 +94,10 @@ export const valueLabelsObservable = ({ encoding$ }: {
   )
 }
 
+function validPoint(d: ComputedDatumMultivariate, [x, y]: [number, number]) {
+  return Number.isFinite(d.multivariate[x]?.value) && Number.isFinite(d.multivariate[y]?.value)
+}
+
 export const xyMinMaxObservable = ({ computedData$, xyValueIndex$ }: {
   computedData$: Observable<ComputedData<'multivariate'>>
   xyValueIndex$: Observable<[number, number]>
@@ -99,7 +107,7 @@ export const xyMinMaxObservable = ({ computedData$, xyValueIndex$ }: {
     xyValueIndex: xyValueIndex$,
   }).pipe(
     map(data => {
-      const flatData = data.computedData.flat()
+      const flatData = data.computedData.flat().filter(d => validPoint(d, data.xyValueIndex))
       const [minX, maxX] = getMinMax(flatData.map(d => d.multivariate[data.xyValueIndex[0]].value))
       const [minY, maxY] = getMinMax(flatData.map(d => d.multivariate[data.xyValueIndex[1]].value))
       return { minX, maxX, minY, maxY }
@@ -167,7 +175,7 @@ export const computedXYDataObservable = ({ computedData$, xyMinMax$, xyValueInde
 
       return data.computedData
         .map((categoryData, categoryIndex) => {
-          return categoryData.map((datum, datumIndex) => {
+          return categoryData.filter(d => validPoint(d, data.xyValueIndex)).map(datum => {
             return {
               ...datum,
               axisX: xScale(datum.multivariate[data.xyValueIndex[0]].value ?? 0),
@@ -197,15 +205,8 @@ export const seriesLabelsObservable = ({ computedData$ }: {
 
 export const visibleComputedDataObservable = ({ computedData$ }: { computedData$: Observable<ComputedData<'multivariate'>> }) => {
   return computedData$.pipe(
-    map(data => {
-      return data
-        .map(categoryData => {
-          return categoryData.filter(d => d.visible == true)
-        })
-        .filter(categoryData => {
-          return categoryData.length > 0
-        })
-    })
+    // Empty series still own their slot and must not shift later series.
+    map(data => data.map(series => series.filter(d => d.visible)))
   )
 }
 
@@ -340,81 +341,9 @@ export const visibleComputedRankingBySumDataObservable = ({ isSeriesSeprate$, vi
 
 export const visibleComputedXYDataObservable = ({ computedXYData$ }: { computedXYData$: Observable<ComputedXYDataMultivariate> }) => {
   return computedXYData$.pipe(
-    map(data => {
-      return data
-        .map(categoryData => {
-          return categoryData.filter(d => d.visible == true)
-        })
-        .filter(categoryData => {
-          return categoryData.length > 0
-        })
-    })
+    // Empty series still own their slot and must not shift later series.
+    map(data => data.map(series => series.filter(d => d.visible)))
   )
-}
-
-// 所有container位置（對應category）
-export const containerPositionObservable = ({ computedData$, pluginParams$, layout$ }: {
-  computedData$: Observable<ComputedData<'multivariate'>>
-  pluginParams$: Observable<ScatterPlotPluginParams>
-  layout$: Observable<Layout>
-}): Observable<ContainerPositionScaled[]> => {
-
-  const containerPosition$ = combineLatest({
-    computedData: computedData$,
-    pluginParams: pluginParams$,
-    layout: layout$,
-  }).pipe(
-    debounceTime(0),
-    map(data => {
-      // 無資料時回傳預設container位置
-      if (data.computedData.length === 0) {
-        const defaultPositionArr: ContainerPositionScaled[] = [
-          {
-            "slotIndex": 0,
-            "rowIndex": 0,
-            "columnIndex": 0,
-            "translate": [0, 0],
-            "scale": [1, 1]
-          }
-        ]
-        return defaultPositionArr
-      }
-      if (data.pluginParams.separateSeries) {
-        // -- 依slotIndexes計算 --
-        return calcContainerPositionScaled(data.layout, data.pluginParams.container, data.computedData.length)
-        // return data.computedData.map((seriesData, seriesIndex) => {
-        //   const columnIndex = seriesIndex % data.pluginParams.container.columns
-        //   const rowIndex = Math.floor(seriesIndex / data.pluginParams.container.columns)
-        //   const { translate, scale } = calcMultivariateContainerPosition(data.layout, data.pluginParams.container, rowIndex, columnIndex)
-        //   return {
-        //     slotIndex: seriesIndex,
-        //     rowIndex,
-        //     columnIndex,
-        //     translate,
-        //     scale,
-        //   }
-        // })
-      } else {
-        // -- 無拆分 --
-        const containerPositionArr = calcContainerPositionScaled(data.layout, data.pluginParams.container, 1)
-        return data.computedData.map((d, i) => containerPositionArr[0]) // 每個series相同位置
-        // const columnIndex = 0
-        // const rowIndex = 0
-        // return data.computedData.map((seriesData, seriesIndex) => {
-        //   const { translate, scale } = calcMultivariateContainerPosition(data.layout, data.pluginParams.container, rowIndex, columnIndex)
-        //   return {
-        //     slotIndex: 0,
-        //     rowIndex,
-        //     columnIndex,
-        //     translate,
-        //     scale,
-        //   }
-        // })
-      }
-    })
-  )
-
-  return containerPosition$
 }
 
 export const filteredXYMinMaxDataObservable = ({ visibleComputedXYData$, xyMinMax$, xyValueIndex$, xAxis$, yAxis$ }: {
@@ -531,7 +460,7 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
     yAxis: XYAxis
     width: number
     height: number
-  }): TransformData {
+  }): ViewportTransform {
     // const flatData = data.flat()
 
     let translateX = 0
@@ -640,6 +569,7 @@ export const graphicTransformObservable = ({ xyMinMax$, xyValueIndex$, filteredX
     scaleY = rangeMinY - rangeMaxY
 
     return {
+      relative: { x: rangeMinX, y: rangeMaxY, width, height },
       translate: [translateX, translateY],
       scale: [scaleX, scaleY],
       rotate: 0,
@@ -737,7 +667,7 @@ export const xScaleObservable = ({ visibleComputedSumData$, filteredXYMinMaxData
     // xyMinMax: xyMinMax$
     filteredXYMinMaxData: filteredXYMinMaxData$
   }).pipe(
-    debounceTime(0),
+    debounceTime(0, asapScheduler),
     map(data => {
       // 空資料或篩選結果為空時，軸仍需要有效比例尺；沿用設定的 domain 與 range。
       let maxValue = data.filteredXYMinMaxData.maxXDatum?.multivariate[xValueIndex]?.value ?? 1
@@ -776,7 +706,7 @@ export const yScaleObservable = ({ yAxis$, filteredXYMinMaxData$, containerSize$
     // xyMinMax: observer.xyMinMax$
     filteredXYMinMaxData: filteredXYMinMaxData$
   }).pipe(
-    debounceTime(0),
+    debounceTime(0, asapScheduler),
     map(data => {
       // 空資料或篩選結果為空時，軸仍需要有效比例尺；沿用設定的 domain 與 range。
       let maxValue = data.filteredXYMinMaxData.maxYDatum?.multivariate[yValueIndex]?.value ?? 1

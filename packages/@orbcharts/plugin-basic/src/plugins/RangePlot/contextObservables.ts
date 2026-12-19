@@ -9,7 +9,7 @@ import {
 import type { ModelDataMultivariate } from '@orbcharts/core'
 import type { ComputedDatumMultivariate } from '../../types/ComputedData'
 import type { ValueAxis } from '../../types/PluginParams'
-import type { Layout, ContainerPositionScaled } from '../../types/PluginParams'
+import type { Layout } from '../../types/PluginParams'
 import type { ContainerSize, TransformData } from '../../types/Common'
 import type { RangePlotPluginParams, RangePlotCategoryAxis, RangePlotPosition } from './types'
 import { createValueToAxisScale } from '../../utils/d3Scale'
@@ -28,7 +28,7 @@ export const multivariateComputedDataObservable = ({
   selectedSeriesData$: Observable<ModelDataMultivariate>
   pluginParams$: Observable<RangePlotPluginParams>
 }): Observable<ComputedDatumMultivariate[][]> => {
-  // 只依賴會影響資料計算的欄位（visibleFilter），避免 styles 之類的樣式更新
+  // 只依賴篩選與分面，避免 styles 之類的樣式更新
   // 也觸發整份資料重新計算，造成不必要的重繪與動畫
   const visibleFilter$ = pluginParams$.pipe(
     map(pluginParams => pluginParams.visibleFilter),
@@ -36,13 +36,15 @@ export const multivariateComputedDataObservable = ({
   )
   return combineLatest({
     selectedSeriesData: selectedSeriesData$,
-    visibleFilter: visibleFilter$
+    visibleFilter: visibleFilter$,
+    separateBy: pluginParams$.pipe(map(p => p.separateBy), distinctUntilChanged())
   }).pipe(
     debounceTime(0),
-    map(({ selectedSeriesData, visibleFilter }) => {
+    map(({ selectedSeriesData, visibleFilter, separateBy }) => {
       return selectedSeriesData.map(seriesData =>
-        seriesData.map((datum, index) => {
+        seriesData.map(datum => {
           const computed: ComputedDatumMultivariate = { ...datum, visible: true }
+          if (separateBy === 'series') computed.panelBy = separateBy
           computed.visible = visibleFilter ? Boolean(visibleFilter(computed)) : true
           return computed
         })
@@ -77,30 +79,6 @@ export const seriesVisibleComputedDataObservable = ({
         .map(d => d.filter(_d => _d.visible == true))
         .filter(d => d.length)
     )
-  )
-}
-
-// RangePlot always uses a single container (no separateSeries)
-export const seriesContainerPositionObservable = ({
-  computedData$
-}: {
-  computedData$: Observable<ComputedDatumMultivariate[][]>
-}): Observable<ContainerPositionScaled[]> => {
-  return computedData$.pipe(
-    debounceTime(0),
-    map(computedData => {
-      const singlePos: ContainerPositionScaled = {
-        slotIndex: 0,
-        rowIndex: 0,
-        columnIndex: 0,
-        translate: [0, 0] as [number, number],
-        scale: [1, 1] as [number, number]
-      }
-      if (computedData.length === 0) {
-        return [singlePos]
-      }
-      return computedData.map(() => singlePos)
-    })
   )
 }
 
@@ -179,14 +157,6 @@ export const gridAxesSizeObservable = ({
     map(layout => ({ width: layout.width, height: layout.height })),
     distinctUntilChanged((a, b) => a.width === b.width && a.height === b.height)
   )
-}
-
-export const gridAxesContainerSizeObservable = ({
-  gridAxesSize$
-}: {
-  gridAxesSize$: Observable<ContainerSize>
-}): Observable<ContainerSize> => {
-  return gridAxesSize$
 }
 
 // categoryAxis='bottom' + valueAxis='left'|'right', same rotateX(180) flip as GridPlot

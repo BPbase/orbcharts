@@ -1,4 +1,6 @@
-import type { AxisTitleParams } from '../../utils/axisTitle'
+import type { PanelHeading, PanelLabelParams, ScatterPanelMode } from '../../utils/panel/grouping'
+import type { NumericAxisStyle, LegacyAxisParams } from '../../types/AxisParams'
+import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { NumberFormat } from '../../types/PluginParams'
 import type { Padding } from '../../types/PluginParams'
 
@@ -16,14 +18,22 @@ export interface ComputedXYDatumMultivariate extends ComputedDatumMultivariate {
 export type ComputedXYDataMultivariate = ComputedXYDatumMultivariate[][]
 
 export interface ScatterPlotExtendContext {
+  axisOwner: number
   /** 切換可見影格；關閉播放器時以 null 還原所有點。 */
   setFrame: (frame: { index: number, value?: number } | null) => void
   layout$: Observable<Layout>
   computedData$: Observable<ComputedDatumMultivariate[][]>
   fontSizePx$: Observable<number>
+  isSeparated$: Observable<boolean>
+  panelKeys$: Observable<string[]>
+  circleKeys$: Observable<string[]>
+  circleRows$: Observable<ComputedXYDataMultivariate>
   isSeriesSeprate$: Observable<boolean>
+  measurementPositions$: Observable<ContainerPositionScaled[]>
+  panelHeadings$: Observable<PanelHeading[]>
   containerPosition$: Observable<ContainerPositionScaled[]>
   containerSize$: Observable<ContainerSize>
+  highlightState$: Observable<import('../../types/PluginParams').HighlightSelection>
   highlight$: Observable<ComputedDatumMultivariate[]>
   
   seriesLabels$: Observable<string[]>
@@ -58,7 +68,7 @@ export interface ScatterPlotExtendContext {
   // 軸 layer 回報需要的留白（傳入 null 表示撤回），plugin 彙整後用於計算 layout
   /** Publish a layer's computed count range for a continuous legend. */
   setCountDomain?: (domain: [number, number] | null) => void
-  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout) => void
+  updateAxisRequiredPadding: (key: string, padding: Padding | null, measuredLayout?: Layout, shared?: Padding) => void
 }
 
 // plugin params
@@ -68,7 +78,8 @@ export interface ScatterPlotPluginParams {
   container: Container
   xScale: XYAxis
   yScale: XYAxis
-  separateSeries: boolean
+  /** 分面依據。'none'（預設）合併所有系列，'series' 每個系列一格，'category' 每個類別一格。各格共用 X、Y 尺度。 */
+  separateBy: ScatterPanelMode
   datasetIndex: number
   /**
    * 資料圖形（點、泡泡）的繪製方式：'canvas'（預設）或 'svg'。canvas 在資料量大時明顯更流暢。
@@ -86,6 +97,7 @@ export interface ScatterPlotPluginParams {
 
 // all layer params
 export interface ScatterPlotAllLayerParams {
+  PanelLabel: PanelLabelParams
   Point: ScatterPlotPointParams
   Bubble: ScatterPlotBubbleParams
   XYGuide: ScatterPlotXYGuideParams
@@ -169,19 +181,10 @@ export interface ScatterPlotXYGuideParams {
   }
 }
 
-export interface ScatterPlotAxisParams extends AxisTitleParams {
-  axisLineVisible: boolean
-  axisLineColorType: ColorType
+export interface ScatterPlotAxisParams extends PositionedAxisTitleParams, NumericAxisStyle, LegacyAxisParams {
   /** 刻度數量；'auto' 為依空間自動決定（避免文字重疊）。null 已不建議使用（視同 'auto'） */
   ticks: number | 'auto' | null
   tickFormat: NumberFormat
-  tickLineVisible: boolean
-  tickPadding: number
-  tickFullLine: boolean
-  /** 刻度線的 SVG 虛線樣式。 */
-  tickLineDashArray: string
-  tickColorType: ColorType
-  tickTextColorType: ColorType
 }
 
 export interface ScatterPlotXYAxesParams {

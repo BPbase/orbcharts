@@ -23,14 +23,17 @@ export default function RangePlotPage () {
 
   useEffect(() => {
     const rangePlot = new RangePlot({
+      separateBy: 'series',
+      container: { columns: 2, rows: 1 },
+      PanelLabel: {},
       RangeBar: {
         rangeDimensions: ['low', 'high'],
         barRadius: true
       },
-      CategoryAxis: {},
+      CategoryAxis: { title: '月份' },
       CategoryGuide: {},
       CategoryZoom: {},
-      ValueAxis: {}
+      ValueAxis: { title: '氣溫（°C）' }
     })
 
     const chart = new OrbCharts(domRef.current!, {

@@ -1,7 +1,11 @@
+import type { EventData } from '@orbcharts/core'
+import { edgeOpacity, indexNetwork, nodeOpacity, ribbonOpacity, selectNetwork } from '../plugins/NetworkPlot/networkHighlight'
+import type { NetworkPlotStyles } from '../plugins/NetworkPlot/types'
 import { describe, expect, it } from 'vitest'
 import type { ComputedData, ComputedDatumGraphNode, ComputedDatumGraphEdge } from '../types/ComputedData'
 import type { Layout } from '../types/PluginParams'
 import {
+  DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS,
   DEFAULT_NETWORK_PLOT_CHORD_PARAMS,
   DEFAULT_NETWORK_PLOT_ARC_DIAGRAM_PARAMS
 } from '../plugins/NetworkPlot/defaults'
@@ -164,5 +168,76 @@ describe('networkLayout', () => {
     })
     expect(vert.nodes.every(n => n.x === vert.baseline)).toBe(true)
     expect(vert.nodes[0].degree).toBeGreaterThanOrEqual(vert.nodes[vert.nodes.length - 1].degree)
+  })
+})
+
+describe('NetworkPlot highlight', () => {
+  const nodes = [...'ABCDE'].map((id, i) => ({
+    ...makeNode(id, 'node-' + id, 1, i < 2 ? 'north' : 'south', i),
+    category: i % 2 ? 'odd' : 'even'
+  }))
+  const edges = ['AB', 'CA', 'BC', 'BD'].map((id, i) => makeEdge(id, id[0], id[1], 1, i))
+  const graph = indexNetwork({ nodes, edges })
+  const defaults = DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS
+  function select(
+    target: ComputedDatumGraphNode | ComputedDatumGraphEdge | null,
+    styles: Partial<NetworkPlotStyles> = {}, index = graph, datasetIndex = 0
+  ) {
+    const event: EventData | null = target && {
+      pluginName: 'NetworkPlot', layerName: 'ArcDiagram', datasetIndex, eventName: 'mouseover', target
+    }
+    return selectNetwork(index, { ...defaults, styles: { ...defaults.styles, ...styles } }, event)
+  }
+
+  it('selects incoming and outgoing links without expanding through the selected neighbors', () => {
+    const state = select(nodes[0])
+    expect(state).toEqual(select(nodes[0], { highlightTarget: 'adjacent' }))
+    expect(state.nodeIds).toEqual(new Set(['A', 'B', 'C']))
+    expect(state.edgeIds).toEqual(new Set(['AB', 'CA']))
+    expect(state.directNode).toBe(nodes[0])
+    expect(select(nodes[4])).toMatchObject({ nodes: [nodes[4]], edges: [] })
+    expect(select(edges[0])).toMatchObject({ nodes: nodes.slice(0, 2), edges: [edges[0]], directNode: null, directEdge: edges[0] })
+    expect(nodeOpacity(state, 'D', 0.14)).toBe(0.14)
+    expect(edgeOpacity(state, 'BC', 0.45)).toBe(0.3)
+    expect(edgeOpacity(state, 'CA', 0.85)).toBe(1)
+    expect(edgeOpacity(state, 'CA', 0)).toBe(0)
+  })
+
+  it('keeps event identities separate but preserves all id and name matches for string defaults', () => {
+    const link = { ...edges[3], id: 'A', name: 'node-C' }
+    const index = indexNetwork({ nodes, edges: [link] })
+    expect(select(nodes[0], {}, index)).toMatchObject({ nodes: [nodes[0]], edges: [] })
+    expect(select(link, {}, index)).toMatchObject({ nodes: [nodes[1], nodes[3]], edges: [link] })
+    expect(select(null, { highlightDefault: 'A' }, index)).toMatchObject({
+      nodeIds: new Set(['A', 'B', 'D']), directNode: null, directEdge: null
+    })
+    expect(select(null, { highlightDefault: 'node-C' }, index).nodeIds).toEqual(new Set(['B', 'C', 'D']))
+    expect(select(null, { highlightDefault: 'missing' }).active).toBe(false)
+  })
+
+  it('does not expand other modes or match IDs from a different dataset', () => {
+    expect(select(nodes[0], { highlightTarget: 'datum' })).toMatchObject({ nodes: [nodes[0]], edges: [] })
+    expect(select(edges[0], { highlightTarget: 'datum' })).toMatchObject({ nodes: [], edges: [edges[0]] })
+    expect(select(nodes[0], { highlightTarget: 'series' }).nodes).toEqual(nodes.slice(0, 2))
+    expect(select(nodes[0], { highlightTarget: 'category' }).nodeIds).toEqual(new Set(['A', 'C', 'E']))
+    expect(select(nodes[0], { highlightTarget: 'none', highlightDefault: 'A' }).active).toBe(false)
+    expect(select(nodes[0], {}, graph, 1)).toMatchObject({ active: true, nodes: [], edges: [], directNode: null })
+    expect(select(nodes[0], { highlightTarget: 'series' }, graph, 1)).toMatchObject({ nodes: nodes.slice(0, 2), directNode: null })
+  })
+
+  it('uses only visible endpoints and links, including self-loops and parallel links', () => {
+    const loop = makeEdge('loop', 'A', 'A', 1, 4)
+    const parallel = makeEdge('parallel', 'A', 'B', 1, 5)
+    const visibleComputedData = { nodes: nodes.slice(0, 2), edges: [edges[0], parallel, loop] }
+    const index = indexNetwork(visibleComputedData)
+    expect(select(nodes[0], {}, index)).toMatchObject(visibleComputedData)
+    expect(select(nodes[2], {}, index).active).toBe(false)
+    expect(select(loop, {}, index)).toMatchObject({ nodes: [nodes[0]], edges: [loop] })
+    const selected = select(parallel, {}, index)
+    expect(selected.edges).toEqual([parallel])
+    const chord = computeChordLayout({ layout, visibleComputedData, layerParams: DEFAULT_NETWORK_PLOT_CHORD_PARAMS })
+    const pair = chord.ribbons.find(r => r.members.includes(parallel))!
+    expect(pair.members).toEqual([edges[0], parallel])
+    expect(ribbonOpacity(selected, pair.members, 0.65)).toBeCloseTo(0.9)
   })
 })

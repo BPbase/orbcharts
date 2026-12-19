@@ -1,11 +1,11 @@
+import { nextHighlightHover, sameHighlightHover, selectFlowSetHighlight } from '../../../../shared/highlight'
 import * as d3 from 'd3'
 import {
   combineLatest,
   debounceTime,
   distinctUntilChanged,
   map,
-  merge,
-  of,
+  scan,
   shareReplay,
   skipWhile,
   startWith
@@ -203,48 +203,16 @@ export function flowHighlightObservable<T extends { id: string, series: string, 
   styles$: Observable<GraphicStyles>
   event$: Observable<EventData>
 }): Observable<T[]> {
-  const hoverEvent$ = merge(
-    of<EventData | null>(null),
-    event$
-  ).pipe(
-    startWith<EventData | null>(null)
+  const hover$ = event$.pipe(
+    scan(nextHighlightHover<EventData>, null),
+    startWith(null),
+    distinctUntilChanged(sameHighlightHover)
   )
-
-  return combineLatest({
-    datumList: datumList$,
-    styles: styles$,
-    event: hoverEvent$
-  }).pipe(
-    map(({ datumList, styles, event }) => {
-      const target = styles.highlightTarget
-      if (target === 'none') return []
-
-      const isActiveHover = event && (event.eventName === 'mouseover' || event.eventName === 'mousemove')
-      if (!isActiveHover) {
-        if (!styles.highlightDefault) return []
-        return datumList.filter(d => d.id === styles.highlightDefault || d.series === styles.highlightDefault)
-      }
-
-      const evTarget = event.target as { id?: string, series?: string, category?: string } | undefined
-      if (!evTarget) return []
-
-      // Legend 事件一律依 series 高亮
-      if (event.pluginName === 'Legend' || target === 'series') {
-        if (!evTarget.series) return []
-        return datumList.filter(d => d.series === evTarget.series)
-      }
-
-      if (target === 'category' && evTarget.category !== undefined) {
-        return datumList.filter(d => d.category === evTarget.category)
-      }
-
-      // datum / group 預設比對 id
-      if (evTarget.id) {
-        return datumList.filter(d => d.id === evTarget.id)
-      }
-      return []
-    }),
-    shareReplay(1)
+  return combineLatest([datumList$, styles$, hover$]).pipe(
+    map(([rows, styles, hover]) => selectFlowSetHighlight(
+      rows, styles.highlightTarget, hover, styles.highlightDefault
+    )),
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 }
 

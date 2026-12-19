@@ -1,144 +1,66 @@
 ---
-title: Data Formats Overview
-description: Understand OrbCharts' core design—data formats (ModelType)—and how RawData is transformed into charts through Encoding.
+title: One data format for every chart
+description: Switch between bars, bubbles and a radar chart using the same company revenue records.
 nav:
-  group: Data Formats
+  group: Data format
   order: 1
-related:
-  - /docs/data-formats/series
-  - /docs/getting-started/core-concepts
 ---
 
-# Data Formats Overview
+# One data format for every chart
 
-OrbCharts is a **data-driven** chart library. You don't directly "draw a bar chart"—instead, you **prepare your data** first, then choose which Plugin to apply. The same data format can map to several different visualizations.
+Every OrbCharts chart accepts the same input, `RawData`. Start with an array of objects, one per observation. Choose a chart and check which fields it reads.
 
-Understanding "data formats" is the first step to using OrbCharts.
+## What does one row represent?
 
-## What is a data format (ModelType)?
+Take the seven companies from the home page. Each row records one company’s annual revenue in hundreds of millions of NT dollars. The company is the `category`, its industry is the `series` and annual revenue is the `value`.
 
-OrbCharts groups all data into **5 data formats**, called `ModelType`. Each format corresponds to a kind of data structure and determines which Plugins it can work with.
-
-| Data format | Characteristics | Plugins |
-|---|---|---|
-| `series` | Simple categorical values, no X-axis concept | PartitionPlot, OrbitPlot, WordCloudPlot, SetPlot |
-| `grid` | Two-dimensional data with a "category axis" and a "value axis" | GridPlot, RacingPlot, RankPlot, MatrixPlot, PolarPlot |
-| `multivariate` | Multi-dimensional numeric values (X / Y / Z…) | ScatterPlot, RangePlot, DistributionPlot, TimelinePlot, ScatterPlotWithHexbin |
-| `graph` | Nodes and edges | NetworkPlot, FlowPlot, MatrixPlot (adjacency matrix) |
-| `tree` | Parent-child hierarchy | HierarchyPlot |
-
-> **Tip**: You don't need to specify the ModelType manually in code. When you choose a Plugin (e.g. `GridPlot`), OrbCharts automatically interprets your data using the corresponding format (`grid`).
-
-## Data flow: from RawData to chart
-
-OrbCharts processes data through a one-way pipeline:
-
-```
-RawData (the raw data you provide)
-   ↓ map fields via Encoding
-ModelData (normalized model data)
-   ↓ Plugin computes coordinates + Theme applies colors
-SVG / Canvas (rendered output)
-```
-
-You are only responsible for the **top-level RawData**; OrbCharts handles the rest.
-
-## The basic shape of RawData
-
-`RawData` is an array of objects, where each object represents one data record:
+Give the chart a sized container, for example `<div id="chart" style="height: 400px"></div>`.
 
 ```ts
-import type { RawData } from '@orbcharts/core'
+import { OrbCharts, GridPlot, PartitionPlot, PolarPlot, pulsar } from 'orbcharts'
 
-const data: RawData = [
-  { series: 'A', category: 'category1', value: 30 },
-  { series: 'A', category: 'category2', value: 20 },
-  { series: 'B', category: 'category1', value: 70 },
-]
-```
-
-Each record may use the following fields:
-
-| Field | Type | Purpose |
-|---|---|---|
-| `value` | `number \| null` | Numeric value |
-| `series` | `string` | PartitionPlot, OrbitPlot, WordCloudPlot, SetPlot |
-| `category` | `string` | Category (commonly used for axis labels) |
-| `x` / `y` / `z` | `number \| null` | Multi-dimensional values (for multivariate) |
-| `dataset` | `string` | Dataset name |
-| `id` | `string` | Unique identifier (required for graph / tree) |
-| `name` | `string` | Display name |
-| `source` / `target` | `string` | Source / target node of an edge (for graph) |
-| `parent` | `string` | Parent node id (for tree) |
-| `data` | `any` | Custom attached data |
-
-> **Note**: `id`, `name`, `source`, `target`, `parent`, and `data` are fixed field names; whereas the names of `value`, `series`, `category`, `x`, `y`, `z`, and `dataset` **can be customized through Encoding** (see the next section).
-
-### Single dataset vs. multiple datasets
-
-`RawData` can be a one- or two-dimensional array:
-
-```ts
-// 1D: a single dataset
-const data: RawData = [
-  { series: 'A', value: 30 },
-  { series: 'B', value: 70 },
+const data = [
+  { series: 'Games', category: 'Aurora Games', value: 90 },
+  { series: 'Games', category: 'Pixel Works', value: 36 },
+  { series: 'Games', category: 'Starport', value: 54 },
+  { series: 'Platforms', category: 'Starbridge', value: 108 },
+  { series: 'Platforms', category: 'Cloudsail', value: 48 },
+  { series: 'Hardware', category: 'Lightbox', value: 120 },
+  { series: 'Hardware', category: 'Prism Chips', value: 40 },
 ]
 
-// 2D: multiple datasets (each inner array is one dataset)
-const data: RawData = [
-  [{ series: 'A', value: 30 }, { series: 'B', value: 70 }],
-  [{ series: 'A', value: 40 }, { series: 'B', value: 60 }],
-]
-```
-
-Multiple datasets are commonly used when you need to switch between several points in time or several data snapshots—for example, a racing chart (RacingPlot).
-
-## Encoding: field mapping
-
-`Encoding` determines which RawData field OrbCharts uses to interpret each data dimension. By default, field names match the data dimension names, so **in most cases you don't need to configure Encoding**.
-
-Here are the defaults:
-
-```ts
-const defaultEncoding = {
-  dataset:  { from: 'dataset',  sort: 'original' },
-  series:   { from: 'series',   sort: 'original' },
-  category: { from: 'category', sort: 'original' },
-  value:    { from: 'value',    sort: 'original', aggregate: 'none' },
-  multivariate: [
-    { from: 'x', name: 'x' },
-    { from: 'y', name: 'y' },
-    { from: 'z', name: 'z' },
-  ],
-  color: { by: 'series' },
-}
-```
-
-If your data uses different field names (e.g. `amount` instead of `value`), you can remap them through Encoding:
-
-```ts
-import { orionSpur } from '@orbcharts/theme-basic'
-
-const chart = new OrbCharts(element, {
-  theme: orionSpur,
+const chart = new OrbCharts(document.querySelector('#chart')!, {
+  theme: pulsar,
   data,
-  encoding: {
-    value: { from: 'amount' },   // use the amount field as the value
-  },
+  plugins: [new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {} })],
 })
 ```
 
-> **Tip**: `aggregate` defaults to `'none'`, which means **each RawData record becomes its own data point** and values are not summed automatically. To sum values within the same group, set `value: { aggregate: 'sum' }`.
+Bar height shows revenue. Companies in the same industry share a color by default.
 
-> **Wide tables**: when a record has several value fields (such as `month, revenue, growthRate`), you don't need to convert it to one value per row; use [`value.fold`](/docs/api/encoding#wide-tables-unpivoting-values-into-series) to unpivot those fields into series.
+## Another view of revenue
 
-## Next steps
+To compare relative size, switch Plugins. Bubble area shows revenue and color still identifies the industry. The data and field mapping stay the same.
 
-Each data format has its own dedicated page with full fields, examples, and corresponding Plugins:
+```ts
+chart.setPlugins([new PartitionPlot({ Bubble: {} })])
+```
 
-- [Series format](/docs/data-formats/series) — the simplest categorical values
-- [Grid format](/docs/data-formats/grid) — category axis × value axis
-- [Multivariate format](/docs/data-formats/multivariate) — multi-dimensional values
-- [Graph format](/docs/data-formats/graph) — nodes and edges
-- [Tree format](/docs/data-formats/tree) — hierarchy
+To draw one radar polygon with an axis for each company, ignore the industry grouping.
+
+```ts
+chart.updateEncoding({ series: { ignore: true } })
+chart.setPlugins([new PolarPlot({ Radar: {}, PolarAxis: {} })])
+```
+
+All three charts read the same records. Revenue alone cannot tell you who invested in whom. To answer that question, include links between investors and the companies they own.
+
+## Start with your data
+
+| Question | Guide |
+|---|---|
+| How do series, categories and names differ? | [Data fields](/docs/data-formats/fields) |
+| Can I keep the column names from my API? | [Mapping fields](/docs/data-formats/mapping) |
+| How can I compare revenue, margin and capital together? | [Multiple dimensions](/docs/data-formats/dimensions) |
+| How do I represent investments or subsidiaries? | [Relationships and hierarchies](/docs/data-formats/relationships) |
+| How can each chart read a different dataset? | [Multiple datasets](/docs/data-formats/datasets) |

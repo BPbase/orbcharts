@@ -45,6 +45,19 @@ describe('六角箱面板與事件資料', () => {
     expect(second.cells[0].target.series).toBe('A')
   })
 
+  it('同座標同名稱跨類別獨立分箱，命中保留面板類別', () => {
+    const inputs = ['North', 'South'].map((category, categoryIndex) => ({
+      ...panel, points: ['Online', 'Retail'].map(series => {
+        const p = point(10, series)
+        return { ...p, datum: { ...p.datum, id: category + series, category, categoryIndex, panelBy: 'category' as const } }
+      })
+    }))
+    const [a, b] = buildHexPanels(inputs, 8, theme, 'zh-TW', 'auto').map(p => p.cells[0].target)
+    expect(a).toMatchObject({ category: 'North', categoryIndex: 0, series: '', value: 2 })
+    expect(b).toMatchObject({ category: 'South', categoryIndex: 1, series: '', value: 2, color: a.color })
+    expect(a.id).not.toBe(b.id)
+  })
+
   it.each([
     ['zh-Hans', 'auto', '筆數'],
     ['fr-FR', 'auto', 'Count'],

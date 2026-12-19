@@ -1,6 +1,6 @@
 ---
 title: PartitionPlot
-description: PartitionPlot 是 series 資料格式的核心 Plugin，可繪製圓餅圖、玫瑰圖、泡泡圖、分群泡泡圖、泡泡標籤雲與水球圖。
+description: 用圓餅圖、玫瑰圖與泡泡圖比較各項目的占比或大小，也能顯示進度。
 nav:
   group: Plugins
   order: 2
@@ -16,9 +16,17 @@ related:
 
 # PartitionPlot
 
-`PartitionPlot` 是處理 `series` 資料格式的核心 Plugin。它把每筆系列資料視為一份「占比」，可透過切換內部的 Layer 繪製圓餅圖、玫瑰圖與泡泡圖。
+用圓餅圖、玫瑰圖與泡泡圖比較各項目的占比或大小，也能顯示進度。
 
-**資料格式：** `series`
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `value` | 提供每項的大小。`ProgressRing` 與 `LiquidFill` 用可見正值總和對照 `targetValue`。 |
+| `series` | 選用，區分系列及預設色彩。 |
+| `name`、`category` | 選用，識別項目或類別。兩者與 `series` 都可用來分面。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `series`
 
 ## 支援的圖表
 
@@ -163,6 +171,12 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 
 > **提示**：可搭配 [Legend](/docs/plugins/legend) 與 [Tooltip](/docs/plugins/tooltip) 增加互動，加入方式與 [GridPlot](/docs/plugins/grid-plot) 相同。
 
+## 強調效果
+
+`styles.highlightTarget` 預設為 `'datum'`。`Pie` 保留外半徑變化，`Rose` 保留角度增量。兩者的標籤和引導線都跟隨資料，移到文字也能選取對應扇形。
+
+同一筆資料的 `Waffle` 方格一起回應。`Funnel`、`GaugeNeedle` 和 `Bubble` 依所屬資料選取。`ProgressRing` 保留背景軌道與總進度，`LiquidFill` 依水球所包含的資料判斷。氣泡面積和水位維持原值。
+
 ## Plugin 參數
 
 這些參數影響整個 PartitionPlot 的行為，與 Layer 名稱並列在同一個參數物件中：
@@ -173,11 +187,10 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Waffle、Funnel、ProgressRing、LiquidFill 與 GaugeNeedle 的繪製方式，可在執行期切換。Bubble、Pie、Rose 僅支援 svg。 |
 | `sort` | `((a, b) => number) \| null` | `null` | 資料排序函式；`null` 為不排序 |
 | `separateBy` | `'none' \| 'series' \| 'category' \| 'name'` | `'none'` | 選擇每格的分圖欄位。預設合併。 |
-| `separateSeries` (不建議使用) | `boolean` | `false` | 是否將各系列分開繪製 |
-| `separateName` (不建議使用) | `boolean` | `false` | 是否依名稱分開繪製 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | 依[系列名稱](/docs/api/plugin-api#visibleseries)選取，再套用 `visibleFilter`。 |
 | `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 
 > **提示**：`styles`、`container`、`visibleFilter` 為所有圖表 Plugin 共用，其結構與用法集中說明於 [Plugin 通用 API](/docs/api/plugin-api)。此處僅標示 PartitionPlot 的預設值差異（`styles.padding` 預設為 `{ top: 20, right: 20, bottom: 20, left: 20 }`）。
@@ -237,7 +250,11 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 
 ### PanelLabel
 
-顯示各面板的分圖值，`labelColorType` 預設為 `'primary'`。合併成一張圖時，標題與其留白會一起收起。
+在每格頂部預留兩倍主題字級的高度，將分圖值水平與垂直置中。`labelColorType` 預設為 `'primary'`。合併成一張圖時，標題與其留白會一起收起。
+
+合併時使用完整繪圖區，保留 `container` 供下次分面。面板標題過長時以省略號截短，完整名稱保留在 SVG 的 `aria-label`。
+
+> **從 v5 升級**　請移除 `separateSeries` 和 `separateName`。單獨啟用時分別改用 `separateBy: 'series'` 和 `separateBy: 'name'`。合併時使用 `'none'`。同時依系列與名稱分組沒有等價選項，詳見[分面設定遷移方式](/docs/guides/multi-chart-layout)。
 
 ### PieLabel（圓餅標籤）
 
@@ -328,12 +345,11 @@ interface PartitionPlotPluginParams {
   centerOffset: 'auto' | [number, number]
   graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   container: Container
   sort: ((a: ComputedDatumSeries, b: ComputedDatumSeries) => number) | null
   separateBy: 'none' | 'series' | 'category' | 'name'
-  separateSeries: boolean
-  separateName: boolean
   datasetIndex: number
 }
 
@@ -358,6 +374,6 @@ new PartitionPlot(params?: DeepPartial<PartitionPlotPluginParams & PartitionPlot
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
-- [Legend](/docs/plugins/legend) — 加入可互動的圖例
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
+- [Legend](/docs/plugins/legend) — 加入共用圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框

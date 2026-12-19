@@ -1,3 +1,4 @@
+import { highlightOpacity } from '../../../utils/highlightOpacity'
 import { select } from 'd3'
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs'
 import { defineSVGLayer, validateObject } from '@orbcharts/core'
@@ -12,8 +13,14 @@ import type { ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotPoin
 export const PointLabel = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPluginParams, ScatterPlotPointLabelParams>({
   name: 'PointLabel', defaultParams: DEFAULT_POINT_LABEL_PARAMS, initShow: false, layerIndex: LAYER_INDEX_OF_LABEL,
   validator: p => validateObject(p, { labelFn: { toBeTypes: ['Function'] }, labelColorType: { toBeOption: 'ColorType' } }),
-  setup: ({ svgG, context, layerParams$ }) => {
+  setup: ({ svgG, context, layerParams$, pluginParams$ }) => {
     const destroy$ = new Subject<void>()
+    const rendered$ = new Subject<void>()
+    combineLatest([rendered$, context.highlightState$, pluginParams$]).pipe(takeUntil(destroy$))
+      .subscribe(([, { ids }, { styles }]) => {
+        const labels = select(svgG).selectAll<SVGElement, { id: string }>('line, text')
+        highlightOpacity(labels, !!ids.size, styles, d => !ids.size || ids.has(d.id) ? 1 : styles.unhighlightedOpacity)
+      })
     combineLatest({ panels: annotationPanels(context), params: layerParams$, theme: context.theme$, fontSize: context.fontSizePx$ })
       .pipe(debounceTime(0), takeUntil(destroy$)).subscribe(({ panels, params, theme, fontSize }) => {
         panelViewports(svgG, panels).each(function(panel) {
@@ -35,6 +42,7 @@ export const PointLabel = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPl
             .attr('text-anchor', 'middle').attr('dominant-baseline', 'central').attr('font-family', 'sans-serif')
             .attr('font-size', fontSize).attr('fill', d => d.color).text(d => d.text)
         })
+        rendered$.next()
       })
     return () => destroy$.next()
   }

@@ -16,14 +16,14 @@ In [Bar + Line Combo](/playground/grid-plot-bar-line), quarterly revenue and ord
 
 ## One table with multiple measure columns
 
-In [Dual Axes from a Wide Table](/playground/grid-plot-fold-dual-axis), each row holds both revenue and growth rate. Both plugins read the same dataset. Fold the columns into named series, then select a series for each plot. Place the growth axis opposite the revenue axis to distinguish percentages from amounts.
+In [Dual Axes from a Wide Table](/playground/grid-plot-fold-dual-axis), each row holds both revenue and growth rate. Both plugins read the same dataset. Fold the columns into named series, then select a series for each plot with `visibleSeries`. Place the growth axis opposite the revenue axis to distinguish percentages from amounts.
 ```js
 const encoding = { value: { fold: [
   { from: 'revenue', name: 'Revenue' },
   { from: 'growthRate', name: 'Growth rate' },
 ] } }
 const plugins = [
-  new GridPlot({ visibleFilter: d => d.series === 'Revenue', Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
-  new GridPlot({ visibleFilter: d => d.series === 'Growth rate', Line: {}, ValueAxis: { opposite: true } }),
+  new GridPlot({ visibleSeries: ['Revenue'], Bar: {}, CategoryAxis: {}, ValueAxis: {} }),
+  new GridPlot({ visibleSeries: ['Growth rate'], Line: {}, ValueAxis: { opposite: true } }),
 ]
 ```

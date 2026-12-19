@@ -1,6 +1,6 @@
 ---
 title: HierarchyPlot
-description: HierarchyPlot is the core Plugin for the tree data format, supporting Treemap, Sunburst, Icicle, Tree, CirclePack, and ForceTree layouts.
+description: Explore one hierarchy as a treemap, sunburst, icicle, node-link tree or circle pack with drill-down and zoom.
 nav:
   group: Plugins
   order: 5
@@ -19,9 +19,17 @@ related:
 
 # HierarchyPlot
 
-`HierarchyPlot` is the core Plugin for the `tree` data format. The same hierarchical dataset can be switched freely between Treemap, Sunburst, Icicle, Tree (horizontal, vertical, or radial), and CirclePack, with built-in drilldown and zoom interactions.
+Explore one hierarchy as a treemap, sunburst, icicle, node-link tree or circle pack with drill-down and zoom.
 
-**Data format:** `tree`
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `id`, `parent` | Give each node a unique ID. Omit the parent at the root and reference the parent ID elsewhere. |
+| `value` | Supply leaf values for area or partition size. Omit parent subtotals to avoid double counting. |
+| `name`, `series` | Optional labels and color groups. |
+
+[Relationships and hierarchies](/docs/data-formats/relationships) · [Data model](/docs/advanced/data-models) `tree`
 
 ## Supported charts
 
@@ -147,6 +155,12 @@ new HierarchyPlot({ ForceTree: { expandDepth: 1 } })
 HierarchyPlot is composed of multiple Layers, and **the Layer names you list in the params are the Layers that get shown**. `Treemap` is shown by default, so `new HierarchyPlot()` renders a Treemap, whereas `{ Sunburst: {} }` renders only Sunburst. You can also switch Layers dynamically with `show`/`hide`/`showOnly` after creation.
 
 > **Tip**: Layer visibility and the `show`/`hide`/`showOnly`/`toggle` methods are common to all Plugins. See [Plugin API](/docs/api/plugin-api) for the full explanation.
+
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, directly hovering a `Tree` or `ForceTree` node adds 2 px to its radius and 1 px to an existing stroke. Incident links gain opacity without selecting parent or child nodes. `linkOpacity: 0` keeps links hidden.
+
+`Treemap`, `Icicle`, `Sunburst` and `CirclePack` select by node ID and keep mark sizes and text positions stable. `CirclePack` caps fill and stroke opacity separately.
 
 ## Plugin parameters
 
@@ -276,6 +290,6 @@ new HierarchyPlot(params?: DeepPartial<HierarchyPlotPluginParams & HierarchyPlot
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview)
+- [One data format for every chart](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — add an interactive legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip

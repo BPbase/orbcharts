@@ -1,6 +1,6 @@
 ---
 title: GridPlot
-description: GridPlot 是 grid 資料格式的核心 Plugin，可繪製長條圖、折線圖、區域圖、堆疊長條圖、堆疊區域圖、人口金字塔與三角長條圖。
+description: 用類別定位，以數值比較大小或追蹤趨勢。可疊加長條、折線與區域。
 nav:
   group: Plugins
   order: 1
@@ -18,13 +18,22 @@ related:
 
 # GridPlot
 
-`GridPlot` 是處理 `grid` 資料格式的核心 Plugin。它具備「類別軸」與「數值軸」，可透過切換內部的 Layer 繪製多種常見圖表。
+用類別定位，以數值比較大小或追蹤趨勢。可疊加長條、折線與區域。
+
+## 使用欄位
+
+| 欄位 | 使用方式 |
+|---|---|
+| `value` | 長條高度、點的位置或區域邊界所需的數值。 |
+| `category` | 比較多個位置時提供。折線與瀑布圖依類別順序繪製。 |
+| `series` | 選用，區分長條、折線與堆疊項目。`Dumbbell` 配對前兩個可見系列。 |
+| `name` | 選用，為個別資料點命名。 |
+
+[資料欄位](/docs/data-formats/fields) · [資料模型](/docs/advanced/data-models) `grid`
 
 以各門市的每月銷售額為例：要沿月份比較金額或趨勢，選 **GridPlot**；要從門市與月份的交叉格找數值，並用顏色或泡泡大小表示金額，選 **MatrixPlot**。 [MatrixPlot](/docs/plugins/matrix-plot)
 
-**資料格式：** `grid`
-
-依系列分面時，`container.rowGap` 和 `columnGap` 的 `auto` 會保留相向刻度標籤需要的空間，再加 8 px 間隔。Legend 的留白只計入圖表外側；指定數字可固定面板間距。
+依系列分面時，`container.columnGap` 和 `container.rowGap` 的 `'auto'` 會先容納相鄰軸的刻度與文字，再留 8 px。顯示 `PanelLabel` 時，列間留白改為 16 px，欄間仍為 8 px。指定像素值會取代該方向的自動間距，面板標題區仍保留。共用軸標題與圖例只在整組外側佔位一次。
 
 ## 支援的圖表
 
@@ -208,7 +217,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `direction` | `'bottom-up' \| 'top-down' \| 'left-right' \| 'right-left'` | `'bottom-up'` | 圖表方向（軸的起點與延伸方向） |
-| `separateSeries` | `boolean` | `false` | 是否將各系列分開繪製 |
+| `separateBy` | `'none' \| 'series'` | `'none'` | 合併系列，或依系列分面並共用尺度。排列由 `container` 控制。 |
 | `datasetIndex` | `number` | `0` | 當資料為多資料集時，使用第幾個 |
 | `categoryLink` | `'auto' \| 'none' \| string` | `'auto'` | 與哪些 Plugin 共用類別軸（縮放、輔助線、繪圖區對齊）：`'auto'` 與其他 `'auto'` 的類別軸 Plugin 同一組、`'none'` 不同步、其他字串為自訂群組（見[多面板與共用類別軸](/docs/api/plugin-api#多面板與共用類別軸categorylink)） |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | **資料圖形**（長條、線、點等）的繪製方式。canvas 在資料量大時縮放與更新明顯更流暢；需要向量輸出（如列印、匯出 SVG）或以 DOM 操作個別圖形時可改用 `'svg'`。座標軸、輔助線、標籤、Legend、Tooltip 一律以 svg 繪製，不受此參數影響。可在執行期以 `updateParams({ graphicRenderer })` 切換。支援 canvas 的 Layer：`Bar`、`DivergingBar`、`StackedBar`、`TriangleBar`、`Line`、`Area`、`StackedArea`、`Point` |
@@ -216,6 +225,7 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 | `categoryScale` | `GridCategoryScale` | 見下表 | 類別軸設定 |
 | `styles` | `GraphicStyles` | `padding` 為 `{ 20, 20, 20, 20 }` | 共用視覺樣式（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `container` | `Container` | 單一圖表 | 多圖表佈局（見 [Plugin 通用 API](/docs/api/plugin-api)） |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | 依[系列名稱](/docs/api/plugin-api#visibleseries)選取，再套用 `visibleFilter`。 |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | 過濾要顯示的資料（見 [Plugin 通用 API](/docs/api/plugin-api)） |
 | `stackNormalize` | `boolean` | `false` | 堆疊的 Layer（`StackedBar`、`StackedArea`）與 `StackedValueAxis` 是否將每個類別正規化為加總 100%（百分比堆疊）。負值以絕對值計算比例；`StackedValueAxis` 的 `tickFormat` 為 `'auto'` 時顯示百分比 |
 | `stackOffset` | `'none' \| 'expand' \| 'wiggle' \| 'silhouette'` | `'none'` | 堆疊的基準線：`'none'` 從 0 開始堆疊（正值往上、負值往下）；`'expand'` 同 `'none'` 並正規化為 100%（等同 `stackNormalize: true`）；`'wiggle'` 串流圖，讓各層的起伏最小；`'silhouette'` 以 0 為中心上下對稱。`'wiggle'`、`'silhouette'` 適合非負數值 |
@@ -257,11 +267,40 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 
 `ticks: 'all'` 顯示資料時間，`'auto'` 及 `{ every, step }` 可以在空檔顯示日曆刻度。縮放與輔助線依時間運作，同組同尺度的面板可同步；連續模式的 zoom 事件以 `categoryUnit: 'time'` 標示毫秒範圍。
 
+### 滑鼠移入時的強調效果
+
+`styles.highlightTarget` 控制資料的選取範圍。以同時開啟 Line 和 Point 的月營收圖為例，滑鼠移到北區 3 月的資料點，或沿北區折線移到最靠近 3 月的位置，會看到以下效果。
+
+| 設定 | 保持清楚的點 | 加粗的折線 |
+|---|---|---|
+| `'datum'`（預設） | 北區 3 月 | 包含該點的北區線段 |
+| `'series'` | 北區所有月份 | 北區所有線段 |
+| `'category'` | 所有地區的 3 月 | 各地區包含 3 月的線段 |
+| `'none'` | 全部維持原樣 | 無 |
+
+沿著同一條線移動時，最近的點半徑增加 2 px，該點的既有描邊與相關折線各加粗 1 px。設定 `strokeWidth: 0` 或 `strokeColorType: 'none'` 的點仍然沒有描邊。Area、StackedArea 會提高相關區域的填色不透明度。缺值造成的斷點與分面分開判斷。ValueLabel 跟隨單筆資料，EndLabel 跟隨面板內的系列。
+
+`styles.unhighlightedOpacity` 是淡化後的不透明度上限（預設 0.3）。例如原始不透明度為 0.15 的 CategoryBubble 仍為 0.15。長條和氣泡不會因強調而改變尺寸。滑鼠移出後會回到 `styles.highlightDefault`，預設清除強調。
+
+舊版只在 `'series'` 下強調整條折線和區域。升級後若要保留整系列的點，請明確指定 `'series'`。`'none'` 會關閉整個 GridPlot 的強調效果，無法單獨關閉折線的反應。
+
 ## Layer 參數
 
 每個 Layer 都有獨立的參數。以下列出各 Layer 的主要參數與預設值。
 
 > **關於 `ColorType`**：顏色相關參數使用 `ColorType`（`'data'`、`'primary'` 等），對應 Theme 中定義的色彩。完整說明見 [Theme](/docs/api/theme)。
+
+### PanelLabel（面板標題）
+
+預設關閉。使用 `separateBy: 'series'` 並加入 `PanelLabel: {}`，即可在每格頂部置中顯示系列名稱。標題使用主題字級與粗體，在兩倍字級高的標題區內水平及垂直置中。名稱過長時以省略號截短。可用 `plot.hide('PanelLabel')` 或 `plot.show('PanelLabel')` 切換，隱藏時會釋放空間。
+
+| 參數 | 型別 | 預設值 | 說明 |
+|---|---|---|---|
+| `labelColorType` | `ColorType` | `'primary'` | 面板標題文字顏色 |
+
+即使只有一個系列也會顯示標題。切回 `'none'` 時，所有系列共用完整繪圖區，標題與佔位一起撤回。依系列分面時各格繪製原始值，暫停跨系列堆疊與百分比正規化。合併時恢復原設定。見[多圖表佈局](/docs/guides/multi-chart-layout)。
+
+> **從 v5 升級**　移除 `separateSeries`。將 `true` 改成 `separateBy: 'series'`，`false` 改成 `separateBy: 'none'` 或在建構時省略。請一併更新[儲存的設定及讀回邏輯](/docs/guides/multi-chart-layout)。
 
 ### Bar（長條）
 
@@ -345,22 +384,50 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 | `barGroupPadding` | `number \| 'auto'` | `'auto'` | 群組之間的間距：`'auto'` 為類別寬度的 30%，但不超過 20px（類別多時與長條同步縮小，避免長條被壓到 1px）；number 為固定像素（設定 `20` 可維持 4.1 以前的外觀） |
 | `linearGradientOpacity` | `[number, number]` | `[1, 0]` | 漸層透明度（起點到終點） |
 
+### 圖軸樣式與舊設定遷移
+
+`tickVisible` 與 `gridLineVisible` 預設為 `'auto'`，可各自改為 `true` 或 `false` 固定開關。`getParams()` 保留設定值。若要恢復自動判斷，可用 `plot.updateParams({ ValueAxis: { tickVisible: 'auto', gridLineVisible: 'auto' } })`。
+
+| 實際尺度與角色 | 自動短刻度 | 自動格線 |
+|---|---|---|
+| 等距類別（含等距日期、連續時間退回等距排列） | 關 | 關 |
+| 連續時間 | 關 | 開 |
+| 單一或主要數值軸 | 關 | 開 |
+| 次要數值軸 | 開 | 關 |
+
+同一面板、同方向的可見數值軸中，優先選擇非對側的軸為主要軸，再依較小的 `datasetIndex`、Plugin 宣告順序判斷。同一 GridPlot 的兩種數值軸條件相同時，優先 `ValueAxis`。只剩一條軸時，即使在對側也會成為主要軸。隱藏或重顯軸時角色會更新，單獨改變格線開關不會改變角色。
+
+每條數值軸預設在可見範圍內標出 0，即使刻度抽樣略過 0 也會顯示。兩軸的零點位置不同時各自顯示，重合的線段只畫一次，依序優先顯示零值線、軸線、格線。關閉 `zeroLineVisible` 時，若格線開啟且刻度包含 0，該處仍會畫一般格線。
+
+以下舊參數仍可使用，**不建議使用**。建構時與歷次 `updateParams()` 明確設定的新欄位（包括 `'auto'`）各自優先，其餘依舊設定換算，最後才套用預設值。
+
+- `tickLineVisible: false` 關閉短刻度和格線。開啟時，`tickFullLine: true` 只畫格線，`false` 只畫短刻度。只指定一個舊開關時，另一個沿用舊預設（`tickLineVisible` 開啟，`tickFullLine` 類別軸關閉、數值軸開啟）。明確使用任一舊開關也會關閉新增的零值線，可另設 `zeroLineVisible: true`。
+- `tickLineDashArray` 依舊版 `tickFullLine` 分別改用 `gridLineDashArray` 或 `tickDashArray`。舊版完整格線模式下，若曾指定 `tickColorType`，格線也沿用該色，除非另設 `gridLineColorType`。
+
 ### CategoryAxis（類別軸）
 
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `title` | `string` | `''` | 軸標題 |
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 沿圖軸定位，水平由左至右，垂直由上至下 |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針旋轉角度，側邊置中時自動轉向 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 以文字的開頭、中央或末尾對齊定位點 |
+| `titlePadding` | `number` | `8` | 標題與刻度內容或軸端的間距（非負 px） |
 | `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
 | `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
-| `axisLineVisible` | `boolean` | `true` | 是否顯示軸線 |
-| `axisLineColorType` | `ColorType` | `'primary'` | 軸線顏色 |
+| `axisLineVisible` | `boolean` | `false` | 顯示繪圖區邊界的軸線 |
+| `axisLineColorType` | `ColorType` | `'secondary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto' \| 'all' \| { every, step? }` | `'all'` | 刻度：`'all'` 顯示全部類別、`'auto'` 空間不足時減少數量、number 指定數量（見 [刻度自動避免重疊](/docs/api/plugin-api)）。類別為時間時 `'auto'` 依時間單位選擇刻度，`{ every: 'month', step?: number }` 指定時間間隔（見 [日期格式](/docs/api/format#日期格式)） |
 | `tickFormat` | `'auto' \| string \| DateFormat \| ((text) => string)` | `'auto'` | 刻度文字格式：`'auto'` 原樣顯示（類別為時間時依刻度單位與語系顯示日期）；文字類別可用 d3-format 字串或函式；時間類別可用 `DateFormat`（見 [日期格式](/docs/api/format#日期格式)） |
-| `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
-| `tickPadding` | `number` | `20` | 刻度與文字間距 |
-| `tickFullLine` | `boolean` | `false` | 是否畫滿格線 |
-| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
-| `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | 自動時隱藏短刻度 |
+| `tickSize` | `number` | `6` | 短刻度長度（px） |
+| `tickColorType` | `ColorType` | `'secondary'` | 短刻度顏色 |
+| `tickDashArray` | `string` | `'none'` | 短刻度的 SVG 虛線樣式 |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | 自動時等距類別關閉，連續時間開啟 |
+| `gridLineColorType` | `ColorType` | `'secondary'` | 格線顏色 |
+| `gridLineDashArray` | `string` | `'none'` | 格線的 SVG 虛線樣式，例如 `'4 2'` |
+| `tickTextVisible` | `boolean` | `true` | 顯示刻度文字 |
+| `tickPadding` | `number` | `20` | 繪圖區邊界到文字錨點的距離（px），不累加短刻度長度 |
 | `tickTextRotate` | `number \| 'auto'` | `'auto'` | 刻度文字旋轉角度；`'auto'` 為空間不足時自動旋轉（`ticks` 為 `'auto'` 時改以減少數量處理，不旋轉） |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 
@@ -369,22 +436,34 @@ new GridPlot({ Line: { lineCurve: 'curveStepAfter' }, Point: {}, CategoryAxis: {
 | 參數 | 型別 | 預設值 | 說明 |
 |---|---|---|---|
 | `title` | `string` | `''` | 軸標題 |
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | 沿圖軸定位，水平由左至右，垂直由上至下 |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | 順時針旋轉角度，側邊置中時自動轉向 |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | 以文字的開頭、中央或末尾對齊定位點 |
+| `titlePadding` | `number` | `8` | 標題與刻度內容或軸端的間距（非負 px） |
 | `titleOffset` | `[number, number]` | `[0, 0]` | 軸標題位移 |
 | `titleColorType` | `ColorType` | `'primary'` | 軸標題顏色 |
-| `axisLineVisible` | `boolean` | `false` | 是否顯示軸線 |
+| `axisLineVisible` | `boolean` | `false` | 顯示繪圖區邊界的軸線 |
+| `axisLineColorType` | `ColorType` | `'secondary'` | 軸線顏色 |
 | `ticks` | `number \| 'auto'` | `'auto'` | 刻度數量；`'auto'` 為依空間自動決定，避免文字重疊 |
 | `tickFormat` | `NumberFormat` | `'auto'` | 刻度數字格式（見[語系與數字格式](/docs/api/format)） |
-| `tickLineVisible` | `boolean` | `true` | 是否顯示刻度線 |
-| `tickPadding` | `number` | `20` | 刻度與文字間距 |
-| `tickFullLine` | `boolean` | `true` | 是否畫滿格線 |
-| `tickLineDashArray` | `string` | `'none'` | 刻度線的 SVG 虛線樣式，例如 `'4, 2'`。 |
-| `tickColorType` | `ColorType` | `'secondary'` | 刻度線顏色 |
+| `tickVisible` | `boolean \| 'auto'` | `'auto'` | 自動時僅次要軸顯示短刻度 |
+| `tickSize` | `number` | `6` | 短刻度長度（px） |
+| `tickColorType` | `ColorType` | `'secondary'` | 短刻度顏色 |
+| `tickDashArray` | `string` | `'none'` | 短刻度的 SVG 虛線樣式 |
+| `gridLineVisible` | `boolean \| 'auto'` | `'auto'` | 自動時僅單一或主要軸顯示格線 |
+| `gridLineColorType` | `ColorType` | `'secondary'` | 格線顏色 |
+| `gridLineDashArray` | `string` | `'none'` | 格線的 SVG 虛線樣式，例如 `'4 2'` |
+| `zeroLineVisible` | `boolean` | `true` | 0 在可見範圍內時顯示零值線 |
+| `zeroLineColorType` | `ColorType` | `'primary'` | 零值線顏色 |
+| `tickTextRotate` | `number` | `0` | 刻度文字旋轉角度（度） |
+| `tickTextVisible` | `boolean` | `true` | 顯示刻度文字 |
+| `tickPadding` | `number` | `20` | 繪圖區邊界到文字錨點的距離（px），不累加短刻度長度 |
 | `tickTextColorType` | `ColorType` | `'primary'` | 刻度文字顏色 |
 | `opposite` | `boolean \| 'auto'` | `'auto'` | 軸是否置於對側；`'auto'` 見下方說明 |
 
 > **雙數值軸**：同一張圖中使用多個 GridPlot（以 `datasetIndex` 指定不同資料集）時，`opposite: 'auto'` 會讓「有顯示數值軸的 GridPlot 中 `datasetIndex` 最大者」的數值軸自動置於對側，其餘置於原側。只有一個 GridPlot、或各 GridPlot 的 `datasetIndex` 相同時，數值軸皆置於原側。超過兩個 GridPlot 時，只有 `datasetIndex` 最大者會置於對側，其餘仍會重疊；需要時可直接指定 `true` / `false`。
 
-> **同一份寬表格的雙軸圖**：資料是一列多個數值（例如 `month, revenue, growthRate`）時，用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 把數值展開成 series，兩個 GridPlot 各以 `visibleFilter` 顯示其中一個，第二個的 ValueAxis 設 `opposite: true`（兩者的 `datasetIndex` 相同，`'auto'` 不會自動置於對側）。數值軸只依顯示中的資料計算，所以兩軸的範圍各自獨立。
+> **同一份寬表格的雙軸圖**：資料是一列多個數值（例如 `month, revenue, growthRate`）時，用 Encoding 的 [`value.fold`](/docs/api/encoding#寬表格多個數值展開成-series) 把數值展開成 series，兩個 GridPlot 各以 `visibleSeries` 顯示其中一個，第二個的 ValueAxis 設 `opposite: true`（兩者的 `datasetIndex` 相同，`'auto'` 不會自動置於對側）。數值軸只依顯示中的資料計算，所以兩軸的範圍各自獨立。
 
 ### StackedValueAxis（堆疊數值軸）
 
@@ -421,12 +500,13 @@ new GridPlot({ Bar: {}, CategoryAxis: {}, ValueAxis: {}, CategoryZoom: {} })
 ```ts
 interface GridPlotPluginParams {
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumGrid) => boolean | null
   container: Container
   direction: 'bottom-up' | 'top-down' | 'left-right' | 'right-left'
   valueScale: ValueAxis
   categoryScale: GridCategoryScale
-  separateSeries: boolean
+  separateBy: 'none' | 'series'
   datasetIndex: number
   categoryLink: 'auto' | 'none' | string
   graphicRenderer: 'svg' | 'canvas'
@@ -437,6 +517,7 @@ interface GridPlotPluginParams {
 }
 
 interface GridPlotAllLayerParams {
+  PanelLabel: { labelColorType: ColorType }
   Bar: GridPlotBarParams
   Line: GridPlotLineParams
   Area: GridPlotAreaParams
@@ -486,12 +567,12 @@ new GridPlot({
 
 - **#29、#30** 在長條加上數值標籤或固定目標線。
 - **#34** 迷你走勢圖只顯示 `Line`，四邊留白設為 0。**#35** 斜率圖用兩個類別搭配 `Line`、`Point` 與 `EndLabel`。
-- **#44** 燃盡圖以日期為類別，將寬表的 `actual` 與 `ideal` 用 `encoding.value.fold` 展開。兩個 GridPlot 以 `visibleFilter` 分別繪製實際線與理想虛線；類別參考線標出指定日期。
+- **#44** 燃盡圖以日期為類別，將寬表的 `actual` 與 `ideal` 用 `encoding.value.fold` 展開。兩個 GridPlot 以 `visibleSeries` 分別繪製實際線與理想虛線；類別參考線標出指定日期。
 - **#45** 子彈圖以 `item` 為類別，將 `value`、`target` 展開。兩個 GridPlot 使用相同數值範圍，分別繪製實績長條與 `ReferenceLine: { value: 'data' }` 目標刻線，`ReferenceArea` 標出門檻區間。
 
 ## 特殊長條與累計折線
 
-以下圖層都使用相同的 grid 資料，支援 SVG、Canvas、反白與 Tooltip。
+以下圖層都使用相同的類別與數值欄位，支援 SVG、Canvas、反白與 Tooltip。
 
 | 圖層 | 用途與參數 |
 |---|---|
@@ -515,10 +596,39 @@ const cumulative = new GridPlot({
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview)
-- [Legend](/docs/plugins/legend) — 加入可互動的圖例
+- [一種資料格式，畫所有的圖](/docs/data-formats/overview)
+- [Legend](/docs/plugins/legend) — 加入共用圖例
 - [Tooltip](/docs/plugins/tooltip) — 加入滑鼠提示框
 
 ## 圖軸標題
 
-`CategoryAxis`、`ValueAxis`、`StackedValueAxis` 可設定 `title`（整條軸的標題，預設空字串）、`titleOffset`（像素位移，預設 `[0, 0]`）及 `titleColorType`（預設 `'primary'`）。
+`CategoryAxis`、`ValueAxis` 和 `StackedValueAxis` 分別設定 `title`。空字串會隱藏標題並收回留白。標題預設採用主題字級、粗體與 `primary` 色。隱藏刻度文字仍可顯示標題。
+
+**依系列分面時**，每條軸的標題只顯示一次，各格保留刻度及文字。預設水平標題在整組上方或下方置中，垂直標題在整組左側或右側置中，分別旋轉 −90° 或 +90°。即使只有一個系列，仍依分面模式定位。指定 `titlePosition: 'end'` 可把共用水平標題移到整組右端。切換 `PanelLabel` 不會隱藏軸標題。
+
+**合併顯示時**，`titlePosition: 'auto'` 會選擇遠離兩軸交會處的端點。水平標題在刻度外側另起一行，以繪圖區邊緣向內對齊。直向長條圖的類別標題在刻度下方靠右，數值標題在頂端。橫向長條圖（`direction: 'left-right'`）的數值軸在上方，因此類別標題在底端，數值標題在刻度上方靠右。若將數值軸移到下方（`opposite: true`），類別標題會回到頂端。垂直軸的兩端標題都水平向右延伸。
+
+`'start'` 固定在左端或頂端，`'end'` 固定在右端或底端。若要讓橫向長條圖的類別標題固定在上方，請設定 `CategoryAxis: { title: '季度', titlePosition: 'start' }`。反轉資料順序、切換語系或調整容器尺寸都不會交換端點。
+
+雙軸圖以同一個 GridPlot 的數值軸決定類別標題的位置。若一般與堆疊數值軸分居兩側，或都未顯示，就依預設側定位。格線主次不影響標題位置。
+
+長標題可用 `titlePosition: 'center'` 置於刻度外側。左軸預設旋轉 −90°，右軸為 +90°。若希望置中且水平閱讀，可另設 `titleRotate: 0`。各欄位可獨立設回 `'auto'`。
+
+```ts
+new GridPlot({
+  Bar: {},
+  CategoryAxis: { title: '季度' },
+  ValueAxis: { title: '每季平均營收（千美元）', titlePosition: 'center' }
+})
+```
+
+**從舊版升級**。原本向左延伸的左軸標題可設 `titleTextAnchor: 'end'`。標題間距改用獨立的 `titlePadding`，不再沿用 `tickPadding`。留白會計入旋轉和位移後的文字範圍。
+
+為相容舊設定，`titleOffset` 仍以原圖軸方向換算位移。下表列出傳入 `[x, y]` 後的畫面位移，正值表示向右、向下。橫向圖的類別軸只套用第一個分量。
+
+| `direction` | 類別軸 | 一般位置的數值軸 | 對側數值軸 |
+|---|---|---|---|
+| `bottom-up` | `[x, y]` | `[x, -y]` | `[-x, -y]` |
+| `top-down` | `[x, -y]` | `[x, y]` | `[-x, y]` |
+| `left-right` | `[-x, 0]` | `[-x, -y]` | `[-x, y]` |
+| `right-left` | `[x, 0]` | `[x, -y]` | `[x, y]` |

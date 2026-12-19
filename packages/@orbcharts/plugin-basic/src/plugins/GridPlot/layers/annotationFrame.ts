@@ -47,10 +47,11 @@ export function annotationSetup<P extends object>(props: Setup<P>,
   }).pipe(debounceTime(0), takeUntil(destroy$)).subscribe(state => {
     const { all, visible, domain, limits, layout, axes, graphic, size, containers, bar, series, plugin, params, theme, locale, fontSize } = state
     const count = all[0]?.length ?? 0
-    const barLayout = bar && groupedBarLayout(visible, series, bar, size.width, count, plugin.separateSeries)
+    const barLayout = bar && groupedBarLayout(visible, series, bar, size.width, count, plugin.separateBy === 'series')
     const panels = new Map<number, AnnotationPanel>()
-    // 資料圖層依可見系列的順序配置容器，整個系列被篩掉時要使用同一索引。
+    // 分面時保留隱藏系列的空格，與資料圖層使用相同的容器索引。
     for (const [index, rows] of visible.entries()) {
+      if (!rows.length) continue
       const container = containers[index]
       if (!container) continue
       let panel = panels.get(container.slotIndex)

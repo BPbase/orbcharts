@@ -34,7 +34,7 @@ export const BoxPlot = distributionLayer({
     const marks: Mark[] = [{ key: 'box/' + datum.id, datum: summaryDatum(datum, group.name, params, locale, { Low: low, Q1: q1, Median: median, Q3: q3, High: high }),
       members: params.boxDimensions === 'auto' ? group.samples.map(s => s.datum) : undefined,
       x: 0, y, path: p.toString(), fillOpacity: 0.3, strokeWidth: 2 }]
-    for (const s of outliers) marks.push({ key: 'outlier/' + s.datum.id, datum: s.datum, x: scale(s.value), y, path: circlePath(3.5) })
+    for (const s of outliers) marks.push({ key: 'outlier/' + s.datum.id, datum: s.datum, x: scale(s.value), y, radius: 3.5, path: circlePath(3.5) })
     return marks
   }))
 }, (ctx, params) => ctx.setBoxDimensions(params?.boxDimensions))

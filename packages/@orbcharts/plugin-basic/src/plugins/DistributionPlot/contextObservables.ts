@@ -5,7 +5,7 @@ import { distributionBins, summarizeBox } from './statistics'
 import type { DistributionData, DistributionPlotPluginParams, DistributionPlotBoxPlotParams, DistributionPlotHistogramParams, DistributionSeries, Sample } from './types'
 
 export function computeDistribution(rows: ModelDatumMultivariate[][], params: DistributionPlotPluginParams,
-  count: DistributionPlotHistogramParams['binCount'] | undefined, boxDimensions: DistributionPlotBoxPlotParams['boxDimensions'] | undefined, stripActive: boolean): DistributionData {
+  count: DistributionPlotHistogramParams['binCount'] | undefined, boxDimensions: DistributionPlotBoxPlotParams['boxDimensions'] | undefined, stripActive: boolean): DistributionData & { histogramActive: boolean } {
   const names = getDimensionNames(rows)
   const [sampleIndex] = resolveDimensionIndexes(params.sampleDimensions, names, 1)
   const boxIndexes = boxDimensions && boxDimensions !== 'auto' ? resolveDimensionIndexes(boxDimensions, names, 5) : undefined
@@ -52,5 +52,5 @@ export function computeDistribution(rows: ModelDatumMultivariate[][], params: Di
   }
   const [low, high] = extent(values)
   const domain: [number, number] = low === undefined ? [0, 1] : low === high ? [low - 0.5, high + 0.5] : [low, high]
-  return { groups, domain, maxCount }
+  return { groups, domain, maxCount, histogramActive: count !== undefined }
 }

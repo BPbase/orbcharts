@@ -1,3 +1,7 @@
+import { DEFAULT_CONTAINER } from '../../const/sharedPluginParams'
+import { DEFAULT_SEPARATE_BY } from '../../utils/panel/grouping'
+import { defaultPositionedAxisTitle } from '../../utils/axisTitle'
+import { CARTESIAN_AXIS_STYLE, NUMERIC_AXIS_STYLE } from '../../const/axisDefaults'
 import { DEFAULT_MOTION_DURATIONS } from '../../../../../shared/motion'
 import type {
   RangePlotPluginParams,
@@ -11,6 +15,8 @@ import type {
 } from './types'
 
 export const DEFAULT_RANGE_PLOT_PLUGIN_PARAMS: RangePlotPluginParams = {
+  separateBy: DEFAULT_SEPARATE_BY,
+  container: DEFAULT_CONTAINER,
   styles: {
     padding: {
       top: 20,
@@ -50,37 +56,25 @@ export const DEFAULT_RANGE_PLOT_RANGE_BAR_PARAMS: RangePlotRangeBarParams = {
 }
 
 export const DEFAULT_RANGE_PLOT_CATEGORY_AXIS_PARAMS: RangePlotCategoryAxisParams = {
-  title: '',
-  titleOffset: [0, 0],
-  titleColorType: 'primary',
-  axisLineVisible: true,
-  axisLineColorType: 'primary',
+  ...CARTESIAN_AXIS_STYLE,
+  ...defaultPositionedAxisTitle,
   ticks: 'all',
   tickFormat: 'auto',
   tickLineVisible: true,
-  tickPadding: 20,
   tickFullLine: false,
   tickLineDashArray: 'none',
-  tickColorType: 'secondary',
   tickTextRotate: 'auto',
-  tickTextColorType: 'primary'
 }
 
 export const DEFAULT_RANGE_PLOT_VALUE_AXIS_PARAMS: RangePlotValueAxisParams = {
-  title: '',
-  titleOffset: [0, 0],
-  titleColorType: 'primary',
-  axisLineVisible: false,
-  axisLineColorType: 'primary',
+  ...NUMERIC_AXIS_STYLE,
+  ...defaultPositionedAxisTitle,
   ticks: 'auto',
   tickFormat: 'auto',
   tickLineVisible: true,
-  tickPadding: 20,
   tickFullLine: true,
   tickLineDashArray: 'none',
-  tickColorType: 'secondary',
   tickTextRotate: 0,
-  tickTextColorType: 'primary'
 }
 
 export const DEFAULT_RANGE_PLOT_CATEGORY_ZOOM_PARAMS: RangePlotCategoryZoomParams = {}

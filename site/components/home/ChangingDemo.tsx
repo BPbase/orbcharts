@@ -12,8 +12,8 @@ import { DemoLayout } from './DemoLayout'
 
 // Measured with all four views, including wrapped tick labels and the bottom legend.
 const barLayout = {
-  en: { padding: { top: 44, right: 56, bottom: 124, left: 84 }, titleInset: 108, columnGap: 132, facetMinWidth: 600 },
-  zh: { padding: { top: 44, right: 40, bottom: 84, left: 72 }, titleInset: 72, columnGap: 112, facetMinWidth: 520 },
+  en: { padding: { top: 44, right: 56, bottom: 124, left: 84 }, columnGap: 132, facetMinWidth: 600 },
+  zh: { padding: { top: 44, right: 40, bottom: 84, left: 72 }, columnGap: 112, facetMinWidth: 520 },
 }
 
 function barLayoutFor(locale: string) {
@@ -25,7 +25,7 @@ function barView(index: number, locale: string) {
   const split = index === 2
   const axes = companyAxes(locale, split ? 'market' : 'sector', index === 3)
   const layout = barLayoutFor(locale)
-  const titleOffset: [number, number] = [layout.titleInset, 12]
+  const titlePosition: 'center' | 'auto' = split ? 'center' : 'auto'
   return {
     encoding: {
       series: { from: index === 1 ? f.market : f.sector, ignore: index === 0 || index === 3 },
@@ -34,9 +34,9 @@ function barView(index: number, locale: string) {
     },
     params: {
       CategoryAxis: { ...axes.CategoryAxis, tickPadding: 8 },
-      ValueAxis: { ...axes.ValueAxis, titleOffset, tickPadding: 8 },
+      ValueAxis: { ...axes.ValueAxis, titlePosition, tickPadding: 8 },
       container: { columnGap: layout.columnGap },
-      separateSeries: split,
+      separateBy: split ? 'series' as const : 'none' as const,
       direction: split ? 'left-right' as const : 'bottom-up' as const,
     },
   }
@@ -94,7 +94,7 @@ export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
           else legend.show('Legend')
         }
         chart.updateEncoding(view.encoding)
-        if (view.params.separateSeries !== last.params.separateSeries || view.params.ValueAxis.title !== last.params.ValueAxis.title) {
+        if (view.params.separateBy !== last.params.separateBy || view.params.ValueAxis.title !== last.params.ValueAxis.title) {
           plot.updateParams(view.params)
         }
       }

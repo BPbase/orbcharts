@@ -223,6 +223,7 @@ export function createBaseRacingValueLabel ({
 
   combineLatest({
     labelGSelection: labelGSelection$,
+    frame: currentFrameIndex$,
     highlight: gridHighlight$.pipe(map(data => data.map(d => d.id))),
     styles: styles$
   }).pipe(
@@ -231,7 +232,7 @@ export function createBaseRacingValueLabel ({
   ).subscribe(data => {
     const ids = new Set(data.highlight)
     highlightOpacity(data.labelGSelection, ids.size > 0, data.styles, (series: ComputedDatumGrid[]) =>
-      !ids.size || series.some(d => ids.has(d.id)) ? 1 : data.styles.unhighlightedOpacity)
+      !ids.size || ids.has(series[data.frame]?.id) ? 1 : data.styles.unhighlightedOpacity)
   })
 
   return () => {

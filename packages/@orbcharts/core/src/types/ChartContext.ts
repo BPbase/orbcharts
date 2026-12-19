@@ -28,12 +28,12 @@ export interface ColorScaleInfo {
 }
 
 // 定義可擴展的 context 類型 - 只包含新增的欄位
-export interface ExtendableContext {
+export interface ContextExtension {
   // 只能添加新的欄位，不能修改現有的 ChartContext
   [key: string]: Observable<any> | Subject<any> | Function | any
 }
 
-export type ChartContext<ExtendContext extends ExtendableContext> = {
+export type ChartContext<ExtendContext extends ContextExtension> = {
   // svgSelection: d3.Selection<SVGGElement, unknown, HTMLElement, any>
   // canvasSelection: d3.Selection<HTMLCanvasElement, unknown, HTMLElement, any>
   root: HTMLElement | Element
@@ -63,3 +63,6 @@ export type ChartContext<ExtendContext extends ExtendableContext> = {
   // elementType 為 layer 未指定類型時的預設值
   _updateLayerElements: <ElementType extends "svg" | "canvas">(elementType: ElementType, fromPluginName: string, fetchLayerInfo: LayerInfo[]) => Record<string, SVGGElement | HTMLCanvasElement>
 } & ExtendContext
+
+/** @deprecated 請改用 ContextExtension。 */
+export type ExtendableContext = ContextExtension

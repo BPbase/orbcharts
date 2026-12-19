@@ -29,8 +29,6 @@ export interface LegendPluginParams {
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   sort: ((a: ModelDatumSeries, b: ModelDatumSeries) => number) | null
   // container: Container
-  // separateSeries: boolean
-  // separateName: boolean
   /** 'auto' 合併具有可見資料圖層的資料集；數字只使用指定資料集。 */
   datasetIndex: number | 'auto'
 }

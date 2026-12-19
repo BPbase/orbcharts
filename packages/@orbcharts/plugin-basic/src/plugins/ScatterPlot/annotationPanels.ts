@@ -23,7 +23,7 @@ export interface AnnotationPanel {
 // 軸的比例尺已包含縮放與面板大小。保留視窗外的資料以固定迴歸線與分界值。
 export function annotationPanels(context: ChartContext<ScatterPlotExtendContext>) {
   return combineLatest({
-    groups: context.visibleComputedXYData$, separate: context.isSeriesSeprate$,
+    groups: context.circleRows$, separate: context.isSeparated$,
     layout: context.layout$, positions: context.containerPosition$, size: context.containerSize$,
     indices: context.xyValueIndex$, xScale: context.xScale$, yScale: context.yScale$
   }).pipe(debounceTime(0), map(state => {

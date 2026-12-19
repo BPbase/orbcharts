@@ -33,11 +33,11 @@ export interface Layout {
 export interface GraphicStyles {
   /** 繪圖區四周留白（像素或百分比字串） */
   padding: PaddingParam
-  /** 互動高亮目標：`'none'` | `'datum'` | `'series'` | `'category'` | `'group'` */
+  /** 預設 `'datum'` 依 ID，`'series'` 依系列，`'none'` 關閉高亮。`'category'` 依類別，缺少類別時依 ID。`'group'` 沿用 ID。 */
   highlightTarget: HighlightTarget
   /** 預設高亮項目的 id 或 series 名稱，`null` 表示無預設高亮 */
   highlightDefault: string | null
-  /** 未被高亮項目的透明度（0–1） */
+  /** 未被高亮項目的不透明度上限（0–1），預設 0.3。 */
   unhighlightedOpacity: number
   /** 圖形進場與資料變化的動畫時間（毫秒），預設 500。 */
   transitionDuration: number

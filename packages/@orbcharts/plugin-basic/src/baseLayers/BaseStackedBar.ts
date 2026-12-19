@@ -189,7 +189,7 @@ export function calctransitionItem (barGroupAmount: number, totalDuration: numbe
 }
 
 // 堆疊的圖形資料：起點、終點由 GridPlot 的堆疊計算決定（utils/stackLayout.ts）；canvas 版共用
-// separateSeries 時堆疊計算不累加（起點為 0），同一個函式即可處理
+// 依系列分面時堆疊計算不累加（起點為 0），同一個函式即可處理
 export function calcStackedGraphicData ({ stackedAxesData, stackAmount, barWidth, params }: {
   stackedAxesData: ComputedStackedAxesDataGrid
   stackAmount: number

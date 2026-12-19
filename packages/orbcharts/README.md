@@ -104,11 +104,11 @@ const chart = new OrbCharts(element, { theme: orionSpur, data, plugins: [plot, n
 plot.showOnly(['Rose', 'RoseLabel'])
 ```
 
-Parameters can be updated at runtime as well — for example, splitting one chart into a separate chart per series:
+Use `separateBy` to give each series its own panel at runtime. Switch back to `'none'` to combine them.
 
 ```js
 plot.updateParams({
-  separateSeries: true
+  separateBy: 'series'
 })
 ```
 

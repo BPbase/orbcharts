@@ -3,7 +3,7 @@ title: 架構總覽
 description: 從高層次理解 OrbCharts——資料驅動的單向資料流、以 RxJS 管理狀態的 ChartContext、Plugin / Layer 系統，以及 D3.js 渲染。
 nav:
   group: 進階
-  order: 3
+  order: 1
 related:
   - /docs/advanced/custom-plugin
   - /docs/advanced/custom-layer
@@ -19,31 +19,31 @@ related:
 OrbCharts 是**資料驅動**的圖表函式庫。你提供資料與設定，函式庫負責把它們轉換並渲染成圖；整個過程是一條**單向資料流**：
 
 ```
-RawData ──(Encoding)──▶ ModelData ──(Plugin/Layer 計算)──▶ ComputedData ──▶ SVG / Canvas
+RawData ──(Encoding)──▶ ModelData ──(Plugin/Layer 計算)──▶ RenderData ──▶ SVG / Canvas
 ```
 
 | 階段 | 內容 | 由誰處理 |
 |---|---|---|
 | **RawData** | 你輸入的原始資料（物件陣列） | 使用者 |
 | **ModelData** | 依 Encoding 正規化後的模型資料 | OrbCharts 核心 |
-| **ComputedData** | 加上視覺座標的資料 | Plugin / Layer |
+| **RenderData** | 加上視覺座標的資料 | Plugin / Layer |
 | **SVG / Canvas** | 實際畫到畫面上的元素 | Layer（用 D3.js） |
 
-- **RawData → ModelData**：核心依 [Encoding](/docs/api/encoding) 把原始欄位映射到 `series`、`category`、`value` 等維度，並依資料格式（[ModelType](/docs/data-formats/overview)）正規化。
-- **ModelData → ComputedData**：Plugin/Layer 接手，計算每筆資料在畫面上的座標。
-- **ComputedData → SVG / Canvas**：Layer 將座標與樣式繪成圖形。
+- **RawData → ModelData**：核心依 [Encoding](/docs/api/encoding) 把原始欄位映射到 `series`、`category`、`value` 等維度，並依[資料模型](/docs/advanced/data-models)正規化。
+- **ModelData → RenderData**：Plugin/Layer 接手，計算每筆資料在畫面上的座標。
+- **RenderData → SVG / Canvas**：Layer 將座標與樣式繪成圖形。
 
 > **提示**：因為是單向資料流，你只要更新「來源」（資料、Encoding、Theme、參數），下游的計算與畫面就會自動跟著更新——這正是下面 RxJS 機制的作用。
 
 ## 以 RxJS 管理狀態：ChartContext
 
-所有狀態都以 **RxJS Observable** 串流傳遞，集中在一個共享的 **ChartContext** 上。當你呼叫 `chart.setData(...)`、`chart.setTheme(...)` 或調整 Plugin 參數時，對應的 Observable 推出新值，所有訂閱它的 Plugin 與 Layer 都會自動重新計算與重繪。
+所有狀態都以 **RxJS Observable** 串流傳遞，集中在一個共享的 **ChartContext** 上。當你呼叫 `chart.setData(...)`、`chart.updateTheme(...)` 或調整 Plugin 參數時，對應的 Observable 推出新值，所有訂閱它的 Plugin 與 Layer 都會自動重新計算與重繪。
 
 ChartContext 提供的主要串流包含：
 
 | 串流 | 內容 |
 |---|---|
-| `gridData$`、`seriesData$`、`multivariateData$`、`graphData$`、`treeData$` | 各資料格式正規化後的 ModelData |
+| `gridData$`、`seriesData$`、`multivariateData$`、`graphData$`、`treeData$` | 各模型的 ModelData |
 | `encoding$` | 目前的 Encoding 設定 |
 | `theme$` | 目前主題（色彩、明暗、字級） |
 | `size$` | 圖表尺寸 |
@@ -98,6 +98,6 @@ OrbCharts 在依賴關係上刻意分層：
 
 ## 相關連結
 
-- [資料格式概述](/docs/data-formats/overview) — RawData、ModelType 與 Encoding
+- [資料模型](/docs/advanced/data-models) — Core 如何處理 RawData
 - [自訂 Plugin](/docs/advanced/custom-plugin)
 - [自訂 Layer](/docs/advanced/custom-layer)

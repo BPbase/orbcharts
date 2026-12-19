@@ -3,14 +3,17 @@ title: 自訂 Layer
 description: 使用 defineSVGLayer / defineCanvasLayer 建立 Layer，在所屬的 SVG g 元素上以 D3.js 繪製，並透過 layerParams$ 與 context 串接資料。
 nav:
   group: 進階
-  order: 2
+  order: 4
 related:
+  - /docs/advanced/data-models
   - /docs/advanced/custom-plugin
   - /docs/advanced/architecture
   - /docs/api/plugin-api
 ---
 
 # 自訂 Layer
+
+選擇要訂閱的資料流時，請參考[資料模型與輸出結構](/docs/advanced/data-models)。
 
 每個 **Layer** 負責一種視覺元素。以 GridPlot 為例，長條和折線可用 SVG 或 Canvas 繪製，座標軸使用 SVG。自訂資料圖層可用 `defineLayer` 同時提供兩種 setup；只繪製 SVG 或 Canvas 時，可分別使用 `defineSVGLayer` 或 `defineCanvasLayer`。
 
@@ -56,6 +59,8 @@ const MyLayer = defineSVGLayer<ExtendContext, PluginParams, LayerParams>(config)
 | `context` | `ChartContext<ExtendContext>` | 共享 context，含基礎與所屬 Plugin 注入的 Observable |
 | `pluginParams$` | `Observable<PluginParams>` | 所屬 Plugin 層級參數串流 |
 | `layerParams$` | `Observable<LayerParams>` | **此 Layer 自己**的參數串流（已合併預設值） |
+
+從 `@orbcharts/core` 匯入 `getExplicitLayerParams`，對 `layerParams$` 發出的原物件或 `plugin.getParams()` 中單一 Layer 的原物件呼叫 `getExplicitLayerParams(params)`，即可取得建構及歷次更新時明確設定的欄位，包含等於預設值的 `false` 和 `0`。讀取時請保留原物件，若要複製或存成 JSON，請先取出這些欄位。一般物件會視為全部欄位皆已指定。`forceReplaceParams()` 會取代對應 Layer 的舊設定。
 
 繪製方式：用 **D3.js** 選取 `svgG`（`d3.select(svgG)`），訂閱 `context` 上的資料 Observable（如 `computedData$`、`layout$`）與 `layerParams$`，在資料變動時以 data join 更新 SVG 元素。
 

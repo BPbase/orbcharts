@@ -1,3 +1,5 @@
+import type { HighlightSelection } from '../types/PluginParams'
+import { highlightStrokeWidth, POINT_RADIUS_INCREASE } from '../../../../shared/highlight'
 import * as d3 from 'd3'
 import {
   combineLatest,
@@ -50,7 +52,7 @@ interface BasePointCanvasContext {
   gridGraphicTransform$: Observable<TransformData>
   gridGraphicReverseScale$: Observable<[number, number][]>
   gridAxesSize$: Observable<{ width: number, height: number }>
-  gridHighlight$: Observable<ComputedDatumGrid[]>
+  gridHighlightState$: Observable<HighlightSelection>
   gridContainerPosition$: Observable<ContainerPositionScaled[]>
   eventTrigger$: Subject<EventData<'grid'>>
 }
@@ -83,7 +85,7 @@ export function createBasePointCanvas ({
   gridGraphicTransform$,
   gridGraphicReverseScale$,
   gridAxesSize$,
-  gridHighlight$,
+  gridHighlightState$,
   gridContainerPosition$,
   eventTrigger$
 }: BasePointCanvasContext) {
@@ -92,7 +94,8 @@ export function createBasePointCanvas ({
   let points: PointState[] = []
   let params: BasePointParams | null = null
   let reverseScales: [number, number][] = []
-  // 每個點目前的透明度（同 SVG 版 circle 的 style opacity）
+  // 半徑與既有描邊以同一個進度補間，命中測試仍讀取原始尺寸。
+  const emphasis = new Map<string, number>()
   let opacityMap = new Map<string, number>()
 
   // -- 繪製 --
@@ -103,8 +106,6 @@ export function createBasePointCanvas ({
     if (!ctx) return
     const dpr = window.devicePixelRatio || 1
     const pixelMatrix = new DOMMatrix().scale(dpr, dpr)
-    const radius = params.radius
-    const strokeWidth = params.strokeWidth
 
     let currentSeriesIndex = -1
     let graphicMatrix = new DOMMatrix()
@@ -128,6 +129,9 @@ export function createBasePointCanvas ({
         scaleX = reverseScale?.[0] ?? 1
         scaleY = reverseScale?.[1] ?? 1
       }
+      const weight = params.radius > 0 ? emphasis.get(point.id) ?? 0 : 0
+      const radius = params.radius + POINT_RADIUS_INCREASE * weight
+      const strokeWidth = highlightStrokeWidth(params.strokeWidth, weight)
       const opacity = opacityMap.get(point.id) ?? 0
       if (opacity <= 0) continue
       const hasStroke = point.stroke !== 'none' && strokeWidth > 0
@@ -201,6 +205,7 @@ export function createBasePointCanvas ({
       const states: PointState[] = []
       data.visibleComputedAxesData.forEach((series, seriesIndex) => {
         series.forEach(d => {
+          if (d.value == null) return
           states.push({
             id: d.id,
             seriesIndex,
@@ -225,7 +230,7 @@ export function createBasePointCanvas ({
   // 同 SVG 版：每次繪製（points$）或 highlight 改變時，重新套用 highlight 透明度
   combineLatest({
     points: points$,
-    highlight: gridHighlight$.pipe(map(data => data.map(d => d.id))),
+    highlight: gridHighlightState$,
     onlyShowHighlighted: onlyShowHighlighted$,
     styles: styles$
   }).pipe(
@@ -239,13 +244,18 @@ export function createBasePointCanvas ({
     opacityMap = nextOpacityMap
 
     animator.cancel('highlight')
-    const ids = new Set(data.highlight)
+    const { ids, directId } = data.highlight
+    const previous = new Map(emphasis)
     const duration = ids.size ? data.styles.highlightEnterDuration : data.styles.highlightLeaveDuration
     const from = new Map(opacityMap)
     animator.animate('highlight', {
       duration,
       step: t => {
+        emphasis.clear()
         for (const [id, opacity] of from) {
+          const start = previous.get(id) ?? 0
+          const weight = start + ((id === directId ? 1 : 0) - start) * t
+          if (weight) emphasis.set(id, weight)
           const target = ids.has(id) ? 1 : data.onlyShowHighlighted ? 0 : ids.size ? data.styles.unhighlightedOpacity : 1
           opacityMap.set(id, opacity + (target - opacity) * t)
         }

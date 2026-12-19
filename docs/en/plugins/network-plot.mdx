@@ -1,6 +1,6 @@
 ---
 title: NetworkPlot
-description: NetworkPlot is the core Plugin for the graph data format, supporting force-directed graphs (with radial/circular layouts and ego focus), bubble networks, chord diagrams, and arc diagrams.
+description: Explore connections between nodes with force-directed, chord or arc diagrams.
 nav:
   group: Plugins
   order: 4
@@ -20,9 +20,18 @@ related:
 
 # NetworkPlot
 
-`NetworkPlot` is the core Plugin for the `graph` data format. The same nodes and edges can be rendered as a force-directed graph (`ForceDirected`), force-directed bubble network (`ForceDirectedBubble`), chord diagram (`Chord`), or arc diagram (`ArcDiagram`), with support for radial/circular layouts and ego-centric focus.
+Explore connections between nodes with force-directed, chord or arc diagrams.
 
-**Data format:** `graph`
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `id`, `name` | Give each referenced node a unique ID and an optional label. |
+| `source`, `target` | Each link needs both endpoint IDs from the same dataset. |
+| `value` | Supply node sizes or link weights where needed, such as bubble values or chord flows. |
+| `series` | Optional. `GroupHull` groups nodes by series. |
+
+[Relationships and hierarchies](/docs/data-formats/relationships) · [Data model](/docs/advanced/data-models) `graph`
 
 ## Supported charts
 
@@ -140,10 +149,33 @@ These parameters affect the whole NetworkPlot's behavior, listed alongside Layer
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering method for **data graphics** (Layers that support canvas: `ForceDirected`, `ForceDirectedBubble`, `Chord`, `ArcDiagram`). Canvas is much smoother with large data; use `'svg'` when you need vector output (e.g. printing or exporting SVG) or need to manipulate individual shapes through the DOM. Legend and Tooltip always render with svg. Switch at runtime with `updateParams({ graphicRenderer })` |
-| `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `styles` | `NetworkPlotStyles` | `highlightTarget: 'adjacent'` and 20 px padding on each side | See [Plugin API](/docs/api/plugin-api) for other styles. |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
-> **Note**: `styles` and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only NetworkPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`).
+### Highlighting nodes and links
+
+`styles.highlightTarget` defaults to `'adjacent'`, an option specific to NetworkPlot. All four layers use visible nodes and links and count both incoming and outgoing links.
+
+| Hover target | Nodes kept in focus | Links kept in focus |
+|---|---|---|
+| Node | The node and its immediate neighbors | Its incoming and outgoing links |
+| Arc or ribbon | Both endpoints | Only the hovered link |
+
+With A→B, C→A, B→C and B→D, hovering over A keeps A, B, C, A→B and C→A in focus. B→C fades even though both endpoints stay visible. Hovering over an isolated node highlights only that node.
+
+A fixed-size dot grows on direct hover and its existing stroke thickens. Bubbles and neighboring nodes keep their size. `GroupHull` emphasizes only the group of the directly hovered node. When a ribbon represents multiple links, selecting any member highlights the entire ribbon.
+
+`'datum'` selects only the hovered node or link. `'series'` and `'category'` select matching data without expanding to neighbors. `'none'` turns off highlighting and keeps tooltips available.
+
+```ts
+new NetworkPlot({ styles: { highlightTarget: 'datum' }, ForceDirected: {} })
+```
+
+`highlightDefault` defaults to `null`. In `'adjacent'` and `'datum'` modes, moving the pointer away selects all nodes and links whose ID or name matches the string. To select a single starting point, use a string unique across IDs and names.
+
+In both `'adjacent'` and `'datum'` modes, matching IDs in different datasets stay separate. With [nested arrays](/docs/data-formats/datasets), nodes and edges are grouped by subarray by default.
+
+**Upgrading**　Set `'datum'` explicitly to keep single-item selection on force-directed charts. If you previously set `'datum'` on Chord or ArcDiagram and want to keep highlighting neighbors, switch to `'adjacent'` or omit this setting.
 
 ## Layer parameters
 
@@ -267,8 +299,12 @@ new NetworkPlot({ ForceDirectedBubble: {}, GroupHull: {} })
 ## Full TypeScript interface
 
 ```ts
+interface NetworkPlotStyles extends Omit<GraphicStyles, 'highlightTarget'> {
+  highlightTarget: HighlightTarget | 'adjacent'
+}
+
 interface NetworkPlotPluginParams {
-  styles: GraphicStyles
+  styles: NetworkPlotStyles
   visibleFilter: (datum: ModelDatumGraph) => boolean | null
   datasetIndex: number
   graphicRenderer: 'svg' | 'canvas'
@@ -288,6 +324,6 @@ new NetworkPlot(params?: DeepPartial<NetworkPlotPluginParams & NetworkPlotAllLay
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview)
+- [One data format for every chart](/docs/data-formats/overview)
 - [Legend](/docs/plugins/legend) — add an interactive legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip

@@ -1,3 +1,4 @@
+import { panelAt } from '../../../utils/panel/layout'
 import * as d3 from 'd3'
 import {
   debounceTime,
@@ -6,9 +7,7 @@ import {
   map,
   takeUntil,
   distinctUntilChanged,
-  shareReplay,
-  Subject,
-  Observable
+  Subject
 } from 'rxjs'
 import type { RangePlotCategoryGuideParams, RangePlotPluginParams } from '../types'
 import { DEFAULT_RANGE_PLOT_CATEGORY_AUX_PARAMS } from '../defaults'
@@ -18,11 +17,9 @@ import type { RangePlotExtendContext } from '../types'
 import { validateObject } from '@orbcharts/core'
 import { createClassName, getColor } from '../../../utils/orbchartsUtils'
 import { gridSelectionsObservable } from '../../../utils/gridObservables'
-import { parseTickFormatValue } from '../../../utils/d3Utils'
 import { measureTextWidth } from '../../../utils/commonUtils'
 import { renderTspansOnAxis } from '../../../utils/d3Graphics'
 import type { Theme } from '@orbcharts/core'
-import { d3EventObservable } from '../../../utils/observables'
 import { renderAxisAlignedLabel, formatCategoryLabel } from '../../../baseLayers/BaseCategoryGuide'
 
 interface LineDatum {
@@ -254,7 +251,6 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
       d3.select(svgG).attr('transform', `translate(${layout.left}, ${layout.top})`)
     })
 
-    let isLabelMouseover = false
     let lastIsAxisAligned = false
 
     const rootSelection = d3.select(svgG.parentElement)
@@ -271,7 +267,9 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
       pluginName,
       layerName,
       clipPathID: 'aux-clip',
-      seriesLabels$: context.seriesLabels$.pipe(map(d => [d[0] ?? ''])),
+      seriesLabels$: combineLatest([context.seriesLabels$, context.isSeriesSeprate$]).pipe(
+        map(([labels, split]) => split ? labels : [labels[0] ?? ''])
+      ),
       gridContainerPosition$: context.gridContainerPosition$,
       gridAxesTransform$: context.gridAxesTransform$,
       gridGraphicTransform$: context.gridAxesTransform$
@@ -286,44 +284,24 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
       takeUntil(destroy$)
     )
 
-    // ---- detect hovered category from screen X coordinate ----
-    // Category axis is horizontal at the bottom, so we detect by mouse X position.
+    // 使用指標所在格的實際寬度，支援不同欄位及 categoryLink 同組的其他圖表。
     const hoveredSeriesInfo$ = combineLatest({
-      rootMousemove: rootMousemove$,
-      ordinalScale: context.ordinalScale$,
-      categoryLabels: context.categoryLabels$,
-      categoryList: context.categoryList$,
-      layout: context.layout$,
-      categoryScaleDomainValue: context.categoryScaleDomainValue$
+      pointer: rootMousemove$,
+      areas: context.categoryLink.linkedPlotAreas$,
+      scale: context.ordinalScale$,
+      categories: context.categoryList$,
+      size: context.gridAxesSize$,
+      params: pluginParams$
     }).pipe(
       takeUntil(destroy$),
-      switchMap(async d => d),
-      map(data => {
-        const relativeX = data.rootMousemove.x - data.layout.left
-        // invert the ordinal scale to get the nearest categoryIndex
-        const rawIndex = data.ordinalScale.invert(relativeX)
-        const categoryCount = data.categoryLabels.length
-        const categoryIndex = Math.max(0, Math.min(categoryCount - 1, Math.round(rawIndex)))
-        const categoryLabel = data.categoryLabels[categoryIndex] ?? ''
-        // 類別為時間時，標籤依日期格式顯示
-        const categoryTime = data.categoryList[categoryIndex]?.time ?? null
-        // axisX is the X position of this category (vertical aux line drawn here)
-        const axisX = data.ordinalScale(categoryIndex) ?? 0
-        return { categoryIndex, categoryLabel, categoryTime, axisX }
-      }),
-      shareReplay(1)
-    )
-
-    const groupScale$ = combineLatest({
-      categoryScaleDomainValue: context.categoryScaleDomainValue$,
-      gridAxesSize: context.gridAxesSize$
-    }).pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-      map(data => d3.scaleLinear()
-        .domain(data.categoryScaleDomainValue)
-        .range([0, data.gridAxesSize.width])
-      )
+      map(({ pointer, areas, scale, categories, size, params }) => {
+        const area = panelAt(areas, pointer.x, pointer.y)
+        const x = area ? (pointer.x - area.x) / area.width * size.width : 0
+        const categoryIndex = Math.max(0, Math.min(categories.length - 1, Math.round(scale.invert(x))))
+        const category = categories[categoryIndex]
+        const axisX = params.valueAxisPosition === 'right' ? size.width - scale(categoryIndex) : scale(categoryIndex)
+        return { categoryIndex, categoryLabel: area ? category?.label ?? '' : '', categoryTime: category?.time ?? null, axisX }
+      })
     )
 
     const textReverseTransform$ = combineLatest({
@@ -359,7 +337,8 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
     combineLatest({
       axesSelection: axesSelection$,
       rows: rows$,
-      hoveredSeriesInfo: guideLink.gate(hoveredSeriesInfo$),
+      hoveredSeriesInfo: hoveredSeriesInfo$,
+      active: guideLink.active$,
       gridAxesSize: context.gridAxesSize$,
       layerParams: layerParams$,
       theme: context.theme$,
@@ -372,6 +351,13 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
       takeUntil(destroy$),
       switchMap(async d => d)
     ).subscribe(data => {
+      // 從背景移入圖形也會觸發背景的 mouseout。只依連動繪圖區的
+      // 最新命中結果清除，避免舊的離開事件在換格或換軸時移除新輔助線。
+      if (!data.active) {
+        removeLine(data.axesSelection)
+        removeLabel(data.axesSelection)
+        return
+      }
       const { categoryLabel, axisX } = data.hoveredSeriesInfo
 
       renderLine({
@@ -425,7 +411,6 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
       labelSelection
         .on('mouseover', (event: MouseEvent) => {
           event.stopPropagation()
-          isLabelMouseover = true
           context.eventTrigger$.next({ eventName: 'mouseover', pluginName, layerName, target: null, event })
         })
         .on('mousemove', (event: MouseEvent) => {
@@ -434,40 +419,12 @@ export const CategoryGuide = defineSVGLayer<RangePlotExtendContext, RangePlotPlu
         })
         .on('mouseout', (event: MouseEvent) => {
           event.stopPropagation()
-          isLabelMouseover = false
           context.eventTrigger$.next({ eventName: 'mouseout', pluginName, layerName, target: null, event })
         })
         .on('click', (event: MouseEvent) => {
           event.stopPropagation()
           context.eventTrigger$.next({ eventName: 'click', pluginName, layerName, target: null, event })
         })
-    })
-
-    const rootRectMouseout$ = d3EventObservable(rootRectSelection, 'mouseout').pipe(takeUntil(destroy$))
-
-    combineLatest({
-      rootRectMouseout: rootRectMouseout$,
-      axesSelection: axesSelection$
-    }).pipe(
-      takeUntil(destroy$),
-      switchMap(async d => d)
-    ).subscribe(data => {
-      setTimeout(() => {
-        if (isLabelMouseover) return
-        removeLine(data.axesSelection)
-        removeLabel(data.axesSelection)
-      })
-    })
-
-    // 滑鼠離開同組的繪圖區時清除
-    combineLatest({
-      clear: guideLink.clear$,
-      axesSelection: axesSelection$
-    }).pipe(
-      takeUntil(destroy$)
-    ).subscribe(data => {
-      removeLine(data.axesSelection)
-      removeLabel(data.axesSelection)
     })
 
     return () => {

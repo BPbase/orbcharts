@@ -3,24 +3,19 @@ import * as d3 from 'd3'
 import {
   combineLatest,
   map,
-  switchMap,
   debounceTime,
   takeUntil,
-  distinctUntilChanged,
-  Observable,
-  Subject,
-  iif
+  Subject
 } from 'rxjs'
 import type { Theme, EventData, ColorType } from '@orbcharts/core'
 import type { ScatterPlotPluginParams, ScatterPlotExtendContext, ScatterPlotXYGuideParams, ComputedXYDataMultivariate } from '../types'
 import { defineSVGLayer } from '@orbcharts/core'
 import { validateObject } from '@orbcharts/core'
 import { DEFAULT_SCATTER_PLOT_X_Y_GUIDE_PARAMS } from "../defaults"
-import { multivariateSelectionsObservable } from "../../../utils/multivariateObservables"
 import { getColor, getDatumColor } from '../../../utils/orbchartsUtils'
 import { createClassName, createUniID } from '../../../utils/orbchartsUtils'
 import type { ContainerPosition, GraphicStyles, Layout } from '../../../types/PluginParams'
-import { multivariateXYPositionObservable } from '../../../utils/multivariateObservables'
+import { multivariateSelectionsObservable, multivariateXYPositionObservable } from '../../../utils/multivariateObservables'
 import { LAYER_INDEX_OF_AUX } from '../../../const/layerIndex'
 import { d3EventObservable } from '../../../utils/observables'
 import { renderTspansOnAxis } from '../../../utils/d3Graphics'
@@ -91,7 +86,7 @@ function createLineData ({ axisX, axisY, layout, layerParams }: {
   ]
 }
 
-function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizePx, layout, columns, rows }: {
+function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizePx, layout, sx, sy }: {
   axisX: number
   axisY: number
   xValue: number
@@ -99,8 +94,8 @@ function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizeP
   layerParams: ScatterPlotXYGuideParams
   fontSizePx: number
   layout: Layout
-  columns: number
-  rows: number
+  sx: number
+  sy: number
 }): LabelDatum[] {
   if ((axisX >= 0 && axisX <= layout.width && axisY >= 0 && axisY <= layout.height) === false) {
     return []
@@ -110,7 +105,7 @@ function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizeP
 
   // x
   const xX = axisX
-  const xY = layout.height + (layerParams.xAxis.labelPadding * rows) // rows 是為了把外部 container 的變形逆轉回來
+  const xY = layout.height + (layerParams.xAxis.labelPadding / sy)
   const xText = parseTickFormatValue(xValue, layerParams.xAxis.labelTextFormat)
   const xTextArr = xText.split('\n')
   const xMaxLengthText = xTextArr.reduce((acc, current) => current.length > acc.length ? current : acc, '')
@@ -123,7 +118,7 @@ function createLabelData ({ axisX, axisY, xValue, yValue, layerParams, fontSizeP
   const xTextX = xRectX + rectPaddingWidth
   const xTextY = xRectY + rectPaddingHeight
   // y
-  const yX = - (layerParams.yAxis.labelPadding * columns) // columns 是為了把外部 container 的變形逆轉回來
+  const yX = - (layerParams.yAxis.labelPadding / sx)
   const yY = axisY
   const yText = parseTickFormatValue(yValue, layerParams.yAxis.labelTextFormat)
   const yTextArr = yText.split('\n')
@@ -438,18 +433,7 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
       pluginName,
       layerName,
       clipPathID: 'XYAuxClipPath',
-      seriesLabels$: context.isSeriesSeprate$.pipe(
-        switchMap(isSeriesSeprate => {
-          return iif(
-            () => isSeriesSeprate,
-            context.seriesLabels$,
-            // 如果沒分開的話只取一筆
-            context.seriesLabels$.pipe(
-              map(d => [d[0]])
-            )
-          )
-        })
-      ),
+      seriesLabels$: context.panelKeys$,
       containerPosition$: context.containerPosition$,
       graphicTransform$: context.graphicTransform$
     })
@@ -462,65 +446,11 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
         .attr('height', d.rootHeight)
     })
 
-    // const highlightTarget$ = context.fullChartParams$.pipe(
-    //   takeUntil(destroy$),
-    //   map(d => d.highlightTarget),
-    //   distinctUntilChanged()
-    // )
-
-    // const rootMousemove$: Observable<any> = d3EventObservable(rootSelection, 'mousemove')
-    //   .pipe(
-    //     takeUntil(destroy$),
-    //     debounceTime(10)
-    //   )
-
-    // let r = 0
-    // rootMousemove$.subscribe(d => {
-    //   r++
-    //   console.log('r:', r)
-    // })
-
-    const columns$ = context.containerPosition$.pipe(
-      map(containerPosition => {
-        const maxColumnIndex = containerPosition.reduce((acc, current) => {
-          return current.columnIndex > acc ? current.columnIndex : acc
-        }, 0)
-        return maxColumnIndex + 1
-      }),
-      distinctUntilChanged()
-    )
-
-    const rows$ = context.containerPosition$.pipe(
-      map(containerPosition => {
-        const maxRowIndex = containerPosition.reduce((acc, current) => {
-          return current.rowIndex > acc ? current.rowIndex : acc
-        }, 0)
-        return maxRowIndex + 1
-      }),
-      distinctUntilChanged()
-    )
-
-    const textReverseTransform$ = context.containerPosition$.pipe(
-      takeUntil(destroy$),
-      debounceTime(0),
-      map(containerPosition => {
-        // const axesRotateXYReverseValue = `rotateX(${data.gridAxesReverseTransform.rotateX}deg) rotateY(${data.gridAxesReverseTransform.rotateY}deg)`
-        // const axesRotateReverseValue = `rotate(${data.gridAxesReverseTransform.rotate}deg)`
-        const containerScaleReverseValue = `scale(${1 / containerPosition[0].scale[0]}, ${1 / containerPosition[0].scale[1]})`
-        // 抵消最外層scale
-        return `${containerScaleReverseValue}`
-      }),
-      distinctUntilChanged()
-    )
-
     const xyPosition$ = multivariateXYPositionObservable({
       rootSelection,
-      xAxis$: context.zoomedXAxis$,
-      yAxis$: context.yAxis$,
-      xyValueIndex$: context.xyValueIndex$,
-      filteredXYMinMaxData$: context.filteredXYMinMaxData$,
+      xScale$: context.xScale$,
+      yScale$: context.yScale$,
       containerPosition$: context.containerPosition$,
-      containerSize$: context.containerSize$,
       layout$: context.layout$
     }).pipe(
       takeUntil(destroy$)
@@ -535,17 +465,17 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
       layerParams: layerParams$,
       theme: context.theme$,
       // highlightTarget: highlightTarget$,
-      textReverseTransform: textReverseTransform$,
+      positions: context.containerPosition$,
       // CategoryDataMap: context.CategoryDataMap$,
       fontSizePx: context.fontSizePx$,
-      columns: columns$,
-      rows: rows$
+
     }).pipe(
       takeUntil(destroy$),
       debounceTime(0),
     ).subscribe(data => {
       // 依event的座標取得group資料
       const { x, y, xValue, yValue } = data.xyPosition
+      const [sx, sy] = data.positions[0].scale
 
       const lineData = createLineData({
         axisX: x,
@@ -567,15 +497,14 @@ export const XYGuide = defineSVGLayer<ScatterPlotExtendContext, ScatterPlotPlugi
         layerParams: data.layerParams,
         fontSizePx: data.fontSizePx,
         layout: data.layout,
-        columns: data.columns,
-        rows: data.rows
+        sx, sy
       })
       const labelSelection = renderLabel({
         selection: data.axesSelection,
         labelData,
         layerParams: data.layerParams,
         theme: data.theme,
-        textReverseTransform: data.textReverseTransform,
+        textReverseTransform: `scale(${1 / sx}, ${1 / sy})`,
         fontSizePx: data.fontSizePx
       })
 

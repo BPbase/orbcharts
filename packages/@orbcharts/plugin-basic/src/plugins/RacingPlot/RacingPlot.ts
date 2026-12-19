@@ -1,3 +1,4 @@
+import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import type { ComputedDatumGrid } from '../../types/ComputedData'
 import { createFramePlayback } from '../../utils/framePlayback'
@@ -21,7 +22,7 @@ import {
   containerSizeObservable,
   layoutObservable,
   fontSizePxObservable,
-  highlightObservable,
+  plotHighlightState,
   seriesDataMapObservable
 } from '../../utils/observables'
 import {
@@ -91,6 +92,8 @@ export const RacingPlot = definePlotPlugin<
       padding$: autoPadding.padding$
     }).pipe(shareReplay(1))
 
+    const panel = layout$.pipe(debounceTime(0)).subscribe(({ left, top, width, height }) =>
+      props.updateShared({ plotArea: { x: left, y: top, width, height } }))
     const computedData$ = gridComputedDataObservable({
       selectedGridData$,
       pluginParams$: props.pluginParams$
@@ -103,7 +106,7 @@ export const RacingPlot = definePlotPlugin<
     }).pipe(shareReplay(1))
 
     const afterAxes = autoPadding.afterInitialAxes(layout$, {
-      ValueAxis: ['ValueAxis'], SeriesLabel: ['SeriesLabel']
+      ValueAxis: ['ValueAxis'], RacingAxes: ['RacingAxes'], RacingLine: ['RacingLine'], SeriesLabel: ['SeriesLabel']
     }, props.layerGroups)
     // The axis measures the provisional container. Compute rank positions from
     // the settled layout so the first rank never sees a cached provisional size.
@@ -116,12 +119,6 @@ export const RacingPlot = definePlotPlugin<
     const rankingContainerSize$ = getContainerSize(layout$.pipe(afterAxes))
 
     const datumList$ = computedData$.pipe(map(d => d.flat()), shareReplay(1))
-
-    const gridHighlight$ = highlightObservable({
-      datumList$,
-      styles$: props.pluginParams$.pipe(map(p => p.styles)),
-      event$: props.context.event$
-    }).pipe(shareReplay(1))
 
     const seriesLabels$ = gridSeriesLabelsObservable({ computedData$ })
 
@@ -182,15 +179,30 @@ export const RacingPlot = definePlotPlugin<
     })
 
     // ---- extend context ----
+    const gridHighlightState$ = plotHighlightState(props, combineLatest([computedData$, currentFrameIndex$]).pipe(
+      map(([groups, frame]) => groups.flatMap(row => row.slice(0, frame + 1).filter(d => d.visible && d.value != null)))
+    ))
+    // Only the line has historical marks. Bars, labels and bubbles use this frame's IDs.
+    const gridHighlight$ = combineLatest([computedData$, currentFrameIndex$, gridHighlightState$]).pipe(
+      map(([groups, frame, state]) => groups.flatMap(row => {
+        const datum = row[frame]
+        return datum && state.ids.has(datum.id) ? [datum] : []
+      })),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+
     const extendsContext: RacingPlotExtendContext = {
       playing$: player.playing$,
       frameProgress: player.progress,
       togglePlayback: player.toggle,
+      axisOwner: autoPadding.owner,
+      graphicLayout$: layout$.pipe(afterAxes),
       updateAxisRequiredPadding: autoPadding.updateRequiredPadding,
       layout$,
       computedData$,
       fontSizePx$,
       containerSize$,
+      gridHighlightState$,
       gridHighlight$,
       gridContainerPosition$,
       seriesLabels$,
@@ -213,6 +225,7 @@ export const RacingPlot = definePlotPlugin<
     }
 
     return () => {
+      panel.unsubscribe()
       autoPadding.destroy()
       player.destroy()
       destroy$.next()
@@ -222,6 +235,7 @@ export const RacingPlot = definePlotPlugin<
   validator: (params) => {
     const result = validateObject(params, {
       styles: { toBeTypes: ['object'] },
+      visibleSeries: VISIBLE_SERIES_RULE,
       visibleFilter: { toBeTypes: ['Function'] },
       // valueAxis: { toBeTypes: ['object'] },
       autoplay: { toBeTypes: ['boolean'] },

@@ -8,6 +8,7 @@ import { getD3Curve } from '../../utils/d3Registry'
  */
 
 export interface RankLinePoint {
+  id: string
   x: number
   y: number
   rank: number
@@ -150,6 +151,7 @@ export function computeRankLineSeries ({
       }
 
       currentSegment.push({
+        id: datum.id,
         x: ordinalScale(datum.categoryIndex),
         y,
         rank,

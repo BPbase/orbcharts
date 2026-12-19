@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { panelMode, partitionPanels } from '../plugins/PartitionPlot/contextObservables'
+import { partitionPanels } from '../plugins/PartitionPlot/contextObservables'
 import { DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS as defaults } from '../plugins/PartitionPlot/defaults'
 import type { ComputedDatumSeries } from '../types/ComputedData'
 
@@ -17,9 +17,10 @@ describe('PartitionPlot panels', () => {
     expect(partitionPanels(input, 'none')).toEqual([[c, b, a]])
     expect(partitionPanels([], 'none')).toEqual([[]])
   })
-  it('retains legacy series/name combinations and prioritizes a selected grouping field', () => {
-    const legacy = { ...defaults, separateName: true, separateSeries: true }
-    expect(partitionPanels(input, panelMode(legacy))).toEqual([[c], [b], [a]])
-    expect(panelMode({ ...legacy, separateBy: 'category' })).toBe('category')
+  it('merges the original observations when returning to none', () => {
+    expect(defaults.separateBy).toBe('none')
+    expect(defaults).not.toHaveProperty('separateName')
+    expect(defaults).not.toHaveProperty('separateSeries')
+    expect(partitionPanels(partitionPanels(input, 'name'), defaults.separateBy)).toEqual([[c, b, a]])
   })
 })

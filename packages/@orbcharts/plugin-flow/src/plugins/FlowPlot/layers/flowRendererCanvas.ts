@@ -1,3 +1,6 @@
+import { dimOpacity } from '../../../../../../shared/highlight'
+import { DEFAULT_FLOW_PLOT_PLUGIN_PARAMS } from '../defaults'
+import { flowHighlight } from '../flowHighlight'
 import { createHighlightValues } from '../../../../../../shared/highlightValues'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
 import {
@@ -108,37 +111,21 @@ export function createFlowCanvas ({
   let font = '14px sans-serif'
 
   let nodes: FlowNodeDatum[] = []
+  let links: FlowLinkDatum[] = []
   let builtLinks: BuiltFlowLink[] = []
   const motion = createHighlightValues(() => draw())
   const enter = createMarkEnter(() => draw())
 
   let highlightNodeIds = new Set<string>()
   let highlightEdgeIds = new Set<string>()
-  let unhighlightedOpacity = 0.25
+  let unhighlightedOpacity = DEFAULT_FLOW_PLOT_PLUGIN_PARAMS.styles.unhighlightedOpacity
 
   const draw = () => {
     motion.beginFrame()
     const ctx = prepareCanvasContext(canvas, size)
     if (!ctx || !layout || !currentParams || !currentTheme) return
 
-    const hasHl = highlightNodeIds.size > 0 || highlightEdgeIds.size > 0
-    const activeNodeIds = new Set<string>(highlightNodeIds)
-    const activeLinkIds = new Set<string>(highlightEdgeIds)
-
-    if (hasHl) {
-      for (const item of builtLinks) {
-        const link = item.link
-        if (highlightNodeIds.has(link.sourceId) || highlightNodeIds.has(link.targetId)) {
-          activeLinkIds.add(link.id)
-          activeNodeIds.add(link.sourceId)
-          activeNodeIds.add(link.targetId)
-        }
-        if (highlightEdgeIds.has(link.id)) {
-          activeNodeIds.add(link.sourceId)
-          activeNodeIds.add(link.targetId)
-        }
-      }
-    }
+    const { hasHl, activeNodeIds, activeLinkIds } = flowHighlight(nodes, links, highlightNodeIds, highlightEdgeIds)
 
     ctx.save()
     ctx.translate(layout.left, layout.top)
@@ -160,7 +147,7 @@ export function createFlowCanvas ({
         ? currentParams.linkOpacity
         : activeLinkIds.has(link.id)
           ? currentParams.linkHighlightOpacity
-          : unhighlightedOpacity * currentParams.linkOpacity
+          : dimOpacity(currentParams.linkOpacity, unhighlightedOpacity)
 
       const sourceColor = getDatumColor({ colorType: currentParams.nodeColorType, datumColor: link.sourceNode.datum.color, theme: currentTheme })
       const targetColor = getDatumColor({ colorType: currentParams.nodeColorType, datumColor: link.targetNode.datum.color, theme: currentTheme })
@@ -254,7 +241,8 @@ export function createFlowCanvas ({
       layerParams: data.layerParams
     })
     nodes = flow.nodes
-    builtLinks = flow.links.map(link => ({
+    links = flow.links
+    builtLinks = links.map(link => ({
       link,
       path: new Path2D(link.path)
     }))

@@ -1,3 +1,4 @@
+import { dimOpacity } from '../../../../shared/highlight'
 import { createProjectionDuration } from '../utils/projectionDuration'
 import { highlightOpacity } from '../utils/highlightOpacity'
 import * as d3 from 'd3'
@@ -313,7 +314,7 @@ function highlightBubbles ({
 }) {
   const active = new Set(ids)
   highlightOpacity(selection, active.size > 0, styles, d =>
-    !active.size || active.has(d._refDatum.id) ? d.opacity : styles.unhighlightedOpacity)
+    !active.size || active.has(d._refDatum.id) ? d.opacity : dimOpacity(d.opacity, styles.unhighlightedOpacity))
 }
 
 // ---- Main export ----

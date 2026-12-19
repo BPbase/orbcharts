@@ -19,11 +19,12 @@ for (const renderer of ['svg', 'canvas']) {
     const attr = renderer === 'svg' ? 'cx' : 'data-tip-x'
     await expect(tip).toHaveAttribute(attr, /\d/)
     const origin = Number(await tip.getAttribute(attr))
-    const categoryTick = chart.locator('g.tick:has(line[y2="6"])').first()
-    await expect(categoryTick.locator('text')).toHaveAttribute('y', '20')
-    const valueTick = chart.locator('g.tick:has(line[x2])').first()
-    await expect(valueTick.locator('text')).toHaveAttribute('x', '-20')
-    expect(Number(await valueTick.locator('line').getAttribute('x2'))).toBeGreaterThan(0)
+    const axes = chart.locator('.orbcharts-RacingPlot-RacingAxes')
+    await expect(axes.locator('.x-axis .tick text').first()).toHaveAttribute('y', '20')
+    await expect(axes.locator('.y-axis .tick text').first()).toHaveAttribute('x', '-20')
+    await expect(axes.locator('.tick-mark, .x-axis .grid-line, .axis-line')).toHaveCount(0)
+    await expect(axes.locator('.y-axis .grid-line[d]').first()).toBeAttached()
+    await expect(axes.locator('.y-axis .zero-line[d]')).toHaveCount(1)
     const samples = () => tip.evaluate(async (node, attribute) => {
       const xs: number[] = []
       for (let i = 0; i < 8; i++) {

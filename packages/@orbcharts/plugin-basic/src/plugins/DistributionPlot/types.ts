@@ -1,4 +1,5 @@
-import type { AxisTitleParams } from '../../utils/axisTitle'
+import type { NumericAxisStyle } from '../../types/AxisParams'
+import type { PositionedAxisTitleParams } from '../../utils/axisTitle'
 import type { Observable } from 'rxjs'
 import type { ModelDatumMultivariate } from '@orbcharts/core'
 import type { GraphicStyles, Layout, NumberFormat, Padding } from '../../types/PluginParams'
@@ -44,7 +45,7 @@ export interface DistributionPlotStripParams {
   /** 抖動點半徑，單位為像素。 */
   radius: number
 }
-export interface DistributionPlotValueAxisParams extends AxisTitleParams {
+export interface DistributionPlotValueAxisParams extends PositionedAxisTitleParams, NumericAxisStyle {
   /** 水平數值軸的刻度文字格式，auto 依圖表語系。 */
   tickFormat: NumberFormat
 }
@@ -129,9 +130,11 @@ export interface DistributionData {
   maxCount: number
 }
 export interface DistributionPlotExtendContext {
+  axisOwner: number
   layout$: Observable<Layout>
   graphicLayout$: Observable<Layout>
-  distribution$: Observable<DistributionData>
+  distribution$: Observable<DistributionData & { histogramActive: boolean }>
+  highlightState$: Observable<import('../../types/PluginParams').HighlightSelection>
   highlight$: Observable<ModelDatumMultivariate[]>
   setStripActive: (active: boolean) => void
   /** 通知需要原始樣本的圖層（如 SwarmBubble、Beeswarm、Violin、Ridgeline）是否啟用。 */

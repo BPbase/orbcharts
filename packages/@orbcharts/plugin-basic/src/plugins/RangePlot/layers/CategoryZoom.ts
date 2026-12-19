@@ -31,7 +31,7 @@ export const CategoryZoom = defineSVGLayer<RangePlotExtendContext, RangePlotPlug
     )
 
     const initCategoryAxis$ = pluginParams$.pipe(
-      map(d => d.categoryScale)
+      map(d => ({ ...d.categoryScale, reverse: d.valueAxisPosition === 'right' }))
     )
 
     // 類別軸固定在水平方向（gridAxesSize.width 為類別軸長度）

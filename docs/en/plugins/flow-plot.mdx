@@ -1,6 +1,6 @@
 ---
 title: FlowPlot
-description: FlowPlot is provided by the standalone @orbcharts/plugin-flow package for drawing Sankey and Alluvial diagrams from graph data.
+description: The standalone @orbcharts/plugin-flow package uses d3-sankey to show flows between stages in Sankey and alluvial diagrams.
 nav:
   group: Plugins
   order: 10
@@ -16,15 +16,23 @@ related:
 
 # FlowPlot
 
-`FlowPlot` is provided by the standalone extension package `@orbcharts/plugin-flow` powered by `d3-sankey`. It consumes OrbCharts' standard `graph` data format to visualize flows, conversions, and multi-stage distributions.
+The standalone `@orbcharts/plugin-flow` package uses `d3-sankey` to show flows between stages in Sankey and alluvial diagrams.
+
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `id`, `name` | Provide node IDs and optional labels. |
+| `source`, `target`, `value` | Supply source and target IDs with a positive flow value on each link. Flow determines ribbon width. |
+| `series` | Optional node grouping, coloring and sorting. |
+
+[Relationships and hierarchies](/docs/data-formats/relationships) · [Data model](/docs/advanced/data-models) `graph`
 
 **Installation:**
 
 ```bash
 pnpm add @orbcharts/core @orbcharts/plugin-flow
 ```
-
-**Data format:** `graph` (nodes with `id`, `name`, `series`, `value`; edges with `source`, `target`, `value`)
 
 ## Supported charts
 
@@ -89,8 +97,18 @@ const chart = new OrbCharts(document.querySelector('#chart')!, {
 |---|---|---|---|
 | `datasetIndex` | `number` | `0` | Dataset index when using multi-dataset input |
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Rendering mode (`Sankey` and `Alluvial` support both `'svg'` and `'canvas'`, switchable at runtime) |
-| `styles` | `GraphicStyles` | `padding: 24`, `unhighlightedOpacity: 0.25`, `transitionDuration: 500` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
+| `styles` | `GraphicStyles` | `padding: 24`, `unhighlightedOpacity: 0.3`, `transitionDuration: 500` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `visibleFilter` | `(datum) => boolean \| null` | `() => true` | Filter visible nodes or edges |
+
+### Hover highlighting
+
+The default `styles.highlightTarget: 'datum'` matches by ID. Hovering a node highlights its incident bands and their endpoints. Hovering a band highlights that band and its two endpoints. Sankey and Alluvial use `linkHighlightOpacity` without changing band widths.
+
+`'series'` matches by series. `'category'` uses the event target’s category and falls back to ID if the field is absent. The legacy `'group'` option matches by ID.
+
+`styles.highlightDefault` defaults to `null`. Supply an ID or series name to restore all visible matches when the pointer leaves. `'none'` disables highlighting, including the default selection. Tooltips still work.
+
+`styles.unhighlightedOpacity` now caps unrelated marks at `0.3` by default, up from `0.25`. For example, fills with original opacities of `0.45` and `0.15` render at `0.3` and `0.15`. Explicitly setting `0.25` preserves the old parameter value but cannot fully reproduce the previous multiplication rule.
 
 ## Layer parameters
 
@@ -156,7 +174,7 @@ new FlowPlot(params?: DeepPartial<FlowPlotPluginParams & FlowPlotAllLayerParams>
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview)
-- [NetworkPlot](/docs/plugins/network-plot) — Network graph Plugin for the same `graph` data format
+- [One data format for every chart](/docs/data-formats/overview)
+- [NetworkPlot](/docs/plugins/network-plot) — Network graph Plugin for the same fields
 - [Legend](/docs/plugins/legend) — Add an interactive legend
 - [Tooltip](/docs/plugins/tooltip) — Add a hover tooltip

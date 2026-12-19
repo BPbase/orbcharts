@@ -1,11 +1,11 @@
 ---
 title: TimelinePlot
-description: Compare task durations and milestones on a continuous time axis.
+description: Compare task durations, milestones and events on a continuous axis. Horizontal distance represents elapsed time.
 nav:
   group: Plugins
   order: 18
 related:
-  - /docs/data-formats/multivariate
+  - /docs/data-formats/dimensions
   - /docs/api/encoding
   - /docs/api/format
   - /docs/plugins/tooltip
@@ -13,7 +13,20 @@ related:
 
 # TimelinePlot
 
-The Gantt chart (#70) draws a bar from the start to the end of each task. The milestone timeline (#71) marks delivery dates using the same data and encoding. Each category has its own row in the category encoding’s sort order. Horizontal distances represent elapsed time.
+Compare task durations, milestones and events on a continuous axis. Horizontal distance represents elapsed time.
+
+## Fields used
+
+Map the source columns with `encoding.multivariate`. The dimension settings below select from those columns and can be left at their defaults.
+
+| Field or dimension setting | Usage |
+|---|---|
+| `category`, `series` | One lane per category, optionally grouped by series. |
+| `intervalDimensions` | `TaskBar` expects time dimensions named `start` and `end` by default. |
+| `timeDimension` | `Milestone` needs one timestamp and can use `name` as a label. |
+| `bubbleDimensions` | `TimeBubble` needs time and magnitude. |
+
+[Multiple dimensions](/docs/data-formats/dimensions) · [Data model](/docs/advanced/data-models) `multivariate`
 
 ```ts
 import { orionSpur } from '@orbcharts/theme-basic'
@@ -40,6 +53,10 @@ plot.updateParams({ Milestone: { timeDimension: 'end' } })
 plot.showOnly(['Milestone', 'TimeAxis'])
 ```
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, `TaskBar`, `Milestone` and labels follow the same observation ID. `TimeBubble` keeps its size and `ReferenceLine` stays unchanged. Set `'series'` to highlight a group of tasks together.
+
 ## Layers and parameters
 
 | Layer | Parameters and defaults | Behavior |
@@ -49,15 +66,20 @@ plot.showOnly(['Milestone', 'TimeAxis'])
 | `TimeAxis` | `dateFormat: 'auto'` | Display category names and time ticks. Automatic formatting follows tick spacing and chart locale. A d3 date format, Intl options, or formatter function can override it. |
 | `ReferenceLine` | `value: 'today'`, `label: ''` | Mark local midnight today or a fixed epoch timestamp in milliseconds. The line appears within the visible time range. Leave the label empty to hide its text. |
 
-The time axis shows a baseline and short ticks by default.
+The continuous time axis shows vertical grid lines by default. The baseline and short ticks are hidden. Hiding date labels keeps the task names visible.
 
-| Parameters | Behavior |
+| Parameters | Defaults and behavior |
 |---|---|
-| `axisLineVisible`, `axisLineColorType` | Baseline visibility and color |
-| `tickLineVisible`, `tickColorType`, `tickFullLine`, `tickLineDashArray` | Tick visibility, color, full-height grid lines and dash pattern |
-| `ticks` | Defaults to auto spacing. Use all sample times, a count, or { every, step } |
-| `tickFormat`, `tickTextRotate`, `tickTextColorType`, `tickPadding` | Date format (auto falls back to dateFormat), rotation, text color and spacing |
+| `axisLineVisible`, `axisLineColorType` | The baseline is hidden by default and uses `'secondary'`. |
+| `tickVisible`, `gridLineVisible` | Both default to `'auto'`. Use `true` or `false` to override each independently. Set it back to `'auto'` to follow the axis role again. |
+| `tickSize`, `tickColorType`, `tickDashArray` | Short ticks are 6 px long and use `'secondary'` with dash pattern `'none'`. |
+| `gridLineColorType`, `gridLineDashArray` | Grid lines use `'secondary'` with dash pattern `'none'`. |
+| `tickTextVisible`, `tickTextColorType`, `tickPadding` | Labels are visible in `'primary'`. Their anchors sit 20 px from the plot edge regardless of tick length. |
+| `ticks` | Defaults to auto spacing. Use all sample times, a count, or `{ every, step }` |
+| `tickFormat`, `tickTextRotate` | Date format (auto falls back to dateFormat) and rotation |
 | `title`, `titleOffset`, `titleColorType` | Axis title, pixel offset and color |
+
+The legacy options `tickLineVisible`, `tickFullLine` and `tickLineDashArray` are deprecated. Use `tickVisible`, `gridLineVisible`, `tickDashArray` and `gridLineDashArray`. Explicit new settings take precedence per field, including `'auto'`.
 
 
 The default layers are `TaskBar` and `TimeAxis`. Set `graphicRenderer` to `'canvas'` (default) or `'svg'` and switch at runtime with `updateParams`. The plugin selects dataset 0 by default through `datasetIndex`. The default `visibleFilter` includes every datum. Visible layers and filtered data determine the time domain. Set `styles` to control padding, highlighting and animation. Padding defaults to 20 px on every side and the transition duration to 300 ms. Declare time dimensions with `type: 'time'` so the encoding converts dates to epoch milliseconds. Marks use the encoded color and retain the datum for Tooltip events.
@@ -87,4 +109,15 @@ const plot = new TimelinePlot({ TimeBubble: {}, TimeAxis: {} })
 
 ## Axis titles
 
-`TimeAxis` accept `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+`TimeAxis` accepts `title` (the axis title, empty by default), `titleOffset` (pixel offset, default `[0, 0]`), and `titleColorType` (default `'primary'`).
+
+Titles use bold text. The time title is centered beneath the ticks for all tasks. Set `titlePosition: 'end'` to place it at the right end.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `titlePosition` | `'auto' \| 'start' \| 'center' \| 'end'` | `'auto'` | Automatic placement, left/top, outside center or right/bottom. Reversing data preserves physical ends. |
+| `titleRotate` | `number \| 'auto'` | `'auto'` | Clockwise degrees. Centered left and right titles use −90° and 90° respectively. Others use 0°. |
+| `titleTextAnchor` | `'auto' \| 'start' \| 'middle' \| 'end'` | `'auto'` | Centered titles use `middle`. Horizontal titles sit beyond the ticks on a separate row, using `start` on the left and `end` on the right. Both ends of vertical axes use `start`. |
+| `titlePadding` | `number` | `8` | Gap from the ticks or endpoint in nonnegative pixels, independent of tickPadding. |
+
+For compatibility, `titleOffset: [x, y]` applies after positioning. Positive screen directions are right and down. Both components use screen coordinates.

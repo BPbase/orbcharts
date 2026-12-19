@@ -1,0 +1,58 @@
+---
+title: 欄位對應
+description: 保留原始欄名，以 Encoding 指定系列、類別與數值，處理寬表格、時間與聚合。
+nav:
+  group: 資料格式
+  order: 3
+---
+
+# 欄位對應
+
+如果來源已使用 `series`、`category`、`value`，可以直接傳入資料。若 API 回傳的是門市、月份與營收，透過 `encoding` 告訴圖表該讀哪些欄位。
+
+```ts
+const data = [
+  { id: '1', store: 'Taipei', month: '2026-02', revenue: 150 },
+  { id: '2', store: 'Taipei', month: '2026-01', revenue: 120 },
+  { id: '3', store: 'Taichung', month: '2026-01', revenue: 90 },
+]
+const encoding = {
+  series: { from: 'store' },
+  category: { from: 'month', type: 'time', sort: 'time' },
+  value: { from: 'revenue' },
+} as const
+```
+
+把 `data` 和 `encoding` 一起傳給 `new OrbCharts(element, { theme, data, encoding, plugins })`。`from` 指向原始欄名。`type: 'time'` 讓月份按日期解讀，`sort: 'time'` 使一月排在二月前面。省略排序時保留首次出現的順序。
+
+## 何時需要加總？
+
+如果一列代表一筆交易，同一門市在同一個月可能有多列。要顯示每月總額，可在建立後更新設定。
+
+```ts
+chart.updateEncoding({ value: { aggregate: 'sum' } })
+```
+
+若要比較各門市整段期間的總額，再設定 `chart.updateEncoding({ category: { ignore: true } })`。這會取消月份分組，前一步設定的加總仍然有效。單獨忽略月份不會自動加總。
+
+## 來源是寬表格時
+
+假設每列同時有兩家門市的營收。要畫兩條線，可以用 `value.fold` 讓每個欄位產生一個系列。
+
+```ts
+const wide = [
+  { id: '1', month: 'Jan', taipei: 120, taichung: 90 },
+  { id: '2', month: 'Feb', taipei: 150, taichung: 110 },
+]
+const wideEncoding = {
+  category: { from: 'month' },
+  value: { fold: [
+    { from: 'taipei', name: 'Taipei' },
+    { from: 'taichung', name: 'Taichung' },
+  ] },
+}
+```
+
+第一列會展開成一月的兩筆數值，分別是 Taipei 的 120 和 Taichung 的 90。若要讓兩個欄位共同決定**同一個點**的位置，請改讀[多維數值](/docs/data-formats/dimensions)。
+
+[Encoding API](/docs/api/encoding) 列出支援 `fold` 的圖表、排序與聚合選項、色彩設定及預設值。

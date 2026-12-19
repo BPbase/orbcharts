@@ -1,6 +1,6 @@
 ---
 title: PartitionPlot
-description: PartitionPlot is the core Plugin for the series data format, drawing pie, rose, bubble, grouped bubble, bubble tag cloud, and liquid fill charts.
+description: Compare shares and magnitudes with pies, roses and bubbles, or show progress toward a target.
 nav:
   group: Plugins
   order: 2
@@ -16,9 +16,17 @@ related:
 
 # PartitionPlot
 
-`PartitionPlot` is the core Plugin for the `series` data format. It treats each series record as a "proportion" and can draw pie, rose, and bubble charts by switching its internal Layers.
+Compare shares and magnitudes with pies, roses and bubbles, or show progress toward a target.
 
-**Data format:** `series`
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `value` | Supply each item’s magnitude. `ProgressRing` and `LiquidFill` compare the sum of visible positive values with `targetValue`. |
+| `series` | Optional series for grouping and default colors. |
+| `name`, `category` | Optional item name and category. Either can define panels, as can `series`. |
+
+[Data fields](/docs/data-formats/fields) · [Data model](/docs/advanced/data-models) `series`
 
 ## Supported charts
 
@@ -163,6 +171,12 @@ new PartitionPlot({ LiquidFill: { targetValue: 100 } })
 
 > **Tip**: Pair with [Legend](/docs/plugins/legend) and [Tooltip](/docs/plugins/tooltip) for interactivity, added the same way as in [GridPlot](/docs/plugins/grid-plot).
 
+## Highlighting
+
+With the default `styles.highlightTarget: 'datum'`, `Pie` retains its radius change and `Rose` its angle increase. Labels and leader lines follow the data. Hovering the text also selects its sector.
+
+All `Waffle` cells for one observation respond together. `Funnel`, `GaugeNeedle` and `Bubble` follow the associated data. `ProgressRing` preserves its track and total. `LiquidFill` uses each sphere's members. Bubble area and liquid levels stay unchanged.
+
 ## Plugin parameters
 
 These parameters affect the whole PartitionPlot's behavior, listed alongside Layer names in the same params object:
@@ -173,11 +187,10 @@ These parameters affect the whole PartitionPlot's behavior, listed alongside Lay
 | `graphicRenderer` | `'svg' \| 'canvas'` | `'canvas'` | Renderer for Waffle, Funnel, ProgressRing, LiquidFill and GaugeNeedle. Can be switched at runtime. Bubble, Pie and Rose support svg only. |
 | `sort` | `((a, b) => number) \| null` | `null` | Data sort function; `null` means no sorting |
 | `separateBy` | `'none' \| 'series' \| 'category' \| 'name'` | `'none'` | Select the grouping field for each panel. Defaults to one combined panel. |
-| `separateSeries` (deprecated) | `boolean` | `false` | Whether to draw each series separately |
-| `separateName` (deprecated) | `boolean` | `false` | Whether to draw separately by name |
 | `datasetIndex` | `number` | `0` | Which dataset to use when data is multi-dataset |
 | `styles` | `GraphicStyles` | `padding` is `{ 20, 20, 20, 20 }` | Shared visual styles (see [Plugin API](/docs/api/plugin-api)) |
 | `container` | `Container` | single chart | Multi-chart layout (see [Plugin API](/docs/api/plugin-api)) |
+| `visibleSeries` | `'all' \| string[]` | `'all'` | Select by [series name](/docs/api/plugin-api#visibleseries) before applying `visibleFilter`. |
 | `visibleFilter` | `(datum: ModelDatumSeries) => boolean \| null` | `() => true` | Filter which data to show (see [Plugin API](/docs/api/plugin-api)) |
 
 > **Note**: `styles`, `container`, and `visibleFilter` are shared by all chart Plugins; their structure and usage are documented centrally in [Plugin API](/docs/api/plugin-api). Only PartitionPlot's default differences are noted here (`styles.padding` defaults to `{ top: 20, right: 20, bottom: 20, left: 20 }`).
@@ -237,7 +250,11 @@ Each Layer has its own parameters. The main parameters and defaults of each Laye
 
 ### PanelLabel
 
-Shows the grouping value above each panel. `labelColorType` defaults to `'primary'`. Combining the panels also removes the headings and their reserved space.
+Centers the grouping value horizontally and vertically in a header twice the theme font size above each panel. `labelColorType` defaults to `'primary'`. Combining the panels also removes the headings and their reserved space.
+
+In combined mode the plot uses the entire area and retains the `container` settings for later. Long panel titles are truncated with an ellipsis. The SVG `aria-label` retains the full name.
+
+> **Upgrading from v5**　Remove `separateSeries` and `separateName`. Replace each flag used alone with `separateBy: 'series'` or `separateBy: 'name'` respectively. Use `'none'` to combine panels. There is no exact replacement for grouping by both fields. See [Migrating panel settings](/docs/guides/multi-chart-layout).
 
 ### PieLabel
 
@@ -328,12 +345,11 @@ interface PartitionPlotPluginParams {
   centerOffset: 'auto' | [number, number]
   graphicRenderer: 'svg' | 'canvas'
   styles: GraphicStyles
+  visibleSeries: 'all' | string[]
   visibleFilter: (datum: ModelDatumSeries) => boolean | null
   container: Container
   sort: ((a: ComputedDatumSeries, b: ComputedDatumSeries) => number) | null
   separateBy: 'none' | 'series' | 'category' | 'name'
-  separateSeries: boolean
-  separateName: boolean
   datasetIndex: number
 }
 
@@ -358,6 +374,6 @@ new PartitionPlot(params?: DeepPartial<PartitionPlotPluginParams & PartitionPlot
 
 ## Related
 
-- [Data Formats Overview](/docs/data-formats/overview)
-- [Legend](/docs/plugins/legend) — add an interactive legend
+- [One data format for every chart](/docs/data-formats/overview)
+- [Legend](/docs/plugins/legend) — add a shared legend
 - [Tooltip](/docs/plugins/tooltip) — add a hover tooltip

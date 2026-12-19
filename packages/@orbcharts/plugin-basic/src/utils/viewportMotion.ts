@@ -6,7 +6,7 @@ import { directPanUpdates } from './directPan'
 // Each axis keeps its own clock. Horizontal pointer events can arrive every frame
 // while a change to the visible Y extent is still interpolating.
 export function createViewportAxisMotion () {
-  let scale = 1, translation = 0
+  let scale = 1, translation = 0, unit = 1
   let fromScale = 1, fromTranslation = 0
   let targetScale = 1, targetTranslation = 0
   let start = 0, duration = 0
@@ -21,8 +21,11 @@ export function createViewportAxisMotion () {
   return {
     sample,
     get scale () { return scale },
-    get translation () { return translation },
-    target (s: number, v: number, ms: number, now: number) {
+    get translation () { return translation * unit },
+    target (s: number, v: number, ms: number, now: number, size = 1) {
+      // A new label width changes the plot size, but shouldn't retarget an
+      // ongoing zoom. Interpolate the fraction and project into the current size.
+      unit = size
       if (s === targetScale && v === targetTranslation && ms === duration) return
       sample(now)
       fromScale = scale
@@ -35,6 +38,10 @@ export function createViewportAxisMotion () {
   }
 }
 
+export type ViewportTransform = TransformData & {
+  relative?: { x: number, y: number, width: number, height: number }
+}
+
 export function createViewportMotion () {
   const x = createViewportAxisMotion()
   const y = createViewportAxisMotion()
@@ -42,11 +49,12 @@ export function createViewportMotion () {
   let initialized = false
   return {
     matrix,
-    target (transform: TransformData, duration: number, now: number) {
+    target (transform: ViewportTransform, duration: number, now: number) {
       if (!initialized) duration = 0
       initialized = true
-      x.target(transform.scale[0], transform.translate[0], directPanUpdates.has(transform) ? 0 : duration, now)
-      y.target(transform.scale[1], transform.translate[1], duration, now)
+      const { relative } = transform
+      x.target(transform.scale[0], relative?.x ?? transform.translate[0], directPanUpdates.has(transform) ? 0 : duration, now, relative?.width)
+      y.target(transform.scale[1], relative?.y ?? transform.translate[1], duration, now, relative?.height)
     },
     sample (now: number) {
       const xDone = x.sample(now)

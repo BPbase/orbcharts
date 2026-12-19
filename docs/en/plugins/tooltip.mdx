@@ -1,6 +1,6 @@
 ---
 title: Tooltip
-description: Tooltip is a utility Plugin that adds a hover tooltip to any chart, with customizable content via renderFn.
+description: Show a tooltip near the pointer when it moves over a mark. Works with all charts.
 nav:
   group: Plugins
   order: 11
@@ -12,7 +12,18 @@ related:
 
 # Tooltip
 
-`Tooltip` is a utility Plugin that works with **all charts**. It automatically listens to `mouseover`, `mousemove`, and `mouseout` events on the graphics, showing a tooltip near the cursor and rendering its content automatically based on the data type.
+Show a tooltip near the pointer when it moves over a mark. Works with all charts.
+
+## Fields used
+
+| Field | Usage |
+|---|---|
+| `name`, `series`, `category` | Uses the event target’s label and groups without additional input. |
+| `value`, `data` | Use `renderFn` for measures or custom metadata. |
+
+[Data fields](/docs/data-formats/fields) · [Event data](/docs/api/events)
+
+Setting a plot’s `styles.highlightTarget` to `'none'` keeps pointer events active. For example, moving along a GridPlot line updates the tooltip to the nearest data point.
 
 Tooltip has a single Layer (also named `Tooltip`) that is shown by default, so `new Tooltip()` is usually all you need.
 
