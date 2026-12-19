@@ -1,4 +1,4 @@
-import type { RawData, RawDatum, Encoding, EncodingValueFoldItem } from '../types'
+import type { RawData, RawDatum, Encoding, EncodingValueFoldItem, ModelDatumFold } from '../types'
 import { formatTimeKey, parseTimeValue } from './time'
 import { sortNamesBySpecifiedOrder } from './commonUtils'
 
@@ -28,6 +28,13 @@ export function resolveGroupKey(
 // fold 展開後 series 與 value 使用的內部欄位（不會出現在 Plugin 收到的資料上）
 const FOLD_SERIES_KEY = '__orbchartsFoldSeries__'
 const FOLD_VALUE_KEY = '__orbchartsFoldValue__'
+const FOLD_INFO_KEY = '__orbchartsFoldInfo__'
+
+/** 取得 fold 展開時記錄的展開項目，供建立 series、grid 資料時寫入 fold 欄位 */
+export function resolveFoldInfo (datum: RawDatum | undefined): { fold: ModelDatumFold } | {} {
+  const fold = datum ? (datum as any)[FOLD_INFO_KEY] as ModelDatumFold | undefined : undefined
+  return fold ? { fold } : {}
+}
 
 /** encoding.value.fold 是否有展開的設定 */
 export function getValueFoldItems (encoding: Encoding): EncodingValueFoldItem[] | null {
@@ -41,6 +48,7 @@ export function getValueFoldItems (encoding: Encoding): EncodingValueFoldItem[] 
  * - 展開後每筆的 series 為 fold 項目的 name（資料本身也有 series 欄位時為「原本的 series + 空白 + name」），
  *   value 為該項目 from 欄位的值；回傳的 encoding 的 series.from、value.from 指向內部欄位
  * - 原始資料有 id 時，展開後的 id 為 `${id}-${name}`，避免重複
+ * - 另記錄展開項目的 name、from 及展開前的 series，建立資料時寫入 fold 欄位
  * 只用於 series、grid 資料的計算
  */
 export function applyValueFold (rawData: RawData, encoding: Encoding): { rawData: RawData, encoding: Encoding } {
@@ -56,7 +64,8 @@ export function applyValueFold (rawData: RawData, encoding: Encoding): { rawData
         const folded: any = {
           ...d,
           [FOLD_SERIES_KEY]: baseSeries ? `${baseSeries} ${item.name}` : item.name,
-          [FOLD_VALUE_KEY]: (d as any)[item.from]
+          [FOLD_VALUE_KEY]: (d as any)[item.from],
+          [FOLD_INFO_KEY]: { name: item.name, from: item.from, series: baseSeries }
         }
         if (d.id) {
           folded.id = `${d.id}-${item.name}`

@@ -11,6 +11,16 @@ export interface ModelDatumBase {
   // rawData: RawDatum // 原始資料
 }
 
+/** encoding.value.fold 展開後，該筆資料對應的展開項目 */
+export interface ModelDatumFold {
+  /** fold 項目的 name */
+  name: string
+  /** fold 項目的 from，也就是數值的來源欄位 */
+  from: string
+  /** 展開前的 series。未設定 series 或 series.ignore 為 true 時為空字串 */
+  series: string
+}
+
 export interface ModelDatumSeries extends ModelDatumBase {
   /** True when core supplied the ID because the source row omitted it. */
   idGenerated?: boolean
@@ -20,6 +30,8 @@ export interface ModelDatumSeries extends ModelDatumBase {
   categoryIndex: number
   /** encoding.category.type 為 'time' 時，類別解析後的時間（epoch 毫秒）；無法解析或類別不是時間時為 null */
   categoryTime?: number | null
+  /** 使用 encoding.value.fold 時，該筆資料由哪個展開項目產生；未使用 fold 時不會有此欄位 */
+  fold?: ModelDatumFold
 }
 
 export interface ModelDatumGrid extends ModelDatumBase {
@@ -29,6 +41,8 @@ export interface ModelDatumGrid extends ModelDatumBase {
   categoryIndex: number
   /** encoding.category.type 為 'time' 時，類別解析後的時間（epoch 毫秒）；無法解析或類別不是時間時為 null */
   categoryTime?: number | null
+  /** 使用 encoding.value.fold 時，該筆資料由哪個展開項目產生；未使用 fold 時不會有此欄位 */
+  fold?: ModelDatumFold
 }
 
 export interface ModelDatumMultivariate extends ModelDatumBase {

@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Core 的 `series` 與 `grid` 資料在使用 `value.fold` 時新增選用欄位 `fold: { name, from, series }`，記錄展開項目的名稱、來源欄位及展開前的 series。Plugin 不必再拆解「原本的 series + 空白 + name」的合併名稱。未使用 `fold` 的資料不變，既有的 `series`、`id`、`value` 與排序維持原樣。
+
 ## [5.1.0] - 2026-12-19
 
 `orbcharts`、`@orbcharts/core`、`@orbcharts/theme-basic` 及五個 Plugin 套件統一升至 5.1.0。使用多個套件時，請一併升級。

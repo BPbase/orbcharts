@@ -163,6 +163,7 @@ const chart = new OrbCharts(el, {
 - 搭配 `visibleSeries` 讓不同 Plugin 畫不同的數值；GridPlot 的數值軸只依顯示中的資料計算，所以能做成雙軸圖（第二個 ValueAxis 設 `opposite: true`）。
 - `fold` 適用於 GridPlot、PartitionPlot、RacingPlot、RankPlot 等讀取 `series` 與 `grid` [模型](/docs/advanced/data-models)的圖表。其他模型保留原始欄位。例如股票圖可用 `multivariate` 讀取開高低收，同時用 `fold` 展開成交量與均線。
 - 資料本身也有 series 欄位時（例如同一張表有多檔股票），series 名稱為「原本的 series + 空白 + name」，例如 `'2330 MA20'`；`series.ignore: true` 時只用 `name`。
+- 展開後的 `series`、`grid` 資料多一個 `fold` 欄位，記錄來源的展開項目：`{ name, from, series }`，`series` 為展開前的 series，沒有時為空字串。例如 `'2330 MA20'` 的 `fold` 為 `{ name: 'MA20', from: 'ma20', series: '2330' }`。Plugin 可以依此分組，不必拆解合併後的名稱。聚合後的資料與 grid 補上的空值也有此欄位，未使用 `fold` 時則沒有。
 - `series.sort` 為 `'original'` 時依 `fold` 的順序；指定陣列時以展開後的名稱指定。`value.aggregate`、`value.sort` 照常在各 series 中計算。
 - 原始資料有 `id` 時，展開後的 id 為 `` `${id}-${name}` ``。跨 Plugin 依 id 的 highlight（`highlightTarget: 'datum'`）因此不會與 multivariate 的資料互相對應，股票圖建議用 `'category'`。
 - 不同單位的數值放在同一張圖時，不建議搭配依數值上色（`color.by: 'value'`，色階範圍會混合所有數值）；Tooltip 的數值格式也是共用的。

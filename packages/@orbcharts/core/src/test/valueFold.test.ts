@@ -110,6 +110,79 @@ describe('createSeriesData + fold', () => {
   })
 })
 
+describe('fold 欄位', () => {
+  const emotionEncoding = (patch: Partial<Encoding> = {}) => createEncoding({
+    value: {
+      ...DEFAULT_DATA_ENCODING.value,
+      fold: [
+        { from: '正面', name: 'positive' },
+        { from: '負面', name: 'negative' }
+      ]
+    },
+    ...patch
+  })
+  const rows = [
+    { id: 'a', series: '旅遊 國內', category: '露營', 正面: 5, 負面: 1 },
+    { id: 'b', series: '美食', category: '露營', 正面: 3, 負面: 2 }
+  ]
+
+  it('series 資料保留展開項目與展開前的 series，series 名稱含空白也能取得', () => {
+    const [dataset] = createSeriesData(rows, emotionEncoding(), testTheme)
+    expect(dataset.flat().map(d => [d.series, d.fold])).toEqual([
+      ['旅遊 國內 positive', { name: 'positive', from: '正面', series: '旅遊 國內' }],
+      ['旅遊 國內 negative', { name: 'negative', from: '負面', series: '旅遊 國內' }],
+      ['美食 positive', { name: 'positive', from: '正面', series: '美食' }],
+      ['美食 negative', { name: 'negative', from: '負面', series: '美食' }]
+    ])
+    expect(dataset.flat().map(d => d.id)).toEqual(['a-positive', 'a-negative', 'b-positive', 'b-negative'])
+  })
+
+  it('grid 資料保留展開項目，series.ignore 為 true 時展開前的 series 為空字串', () => {
+    const encoding = emotionEncoding({ series: { ...DEFAULT_DATA_ENCODING.series, ignore: true } })
+    const [dataset] = createGridData([rows[0]], encoding, testTheme)
+    expect(dataset.map(series => series[0].fold)).toEqual([
+      { name: 'positive', from: '正面', series: '' },
+      { name: 'negative', from: '負面', series: '' }
+    ])
+  })
+
+  it('value.aggregate 合併後仍保留展開項目', () => {
+    const data = [
+      { category: 'c1', 正面: 1, 負面: 10 },
+      { category: 'c1', 正面: 2, 負面: 20 }
+    ]
+    const encoding = emotionEncoding()
+    encoding.value = { ...encoding.value, aggregate: 'sum' }
+    for (const create of [createSeriesData, createGridData]) {
+      const [dataset] = create(data, encoding, testTheme)
+      expect(dataset.map(series => [series[0].value, series[0].fold?.name])).toEqual([[3, 'positive'], [30, 'negative']])
+    }
+  })
+
+  it('series 資料依類別排序時保留展開項目', () => {
+    const encoding = emotionEncoding({ category: { ...DEFAULT_DATA_ENCODING.category, sort: 'alphabetical' } })
+    const [dataset] = createSeriesData(rows, encoding, testTheme)
+    expect(dataset.flat().map(d => d.fold && `${d.fold.series} ${d.fold.name}` === d.series)).toEqual([true, true, true, true])
+  })
+
+  it('grid 補上缺少的類別時沿用該 series 的展開項目', () => {
+    const data = [
+      { series: 'A', category: 'c1', 正面: 1, 負面: 2 },
+      { series: 'B', category: 'c2', 正面: 3, 負面: 4 }
+    ]
+    const [dataset] = createGridData(data, emotionEncoding(), testTheme)
+    const filler = dataset[0].find(d => d.category === 'c2')!
+    expect(filler.value).toBeNull()
+    expect(filler.fold).toEqual({ name: 'positive', from: '正面', series: 'A' })
+  })
+
+  it('未使用 fold 時資料不含 fold 欄位', () => {
+    const [series] = createSeriesData(rows, createEncoding(), testTheme)
+    const [grid] = createGridData(rows, createEncoding(), testTheme)
+    expect([...series.flat(), ...grid.flat()].some(d => 'fold' in d)).toBe(false)
+  })
+})
+
 describe('createTreeData 不受 fold 影響', () => {
   it('value 仍取自 value.from', () => {
     const data = [{ id: 'root', value: 5, revenue: 1, growthRate: 2 }]
