@@ -9,6 +9,16 @@
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-19
+
+`orbcharts`、`@orbcharts/core`、`@orbcharts/theme-basic` 及五個 Plugin 套件統一升至 5.1.0。使用多個套件時，請一併升級。
+
+> **升級前請注意：本次例外在次版本引入破壞性變更。** 如果專案使用 `^5.0.0` 等允許自動升級的範圍，請在更新前檢查下列設定。
+
+- **分面**　將 `separateSeries: true` 改為 `separateBy: 'series'`，`separateName: true` 改為 `separateBy: 'name'`。關閉分面改用 `'none'`。舊開關不再生效，同時按系列和名稱分面沒有等價替代。詳見[遷移指南](https://bpbase.github.io/orbcharts/zh/docs/guides/multi-chart-layout)。
+- **強調效果**　NetworkPlot 預設選取一階鄰居，若只要單筆請指定 `styles.highlightTarget: 'datum'`。淡化方式與部分預設透明度也已改變，詳見 Changed。
+- **圖軸**　請核對格線、零值線、共用標題與留白，尤其是雙軸圖和手動調整過標題的圖表。舊的圖軸開關仍可使用，替代設定見 Deprecated。
+
 ### Added
 
 - GridPlot、RankPlot、RacingPlot、PolarPlot、MatrixPlot、PartitionPlot、OrbitPlot、SetPlot 與 WordCloudPlot 新增 `visibleSeries: 'all' | string[]`。預設顯示所有系列，可用完整系列名稱選取一般資料或 `value.fold` 展開的系列，再以 `visibleFilter` 篩選資料列。
@@ -22,8 +32,10 @@
 
 ### Changed
 
+- 官網以共用的 RawData 欄位介紹資料格式，補齊各 Plugin 的欄位需求。五種資料模型的說明移到進階章節，舊文件網址仍可開啟。
+
 - **Breaking change**　FlowPlot 和 SetPlot 的 `styles.unhighlightedOpacity` 預設由 `0.25` 改為 `0.3`。無關流量帶與集合填色改用不透明度上限，原始不透明度比上限低時維持原值。明寫 `0.25` 可保留舊參數值，無法完全還原舊版乘法效果。兩者仍預設以 `'datum'` 選取，保留 `'group'` 和 `'category'` 的既有比對方式。
-- **Breaking change**　NetworkPlot 的 `styles.highlightTarget` 預設改為 `'adjacent'`。節點會連同一階鄰居與直接連線一起強調，弧線與弦帶會連同兩端節點一起強調。力導向圖若只要單筆選取，請明寫 `'datum'`。Chord、ArcDiagram 明寫 `'datum'` 時不再展開鄰居，若要保留原本的相鄰效果，請改用 `'adjacent'` 或省略設定。其他 Plugin 的選項與預設值不變。
+- **Breaking change**　NetworkPlot 的 `styles.highlightTarget` 預設改為 `'adjacent'`。節點會連同一階鄰居與直接連線一起強調，弧線與弦帶會連同兩端節點一起強調。力導向圖若只要單筆選取，請明寫 `'datum'`。Chord、ArcDiagram 明寫 `'datum'` 時不再展開鄰居，若要保留原本的相鄰效果，請改用 `'adjacent'` 或省略設定。其他繪圖 Plugin 的 `highlightTarget` 預設仍為 `'datum'`。
 - **DistributionPlot、MatrixPlot、TimelinePlot、OrbitPlot、PartitionPlot 與 HierarchyPlot 的強調效果更新**。`styles.highlightTarget` 預設仍為 `'datum'`。固定大小的點與樹節點在直接命中時放大，既有描邊同步加粗。分箱和統計圖形與所屬樣本聯動，Tree 與 ForceTree 強調直接相接的線。玫瑰圖可從標籤選取扇形。淡化不透明度改用上限，原本較淡的圖形不會變亮。設為 `'none'` 可關閉整個 Plugin 的強調，無法逐一關閉放大或連線效果。
 - **ScatterPlot、ScatterPlotWithHexbin、RankPlot、RacingPlot、RangePlot 與 PolarPlot 的預設強調效果改變**。`styles.highlightTarget` 仍為 `'datum'`。相關線段加粗、色帶與雷達圖填色加深，直接命中的固定大小圓點放大，既有描邊同步加粗。六角箱會聯動箱內資料，競賽長條與氣泡依目前影格選取。無關圖形的不透明度以 `unhighlightedOpacity` 為上限。需要整系列聯動時可用 `'series'`，關閉強調可用 `'none'`。
 - **GridPlot 的預設強調效果改變**。`styles.highlightTarget` 仍為 `'datum'`，Line、Area、StackedArea 會強調包含該筆資料的整段圖形，資料標籤同步淡化。只有直接命中的固定大小資料點半徑增加 2 px、既有描邊加粗 1 px，長條與氣泡維持原尺寸。`unhighlightedOpacity` 改為淡化後的不透明度上限。使用 `'series'` 可讓同系列的點全部保持清楚，`'none'` 可關閉整個 Plugin 的強調效果。
@@ -43,7 +55,7 @@
 
 ### Removed
 
-- **Breaking change，僅適用下一個 major 版本。** GridPlot、ScatterPlot 與 PartitionPlot 移除 `separateSeries`，不再讀取舊欄位。請將 `true` 改為 `separateBy: 'series'`，`false` 改為 `separateBy: 'none'`。建構時預設合併，切回合併時會使用完整繪圖區。請同步更新儲存的設定、`updateParams()` 及 `getParams()` 的讀取邏輯。
+- **Breaking change** GridPlot、ScatterPlot 與 PartitionPlot 移除 `separateSeries`，不再讀取舊欄位。請將 `true` 改為 `separateBy: 'series'`，`false` 改為 `separateBy: 'none'`。建構時預設合併，切回合併時會使用完整繪圖區。請同步更新儲存的設定、`updateParams()` 及 `getParams()` 的讀取邏輯。
 - PartitionPlot 同時移除 `separateName`。單獨啟用時改用 `separateBy: 'name'`。舊版同時開啟系列與名稱的組合分面沒有等價選項，需選擇單一分組欄位或使用獨立圖表。
 
 ### Fixed
@@ -515,7 +527,11 @@ v4 正式版。詳細說明見 [GitHub Release](https://github.com/BPbase/orbcha
 
 第一個正式版本：6 種資料格式、23 種圖表組合、50 個 Plugins、100 個 Preset 組合。
 
-[Unreleased]: https://github.com/BPbase/orbcharts/compare/v5.0.0...HEAD
+[Unreleased]: https://github.com/BPbase/orbcharts/compare/v5.1.0...HEAD
+[5.1.0]: https://github.com/BPbase/orbcharts/releases/tag/v5.1.0
+[5.0.3]: https://github.com/BPbase/orbcharts/pull/23
+[5.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v5.0.2
+[5.0.1]: https://github.com/BPbase/orbcharts/releases/tag/v5.0.1
 [5.0.0]: https://github.com/BPbase/orbcharts/releases/tag/v5.0.0
 [4.1.1]: https://github.com/BPbase/orbcharts/releases/tag/v4.1.1
 [4.1.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.1.0
