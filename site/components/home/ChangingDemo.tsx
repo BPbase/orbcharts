@@ -1,5 +1,7 @@
 'use client'
 
+import { themeExpression } from '@/lib/appearance'
+import { useAppearance } from '@/components/layout/useAppearance'
 import { Fragment, useEffect, useRef } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { OrbCharts } from '@orbcharts/core'
@@ -66,6 +68,7 @@ export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
   const locale = useLocale()
   const { tables } = useHomeData()
   const data = tables.entities
+  const { mode } = useAppearance()
   const chartRef = useRef<InstanceType<typeof OrbCharts> | null>(null)
 
   useEffect(() => {
@@ -107,6 +110,9 @@ export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
     update.current(index)
   }, [index])
 
+  useEffect(() => {
+    chartRef.current?.updateTheme({ colorScheme: mode })
+  }, [mode, locale])
   useEffect(() => { chartRef.current?.setData(data) }, [data, locale])
 
   const variants = labels.map((_, i) => demoCode(motion, i, locale).split('\n'))
@@ -125,7 +131,7 @@ export function ChangingDemo({ kind }: { kind: 'encoding' | 'motion' }) {
           : `const plot = new GridPlot({ Bar: {}, styles: { padding: ${JSON.stringify(barLayoutFor(locale).padding)} } })\n`}
         {'const legend = new Legend()\n'}
         {!motion && barView(index, locale).encoding.series.ignore && "legend.hide('Legend')\n"}
-        {'const chart = new OrbCharts(el, { data, theme: pulsar, ' + (motion ? 'encoding: ' + JSON.stringify(homeEncoding(locale)) + ', ' : '') + 'plugins: [plot, legend, new Tooltip()] })\n\n'}
+        {'const chart = new OrbCharts(el, { data, theme: ' + themeExpression('pulsar', mode) + ', ' + (motion ? 'encoding: ' + JSON.stringify(homeEncoding(locale)) + ', ' : '') + 'plugins: [plot, legend, new Tooltip()] })\n\n'}
         {lines.map((line, i) => (
         <Fragment key={i}>
           {i > 0 && '\n'}

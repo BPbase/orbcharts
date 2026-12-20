@@ -10,8 +10,10 @@
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/language": "^6.12.4",
     "@codemirror/state": "^6.6.0",
     "@codemirror/view": "^6.43.1",
+    "@lezer/highlight": "^1.2.3",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@next/mdx": "16.5.0",

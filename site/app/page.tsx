@@ -1,3 +1,4 @@
+import { appearanceScript } from '@/lib/appearance'
 import { createLocaleRedirectScript } from '@/lib/i18n/localePreference'
 import { routing } from '@/lib/i18n/routing'
 
@@ -11,8 +12,10 @@ const FALLBACK = `${BASE_PATH}/${routing.defaultLocale}`
 
 export default function RootPage() {
   return (
-    <html lang={routing.defaultLocale}>
+    <html lang={routing.defaultLocale} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
+        <style>{'.dark { color-scheme: dark }'}</style>
         <script dangerouslySetInnerHTML={{ __html: createLocaleRedirectScript(BASE_PATH) }} />
         <noscript>
           <meta httpEquiv="refresh" content={`0; url=${FALLBACK}`} />

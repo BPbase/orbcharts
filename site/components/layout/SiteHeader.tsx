@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { GitHubIcon } from '@/components/icons/GitHubIcon'
 import { MainNav } from './MainNav'
 import { MobileNav } from './MobileNav'
+import { AppearanceSwitcher } from './AppearanceSwitcher'
 import { LocaleSwitcher } from './LocaleSwitcher'
 import { cn } from '@/lib/utils'
 
@@ -21,7 +22,7 @@ export function SiteHeader() {
     >
       <div className="mx-auto flex h-16 w-full max-w-site items-center px-4 md:px-6 lg:px-8">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5 mr-8 shrink-0">
+        <Link href="/" className="flex items-center gap-2.5 md:mr-8 shrink-0">
           <Image
             src={`${process.env.NEXT_PUBLIC_BASE_PATH}/images/logo_light_xl_temp2.png`}
             alt="OrbCharts"
@@ -45,7 +46,7 @@ export function SiteHeader() {
         <MainNav />
 
         {/* Right side */}
-        <div className="flex flex-1 items-center justify-end gap-1">
+        <div className="flex flex-1 items-center justify-end sm:gap-1">
           <Button variant="ghost" size="icon" asChild>
             <a
               href="https://github.com/BPbase/orbcharts"
@@ -56,6 +57,7 @@ export function SiteHeader() {
               <GitHubIcon className="size-5" />
             </a>
           </Button>
+          <AppearanceSwitcher />
           <LocaleSwitcher />
           <MobileNav />
         </div>

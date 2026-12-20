@@ -318,6 +318,12 @@
     "licenseSuffix": ".",
     "tagline": "Data-driven JavaScript chart library"
   },
+  "AppearanceSwitcher": {
+    "label": "Site appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "auto": "Auto (system)"
+  },
   "LocaleSwitcher": {
     "label": "Language",
     "en": "English",

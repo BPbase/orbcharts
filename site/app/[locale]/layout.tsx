@@ -1,3 +1,4 @@
+import { appearanceScript } from '@/lib/appearance'
 import { siteUrl } from '@/lib/seo'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -78,6 +79,9 @@ export default async function LocaleLayout({
       className={`${inter.variable} ${notoSansTC.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
+      </head>
       <body className="min-h-screen flex flex-col bg-background text-foreground font-sans antialiased">
         <NextIntlClientProvider messages={messages}>
           <SiteHeader />

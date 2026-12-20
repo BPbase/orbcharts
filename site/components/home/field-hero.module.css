@@ -1,4 +1,5 @@
 .hero { position: relative; isolation: isolate; overflow: hidden; min-height: 650px; height: min(82vh, 850px); background: #fff; color: #000; }
+:global(.dark) .hero { background: #000; color: #fff; }
 .plate { position: absolute; inset: 0 0 3% 34%; z-index: -1; }
 .plate canvas { display: block; width: 100%; height: 100%; }
 .top, .bottom { position: absolute; right: 5vw; color: #bcb6d8; }

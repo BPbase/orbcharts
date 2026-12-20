@@ -23,7 +23,7 @@ export async function HomeHero({ variant = 'field' }: { variant?: 'field' | 'orb
               <ArrowRight aria-hidden="true" />
             </Link>
           </Button>
-          <Button asChild size="lg" variant="outline">
+          <Button asChild size="lg" variant="outline" className="dark:border-white/50 dark:text-white">
             <Link href="/demo">{t('ctaDemo')}</Link>
           </Button>
         </div>

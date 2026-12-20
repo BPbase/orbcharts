@@ -1,5 +1,7 @@
 'use client'
 
+import { themeExpression } from '@/lib/appearance'
+import { useAppearance } from '@/components/layout/useAppearance'
 import { useHomeData } from './HomeData'
 import dynamic from 'next/dynamic'
 import { useDemoCarousel } from './useDemoCarousel'
@@ -16,6 +18,7 @@ const QuickDemoChart = dynamic(() => import('./QuickDemoChart'), {
 })
 
 export function QuickDemo() {
+  const { mode } = useAppearance()
   const t = useTranslations('Home.QuickDemo')
   const { viewIndex, rootRef, select, hasEnteredView, codeOpen, setCodeOpen } = useDemoCarousel(demoViews.length)
 
@@ -47,7 +50,7 @@ export function QuickDemo() {
             {'const data = getData()\n\n'}
             {'const encoding = '}
             <span className="rounded bg-brand/10 px-1 py-0.5 font-semibold text-brand">{JSON.stringify(encoding, null, 2)}</span>
-            {'\nconst chart = new OrbCharts(el, { theme: pulsar, data, encoding })\n\n'}
+            {'\nconst chart = new OrbCharts(el, { theme: ' + themeExpression('pulsar', mode) + ', data, encoding })\n\n'}
             {'chart.setPlugins([\n  '}
             <span className="rounded bg-brand/10 px-1 py-0.5 font-semibold text-brand">
               {typeof view.code === 'function' ? view.code(locale) : view.code}

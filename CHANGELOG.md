@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 官網新增淺色、深色與跟隨系統的外觀設定，首次造訪維持淺色。展示與遊樂場圖表預設跟隨網站外觀，仍可透過網址的 `mode` 單獨指定圖表明暗。
+
 ## [5.2.0] - 2026-12-19
 
 所有套件都依賴 `@orbcharts/core` 的確切版本，因此 `orbcharts`、`@orbcharts/core`、`@orbcharts/theme-basic` 及五個 Plugin 套件一併升至 5.2.0。本版沒有破壞性變更，使用多個套件時請一併升級，避免安裝多份 core。

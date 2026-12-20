@@ -11,11 +11,26 @@ export function surface(canvas) {
   return {ctx,w,h}
 }
 
+const palettes = {
+  light: {
+    fine: [149, 140, 203], bold: [117, 96, 214], ring: '#765be2',
+    inner: { fine: [120, 103, 205], bold: [87, 62, 204] },
+    fineAlpha: .8, boldAlpha: .85, shading: .64, radialStrength: .6,
+  },
+  dark: { fine: [116, 102, 187], bold: [172, 148, 255], ring: '#b09cff', fineAlpha: 1, boldAlpha: 1, shading: 0 },
+}
+
+function smoothstep(value) {
+  const t = Math.max(0, Math.min(1, value))
+  return t * t * (3 - 2 * t)
+}
+
 /**
  * @param {HTMLCanvasElement} terrain
- * @param {{ artworkScale?: number, parallax?: boolean, glowScale?: number, coreScale?: number, speed?: number, orb?: HTMLElement | null }} options
+ * @param {{ palette?: 'light' | 'dark', artworkScale?: number, parallax?: boolean, glowScale?: number, coreScale?: number, speed?: number, orb?: HTMLElement | null }} options
  */
-export function mountTerrain(terrain, { artworkScale, parallax = true, glowScale = .14, coreScale = 0, speed = 1, orb = null } = {}) {
+export function mountTerrain(terrain, { palette = 'dark', artworkScale, parallax = true, glowScale = .14, coreScale = 0, speed = 1, orb = null } = {}) {
+  let colors = palettes[palette]
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const paper = document.createElement('canvas')
   let phase = 0, shift = 0, frame = 0, visible = true
@@ -84,30 +99,54 @@ export function mountTerrain(terrain, { artworkScale, parallax = true, glowScale
     ctx.transform(.96,-.25,.36,.62,0,0)
     ringTransform = ctx.getTransform()
     // Engraved parallel furrows bend around each band of flattened wheat.
+    const samples = 310
+    const halfWidth = 1.35
     for(let row=-132;row<=132;row++){
       const y=row/112
+      const bold = row % 5 === 0
+      const weight = bold ? 'bold' : 'fine'
+      const color = colors[weight]
+      const inner = colors.inner?.[weight]
+      const alpha = (.32 + .40 * (1 - Math.abs(row) / 133)) * (bold ? colors.boldAlpha : colors.fineAlpha)
+      const shade = inner ? ctx.createLinearGradient(-halfWidth, 0, halfWidth, 0) : null
       ctx.beginPath()
-      for(let k=0;k<=310;k++){
-        const x=(k/310-.5)*2.7
+      for(let k=0;k<=samples;k++){
+        const t = k / samples
+        const x = (t - .5) * (2 * halfWidth)
         const r=Math.hypot(x,y)
-        let lift=0
+        let lift=0, light=0
         pulse.forEach((v,i)=>{
           const delta=(r-(.15+i*.15))/(.009+v*.00034)
-          if(Math.abs(delta)<4) lift+=.065*Math.exp(-delta*delta)
+          if (Math.abs(delta) >= 4) return
+          lift += .065 * Math.exp(-delta * delta)
+          if (shade) {
+            // On white, less ink highlights the crest and more ink deepens the inner trough.
+            const crest = Math.exp(-(((delta - .14) / .85) ** 2))
+            const trough = Math.exp(-(((delta + 1.45) / 1.02) ** 2))
+            light += .89 * trough - .83 * crest
+          }
         })
+        if (shade) {
+          // Fade the outer furrows over a wider radius than the inner violet tint.
+          const depth = 1 + colors.radialStrength * (1.16 * smoothstep((1.48 - r) / 1.32) - .86)
+          const tint = colors.radialStrength * smoothstep((.89 - r) / .7)
+          const rgb = tint ? color.map((c, i) => Math.round(c + (inner[i] - c) * tint)) : color
+          const opacity = Math.min(1, Math.max(0, alpha * depth * (1 + colors.shading * light)))
+          shade.addColorStop(t, `rgba(${rgb},${opacity})`)
+        }
         const yy=y-lift+.009*Math.sin(7*x+2*y)+.003*Math.cos(13*x-y)
         if(k===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)
       }
-      ctx.strokeStyle=row%5===0?'#ac94ff':'#7466bb'
-      ctx.globalAlpha=.32+.40*(1-Math.abs(row)/133)
-      ctx.lineWidth=row%5===0?.003:.0018
+      ctx.strokeStyle = shade ?? `rgb(${color})`
+      ctx.globalAlpha = shade ? 1 : alpha
+      ctx.lineWidth = bold ? .003 : .0018
       ctx.stroke()
     }
     ctx.globalAlpha=1
     pulse.forEach((v,i)=>{
       const radius=ringRadius(i)
       ctx.beginPath();ctx.arc(0,0,radius,0,tau)
-      ctx.strokeStyle=i===orangeRing?'#ff9d68':'#b09cff'
+      ctx.strokeStyle=i===orangeRing?'#ff9d68':colors.ring
       ctx.lineWidth=.0025;ctx.stroke()
       ctx.beginPath();ctx.arc(0,0,radius,arcStart(i),arcStart(i)+arcSpan)
       ctx.strokeStyle=i===orangeRing?'#ff8742':'#9587ff'
@@ -207,7 +246,12 @@ export function mountTerrain(terrain, { artworkScale, parallax = true, glowScale
   if (parallax) plate.addEventListener('pointermove', move)
   const resize = new ResizeObserver(field)
   resize.observe(terrain, { box: 'devicePixelContentBoxSize' in ResizeObserverEntry.prototype ? 'device-pixel-content-box' : 'content-box' })
-  return () => {
+  function setPalette(/** @type {'light' | 'dark'} */ next) {
+    if (colors === palettes[next]) return
+    colors = palettes[next]
+    if (ringTransform) field()
+  }
+  function destroy() {
     listeners.abort()
     observer.disconnect()
     resize.disconnect()
@@ -216,4 +260,5 @@ export function mountTerrain(terrain, { artworkScale, parallax = true, glowScale
     plate.removeEventListener('pointermove', move)
     cancelAnimationFrame(frame)
   }
+  return { setPalette, destroy }
 }
