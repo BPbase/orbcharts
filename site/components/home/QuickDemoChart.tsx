@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useAppearance } from '@/components/layout/useAppearance'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { useHomeData } from './HomeData'
 import { useLocale } from 'next-intl'
 import { OrbCharts } from '@orbcharts/core'
 import { pulsar } from '@orbcharts/theme-basic'
-import type { PluginEntity } from '@orbcharts/core'
 import {
   GridPlot,
   PartitionPlot,
@@ -32,7 +32,7 @@ interface Props {
 /** 每個展示視圖對應的資料 + Encoding + Plugin 組合；切換視圖時一併替換 */
 const viewConfig: Record<
   DemoViewKey,
-  { plugins: (locale: string) => PluginEntity<any, any, any>[] }
+  { plugins: (locale: string) => Parameters<OrbCharts['setPlugins']>[0] }
 > = {
   bar: {
     plugins: locale => [new GridPlot({ Bar: {}, ...companyAxes(locale) }), new Tooltip(), new Legend()],
@@ -79,14 +79,17 @@ export default function QuickDemoChart({ view }: Props) {
   const data = useHomeData().datasets[viewInfo.dataset]
   const installed = useRef<{ locale: string, view: DemoViewKey } | null>(null)
   const domRef = useRef<HTMLDivElement | null>(null)
+  const { mode } = useAppearance()
   const chartRef = useRef<InstanceType<typeof OrbCharts> | null>(null)
 
-  // 建立圖表（一次）
+  // 只在建立時取當前視圖，後續更新沿用同一個圖表實例。
+  const initialView = useEffectEvent(() => ({ locale, view, mode }))
   useEffect(() => {
     if (!domRef.current) return
+    const { locale, view, mode } = initialView()
     const chart = new OrbCharts(domRef.current, {
       encoding: homeEncoding(locale, view),
-      theme: pulsar,
+      theme: { ...pulsar, colorScheme: mode },
       plugins: viewConfig[view].plugins(locale),
     })
     installed.current = { locale, view }
@@ -97,6 +100,10 @@ export default function QuickDemoChart({ view }: Props) {
     }
   }, [])
 
+  useEffect(() => {
+    const chart = chartRef.current
+    if (chart && chart.getTheme().colorScheme !== mode) chart.updateTheme({ colorScheme: mode })
+  }, [mode])
   useEffect(() => { chartRef.current?.setData(data) }, [data])
   useEffect(() => {
     const chart = chartRef.current

@@ -318,6 +318,12 @@
     "licenseSuffix": " 授權釋出。",
     "tagline": "資料驅動的 JavaScript 圖表函式庫"
   },
+  "AppearanceSwitcher": {
+    "label": "網站外觀",
+    "light": "淺色模式",
+    "dark": "深色模式",
+    "auto": "自動（跟隨系統）"
+  },
   "LocaleSwitcher": {
     "label": "語言",
     "en": "English",

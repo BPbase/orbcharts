@@ -29,7 +29,7 @@ export function PaletteControls({ compactOnMobile = false }: { compactOnMobile?:
   const displayName = (p: (typeof catalog.themes)[number]) => locale === 'zh' ? `${p.name} ${p.zh}` : p.name
 
   return (
-    <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-2">
+    <div className={'flex items-center gap-1 whitespace-nowrap sm:gap-2 ' + (compactOnMobile ? 'shrink-0' : 'flex-wrap')}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" aria-label={`${t('label')} · ${displayName(palette)}`}>
@@ -38,7 +38,7 @@ export function PaletteControls({ compactOnMobile = false }: { compactOnMobile?:
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-96 max-w-[calc(100vw-2rem)]">
-              <DropdownMenuRadioGroup value={palette.id} onValueChange={id => select(id, mode)}>
+              <DropdownMenuRadioGroup value={palette.id} onValueChange={id => select(id)}>
                 {Object.entries(catalog.groups).map(([group, label]) => (
                   <div key={group} role="group" aria-label={label[locale]}>
                     <DropdownMenuLabel className="text-xs text-muted-foreground">{label[locale]}</DropdownMenuLabel>

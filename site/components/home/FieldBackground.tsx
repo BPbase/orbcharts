@@ -1,15 +1,25 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
+import { useAppearance } from '@/components/layout/useAppearance'
 import { mountTerrain } from '../../public/prototypes/field-signals/terrain.js'
 import styles from './field-hero.module.css'
 
 export function FieldBackground() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const orb = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    if (canvas.current && orb.current) return mountTerrain(canvas.current, { artworkScale: 2, parallax: false, glowScale: .024, coreScale: .013, speed: .6, orb: orb.current })
-  }, [])
+  const { mode, ready } = useAppearance()
+  const terrain = useRef<ReturnType<typeof mountTerrain> | null>(null)
+  useLayoutEffect(() => {
+    if (!ready || !canvas.current || !orb.current) return
+    terrain.current = mountTerrain(canvas.current, {
+      artworkScale: 2, parallax: false, glowScale: .024, coreScale: .013, speed: .6, orb: orb.current,
+    })
+    return () => terrain.current?.destroy()
+  }, [ready])
+
+  // 只重繪靜態曲面，保留光點的動畫進度與拖曳位置。
+  useLayoutEffect(() => { terrain.current?.setPalette(mode) }, [mode, ready])
 
   return <><div className={styles.plate} aria-hidden="true">
     <canvas ref={canvas} />

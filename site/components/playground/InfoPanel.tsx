@@ -1,5 +1,6 @@
 'use client'
 
+import { themeExpression } from '@/lib/appearance'
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { usePalette } from '@/components/examples/usePalette'
@@ -27,7 +28,7 @@ export function InfoPanel({ spec, exampleTitle }: Props) {
 
   const { palette, mode } = usePalette()
   const standaloneCode = useMemo(
-    () => generateExampleCode(spec, { mode: 'standalone', themeName: palette.id, themeExpression: mode === 'dark' ? `{ ...${palette.id}, colorScheme: 'dark' }` : palette.id }),
+    () => generateExampleCode(spec, { mode: 'standalone', themeName: palette.id, themeExpression: themeExpression(palette.id, mode) }),
     [spec, palette.id, mode]
   )
 

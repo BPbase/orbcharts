@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { themeExpression } from '@/lib/appearance'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { PanelBottomOpen, Play, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -65,9 +66,10 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
   const t = useTranslations('Playground')
   const tDemo = useTranslations('Demo')
 
-  const { palette, mode, theme } = usePalette()
-  const expression = mode === 'light' ? palette.id : `{ ...${palette.id}, colorScheme: 'dark' }`
-  const selection = useRef(expression)
+  const { palette, mode, theme, ready } = usePalette()
+  const expression = themeExpression(palette.id, mode)
+  const selection = useRef({ palette, expression })
+  const modeSuffix = useRef('')
   const spec = useMemo(() => getExampleById(exampleId) ?? defaultExample, [exampleId])
   const exampleTitle = tDemo(`Examples.${spec.titleKey}`)
 
@@ -126,17 +128,28 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
     if (result.error) setActiveTab('console')
   }, [])
 
-  // 範例切換（含初次載入）：以設定檔重建全部狀態
-  useEffect(() => {
+  /** 還原範例：回到設定檔初始狀態 */
+  const handleReset = useCallback(() => {
+    selection.current = { palette, expression }
+    modeSuffix.current = ''
     patchesRef.current = {}
-    const initialCode = generateExampleCode(spec, { mode: 'playground', themeExpression: selection.current })
+    const initialCode = generateExampleCode(spec, { mode: 'playground', themeExpression: expression })
     codeRef.current = initialCode
     lastGeneratedCodeRef.current = initialCode
     setCode(initialCode)
     setConsoleEntries([])
-    const chartEl = chartElRef.current
     run(initialCode)
+  }, [spec, run, palette, expression])
+
+  // 初次載入與切換範例時讀取最新外觀，後續切換外觀不重建圖表。
+  const initialize = useEffectEvent(handleReset)
+  useEffect(() => {
+    if (!ready) return
+    const chartEl = chartElRef.current
+    // 讓圖表在容器完成排版後建立，切換範例時取消尚未執行的初始化。
+    const frame = requestAnimationFrame(() => initialize())
     return () => {
+      cancelAnimationFrame(frame)
       try {
         resultRef.current?.chart?.destroy()
       } catch {
@@ -145,7 +158,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
       resultRef.current = null
       if (chartEl) chartEl.innerHTML = ''
     }
-  }, [spec, run])
+  }, [spec, ready])
 
   /**
    * 資料表格編輯：即時 setData + 同步程式碼（單一資料來源）。
@@ -167,7 +180,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
       }
 
       const newCode = generateExampleCode(spec, {
-        mode: 'playground', themeExpression: selection.current,
+        mode: 'playground', themeExpression: selection.current.expression,
         data: newData,
         patches: patchesRef.current,
       })
@@ -242,7 +255,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
       }
 
       const newCode = generateExampleCode(spec, {
-        mode: 'playground', themeExpression: selection.current,
+        mode: 'playground', themeExpression: selection.current.expression,
         data,
         patches: patchesRef.current,
       })
@@ -254,32 +267,34 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
   )
 
   useEffect(() => {
-    if (selection.current === expression) return
-    selection.current = expression
+    if (!ready || selection.current.expression === expression) return
+    const paletteChanged = selection.current.palette !== palette
+    selection.current = { palette, expression }
     const result = resultRef.current
     if (!result?.chart) return
-    result.chart.forceReplaceTheme(theme)
-    delete patchesRef.current.theme
+    const patches = patchesRef.current
+    if (paletteChanged) {
+      result.chart.forceReplaceTheme(theme)
+      delete patches.theme
+    } else {
+      result.chart.updateTheme({ colorScheme: mode })
+      delete patches.theme?.colorScheme
+    }
     setReadback(buildReadback(result))
-    const edited = codeRef.current !== lastGeneratedCodeRef.current
-    const next = edited
-      ? codeRef.current.trimEnd() + '\nchart.forceReplaceTheme(' + expression + ')\n'
-      : generateExampleCode(spec, { mode: 'playground', themeExpression: expression, data, patches: patchesRef.current })
-    if (!edited) lastGeneratedCodeRef.current = next
-    codeRef.current = next
-    setCode(next)
-  }, [expression, theme, spec, data])
 
-  /** 還原範例：回到設定檔初始狀態 */
-  const handleReset = useCallback(() => {
-    patchesRef.current = {}
-    const initialCode = generateExampleCode(spec, { mode: 'playground', themeExpression: selection.current })
-    codeRef.current = initialCode
-    lastGeneratedCodeRef.current = initialCode
-    setCode(initialCode)
-    setConsoleEntries([])
-    run(initialCode)
-  }, [spec, run])
+    if (codeRef.current !== lastGeneratedCodeRef.current) {
+      // 不解析或改寫使用者的程式。連續切換時只替換自己追加的最後一行。
+      const source = codeRef.current
+      const suffix = modeSuffix.current
+      const base = suffix && source.endsWith(suffix) ? source.slice(0, -suffix.length) : source
+      modeSuffix.current = paletteChanged ? '' : `\nchart.updateTheme({ colorScheme: '${mode}' })\n`
+      codeRef.current = base + (modeSuffix.current || `\nchart.forceReplaceTheme(${expression})\n`)
+    } else {
+      codeRef.current = generateExampleCode(spec, { mode: 'playground', themeExpression: expression, data, patches })
+      lastGeneratedCodeRef.current = codeRef.current
+    }
+    setCode(codeRef.current)
+  }, [ready, palette, mode, expression, theme, spec, data])
 
   /** 重新繪圖：以目前編輯器內容重新執行 */
   const handleRerun = useCallback(() => {
@@ -351,7 +366,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
             <Button
               variant="outline"
               size="sm"
-              className="lg:border-transparent lg:bg-brand lg:text-brand-foreground lg:hover:bg-brand/90"
+              className="lg:border-transparent lg:bg-brand lg:text-brand-foreground lg:hover:bg-brand/90 dark:lg:bg-brand dark:lg:hover:bg-brand/90 lg:hover:text-brand-foreground"
               onClick={handleRerun}
             >
               <Play aria-hidden="true" />
