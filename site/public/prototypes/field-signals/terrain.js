@@ -13,7 +13,7 @@ export function surface(canvas) {
 
 const palettes = {
   light: {
-    fine: [149, 140, 203], bold: [117, 96, 214], ring: '#765be2',
+    fine: [149, 140, 203], bold: [117, 96, 214], ring: '#846be9',
     inner: { fine: [120, 103, 205], bold: [87, 62, 204] },
     fineAlpha: .8, boldAlpha: .85, shading: .64, radialStrength: .6,
   },
