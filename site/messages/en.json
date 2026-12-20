@@ -13,7 +13,8 @@
       "subtitle": "Data-driven JavaScript chart library",
       "description": "One data format for every chart. Data is decoupled from rendering — switch how the same data is visualized at any time. Built for dashboards.",
       "ctaStart": "Get Started",
-      "ctaDemo": "View Demos"
+      "ctaDemo": "View Demos",
+      "returnOrb": "Return to orbit"
     },
     "Features": {
       "heading": "Why OrbCharts",
