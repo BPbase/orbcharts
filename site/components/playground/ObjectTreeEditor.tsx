@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { ChevronDown } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
-import type { TreePath } from '@/lib/playground/object-utils'
+import { isMarkedPath, type TreePath } from '@/lib/playground/object-utils'
 import type { ParamHint, ParamHintLookup } from '@/lib/playground/param-hints'
 import { ParamHintButton } from './ParamHintButton'
 
@@ -21,6 +21,8 @@ interface Props {
   hintLookup?: ParamHintLookup
   /** 提示中「查看文件」的連結 */
   docsHref?: string | null
+  /** 範例設定與已編輯欄位的設定樹；提供時以底色標示，未提供時不標示 */
+  marks?: unknown
   className?: string
 }
 
@@ -42,9 +44,10 @@ export function ObjectTreeEditor({
   formatRootKey,
   hintLookup,
   docsHref = null,
+  marks,
   className,
 }: Props) {
-  const hintProps = { hintLookup, docsHref }
+  const hintProps = { hintLookup, docsHref, marks }
   const isRootObject = value !== null && typeof value === 'object' && !Array.isArray(value)
 
   return (
@@ -200,6 +203,7 @@ function EditorNode({
   onEdit,
   hintLookup,
   docsHref = null,
+  marks,
 }: {
   value: unknown
   name?: string
@@ -211,15 +215,17 @@ function EditorNode({
   onEdit: (path: TreePath, value: unknown) => void
   hintLookup?: ParamHintLookup
   docsHref?: string | null
+  marks?: unknown
 }) {
   const isObject = value !== null && typeof value === 'object'
   const shownName = displayName ?? name
+  const marked = marks !== undefined && path.length > 0 && isMarkedPath(marks, path)
 
   if (!isObject) {
     // 葉節點：名稱旁顯示型別提示（第一版只在葉節點顯示）
     const hint = hintLookup ? hintLookup(path) : null
     return (
-      <div className="flex items-center gap-2 py-0.5">
+      <div data-marked={marked || undefined} className="-mx-1 flex items-center gap-2 rounded px-1 py-0.5 data-[marked]:bg-brand/10">
         {shownName !== undefined && (
           <span className="inline-flex shrink-0 items-center gap-1 text-muted-foreground">
             {shownName}:
@@ -240,7 +246,7 @@ function EditorNode({
 
   if (entries.length === 0) {
     return (
-      <div className="py-0.5">
+      <div data-marked={marked || undefined} className="-mx-1 rounded px-1 py-0.5 data-[marked]:bg-brand/10">
         {shownName !== undefined && (
           <span className="text-muted-foreground">{shownName}: </span>
         )}
@@ -256,6 +262,8 @@ function EditorNode({
           <span className="text-muted-foreground">{shownName}: </span>
         )}
         <span className="text-muted-foreground/70">{label}</span>
+        {/* 收合時也看得出底下有設定的欄位 */}
+        {marked && <span aria-hidden="true" className="ml-1.5 inline-block size-1.5 rounded-full bg-brand align-middle" />}
       </summary>
       <div className="ml-4 border-l border-border/60 pl-3">
         {entries.map(([key, child]) => (
@@ -269,6 +277,7 @@ function EditorNode({
             onEdit={onEdit}
             hintLookup={hintLookup}
             docsHref={docsHref}
+            marks={marks}
           />
         ))}
       </div>

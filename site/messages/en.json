@@ -291,6 +291,8 @@
       "options": "Options for {name}",
       "hint": "Edits apply to the chart immediately and sync to the code.",
       "paramsHint": "Edits apply immediately and sync to the code (function-type params must be edited in Source Code).",
+      "marked": "Highlighted fields are set by the example or edited by you; the rest are defaults.",
+      "unmarked": "The code was edited by hand, so example settings are not highlighted. Click “Reset example” to restore highlighting.",
       "type": "Type",
       "viewDocs": "View docs",
       "typeOf": "Type of {name}"
