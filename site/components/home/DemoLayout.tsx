@@ -22,7 +22,7 @@ export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, cha
   return (
     <div data-demo-card ref={rootRef} className="min-w-0">
       {/* 圖表卡片（毛玻璃容器） */}
-      <div className="relative flex flex-col rounded-xl border bg-background/60 p-4 backdrop-blur-sm sm:p-6">
+      <div className="relative flex flex-col rounded-xl border bg-background/60 p-4 backdrop-blur-sm sm:p-6 max-lg:pr-[26px]">
         <div
           role="group"
           aria-label={groupLabel}
@@ -35,7 +35,7 @@ export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, cha
               aria-pressed={i === viewIndex}
               onClick={() => select(i)}
               className={cn(
-                'rounded-full border px-4 py-1.5 text-sm font-medium transition-colors',
+                'rounded-full border px-3 lg:px-4 max-[356px]:px-2 py-1.5 text-sm max-[356px]:text-[13px] font-medium transition-colors',
                 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                 i === viewIndex
                   ? 'border-brand bg-brand text-brand-foreground'
@@ -58,7 +58,7 @@ export function DemoLayout({ rootRef, labels, groupLabel, viewIndex, select, cha
         <div
           role="img"
           aria-label={labels[viewIndex]}
-          className="mt-4 aspect-[4/3] w-full sm:aspect-[16/10]"
+          className={cn(styles.chart, 'mt-4 aspect-[4/3] w-full sm:aspect-[16/10]')}
         >
           {chart}
         </div>

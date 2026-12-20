@@ -17,3 +17,12 @@
     .content { transition: grid-template-columns 300ms ease; }
   }
 }
+
+@media (width < 64rem) {
+  /* 窄螢幕的公司名稱會直排，需保留繪圖區。橫向時則為頁首與抽屜預留空間。 */
+  .chart {
+    min-height: 236px;
+    max-height: max(280px, 100svh - 340px);
+  }
+  .chart:lang(en) { min-height: 310px; }
+}

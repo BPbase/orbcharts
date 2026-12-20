@@ -38,7 +38,7 @@ export default async function HomePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <HomeHero />
-      <HomeDataProvider key={locale}><div data-demo-grid className="mx-auto grid w-full max-w-site gap-6 px-4 pt-8 md:px-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-10 lg:px-8">
+      <HomeDataProvider key={locale}><div data-demo-grid className="max-lg:relative mx-auto grid w-full max-w-site gap-6 px-4 pt-8 md:px-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-10 lg:px-8">
         <CompanyTable />
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <QuickDemoSection />

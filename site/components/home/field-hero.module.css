@@ -14,8 +14,15 @@
   }
 }
 @media (max-width: 750px) {
-  .hero { height: auto; min-height: 790px; }
-  .plate { inset: 41% -9% 4% -9%; }
+  /* 以按鈕下緣為基準，補償曲面隨寬度改變的空白，讓淡線重疊約 16px。 */
+  .hero {
+    height: auto;
+    min-height: 0;
+    padding-bottom: calc(min(68vw + 60px, 487px - 22vw) + var(--button-offset, 0px));
+  }
+  .hero:lang(en) { --button-offset: 14px; }
+  .plate { inset: auto -9% 32px; height: 435px; }
+  :global(.dark) .copy a[data-variant="outline"]:not(:hover) { background: var(--background); }
   .top, .bottom { display: none; }
 }
 

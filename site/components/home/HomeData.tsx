@@ -7,6 +7,8 @@ export type Row = Record<string, string | number | null>
 export type TableKey = 'entities' | 'edges' | 'treeGroups'
 type Tables = Record<TableKey, Row[]>
 type HomeData = {
+  editorOpen: boolean
+  setEditorOpen: (open: boolean) => void
   tables: Tables
   datasets: Record<DemoDataset, Row[]>
   edit: (table: TableKey, index: number, key: string, value: number | string) => void
@@ -15,6 +17,7 @@ const Context = createContext<HomeData | null>(null)
 
 export function HomeDataProvider({ children }: { children: ReactNode }) {
   const locale = useLocale()
+  const [editorOpen, setEditorOpen] = useState(false)
   const [tables, setTables] = useState<Tables>(() => homeDemoData(locale))
   const datasets = useMemo(() => ({
     flat: tables.entities, graph: [...tables.entities, ...tables.edges], tree: [...tables.entities, ...tables.treeGroups],
@@ -32,7 +35,7 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
       return { ...previous, [table]: rows }
     })
   }
-  return <Context.Provider value={{ tables, datasets, edit }}>{children}</Context.Provider>
+  return <Context.Provider value={{ tables, datasets, edit, editorOpen, setEditorOpen }}>{children}</Context.Provider>
 }
 export function useHomeData() {
   const context = useContext(Context)

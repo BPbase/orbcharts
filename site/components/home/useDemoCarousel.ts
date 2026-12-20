@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useHomeData } from './HomeData'
 
 const AUTOPLAY_INTERVAL = 3500
 /** 手動切換後暫停自動輪播的時間 */
 const INTERACTION_PAUSE = 8000
 
 export function useDemoCarousel(count: number) {
+  const { editorOpen } = useHomeData()
   const [viewIndex, setViewIndex] = useState(0)
   const [codeOpen, setCodeOpen] = useState(false)
   const [inView, setInView] = useState(false)
@@ -29,14 +31,14 @@ export function useDemoCarousel(count: number) {
 
   // 自動輪播：reduced-motion 時不啟動；手動切換後暫停一段時間
   useEffect(() => {
-    if (!inView || codeOpen) return
+    if (!inView || codeOpen || editorOpen) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = window.setInterval(() => {
       if (Date.now() - lastInteractionRef.current < INTERACTION_PAUSE) return
       setViewIndex((i) => (i + 1) % count)
     }, AUTOPLAY_INTERVAL)
     return () => window.clearInterval(id)
-  }, [inView, count, codeOpen])
+  }, [inView, count, codeOpen, editorOpen])
 
   const select = useCallback((index: number) => {
     lastInteractionRef.current = Date.now()
