@@ -15,12 +15,13 @@ export function FieldBackground({ returnLabel }: { returnLabel: string }) {
     if (!ready || !canvas.current || !orb.current) return
     terrain.current = mountTerrain(canvas.current, {
       artworkScale: 2, parallax: false, glowScale: .0336, coreScale: .01079, speed: .6,
+      rippleAmplitude: 1.2, // 改為 0 即可切回靜止曲面，保留光點動畫與互動。
       orb: orb.current, resetButton: reset.current,
     })
     return () => terrain.current?.destroy()
   }, [ready])
 
-  // 只重繪靜態曲面，保留光點的動畫進度與拖曳位置。
+  // 切換色票時保留漣漪進度、光點位置與拖曳狀態。
   useLayoutEffect(() => { terrain.current?.setPalette(mode) }, [mode, ready])
 
   return (

@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { nearestProgress, phaseAt } from '../public/prototypes/field-signals/terrain.js'
+import { nearestProgress, phaseAt, rippleWeights, tau } from '../public/prototypes/field-signals/terrain.js'
+
+test('環狀漣漪由內向外傳播，快取的係數保留波幅與週期', () => {
+  const height = (radius, angle) => {
+    const { sin, cos } = rippleWeights(radius, .0042)
+    return 1.2 * (sin * Math.sin(angle) + cos * Math.cos(angle))
+  }
+  const crest = .3 * 11 + tau / 4
+  assert.ok(Math.abs(height(.3, crest) - .0042 * 1.2) < 1e-12)
+  assert.ok(height(.45, crest) < height(.3, crest))
+  assert.ok(Math.abs(height(.45, crest + .15 * 11) - height(.3, crest)) < 1e-12)
+  assert.ok(Math.abs(height(.3, crest + tau) - height(.3, crest)) < 1e-12)
+})
 
 test('在畫面座標上找橢圓弧的最近點，保留沿軌道的位置', () => {
   const arc = t => ({ x: 310 + 480 * Math.cos(t), y: 90 + 180 * Math.sin(t) })

@@ -25,6 +25,15 @@ function smoothstep(value) {
   return t * t * (3 - 2 * t)
 }
 
+// sin(phase - 11r) travels outward. Cache its two spatial terms once per sample.
+export function rippleWeights(radius, amplitude) {
+  const angle = -11 * radius
+  return { sin: amplitude * Math.cos(angle), cos: amplitude * Math.sin(angle) }
+}
+
+const ripplePeriod = 12800
+const rippleInterval = 1000 / 30
+
 // Find the nearest position on the visible, projected arc in CSS pixels.
 // A coarse pass also handles a cursor dragged well outside the ellipse.
 export function nearestProgress(pointAt, cursor) {
@@ -56,16 +65,17 @@ export function phaseAt(progress, phase) {
 
 /**
  * @param {HTMLCanvasElement} terrain
- * @param {{ palette?: 'light' | 'dark', artworkScale?: number, parallax?: boolean, glowScale?: number, coreScale?: number, speed?: number, orb?: HTMLElement | null, resetButton?: HTMLButtonElement | null }} options
+ * @param {{ palette?: 'light' | 'dark', artworkScale?: number, parallax?: boolean, glowScale?: number, coreScale?: number, speed?: number, rippleAmplitude?: number, orb?: HTMLElement | null, resetButton?: HTMLButtonElement | null }} options
  */
 export function mountTerrain(terrain, {
   palette = 'dark', artworkScale, parallax = true, glowScale = .14, coreScale = 0,
-  speed = 1, orb = null, resetButton = null,
+  speed = 1, rippleAmplitude = 0, orb = null, resetButton = null,
 } = {}) {
   let colors = palettes[palette]
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const paper = document.createElement('canvas')
   let phase = 0, shift = 0, frame = 0, visible = true
+  let rippleTime = 0, rippleBudget = 0, drawRipples = null
 
   const hero = terrain.closest('section')
   let position, drag, ringTransform, pointAt
@@ -133,6 +143,25 @@ export function mountTerrain(terrain, {
     }, options)
   }
 
+  function drawRings(ctx) {
+    ctx.globalAlpha = 1
+    pulse.forEach((v, i) => {
+      // Only the standalone prototype outlines all six bands.
+      if (orb && i !== orangeRing) return
+      const radius = ringRadius(i)
+      ctx.beginPath()
+      ctx.arc(0, 0, radius, 0, tau)
+      ctx.strokeStyle = i === orangeRing ? '#ff9d68' : colors.ring
+      ctx.lineWidth = .0025
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(0, 0, radius, arcStart(i), arcStart(i) + arcSpan)
+      ctx.strokeStyle = i === orangeRing ? '#ff8742' : '#9587ff'
+      ctx.lineWidth = .007 + v * .00017
+      ctx.stroke()
+    })
+  }
+
   function field() {
     release()
     if (freeTarget) {
@@ -142,21 +171,26 @@ export function mountTerrain(terrain, {
       }
     }
     const { ctx: display, w, h } = surface(terrain)
-    paper.width = terrain.width
-    paper.height = terrain.height
-    const ctx = paper.getContext('2d')
-    const d = paper.width/w
+    // The static version and the parallax prototype keep their original bitmap cache.
+    const waves = orb && !parallax && rippleAmplitude > 0 && !reduced.matches
+    const lines = waves ? [] : null
+    const bands = waves ? pulse.map((_, i) => rippleWeights(ringRadius(i), .05)) : null
+    paper.width = waves ? 0 : terrain.width
+    paper.height = waves ? 0 : terrain.height
+    const ctx = waves ? display : paper.getContext('2d')
+    const d = terrain.width/w
+    ctx.resetTransform()
     ctx.scale(d,d)
     if (artworkScale !== undefined) {
-      // Bake the composition into the cached artwork and copy its pixels 1:1.
       ctx.scale(artworkScale, artworkScale)
-      display.resetTransform()
+      if (!waves) display.resetTransform()
     }
     const s = Math.min(w*.50,h*.66)
     ctx.translate(w*.53,h*.53)
     ctx.scale(s,s)
     ctx.transform(.96,-.25,.36,.62,0,0)
     ringTransform = ctx.getTransform()
+    if (waves) display.resetTransform()
     // Engraved parallel furrows bend around each band of flattened wheat.
     const samples = 310
     const halfWidth = 1.35
@@ -168,16 +202,23 @@ export function mountTerrain(terrain, {
       const inner = colors.inner?.[weight]
       const alpha = (.32 + .40 * (1 - Math.abs(row) / 133)) * (bold ? colors.boldAlpha : colors.fineAlpha)
       const shade = inner ? ctx.createLinearGradient(-halfWidth, 0, halfWidth, 0) : null
-      ctx.beginPath()
+      // Store x, base y and two weights together. No per-point allocations during playback.
+      const points = waves ? new Float64Array((samples + 1) * 4) : null
+      if (!points) ctx.beginPath()
       for(let k=0;k<=samples;k++){
         const t = k / samples
         const x = (t - .5) * (2 * halfWidth)
         const r=Math.hypot(x,y)
-        let lift=0, light=0
+        let lift=0, light=0, sin=0, cos=0
         pulse.forEach((v,i)=>{
           const delta=(r-(.15+i*.15))/(.009+v*.00034)
           if (Math.abs(delta) >= 4) return
-          lift += .065 * Math.exp(-delta * delta)
+          const height = .065 * Math.exp(-delta * delta)
+          lift += height
+          if (bands) {
+            sin += height * bands[i].sin
+            cos += height * bands[i].cos
+          }
           if (shade) {
             // On white, less ink highlights the crest and more ink deepens the inner trough.
             const crest = Math.exp(-(((delta - .14) / .85) ** 2))
@@ -194,25 +235,43 @@ export function mountTerrain(terrain, {
           shade.addColorStop(t, `rgba(${rgb},${opacity})`)
         }
         const yy=y-lift+.009*Math.sin(7*x+2*y)+.003*Math.cos(13*x-y)
-        if(k===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)
+        if (points) {
+          const flow = rippleWeights(r, .0042 * smoothstep((1.52 - r) / .6))
+          points[k*4] = x
+          points[k*4+1] = yy
+          points[k*4+2] = sin + flow.sin
+          points[k*4+3] = cos + flow.cos
+        } else if (k === 0) ctx.moveTo(x, yy)
+        else ctx.lineTo(x, yy)
       }
-      ctx.strokeStyle = shade ?? `rgb(${color})`
-      ctx.globalAlpha = shade ? 1 : alpha
-      ctx.lineWidth = bold ? .003 : .0018
-      ctx.stroke()
+      const style = { strokeStyle: shade ?? `rgb(${color})`, globalAlpha: shade ? 1 : alpha, lineWidth: bold ? .003 : .0018 }
+      if (points) lines.push({ points, style })
+      else {
+        Object.assign(ctx, style)
+        ctx.stroke()
+      }
     }
-    ctx.globalAlpha=1
-    pulse.forEach((v,i)=>{
-      // Only the standalone prototype outlines all six bands.
-      if (orb && i !== orangeRing) return
-      const radius=ringRadius(i)
-      ctx.beginPath();ctx.arc(0,0,radius,0,tau)
-      ctx.strokeStyle=i===orangeRing?'#ff9d68':colors.ring
-      ctx.lineWidth=.0025;ctx.stroke()
-      ctx.beginPath();ctx.arc(0,0,radius,arcStart(i),arcStart(i)+arcSpan)
-      ctx.strokeStyle=i===orangeRing?'#ff8742':'#9587ff'
-      ctx.lineWidth=.007+v*.00017;ctx.stroke()
-    })
+    drawRipples = lines ? () => {
+      const angle = tau * rippleTime / ripplePeriod
+      const sin = rippleAmplitude * Math.sin(angle), cos = rippleAmplitude * Math.cos(angle)
+      display.save()
+      display.clearRect(0, 0, terrain.width, terrain.height)
+      display.setTransform(ringTransform)
+      for (const { points, style } of lines) {
+        display.beginPath()
+        for (let i = 0; i < points.length; i += 4) {
+          const y = points[i+1] - points[i+2] * sin - points[i+3] * cos
+          if (i === 0) display.moveTo(points[i], y)
+          else display.lineTo(points[i], y)
+        }
+        Object.assign(display, style)
+        display.stroke()
+      }
+      drawRings(display)
+      display.restore()
+    } : null
+    if (drawRipples) drawRipples()
+    else drawRings(ctx)
     if (orb) {
       // Use the final displayed coordinates, including the canvas compositing scale.
       const bounds = terrain.getBoundingClientRect()
@@ -255,8 +314,7 @@ export function mountTerrain(terrain, {
     if (!ringTransform) return
     const ctx=terrain.getContext('2d'),w=terrain.width,h=terrain.height
     const dx=shift*w*.012
-    // The homepage animates a separate DOM orb over a static canvas.
-    if (redraw || !orb || parallax) {
+    if (!drawRipples && (redraw || !orb || parallax)) {
       ctx.clearRect(0,0,w,h)
       ctx.drawImage(paper,dx,0)
     }
@@ -295,6 +353,14 @@ export function mountTerrain(terrain, {
     if(!visible || reduced.matches || document.hidden){frame=0;return}
     const dt = lastTime === undefined ? 0 : Math.min(64, time - lastTime)
     lastTime = time
+    if (drawRipples) {
+      rippleTime = (rippleTime + dt) % ripplePeriod
+      rippleBudget += dt
+      if (rippleBudget >= rippleInterval) {
+        rippleBudget %= rippleInterval
+        drawRipples()
+      }
+    }
     if (!orb) phase = time * .00023 * speed
     else if (!drag && pointAt) {
       if (freeTarget) {
@@ -319,12 +385,15 @@ export function mountTerrain(terrain, {
     lastTime = undefined
     release()
     if (visible && !document.hidden && !reduced.matches) frame = requestAnimationFrame(animate)
-    else paint()
+  }
+  function motionPreferenceChanged() {
+    if (rippleAmplitude > 0 && ringTransform) field()
+    motion()
   }
 
   const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; motion() })
   observer.observe(terrain)
-  reduced.addEventListener('change', motion)
+  reduced.addEventListener('change', motionPreferenceChanged)
   document.addEventListener('visibilitychange', motion)
   const plate = terrain.parentElement
   function move(e) {
@@ -344,7 +413,7 @@ export function mountTerrain(terrain, {
     listeners.abort()
     observer.disconnect()
     resize.disconnect()
-    reduced.removeEventListener('change', motion)
+    reduced.removeEventListener('change', motionPreferenceChanged)
     document.removeEventListener('visibilitychange', motion)
     plate.removeEventListener('pointermove', move)
     cancelAnimationFrame(frame)
