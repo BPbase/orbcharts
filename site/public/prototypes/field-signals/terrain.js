@@ -15,7 +15,7 @@ const palettes = {
   light: {
     fine: [149, 140, 203], bold: [117, 96, 214], ring: '#846be9',
     inner: { fine: [120, 103, 205], bold: [87, 62, 204] },
-    fineAlpha: .8, boldAlpha: .85, shading: .64, radialStrength: .6,
+    fineAlpha: .75, boldAlpha: .96, shading: .64, radialStrength: .6,
   },
   dark: { fine: [116, 102, 187], bold: [172, 148, 255], ring: '#b09cff', fineAlpha: 1, boldAlpha: 1, shading: 0 },
 }
@@ -25,18 +25,53 @@ function smoothstep(value) {
   return t * t * (3 - 2 * t)
 }
 
+// Find the nearest position on the visible, projected arc in CSS pixels.
+// A coarse pass also handles a cursor dragged well outside the ellipse.
+export function nearestProgress(pointAt, cursor) {
+  const distance = t => {
+    const p = pointAt(t)
+    return (p.x - cursor.x) ** 2 + (p.y - cursor.y) ** 2
+  }
+  const steps = 24
+  let best = 0, min = distance(0)
+  for (let i = 1; i <= steps; i++) {
+    const d = distance(i / steps)
+    if (d < min) { best = i / steps; min = d }
+  }
+  let lo = Math.max(0, best - 1 / steps), hi = Math.min(1, best + 1 / steps)
+  for (let i = 0; i < 18; i++) {
+    const third = (hi - lo) / 3
+    if (distance(lo + third) < distance(hi - third)) hi -= third
+    else lo += third
+  }
+  const t = (lo + hi) / 2
+  return distance(t) < min ? t : best
+}
+
+// Invert the cosine sweep without losing the direction of travel.
+export function phaseAt(progress, phase) {
+  const angle = Math.acos(1 - 2 * progress) / 2
+  return phase > Math.PI / 2 ? Math.PI - angle : angle
+}
+
 /**
  * @param {HTMLCanvasElement} terrain
- * @param {{ palette?: 'light' | 'dark', artworkScale?: number, parallax?: boolean, glowScale?: number, coreScale?: number, speed?: number, orb?: HTMLElement | null }} options
+ * @param {{ palette?: 'light' | 'dark', artworkScale?: number, parallax?: boolean, glowScale?: number, coreScale?: number, speed?: number, orb?: HTMLElement | null, resetButton?: HTMLButtonElement | null }} options
  */
-export function mountTerrain(terrain, { palette = 'dark', artworkScale, parallax = true, glowScale = .14, coreScale = 0, speed = 1, orb = null } = {}) {
+export function mountTerrain(terrain, {
+  palette = 'dark', artworkScale, parallax = true, glowScale = .14, coreScale = 0,
+  speed = 1, orb = null, resetButton = null,
+} = {}) {
   let colors = palettes[palette]
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const paper = document.createElement('canvas')
   let phase = 0, shift = 0, frame = 0, visible = true
 
   const hero = terrain.closest('section')
-  let position, target, drag, ringTransform
+  let position, drag, ringTransform, pointAt
+  let lastTime, freeTarget = null, hover = null
+  const progress = () => .5 - .5 * Math.cos(phase * 2)
+  const release = () => { hover = null }
   let start, span
   const ringRadius = index => .15 + index * .15
   const orangeRing = 3
@@ -49,37 +84,61 @@ export function mountTerrain(terrain, { palette = 'dark', artworkScale, parallax
       const bounds = hero.getBoundingClientRect()
       return { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
     }
+    const options = { signal: listeners.signal }
+    resetButton?.addEventListener('click', () => {
+      freeTarget = drag = null
+      release()
+      resetButton.hidden = true
+      paint()
+    }, options)
+    hero.addEventListener('pointerleave', release, options)
+    window.addEventListener('blur', release, options)
+    window.addEventListener('scroll', release, { ...options, passive: true, capture: true })
     orb.addEventListener('pointerdown', event => {
       if (drag || event.button !== 0 || !position) return
+      release()
       const cursor = point(event)
       drag = { start: cursor, moved: false, id: event.pointerId, x: position.x - cursor.x, y: position.y - cursor.y }
       orb.setPointerCapture(event.pointerId)
-    }, { signal: listeners.signal })
+    }, options)
     hero.addEventListener('pointermove', event => {
-      if (drag && event.pointerId !== drag.id) return
-      if (!drag && !target) return
+      if (!position || (drag && event.pointerId !== drag.id)) return
+      if (!drag && (event.pointerType !== 'mouse' || event.buttons)) return release()
       const cursor = point(event)
+      if (!drag && !freeTarget) {
+        if (reduced.matches) return
+        // Use a wider exit radius so the orb doesn't flicker between modes.
+        const distance = Math.hypot(cursor.x - position.x, cursor.y - position.y)
+        hover = distance <= (hover === null ? 80 : 120) ? nearestProgress(pointAt, cursor) : null
+        return
+      }
       if (drag && !drag.moved) {
         if (Math.hypot(cursor.x - drag.start.x, cursor.y - drag.start.y) < 4) return
         drag.moved = true
+        if (resetButton) resetButton.hidden = false
       }
-      target = {
+      // Once dragged off the orbit, follow beside the pointer after release.
+      freeTarget = {
         x: clamp(cursor.x + (drag ? drag.x : 22), hero.clientWidth),
         y: clamp(cursor.y + (drag ? drag.y : 22), hero.clientHeight)
       }
       if (drag || reduced.matches) {
-        position = { ...target }
+        position = { ...freeTarget }
         paint()
       }
-    }, { signal: listeners.signal })
-    orb.addEventListener('lostpointercapture', () => { drag = null }, { signal: listeners.signal })
+    }, options)
+    orb.addEventListener('lostpointercapture', event => {
+      if (event.pointerId !== drag?.id) return
+      drag = null
+    }, options)
   }
 
   function field() {
-    if (target) {
-      for (const point of [target, position]) {
-        point.x = clamp(point.x, hero.clientWidth)
-        point.y = clamp(point.y, hero.clientHeight)
+    release()
+    if (freeTarget) {
+      for (const p of [freeTarget, position]) {
+        p.x = clamp(p.x, hero.clientWidth)
+        p.y = clamp(p.y, hero.clientHeight)
       }
     }
     const { ctx: display, w, h } = surface(terrain)
@@ -144,6 +203,8 @@ export function mountTerrain(terrain, { palette = 'dark', artworkScale, parallax
     }
     ctx.globalAlpha=1
     pulse.forEach((v,i)=>{
+      // Only the standalone prototype outlines all six bands.
+      if (orb && i !== orangeRing) return
       const radius=ringRadius(i)
       ctx.beginPath();ctx.arc(0,0,radius,0,tau)
       ctx.strokeStyle=i===orangeRing?'#ff9d68':colors.ring
@@ -154,14 +215,25 @@ export function mountTerrain(terrain, { palette = 'dark', artworkScale, parallax
     })
     if (orb) {
       // Use the final displayed coordinates, including the canvas compositing scale.
-      const composite = terrain.getContext('2d').getTransform().multiply(ringTransform)
       const bounds = terrain.getBoundingClientRect()
       const heroBounds = hero.getBoundingClientRect()
+      const displayScale = display.getTransform()
+      const composite = new DOMMatrix()
+        .translate(bounds.left - heroBounds.left, bounds.top - heroBounds.top)
+        .scale(bounds.width / terrain.width, bounds.height / terrain.height)
+        .multiply(displayScale).multiply(ringTransform)
+      const r = ringRadius(orangeRing)
+      const atAngle = angle => {
+        const x = r * Math.cos(angle), y = r * Math.sin(angle)
+        return {
+          x: composite.a*x + composite.c*y + composite.e + shift * bounds.width * .012 * displayScale.a,
+          y: composite.b*x + composite.d*y + composite.f
+        }
+      }
+      pointAt = t => atAngle(start + t * span)
       const inside = angle => {
-        const r = ringRadius(orangeRing)
-        const point = composite.transformPoint({ x: r*Math.cos(angle), y: r*Math.sin(angle) })
-        const x = bounds.left + point.x * bounds.width / terrain.width
-        const y = bounds.top + point.y * bounds.height / terrain.height
+        const p = atAngle(angle)
+        const x = p.x + heroBounds.left, y = p.y + heroBounds.top
         return x > Math.max(bounds.left, heroBounds.left)+12 && x < Math.min(bounds.right, heroBounds.right)-12 &&
           y > Math.max(bounds.top, heroBounds.top)+12 && y < Math.min(bounds.bottom, heroBounds.bottom)-12
       }
@@ -177,42 +249,33 @@ export function mountTerrain(terrain, { palette = 'dark', artworkScale, parallax
         span = Math.max(0, best-1)*tau/360
       }
     }
-    paint()
+    paint(true)
   }
-  function paint(){
+  function paint(redraw = false){
     if (!ringTransform) return
     const ctx=terrain.getContext('2d'),w=terrain.width,h=terrain.height
-    ctx.clearRect(0,0,w,h)
     const dx=shift*w*.012
-    ctx.drawImage(paper,dx,0)
+    // The homepage animates a separate DOM orb over a static canvas.
+    if (redraw || !orb || parallax) {
+      ctx.clearRect(0,0,w,h)
+      ctx.drawImage(paper,dx,0)
+    }
     const s = Math.min(w*.50,h*.66)
-    // Before the first drag, sweep between the two ends of the painted orange accent.
-    const a = orb ? start + span * (.5 - .5 * Math.cos(phase * 2)) : phase - .98
-    const radiusOnField = ringRadius(orangeRing)
-    const point = ringTransform.transformPoint({ x: radiusOnField*Math.cos(a), y: radiusOnField*Math.sin(a) })
-    const px = point.x + dx, py = point.y
     if (orb) {
-      const scale = terrain.clientWidth / w
-      if (!target) {
-        const canvasBounds = terrain.getBoundingClientRect()
-        const heroBounds = hero.getBoundingClientRect()
-        const display = ctx.getTransform().transformPoint({ x: px, y: py })
-        position = {
-          x: canvasBounds.left - heroBounds.left + display.x * canvasBounds.width / w,
-          y: canvasBounds.top - heroBounds.top + display.y * canvasBounds.height / h
-        }
-      } else if (target && !drag) {
-        position.x += (target.x - position.x) * .065
-        position.y += (target.y - position.y) * .065
-      }
-      if (position) {
-        orb.style.left = position.x + 'px'
-        orb.style.top = position.y + 'px'
-        orb.style.setProperty('--orb-radius', s * coreScale * scale + 'px')
-        orb.style.setProperty('--halo-radius', s * glowScale * scale + 'px')
+      if (!drag && !freeTarget) position = pointAt(progress())
+      orb.style.left = position.x + 'px'
+      orb.style.top = position.y + 'px'
+      if (redraw) {
+        const scale = terrain.clientWidth / w
+        orb.style.setProperty('--orb-radius', Math.max(2.75, s * coreScale * scale) + 'px')
+        orb.style.setProperty('--halo-radius', Math.max(10, s * glowScale * scale) + 'px')
       }
       return
     }
+    const a = phase - .98
+    const radiusOnField = ringRadius(orangeRing)
+    const point = ringTransform.transformPoint({ x: radiusOnField*Math.cos(a), y: radiusOnField*Math.sin(a) })
+    const px = point.x + dx, py = point.y
     const radius = s * glowScale
     const glow=ctx.createRadialGradient(px,py,0,px,py,radius)
     glow.addColorStop(0,'#fff3cd');glow.addColorStop(.12,'#ffae66');glow.addColorStop(.38,'#ff874268');glow.addColorStop(1,'#ff874200')
@@ -230,10 +293,34 @@ export function mountTerrain(terrain, { palette = 'dark', artworkScale, parallax
   }
   function animate(time){
     if(!visible || reduced.matches || document.hidden){frame=0;return}
-    phase=time*.00023*speed
-    paint();frame=requestAnimationFrame(animate)
+    const dt = lastTime === undefined ? 0 : Math.min(64, time - lastTime)
+    lastTime = time
+    if (!orb) phase = time * .00023 * speed
+    else if (!drag && pointAt) {
+      if (freeTarget) {
+        // Match the original 6.5% per frame at 60 Hz on any refresh rate.
+        const blend = 1 - Math.pow(1 - .065, dt * 60 / 1000)
+        position.x += (freeTarget.x - position.x) * blend
+        position.y += (freeTarget.y - position.y) * blend
+      } else if (hover !== null) {
+        // Ease along the curve, never across the chord between two points.
+        const t = progress()
+        phase = phaseAt(t + (hover - t) * (1 - Math.exp(-dt / 180)), phase)
+      } else {
+        phase = (phase + dt * .00023 * speed) % Math.PI
+      }
+    }
+    paint()
+    frame = requestAnimationFrame(animate)
   }
-  function motion(){cancelAnimationFrame(frame);frame=0;if(visible&&!document.hidden&&!reduced.matches)frame=requestAnimationFrame(animate);else paint()}
+  function motion(){
+    cancelAnimationFrame(frame)
+    frame = 0
+    lastTime = undefined
+    release()
+    if (visible && !document.hidden && !reduced.matches) frame = requestAnimationFrame(animate)
+    else paint()
+  }
 
   const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; motion() })
   observer.observe(terrain)
@@ -246,6 +333,8 @@ export function mountTerrain(terrain, { palette = 'dark', artworkScale, parallax
   if (parallax) plate.addEventListener('pointermove', move)
   const resize = new ResizeObserver(field)
   resize.observe(terrain, { box: 'devicePixelContentBoxSize' in ResizeObserverEntry.prototype ? 'device-pixel-content-box' : 'content-box' })
+  // Above 1920px the canvas recentres without changing its own dimensions.
+  if (orb && hero) resize.observe(hero)
   function setPalette(/** @type {'light' | 'dark'} */ next) {
     if (colors === palettes[next]) return
     colors = palettes[next]

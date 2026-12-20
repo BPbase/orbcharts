@@ -12,7 +12,7 @@ export async function HomeHero({ variant = 'field' }: { variant?: 'field' | 'orb
 
   return (
     <section className={orbit ? "relative overflow-hidden" : styles.hero}>
-      {orbit ? <HeroBackground /> : <FieldBackground />}
+      {orbit ? <HeroBackground /> : <FieldBackground returnLabel={t('returnOrb')} />}
       <div className={orbit ? "relative mx-auto flex max-w-3xl flex-col items-center px-4 py-24 text-center sm:py-32 md:py-40" : styles.copy}>
         <h1 className="text-5xl font-bold tracking-tight sm:text-6xl md:text-7xl">OrbCharts</h1>
         <p className={orbit ? "mt-4 text-xl font-medium sm:text-2xl" : styles.subtitle}>{t('subtitle')}</p>
