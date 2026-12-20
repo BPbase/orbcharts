@@ -46,3 +46,18 @@ export function deepMergePatch(
   }
   return result
 }
+
+/**
+ * 判斷路徑是否落在「設定樹」內（範例設定與編輯 patch 合併後的結果）。
+ * - 路徑完整存在：該欄位有設定，或該物件底下有欄位被設定
+ * - 途中遇到陣列或非物件值：整個陣列或簡寫值被設定，底下的欄位一併視為已設定
+ */
+export function isMarkedPath(tree: unknown, path: TreePath): boolean {
+  let node = tree
+  for (const key of path) {
+    if (node === null || typeof node !== 'object' || Array.isArray(node)) return true
+    if (!Object.hasOwn(node, key)) return false
+    node = (node as Record<string | number, unknown>)[key]
+  }
+  return true
+}

@@ -19,13 +19,14 @@ import {
   deepMergePatch,
   type TreePath,
 } from '@/lib/playground/object-utils'
-import type { ExampleData } from '@/lib/examples/types'
+import type { ExampleData, ExampleSpec } from '@/lib/examples/types'
 import { usePalette } from '@/components/examples/usePalette'
 import { PaletteControls } from '@/components/examples/DemoThemes'
 import { DemoThemeContext } from '@/components/examples/DemoThemeContext'
 import { ExampleSwitcher } from './ExampleSwitcher'
 import {
   PanelTabs,
+  type PlaygroundMarks,
   type PlaygroundReadback,
   type TabKey,
   type TreeSection,
@@ -34,8 +35,20 @@ import {
 const MIN_RATIO = 0.2
 const MAX_RATIO = 0.5
 
+/**
+ * 範例設定檔與結構化編輯 patch 合併成的設定樹，供面板以底色標示非預設的欄位。
+ * 範例的主題是整組預設主題，不逐欄標示；Theme 只標示深色模式的 colorScheme 與使用者編輯過的欄位。
+ */
+function buildMarks(spec: ExampleSpec, patches: CodegenPatches, mode: string): PlaygroundMarks {
+  return {
+    encoding: deepMergePatch(spec.chart.encoding ?? {}, patches.encoding ?? {}),
+    theme: deepMergePatch(mode === 'dark' ? { colorScheme: 'dark' } : {}, patches.theme ?? {}),
+    params: spec.chart.plugins.map((plugin, i) => deepMergePatch(plugin.params ?? {}, patches.params?.[i] ?? {})),
+  }
+}
+
 /** 自圖表實例讀回 Encoding/Theme/各 Plugin Params（含所有函式庫預設值） */
-function buildReadback(result: SandboxResult): PlaygroundReadback | null {
+function buildReadback(result: SandboxResult, marks: PlaygroundMarks | null): PlaygroundReadback | null {
   if (!result.chart) return null
   const counts: Record<string, number> = {}
   const params = result.plugins.map((p) => {
@@ -53,6 +66,7 @@ function buildReadback(result: SandboxResult): PlaygroundReadback | null {
     encoding: result.chart.getEncoding(),
     theme: result.chart.getTheme(),
     params,
+    marks,
   }
 }
 
@@ -68,7 +82,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
 
   const { palette, mode, theme, ready } = usePalette()
   const expression = themeExpression(palette.id, mode)
-  const selection = useRef({ palette, expression })
+  const selection = useRef({ palette, expression, mode })
   const modeSuffix = useRef('')
   const spec = useMemo(() => getExampleById(exampleId) ?? defaultExample, [exampleId])
   const exampleTitle = tDemo(`Examples.${spec.titleKey}`)
@@ -97,7 +111,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
   }, [])
 
   /** 執行程式碼：destroy 舊圖 → 沙盒執行 → 讀回實例狀態刷新面板 */
-  const run = useCallback((codeToRun: string) => {
+  const run = useCallback((codeToRun: string, marks: PlaygroundMarks | null) => {
     const el = chartElRef.current
     if (!el) return
     try {
@@ -120,7 +134,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
     if (result.capturedData) setData(result.capturedData)
 
     if (result.chart) {
-      setReadback(buildReadback(result))
+      setReadback(buildReadback(result, marks))
     } else {
       setReadback(null)
     }
@@ -130,7 +144,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
 
   /** 還原範例：回到設定檔初始狀態 */
   const handleReset = useCallback(() => {
-    selection.current = { palette, expression }
+    selection.current = { palette, expression, mode }
     modeSuffix.current = ''
     patchesRef.current = {}
     const initialCode = generateExampleCode(spec, { mode: 'playground', themeExpression: expression })
@@ -138,8 +152,8 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
     lastGeneratedCodeRef.current = initialCode
     setCode(initialCode)
     setConsoleEntries([])
-    run(initialCode)
-  }, [spec, run, palette, expression])
+    run(initialCode, buildMarks(spec, {}, mode))
+  }, [spec, run, palette, expression, mode])
 
   // 初次載入與切換範例時讀取最新外觀，後續切換外觀不重建圖表。
   const initialize = useEffectEvent(handleReset)
@@ -242,8 +256,9 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
         console.warn('[playground] tree edit apply failed:', err)
       }
 
-      // 自實例讀回，面板永遠反映真實狀態
-      setReadback(buildReadback(result))
+      // 自實例讀回，面板永遠反映真實狀態；程式碼手動改過時無法判斷設定來源，不標示
+      const generated = codeRef.current === lastGeneratedCodeRef.current
+      setReadback(buildReadback(result, generated ? buildMarks(spec, patches, selection.current.mode) : null))
 
       if (codeRef.current !== lastGeneratedCodeRef.current) {
         if (appendStatement) {
@@ -269,7 +284,7 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
   useEffect(() => {
     if (!ready || selection.current.expression === expression) return
     const paletteChanged = selection.current.palette !== palette
-    selection.current = { palette, expression }
+    selection.current = { palette, expression, mode }
     const result = resultRef.current
     if (!result?.chart) return
     const patches = patchesRef.current
@@ -280,9 +295,10 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
       result.chart.updateTheme({ colorScheme: mode })
       delete patches.theme?.colorScheme
     }
-    setReadback(buildReadback(result))
+    const edited = codeRef.current !== lastGeneratedCodeRef.current
+    setReadback(buildReadback(result, edited ? null : buildMarks(spec, patches, mode)))
 
-    if (codeRef.current !== lastGeneratedCodeRef.current) {
+    if (edited) {
       // 不解析或改寫使用者的程式。連續切換時只替換自己追加的最後一行。
       const source = codeRef.current
       const suffix = modeSuffix.current
@@ -299,8 +315,9 @@ export function PlaygroundShell({ exampleId }: { exampleId: string }) {
   /** 重新繪圖：以目前編輯器內容重新執行 */
   const handleRerun = useCallback(() => {
     setConsoleEntries([])
-    run(code)
-  }, [code, run])
+    // 與上次產生的程式碼相同時，設定來源仍可由設定檔與 patch 判斷
+    run(code, code === lastGeneratedCodeRef.current ? buildMarks(spec, patchesRef.current, selection.current.mode) : null)
+  }, [code, run, spec])
 
   // 分隔線拖曳（桌機）
   const handleDividerPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {

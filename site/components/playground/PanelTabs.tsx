@@ -33,6 +33,15 @@ export interface PlaygroundReadback {
   theme: unknown
   /** 與 spec.chart.plugins 順序對應；key = plugin 顯示名稱（重複時加序號） */
   params: { key: string; value: unknown }[]
+  /** 範例設定與已編輯欄位的設定樹，用於底色標示；程式碼經手動修改後無法判斷，為 null */
+  marks: PlaygroundMarks | null
+}
+
+export interface PlaygroundMarks {
+  encoding: unknown
+  theme: unknown
+  /** 與 params 同索引 */
+  params: unknown[]
 }
 
 export interface PanelTabsProps {
@@ -104,11 +113,10 @@ export function PanelTabs({
 
         {activeTab === 'encoding' && (
           <div className="flex h-full min-h-0 flex-col">
-            <p className="shrink-0 border-b bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-              {t('Editor.hint')}
-            </p>
+            <EditorHint text={t('Editor.hint')} marked={!!readback?.marks} />
             <ObjectTreeEditor
               value={readback?.encoding ?? {}}
+              marks={readback?.marks?.encoding}
               onEdit={(path, value) => onTreeEdit('encoding', 0, path, value)}
               hintLookup={encodingHintLookup}
               docsHref={getParamDocsHref(ENCODING_HINTS)}
@@ -121,11 +129,10 @@ export function PanelTabs({
 
         {activeTab === 'theme' && (
           <div className="flex h-full min-h-0 flex-col">
-            <p className="shrink-0 border-b bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-              {t('Editor.hint')}
-            </p>
+            <EditorHint text={t('Editor.hint')} marked={!!readback?.marks} />
             <ObjectTreeEditor
               value={readback?.theme ?? {}}
+              marks={readback?.marks?.theme}
               onEdit={(path, value) => onTreeEdit('theme', 0, path, value)}
               hintLookup={themeHintLookup}
               docsHref={getParamDocsHref(THEME_HINTS)}
@@ -138,9 +145,7 @@ export function PanelTabs({
 
         {activeTab === 'params' && (
           <div className="flex h-full min-h-0 flex-col">
-            <p className="shrink-0 border-b bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-              {t('Editor.paramsHint')}
-            </p>
+            <EditorHint text={t('Editor.paramsHint')} marked={!!readback?.marks} />
             <div className="min-h-0 flex-1 overflow-auto">
               {(readback?.params ?? []).map((plugin, pluginIndex) => (
                 <section key={`${plugin.key}-${pluginIndex}`} className="border-b last:border-0">
@@ -149,6 +154,7 @@ export function PanelTabs({
                   </h4>
                   <ObjectTreeEditor
                     value={plugin.value}
+                    marks={readback?.marks?.params[pluginIndex]}
                     hideRoot
                     defaultOpenDepth={0}
                     onEdit={(path, value) => onTreeEdit('params', pluginIndex, path, value)}
@@ -184,6 +190,20 @@ export function PanelTabs({
 
         {activeTab === 'info' && <InfoPanel spec={spec} exampleTitle={exampleTitle} />}
       </div>
+    </div>
+  )
+}
+
+/** 樹編輯器上方的說明，附底色標示的圖例；無法判斷設定來源時說明原因 */
+function EditorHint({ text, marked }: { text: string; marked: boolean }) {
+  const t = useTranslations('Playground')
+  return (
+    <div className="shrink-0 space-y-1 border-b bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+      <p>{text}</p>
+      <p className="flex items-center gap-1.5">
+        {marked && <span aria-hidden="true" className="inline-block h-3 w-5 shrink-0 rounded-sm bg-brand/10 ring-1 ring-brand/30" />}
+        {t(marked ? 'Editor.marked' : 'Editor.unmarked')}
+      </p>
     </div>
   )
 }
