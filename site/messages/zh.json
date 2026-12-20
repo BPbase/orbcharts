@@ -47,6 +47,9 @@
       "code": "目前設定"
     },
     "companyTable": {
+      "edit": "編輯資料",
+      "done": "完成",
+      "shared": "三個範例共用這份資料，修改後即時更新。",
       "entities": "公司",
       "edges": "持股關係",
       "treeGroups": "樹狀節點",

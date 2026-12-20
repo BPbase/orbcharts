@@ -1,0 +1,59 @@
+.scroll { max-height: 55svh; overflow: auto; }
+
+.rail {
+  position: absolute;
+  inset: var(--start) 0 auto auto;
+  height: var(--travel);
+  width: 44px;
+  z-index: 25;
+  pointer-events: none;
+}
+.trigger {
+  position: sticky;
+  top: calc(53dvh - 53px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 32px;
+  min-height: 106px;
+  margin-left: auto;
+  padding: 10px 0 8px;
+  border-radius: 10px 0 0 10px;
+  background: var(--brand);
+  color: var(--brand-foreground);
+  box-shadow: 0 3px 12px #21188f29;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 2px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* 保留 44px 可點寬度，視覺上只佔用右側 32px。 */
+.trigger::before { content: ''; position: absolute; inset: 0 0 0 -12px; }
+.trigger span { writing-mode: vertical-rl; }
+.trigger:lang(en) span { letter-spacing: .5px; }
+.trigger:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.trigger:active { filter: brightness(.87); }
+.rail[inert] .trigger, .trigger[aria-expanded="true"] { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .trigger { transition: opacity .18s; }
+}
+
+@media (width < 64rem) {
+  .scroll { flex: 1; min-height: 0; max-height: none; overscroll-behavior: contain; }
+  .scroll :is(input, select) { font-size: 16px; }
+  .scroll input[type="number"] { width: 60px; }
+  .scroll input[type="text"] { width: 108px; }
+  .scroll th { font-size: 13px; }
+  .scroll td { padding-block: 5px; }
+  .scroll :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+  }
+  .scroll th:first-child { background: var(--muted); }
+}

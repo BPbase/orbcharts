@@ -47,6 +47,9 @@
       "code": "Current configuration"
     },
     "companyTable": {
+      "edit": "Edit data",
+      "done": "Done",
+      "shared": "Edits update all three examples.",
       "entities": "Companies",
       "edges": "Equity links",
       "treeGroups": "Tree nodes",
