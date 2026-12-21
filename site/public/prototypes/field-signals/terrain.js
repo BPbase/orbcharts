@@ -15,9 +15,14 @@ const palettes = {
   light: {
     fine: [149, 140, 203], bold: [117, 96, 214], ring: '#846be9',
     inner: { fine: [120, 103, 205], bold: [87, 62, 204] },
-    fineAlpha: .75, boldAlpha: .96, shading: .64, radialStrength: .6,
+    fineAlpha: .68, boldAlpha: .85, shading: .64, radialStrength: .6,
+    orbit: '#e54d08', accent: '#cf4000',
   },
-  dark: { fine: [116, 102, 187], bold: [172, 148, 255], ring: '#b09cff', fineAlpha: 1, boldAlpha: 1, shading: 0 },
+  dark: {
+    fine: [116, 102, 187], bold: [172, 148, 255], ring: '#b09cff',
+    fineAlpha: 1, boldAlpha: 1, shading: 0,
+    orbit: '#ff9d68', accent: '#ff8742',
+  },
 }
 
 function smoothstep(value) {
@@ -33,6 +38,36 @@ export function rippleWeights(radius, amplitude) {
 
 const ripplePeriod = 12800
 const rippleInterval = 1000 / 30
+const samples = 310
+const halfWidth = 1.35
+const crestSwing = .05
+const flowHeight = .0042
+const maxLift = .07 // .065 per crest, with room for overlapping tails
+const primaryWave = .009
+const secondaryWave = .003
+
+// Clip the projected baseline once per row. Include all possible crest heights,
+// the small surface waves and the full ripple cycle, even when starting at a trough.
+export function visibleSamples(y, matrix, width, height, amplitude) {
+  const displacement = maxLift + primaryWave + secondaryWave + amplitude * (maxLift * crestSwing + flowHeight)
+  let left = -halfWidth, right = halfWidth
+  function clip(slope, offset, vertical, size) {
+    // Reserve room for stroke joins and antialiasing in canvas pixels.
+    const pad = displacement * Math.abs(vertical) + .015 * Math.hypot(slope, vertical) + 2
+    if (slope === 0) return offset >= -pad && offset <= size + pad
+    const start = (-pad - offset) / slope
+    const end = (size + pad - offset) / slope
+    left = Math.max(left, Math.min(start, end))
+    right = Math.min(right, Math.max(start, end))
+    return left <= right
+  }
+  const { a, b, c, d, e, f } = matrix
+  if (!clip(a, c*y + e, c, width) || !clip(b, d*y + f, d, height)) return null
+  // Round outwards so a line crossing the edge keeps both endpoints.
+  const first = Math.floor((left / (2 * halfWidth) + .5) * samples)
+  const last = Math.ceil((right / (2 * halfWidth) + .5) * samples)
+  return { first, last }
+}
 
 // Find the nearest position on the visible, projected arc in CSS pixels.
 // A coarse pass also handles a cursor dragged well outside the ellipse.
@@ -84,7 +119,8 @@ export function mountTerrain(terrain, {
   const release = () => { hover = null }
   let start, span
   const ringRadius = index => .15 + index * .15
-  const orangeRing = 3
+  // The homepage follows the outermost crest. Keep the six-ring prototype intact.
+  const orangeRing = orb ? pulse.length - 1 : 3
   const arcStart = index => -1.5 + index * .16
   const arcSpan = .58
   const clamp = (value, max) => Math.max(12, Math.min(max - 12, value))
@@ -143,7 +179,7 @@ export function mountTerrain(terrain, {
     }, options)
   }
 
-  function drawRings(ctx) {
+  function drawRings(ctx, orbitWidth) {
     ctx.globalAlpha = 1
     pulse.forEach((v, i) => {
       // Only the standalone prototype outlines all six bands.
@@ -151,12 +187,12 @@ export function mountTerrain(terrain, {
       const radius = ringRadius(i)
       ctx.beginPath()
       ctx.arc(0, 0, radius, 0, tau)
-      ctx.strokeStyle = i === orangeRing ? '#ff9d68' : colors.ring
-      ctx.lineWidth = .0025
+      ctx.strokeStyle = i === orangeRing ? colors.orbit : colors.ring
+      ctx.lineWidth = i === orangeRing ? orbitWidth : .0025
       ctx.stroke()
       ctx.beginPath()
       ctx.arc(0, 0, radius, arcStart(i), arcStart(i) + arcSpan)
-      ctx.strokeStyle = i === orangeRing ? '#ff8742' : '#9587ff'
+      ctx.strokeStyle = i === orangeRing ? colors.accent : '#9587ff'
       ctx.lineWidth = .007 + v * .00017
       ctx.stroke()
     })
@@ -174,7 +210,7 @@ export function mountTerrain(terrain, {
     // The static version and the parallax prototype keep their original bitmap cache.
     const waves = orb && !parallax && rippleAmplitude > 0 && !reduced.matches
     const lines = waves ? [] : null
-    const bands = waves ? pulse.map((_, i) => rippleWeights(ringRadius(i), .05)) : null
+    const bands = waves ? pulse.map((_, i) => rippleWeights(ringRadius(i), crestSwing)) : null
     paper.width = waves ? 0 : terrain.width
     paper.height = waves ? 0 : terrain.height
     const ctx = waves ? display : paper.getContext('2d')
@@ -186,16 +222,21 @@ export function mountTerrain(terrain, {
       if (!waves) display.resetTransform()
     }
     const s = Math.min(w*.50,h*.66)
+    // On white, keep the orbit legible even when the artwork shrinks on mobile.
+    const scale = s * (artworkScale ?? 1)
+    const orbitWidth = colors === palettes.light && scale > 0 ? Math.max(.0025, 1.8 / scale) : .0025
     ctx.translate(w*.53,h*.53)
     ctx.scale(s,s)
     ctx.transform(.96,-.25,.36,.62,0,0)
     ringTransform = ctx.getTransform()
     if (waves) display.resetTransform()
     // Engraved parallel furrows bend around each band of flattened wheat.
-    const samples = 310
-    const halfWidth = 1.35
     for(let row=-132;row<=132;row++){
       const y=row/112
+      const range = parallax ? { first: 0, last: samples }
+        : visibleSamples(y, ringTransform, terrain.width, terrain.height, waves ? rippleAmplitude : 0)
+      if (!range) continue
+      const { first, last } = range
       const bold = row % 5 === 0
       const weight = bold ? 'bold' : 'fine'
       const color = colors[weight]
@@ -203,9 +244,10 @@ export function mountTerrain(terrain, {
       const alpha = (.32 + .40 * (1 - Math.abs(row) / 133)) * (bold ? colors.boldAlpha : colors.fineAlpha)
       const shade = inner ? ctx.createLinearGradient(-halfWidth, 0, halfWidth, 0) : null
       // Store x, base y and two weights together. No per-point allocations during playback.
-      const points = waves ? new Float64Array((samples + 1) * 4) : null
+      const points = waves ? new Float64Array((last - first + 1) * 4) : null
       if (!points) ctx.beginPath()
-      for(let k=0;k<=samples;k++){
+      for(let k=first;k<=last;k++){
+        // Keep the original coordinates for both geometry and gradient stops.
         const t = k / samples
         const x = (t - .5) * (2 * halfWidth)
         const r=Math.hypot(x,y)
@@ -234,14 +276,15 @@ export function mountTerrain(terrain, {
           const opacity = Math.min(1, Math.max(0, alpha * depth * (1 + colors.shading * light)))
           shade.addColorStop(t, `rgba(${rgb},${opacity})`)
         }
-        const yy=y-lift+.009*Math.sin(7*x+2*y)+.003*Math.cos(13*x-y)
+        const yy = y - lift + primaryWave * Math.sin(7*x + 2*y) + secondaryWave * Math.cos(13*x - y)
         if (points) {
-          const flow = rippleWeights(r, .0042 * smoothstep((1.52 - r) / .6))
-          points[k*4] = x
-          points[k*4+1] = yy
-          points[k*4+2] = sin + flow.sin
-          points[k*4+3] = cos + flow.cos
-        } else if (k === 0) ctx.moveTo(x, yy)
+          const flow = rippleWeights(r, flowHeight * smoothstep((1.52 - r) / .6))
+          const index = (k - first) * 4
+          points[index] = x
+          points[index+1] = yy
+          points[index+2] = sin + flow.sin
+          points[index+3] = cos + flow.cos
+        } else if (k === first) ctx.moveTo(x, yy)
         else ctx.lineTo(x, yy)
       }
       const style = { strokeStyle: shade ?? `rgb(${color})`, globalAlpha: shade ? 1 : alpha, lineWidth: bold ? .003 : .0018 }
@@ -267,11 +310,11 @@ export function mountTerrain(terrain, {
         Object.assign(display, style)
         display.stroke()
       }
-      drawRings(display)
+      drawRings(display, orbitWidth)
       display.restore()
     } : null
     if (drawRipples) drawRipples()
-    else drawRings(ctx)
+    else drawRings(ctx, orbitWidth)
     if (orb) {
       // Use the final displayed coordinates, including the canvas compositing scale.
       const bounds = terrain.getBoundingClientRect()

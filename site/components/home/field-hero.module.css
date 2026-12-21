@@ -93,7 +93,8 @@
 }
 .orb:active { cursor: grabbing; }
 .orb::after {
-  --falloff: calc(var(--halo-radius) * 1.6);
+  --core: max(4.6px, calc(var(--orb-radius) * 1.21));
+  --falloff: max(16px, calc(var(--halo-radius) * 1.28));
   content: '';
   position: absolute;
   top: 50%;
@@ -103,6 +104,15 @@
   border-radius: 50%;
   width: calc(var(--falloff) * 2);
   aspect-ratio: 1;
+  background: radial-gradient(circle at center,
+    #fffce4 0, #ffcf85 calc(var(--core) * .31), #ff7922 calc(var(--core) * .62),
+    #f45506 calc(var(--core) * .84), #cf4000 var(--core),
+    rgb(255 102 15 / 43%) calc(var(--core) + .7px),
+    rgb(255 126 31 / 22%) calc(var(--falloff) * .51),
+    rgb(255 128 31 / 0%) var(--falloff));
+}
+:global(.dark) .orb::after {
+  --falloff: calc(var(--halo-radius) * 1.6);
   background: radial-gradient(circle at center,
     #fffce4 0, #ffcf85 calc(var(--orb-radius) * .52), #ff843d var(--orb-radius),
     rgb(255 126 37 / 55%) calc(var(--orb-radius) + .75px),
