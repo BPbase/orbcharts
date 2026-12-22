@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { nearestProgress, phaseAt, rippleWeights, tau, visibleSamples } from '../public/prototypes/field-signals/terrain.js'
+import { createSweep, nearestProgress, phaseAt, visibleSamples } from '../public/prototypes/field-signals/terrain.js'
 
-test('裁掉畫布外的整列，保留穿越兩側邊界的線段和漣漪可能進入的列', () => {
+test('裁掉畫布外的整列，保留穿越兩側邊界的線段和隆起後可能進入的列', () => {
   const matrix = { a: 1000, b: 0, c: 0, d: 1000, e: 400, f: 300 }
-  const range = y => visibleSamples(y, matrix, 800, 600, 1.2)
+  const range = y => visibleSamples(y, matrix, 800, 600)
   assert.equal(range(-.5), null)
   assert.equal(range(.5), null)
-  assert.ok(range(.4))
-  assert.equal(visibleSamples(.4, matrix, 800, 600, 0), null)
+  assert.ok(range(.39))
+  assert.equal(range(.4), null)
   const { first, last } = range(0)
   assert.ok(first > 0 && last < 310)
   assert.ok((first / 310 - .5) * 2.7 <= -.4)
@@ -22,7 +22,7 @@ test('斜向投影的裁切範圍涵蓋手機與桌面上可見的波峰和波�
     let total = 0
     for (let row = -132; row <= 132; row++) {
       const y = row / 112
-      const range = visibleSamples(y, m, width, height, 1.2)
+      const range = visibleSamples(y, m, width, height)
       if (range) total += range.last - range.first + 1
       for (let k = 0; k <= 310; k++) {
         const x = (k / 310 - .5) * 2.7
@@ -39,16 +39,30 @@ test('斜向投影的裁切範圍涵蓋手機與桌面上可見的波峰和波�
   }
 })
 
-test('環狀漣漪由內向外傳播，快取的係數保留波幅與週期', () => {
-  const height = (radius, angle) => {
-    const { sin, cos } = rippleWeights(radius, .0042)
-    return 1.2 * (sin * Math.sin(angle) + cos * Math.cos(angle))
+test('掃描從平面開始，沿圓心到光點的射線延伸，離開範圍後回落', () => {
+  const start = createSweep(60, 80, 27, 420, 32)
+  assert.equal(start(60, 80, 0), 0)
+  const sweep = createSweep(60, 80, 27, 1100, 32)
+  const rise = sweep(60, 80, 0)
+  assert.ok(rise > 0 && rise < 1)
+  assert.equal(sweep(120, 160, 0), rise)
+  assert.equal(sweep(-60, -80, 0), 0)
+  assert.equal(sweep(84, 62, 0), 0)
+  assert.ok(sweep(72, 71, 0) < rise && sweep(72, 71, 0) > 0)
+  const remaining = sweep(84, 62, 1)
+  assert.ok(remaining < 1 && 1 - remaining < rise)
+  assert.equal(createSweep(0, 0, 27, 1100, 32)(0, 0, 1), remaining)
+})
+
+test('掃描寬度到達光點後維持固定，起伏依實際經過時間計算', () => {
+  const step = createSweep(100, 0, 27, 1200, 16)
+  assert.equal(step(0, 21, 0), 0)
+  assert.ok(step(100, 21, 0) > 0)
+  assert.equal(step(100, 21, 0), step(200, 21, 0))
+  const twice = createSweep(100, 0, 27, 1200, 32)
+  for (const y of [0, 15, 30]) {
+    assert.ok(Math.abs(step(100, y, step(100, y, .4)) - twice(100, y, .4)) < 1e-12)
   }
-  const crest = .3 * 11 + tau / 4
-  assert.ok(Math.abs(height(.3, crest) - .0042 * 1.2) < 1e-12)
-  assert.ok(height(.45, crest) < height(.3, crest))
-  assert.ok(Math.abs(height(.45, crest + .15 * 11) - height(.3, crest)) < 1e-12)
-  assert.ok(Math.abs(height(.3, crest + tau) - height(.3, crest)) < 1e-12)
 })
 
 test('在畫面座標上找橢圓弧的最近點，保留沿軌道的位置', () => {
