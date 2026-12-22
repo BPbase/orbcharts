@@ -49,7 +49,7 @@ export function SiteHeader() {
         <div className="flex flex-1 items-center justify-end sm:gap-1">
           <Button variant="ghost" size="icon" asChild>
             <a
-              href="https://github.com/BPbase/orbcharts"
+              href="https://github.com/upstairs0102/orbcharts"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"

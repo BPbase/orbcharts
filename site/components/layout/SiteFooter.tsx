@@ -50,7 +50,7 @@ export async function SiteFooter() {
           <p className="text-xs text-muted-foreground/70">
             {tFooter('licensePrefix')}
             <a
-              href="https://github.com/BPbase/orbcharts/blob/main/LICENSE"
+              href="https://github.com/upstairs0102/orbcharts/blob/main/LICENSE"
               target="_blank"
               rel="noopener noreferrer"
               className="underline underline-offset-2 hover:text-foreground transition-colors"

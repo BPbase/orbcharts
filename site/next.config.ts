@@ -13,12 +13,11 @@ const withMDX = createMDX({
   },
 })
 
-const BASE_PATH = '/orbcharts'
+// 部署於自訂網域 https://orbcharts.org 的根目錄，不需要路徑前綴
+const BASE_PATH = ''
 
 const nextConfig: NextConfig = {
   output: 'export',
-  // 部署於 GitHub Pages（project page）：<user-or-org>.github.io/orbcharts，
-  // 所有路由與 /_next 資源都需要 /orbcharts 前綴
   basePath: BASE_PATH,
   env: {
     NEXT_PUBLIC_BASE_PATH: BASE_PATH,
