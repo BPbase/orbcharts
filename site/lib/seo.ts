@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-export const siteUrl = 'https://bpbase.github.io/orbcharts'
+export const siteUrl = 'https://orbcharts.org'
 
 export function pageMetadata(locale: string, path: string, title: string, description?: string): Metadata {
   const url = (lang: string) => siteUrl + '/' + lang + path

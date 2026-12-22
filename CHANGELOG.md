@@ -15,6 +15,7 @@
 
 ### Changed
 
+- 官網網址改為 <https://orbcharts.org>，GitHub repo 移至 <https://github.com/upstairs0102/orbcharts>。舊官網 `bpbase.github.io/orbcharts` 不再提供，請更新書籤與連結。套件名稱與安裝方式不變。
 - 官網首頁 Hero 將橙色軌道與光點移到曲面最外圈。淺色模式淡化藍紫線條、加深橙色軌道並放大光點核心。深淺色模式都略過畫布外的曲面線段，減少漣漪動畫的繪製量。
 - 官網首頁 Hero 的深淺色曲面新增由內向外的環狀漣漪。捲出畫面或切換到其他分頁時，漣漪與光點一起暫停。系統偏好減少動態效果時沿用靜止曲面。
 - 官網首頁 Hero 保留單一橙色軌道，加強光暈與淺色曲面的線條對比，並讓曲面左緣自然淡出。滑鼠靠近時光點會沿軌道緩慢跟隨，移遠後繼續往返。拖曳離軌後仍可自由跟隨滑鼠，新增「讓光點回到軌道」按鈕。
@@ -35,7 +36,7 @@
 > **升級前請注意：本次例外在次版本引入破壞性變更。** 如果專案使用 `^5.0.0` 等允許自動升級的範圍，請在更新前檢查下列設定。
 
 - **TypeScript**　原先以 `ChartOptions` 表示完整設定的程式請改用 `ResolvedChartOptions`。新版 `ChartOptions` 用於建構圖表，只有 `theme` 必填，直接讀取 `options.size.width` 等欄位時可能出現型別錯誤。
-- **分面**　將 `separateSeries: true` 改為 `separateBy: 'series'`，`separateName: true` 改為 `separateBy: 'name'`。關閉分面改用 `'none'`。舊開關不再生效，同時按系列和名稱分面沒有等價替代。詳見[遷移指南](https://bpbase.github.io/orbcharts/zh/docs/guides/multi-chart-layout)。
+- **分面**　將 `separateSeries: true` 改為 `separateBy: 'series'`，`separateName: true` 改為 `separateBy: 'name'`。關閉分面改用 `'none'`。舊開關不再生效，同時按系列和名稱分面沒有等價替代。詳見[遷移指南](https://orbcharts.org/zh/docs/guides/multi-chart-layout)。
 - **強調效果**　NetworkPlot 預設選取一階鄰居，若只要單筆請指定 `styles.highlightTarget: 'datum'`。淡化方式與部分預設透明度也已改變，詳見 Changed。
 - **圖軸**　請核對格線、零值線、共用標題與留白，尤其是雙軸圖和手動調整過標題的圖表。舊的圖軸開關仍可使用，替代設定見 Deprecated。
 
@@ -72,7 +73,7 @@
 ### Deprecated
 
 - Core 保留舊型別別名。`RawDataColumn`、`DynamicDefaultRawDataFields`、`RenderDatumBase`、`ExtendableContext` 與 `PartialChartOptions` 依序改用 `RawDatum`、`DefaultRawFields`、`RenderDatum`、`ContextExtension` 與 `ChartOptions`。Layer 型別建議從 `@orbcharts/core` 或 `@orbcharts/core/types/Layer` 匯入，舊路徑 `types/Layers` 仍可使用。
-- `ValidatorRule<T>` 改用 `ValidatorRules<T>`，單一規則與驗證選項的型別改名詳見[型別遷移表](https://bpbase.github.io/orbcharts/zh/docs/api/typescript-types)。驗證規則物件的欄位與行為不變。
+- `ValidatorRule<T>` 改用 `ValidatorRules<T>`，單一規則與驗證選項的型別改名詳見[型別遷移表](https://orbcharts.org/zh/docs/api/typescript-types)。驗證規則物件的欄位與行為不變。
 
 - RacingPlot.ValueAxis 與 TimelinePlot.TimeAxis 的 `tickLineVisible`、`tickFullLine`、`tickLineDashArray` 替代方式同 GridPlot。PolarAxis 的 `tickVisible`、`tickColorType` 仍控制徑向文字，建議改用 `tickTextVisible`、`tickTextColorType`。
 - RangePlot 的 CategoryAxis、ValueAxis，RankPlot 的 CategoryAxis 和 ScatterPlot 的 XYAxes 保留舊開關及虛線設定，替代方式同 GridPlot。RankAxis 的 `seriesLabelPadding`、`seriesLabelColorType` 改用 `tickPadding`、`tickTextColorType`。
@@ -427,7 +428,7 @@ v5 移除 `CategoricalPlot`。將 `new CategoricalPlot()` 改為 `new GridPlot({
 
 ## [4.0.0] - 2026-08-28
 
-v4 正式版。詳細說明見 [GitHub Release](https://github.com/BPbase/orbcharts/releases/tag/v4.0.0)。
+v4 正式版。詳細說明見 [GitHub Release](https://github.com/upstairs0102/orbcharts/releases/tag/v4.0.0)。
 
 ## [4.0.0-beta.1] - 2026-08-28
 
@@ -552,31 +553,31 @@ v4 正式版。詳細說明見 [GitHub Release](https://github.com/BPbase/orbcha
 
 第一個正式版本：6 種資料格式、23 種圖表組合、50 個 Plugins、100 個 Preset 組合。
 
-[Unreleased]: https://github.com/BPbase/orbcharts/compare/v5.2.0...HEAD
-[5.2.0]: https://github.com/BPbase/orbcharts/releases/tag/v5.2.0
-[5.1.0]: https://github.com/BPbase/orbcharts/releases/tag/v5.1.0
-[5.0.3]: https://github.com/BPbase/orbcharts/pull/23
-[5.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v5.0.2
-[5.0.1]: https://github.com/BPbase/orbcharts/releases/tag/v5.0.1
-[5.0.0]: https://github.com/BPbase/orbcharts/releases/tag/v5.0.0
-[4.1.1]: https://github.com/BPbase/orbcharts/releases/tag/v4.1.1
-[4.1.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.1.0
-[4.0.3]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.3
-[4.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.2
-[4.0.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0
-[4.0.0-beta.1]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0-beta.1
-[4.0.0-beta.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0-beta.0
-[4.0.0-alpha.0]: https://github.com/BPbase/orbcharts/releases/tag/v4.0.0-alpha.0
-[3.0.12]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.12
-[3.0.11]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.11
-[3.0.10]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.10
-[3.0.9]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.9
-[3.0.8]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.8
-[3.0.7]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.7
-[3.0.6]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.6
-[3.0.5]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.5
-[3.0.4]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.4
-[3.0.3]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.3
-[3.0.2]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.2
-[3.0.1]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.1
-[3.0.0]: https://github.com/BPbase/orbcharts/releases/tag/v3.0.0
+[Unreleased]: https://github.com/upstairs0102/orbcharts/compare/v5.2.0...HEAD
+[5.2.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.2.0
+[5.1.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.1.0
+[5.0.3]: https://github.com/upstairs0102/orbcharts/pull/23
+[5.0.2]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.0.2
+[5.0.1]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.0.1
+[5.0.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.0.0
+[4.1.1]: https://github.com/upstairs0102/orbcharts/releases/tag/v4.1.1
+[4.1.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v4.1.0
+[4.0.3]: https://github.com/upstairs0102/orbcharts/releases/tag/v4.0.3
+[4.0.2]: https://github.com/upstairs0102/orbcharts/releases/tag/v4.0.2
+[4.0.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v4.0.0
+[4.0.0-beta.1]: https://github.com/upstairs0102/orbcharts/releases/tag/v4.0.0-beta.1
+[4.0.0-beta.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v4.0.0-beta.0
+[4.0.0-alpha.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v4.0.0-alpha.0
+[3.0.12]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.12
+[3.0.11]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.11
+[3.0.10]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.10
+[3.0.9]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.9
+[3.0.8]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.8
+[3.0.7]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.7
+[3.0.6]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.6
+[3.0.5]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.5
+[3.0.4]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.4
+[3.0.3]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.3
+[3.0.2]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.2
+[3.0.1]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.1
+[3.0.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v3.0.0

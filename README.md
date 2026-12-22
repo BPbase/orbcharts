@@ -1,14 +1,14 @@
 # OrbCharts
 
-![OrbCharts logo](https://bpbase.github.io/orbcharts/favicon/favicon-128.png)
+![OrbCharts logo](https://orbcharts.org/favicon/favicon-128.png)
 
 OrbCharts is a **data-driven JavaScript chart library**. One data format for every chart — data is decoupled from rendering, so you can switch how the same data is visualized at any time. Built for dashboards.
 
-[Official Website](https://bpbase.github.io/orbcharts) | [Documentation](https://bpbase.github.io/orbcharts/docs)
+[Official Website](https://orbcharts.org) | [Documentation](https://orbcharts.org/docs)
 
 > In v5, every chart requires a theme. Import a preset from `orbcharts` and pass it as `theme` when creating the chart. `classic` preserves the first 10 colors from 4.x.
 
-> Upgrading from 4.x? See the [v5 migration guide](https://bpbase.github.io/orbcharts/en/docs/advanced/migration-from-v4).
+> Upgrading from 4.x? See the [v5 migration guide](https://orbcharts.org/en/docs/advanced/migration-from-v4).
 
 ## Features
 
@@ -124,4 +124,4 @@ chart.setData(newData) // the chart re-renders, and the subscription above recei
 
 ## License
 
-OrbCharts is released under the [Apache License 2.0](https://github.com/BPbase/orbcharts/blob/main/LICENSE).
+OrbCharts is released under the [Apache License 2.0](https://github.com/upstairs0102/orbcharts/blob/main/LICENSE).

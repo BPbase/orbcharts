@@ -1,6 +1,6 @@
 # site
 
-OrbCharts 官網（Next.js static export），部署於 GitHub Pages：<https://bpbase.github.io/orbcharts>。
+OrbCharts 官網（Next.js static export），部署於 GitHub Pages：<https://orbcharts.org>。
 
 內容包含首頁、文件（docs）、範例（demo）與線上編輯器（playground），支援繁體中文（zh）與英文（en）。
 
@@ -19,7 +19,7 @@ pnpm --filter "./packages/**" build
 pnpm --filter site dev
 ```
 
-開啟 <http://localhost:3000/orbcharts>。網站設定了 `basePath: '/orbcharts'`，所有網址都要加上這個前綴，例如 `/orbcharts/zh/docs`。
+開啟 <http://localhost:3000>。網站部署於自訂網域的根目錄，網址不需要路徑前綴，例如 `/zh/docs`。
 
 如果要和 `demo/` 同時啟動，請改用其他 port：
 
