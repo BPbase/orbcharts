@@ -5,6 +5,12 @@ import { csvFormatRows, csvParseRows } from 'd3-dsv'
 export type FileFormat = 'xlsx' | 'csv' | 'json'
 type Value = ExampleDatum[string]
 
+// 遊樂場只讀寫記憶體中的活頁簿。指定瀏覽器入口，避免 SSR 打包 Node 串流與 S3 相依套件。
+async function createWorkbook() {
+  const { default: ExcelJS } = await import('exceljs/dist/exceljs.min.js')
+  return new ExcelJS.Workbook()
+}
+
 function excelValue(cell: CellValue): Value {
   if (cell == null || typeof cell === 'number' || typeof cell === 'string') return cell ?? null
   if (cell instanceof Date) return cell.toISOString()
@@ -22,8 +28,7 @@ export async function readRows(file: File, existingRows: ExampleDatum[]): Promis
     grid = csvParseRows((await file.text()).replace(/^\uFEFF/, ''))
   } else {
     if (!/\.xlsx$/i.test(file.name)) throw new Error('Unsupported file')
-    const { Workbook } = await import('exceljs')
-    const workbook = new Workbook()
+    const workbook = await createWorkbook()
     await workbook.xlsx.load(await file.arrayBuffer())
     const sheet = workbook.worksheets[0]
     if (!sheet) throw new Error('Missing sheet')
@@ -59,8 +64,7 @@ export async function downloadRows(rows: ExampleDatum[], format: FileFormat, fil
   const values = rows.map(row => columns.map(key => row[key] ?? null))
   let blob: Blob
   if (format === 'xlsx') {
-    const { Workbook } = await import('exceljs')
-    const workbook = new Workbook()
+    const workbook = await createWorkbook()
     workbook.addWorksheet('Data').addRows([columns, ...values])
     blob = new Blob([await workbook.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
   } else if (format === 'csv') {
