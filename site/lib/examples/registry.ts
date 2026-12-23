@@ -194,7 +194,7 @@ export const exampleRegistry: ExampleSpec[] = [
           },
         },
         { type: 'Tooltip' },
-        { type: 'Legend' },
+        { type: 'Legend', params: { Legend: { symbol: 'auto' } } },
       ],
       encoding: {
         category: { type: 'time' },

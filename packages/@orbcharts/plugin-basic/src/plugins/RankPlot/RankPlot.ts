@@ -1,6 +1,8 @@
+import { legendLayers, reportLegendGroups } from '../../../../../shared/legendSymbols'
 import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
+  tap,
   shareReplay,
   map,
   of,
@@ -52,6 +54,8 @@ import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/catego
 
 let rankPlotIdSeq = 0
 
+const legend = /* @__PURE__ */ legendLayers({ RankBubble: 'circle', RankPoint: 'point', RankLine: 'line' })
+
 export const RankPlot = definePlotPlugin<
   RankPlotExtendContext,
   RankPlotPluginParams,
@@ -61,9 +65,10 @@ export const RankPlot = definePlotPlugin<
   defaultParams: DEFAULT_RANK_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  dataLayers: ['RankBubble', 'RankPoint', 'RankLine'],
+  dataLayers: legend.dataLayers,
   layers: [CategoryAxis, CategoryGuide, CategoryZoom, RankBubble, RankPoint, RankAxis, RankLine],
   setup: (props) => {
+    legend.publish(props.updateShared)
     const rankPlotId = `rankPlot-${++rankPlotIdSeq}`
     props.updateShared({ rankPlotId })
 
@@ -158,7 +163,10 @@ export const RankPlot = definePlotPlugin<
     const computedData$ = gridComputedDataObservable({
       selectedGridData$,
       pluginParams$: props.pluginParams$
-    }).pipe(shareReplay(1))
+    }).pipe(
+      tap(data => reportLegendGroups(props.updateShared, data)),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
 
     const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(shareReplay(1))
 

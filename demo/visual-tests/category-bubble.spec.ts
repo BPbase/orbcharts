@@ -91,9 +91,8 @@ for (const renderer of ['svg', 'canvas']) {
       return canvas ? JSON.parse(canvas.dataset.colors!) as string[]
         : Array.from(el.querySelectorAll('rect.mark'), rect => rect.getAttribute('fill')!)
     })
-    const swatches = await legend.locator('g').evaluateAll(groups => groups
-      .filter(g => ['Alpha', 'Beta'].includes(g.querySelector(':scope > text')?.textContent?.trim() ?? ''))
-      .map(g => g.querySelector('rect')?.getAttribute('fill')))
+    const swatches = await legend.locator('[data-symbol="circle"] circle').evaluateAll(points =>
+      points.map(point => point.getAttribute('fill')))
     expect(new Set(colors.map(c => c.toLowerCase()))).toEqual(new Set(swatches.map(c => c?.toLowerCase())))
     const before = (await circles()).sort((a, b) => a[0] - b[0])
     expect(before.filter(circle => circle[2] === 2)).toHaveLength(1)

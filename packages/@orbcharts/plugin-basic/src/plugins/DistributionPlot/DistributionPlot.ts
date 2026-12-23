@@ -1,5 +1,6 @@
+import { legendLayers, reportLegendKeys } from '../../../../../shared/legendSymbols'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
-import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, map, shareReplay } from 'rxjs'
+import { tap, BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, map, shareReplay } from 'rxjs'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { isDimensionsParam } from '../../utils/dimensions'
@@ -17,9 +18,15 @@ import { Violin } from './layers/Violin'
 import { Ridgeline } from './layers/Ridgeline'
 import type { DistributionPlotExtendContext, DistributionPlotPluginParams, DistributionPlotAllLayerParams, DistributionPlotBoxPlotParams, DistributionPlotHistogramParams } from './types'
 
+const legend = /* @__PURE__ */ legendLayers({
+  Histogram: 'rect', BoxPlot: 'rect', Strip: 'circle',
+  SwarmBubble: 'circle', Beeswarm: 'circle', Violin: 'area',
+  Ridgeline: 'area'
+})
+
 export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, DistributionPlotPluginParams, DistributionPlotAllLayerParams>({
   name: 'DistributionPlot', defaultParams: DEFAULT_DISTRIBUTION_PLOT_PARAMS,
-  dataLayers: ['Histogram', 'BoxPlot', 'Strip', 'SwarmBubble', 'Beeswarm', 'Violin', 'Ridgeline'],
+  dataLayers: legend.dataLayers,
   layers: [Histogram, BoxPlot, Strip, ValueAxis, SwarmBubble, Beeswarm, Violin, Ridgeline],
   layerRenderer: p => p.graphicRenderer,
   validator: (p) => {
@@ -38,6 +45,7 @@ export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, 
     return styles.status === 'error' || !p.styles.padding ? styles : validateObject(p.styles.padding, PADDING_VALIDATOR_RULES)
   },
   setup: props => {
+    legend.publish(props.updateShared)
     const activeSampleLayers = new Set<string>()
     const sampleActive$ = new BehaviorSubject(false)
     const setSampleLayerActive = (layerName: string, active: boolean) => {
@@ -60,7 +68,10 @@ export const DistributionPlot = definePlotPlugin<DistributionPlotExtendContext, 
       a.visibleFilter === b.visibleFilter && a.sampleDimensions[0] === b.sampleDimensions[0] &&
       (a.sampleDimensions === 'auto') === (b.sampleDimensions === 'auto')))
     const distribution$ = combineLatest([rows$, inputs$, bins$, boxes$, sampleActive$]).pipe(debounceTime(0),
-      map(([rows, params, bins, boxes, sampleActive]) => computeDistribution(rows, params, bins, boxes, sampleActive)), shareReplay({ bufferSize: 1, refCount: true }))
+      map(([rows, params, bins, boxes, sampleActive]) => computeDistribution(rows, params, bins, boxes, sampleActive)),
+      tap(data => reportLegendKeys(props.updateShared, data.groups.flatMap(group =>
+        [...group.samples, ...group.boxes].map(item => item.datum)), true)),
+      shareReplay({ bufferSize: 1, refCount: true }))
     const highlightState$ = plotHighlightState(props, distribution$.pipe(map(data =>
       data.groups.flatMap(group => {
         const members = new Map(group.samples.map(s => [s.datum.id, s.datum]))

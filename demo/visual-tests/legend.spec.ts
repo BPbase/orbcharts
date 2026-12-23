@@ -8,6 +8,11 @@ for (const renderer of ['svg', 'canvas']) {
 
     const labels = page.locator('.orbcharts-Legend-Legend__continuous-card text.value')
     await expect(labels).toHaveCount(2)
+    const bar = page.locator('.orbcharts-Legend-Legend__continuous-card rect.bar')
+    await page.evaluate(() => window.__visualUpdatePlot!({ Legend: { listRectHeight: 8 } }, 2))
+    await expect(bar).toHaveAttribute('height', '8')
+    await page.evaluate(() => window.__visualUpdatePlot!({ Legend: { colorBarThickness: 14, symbolHeight: 5 } }, 2))
+    await expect(bar).toHaveAttribute('height', '14')
     await page.evaluate(() => window.__visualSetData!([]))
     await expect(labels).toHaveCount(0)
 
@@ -52,10 +57,63 @@ for (const renderer of ['svg', 'canvas']) {
     const labels = page.locator('.orbcharts-Legend-Legend__legend-item text')
     const names = () => labels.evaluateAll(nodes => nodes.map(n => n.textContent).sort())
     await expect.poll(names).toEqual(['A', 'B', 'Shared'])
+    const symbols = () => labels.evaluateAll(nodes => Object.fromEntries(nodes.map(n =>
+      [n.textContent, n.parentElement?.querySelector('[data-symbol]')?.getAttribute('data-symbol')])))
+    await expect.poll(symbols).toEqual({ A: 'rect', B: 'line', Shared: 'rect' })
     await page.evaluate(() => window.__visualShowLine!(false))
     await expect.poll(names).toEqual(['A', 'Shared'])
     await expect(page.locator('[class="orbcharts-GridPlot[1]-ValueAxis"]')).toBeVisible()
     await page.evaluate(() => window.__visualShowLine!(true))
     await expect.poll(names).toEqual(['A', 'B', 'Shared'])
+    await expect.poll(symbols).toEqual({ A: 'rect', B: 'line', Shared: 'rect' })
+  })
+}
+
+for (const renderer of ['svg', 'canvas']) {
+  test(`Legend resolves folded series, point styles and legacy dimensions (${renderer})`, async ({ page }) => {
+    await page.goto(`/visual?case=grid-fold-dual-axis&renderer=${renderer}`)
+    const symbols = page.locator('.orbcharts-Legend-Legend__legend-item [data-symbol]')
+    const shapes = () => symbols.evaluateAll(nodes => nodes.map(n => n.getAttribute('data-symbol')))
+    await expect.poll(shapes).toEqual(['rect', 'lineHollowCircle'])
+    await page.evaluate(() => window.__visualUpdatePlot!({
+      Line: { lineDashArray: '4 2' }, Point: { onlyShowHighlighted: true }
+    }, 1))
+    await expect.poll(shapes).toEqual(['rect', 'line'])
+    await expect(symbols.last().locator('line')).toHaveAttribute('stroke-dasharray', '4 2')
+    await page.evaluate(() => window.__visualUpdatePlot!({
+      Point: { onlyShowHighlighted: false, fillColorType: 'data' }
+    }, 1))
+    await expect.poll(shapes).toEqual(['rect', 'lineCircle'])
+    await page.evaluate(() => window.__visualUpdatePlot!({
+      Legend: { listRectWidth: 21, listRectHeight: 6, listRectRadius: 3 }
+    }, 2))
+    await expect.poll(shapes).toEqual(['rect', 'rect'])
+    const rect = symbols.last().locator('rect')
+    await expect(rect).toHaveAttribute('width', '21')
+    await expect(rect).toHaveAttribute('height', '6')
+    await expect(rect).toHaveAttribute('rx', '3')
+    await page.evaluate(() => window.__visualUpdatePlot!({
+      Legend: { symbol: 'auto', symbolWidth: 'auto', symbolHeight: 'auto', symbolRectRadius: 0 }
+    }, 2))
+    await expect.poll(shapes).toEqual(['rect', 'lineCircle'])
+    await expect(symbols.last().locator('line')).toHaveAttribute('x2', '24')
+    await expect(symbols.first().locator('rect')).toHaveAttribute('rx', '0')
+  })
+
+  test(`Legend accepts per-item overrides and restores composite areas (${renderer})`, async ({ page }) => {
+    await page.goto(`/visual?case=grid-legend-symbols&renderer=${renderer}`)
+    const symbols = page.locator('.orbcharts-Legend-Legend__legend-item [data-symbol]')
+    const shapes = () => symbols.evaluateAll(nodes => nodes.map(n => n.getAttribute('data-symbol')))
+    await expect.poll(shapes).toEqual(['rect', 'circle', 'hollowCircle', 'line', 'lineCircle', 'lineHollowCircle', 'area', 'triangle'])
+    await page.evaluate(() => window.__visualUpdatePlot!({
+      Legend: { symbol: 'triangle', items: [
+        { label: 'A', colorType: 'primary' }, { label: 'B', colorType: 'primary', symbol: 'line' }
+      ] }
+    }, 1))
+    await expect.poll(shapes).toEqual(['triangle', 'line'])
+    await page.evaluate(() => window.__visualUpdatePlot!({ Legend: { items: 'auto', symbol: 'auto' } }, 1))
+    await expect.poll(shapes).toEqual(['area', 'area', 'area'])
+    await expect(symbols.locator('circle')).toHaveCount(3)
+    await expect(symbols.locator('line')).toHaveCount(3)
   })
 }

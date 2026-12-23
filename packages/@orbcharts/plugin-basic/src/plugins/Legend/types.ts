@@ -1,7 +1,7 @@
 import type { NumberFormat } from '../../types/PluginParams'
 
 import { Observable } from 'rxjs'
-import type { ColorType, ModelDatumSeries, EventData } from '@orbcharts/core'
+import type { ColorType, ModelDatumSeries } from '@orbcharts/core'
 import type { GraphicStyles, Layout, Padding } from '../../types/PluginParams'
 import { ComputedDatumSeries } from '../../types/ComputedData'
 import type { Placement } from '../../types/Common'
@@ -12,13 +12,19 @@ export interface LegendShared {
   occupiedPadding: Padding
 }
 
+export type LegendSymbol = 'auto' | 'rect' | 'circle' | 'hollowCircle' | 'line' | 'lineCircle' | 'lineHollowCircle' | 'area' | 'triangle'
+
+export interface LegendDatum extends ComputedDatumSeries {
+  datasetIndex: number
+}
+
 // context
 export interface LegendExtendContext {
   datasetIndices$: Observable<number[]>
   layout$: Observable<Layout>
   fontSizePx$: Observable<number>
-  SeriesDataMap$: Observable<Map<string, ComputedDatumSeries[]>>
-  CategoryDataMap$: Observable<Map<string, ComputedDatumSeries[]>>
+  SeriesDataMap$: Observable<Map<string, LegendDatum[]>>
+  CategoryDataMap$: Observable<Map<string, LegendDatum[]>>
   // Legend layer 回報佔用的空間（傳入 null 表示撤回）
   updateOccupiedPadding: (padding: Padding | null) => void
 }
@@ -44,14 +50,36 @@ export interface LegendLegendParams {
   // position: 'top' | 'bottom' | 'left' | 'right'
   // justify: 'start' | 'center' | 'end'
   /** 分類圖例項目。auto 依資料產生；自訂項目以主題色描述圖形的語意。 */
-  items: 'auto' | { label: string, colorType: ColorType }[]
+  items: 'auto' | { label: string, colorType: ColorType, symbol?: LegendSymbol }[]
   placement: Placement
   padding: number
   backgroundColorType: ColorType
   strokeColorType: ColorType
   gap: number
+  /** 分類圖示。'auto' 依可見資料圖層組合圖示，無法判斷時使用 'rect'。 */
+  symbol: LegendSymbol
+  /** 圖示寬度（px）。'auto' 依圖示形狀決定。 */
+  symbolWidth: number | 'auto'
+  /** 圖示高度（px）。'auto' 依圖示形狀決定。 */
+  symbolHeight: number | 'auto'
+  /** 矩形圖示的圓角半徑（px）。 */
+  symbolRectRadius: number
+  /** 連續色條的粗細（px），預設 14。 */
+  colorBarThickness: number
+  /**
+   * 不建議使用，改用 symbolWidth。若要保留矩形，請指定 symbol 為 'rect'。
+   * @deprecated 改用 symbolWidth。若要保留矩形，請指定 symbol 為 'rect'。
+   */
   listRectWidth: number
+  /**
+   * 不建議使用，改用 symbolHeight，連續色條改用 colorBarThickness。
+   * @deprecated 改用 symbolHeight，連續色條改用 colorBarThickness。
+   */
   listRectHeight: number
+  /**
+   * 不建議使用，改用 symbolRectRadius。
+   * @deprecated 改用 symbolRectRadius。
+   */
   listRectRadius: number
   textColorType: ColorType
   /**

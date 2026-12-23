@@ -87,7 +87,7 @@ for (const renderer of ['svg', 'canvas']) {
     await expect(tooltip).toContainText('c2')
     await move(460, 250)
     await expect(tooltip).toContainText('c3')
-    const swatch = (await legend.locator('rect').boundingBox())!
+    const swatch = (await legend.locator('[data-symbol]').boundingBox())!
     await page.mouse.move(swatch.x + swatch.width / 2, swatch.y + swatch.height / 2)
     await expect(tooltip).toBeHidden()
   })

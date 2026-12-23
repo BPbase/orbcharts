@@ -1,8 +1,10 @@
+import { legendLayers, reportLegendGroups } from '../../../../../shared/legendSymbols'
 import { createPanelLabel } from '../../baseLayers/BasePanelLabel'
 import { SCATTER_MODES, separateByRule } from '../../utils/panel/grouping'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
+  tap,
   shareReplay,
   map,
   combineLatest,
@@ -67,6 +69,11 @@ import { createCartesianPanels } from '../../utils/panel/cartesian'
 
 const PanelLabel = createPanelLabel<ScatterPlotExtendContext, ScatterPlotPluginParams>(context => context.panelHeadings$)
 
+const legend = /* @__PURE__ */ legendLayers({
+  Point: 'point', Bubble: 'circle', TrendLine: 'trend',
+  DensityContour: 'contour', ConnectedLine: 'line'
+})
+
 /** ScatterPlot 的共用設定。外部圖層可複製此設定與 layers 陣列，沿用同一套座標與互動。 */
 export const scatterPlotConfig: DefinePluginConfig<
   ScatterPlotExtendContext,
@@ -77,9 +84,10 @@ export const scatterPlotConfig: DefinePluginConfig<
   defaultParams: DEFAULT_SCATTER_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（Point、Bubble）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  dataLayers: ['Point', 'Bubble', 'TrendLine', 'DensityContour', 'ConnectedLine'],
+  dataLayers: legend.dataLayers,
   layers: [PanelLabel, Point, Bubble, XYGuide, XYAxes, XZoom, QuadrantGuide, PointLabel, TrendLine, FramePlayer, DensityContour, ConnectedLine],
   setup: (props) => {
+    legend.publish(props.updateShared)
     
     const zoomedScaleDomain$ = new BehaviorSubject<[number, number | "max"] | undefined>(undefined)
     // 只套用 ScatterPlot 的 XZoom 產生的縮放（類別軸 Plugin 的縮放是類別索引，不適用於 X 軸）
@@ -143,7 +151,8 @@ export const scatterPlotConfig: DefinePluginConfig<
       selectedMultivariateData$: selectedMultivariateData$,
       pluginParams$: props.pluginParams$
     }).pipe(
-      shareReplay(1)
+      tap(data => reportLegendGroups(props.updateShared, data)),
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(

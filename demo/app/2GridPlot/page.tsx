@@ -100,7 +100,8 @@ export default function Grid() {
     const tooltip = new Tooltip()
     // tooltip.showOnly(['Tooltip'])
 
-    const legend = new Legend()
+    // 各系列的圖示跟著兩個 GridPlot 的可見圖層變化
+    const legend = new Legend({ Legend: { symbol: 'auto' } })
 
     const chart = new OrbCharts(domRef.current!, {
       data: data,

@@ -1,6 +1,8 @@
+import { legendLayers, reportLegendKeys } from '../../../../../shared/legendSymbols'
 import { plotHighlightStyles } from '../../../../../shared/highlight'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
+  tap,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
@@ -29,6 +31,8 @@ import {
 import { Sankey } from './layers/Sankey'
 import { Alluvial } from './layers/Alluvial'
 
+const legend = /* @__PURE__ */ legendLayers({ Sankey: 'rect', Alluvial: 'rect' })
+
 export const FlowPlot = definePlotPlugin<
   FlowPlotExtendContext,
   FlowPlotPluginParams,
@@ -37,9 +41,10 @@ export const FlowPlot = definePlotPlugin<
   name: 'FlowPlot',
   defaultParams: DEFAULT_FLOW_PLOT_PLUGIN_PARAMS,
   layerRenderer: params => params.graphicRenderer,
-  dataLayers: ['Sankey', 'Alluvial'],
+  dataLayers: legend.dataLayers,
   layers: [Sankey, Alluvial],
   setup: (props) => {
+    legend.publish(props.updateShared)
     const selectedGraphData$ = combineLatest({
       graphData: props.context.graphData$,
       datasetIndex: props.pluginParams$.pipe(
@@ -62,7 +67,10 @@ export const FlowPlot = definePlotPlugin<
     const computedData$ = flowComputedDataObservable({
       selectedGraphData$,
       pluginParams$: props.pluginParams$
-    }).pipe(shareReplay(1))
+    }).pipe(
+      tap(data => reportLegendKeys(props.updateShared, data.nodes)),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
 
     const NodeMap$ = flowNodeMapObservable(computedData$).pipe(shareReplay(1))
     const EdgeMap$ = flowEdgeMapObservable(computedData$).pipe(shareReplay(1))

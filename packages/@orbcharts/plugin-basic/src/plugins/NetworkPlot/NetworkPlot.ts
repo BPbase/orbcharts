@@ -1,7 +1,9 @@
+import { legendLayers, reportLegendKeys } from '../../../../../shared/legendSymbols'
 import { plotHighlightStyles } from '../../../../../shared/highlight'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
+  tap,
   shareReplay,
   map,
   combineLatest,
@@ -35,6 +37,11 @@ import { ArcDiagram } from './layers/ArcDiagram'
 import { GroupHull } from './layers/GroupHull'
 import { createAutoPadding } from '../../utils/autoPadding'
 import type { ForceSceneState } from './types'
+const legend = /* @__PURE__ */ legendLayers({
+  ForceDirected: 'node', ForceDirectedBubble: 'circle', Chord: 'rect',
+  ArcDiagram: 'circle', GroupHull: 'hull'
+})
+
 export const NetworkPlot = definePlotPlugin<
   NetworkPlotExtendContext,
   NetworkPlotPluginParams,
@@ -44,9 +51,10 @@ export const NetworkPlot = definePlotPlugin<
   defaultParams: DEFAULT_NETWORK_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  dataLayers: ['ForceDirected', 'ForceDirectedBubble', 'Chord', 'ArcDiagram', 'GroupHull'],
+  dataLayers: legend.dataLayers,
   layers: [ForceDirected, ForceDirectedBubble, Chord, ArcDiagram, GroupHull],
   setup: (props) => {
+    legend.publish(props.updateShared)
 
     const selectedGraphData$ = combineLatest({
       graphData: props.context.graphData$,
@@ -85,7 +93,8 @@ export const NetworkPlot = definePlotPlugin<
       selectedGraphData$: selectedGraphData$,
       pluginParams$: props.pluginParams$
     }).pipe(
-      shareReplay(1)
+      tap(data => reportLegendKeys(props.updateShared, data.nodes)),
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(

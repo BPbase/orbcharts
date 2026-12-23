@@ -9,16 +9,27 @@
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-12-23
+
+八個套件一併升至 5.3.0。**本次例外在次版本調整預設外觀，屬於有限度的破壞性變更。** 自動升級的專案請確認分類圖例與區域圖的畫面。
+
 ### Added
 
+- Legend 支援矩形、實心圓、空心圓、線條、實心圓折線、空心圓折線、區域與三角形八種圖示。所有內建繪圖 Plugin 均支援自動判斷，也可用 `Legend.symbol` 統一指定，或在自訂 `items` 逐項設定 `symbol`。新增 `symbolWidth`、`symbolHeight`、`symbolRectRadius` 與連續色條的 `colorBarThickness`。
 - 官網新增淺色、深色與跟隨系統的外觀設定，首次造訪維持淺色。展示與遊樂場圖表預設跟隨網站外觀，仍可透過網址的 `mode` 單獨指定圖表明暗。
 
 ### Changed
 
+- 分類圖例預設改為 `symbol: 'auto'`，會跟著可見圖層與圓點樣式更新。圖示尺寸可能影響換行與繪圖區留白。要保留原本的色塊請設定 `new Legend({ Legend: { symbol: 'rect' } })`。
+- `GridPlot.Area` 的 `linearGradientOpacity` 預設值從 `[1, 0]` 改為 `[0.45, 0.05]`。未指定此參數的區域圖會改用較淡的漸層，末端保留 5% 不透明度。若要保留原本的外觀，請設定 `Area: { linearGradientOpacity: [1, 0] }`。
 - 官網網址改為 <https://orbcharts.org>，GitHub repo 移至 <https://github.com/upstairs0102/orbcharts>。舊官網 `bpbase.github.io/orbcharts` 不再提供，請更新書籤與連結。套件名稱與安裝方式不變。
 - 官網首頁 Hero 的線條會隨光點掃過而隆起，離開後逐漸回到平面。橙色軌道向外延伸，光暈加大，淺色模式加深藍紫線條。只繪製可見的曲面，捲出畫面或切換分頁時暫停動畫。系統偏好減少動態效果時顯示靜止曲面。
 - 官網首頁 Hero 的光點在滑鼠靠近時沿軌道緩慢跟隨，移遠後繼續往返。拖曳離軌後仍可自由跟隨滑鼠，新增「讓光點回到軌道」按鈕。
 - 官網手機版首頁縮短 Hero 留白。單欄版面將共用資料表收進右側「編輯資料」頁籤，編輯時暫停輪播並即時更新圖表。桌面版維持雙欄顯示。
+
+### Deprecated
+
+- Legend 的 `listRectWidth`、`listRectHeight`、`listRectRadius` 保留相容性，分別改用 `symbolWidth`、`symbolHeight`、`symbolRectRadius`。連續色條粗細改用 `colorBarThickness`。設定舊參數且省略 `symbol` 時維持矩形，新舊參數並存時以明確設定的新值優先。
 
 ### Fixed
 
@@ -556,10 +567,11 @@ v4 正式版。詳細說明見 [GitHub Release](https://github.com/upstairs0102/
 
 第一個正式版本：6 種資料格式、23 種圖表組合、50 個 Plugins、100 個 Preset 組合。
 
-[Unreleased]: https://github.com/upstairs0102/orbcharts/compare/v5.2.0...HEAD
+[Unreleased]: https://github.com/upstairs0102/orbcharts/compare/v5.3.0...HEAD
+[5.3.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.3.0
 [5.2.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.2.0
 [5.1.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.1.0
-[5.0.3]: https://github.com/upstairs0102/orbcharts/pull/23
+[5.0.3]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.0.3
 [5.0.2]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.0.2
 [5.0.1]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.0.1
 [5.0.0]: https://github.com/upstairs0102/orbcharts/releases/tag/v5.0.0

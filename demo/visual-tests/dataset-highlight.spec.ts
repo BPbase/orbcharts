@@ -13,7 +13,7 @@ for (const renderer of ['svg', 'canvas']) {
       const swatches = await chart.locator('.orbcharts-Legend-Legend__legend-item').evaluateAll(items =>
         items.map(item => ({
           label: item.querySelector('text')!.textContent!,
-          color: getComputedStyle(item.querySelector('rect')!).fill
+          color: getComputedStyle(item.querySelector('[data-symbol]')!).color
         }))
       )
       expect(new Set(swatches.map(s => s.color)).size).toBe(example.count)

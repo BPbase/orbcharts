@@ -1,6 +1,7 @@
+import { legendLayers, reportLegendKeys } from '../../../../../shared/legendSymbols'
 import { VISIBLE_SERIES_RULE, sameVisibility, seriesFilter } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
-import { combineLatest, debounceTime, distinctUntilChanged, map, shareReplay } from 'rxjs'
+import { tap, combineLatest, debounceTime, distinctUntilChanged, map, shareReplay } from 'rxjs'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { layoutObservable, plotHighlightState } from '../../utils/observables'
@@ -12,6 +13,8 @@ import { OrbitBubble } from './layers/OrbitBubble'
 import { OrbitRing } from './layers/OrbitRing'
 import type { OrbitPlotExtendContext, OrbitPlotPluginParams, OrbitPlotAllLayerParams } from './types'
 
+const legend = /* @__PURE__ */ legendLayers({ OrbitBubble: 'circle' })
+
 /**
  * 軌道泡泡圖（series 資料）：泡泡依 radiusBy 排在同心軌道上（forceRadial），以碰撞避免重疊
  * - radiusBy 'series'：每個 series 一個軌道（軌道泡泡圖）
@@ -20,7 +23,7 @@ import type { OrbitPlotExtendContext, OrbitPlotPluginParams, OrbitPlotAllLayerPa
 export const OrbitPlot = definePlotPlugin<OrbitPlotExtendContext, OrbitPlotPluginParams, OrbitPlotAllLayerParams>({
   name: 'OrbitPlot',
   defaultParams: DEFAULT_ORBIT_PLOT_PARAMS,
-  dataLayers: ['OrbitBubble'],
+  dataLayers: legend.dataLayers,
   layers: [OrbitRing, OrbitBubble],
   // OrbitBubble 依 graphicRenderer 選擇 svg 或 canvas；OrbitRing 只有 svg
   layerRenderer: params => params.graphicRenderer,
@@ -46,6 +49,7 @@ export const OrbitPlot = definePlotPlugin<OrbitPlotExtendContext, OrbitPlotPlugi
     return validateObject(params.styles.padding, PADDING_VALIDATOR_RULES)
   },
   setup: props => {
+    legend.publish(props.updateShared)
     // -- 自動留白：避開 Legend 等佔用的邊 --
     const autoPadding = createAutoPadding({
       waitForInitialLegend: true,
@@ -80,7 +84,8 @@ export const OrbitPlot = definePlotPlugin<OrbitPlotExtendContext, OrbitPlotPlugi
         visible: visibleFilter ? visibleFilter(datum) !== false : true,
         seq
       }) as ComputedDatumSeries)),
-      shareReplay(1)
+      tap(data => reportLegendKeys(props.updateShared, data)),
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     const seriesLabels$ = selectedSeriesData$.pipe(

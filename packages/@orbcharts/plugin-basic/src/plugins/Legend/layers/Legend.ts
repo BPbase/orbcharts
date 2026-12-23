@@ -5,14 +5,13 @@ import {
   combineLatest,
   map,
   filter,
-  switchMap,
   takeUntil,
   distinctUntilChanged,
   shareReplay,
-  debounceTime,
-  Observable,
-  Subject, 
-  BehaviorSubject} from 'rxjs'
+  type Observable,
+  Subject
+} from 'rxjs'
+import { isLegendSymbol, legendSources, sameSymbol, resolveLegendParams, symbolLookup, type LegendEntry } from '../symbols'
 import type { LegendExtendContext, LegendPluginParams, LegendLegendParams } from "../types"
 import { defineSVGLayer } from '@orbcharts/core'
 import { resolveThemeColors, validateObject } from '@orbcharts/core'
@@ -28,6 +27,9 @@ import { LAYER_INDEX_OF_INFO } from '../../../const/layerIndex'
 
 const pluginName = 'Legend'
 const layerName = 'Legend'
+
+const nonNegative = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0
+const dimension = { toBe: "non-negative number | 'auto'", test: (v: unknown) => v === 'auto' || nonNegative(v) }
 
 export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, LegendLegendParams>({
   name: layerName,
@@ -59,6 +61,11 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
       gap: {
         toBeTypes: ['number']
       },
+      symbol: { toBe: 'LegendSymbol', test: isLegendSymbol },
+      symbolWidth: dimension,
+      symbolHeight: dimension,
+      symbolRectRadius: { toBe: 'non-negative number', test: nonNegative },
+      colorBarThickness: { toBe: 'non-negative number', test: nonNegative },
       listRectWidth: {
         toBeTypes: ['number']
       },
@@ -72,9 +79,10 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
         toBeOption: 'ColorType',
       },
       items: {
-        toBe: 'auto | { label, colorType }[]',
+        toBe: 'auto | { label, colorType, symbol? }[]',
         test: value => value === 'auto' || Array.isArray(value) && value.every(item =>
           item && typeof item.label === 'string' && typeof item.colorType === 'string' &&
+          (item.symbol === undefined || isLegendSymbol(item.symbol)) &&
           validateObject({ colorType: item.colorType }, { colorType: { toBeOption: 'ColorType' } }).status === 'success')
       },
       legendType: {
@@ -87,49 +95,41 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
     })
     return result
   },
-  setup: ({ svgG, pluginParams$, layerParams$: rawLayerParams$, context }) => {
+  setup: ({ svgG, layerParams$: rawLayerParams$, context }) => {
     // 數字格式依圖表語系解析（'auto'、'compact'、Intl 物件等寫法換成格式化函式）
-    const layerParams$ = withNumberFormats(rawLayerParams$, context.locale$, ['valueFormat'])
+    const layerParams$ = withNumberFormats(rawLayerParams$.pipe(map(resolveLegendParams)), context.locale$, ['valueFormat'])
 
     const destroy$ = new Subject()
 
-    // Legend 顯示的項目跟著 encoding.color.by 走：color.by 是 'category' 就依類別分組上色，
-    // 其他情況（'series'、'dataset'、'index'）沒有對應的離散分組可用，一律 fallback 依系列分組，
-    // 確保跟圖表實際的上色依據（datum.color）一致，而不是自己另外算一套顏色。
-    const legendItems$: Observable<{ label: string; color: string }[]> = combineLatest({
-      items: layerParams$.pipe(map(p => p.items)),
+    // 僅追蹤影響圖示的資訊，避免 hover、圖軸與 Legend 自己的留白觸發重排。
+    const sources$ = context.plugins$.pipe(
+      map(legendSources),
+      distinctUntilChanged((a, b) => a.length === b.length && a.every((p, i) =>
+        p.dataset === b[i].dataset && p.keys === b[i].keys && p.series === b[i].series &&
+        sameSymbol(p.symbol, b[i].symbol)))
+    )
+    const legendItems$ = combineLatest({
+      params: layerParams$,
       theme: context.theme$,
-      colorBy: context.encoding$.pipe(map(encoding => encoding.color.by), distinctUntilChanged()),
+      byCategory: context.encoding$.pipe(map(e => e.color.by === 'category'), distinctUntilChanged()),
       seriesDataMap: context.SeriesDataMap$,
       categoryDataMap: context.CategoryDataMap$,
+      sources: sources$
     }).pipe(
-      takeUntil(destroy$),
-      map(({ items, theme, colorBy, seriesDataMap, categoryDataMap }) => {
-        if (Array.isArray(items)) return items.map(item => ({ label: item.label, color: getColor(item.colorType, theme) }))
-        const dataMap = colorBy === 'category' ? categoryDataMap : seriesDataMap
-        return Array.from(dataMap.entries()).map(([label, items]) => ({
-          label,
-          color: items[0]?.color ?? ''
+      map(({ params: { items, symbol }, theme, byCategory, seriesDataMap, categoryDataMap, sources }): LegendEntry[] => {
+        if (Array.isArray(items)) return items.map(item => ({
+          label: item.label,
+          color: getColor(item.colorType, theme),
+          shape: item.symbol && item.symbol !== 'auto' ? item.symbol : symbol === 'auto' ? 'rect' : symbol
         }))
-      })
-    )
-
-    // 全部列點矩型使用相同樣式參數
-    const baseLegendParams$ = layerParams$.pipe(
-      takeUntil(destroy$),
-      map(d => {
-        const labelList = [
-          {
-            listRectWidth: d.listRectWidth,
-            listRectHeight: d.listRectHeight,
-            listRectRadius: d.listRectRadius,
-          }
-        ]
-        return {
-          ...d,
-          labelList
-        }
-      })
+        const lookup = symbolLookup(sources, byCategory)
+        const dataMap = byCategory ? categoryDataMap : seriesDataMap
+        return Array.from(dataMap, ([label, rows]) => ({
+          label, color: rows[0]?.color ?? '',
+          ...(symbol === 'auto' ? lookup(rows) : { shape: symbol })
+        }))
+      }),
+      takeUntil(destroy$)
     )
 
     // 圖例類型：依數值上色（encoding.color.by: 'value'）時顯示連續色條，否則顯示分類圖例
@@ -182,7 +182,7 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
           layerName,
           selection: d3.select(svgG),
           scale$: continuousScale$.pipe(filter((scale): scale is ContinuousLegendScale => scale !== null)),
-          params$: layerParams$.pipe(map(params => ({ ...params, barThickness: params.listRectHeight }))),
+          params$: layerParams$.pipe(map(params => ({ ...params, barThickness: params.colorBarThickness }))),
           layout$: context.layout$,
           theme$: context.theme$,
           fontSizePx$: context.fontSizePx$,
@@ -194,7 +194,7 @@ export const Legend = defineSVGLayer<LegendExtendContext, LegendPluginParams, Le
           layerName,
           selection: d3.select(svgG),
           legendItems$,
-          baseLegendParams$,
+          baseLegendParams$: layerParams$,
           layout$: context.layout$,
           theme$: context.theme$,
           fontSizePx$: context.fontSizePx$,

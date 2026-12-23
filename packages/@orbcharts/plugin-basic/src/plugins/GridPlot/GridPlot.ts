@@ -1,8 +1,10 @@
+import { legendLayers, reportLegendGroups } from '../../../../../shared/legendSymbols'
 import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { createPanelLabel } from '../../baseLayers/BasePanelLabel'
 import { SERIES_MODES, separateByRule } from '../../utils/panel/grouping'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
+  tap,
   shareReplay,
   of,
   map,
@@ -77,6 +79,14 @@ let scaleOwnerId = 0
 const PanelLabel = createPanelLabel<GridPlotExtendContext, GridPlotPluginParams>(context => context.panelHeadings$)
 const timeLayers = new Set(['PanelLabel', 'Line', 'Area', 'Point', 'CategoryAxis', 'CategoryGuide', 'CategoryZoom', 'ValueAxis'])
 
+const legend = /* @__PURE__ */ legendLayers({
+  Bar: 'rect', TriangleBar: 'triangle', Point: 'point',
+  CategoryBubble: 'circle', Area: 'area', Line: 'line',
+  StackedBar: 'rect', DivergingBar: 'rect', StackedArea: 'area',
+  WaterfallBar: 'rect', Lollipop: 'lineCircle', Dumbbell: 'lineCircle',
+  Marimekko: 'rect'
+})
+
 // layers 傳入「建構子」，由 createPlugin 在每個 plugin 實例建立時各自實例化
 //（不可在 module 層級共用 layer 單例，否則同頁多個 plugin 實例會互搶 layer）
 export const GridPlot = definePlotPlugin<
@@ -88,9 +98,10 @@ export const GridPlot = definePlotPlugin<
   defaultParams: DEFAULT_SERIES_PLOT_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（如 Bar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  dataLayers: ['Bar', 'TriangleBar', 'Point', 'CategoryBubble', 'Area', 'Line', 'StackedBar', 'DivergingBar', 'StackedArea', 'WaterfallBar', 'Lollipop', 'Dumbbell', 'Marimekko'],
+  dataLayers: legend.dataLayers,
   layers: [PanelLabel, Bar, TriangleBar, CategoryGuide, CategoryAxis, CategoryZoom, Point, CategoryBubble, Area, Line, StackedBar, StackedValueAxis, ValueAxis, DivergingBar, StackedArea, ReferenceLine, ReferenceArea, ValueLabel, EndLabel, WaterfallBar, Lollipop, Dumbbell, Marimekko],
   setup: (props) => {
+    legend.publish(props.updateShared)
     
     // 縮放範圍：由 categoryLink 同步（同組任一 Plugin 的縮放手勢），見 utils/categoryLink.ts
     const zoomedScaleDomain$ = new BehaviorSubject<[number, number | "max"] | undefined>(undefined)
@@ -236,7 +247,8 @@ export const GridPlot = definePlotPlugin<
       selectedGridData$: selectedGridData$,
       pluginParams$: props.pluginParams$
     }).pipe(
-      shareReplay(1)
+      tap(data => reportLegendGroups(props.updateShared, data)),
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     const computedData$ = combineLatest([rawComputedData$, mode$]).pipe(

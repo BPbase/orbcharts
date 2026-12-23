@@ -1,6 +1,6 @@
 {
   "name": "@orbcharts/theme-basic",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "description": "Readonly light and dark themes for OrbCharts",
   "license": "Apache-2.0",
   "type": "module",

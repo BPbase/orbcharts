@@ -1,6 +1,8 @@
+import { legendLayers, reportLegendGroups } from '../../../../../shared/legendSymbols'
 import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
+  tap,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
@@ -39,6 +41,8 @@ import type {
 
 let polarPlotIdSeq = 0
 
+const legend = /* @__PURE__ */ legendLayers({ Radar: 'radar', RadialBar: 'rect', RadialStackedBar: 'rect' })
+
 /** 以 grid 資料繪製極座標圖表（雷達圖、放射長條圖、放射堆疊長條圖）。 */
 export const PolarPlot = definePlotPlugin<
   PolarPlotExtendContext,
@@ -48,7 +52,7 @@ export const PolarPlot = definePlotPlugin<
   name: 'PolarPlot',
   defaultParams: DEFAULT_POLAR_PLOT_PARAMS,
   layerRenderer: params => params.graphicRenderer,
-  dataLayers: ['Radar', 'RadialBar', 'RadialStackedBar'],
+  dataLayers: legend.dataLayers,
   layers: [PolarAxis, Radar, RadialBar, RadialStackedBar],
   validator: (params) => {
     const result = validateObject(params, {
@@ -125,6 +129,7 @@ export const PolarPlot = definePlotPlugin<
     return result
   },
   setup: (props) => {
+    legend.publish(props.updateShared)
     const polarPlotId = `polarPlot-${++polarPlotIdSeq}`
     props.updateShared({ polarPlotId })
 
@@ -157,7 +162,10 @@ export const PolarPlot = definePlotPlugin<
     const computedData$ = polarComputedDataObservable({
       selectedGridData$,
       pluginParams$: props.pluginParams$
-    })
+    }).pipe(
+      tap(data => reportLegendGroups(props.updateShared, data)),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
 
     const visibleComputedData$ = polarVisibleComputedDataObservable(computedData$)
     const categoryLabels$ = polarCategoryLabelsObservable(computedData$)

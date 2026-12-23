@@ -1,7 +1,9 @@
+import { legendLayers, reportLegendKeys } from '../../../../../shared/legendSymbols'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import * as d3 from 'd3'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
+  tap,
   shareReplay,
   map,
   filter,
@@ -39,6 +41,11 @@ import { Tree } from './layers/Tree'
 import { CirclePack } from './layers/CirclePack'
 import { ForceTree } from './layers/ForceTree'
 import { createAutoPadding } from '../../utils/autoPadding'
+const legend = /* @__PURE__ */ legendLayers({
+  Treemap: 'rect', Sunburst: 'rect', Icicle: 'rect',
+  Tree: 'circle', CirclePack: 'circle', ForceTree: 'circle'
+})
+
 export const HierarchyPlot = definePlotPlugin<
   HierarchyPlotExtendContext,
   HierarchyPlotPluginParams,
@@ -48,9 +55,10 @@ export const HierarchyPlot = definePlotPlugin<
   defaultParams: DEFAULT_HIERARCHY_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer 依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  dataLayers: ['Treemap', 'Sunburst', 'Icicle', 'Tree', 'CirclePack', 'ForceTree'],
+  dataLayers: legend.dataLayers,
   layers: [Treemap, Sunburst, Icicle, Tree, CirclePack, ForceTree],
   setup: (props) => {
+    legend.publish(props.updateShared)
 
     const selectedTreeData$ = combineLatest({
       treeData: props.context.treeData$,
@@ -97,7 +105,8 @@ export const HierarchyPlot = definePlotPlugin<
     const nodeList$ = nodeListObservable({
       computedData$: computedData$
     }).pipe(
-      shareReplay(1)
+      tap(data => reportLegendKeys(props.updateShared, data)),
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     const treeHighlightState$ = plotHighlightState(props, nodeList$.pipe(

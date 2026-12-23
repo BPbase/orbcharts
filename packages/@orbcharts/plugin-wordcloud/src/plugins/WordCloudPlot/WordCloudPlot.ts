@@ -1,3 +1,4 @@
+import { legendLayers, reportLegendKeys } from '../../../../../shared/legendSymbols'
 import { Subject } from 'rxjs'
 import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
@@ -6,16 +7,19 @@ import { DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS } from './defaults'
 import type { WordCloudPlotPluginParams, WordCloudPlotAllLayerParams } from './types'
 import { Words, type WordCloudContext } from './layers/Words'
 
+const legend = /* @__PURE__ */ legendLayers({ Words: 'rect' })
+
 export const WordCloudPlot = definePlotPlugin<WordCloudContext, WordCloudPlotPluginParams, WordCloudPlotAllLayerParams>({
   name: 'WordCloudPlot',
-  dataLayers: ['Words'],
+  dataLayers: legend.dataLayers,
   layers: [Words],
   layerRenderer: params => params.graphicRenderer,
   defaultParams: DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS,
   setup: props => {
+    legend.publish(props.updateShared)
     const matches$ = new Subject<boolean>()
     props.highlightMatches$ = matches$
-    props.context = { ...props.context, reportWordMatch: matches => matches$.next(matches) }
+    props.context = { ...props.context, reportLegendRows: rows => reportLegendKeys(props.updateShared, rows, true), reportWordMatch: matches => matches$.next(matches) }
     return () => matches$.complete()
   },
   validator: (p) => {

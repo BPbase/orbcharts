@@ -1,7 +1,9 @@
+import { legendLayers, reportLegendGroups } from '../../../../../shared/legendSymbols'
 import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { plotHighlightStyles } from '../../../../../shared/highlight'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import {
+  tap,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
@@ -27,6 +29,8 @@ import {
 } from './contextObservables'
 import { Venn } from './layers/Venn'
 
+const legend = /* @__PURE__ */ legendLayers({ Venn: 'circle' })
+
 export const SetPlot = definePlotPlugin<
   SetPlotExtendContext,
   SetPlotPluginParams,
@@ -35,9 +39,10 @@ export const SetPlot = definePlotPlugin<
   name: 'SetPlot',
   defaultParams: DEFAULT_SET_PLOT_PLUGIN_PARAMS,
   layerRenderer: params => params.graphicRenderer,
-  dataLayers: ['Venn'],
+  dataLayers: legend.dataLayers,
   layers: [Venn],
   setup: (props) => {
+    legend.publish(props.updateShared)
     const selectedSeriesData$ = combineLatest({
       seriesData: props.context.seriesData$,
       datasetIndex: props.pluginParams$.pipe(
@@ -60,7 +65,10 @@ export const SetPlot = definePlotPlugin<
     const computedData$ = setComputedDataObservable({
       selectedSeriesData$,
       pluginParams$: props.pluginParams$
-    }).pipe(shareReplay(1))
+    }).pipe(
+      tap(data => reportLegendGroups(props.updateShared, data)),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
 
     const visibleComputedData$ = setVisibleComputedDataObservable(computedData$).pipe(shareReplay(1))
 

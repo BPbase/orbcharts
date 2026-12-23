@@ -3,7 +3,6 @@ import type { PositionedAxisTitleParams } from '../utils/axisTitle'
 import type { LineCurve, AreaCurve } from '../utils/d3Registry'
 import type { NumberFormat, DateFormat } from '../types/PluginParams'
 import type { ColorType, EventData } from '@orbcharts/core'
-import type { Placement } from '../types/Common'
 import type { ComputedDatum } from '../types';
 
 
@@ -49,19 +48,6 @@ export interface BaseCategoryAxisParams {
     /** 刻度文字旋轉角度；'auto' 為空間不足時自動旋轉 */
     tickTextRotate: number | 'auto';
     tickTextColorType: ColorType;
-}
-export interface BaseLegendParams {
-    placement: Placement;
-    padding: number;
-    backgroundColorType: ColorType;
-    strokeColorType: ColorType;
-    textColorType: ColorType;
-    gap: number;
-    labelList: Array<{
-        listRectWidth: number;
-        listRectHeight: number;
-        listRectRadius: number;
-    }>;
 }
 export interface BaseAreasParams {
     lineCurve: AreaCurve;

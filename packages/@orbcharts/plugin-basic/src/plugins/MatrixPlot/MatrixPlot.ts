@@ -1,6 +1,7 @@
+import { legendLayers, reportLegendKeys } from '../../../../../shared/legendSymbols'
 import { VISIBLE_SERIES_RULE, seriesFilter } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
-import { combineLatest, distinctUntilChanged, map, shareReplay, switchMap } from 'rxjs'
+import { tap, combineLatest, distinctUntilChanged, map, shareReplay, switchMap } from 'rxjs'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { createCategoryLink, resolveCategoryLinkGroup } from '../../utils/categoryLink'
@@ -13,11 +14,13 @@ import { MatrixBubble } from './layers/MatrixBubble'
 import { CategoryAxis, SeriesAxis } from './layers/axes'
 import type { MatrixPlotExtendContext, MatrixPlotPluginParams, MatrixPlotAllLayerParams } from './types'
 
+const legend = /* @__PURE__ */ legendLayers({ HeatCell: 'rect', MatrixBubble: 'circle' })
+
 /** 以 grid 資料繪製系列 × 類別矩陣或日曆，以 graph 資料繪製鄰接矩陣。 */
 export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPluginParams, MatrixPlotAllLayerParams>({
   name: 'MatrixPlot',
   defaultParams: DEFAULT_MATRIX_PLOT_PARAMS,
-  dataLayers: ['HeatCell', 'MatrixBubble'],
+  dataLayers: legend.dataLayers,
   layers: [HeatCell, MatrixBubble, SeriesAxis, CategoryAxis],
   layerRenderer: p => p.graphicRenderer,
   validator: (p) => {
@@ -38,6 +41,7 @@ export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPl
     return styles.status === 'error' || !p.styles.padding ? styles : validateObject(p.styles.padding, PADDING_VALIDATOR_RULES)
   },
   setup: props => {
+    legend.publish(props.updateShared)
     const { context, pluginParams$, updateShared } = props
     const categoryLink$ = pluginParams$.pipe(map(p => p.layout === 'grid' ? p.categoryLink : 'none'), distinctUntilChanged())
     const padding = createAutoPadding({ waitForInitialLegend: true, pluginName: 'MatrixPlot', size$: context.size$, plugins$: context.plugins$, updateShared,
@@ -54,6 +58,7 @@ export const MatrixPlot = definePlotPlugin<MatrixPlotExtendContext, MatrixPlotPl
         ? combineLatest([graph$, pluginParams$]).pipe(map(([graph, p]) => adjacencyLayout(graph, seriesFilter(p))))
         : combineLatest([rows$, pluginParams$, context.locale$, link.zoomScaleDomain$]).pipe(
           map(([rows, params, locale, domain]) => matrixLayout(rows, params, locale, domain)))),
+      tap(matrix => reportLegendKeys(props.updateShared, matrix.cells.map(cell => cell.datum), true)),
       shareReplay({ bufferSize: 1, refCount: true }))
     const highlight$ = plotHighlightState(props, matrix$.pipe(map(matrix =>
       matrix.cells.map(cell => cell.datum)

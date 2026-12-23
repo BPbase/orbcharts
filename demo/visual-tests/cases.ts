@@ -323,6 +323,25 @@ export const visualCases: VisualCase[] = [
     })]
   },
   {
+    id: 'grid-legend-symbols',
+    data: gridData,
+    renderers: BOTH,
+    theme: { ...classic, colorScheme: 'dark' },
+    createPlugins: r => [
+      new GridPlot({ ...noAnimation, ...withRenderer(r), Area: {}, Line: {}, Point: {}, CategoryAxis: {}, ValueAxis: {} }),
+      new Legend({ Legend: { placement: 'top', items: [
+        { label: 'Rect', colorType: 'data', symbol: 'rect' },
+        { label: 'Circle', colorType: 'data', symbol: 'circle' },
+        { label: 'Hollow', colorType: 'data', symbol: 'hollowCircle' },
+        { label: 'Line', colorType: 'data', symbol: 'line' },
+        { label: 'Solid', colorType: 'data', symbol: 'lineCircle' },
+        { label: 'Ring', colorType: 'data', symbol: 'lineHollowCircle' },
+        { label: 'Area', colorType: 'data', symbol: 'area' },
+        { label: 'Triangle', colorType: 'data', symbol: 'triangle' }
+      ] } })
+    ]
+  },
+  {
     id: 'grid-bar-line',
     data: [gridData, gridData2],
     renderers: BOTH,

@@ -31,7 +31,8 @@
         ]
       },
       "Area.linearGradientOpacity": {
-        "type": "[number, number]"
+        "type": "[number, number]",
+        "doc": "漸層起點與終點的不透明度，預設 [0.45, 0.05]。兩值相同時為均勻填色。"
       },
       "Bar": {
         "type": "GridPlotBarParams"
@@ -5866,12 +5867,17 @@
           "negative"
         ]
       },
+      "Legend.colorBarThickness": {
+        "type": "number",
+        "doc": "連續色條的粗細（px），預設 14。"
+      },
       "Legend.gap": {
         "type": "number"
       },
       "Legend.items": {
-        "type": "'auto' | { label: string; colorType: ColorType }[]",
+        "type": "'auto' | { label: string; colorType: ColorType; symbol?: LegendSymbol }[]",
         "doc": "分類圖例項目。auto 依資料產生；自訂項目以主題色描述圖形的語意。",
+        "expanded": "'auto' | { label: string; colorType: ColorType; symbol?: LegendSymbol | undefined }[]",
         "options": [
           "auto"
         ]
@@ -5886,13 +5892,16 @@
         ]
       },
       "Legend.listRectHeight": {
-        "type": "number"
+        "type": "number",
+        "doc": "不建議使用，改用 symbolHeight，連續色條改用 colorBarThickness。"
       },
       "Legend.listRectRadius": {
-        "type": "number"
+        "type": "number",
+        "doc": "不建議使用，改用 symbolRectRadius。"
       },
       "Legend.listRectWidth": {
-        "type": "number"
+        "type": "number",
+        "doc": "不建議使用，改用 symbolWidth。若要保留矩形，請指定 symbol 為 'rect'。"
       },
       "Legend.padding": {
         "type": "number"
@@ -5927,6 +5936,40 @@
           "background",
           "positive",
           "negative"
+        ]
+      },
+      "Legend.symbol": {
+        "type": "LegendSymbol",
+        "doc": "分類圖示。'auto' 依可見資料圖層組合圖示，無法判斷時使用 'rect'。",
+        "expanded": "'auto' | 'rect' | 'circle' | 'hollowCircle' | 'line' | 'lineCircle' | 'lineHollowCircle' | 'area' | 'triangle'",
+        "options": [
+          "auto",
+          "rect",
+          "circle",
+          "hollowCircle",
+          "line",
+          "lineCircle",
+          "lineHollowCircle",
+          "area",
+          "triangle"
+        ]
+      },
+      "Legend.symbolHeight": {
+        "type": "number | 'auto'",
+        "doc": "圖示高度（px）。'auto' 依圖示形狀決定。",
+        "options": [
+          "auto"
+        ]
+      },
+      "Legend.symbolRectRadius": {
+        "type": "number",
+        "doc": "矩形圖示的圓角半徑（px）。"
+      },
+      "Legend.symbolWidth": {
+        "type": "number | 'auto'",
+        "doc": "圖示寬度（px）。'auto' 依圖示形狀決定。",
+        "options": [
+          "auto"
         ]
       },
       "Legend.textColorType": {

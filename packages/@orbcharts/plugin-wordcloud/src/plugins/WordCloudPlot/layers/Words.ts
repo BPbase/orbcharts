@@ -2,15 +2,16 @@ import { sameVisibility, seriesFilter } from '../../../../../../shared/visibleSe
 import { nextHighlightHover } from '../../../../../../shared/highlight'
 import { createHighlightMotion } from '../../../../../../shared/highlightMotion'
 import { createMarkEnter } from '../../../../../../shared/markEnter'
-import { combineLatest, debounceTime, distinctUntilChanged, map, scan, skipWhile, Subject, switchMap, takeUntil } from 'rxjs'
+import { combineLatest, debounceTime, distinctUntilChanged, map, scan, tap, skipWhile, Subject, switchMap, takeUntil } from 'rxjs'
 import { defineLayer, validateObject } from '@orbcharts/core'
-import type { EventData, EventType, LayerSetupProps } from '@orbcharts/core'
+import type { EventData, EventType, LayerSetupProps, ModelDatumSeries } from '@orbcharts/core'
 import { DEFAULT_WORD_CLOUD_PLOT_PLUGIN_PARAMS, DEFAULT_WORD_CLOUD_PLOT_WORDS_PARAMS } from '../defaults'
 import { layoutWords, type CloudWord } from '../wordLayout'
 import type { WordCloudPlotPluginParams, WordCloudPlotWordsParams } from '../types'
 import { canvasRenderer, svgRenderer } from './wordRenderer'
 
 export interface WordCloudContext {
+  reportLegendRows: (rows: ModelDatumSeries[]) => void
   reportWordMatch: (matches: boolean) => void
 }
 
@@ -59,7 +60,8 @@ function setup (props: Props) {
   const dataset$ = pluginParams$.pipe(map(p => p.datasetIndex), distinctUntilChanged())
   const visible$ = pluginParams$.pipe(distinctUntilChanged((a, b) => sameVisibility(a, b)), map(p => seriesFilter(p)))
   const rows$ = combineLatest([context.seriesData$, dataset$, visible$]).pipe(
-    map(([datasets, index, visible]) => (datasets[index] ?? []).flat().filter(visible))
+    map(([datasets, index, visible]) => (datasets[index] ?? []).flat().filter(visible)),
+    tap(rows => context.reportLegendRows(rows))
   )
   const occupied$ = context.plugins$.pipe(
     skipWhile(plugins => !plugins.length || plugins.some(plugin =>

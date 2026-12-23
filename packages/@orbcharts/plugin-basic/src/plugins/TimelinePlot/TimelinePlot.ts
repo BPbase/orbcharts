@@ -1,5 +1,6 @@
+import { legendLayers, reportLegendKeys } from '../../../../../shared/legendSymbols'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
-import { BehaviorSubject, combineLatest, distinctUntilChanged, map, shareReplay } from 'rxjs'
+import { tap, BehaviorSubject, combineLatest, distinctUntilChanged, map, shareReplay } from 'rxjs'
 import { definePlotPlugin, validateObject } from '@orbcharts/core'
 import { createAutoPadding } from '../../utils/autoPadding'
 import { layoutObservable, plotHighlightState } from '../../utils/observables'
@@ -11,11 +12,13 @@ import { TimeBubble } from './layers/TimeBubble'
 import { TimeAxis, ReferenceLine } from './layers/axes'
 import type { TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotAllLayerParams } from './types'
 
+const legend = /* @__PURE__ */ legendLayers({ TaskBar: 'rect', Milestone: 'circle', TimeBubble: 'circle' })
+
 /** 依連續時間與類別排列任務區間及里程碑。 */
 export const TimelinePlot = definePlotPlugin<TimelinePlotExtendContext, TimelinePlotPluginParams, TimelinePlotAllLayerParams>({
   name: 'TimelinePlot',
   defaultParams: DEFAULT_TIMELINE_PLOT_PARAMS,
-  dataLayers: ['TaskBar', 'Milestone', 'TimeBubble'],
+  dataLayers: legend.dataLayers,
   layers: [TimeAxis, TaskBar, Milestone, ReferenceLine, TimeBubble],
   layerRenderer: p => p.graphicRenderer,
   validator: (p) => {
@@ -33,6 +36,7 @@ export const TimelinePlot = definePlotPlugin<TimelinePlotExtendContext, Timeline
     return styles.status === 'error' || !p.styles.padding ? styles : validateObject(p.styles.padding, PADDING_VALIDATOR_RULES)
   },
   setup: props => {
+    legend.publish(props.updateShared)
     const { context, pluginParams$, updateShared } = props
     const dimensions$ = new BehaviorSubject<TimelineDimensions>({})
     const padding = createAutoPadding({ waitForInitialLegend: true, pluginName: 'TimelinePlot', size$: context.size$, plugins$: context.plugins$, updateShared,
@@ -42,6 +46,8 @@ export const TimelinePlot = definePlotPlugin<TimelinePlotExtendContext, Timeline
       .pipe(map(([data, i]) => data[i] ?? []))
     const timeline$ = combineLatest([rows$, dimensions$, pluginParams$]).pipe(
       map(([rows, dimensions, p]) => timelineData(rows, dimensions, p.visibleFilter)),
+      tap(({ bars, points, bubbles }) => reportLegendKeys(props.updateShared,
+        [...bars, ...points, ...bubbles].map(entry => entry.datum), true)),
       shareReplay({ bufferSize: 1, refCount: true }))
     const highlight$ = plotHighlightState(props, timeline$.pipe(map(({ bars, bubbles, points }) =>
       [...new Map([...bars, ...bubbles, ...points].map(m => [m.datum.id, m.datum])).values()]

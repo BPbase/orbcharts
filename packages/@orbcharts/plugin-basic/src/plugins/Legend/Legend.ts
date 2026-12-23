@@ -1,17 +1,9 @@
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
-import {
-  distinctUntilChanged,
-  shareReplay,
-  map, 
-  combineLatest,
-  debounceTime} from 'rxjs'
-
-import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
+import { combineLatest, distinctUntilChanged, map, shareReplay } from 'rxjs'
+import { defineSVGPlugin, validateObject } from '@orbcharts/core'
+import { PADDING_VALIDATOR_RULES, ZERO_PADDING } from '../../utils/requiredPadding'
 import type { LegendExtendContext, LegendPluginParams, LegendAllLayerParams, LegendShared } from './types'
 import type { Padding } from '../../types/PluginParams'
-import { ZERO_PADDING } from '../../utils/requiredPadding'
-import { defineSVGPlugin } from '@orbcharts/core'
-import { validateObject } from '@orbcharts/core'
 import { DEFAULT_LEGEND_PLUGIN_PARAMS } from './defaults'
 import {
   layoutObservable,
@@ -47,7 +39,7 @@ export const Legend = defineSVGPlugin<
       shareReplay({ bufferSize: 1, refCount: true })
     )
     const selectedSeriesData$ = combineLatest([props.context.seriesData$, datasetIndices$]).pipe(
-      map(([datasets, indices]) => indices.map(index => datasets[index] ?? []))
+      map(([datasets, indices]) => indices.map(datasetIndex => ({ datasetIndex, data: datasets[datasetIndex] ?? [] })))
     )
 
     const layout$ = layoutObservable({
@@ -56,40 +48,35 @@ export const Legend = defineSVGPlugin<
         map(pluginParams => pluginParams.styles.padding)
       )
     }).pipe(
-      shareReplay(1)
+      shareReplay({ bufferSize: 1, refCount: true })
     )
-
-    // const layoutSubscription = layout$.subscribe(layout => {
-    //   props.svg.setAttribute('transform', `translate(${layout.left}, ${layout.top})`)
-    // })
 
     const computedData$ = seriesComputedDataObservable({
       selectedSeriesData$,
       pluginParams$: props.pluginParams$
     }).pipe(
-      shareReplay(1)
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(
-      shareReplay(1)
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     const datumList$ = computedData$.pipe(
-      map(d => d.flat())
-    ).pipe(
-      shareReplay(1)
+      map(d => d.flat()),
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     const SeriesDataMap$ = seriesDataMapObservable({
       datumList$
     }).pipe(
-      shareReplay(1)
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     const CategoryDataMap$ = categoryDataMapObservable({
       datumList$
     }).pipe(
-      shareReplay(1)
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     // 公開 Legend 佔用的空間，讓同一張圖的圖表 Plugin 避開
@@ -112,9 +99,7 @@ export const Legend = defineSVGPlugin<
       ...extendsContext,
     }
     
-    return () => {
-      // layoutSubscription.unsubscribe()
-    }
+    return () => {}
   },
   validator: (params) => {
     const result = validateObject(params, {

@@ -100,19 +100,53 @@ Legend has a single Layer, also named `Legend`:
 | `backgroundColorType` | `ColorType` | `'none'` | Background fill |
 | `strokeColorType` | `ColorType` | `'none'` | Background stroke color |
 | `gap` | `number` | `10` | Spacing between items |
-| `listRectWidth` | `number` | `14` | Color swatch width |
-| `listRectHeight` | `number` | `14` | Color swatch height |
-| `listRectRadius` | `number` | `0` | Color swatch corner radius |
+| `symbol` | `LegendSymbol` | `'auto'` | Infer the categorical symbol from visible data layers or choose a shape below |
+| `symbolWidth` | `number \| 'auto'` | `'auto'` | Symbol width in px, based on the shape by default |
+| `symbolHeight` | `number \| 'auto'` | `'auto'` | Symbol height in px, used as stroke width for a plain line |
+| `symbolRectRadius` | `number` | `0` | Corner radius of rectangular symbols in px |
+| `colorBarThickness` | `number` | `14` | Thickness of the continuous color bar in px |
+| `listRectWidth` | `number` | `14` | **Deprecated**. Use `symbolWidth` |
+| `listRectHeight` | `number` | `14` | **Deprecated**. Use `symbolHeight` or `colorBarThickness` for continuous color bars |
+| `listRectRadius` | `number` | `0` | **Deprecated**. Use `symbolRectRadius` |
 | `textColorType` | `ColorType` | `'primary'` | Text color |
-| `items` | `'auto' \| { label: string, colorType: ColorType }[]` | `'auto'` | Custom categorical legend labels and theme colors. |
+| `items` | `'auto' \| { label: string, colorType: ColorType, symbol?: LegendSymbol }[]` | `'auto'` | Custom categorical legend labels, theme colors and symbols. |
 | `legendType` | `'auto' \| 'category' \| 'continuous'` | `'auto'` | Legend type. `'auto'` shows a continuous color bar when `encoding.color.by` is `'value'` and a categorical legend otherwise; `'category'` always shows the categorical legend; `'continuous'` shows the color bar (falls back to categorical when not coloring by value) |
 | `valueFormat` | `NumberFormat` | `'auto'` | Number format of the color bar labels (see [Locale and Number Formats](/docs/api/format)) |
 
-The color bar shows the data's min and max (plus the midpoint for `diverging`). Its thickness uses `listRectHeight` and its length is 30% of that chart edge (120–240px).
+The color bar shows the data's min and max (plus the midpoint for `diverging`). Its thickness uses `colorBarThickness` and its length is 30% of that chart edge (120–240px).
 
 `placement` options: `'top'`, `'top-start'`, `'top-end'`, `'bottom'`, `'bottom-start'`, `'bottom-end'`, `'left'`, `'left-start'`, `'left-end'`, `'right'`, `'right-start'`, `'right-end'`.
 
 Legend exposes the edge it occupies (determined by the first part of `placement`; `-start` and `-end` still occupy the whole edge), sized as the card plus twice its `padding`. Chart Plugins in the same chart enlarge their padding accordingly so they do not overlap the Legend (see [Automatic padding](/docs/api/plugin-api)).
+
+## Categorical symbols
+
+With `symbol: 'auto'`, Legend matches each dataset and series or category to visible data layers. All built-in plots support this. For example, if two plots use `visibleSeries` to draw bars and lines from one dataset, each series gets its own symbol. Toggling layers or changing point fills updates the legend.
+
+| `symbol` | Default width × height (px) | Shape and common sources |
+|---|---|---|
+| `'rect'` | 14 × 14 | Rectangle for bars, pie slices or heat cells |
+| `'circle'` | 10 × 10 | Solid circle for bubbles or filled points |
+| `'hollowCircle'` | 10 × 10 | Hollow circle for default GridPlot points or progress rings |
+| `'line'` | 24 × 2 | Line, including lines with highlight-only points |
+| `'lineCircle'` | 24 × 10 | Line with a solid marker |
+| `'lineHollowCircle'` | 24 × 10 | Line with a hollow marker, as in GridPlot Line with default Point |
+| `'area'` | 24 × 14 | Translucent area for areas, range areas or violins |
+| `'triangle'` | 14 × 14 | Triangle for triangular bars |
+
+Area, Line and Point in one plot produce an area symbol with a line and marker. If plots disagree on the symbol for a shared label or no match exists, Legend uses `'rect'`. For custom `items`, a specific item symbol takes precedence over the layer symbol. If both use automatic selection, the item has no data binding and uses `'rect'`.
+
+```ts
+new Legend({ Legend: {
+  symbol: 'rect',
+  items: [
+    { label: 'Revenue', colorType: 'primary' },
+    { label: 'Growth', colorType: 'secondary', symbol: 'lineHollowCircle' },
+  ],
+} })
+```
+
+To keep the previous swatches, use `new Legend({ Legend: { symbol: 'rect' } })`. Supplying any `listRect*` option and omitting `symbol` also preserves rectangles. Each explicit new setting wins over its legacy counterpart, including `'auto'` and `0`. For example, replace `listRectHeight: 8` with `symbolHeight: 8, colorBarThickness: 8` to keep both dimensions.
 
 ## Full TypeScript interface
 
@@ -125,7 +159,7 @@ interface LegendPluginParams {
 }
 
 interface LegendAllLayerParams {
-  Legend: LegendLayerParams
+  Legend: LegendLegendParams
 }
 
 // The constructor accepts a DeepPartial of both (Layer names alongside Plugin params)

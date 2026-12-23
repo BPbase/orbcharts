@@ -245,6 +245,7 @@ export interface GridPlotLineParams {
 export interface GridPlotAreaParams {
   /** 面積邊界的 D3 曲線名稱，預設 curveLinear。 */
   lineCurve: AreaCurve
+  /** 漸層起點與終點的不透明度，預設 [0.45, 0.05]。兩值相同時為均勻填色。 */
   linearGradientOpacity: [number, number]
 }
 

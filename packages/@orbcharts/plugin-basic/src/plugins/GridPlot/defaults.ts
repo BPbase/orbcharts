@@ -48,7 +48,7 @@ export const DEFAULT_LINES_PARAMS: GridPlotLineParams = {
 
 export const DEFAULT_AREAS_PARAMS: GridPlotAreaParams = {
   lineCurve: 'curveLinear',
-  linearGradientOpacity: [1, 0]
+  linearGradientOpacity: [0.45, 0.05]
 }
 
 export const DEFAULT_DOTS_PARAMS: GridPlotPointParams = {

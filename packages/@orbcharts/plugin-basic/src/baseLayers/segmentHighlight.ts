@@ -29,7 +29,7 @@ export function createSegmentHighlight(redraw: () => void) {
       const id = s[0]?.id
       const emphasis = motion.getEmphasis(id)
       // Include the bend in min(x * factor, 1). Merely scaling the two
-      // endpoints leaves the default gradient [1, 0] unchanged.
+      // endpoints leaves a gradient like [1, 0] unchanged.
       const offsets = [0, 1]
       if (a !== b) {
         for (const value of [1 / AREA_OPACITY_FACTOR, limit]) {

@@ -1,8 +1,10 @@
+import { legendLayers, reportLegendGroups } from '../../../../../shared/legendSymbols'
 import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import type { ComputedDatumGrid } from '../../types/ComputedData'
 import { createFramePlayback } from '../../utils/framePlayback'
 import {
+  tap,
   shareReplay,
   map,
   combineLatest,
@@ -47,6 +49,8 @@ import { ValueAxis } from './layers/ValueAxis'
 import { ValueLabel } from './layers/ValueLabel'
 import { createAutoPadding } from '../../utils/autoPadding'
 
+const legend = /* @__PURE__ */ legendLayers({ RacingBar: 'rect', RacingBubble: 'circle', RacingLine: 'racingLine' })
+
 export const RacingPlot = definePlotPlugin<
   RacingPlotExtendContext,
   RacingPlotPluginParams,
@@ -56,9 +60,10 @@ export const RacingPlot = definePlotPlugin<
   defaultParams: DEFAULT_RACING_PLOT_PLUGIN_PARAMS,
   // 同時支援 svg 與 canvas 的資料圖形 Layer（RacingBar）依 graphicRenderer 選擇繪製方式
   layerRenderer: params => params.graphicRenderer,
-  dataLayers: ['RacingBar', 'RacingBubble', 'RacingLine'],
+  dataLayers: legend.dataLayers,
   layers: [ValueAxis, RacingBar, ValueLabel, SeriesLabel, FrameLabel, RacingBubble, RacingLine, RacingAxes],
   setup: (props) => {
+    legend.publish(props.updateShared)
     const destroy$ = new Subject<void>()
 
     // ---- currentFrameIndex (driven by autoplay or external) ----
@@ -97,7 +102,10 @@ export const RacingPlot = definePlotPlugin<
     const computedData$ = gridComputedDataObservable({
       selectedGridData$,
       pluginParams$: props.pluginParams$
-    }).pipe(shareReplay(1))
+    }).pipe(
+      tap(data => reportLegendGroups(props.updateShared, data)),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
 
     const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(shareReplay(1))
 

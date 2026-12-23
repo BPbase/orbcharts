@@ -1,9 +1,10 @@
+import { legendLayers, reportLegendGroups } from '../../../../../shared/legendSymbols'
 import { VISIBLE_SERIES_RULE } from '../../../../../shared/visibleSeries'
 import { panelHeaderHeight } from '../../utils/panel/layout'
 import { PARTITION_MODES, separateByRule } from '../../utils/panel/grouping'
 import { MOTION_VALIDATOR_RULES } from '../../../../../shared/motion'
 import { centerPanel } from './centerOffset'
-import { filter } from 'rxjs'
+import { tap, filter } from 'rxjs'
 import * as d3 from 'd3'
 import { PADDING_VALIDATOR_RULES } from '../../utils/requiredPadding'
 import {
@@ -50,6 +51,12 @@ import { createAutoPadding } from '../../utils/autoPadding'
 
 let nextInstance = 0
 
+const legend = /* @__PURE__ */ legendLayers({
+  Bubble: 'circle', Pie: 'rect', Rose: 'rect',
+  Waffle: 'rect', GaugeNeedle: 'indicator', Funnel: 'rect',
+  ProgressRing: 'hollowCircle', LiquidFill: 'circle'
+})
+
 export const PartitionPlot = definePlotPlugin<
   PartitionPlotExtendContext,
   PartitionPlotPluginParams,
@@ -57,10 +64,11 @@ export const PartitionPlot = definePlotPlugin<
 >({
   name: 'PartitionPlot',
   defaultParams: DEFAULT_PARTITION_PLOT_PLUGIN_PARAMS,
-  dataLayers: ['Bubble', 'Pie', 'Rose', 'Waffle', 'GaugeNeedle', 'Funnel', 'ProgressRing', 'LiquidFill'],
+  dataLayers: legend.dataLayers,
   layers: [PanelLabel, Bubble, Pie, CenterText, PieLabel, Rose, RoseLabel, Waffle, GaugeNeedle, Funnel, ProgressRing, LiquidFill],
   layerRenderer: params => params.graphicRenderer,
   setup: (props) => {
+    legend.publish(props.updateShared)
     // props.context.seriesData$.subscribe(seriesData => {
     //   console.log('PartitionPlot seriesData', seriesData)
     // })
@@ -115,7 +123,8 @@ export const PartitionPlot = definePlotPlugin<
       selectedSeriesData$,
       pluginParams$: props.pluginParams$
     }).pipe(
-      shareReplay(1)
+      tap(data => reportLegendGroups(props.updateShared, data)),
+      shareReplay({ bufferSize: 1, refCount: true })
     )
 
     const fontSizePx$ = fontSizePxObservable(props.context.theme$).pipe(

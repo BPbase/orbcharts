@@ -1,3 +1,4 @@
+import { resolvePosition, legendPosition } from './legendLayout'
 import type { NumberFormat } from '../types/PluginParams'
 import * as d3 from 'd3'
 import {
@@ -82,11 +83,6 @@ interface CardGeometry {
   labels: LabelDatum[]
 }
 
-function resolvePosition (placement: Placement): { edge: 'top' | 'bottom' | 'left' | 'right', justify: 'start' | 'center' | 'end' } {
-  const [edge, justify] = placement.split('-') as ['top' | 'bottom' | 'left' | 'right', ('start' | 'end')?]
-  return { edge, justify: justify ?? 'center' }
-}
-
 function formatValue (value: number, valueFormat: BaseContinuousLegendParams['valueFormat']) {
   return String(parseTickFormatValue(value, valueFormat))
 }
@@ -97,7 +93,7 @@ function computeGeometry ({ scale, params, layout, fontSizePx }: {
   layout: Layout
   fontSizePx: number
 }): CardGeometry {
-  const { edge, justify } = resolvePosition(params.placement)
+  const { edge } = resolvePosition(params.placement)
   const isHorizontal = edge === 'top' || edge === 'bottom'
   const edgeLength = isHorizontal ? layout.rootWidth : layout.rootHeight
   const barLength = Math.min(BAR_LENGTH_MAX, Math.max(BAR_LENGTH_MIN, edgeLength * BAR_LENGTH_RATIO))
@@ -149,26 +145,7 @@ function computeGeometry ({ scale, params, layout, fontSizePx }: {
     }))
   }
 
-  const alignStart = params.padding
-  const alignCenter = (edgeLength - (isHorizontal ? width : height)) / 2
-  const alignEnd = edgeLength - params.padding - (isHorizontal ? width : height)
-  const along = justify === 'start' ? alignStart : justify === 'end' ? alignEnd : alignCenter
-  let x: number
-  let y: number
-  if (edge === 'top') {
-    x = along
-    y = params.padding
-  } else if (edge === 'bottom') {
-    x = along
-    y = layout.rootHeight - params.padding - height
-  } else if (edge === 'left') {
-    x = params.padding
-    y = along
-  } else {
-    x = layout.rootWidth - params.padding - width
-    y = along
-  }
-
+  const { x, y } = legendPosition(params.placement, params.padding, layout, width, height)
   return { x, y, width, height, barX, barY, barWidth, barHeight, isHorizontal, labels }
 }
 

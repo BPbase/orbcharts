@@ -100,19 +100,53 @@ Legend 只有一個 Layer，名稱同樣為 `Legend`：
 | `backgroundColorType` | `ColorType` | `'none'` | 背景填色 |
 | `strokeColorType` | `ColorType` | `'none'` | 背景邊框色 |
 | `gap` | `number` | `10` | 各項目之間的間距 |
-| `listRectWidth` | `number` | `14` | 色塊寬度 |
-| `listRectHeight` | `number` | `14` | 色塊高度 |
-| `listRectRadius` | `number` | `0` | 色塊圓角 |
+| `symbol` | `LegendSymbol` | `'auto'` | 依可見資料圖層決定分類圖示，或指定下表的圖形 |
+| `symbolWidth` | `number \| 'auto'` | `'auto'` | 圖示寬度（px），預設依圖形決定 |
+| `symbolHeight` | `number \| 'auto'` | `'auto'` | 圖示高度（px），單線圖示用此值作為線寬 |
+| `symbolRectRadius` | `number` | `0` | 矩形圓角半徑（px） |
+| `colorBarThickness` | `number` | `14` | 連續色條的粗細（px） |
+| `listRectWidth` | `number` | `14` | **不建議使用**，改用 `symbolWidth` |
+| `listRectHeight` | `number` | `14` | **不建議使用**，改用 `symbolHeight`，連續色條改用 `colorBarThickness` |
+| `listRectRadius` | `number` | `0` | **不建議使用**，改用 `symbolRectRadius` |
 | `textColorType` | `ColorType` | `'primary'` | 文字顏色 |
-| `items` | `'auto' \| { label: string, colorType: ColorType }[]` | `'auto'` | 分類圖例的自訂文字與主題色。 |
+| `items` | `'auto' \| { label: string, colorType: ColorType, symbol?: LegendSymbol }[]` | `'auto'` | 分類圖例的自訂文字、主題色與圖示。 |
 | `legendType` | `'auto' \| 'category' \| 'continuous'` | `'auto'` | 圖例類型。`'auto'` 在 `encoding.color.by` 為 `'value'` 時顯示連續色條，其餘顯示分類圖例；`'category'` 一律為分類圖例；`'continuous'` 顯示連續色條（沒有依數值上色時改為分類圖例） |
 | `valueFormat` | `NumberFormat` | `'auto'` | 連續色條的數值格式（見[語系與數字格式](/docs/api/format)） |
 
-連續色條顯示資料的最小值與最大值（`diverging` 時加上中點），色條粗細使用 `listRectHeight`，長度為圖表該邊長度的 30%（120 ~ 240px）。
+連續色條顯示資料的最小值與最大值（`diverging` 時加上中點），色條粗細使用 `colorBarThickness`，長度為圖表該邊長度的 30%（120 ~ 240px）。
 
 `placement` 可選值：`'top'`、`'top-start'`、`'top-end'`、`'bottom'`、`'bottom-start'`、`'bottom-end'`、`'left'`、`'left-start'`、`'left-end'`、`'right'`、`'right-start'`、`'right-end'`。
 
 Legend 會公開它佔用的那一邊（依 `placement` 的前半段決定；`-start`、`-end` 仍視為佔用整邊），空間為卡片尺寸加上兩倍 `padding`。同一張圖的圖表 Plugin 會據以自動加大留白，避免與 Legend 重疊（見 [自動留白](/docs/api/plugin-api)）。
+
+## 分類圖示
+
+`symbol: 'auto'` 會依資料集與系列或類別，找出對應的可見繪圖 Layer。所有內建繪圖 Plugin 都支援這項功能。例如同一份資料以 `visibleSeries` 分給長條圖與折線圖時，兩個系列會各自顯示對應的圖示。切換 Layer 或更新圓點填色後，圖例會一併更新。
+
+| `symbol` | 預設寬 × 高（px） | 圖形與常見來源 |
+|---|---|---|
+| `'rect'` | 14 × 14 | 矩形，例如長條、圓餅的色塊、熱圖 |
+| `'circle'` | 10 × 10 | 實心圓，例如泡泡、實心散點 |
+| `'hollowCircle'` | 10 × 10 | 空心圓，例如預設的 GridPlot Point、進度環 |
+| `'line'` | 24 × 2 | 線條，例如折線、僅在強調時顯示圓點的折線 |
+| `'lineCircle'` | 24 × 10 | 帶實心圓的線條，例如折線加實心圓點 |
+| `'lineHollowCircle'` | 24 × 10 | 帶空心圓的線條，例如 GridPlot 的 Line 加預設 Point |
+| `'area'` | 24 × 14 | 半透明區域，例如區域圖、範圍區域圖、小提琴圖 |
+| `'triangle'` | 14 × 14 | 三角形，例如三角長條 |
+
+同一個 Plot 的 Area、Line、Point 會合併為帶線和圓點的區域圖示。若多個 Plot 的同名項目對應不同圖示，或找不到對應圖形，合併後使用 `'rect'`。手動設定 `items` 時，各項目的指定圖形優先，其次是 Legend 的 `symbol`。兩者都留給系統決定時，自訂文字沒有資料對應，使用 `'rect'`。
+
+```ts
+new Legend({ Legend: {
+  symbol: 'rect',
+  items: [
+    { label: 'Revenue', colorType: 'primary' },
+    { label: 'Growth', colorType: 'secondary', symbol: 'lineHollowCircle' },
+  ],
+} })
+```
+
+若想保留舊版色塊，設定 `new Legend({ Legend: { symbol: 'rect' } })`。明確提供任一 `listRect*` 且省略 `symbol` 時，也會維持矩形。尺寸與圓角逐項以明確提供的新參數為優先，包含 `'auto'` 與 `0`。例如將 `listRectHeight: 8` 改寫為 `symbolHeight: 8, colorBarThickness: 8`，即可保留分類與連續兩種高度。
 
 ## 完整 TypeScript 介面
 
@@ -125,7 +159,7 @@ interface LegendPluginParams {
 }
 
 interface LegendAllLayerParams {
-  Legend: LegendLayerParams
+  Legend: LegendLegendParams
 }
 
 // 建構子接受兩者的 DeepPartial（Layer 名稱與 Plugin 參數並列）
